@@ -3933,7 +3933,12 @@ void a_kit_taken_out_of_one_source_leaves_the_others()
     CHECK(out_of({kLead, kTile}) == (Out{{kLead, kPiercing}}));
     CHECK(out_of({kLead, kOtherTile}).empty()); // its look keeps what the lead wears
     CHECK(out_of({}).empty());
-    for (uint32_t look = 1; look <= 64; ++look)
+    // A rack makes the looks of its other tiles, four pieces out of each, before the focused one is filled
+    for (uint32_t look = 1; look <= 20; ++look)
+        for (uint32_t kit = 1; kit <= 4; ++kit)
+            taken.note(look, kit);
+    CHECK(out_of({kLead, kTile}) == (Out{{kLead, kPiercing}}));
+    for (uint32_t look = 1; look <= 256; ++look)
         taken.note(look, kPiercing);
     CHECK(out_of({kLead, kTile}).empty()); // long released
 }

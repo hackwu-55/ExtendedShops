@@ -690,9 +690,9 @@ void note_own_kits_taken(uint32_t look, uint32_t kit, int taken)
 SafeMutex g_taken_out_mutex;
 KitsTakenOutOfLooks g_taken_out; // guarded by g_taken_out_mutex
 
-void note_jewellery_taken_out(uint32_t look, uint32_t kit)
+void note_worn_piece_taken_out(uint32_t look, uint32_t kit)
 {
-    if (!is_jewellery_a_script_takes_off(kit))
+    if (!is_jewellery_a_script_takes_off(kit) && !is_npc_garment(kit) && !is_game_garment(kit))
         return;
     std::lock_guard<SafeMutex> g(g_taken_out_mutex);
     g_taken_out.note(look, kit);
@@ -709,7 +709,7 @@ std::vector<uint32_t> looks_in_list(uint64_t list)
     return {words + 10, words + 10 + words[2]};
 }
 
-void take_unwanted_jewellery_out_of_sources(const NativeCallContext* c)
+void take_unwanted_pieces_out_of_sources(const NativeCallContext* c)
 {
     const std::vector<uint32_t> sources = looks_in_list(c->args[1]);
     std::vector<std::pair<uint32_t, uint32_t>> out; // look, kit
@@ -1478,7 +1478,7 @@ std::string costliest_item_natives()
         return;
     }
     if (I == g_fill_look && c->arg_count >= 2 && c->args)
-        take_unwanted_jewellery_out_of_sources(c);
+        take_unwanted_pieces_out_of_sources(c);
     if (I == g_fetch_kits && c->arg_count >= 1 && c->args)
         before_look_kits_fetched(low(c->args[0]));
     if (I == g_insert_outfit_item && c->arg_count >= 2 && c->args && (c->args[1] >> 32) != kKitRefTag &&
@@ -1935,7 +1935,7 @@ std::string costliest_item_natives()
     // 2026-12-26 16:54).
     if (I == g_remove_outfit_item && c->arg_count >= 2 && c->args && c->result && !is_own_code(caller)) {
         note_own_kits_taken(low(c->args[0]), low(c->args[1]), call_again_for_own_kits(I, c, 1, OwnKitCall::Every));
-        note_jewellery_taken_out(low(c->args[0]), low(c->args[1]));
+        note_worn_piece_taken_out(low(c->args[0]), low(c->args[1]));
         // A T-shirt rack hides the jacket; the mod put it back on the preview, and the purchase went without it
         // (2026-12-26 17:35).
         // Not only while a rack is open: the first tile's look is made before the rack asks for its garment.

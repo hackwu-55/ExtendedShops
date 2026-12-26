@@ -7,6 +7,8 @@
 // The looks a tattoo studio makes the look of a tile from: a copy of the lead and the tile's own look. A script takes a
 // piercing or grill out of the tile's look only, as the game's copy of the lead holds none. The mod's own kit of it does
 // get into that copy and came back from there (2026-12-26 17:02, Jason's 08CD164A as 77876A5F).
+// A clothing store makes its looks the same way: while playing as a character the worn clothes are own kits too, and a
+// jacket the store hid or replaced came back from the copy, on the lead with its worn mark (2026-12-26 22:01).
 #pragma once
 
 #include <algorithm>
@@ -47,7 +49,7 @@ private:
         uint32_t look, kit;
         bool operator==(const Taken&) const = default;
     };
-    static constexpr size_t kMostKept = 64;
+    static constexpr size_t kMostKept = 256; // a rack makes 20 looks at once and takes up to four pieces out of each
     std::deque<Taken> taken_;
 };
 
