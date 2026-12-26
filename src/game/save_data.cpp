@@ -67,8 +67,8 @@ SaveData read_through_vise(const char* name)
     return out;
 }
 
-// Marks the loads the mod saw itself, so that they are never taken for one of VISE's.
-constexpr uint64_t kOwnGeneration = 1ull << 63;
+// The loads the mod saw itself count from here on, so that they are never taken for one of VISE's.
+constexpr uint64_t kOwnGenerations = 1000000;
 
 } // namespace
 
@@ -81,14 +81,14 @@ SaveData save_data_read(const char* name)
         return data;
     data = own_save_read(name);
     data.load_seen = data.generation != 0;
-    data.generation |= kOwnGeneration;
+    data.generation += kOwnGenerations;
     return data;
 }
 
 bool save_data_write(const char* name, uint64_t generation, const std::string& payload)
 {
-    if (generation & kOwnGeneration)
-        return own_save_writer_works() && own_save_write(name, generation & ~kOwnGeneration, payload);
+    if (generation >= kOwnGenerations)
+        return own_save_writer_works() && own_save_write(name, generation - kOwnGenerations, payload);
     if (!save_data_calls() || payload.size() > 4096)
         return false;
     const GameCallMark mark("game", "VISE save data: write");
