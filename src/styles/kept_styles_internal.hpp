@@ -474,6 +474,8 @@ size_t add_played_character(uint32_t model, const std::vector<uint32_t>& on_ped,
 // lead's own kit of that place comes back; also for the other lead's ped. Returns how many kits change.
 // A face or body kit of the character the lead of `model` plays as now.
 bool is_played_character_kit(uint32_t model, uint32_t kit);
+// A face kit of the character (or of the one going) when a look put on now would draw the change that waits, else 0
+uint32_t play_as_kit_to_draw_now(uint32_t model);
 bool play_as_change_waits(uint32_t model); // a picked character (or the way back) is not drawn on the lead yet
 size_t take_off_other_characters_kits(uint32_t model, const std::vector<uint32_t>& on_ped,
                                       std::vector<uint32_t>& take_off, std::vector<uint32_t>& put_extra);

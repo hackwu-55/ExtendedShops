@@ -19,5 +19,9 @@ using PlayAsPicks = std::map<uint32_t, uint64_t>; // the lead's 32-bit model -> 
 std::string play_as_picks_text(const PlayAsPicks& picks);
 // Lines it does not know and picks of model 0 are left out.
 PlayAsPicks play_as_picks_from(const std::string& text);
+// The picks that count after the load `generation`: what the save holds, or `unseen` (made while VISE saw no load) as
+// long as VISE has seen none (generation 0) and holds nothing itself.
+PlayAsPicks play_as_picks_of_load(uint64_t generation, bool absent, const std::string& payload,
+                                  const PlayAsPicks& unseen);
 
 } // namespace extshops

@@ -176,8 +176,13 @@ void dress_behind_loading_screen(EntityHandle ped, uint32_t model, bool loading)
                                 garments = garments_the_load_left_off(ped, model);
     std::vector<uint32_t> missing = styles;
     std::copy_if(garments.begin(), garments.end(), std::back_inserter(missing), kit_in_store_now);
+    const uint32_t character = play_as_kit_to_draw_now(model);
+    if (character)
+        missing.push_back(character);
     if (!game.not_tried_yet(missing))
         return;
+    if (character)
+        log("behind the loading screen: the character played as is drawn");
     log("behind the loading screen: the game has dressed the lead, bought styles it left off:%s; NPC garments:%s",
         keys_text(styles).c_str(), keys_text(garments).c_str());
     put_garments_on_with_dressing(ped, model, garments);

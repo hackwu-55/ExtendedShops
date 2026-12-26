@@ -80,7 +80,12 @@ std::map<std::pair<uint32_t, uint64_t>, Played> g_known; // every character a le
 // From the file: picks of a build before saves kept them (taken over once, by the first save that holds none), and a
 // way back a hot reload cut short (the save no longer names the character, the lead's own controls are still owed)
 std::map<uint32_t, uint64_t> g_older_picks, g_owed_way_back;
-uint64_t g_save_generation = 0; // the load of a story save the picks were taken from (0: none yet)
+// A workaround for runners where VISE sees neither loads nor saves (Larp More Better 0.9 with VISE 1.0.1: the generation
+// stays 0 and no blob reaches a save): the picks made then wait in the file and count for every save. A load VISE does
+// see decides alone and clears them; can go once VISE sees the loads there.
+PlayAsPicks g_unseen_picks;
+uint64_t g_save_generation = 0; // the load of a story save the picks were taken from (0: VISE has seen none)
+bool g_save_followed = false;   // the picks of that load were taken
 bool g_read = false;
 uint64_t g_fit_at = 0;    // when the worn clothes are fitted to the big body (0: nothing due)
 uint64_t g_settle_at = 0; // when the controls and the height are written (0: nothing due)
@@ -165,7 +170,7 @@ void write_entry(std::FILE* f, uint32_t model, const Played& p)
 }
 
 // The file: "format 2", then every character each lead played as (a "lead" line and the lines of its model after
-// it), then the ways back still owed ("leaving <lead model> <character>").
+// it), the ways back still owed ("leaving <lead model> <character>") and the picks of g_unseen_picks ("unseen", alike).
 void save()
 {
     const std::wstring path = file_path();
@@ -179,6 +184,8 @@ void save()
     for (const auto& [model, p] : g_played)
         if (p.leaving)
             std::fprintf(f, "leaving %08X %016llX\n", model, static_cast<unsigned long long>(p.character));
+    for (const auto& [model, character] : g_unseen_picks)
+        std::fprintf(f, "unseen %08X %016llX\n", model, static_cast<unsigned long long>(character));
     put_saved_state(f, path);
 }
 
@@ -260,6 +267,10 @@ void read()
             unsigned long long character = 0;
             if (std::sscanf(rest, "%llx", &character) == 1 && character)
                 g_owed_way_back[model] = character;
+        } else if (!std::strcmp(word, "unseen")) {
+            unsigned long long character = 0;
+            if (std::sscanf(rest, "%llx", &character) == 1 && character)
+                g_unseen_picks[model] = character;
         } else if (!entry || model != entry_model)
             continue;
         else if (!std::strcmp(word, "face"))
@@ -569,6 +580,11 @@ bool save_takes_picks(SaveData& data, const char*& why_not)
 void keep_picks_in_save(const SaveData& data)
 {
     const std::string text = play_as_picks_text(current_picks());
+    if (data.generation == 0) {
+        g_unseen_picks = current_picks();
+        save();
+        log("play as: VISE has seen no save load, the pick is kept for every save meanwhile");
+    }
     if (save_data_write(kSaveName, data.generation, text))
         log("play as: the next save keeps: %s", text.empty() ? "every lead as itself\n" : text.c_str());
     else {
@@ -603,6 +619,8 @@ void take_pick(uint32_t model, uint64_t character, bool loading)
     if (model != g_player_model.load(std::memory_order_relaxed))
         return; // its next dressing (a character switch) takes the pick
     look_of(model).aliases_changed = true;
+    if (const Played& p = g_played[model]; !p.leaving)
+        npc_outfit_hold_model(p.character, kits_of(p));
     mark_lead_body(model, g_played[model]);
     if (!loading)
         ask_for_dressing("play as: a save was loaded", true);
@@ -619,15 +637,21 @@ void follow_save(bool loading)
     asked_at = now;
     const SaveData data = save_data_read(kSaveName);
     if (data.state == SaveDataState::Missing || data.state == SaveDataState::Busy ||
-        data.generation == g_save_generation)
+        (g_save_followed && data.generation == g_save_generation))
         return;
+    g_save_followed = true;
     g_save_generation = data.generation;
     if (data.state == SaveDataState::NotRead) {
         log("play as: VISE could not read the mod's data of the loaded save: the leads stay as they are");
         return;
     }
-    PlayAsPicks picks = play_as_picks_from(data.payload);
-    const bool older = data.state == SaveDataState::Absent && !g_older_picks.empty();
+    const bool absent = data.state == SaveDataState::Absent;
+    PlayAsPicks picks = play_as_picks_of_load(data.generation, absent, data.payload, g_unseen_picks);
+    if (data.generation && !g_unseen_picks.empty()) {
+        g_unseen_picks.clear();
+        save();
+    }
+    const bool older = absent && data.generation && !g_older_picks.empty();
     if (older) {
         picks = g_older_picks;
         g_older_picks.clear();
@@ -765,6 +789,17 @@ bool is_played_character_kit(uint32_t model, uint32_t kit)
 {
     const Played* p = played(model);
     return p && (has(p->face, kit) || has(p->body, kit));
+}
+
+uint32_t play_as_kit_to_draw_now(uint32_t model)
+{
+    const Played* p = played(model);
+    if (!p || p->face.empty() || !play_as_change_waits(model))
+        return 0;
+    const std::vector<uint32_t> kits = kits_of(*p);
+    const bool ready =
+        p->leaving || std::all_of(kits.begin(), kits.end(), [](uint32_t k) { return kit_in_store_now(k); });
+    return ready ? p->face.front() : 0;
 }
 
 bool play_as_change_waits(uint32_t model)
@@ -1144,6 +1179,11 @@ void write_height_at_spawn(EntityHandle ped, uint32_t model, bool loading)
     const Played* p = played(model);
     if (p && !p->leaving && p->has_size && g_options.play_as_body)
         write_size(ped, p->size, *p);
+    if (p && look_of(model).drawn && !g_settle_model) {
+        // the look was drawn behind the loading screen: shape and height are due now, not after the next dressing
+        g_settle_model = model;
+        g_settle_at = GetTickCount64();
+    }
 }
 
 namespace {
@@ -1421,6 +1461,22 @@ bool shop_ped_sits_at_own_height(const vise::Host& host, EntityHandle ped)
     return written > 0;
 }
 
+// Behind the loading screen the look just drawn, or a later one of the game's, leaves the lead's own shape: it is the
+// character's before the picture opens. Height and stance places follow at the spawn (write_height_at_spawn).
+void keep_body_behind_loading_screen(EntityHandle ped, uint32_t model)
+{
+    static uint64_t checked_at = 0;
+    const uint64_t now = GetTickCount64();
+    const Played* p = played(model);
+    if (now - checked_at < 500 || !p || p->leaving || !g_options.play_as_body || !look_of(model).drawn ||
+        look_of(model).aliases_changed || p->controls.empty())
+        return;
+    checked_at = now;
+    const GameCallMark mark("styles", "play as: body behind the loading screen");
+    if (controls_set_back(ped, *p))
+        write_body_quietly(ped, *p);
+}
+
 void play_as_shop_ped_tick(const vise::Host& host, uint32_t model, bool loading)
 {
     if (!loading && is_lead_model(model))
@@ -1613,6 +1669,9 @@ void play_as_tick(EntityHandle ped, uint32_t model, bool loading)
         if (Played* p = played(model)) {
             npc_outfit_hold_model(p->character, kits_of(*p));
             mark_lead_body(model, *p);
+            // the game's look may be made before the kits came: the round behind the loading screen draws it anew
+            if (loading)
+                look_of(model).aliases_changed = true;
         }
     }
     // a record of an older build: its pairs are found once the character's kits are in the kit store
@@ -1630,6 +1689,8 @@ void play_as_tick(EntityHandle ped, uint32_t model, bool loading)
     stance_tick(loading);
     write_height_at_spawn(ped, model, loading);
     copies_set_player_ped(ped.lo, ped.hi, model);
+    if (loading && ped.valid() && is_lead_model(model))
+        keep_body_behind_loading_screen(ped, model);
     if (loading || !ped.valid() || !is_lead_model(model))
         return;
     static bool first = true;

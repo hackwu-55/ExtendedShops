@@ -2551,6 +2551,19 @@ void play_as_picks_round_trip()
     CHECK(odd.size() == 1 && odd.at(0x0B19B5D5u) == 0x45AB7E764CE674A0ull);
 }
 
+// A pick made where VISE sees no load comes back at the next start; a load it does see decides alone.
+void play_as_pick_without_a_seen_load_comes_back()
+{
+    const extshops::PlayAsPicks unseen{{0x3F959856u, 0x95FDE9269319160Eull}};
+    const extshops::PlayAsPicks saved{{0x0B19B5D5u, 0x45AB7E764CE674A0ull}};
+    const std::string blob = extshops::play_as_picks_text(saved);
+    CHECK(extshops::play_as_picks_of_load(0, true, "", unseen) == unseen);
+    CHECK(extshops::play_as_picks_of_load(0, false, blob, unseen) == saved);
+    CHECK(extshops::play_as_picks_of_load(0, false, "", unseen).empty()); // back to itself, not saved yet
+    CHECK(extshops::play_as_picks_of_load(1, true, "", unseen).empty());
+    CHECK(extshops::play_as_picks_of_load(1, false, blob, unseen) == saved);
+}
+
 // An NPC garment hangs on the racks of its kind for its body, and a store sells it when its style fits the store's
 // (or every store, with every_store); a garment and a store of the other body never meet.
 // Every NPC garment has a name, the table is sorted, and no two items share a full name (base and number), but for
@@ -3852,6 +3865,7 @@ int main()
     played_body_comes_from_the_lead_or_the_ped();
     mod_api_answers_and_hands_over_after_a_reload();
     play_as_picks_round_trip();
+    play_as_pick_without_a_seen_load_comes_back();
     men_seldom_get_long_hair();
     the_menus_camera_keeps_the_head_below_the_tabs();
     npc_garments_cost_what_their_kind_costs();

@@ -430,7 +430,9 @@ weibliche.
 - **Nur Figuren, die du getroffen hast (Only characters you have met):** Ist diese Einstellung an, enthält die Liste
   nur Figuren, die du in der Story schon getroffen hast. Kommt eine neue Figur dazu, erscheint eine Meldung. In der
   Voreinstellung Immersive ist sie an, in den anderen aus
-- Deine Wahl wird pro Spielstand gespeichert, für Jason und Lucia getrennt
+- Deine Wahl wird pro Spielstand gespeichert, für Jason und Lucia getrennt. Auf Larp More Better 0.9 bekommt VISE 1.0.1
+  nicht mit, wenn das Spiel speichert oder lädt: Bis VISE aktualisiert ist, gilt deine Wahl dort für alle Spielstände.
+  NPC-Kleidung in Outfits, die du im Kleiderschrank gespeichert hast, kann dort nach einem Neustart fehlen
 - **Andere Mods:** Play as ist deaktiviert, solange Protagonist Swap oder Modmee geladen ist. Die Seite zeigt dann,
   welcher Mod der Grund ist. Neben [Kerosene](#kerosene) funktioniert es, Kerosenes Körper-Regler haben dann aber
   kaum oder keine Wirkung
