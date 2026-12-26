@@ -63,6 +63,7 @@
 #include "styles/kept_lists.hpp"
 #include "styles/look_backup_file.hpp"
 #include "game/own_save_blobs.hpp"
+#include "ui/pad_reading_table.hpp"
 #include "styles/play_as_picks.hpp"
 #include "styles/stage_aim.hpp"
 #include "game/game_image.hpp"
@@ -2577,6 +2578,28 @@ void own_save_blobs_follow_the_loaded_save()
     CHECK(blobs.get("styles").generation == 3);
 }
 
+// The runner's table of a pad reading: the keyboard's and the gamepad's answers stand out, all the rest is one "no".
+void the_pad_reading_table_is_told_by_its_form()
+{
+    constexpr uintptr_t kNo = 0x1100;
+    uintptr_t table[extshops::kReadingMethods];
+    for (size_t i = 0; i < extshops::kReadingMethods; ++i)
+        table[i] = i < extshops::kReadingFirstOther ? 0x1000 + i : kNo;
+    const auto is_code = [](uintptr_t at) { return at >= 0x1000 && at < 0x2000; };
+    CHECK(!extshops::is_pad_reading_table(table, is_code)); // answers nothing
+    table[extshops::kReadingKeyCount] = 0x1200;
+    table[extshops::kReadingKeyState] = 0x1300;
+    table[extshops::kReadingGamepadState] = 0x1400;
+    CHECK(extshops::is_pad_reading_table(table, is_code));
+    table[extshops::kReadingGamepadState] = 0x5000; // no code
+    CHECK(!extshops::is_pad_reading_table(table, is_code));
+    table[extshops::kReadingGamepadState] = 0x1300; // the keyboard's
+    CHECK(!extshops::is_pad_reading_table(table, is_code));
+    table[extshops::kReadingGamepadState] = 0x1400;
+    table[extshops::kReadingFirstOther + 1] = 0x1500; // answers something else too
+    CHECK(!extshops::is_pad_reading_table(table, is_code));
+}
+
 // "New Game" reads no save: nothing of the one before may go into the new story, and that save loaded again is a new
 // load with its own blobs.
 void a_new_story_takes_nothing_of_the_save_before()
@@ -3927,6 +3950,7 @@ int main()
     play_as_pick_without_a_seen_load_comes_back();
     own_save_blobs_follow_the_loaded_save();
     a_new_story_takes_nothing_of_the_save_before();
+    the_pad_reading_table_is_told_by_its_form();
     own_save_blobs_survive_a_hot_reload();
     men_seldom_get_long_hair();
     the_menus_camera_keeps_the_head_below_the_tabs();

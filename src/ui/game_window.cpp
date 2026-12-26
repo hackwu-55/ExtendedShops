@@ -7,6 +7,7 @@
 #include "ui/game_window.hpp"
 
 #include "ui/input_device.hpp"
+#include "ui/pad_press.hpp"
 
 #include <utility>
 
@@ -133,9 +134,10 @@ bool grab_screen_area(const RECT& area, std::vector<uint8_t>& bgra)
 
 void SentKey::send(WORD vk)
 {
-    if (down_)
-        key_event(down_, true);
-    key_event(vk, false);
+    release();
+    on_pad_ = last_input_device() == InputDevice::Controller && game_is_foreground() && pad_press(vk);
+    if (!on_pad_)
+        key_event(vk, false);
     input_device_ignore_keys(400); // 0.32.138 (16:07: panel always showed the keyboard keys)
     down_ = vk;
     down_at_ = GetTickCount64();
@@ -143,10 +145,19 @@ void SentKey::send(WORD vk)
 
 void SentKey::release_tick()
 {
-    if (down_ && GetTickCount64() - down_at_ >= 40) {
+    if (GetTickCount64() - down_at_ >= 40)
+        release();
+}
+
+void SentKey::release()
+{
+    if (!down_)
+        return;
+    if (on_pad_)
+        pad_release();
+    else
         key_event(down_, true);
-        down_ = 0;
-    }
+    down_ = 0;
 }
 
 } // namespace extshops

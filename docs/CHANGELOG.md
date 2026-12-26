@@ -79,6 +79,12 @@ Restart needed: yes
   - <details><summary>Fixed the preview in the tattoo studio losing the bought piercing and the eyebrows after a purchase</summary>
     <sub><i>Lucia or Jason also stood there in their own clothes when the piercings or head tattoos were opened.</i></sub>
     </details>
+  - Fixed a bald head in the tattoo studio's previews after its head tattoos or piercings had been open
+  - <details><summary>Fixed the tattoo camera not changing, or only after a second, on Larp More Better</summary>
+    <sub><i>With the runner's keyboard and mouse switched off the mod could not refresh the view. It works with the pad
+    now.</i></sub>
+    </details>
+  - Fixed "New Game" taking over bought styles and Play as of the save played before
   - Fixed bought styles made for the other character sometimes staying off until the next game start
   - <details><summary>Fixed styles made for the other character being shown wrong until the tile was looked at again</summary>
     <sub><i>A style that is still being fitted to Jason or Lucia is left off, with "Fitting this style to Jason...", and

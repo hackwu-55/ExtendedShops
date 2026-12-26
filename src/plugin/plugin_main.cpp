@@ -42,6 +42,7 @@
 #include "ui/folder_pick.hpp"
 #include "ui/menu_sound.hpp"
 #include "ui/own_tones.hpp"
+#include "ui/pad_press.hpp"
 
 #include <algorithm>
 #include <iterator>
@@ -1611,6 +1612,7 @@ VISE_PLUGIN_SHUTDOWN(const vise_host_api_v1* host)
     extshops::play_stats_save();
     extshops::kept_styles_shutdown();
     extshops::own_save_writer_stop();
+    extshops::pad_release();
     extshops::npc_outfits_shutdown(); // the next copy gives the held outfits back (hot reload)
     extshops::convert_shutdown();
     extshops::stop_own_tones();

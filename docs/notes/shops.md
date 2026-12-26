@@ -282,6 +282,11 @@ Part of the [modding notes](../modding-notes.md) (GTA VI 1.0.2.1, RVAs in `game_
 - A step (V / View) puts the variant on the shop's preview ped in place: a copy of what the ped wears, the group's other
   kits out, the variant in, loaded, applied; the text field gets a label of the variant's own (the menu looks a text up
   only when the label changes). Before, the mod moved the focus one tile off and back. Untested in the game when written.
+- A tile hop (the menu one tile on and back, for the studio's camera and after a hot reload) is a press the mod makes.
+  Arrow keys reach the game only where the runner passes the keyboard on: Larp More Better with `kbm_enabled = false`
+  does not (2026-12-26: `STYL-W07` at every pick). For a player with a pad the press therefore goes into what the game
+  reads of the pad: `IGameInputReading::GetGamepadState`, slot 22 of the runner's method table (`larp_runtime.dll`
+  0.9.1: table `+0x18A90B8`, one match), changed only while the button is held (`ui/pad_press.cpp`).
 - The key symbol in the name covered the number of the tile counter: the menu seems to measure the line without the
   symbol (read from one picture, not from code). No-break spaces behind it make the room.
 

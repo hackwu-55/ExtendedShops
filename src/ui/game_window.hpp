@@ -38,7 +38,8 @@ private:
 // The game window's dots per inch (96 = 100 % display scale; 0 when Windows cannot say).
 unsigned game_window_dpi();
 
-// A key the mod presses for the player (the tile hops). The game samples keys per frame, so the key is held and
+// An arrow the mod presses for the player (the tile hops): the D-pad's for a player with a pad (ui/pad_press.hpp), else
+// the key. The game samples keys per frame, so the key is held and
 // released 40 ms later: call release_tick() every tick. Nothing is pressed while another program is in front.
 class SentKey {
 public:
@@ -46,7 +47,10 @@ public:
     void release_tick();
 
 private:
+    void release();
+
     WORD down_ = 0;
+    bool on_pad_ = false;
     uint64_t down_at_ = 0;
 };
 
