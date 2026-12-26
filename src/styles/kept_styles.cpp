@@ -919,7 +919,7 @@ void kept_styles_tick(const vise::Host& host, double dt)
     tick_step("look");
     if (g_state != Dress::Loading)
         shop_ped_off_check();
-    renew_own_face_after_remove(current_player_ped());
+    swap_used_up_makeup_for_own_face(current_player_ped());
     tied_hair_beside_tick();
     // In the studio every tick, also while a look of the mod loads; elsewhere in the look round below.
     const bool tied_hair_now = tied_hair_every_tick();

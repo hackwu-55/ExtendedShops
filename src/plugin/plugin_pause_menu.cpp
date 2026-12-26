@@ -54,6 +54,7 @@ std::atomic<int> g_pause_foreign{0};
 constexpr uint64_t kPauseFlags = 0x720E1FEEB8C2F549ull;     // MISC::_GET_PAUSE_STATE_FLAGS() -> int, > 0 while paused
 constexpr uint64_t kCloseAllUiApps = 0xDCF3A5ED52848F08ull; // UIAPPS::_CLOSE_ALL_UIAPPS()
 // The close call needs no wait for the closing press (an Esc key did, dev.171): it goes out once the window is closed.
+// Sent once more if the game is still paused: a workaround, some runners stop the mod's tick in the pause menu.
 constexpr uint64_t kCloseAgainMs = 800, kLeaveGiveUpMs = 3000;
 void (*g_after_leave)() = nullptr; // the tool waiting for the game to run again; plugin thread
 uint64_t g_leave_since = 0;        // window closed for the tool (0: nothing waits)

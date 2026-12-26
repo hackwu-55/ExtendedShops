@@ -245,7 +245,9 @@ void follow_wheel(EntityHandle ped, uint32_t model, const LeadLook& l)
     stop_marking_garment_if_among(model, off);
 }
 
-// Once after a load: what the game took off again goes on again.
+// Once after a load: what the game took off again goes on again. A workaround from the time NPC garments lost their worn
+// mark: since 1.3.3 they keep it, and none of 25 loads of a test day needed this. It can go once a release has shown no
+// STYL-W29.
 void check_garments_after_load(EntityHandle ped, uint32_t model, LeadLook& l)
 {
     if (!l.load_check || GetTickCount64() < l.load_check || garment_is_being_marked() || garments_check_waits())
@@ -259,7 +261,8 @@ void check_garments_after_load(EntityHandle ped, uint32_t model, LeadLook& l)
     std::erase_if(lost, [&](uint32_t kit) { return has(l.late, kit) || !inventory_item_count(inv, kit); });
     if (lost.empty())
         return;
-    log("after the load: the game took worn NPC garments off again, put on once more:%s", keys_text(lost).c_str());
+    warn(LogArea::Styles, "STYL-W29", "after the load: the game took worn NPC garments off again, put on once more:%s",
+         keys_text(lost).c_str());
     l.late.insert(l.late.end(), lost.begin(), lost.end());
 }
 

@@ -117,6 +117,11 @@ bool style_group_of(uint32_t key, StyleGroup& group)
 
 bool is_virtual_item(uint32_t key) { return is_virtual_hair(key) || virtual_style_index(key) != SIZE_MAX; }
 
+bool holds_virtual_item(const std::vector<uint32_t>& kits)
+{
+    return std::any_of(kits.begin(), kits.end(), is_virtual_item);
+}
+
 uint32_t virtual_template(uint32_t key)
 {
     if (is_virtual_hair(key))

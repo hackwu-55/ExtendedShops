@@ -555,28 +555,6 @@ bool put_own_hair_on_bare_head(EntityHandle ped, uint32_t model)
     return true;
 }
 
-// The look the mod loads is a copy of the ped: a kit the game had not streamed in yet when it was copied is not in
-// it, and the load takes it off. At a game start the hairstyle went that way (dev.57, 2026-12-15 08:25:08) and the
-// head stayed bare until never_leave_head_bare put the own hairstyle on 15 s later. The hairstyle worn before the
-// load goes on again right away.
-bool put_back_hair_lost_in_load(EntityHandle ped, uint32_t model)
-{
-    std::vector<uint32_t> before = std::move(g_hair_before_load);
-    g_hair_before_load.clear();
-    std::vector<uint32_t> on, parts;
-    if (before.empty() || shop_menu_open() || g_random_on.load() || !ped_worn_kits(ped, on, parts) ||
-        std::any_of(on.begin(), on.end(), is_hair_kit))
-        return false;
-    std::erase_if(before, [](uint32_t k) { return !kit_in_store_now(k); });
-    if (before.empty())
-        return false;
-    log("dressing: the hairstyle %08X the player wore went missing in the look the mod loaded: put on again",
-        before[0]);
-    g_put_on_extra.insert(g_put_on_extra.end(), before.begin(), before.end());
-    start_dressing(ped, model, true);
-    return true;
-}
-
 // The save keeps one hairstyle per character: with a hairstyle of the game still marked worn in the inventory beside
 // the kept NPC hairstyle, the game's came back after loading (CNF log 2026-12-14 13:13:28: Jason's 1DB87671, put on
 // as own hair earlier, back instead of the kept 119F64E5; Lucia, with no game hairstyle item, kept hers). Like the

@@ -414,7 +414,7 @@ uint8_t style_face_parts(const std::vector<uint32_t>& kits);
 // Takes the character's base lashes (face bit 1) and brows (bit 2) out of a look; answers how many were in it
 size_t leave_base_face_kits_out(uint32_t coll, uint8_t face);
 void start_dressing(EntityHandle ped, uint32_t model, bool refresh = false);
-void renew_own_face_after_remove(EntityHandle ped); // kept_styles_character_steps.cpp, a tick step
+void swap_used_up_makeup_for_own_face(EntityHandle ped); // kept_styles_character_steps.cpp, a tick step
 // Kits just taken off the player: dressings of the next seconds leave them out of their copy of the ped, which the
 // game has not worked the removal into yet. Script thread only.
 void note_just_taken_off(uint32_t model, const std::vector<uint32_t>& kits);
@@ -1358,7 +1358,6 @@ bool refresh_look_after_game_start(const vise::Host& host, EntityHandle ped, uin
 bool do_what_was_asked(const vise::Host& host, EntityHandle ped, uint32_t model);
 bool refit_worn_styles(EntityHandle ped, uint32_t model, double dt);
 bool put_own_hair_on_bare_head(EntityHandle ped, uint32_t model);
-bool put_back_hair_lost_in_load(EntityHandle ped, uint32_t model);
 bool unmark_game_hair_beside_kept_hair(uint32_t model);
 void tell_copies_both_characters_styles(uint32_t model);
 void note_other_characters_ped(const vise::Host& host, uint32_t model);
@@ -1400,7 +1399,6 @@ namespace extshops {
 
 EntityHandle player_ped(const vise::Host& host);
 extern int g_start_refresh;
-extern std::vector<uint32_t> g_hair_before_load;
 EntityHandle companion_ped(uint32_t& model);
 EntityHandle companion_ped(uint32_t& model);
 
