@@ -71,6 +71,8 @@ entry of their own: what they change waits under [Unreleased] for the next relea
     <sub><i>There is room for four. If they are taken, ExtendedShops is found under "VISE Plugins".</i></sub>
     </details>
 - **Clothing Stores**
+  - Fixed worn NPC clothing showing up only after the loading screen
+  - Fixed the preview at racks showing a jacket the store had hidden, which was then not worn after the purchase
   - <details><summary>Fixed a mask coming back at every change of clothes after it was taken off or pulled down</summary>
     <sub><i>Since 1.3.2 a mask worn once, also one from a mission, went on again with every hat, pair of glasses or
     outfit.</i></sub>

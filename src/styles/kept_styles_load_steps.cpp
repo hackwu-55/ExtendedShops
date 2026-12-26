@@ -149,17 +149,40 @@ std::vector<uint32_t> styles_the_load_left_off(EntityHandle ped, uint32_t model)
     return missing;
 }
 
-// So bought hair is there when the picture opens. The dressing after the load comes all the same, for the clothes.
+// The mod's look for the lead behind the loading screen while the game loads it
+struct LookBehindScreen {
+    uint32_t coll = 0;
+    EntityHandle ped{};
+    uint32_t game_looks = 0; // put on by the game before it
+};
+LookBehindScreen g_behind_screen;
+
+// Its models can take longer than a look round; each round of the loading screen would give it up else. Not once the game
+// has put on another look.
+bool look_behind_screen_still_loads(EntityHandle ped)
+{
+    return g_state == Dress::Loading && g_coll && g_coll == g_behind_screen.coll && ped == g_behind_screen.ped &&
+           looks_put_on_the_player() == g_behind_screen.game_looks;
+}
+
+// So bought hair and clothes are there when the picture opens. The dressing after the load comes all the same, for what
+// has no kit until then.
 void dress_behind_loading_screen(EntityHandle ped, uint32_t model, bool loading)
 {
     static DressedBehindScreen game;
     if (!game.step(loading, looks_put_on_the_player()) || !ped.valid() || !is_lead_model(model))
         return;
-    const std::vector<uint32_t> missing = styles_the_load_left_off(ped, model);
-    log("behind the loading screen: the game has dressed the lead, bought styles it left off:%s",
-        keys_text(missing).c_str());
-    if (!missing.empty())
-        start_dressing(ped, model, true);
+    const std::vector<uint32_t> styles = styles_the_load_left_off(ped, model),
+                                garments = garments_the_load_left_off(ped, model);
+    std::vector<uint32_t> missing = styles;
+    std::copy_if(garments.begin(), garments.end(), std::back_inserter(missing), kit_in_store_now);
+    if (!game.not_tried_yet(missing))
+        return;
+    log("behind the loading screen: the game has dressed the lead, bought styles it left off:%s; NPC garments:%s",
+        keys_text(styles).c_str(), keys_text(garments).c_str());
+    put_garments_on_with_dressing(ped, model, garments);
+    start_dressing(ped, model, true);
+    g_behind_screen = {g_state == Dress::Loading ? g_coll : 0, ped, looks_put_on_the_player()};
 }
 
 } // namespace
@@ -168,6 +191,8 @@ bool settle_after_load_or_new_ped(EntityHandle ped, uint32_t model, bool loading
 {
     static LoadSettle settle;
     if (double waited = 0.0; settle.step(loading, !ped.valid() || !(ped == g_last_ped), waited)) {
+        if (loading && look_behind_screen_still_loads(ped))
+            return true;
         if (loading) {
             drop_garment_mark_before_load();
             worn_look_load_begins();

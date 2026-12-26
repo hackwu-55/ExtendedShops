@@ -1909,6 +1909,10 @@ std::string costliest_item_natives()
     if (I == g_remove_outfit_item && c->arg_count >= 2 && c->args && c->result && !is_own_code(caller)) {
         note_own_kits_taken(low(c->args[0]), low(c->args[1]), call_again_for_own_kits(I, c, 1, OwnKitCall::Every));
         note_jewellery_taken_out(low(c->args[0]), low(c->args[1]));
+        // A T-shirt rack hides the jacket; the mod put it back on the preview, and the purchase went without it
+        // (2026-12-26 17:35).
+        if (rack_kit_asked_for())
+            note_store_look_piece_out(low(c->args[0]), low(c->args[1]));
     }
     if (I == g_remove_kit_from_ped && c->arg_count >= 3 && c->args && c->result && !is_own_code(caller))
         call_again_for_own_kits(I, c, 2, OwnKitCall::Every);

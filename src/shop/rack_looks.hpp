@@ -19,6 +19,8 @@ namespace extshops {
 
 // The store put a piece into a look (its item with the way of wearing in the high half). Any thread.
 void note_store_look_piece(uint32_t look, uint64_t item);
+// The store took the piece out of the look again (the jacket hidden with "Show/Hide" or at a T-shirt rack). Any thread.
+void note_store_look_piece_out(uint32_t look, uint32_t kit);
 // The store asked for a look with this garment on top. Any thread.
 void note_store_look_garment(uint32_t look, uint32_t garment);
 // The pieces of the newest look the store built for `garment`, without the garment itself. Empty: none known.

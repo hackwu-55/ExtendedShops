@@ -53,6 +53,14 @@ void note_store_look_piece(uint32_t look, uint64_t item)
         pieces.push_back(item);
 }
 
+void note_store_look_piece_out(uint32_t look, uint32_t kit)
+{
+    std::lock_guard<SafeMutex> g(g_looks_mutex);
+    const auto at = std::find_if(g_looks.begin(), g_looks.end(), [&](const StoreLook& l) { return l.look == look; });
+    if (at != g_looks.end())
+        std::erase_if(at->pieces, [&](uint64_t item) { return kit_of(item) == kit; });
+}
+
 void note_store_look_garment(uint32_t look, uint32_t garment)
 {
     std::lock_guard<SafeMutex> g(g_looks_mutex);

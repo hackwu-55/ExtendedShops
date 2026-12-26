@@ -204,6 +204,7 @@ Part of the [modding notes](../modding-notes.md) (GTA VI 1.0.2.1, RVAs in `game_
   1.3.1-dev.4311): a shirt bought while the jacket is hidden takes the jacket off, a shirt of the game's own just like an
   NPC's (its worn mark is gone before the mod reads the marks); bought while it shows, the jacket stays on. The key goes
   round jacket, T-shirt, nothing; at "T-shirt" the game lays the T-shirt worn last under the shirt, and it stays on.
+  A T-shirt rack opens with the jacket hidden: it puts the jacket into each tile's look and takes it out again.
 - An NPC shirt can poke through a jacket: the game's shirts have models of their own for under a jacket (part tags), the
   NPC shirts tried (`24890903`, `052AE6B1`, `499964A2`) have none.
 - Every real jacket, the game's or an NPC's, is of kit category `B82D0DBA`; bags, straps, armour, badges and aprons on
