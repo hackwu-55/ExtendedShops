@@ -1814,6 +1814,18 @@ void the_kits_of_a_worn_makeup_are_not_booked_from_a_look()
     CHECK(extshops::plan_look_booking({kHair, kSkin, kJasonsBrows, kJasonsLashes, kLips}, items, {kBrows}, is_own)
               .renamed.size() == 2);
 
+    // Lucia takes the NPC brows off she just bought (2026-12-26 18:44:44.536): the look booked before they are off her
+    // put them back into the inventory
+    constexpr uint32_t kNpcBrows = 0x06A6DFCFu;
+    auto taken_off = extshops::plan_look_booking({kSkin, kNpcBrows, kHair}, {}, {}, is_own);
+    CHECK(extshops::leave_removed_styles_out(taken_off, {kSkin, kNpcBrows, kHair}, {kNpcBrows, kPiercing}) == 1);
+    CHECK(taken_off.no_items == std::vector<uint32_t>{kNpcBrows});
+    // the same for a style drawn by an own kit, which counts as owned while it is on the kept list
+    const std::vector<uint32_t> fitted_look = {kSkin, kNpcBrows ^ 0x7F4A7C15u, kItsOwnKit};
+    auto fitted_off = extshops::plan_look_booking(fitted_look, {}, {kNpcBrows, kFittedPiercing}, is_own);
+    CHECK(extshops::leave_removed_styles_out(fitted_off, fitted_look, {kNpcBrows}) == 0);
+    CHECK(fitted_off.renamed.size() == 1 && fitted_off.renamed[0].kit == kFittedPiercing);
+
     // A load asks before the inventory can name the worn make-up: every one's kits count, none is cut off
     const std::vector<uint32_t> all = extshops::npc_styles_in_game_items();
     CHECK(all.size() <= extshops::kMostKitsHiddenByALoad);

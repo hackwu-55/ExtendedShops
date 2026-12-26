@@ -347,6 +347,8 @@ void kept_styles_redress_now();
 std::vector<uint32_t> kept_style_kits();
 // The styles bought for one player model (the mod API, plugin/mod_api.hpp).
 std::vector<uint32_t> kept_styles_of_model(uint32_t model);
+// The styles taken off in the shop visit going on and not bought again since (any thread, no game calls).
+std::vector<uint32_t> styles_removed_in_shop();
 // For the mod API too (any thread, no game calls): the bought styles the mod puts on in the save loaded now (without
 // slots another mod's look took), a style's ES_STATE_* flags, whether two kits take the same place on the body, and
 // a count that goes up whenever any of that may have changed.
