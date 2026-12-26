@@ -85,7 +85,7 @@ The full list is in the [changelog](docs/CHANGELOG.md).
 | You need | |
 |---|---|
 | **Game** | GTA VI build 1.0.2.1. The mod does not work on other builds. Single player only |
-| **Runner** | A larp-based runner. Tested on Larp More Better 0.8.1 and LarpCity v1.4-rc.1. Vodka 0.7.6 was tested up to ExtendedShops 1.3.2 |
+| **Runner** | A larp-based runner. Tested on Larp More Better 0.9.1 and LarpCity v1.4-rc.1. Vodka 0.7.6 was tested up to ExtendedShops 1.3.2 |
 | **VISE** | 0.9.8 or newer; the setup can install it |
 | **Other mod loaders** | Only VISE is tested. ViceHook (Kerosene) and others are used at your own risk and can cause bugs |
 

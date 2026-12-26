@@ -17,7 +17,9 @@ entry of their own: what they change waits under [Unreleased] for the next relea
 - Fixed hairstyles with strands in the face or floating at the temples
 - Fixed masks, hats and glasses that came back after they were taken off
 - The tattoo studio ties back Jason's or Lucia's own hairstyle
-- The mod starts on Anachronic and other runners based on Hustler
+- The mod starts on Larp More Better 0.9, Anachronic and other runners based on Hustler
+- Note for Larp More Better 0.9: the pause menu row "ExtendedShops" is missing until VISE is updated. Open the menu
+  with Ctrl + M or R3 + D-pad right
 - Needs VISE 0.9.8 or newer
 
 Restart needed: yes
@@ -116,6 +118,11 @@ Restart needed: yes
   - <details><summary>Fixed the mod switching itself off on Anachronic and other runners based on Hustler</summary>
     <sub><i>The log said "game image 1.0.2.1 not found" although the game was the right version. These runners need
     VISE 1.0.0 or newer.</i></sub>
+    </details>
+  - <details><summary>Fixed the mod switching itself off on Larp More Better 0.9</summary>
+    <sub><i>This version loads mods from the folder of the new larp.exe, no longer from <code>bin</code>. Run the Setup
+    once more, it finds the new folder. VISE 1.0.1 cannot add its pause menu rows there yet, so "ExtendedShops" is
+    missing from the pause menu until VISE is updated. The menu opens with Ctrl + M or R3 + D-pad right.</i></sub>
     </details>
   - Fixed imported characters of Modmee being blocked
 

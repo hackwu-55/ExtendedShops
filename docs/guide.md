@@ -51,7 +51,7 @@ works inside. The [README](../README.md) is the short version. The
 | | |
 |---|---|
 | **Game** | GTA VI, Xbox Series build **1.0.2.1**. On other builds the mod does not work: it compares the game's code before every change and leaves it unchanged if it does not match. Single player only |
-| **Runner** | A larp-based runner: Larp More Better (tested with 0.8.1) or LarpCity (tested with v1.4-rc.1). Vodka 0.7.6 was tested up to ExtendedShops 1.3.2. The setup also finds other larp forks and marks them as untested |
+| **Runner** | A larp-based runner: Larp More Better (tested with 0.9.1) or LarpCity (tested with v1.4-rc.1). Vodka 0.7.6 was tested up to ExtendedShops 1.3.2. The setup also finds other larp forks and marks them as untested |
 | **[VISE](https://github.com/letilav0/VISE)** | **0.9.8** or newer. With an older VISE the mod still loads and asks you to update VISE at every game start. The setup program installs or updates VISE for you |
 | **Other mod loaders** | The mod is tested only with VISE. Other loaders such as ViceHook (used by Kerosene) are untested. Using them together with ExtendedShops is at your own risk and can cause bugs, for example with the controller |
 | **Optional** | `vise-menu.asi` (comes with VISE): its <kbd>F4</kbd> menu has an entry that opens the mod's menu |
@@ -1417,7 +1417,7 @@ program is in the subfolder `target\release`.
 ### ExtendedShops is missing from the pause menu
 
 Open the menu with <kbd>Ctrl</kbd> + <kbd>M</kbd> or <kbd>R3</kbd> + D-pad right. The pause menu row needs VISE 0.9.8 or
-newer.
+newer. On Larp More Better 0.9 VISE 1.0.1 cannot add it yet: it comes back with an update of VISE.
 
 ### Shops and styles
 

@@ -52,7 +52,7 @@ der Mod innen funktioniert. Die [README](README.de.md) ist die Kurzfassung. Im
 | | |
 |---|---|
 | **Spiel** | GTA VI, Xbox-Series-Build **1.0.2.1**. Auf anderen Builds funktioniert der Mod nicht: Er vergleicht vor jeder Änderung den Code des Spiels und lässt ihn unverändert, wenn er nicht übereinstimmt. Nur für den Einzelspieler |
-| **Runner** | Ein larp-basierter Runner: Larp More Better (getestet mit 0.8.1) oder LarpCity (getestet mit v1.4-rc.1). Vodka 0.7.6 wurde bis ExtendedShops 1.3.2 getestet. Das Setup findet auch andere larp-Forks und zeigt sie als ungetestet |
+| **Runner** | Ein larp-basierter Runner: Larp More Better (getestet mit 0.9.1) oder LarpCity (getestet mit v1.4-rc.1). Vodka 0.7.6 wurde bis ExtendedShops 1.3.2 getestet. Das Setup findet auch andere larp-Forks und zeigt sie als ungetestet |
 | **[VISE](https://github.com/letilav0/VISE)** | **0.9.8** oder neuer. Mit einem älteren VISE wird der Mod noch geladen, fordert dich aber bei jedem Spielstart auf, VISE zu aktualisieren. Das Setup-Programm installiert oder aktualisiert VISE für dich |
 | **Andere Mod-Loader** | Der Mod ist nur mit VISE getestet. Andere Loader wie ViceHook (von Kerosene verwendet) sind ungetestet. Die Nutzung zusammen mit ExtendedShops geschieht auf eigene Gefahr und kann Fehler auslösen, zum Beispiel bei der Steuerung mit dem Controller |
 | **Optional** | `vise-menu.asi` (gehört zu VISE): dessen <kbd>F4</kbd>-Menü hat einen Eintrag, der das Menü des Mods öffnet |
