@@ -40,6 +40,8 @@ void shop_tabs_asked(ShopMenuKind kind);
 // The same for a list of tiles. False: the wardrobe's lists, read in the background while a shop's menu is open. About
 // 2 s after a purchase the game walks them (shared.cs func_85F83A).
 bool shop_list_asked(ShopMenuKind kind);
+// Whether a list of this type, once taken (above), says that the lead is no longer in a tattoo studio.
+bool ends_studio_visit(uint32_t type);
 
 // The focused tile, every tick (0 = none). `closed`: the script just took its focus key away, as when a menu closes.
 void shop_menu_focus(bool focused, bool closed);

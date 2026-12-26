@@ -32,6 +32,7 @@ entry of their own: what they change waits under [Unreleased] for the next relea
     nail salons and clothing stores have the grid now, every other shop looks and plays like in the game.</i></sub>
     </details>
 - **Barber and Tattoo Studio**
+  - Fixed the tied-back hair of the tattoo studio going on in the wardrobe and staying on
   - <details><summary>Fixed Jason or Lucia wearing pieces made for the other one, such as an earring at the throat</summary>
     <sub><i>A piece that is not fitted to the body comes off. If you bought it, it goes on as soon as it is
     fitted.</i></sub>

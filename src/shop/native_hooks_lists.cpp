@@ -768,9 +768,6 @@ void answer_set_entries(NativeCallContext* c)
         set_current_studio(type);
         face_list = node == kHeadSignatureNode && g_last_studio_node.load() == kHeadNeckNode;
         note_studio_node(type, node);
-    } else if (style_shop) {
-        set_current_studio(0);
-        g_head_neck_open.store(false, std::memory_order_relaxed);
     }
     if (style_shop)
         on_style_shop_visit();
@@ -1124,6 +1121,11 @@ void tell_layout_which_menu_opens(uint32_t type)
     static bool told = false; // once per walk through the wardrobe's lists (tree lock held)
     const ShopMenuKind kind = menu_kind_of(type);
     const bool taken = shop_list_asked(kind);
+    // The wardrobe after a studio counted as its Head & Neck: Jason got the tied-back hair there (2026-12-26 17:17:05)
+    if (taken && ends_studio_visit(type)) {
+        set_current_studio(0);
+        g_head_neck_open.store(false, std::memory_order_relaxed);
+    }
     if (kind == ShopMenuKind::Mod) {
         item_texts_show_colour_keys(true);
     } else if (kind == ShopMenuKind::Wardrobe && taken) {
