@@ -338,6 +338,11 @@ uint32_t look_with(EntityHandle ped, uint32_t was, uint32_t kit, bool load, uint
         for (const uint32_t out : {was, also_out})
             if (out && out != kit)
                 remove_collection_item(coll, out);
+        // What stood in for a garment that was not ready (native_aliases.cpp) makes room for it now
+        for (const uint32_t garment : {was, also_out, tile, kit})
+            for (const uint32_t out : stand_ins_of(garment))
+                if (out != kit)
+                    remove_collection_item(coll, out);
         // One top at a time, as on a tile the store dresses itself: the lead's own shirt showed through the tile's
         // tank top (self-test 2026-12-22, 05CD0524 and 164E605B).
         std::vector<uint32_t> worn, parts;

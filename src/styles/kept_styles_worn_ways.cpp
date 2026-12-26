@@ -136,3 +136,17 @@ bool insert_as_worn(uint32_t coll, uint32_t model, uint32_t kit)
 }
 
 } // namespace extshops::kept_styles_parts
+
+namespace extshops {
+
+std::vector<std::pair<uint32_t, uint32_t>> ways_worn_now(EntityHandle ped, const std::vector<uint32_t>& kits)
+{
+    std::vector<std::pair<uint32_t, uint32_t>> worn;
+    const auto on = kept_styles_parts::ways_on(ped);
+    for (const uint32_t kit : kits)
+        if (const auto it = on.find(kit); it != on.end())
+            worn.emplace_back(kit, it->second);
+    return worn;
+}
+
+} // namespace extshops

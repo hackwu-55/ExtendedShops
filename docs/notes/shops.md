@@ -177,7 +177,8 @@ Part of the [modding notes](../modding-notes.md) (GTA VI 1.0.2.1, RVAs in `game_
   the ped, old garment out, new kit in, `load_outfit_collection`, then the request applied once loaded: asked for
   before the load it never came) and writes the new colour's labels into the store's UI fields that hold the
   garment's name and colour line (noted from `_EVENTS_UI_NOTIFY_FIELD_CHANGED`, then notified). 40-140 ms, the
-  focus stays. A preview held back for a late kit is put on the same way. No focus hop is left at the racks.
+  focus stays. A preview held back for a late kit is put on the same way. Meanwhile the
+  worn pieces the store took out of the tile's look stand in it (2026-12-26: no top for the 4 to 7 s of a fitting run). No focus hop is left at the racks.
 
 - What a store leaves out: it keeps an entry only when `IS_SOURCE_LIST_ITEM(item, shop type, store rules, node, 0)`
   says yes. The source list pairs each item with the key of the rack it hangs on, so the node must be the rack. Asked

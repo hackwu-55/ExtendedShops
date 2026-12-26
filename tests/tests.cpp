@@ -2977,6 +2977,26 @@ void store_looks_name_the_pieces_of_a_tile()
     CHECK(store_look_pieces(0x113F8B8Au).empty());
 }
 
+// The worn top taken out for a garment still being fitted goes back into the look, and out again once that one is put on
+// (2026-12-26: Lucia stood at the rack without a top meanwhile)
+void a_worn_top_stands_in_for_a_garment_that_is_not_ready()
+{
+    constexpr uint32_t kLook = 0x00430049, kOther = 0x001B004F, kTop = 0x3E9F341B, kNew = 0x06FE1C6D;
+    CHECK(kits_taken_out_of(kLook).empty());
+    note_store_look_piece_out(kLook, kTop); // the look is a copy of the lead: no piece was put in before
+    note_store_look_piece_out(kLook, kTop);
+    CHECK(kits_taken_out_of(kLook) == std::vector<uint32_t>{kTop});
+    CHECK(kits_taken_out_of(kOther).empty());
+    note_stand_in(kNew, kTop);
+    note_stand_in(kNew, kTop);
+    CHECK(stand_ins_of(kNew) == std::vector<uint32_t>{kTop});
+    CHECK(stand_ins_of(kTop).empty());
+    note_store_look_piece(kLook, (0x44E21C90ull << 32) | kTop); // the store put it in again
+    CHECK(kits_taken_out_of(kLook).empty());
+    forget_store_looks();
+    CHECK(stand_ins_of(kNew).empty());
+}
+
 // A small shop catalog as the game holds it: Jason's wardrobe with Shirts > Casual, Hawaiian, and one rack.
 void wardrobe_groups_get_a_shelf_for_the_npc_garments()
 {
@@ -3960,6 +3980,7 @@ int main()
     only_a_very_long_rack_is_cut_to_the_script_memory();
     item_names_are_sorted_and_unique();
     store_looks_name_the_pieces_of_a_tile();
+    a_worn_top_stands_in_for_a_garment_that_is_not_ready();
     wardrobe_groups_get_a_shelf_for_the_npc_garments();
     npc_hair_knows_the_body_it_is_made_for();
     a_played_body_keeps_its_controls();

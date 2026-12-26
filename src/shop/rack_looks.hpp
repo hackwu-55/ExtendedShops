@@ -25,6 +25,12 @@ void note_store_look_piece_out(uint32_t look, uint32_t kit);
 void note_store_look_garment(uint32_t look, uint32_t garment);
 // The pieces of the newest look the store built for `garment`, without the garment itself. Empty: none known.
 std::vector<uint64_t> store_look_pieces(uint32_t garment);
+// The kits the store took out of this look to make room for its tile's garment.
+std::vector<uint32_t> kits_taken_out_of(uint32_t look);
+// `kit`, worn by the lead, stands in a look for `garment` until that one can be drawn; it goes when the garment is put
+// on in place.
+void note_stand_in(uint32_t garment, uint32_t kit);
+std::vector<uint32_t> stand_ins_of(uint32_t garment);
 void forget_store_looks(); // the menu closed
 
 } // namespace extshops

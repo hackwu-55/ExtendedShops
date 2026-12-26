@@ -117,6 +117,7 @@ Restart needed: yes
   - Fixed moments in which Jason or Lucia could stand there without clothes
   - Removed Nudist Crop Top 3, which was never visible
 - **Play as**
+  - Fixed the lead standing at a clothing rack without a top while a piece is being fitted: the worn one stays on
   - <details><summary>Fixed clothes keeping Jason's or Lucia's shape on most characters, such as a jacket at the hips</summary>
     <sub><i>Clothes were only fitted to characters with a big body. Now they are fitted to the others too, the first
     time a piece is worn or looked at in a store.</i></sub>

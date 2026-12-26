@@ -335,6 +335,8 @@ bool style_waits_for_fit(uint32_t kit);
 bool garment_waits_for_fit(uint32_t kit);
 // Such a garment's preview was held back: it goes on in place once it is fitted. Script thread.
 void hold_garment_until_fitted(uint32_t kit);
+// Those of `kits` the ped wears now, each with its way of wearing (kept_styles_worn_ways.cpp). Script thread.
+std::vector<std::pair<uint32_t, uint32_t>> ways_worn_now(EntityHandle ped, const std::vector<uint32_t>& kits);
 
 // The ped model of an NPC near the player who wears this kit (0: none of them): the outfit to load for a hairstyle
 // the mod does not list yet. Game script thread.

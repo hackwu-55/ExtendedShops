@@ -492,6 +492,32 @@ void try_garment_name_as_template(NativeCallContext* c)
     }
 }
 
+// The store took what the lead wears out of the look to make room for a garment that cannot be drawn yet: it stood
+// there without a top until the fitting run was done, 4 to 7 s (2026-12-26). The worn pieces go back in and stay until
+// the garment is put on in place (rack_colours.cpp, look_with).
+void keep_worn_pieces_meanwhile(const NativeCallContext* c, uint32_t garment)
+{
+    if (c->arg_count < 4)
+        return;
+    const uint32_t look = low(c->args[0]);
+    std::vector<uint32_t> out = kits_taken_out_of(look);
+    // A shirt rack hides the jacket on purpose
+    std::erase_if(out, [&](uint32_t kit) { return kit == garment || (is_jacket(kit) && !is_jacket(garment)); });
+    if (out.empty())
+        return;
+    const bool marked = mark_own_collection_calls(true);
+    for (const auto& [kit, way] : ways_worn_now({c->args[2], c->args[3]}, out)) {
+        if (!insert_kit_with_tag(look, kit, way))
+            continue;
+        note_stand_in(garment, kit);
+        char line[140];
+        std::snprintf(line, sizeof line, "rack look %08X: %08X is not ready, the worn %08X stays on meanwhile", look,
+                      garment, kit);
+        log_info(LogArea::Shop, line);
+    }
+    mark_own_collection_calls(marked);
+}
+
 bool hold_garment_preview_without_kit(NativeCallContext* c)
 {
     if (c->arg_count < 2 || !c->args || (c->args[1] >> 32) != kKitRefTag)
@@ -503,10 +529,13 @@ bool hold_garment_preview_without_kit(NativeCallContext* c)
     if (!is_npc_garment(kit) || !npc_clothing_on() || kit_in_store_now(kit)) {
         if (unfitted && c->result)
             c->result[0] = 1;
+        if (unfitted)
+            keep_worn_pieces_meanwhile(c, kit);
         return unfitted;
     }
     npc_garment_holder_wanted(garment_holder_model(kit), kit, false);
     hold_garment_preview_again(kit);
+    keep_worn_pieces_meanwhile(c, kit);
     if (c->result)
         c->result[0] = 1;
     return true;
@@ -1909,7 +1938,8 @@ std::string costliest_item_natives()
         note_jewellery_taken_out(low(c->args[0]), low(c->args[1]));
         // A T-shirt rack hides the jacket; the mod put it back on the preview, and the purchase went without it
         // (2026-12-26 17:35).
-        if (rack_kit_asked_for())
+        // Not only while a rack is open: the first tile's look is made before the rack asks for its garment.
+        if (is_npc_garment(low(c->args[1])) || is_game_garment(low(c->args[1])))
             note_store_look_piece_out(low(c->args[0]), low(c->args[1]));
     }
     if (I == g_remove_kit_from_ped && c->arg_count >= 3 && c->args && c->result && !is_own_code(caller))
