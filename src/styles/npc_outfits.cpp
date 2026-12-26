@@ -73,6 +73,8 @@ using RequestLoadFn = Request* (*)(Request* out, const Request* request, uint8_t
                                    const void* on_loaded, const void* on_failed);
 
 constexpr double kCheckSeconds = 2.0;
+// Asking again is a workaround: the request names two callbacks (loaded, failed) that would tell, but the layout of the
+// game's 32-byte delegate is not known. It can go once it is.
 constexpr double kAskAgainSeconds =
     30.0;                            // the store lost a model's kits (or never got them): ask again, this far apart
 constexpr int kMostAsksPerModel = 5; // then its kits are taken as not loadable this session

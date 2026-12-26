@@ -750,7 +750,8 @@ namespace {
 // A roll whose look the game was still putting on when random mode ended shows on the ped only after the put-back
 // (rolled styles that came late are dressed once more; self-test 2026-12-22: off 0.5 s after that, 2 make-ups and 5
 // tattoos stayed on, and with their outfits given back the next character was not put on at all). They go out of the
-// look the check loads and lose their mark in the inventory. Hair has its own step. Returns how many.
+// look the check loads and lose their mark in the inventory. Hair has its own step. Returns how many. The check is a
+// workaround: it can go once a look the game is still loading can be called off as random mode ends.
 size_t take_off_rolled_styles_come_late(EntityHandle ped, uint32_t inventory, const LookBackup& b, std::string& line)
 {
     if (shop_menu_open())
@@ -860,8 +861,12 @@ void restore_verify_tick(EntityHandle ped)
                 }
     }
     const size_t late = take_off_rolled_styles_come_late(ped, inventory, b, line);
-    if (inv_on || extra || late)
+    if (inv_on || extra || late) {
+        warn(LogArea::Styles, "STYL-W31",
+             "after a random look %zu styles of the look before were missing and %zu rolled ones still came: put right",
+             inv_on + extra, late);
         start_dressing(ped, b.model, true);
+    }
     log_random("random look: put-back checked: %zu inventory styles and %zu kits were missing, put on again, %zu "
                "rolled ones came late, taken off:%s",
                inv_on, extra, late, line.substr(0, 120).c_str());

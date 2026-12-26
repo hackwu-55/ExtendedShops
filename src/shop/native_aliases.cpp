@@ -9,6 +9,7 @@
 #include "game/safe_lock.hpp"
 #include <unordered_set>
 #include "shop/garment_prices.hpp"
+#include "shop/ask_loop.hpp"
 #include "shop/native_aliases.hpp"
 #include "shop/item_marks.hpp"
 #include "shop/npc_garments.hpp"
@@ -1643,26 +1644,19 @@ std::string costliest_item_natives()
             // Loop guard: a shop that gets the kits of the stand-in beard colour may find the asked style among
             // them and ask for that style's kits again, over and over, until the game's script fails (crashes
             // 2026-12-12 01:43 and 01:49: beard colour D78B3D56 is a part of a game beard colour's outfit). The
-            // fifth ask for the same style within a second is left as the game answers it, and the style is
+            // fifth ask for the same style within one call is left as the game answers it, and the style is
             // recorded so that its sorting can be fixed later.
             // Counted per style: the shop asks for the stand-in's other kits in between (83AA2AEA ... in the
             // log of 01:58), so only the last key would never repeat.
             // Only NPC styles are counted: they are the only keys the mod answers. The game's own kits of the
             // stand-in come up once per tile while the shop builds a tab's looks (Vodka 2026-12-17 09:04:57: 83AA2AEA,
             // 1CA0B427, 95D358B0 flagged as loops), which is no loop.
-            thread_local std::unordered_map<uint32_t, std::pair<int, uint64_t>> t_loop_asks;
+            thread_local AskLoop t_asks;
             bool looping = false;
             if (key && asked && is_virtual_item(key)) {
-                const uint64_t now = GetTickCount64();
-                if (t_loop_asks.size() > 256)
-                    t_loop_asks.clear();
-                auto& [t_loop_count, t_loop_since] = t_loop_asks[key];
-                if (now - t_loop_since > 1000) {
-                    t_loop_count = 0;
-                    t_loop_since = now;
-                }
-                looping = ++t_loop_count > 4;
-                if (t_loop_count == 5) {
+                const int asks = t_asks.count(key, GetTickCount64());
+                looping = asks > AskLoop::kMostAsks;
+                if (asks == AskLoop::kMostAsks + 1) {
                     static SafeMutex told_mutex;
                     static std::unordered_set<uint32_t> told;
                     std::lock_guard<SafeMutex> g(told_mutex);

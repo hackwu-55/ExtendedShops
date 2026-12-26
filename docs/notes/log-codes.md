@@ -62,6 +62,7 @@ The same table is in `src/game/log_codes.hpp`.
 | `STYL-W28` | a style looked at in a shop could not be fitted to the played body: shown as it is, with the "Not fitted" notice | the converter went through it without a result, or got nothing done for a minute: see convert_errors.txt | `src/styles/kept_styles_fit_wait.cpp` |
 | `STYL-W29` | the game took worn NPC clothing off again after a load: put on once more | the clothing had no worn mark in the save, or another mod dressed the lead | `src/styles/kept_styles_worn_look.cpp` |
 | `STYL-W30` | the tied-back hair of the tattoo studio did not come off after the visit: left on | the game refused the look with the own hair; the barber or a game restart helps | `src/styles/kept_styles_tied_hair.cpp` |
+| `STYL-W31` | the look before a random look came back only in part at first: put right a moment later | the game was still loading the last roll as random mode ended | `src/styles/kept_styles_look_backup.cpp` |
 | `RAND-W01` | the random look's face camera could not be made | the game refused a scripted camera | `src/styles/kept_styles_face_camera.cpp` |
 | `RAND-W02` | the clothes could not be saved: nothing was taken off for underwear | the outfit was not readable | `src/styles/kept_styles_underwear.cpp` |
 | `CONV-E01` | esconvert.exe could not be started | file missing (converter\esconvert.exe) or blocked by antivirus | `src/fit/convert.cpp` |

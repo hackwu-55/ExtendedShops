@@ -52,6 +52,7 @@
 #include "shop/rack_memory.hpp"
 #include "shop/rack_looks.hpp"
 #include "shop/wardrobe_shelves.hpp"
+#include "shop/ask_loop.hpp"
 #include "shop/look_booking.hpp"
 #include "shop/style_copies.hpp"
 #include "shop/shop_tabs.hpp"
@@ -1759,6 +1760,18 @@ void install_check_reads_the_setups_lists()
     CHECK(v.loaded.size() == 2 && v.loaded[0] == "ExtendedShops" && v.loaded[1] == "vise-menu");
     CHECK(v.plain.size() == 1 && v.plain[0] == "vi_vignette.asi");
     CHECK(v.errors.size() == 1);
+}
+
+void a_loop_of_asks_is_not_a_fast_player()
+{
+    extshops::AskLoop script, player;
+    int asks = 0;
+    for (int i = 0; i < 5; ++i)
+        asks = script.count(0xD78B3D56u, 1000000);
+    CHECK(asks == extshops::AskLoop::kMostAsks + 1);
+    CHECK(script.count(0x89976E69u, 1000000) == 1); // counted per style
+    for (int i = 0; i < 12; ++i)
+        CHECK(player.count(0x290DA382u, 1000000 + 160u * static_cast<unsigned>(i)) == 1);
 }
 
 // Proven copies point at the style they copy; a "same" group of copy_check.txt hides all but its first style, a
@@ -3779,6 +3792,7 @@ int main()
     the_games_tabs_come_before_the_mods();
     the_mods_tabs_start_in_second_place();
     the_kits_of_a_worn_makeup_are_not_booked_from_a_look();
+    a_loop_of_asks_is_not_a_fast_player();
     a_models_strand_parts_are_read_from_the_games_list();
     copies_leave_one_style_of_each_look();
     zip_holds_its_files();
