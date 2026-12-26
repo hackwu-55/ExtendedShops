@@ -405,14 +405,15 @@ void filter_by_save(uint32_t model, std::vector<uint32_t>& kits, bool tell)
         const bool no_place = !n && !is_free && !booked_back && has_no_inventory_place(inv, kit);
         // Beard and moustache colour share one place: the save holds one, both are worn
         const bool beside = !n && !is_free && !booked_back && worn_beside_held_colour(model, inv, kit);
+        const bool tied_back = !n && !is_free && !booked_back && tied_hair_took_off(model, kit);
         if (tell) {
             char part[40];
-            std::snprintf(part, sizeof part, " %08X:%u%s%s%s%s%s", kit, n,
+            std::snprintf(part, sizeof part, " %08X:%u%s%s%s%s%s%s", kit, n,
                           n && inventory_item_worn(inv, kit) ? "w" : "", is_free ? "f" : "", booked_back ? "b" : "",
-                          no_place ? "n" : "", beside ? "c" : "");
+                          no_place ? "n" : "", beside ? "c" : "", tied_back ? "t" : "");
             line += part;
         }
-        if (n || is_free || booked_back || no_place || beside)
+        if (n || is_free || booked_back || no_place || beside || tied_back)
             held.push_back(kit);
     }
     leave_out_covered_tattoos(held);
@@ -421,7 +422,7 @@ void filter_by_save(uint32_t model, std::vector<uint32_t>& kits, bool tell)
         log("kept styles of model %08X against this save's inventory %08X (style:count, w = worn there):%s%s", model,
             inv, line.c_str(),
             " -- styles with count 0 are not put on (b = being booked back, n = no place, c = worn beside "
-            "the held beard or moustache colour, o = slot of another mod's look)");
+            "the held beard or moustache colour, t = off while the hair is tied back, o = slot of another mod's look)");
     }
 
     {

@@ -326,6 +326,18 @@ bool tied_hair_hides_kit(uint32_t model, uint32_t kit)
     return std::binary_search(beard.begin(), beard.end(), kit);
 }
 
+// The own hair and beard are off the lead only because the mod tied the hair back: the game's inventory counts them 0 until
+// they are back on. Without it they went as "taken out by the player" and every shop look left them out (2026-12-26
+// 21:15: a bald head in the previews until the studio was left). Called without a lock held.
+bool tied_hair_took_off(uint32_t model, uint32_t kit)
+{
+    if (!g_tied_ms.load(std::memory_order_relaxed))
+        return false;
+    std::lock_guard<SafeMutex> g(g_tied_mutex);
+    return (g_real_hair_model == model && wears(g_real_hair, {}, kit)) ||
+           (g_beard_off_model == model && wears(g_beard_off, {}, kit));
+}
+
 // Hot reload in the middle of a Head & Neck visit (2026-12-16 16:49: a new copy came while he sat in the chair
 // with the tied-back hair): the new copy knew neither the own hair nor that the hair was tied, took the tied-back
 // hairstyle for the own one ("no other hair is known: it is the own hair, left on") and even remembered it as such.
