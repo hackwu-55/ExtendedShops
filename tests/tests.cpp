@@ -15,6 +15,7 @@
 #include "dev/recorder_filter.hpp"
 #include "fit/body_fit_crash.hpp"
 #include "fit/garment_ways.hpp"
+#include "fit/tied_state.hpp"
 #include "game/language.hpp"
 #include "game/language_files.hpp"
 #include "game/pointer_path.hpp"
@@ -817,6 +818,84 @@ void garments_left_out_of_racks_stay_items()
     }
     // Eris Basics Track Shorts, sold by the stores themselves: off the racks, no other item named for it
     CHECK(is_npc_garment(0x4A0273B1u) && is_left_out_of_racks(0x4A0273B1u) && garment_drawn_for(0x4A0273B1u) == 0);
+}
+
+// Three kits of a store: an own hairstyle without parts, its base with the open and the tied hair, one that has no
+// tied-back state.
+struct HairStore {
+    static constexpr uint32_t kBob = 0x26774779u, kBase = 0xD75A2A4Du, kShort = 0xCCE8414Eu;
+    static constexpr uint32_t kPlain = 0x44E21C90u, kTied = 0xC9DA2588u;
+    alignas(8) uint8_t records[3][0x58] = {};
+    alignas(8) uint8_t parts[3][184] = {};
+
+    static void set(uint8_t* at, uint32_t value) { std::memcpy(at, &value, sizeof value); }
+    static void set_part(uint8_t* part, uint32_t way, uint64_t model)
+    {
+        set(part, way);
+        std::memcpy(part + 8, &model, sizeof model);
+    }
+    void set_record(int i, uint32_t kit, uint32_t base, const uint8_t* own_parts, uint32_t count)
+    {
+        set(records[i], kit);
+        set(records[i] + 4, base);
+        set(records[i] + 8, count);
+        std::memcpy(records[i] + 0x10, &own_parts, sizeof own_parts);
+    }
+    HairStore()
+    {
+        set_part(parts[0], kPlain, 0x4B49821914F95F38u);
+        set_part(parts[1], kTied, 0x290CDE9476B44D6Du);
+        set_part(parts[2], kPlain, 0x11CA185451500003u);
+        set_record(0, kBob, kBase, nullptr, 0);
+        set_record(1, kBase, 0, parts[0], 2);
+        set_record(2, kShort, 0, parts[2], 1);
+    }
+};
+HairStore* g_hair_store = nullptr;
+
+uint8_t* look_up_hair(uint32_t, uint32_t kit)
+{
+    for (auto& record : g_hair_store->records)
+        if (uint32_t name = 0; std::memcpy(&name, record, sizeof name), name == kit)
+            return record;
+    return nullptr;
+}
+
+// The tattoo studio ties the lead's own hairstyle: its tied-back state is a kit of its own whose plain part is the bun
+void a_hairstyle_has_its_own_tied_state()
+{
+    HairStore store;
+    g_hair_store = &store;
+    CHECK(has_tied_state(0, HairStore::kBob, look_up_hair));
+    CHECK(!has_tied_state(0, HairStore::kShort, look_up_hair));
+    const uint32_t tied = tied_state_name(HairStore::kBob);
+    CHECK(tied != HairStore::kBob);
+    CHECK(hairstyle_of_tied_state(0, tied, look_up_hair) == HairStore::kBob);
+    CHECK(hairstyle_of_tied_state(0, HairStore::kBob, look_up_hair) == 0);
+    CHECK(tied_state_record(0, tied_state_name(HairStore::kShort), look_up_hair) == nullptr);
+    CHECK(tied_state_record(0, HairStore::kBob, look_up_hair) == nullptr);
+
+    const uint8_t* const record = tied_state_record(0, tied, look_up_hair);
+    CHECK(record != nullptr);
+    if (!record)
+        return;
+    uint32_t name = 0, base = 0, count = 0, way = 0;
+    uint64_t model = 0;
+    const uint8_t* part = nullptr;
+    std::memcpy(&name, record, 4);
+    std::memcpy(&base, record + 4, 4);
+    std::memcpy(&count, record + 8, 4);
+    std::memcpy(&part, record + 0x10, 8);
+    std::memcpy(&way, part, 4);
+    std::memcpy(&model, part + 8, 8);
+    CHECK(name == tied);
+    CHECK(base == HairStore::kBase); // the rest of the hairstyle, its colours, comes from there
+    CHECK(count == 1);
+    CHECK(way == HairStore::kPlain);
+    CHECK(model == 0x290CDE9476B44D6Du);
+    CHECK(tied_state_record(0, tied, look_up_hair) == record); // made once
+    HairStore::set_part(store.parts[1], HairStore::kTied, 0x31158DBDB3436EDEu);
+    CHECK(tied_state_record(0, tied, look_up_hair) != record); // the store holds another one now
 }
 
 // A garment whose way in the stores has only the material nobody set is drawn in one that has a colour (issue 865).
@@ -3646,6 +3725,7 @@ int main()
     own_range_survives_the_ini();
     garments_left_out_of_racks_stay_items();
     garments_without_colour_are_drawn_in_another_way();
+    a_hairstyle_has_its_own_tied_state();
     npc_garments_follow_the_range_of_their_rack();
     npc_clothing_off_leaves_nobody_bare();
     play_as_candidates_carry_their_model_hash();

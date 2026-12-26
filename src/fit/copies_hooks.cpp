@@ -9,6 +9,7 @@
 #include "fit/copies.hpp"
 #include "fit/garment_ways.hpp"
 #include "fit/grill_colours.hpp"
+#include "fit/tied_state.hpp"
 #include "fit/stand_ins.hpp"
 #include "fit/body_fit.hpp"
 
@@ -755,13 +756,16 @@ uint8_t* make_own_record(const CopyList& list, uint32_t store, uint32_t kit, int
     return at;
 }
 
-// The game's record of a kit, or the record of one of the mod's own grill colours (fit/grill_colours.hpp)
+// The game's record of a kit, or one of the mod's own: a grill colour (fit/grill_colours.hpp), a hairstyle tied back
+// (fit/tied_state.hpp)
 const uint8_t* game_record(uint32_t store, uint32_t kit)
 {
     const KitLookup lookup = game_fn(g_orig_kit_lookup, kKitLookupRva);
     if (const uint8_t* const found = lookup(store, kit))
         return found;
-    return grill_colour_record(store, kit, lookup);
+    if (const uint8_t* const colour = grill_colour_record(store, kit, lookup))
+        return colour;
+    return tied_state_record(store, kit, lookup);
 }
 
 // g_own_mutex held. `waiting`: the kit has copies that are not registered yet.
@@ -1333,6 +1337,8 @@ uint8_t* answer_kit_lookup(uint32_t store, uint32_t hash)
     // the mod's own grill colours (before the copies: a look of the other body asks for the own kit of one)
     found = grill_colour_record(store & 0xFF, hash, g_orig_kit_lookup);
     if (found)
+        return found;
+    if ((found = tied_state_record(store & 0xFF, hash, g_orig_kit_lookup)) != nullptr)
         return found;
     const CopyList* list = list_now(); // nullptr: converted styles are off, own kits looks still name are plain
     store &= 0xFF;
@@ -1975,6 +1981,8 @@ bool kit_models(uint32_t kit, std::vector<uint64_t>& models, bool* whole)
         *whole = false;
     GameCallMark mark("fit", "copies: kit models");
     const KitLookup lookup = game_fn(g_orig_kit_lookup, kKitLookupRva);
+    if (const uint32_t hairstyle = hairstyle_of_tied_state(0, kit, lookup))
+        kit = hairstyle; // fitted and registered with the hairstyle it belongs to
     const uint8_t* rec = lookup(0, kit);
     if (!rec)
         return false;
@@ -2097,6 +2105,18 @@ int copies_own_kits_of(uint32_t kit, uint32_t (&own)[kMostOwnKits])
         if (const auto it = g_own_names.find(own_kit_hash(kit, rig)); it != g_own_names.end() && it->second == kit)
             own[n++] = it->first;
     return n;
+}
+
+uint32_t copies_tied_state_of(uint32_t hairstyle)
+{
+    if (!g_base || !has_tied_state(0, hairstyle, game_fn(g_orig_kit_lookup, kKitLookupRva)))
+        return 0;
+    return tied_state_name(hairstyle);
+}
+
+uint32_t copies_hairstyle_of_tied_state(uint32_t kit)
+{
+    return g_base ? hairstyle_of_tied_state(0, kit, game_fn(g_orig_kit_lookup, kKitLookupRva)) : 0;
 }
 
 bool copies_kit_draws_character(uint32_t kit) { return copies_parts::game_kit_of_character(kit) != 0; }

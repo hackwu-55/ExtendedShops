@@ -248,7 +248,7 @@ The mod adds its styles and clothes to the shop menus of the game, as additional
 - **Camera:** previews of NPC styles use the same camera and pose as the game's styles of that kind. For NPC tattoos
   you can choose another camera with <kbd>Page Up</kbd> / <kbd>Page Down</kbd> (D-pad up / down on a controller). The
   mod saves your choice. In the Head & Neck previews, <kbd>T</kbd> (<kbd>L3</kbd>) ties the hair back so that the
-  face, neck and ears are visible
+  face, neck and ears are visible: a long hairstyle as a bun or ponytail of its own, any other as a short hairstyle
 - **Hairstyle variants on one tile:** hairstyles with the same 3D model share one tile. Press V (controller: View) to
   switch between the variants. If **Shop tiles** is set to One row, use D-pad up / down
 

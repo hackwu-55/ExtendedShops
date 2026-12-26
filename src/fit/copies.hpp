@@ -74,6 +74,11 @@ bool copies_kit_draws_character(uint32_t kit);
 uint32_t copies_made_kit_original(uint32_t kit);
 // A game kit -> the own kits of the mod that stand for it in looks (one per body). Any thread.
 int copies_own_kits_of(uint32_t kit, uint32_t (&own)[kMostOwnKits]);
+// The hairstyle in its own tied-back state, a kit of the mod's own (fit/tied_state.hpp); 0 when it has none or is not in
+// the kit store. Any thread.
+uint32_t copies_tied_state_of(uint32_t hairstyle);
+// The hairstyle such a kit stands for; 0 for any other kit. Any thread.
+uint32_t copies_hairstyle_of_tied_state(uint32_t kit);
 // The lead plays as a character of the big body type: a look that lists `marker_kit` (the character's head kit, which
 // only the lead wears then) draws the lead's garments from their copies for `body` (3 fb1 for Lucia, 4 mb1 for Jason,
 // see reskin.txt); body 0 ends it. Each lead (`lead_rig` 1 Lucia, 2 Jason) has its own. Any thread.
