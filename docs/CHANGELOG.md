@@ -9,6 +9,13 @@ entry of their own: what they change waits under [Unreleased] for the next relea
 
 ## [Unreleased]
 
+### Barber and Tattoo Studio
+
+- <details><summary>The tattoo studio ties back Jason's or Lucia's own hairstyle</summary>
+  <sub><i>84 long hairstyles have a bun or a ponytail of their own, the others still turn into a short hairstyle while
+  you look at head tattoos and piercings.</i></sub>
+  </details>
+
 ### Updates and Setup
 
 - <details><summary>Needs VISE 0.9.8 or newer</summary>

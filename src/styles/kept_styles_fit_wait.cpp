@@ -115,7 +115,8 @@ void end_wait(uint32_t kit, FitWait& w, bool fits, uint64_t now)
     copies_leave_out(kit, w.rig, false);
     const double seconds = static_cast<double>(now - w.since_ms) / 1000.0;
     if (fits) {
-        log("shop style %08X is fitted after %.1f s", kit, seconds);
+        // a tile nobody looks at is asked about late: the time is until it was seen, not how long the fitting took
+        log("shop style %08X is fitted, seen %.1f s after it was asked for", kit, seconds);
     } else {
         char hex[12];
         std::snprintf(hex, sizeof hex, "%08X", kit);

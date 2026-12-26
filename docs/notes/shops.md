@@ -302,6 +302,11 @@ Part of the [modding notes](../modding-notes.md) (GTA VI 1.0.2.1, RVAs in `game_
   own tied-back state (shared.cs `func_5E5590`, for a hairstyle that lists that way in property `1C65C1AA`: 65 of the
   232 shop hairstyles, 19 of 122 NPC ones with data). For a male lead some lists add the Induction Cut `CCE8414E`
   instead (`func_75F1E8`, flag 64). So the game ties long hair back in the studio by itself; which lists do is not known.
+- The mod ties the lead's own hairstyle the same way (1.3.3-dev.4356): `fit/tied_state.cpp` answers the kit store's lookup
+  for a kit of its own (the hairstyle's hash XOR `5A17B3C4`), the hairstyle's record with the part of the way `C9DA2588`
+  as its plain one. A name of its own because looks, peds and the mod's lists tell kits apart by their hash, never by the
+  way they are worn in. The part's model is a bun, a topknot or a short ponytail (read from the kit files) and is fitted
+  and registered with the hairstyle. A hairstyle without such a part gets the short one of the settings as before.
 - A tab's first tile can go on the shop's ped without its own kit while its neighbours' looks hold theirs (fit log of
   2026-12-23: every neighbour's kit object was asked for, the tile's own only at the second visit): a bald preview. Which
   step of the shop loses it is not known. The ped is read 400 ms after each look the shop puts on it, and the focused

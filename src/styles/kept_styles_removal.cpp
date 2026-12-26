@@ -8,6 +8,7 @@
 #include "styles/kept_styles_internal.hpp"
 #include "game/language.hpp"
 
+#include "fit/copies.hpp"
 #include "fit/face_sets.hpp"
 #include "shop/npc_garments.hpp"
 #include <algorithm>
@@ -373,8 +374,8 @@ std::vector<uint32_t> own_hair_worn(const std::vector<uint32_t>& on)
 {
     std::vector<uint32_t> out;
     for (uint32_t k : on)
-        if (!is_virtual_item(k) && is_hair_kit(k))
-            out.push_back(k);
+        if (!is_virtual_item(k) && is_hair_kit(k) && !copies_hairstyle_of_tied_state(k))
+            out.push_back(k); // not the studio's tied-back state of the hair: the open one is what is remembered
     return out;
 }
 

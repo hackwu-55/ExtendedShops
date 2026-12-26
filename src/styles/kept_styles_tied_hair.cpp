@@ -53,6 +53,20 @@ uint32_t g_beard_off_model = 0;
 std::vector<uint32_t> g_lead_copies;
 constexpr size_t kMostLeadCopies = 8;
 
+// The lead's own hairstyle in its tied-back state (fit/tied_state.hpp), read off the lead in the studio. Empty: that
+// hairstyle has none, the short one of the settings goes on instead. Guarded by g_tied_mutex.
+struct TiedOwnHair {
+    uint32_t model = 0;
+    std::vector<uint32_t> kits;
+};
+TiedOwnHair g_tied_own_hair;
+
+std::vector<uint32_t> tied_own_hair(uint32_t model)
+{
+    std::lock_guard<SafeMutex> g(g_tied_mutex);
+    return g_tied_own_hair.model == model ? g_tied_own_hair.kits : std::vector<uint32_t>{};
+}
+
 // The beard kits taken off for `model`, to go back on; the note is emptied.
 std::vector<uint32_t> take_beard_note(uint32_t model)
 {
@@ -71,6 +85,8 @@ bool is_hair_kit(uint32_t kit)
 {
     if (const uint32_t game_kit = copies_game_kit_of(kit))
         kit = game_kit; // an own kit (fit/copies.hpp) is hair when the game's kit it stands for is
+    if (const uint32_t hairstyle = copies_hairstyle_of_tied_state(kit))
+        kit = hairstyle;
     std::lock_guard<SafeMutex> g(g_tied_mutex);
     if (!g_hair_kit_set_made && outfit_calls_ready()) {
         g_hair_kit_set_made = true;
@@ -105,6 +121,8 @@ bool is_known_hair_kit(uint32_t kit)
         kit = game_kit;
     {
         std::lock_guard<SafeMutex> g(g_tied_mutex);
+        if (std::find(g_tied_own_hair.kits.begin(), g_tied_own_hair.kits.end(), kit) != g_tied_own_hair.kits.end())
+            return true;
         if (g_hair_kit_set_made)
             return g_hair_kit_set.count(kit) != 0;
     }
@@ -189,15 +207,81 @@ uint32_t tied_hair_item(uint32_t model)
                                    : 0;
 }
 
-std::vector<uint32_t> tied_hair_kits(uint32_t model)
+// The kits that make the tied hair of `model`, whether the switch is on or not
+std::vector<uint32_t> tied_kits_configured(uint32_t model)
 {
-    const uint32_t item = tied_hair_item(model);
+    const uint32_t item = is_lucia_model(model)   ? g_options.tattoo_hair_lucia
+                          : is_jason_model(model) ? g_options.tattoo_hair_jason
+                                                  : 0;
     if (!item)
         return {};
-    std::vector<uint32_t> kits = kits_of_item(item);
+    std::vector<uint32_t> kits = tied_own_hair(model);
+    if (kits.empty())
+        kits = kits_of_item(item);
     if (kits.empty())
         kits.push_back(item);
     return kits;
+}
+
+std::vector<uint32_t> tied_hair_kits(uint32_t model)
+{
+    return tied_hair_item(model) ? tied_kits_configured(model) : std::vector<uint32_t>{};
+}
+
+// The hair of a worn kit as the lead owns it: a tied-back state is the hairstyle it was made from.
+uint32_t open_hair_of(uint32_t kit)
+{
+    const uint32_t hairstyle = copies_hairstyle_of_tied_state(kit);
+    return hairstyle ? hairstyle : kit;
+}
+
+std::string kits_text(const std::vector<uint32_t>& kits)
+{
+    std::string text;
+    char word[12];
+    for (uint32_t k : kits) {
+        std::snprintf(word, sizeof word, " %08X", k);
+        text += word;
+    }
+    return text.empty() ? " none" : text;
+}
+
+// In the studio: which tied-back state goes with the hair on the lead, known before the first tile ties it.
+void read_tied_own_hair(EntityHandle ped, uint32_t model)
+{
+    constexpr uint64_t kReadEveryMs = 250;
+    static uint64_t read_ms = 0;
+    const std::vector<uint32_t> configured = tied_kits_configured(model);
+    const uint64_t now = GetTickCount64();
+    if (configured.empty() || now - read_ms < kReadEveryMs)
+        return;
+    read_ms = now;
+    std::vector<uint32_t> on, parts, open, tied;
+    if (!ped_worn_kits(ped, on, parts))
+        return;
+    for (uint32_t k : on)
+        if (is_hair_kit(k))
+            open.push_back(open_hair_of(k));
+    if (open.empty())
+        return; // between two looks: as it was
+    const bool short_hair_is_on = g_tied_ms.load(std::memory_order_relaxed) && tied_own_hair(model).empty() &&
+                                  std::all_of(open.begin(), open.end(), [&](uint32_t k) {
+                                      return std::find(configured.begin(), configured.end(), k) != configured.end();
+                                  });
+    if (short_hair_is_on)
+        return; // put on by the mod in place of the own hair, which has no tied-back state
+    for (uint32_t k : open)
+        if (const uint32_t state = copies_tied_state_of(k);
+            state && std::find(tied.begin(), tied.end(), state) == tied.end())
+            tied.push_back(state);
+    {
+        std::lock_guard<SafeMutex> g(g_tied_mutex);
+        if (g_tied_own_hair.model == model && g_tied_own_hair.kits == tied)
+            return;
+        g_tied_own_hair = {model, tied};
+    }
+    log("tied-back hair: the lead's hair%s is tied back as%s", kits_text(open).c_str(),
+        tied.empty() ? " the short hairstyle of the settings (it has no tied-back state)" : kits_text(tied).c_str());
 }
 
 // Whether `model`'s hair is tied back right now: a Head & Neck / Back / Piercings list of the studio is open and its
@@ -358,14 +442,12 @@ std::vector<uint32_t> tied_hair_worn(EntityHandle ped, uint32_t model)
 std::vector<uint32_t> tied_hair_worn_any(EntityHandle ped, uint32_t model)
 {
     std::vector<uint32_t> out, on, parts;
-    const uint32_t item = is_lucia_model(model)   ? g_options.tattoo_hair_lucia
-                          : is_jason_model(model) ? g_options.tattoo_hair_jason
-                                                  : 0;
-    if (!item || !ped.valid() || !ped_worn_kits(ped, on, parts))
+    std::vector<uint32_t> kits = tied_kits_configured(model);
+    if (kits.empty() || !ped.valid() || !ped_worn_kits(ped, on, parts))
         return out;
-    std::vector<uint32_t> kits = kits_of_item(item);
-    if (kits.empty())
-        kits.push_back(item);
+    // one of an earlier visit too (a copy of the mod that came by a reload after the visit)
+    std::copy_if(on.begin(), on.end(), std::back_inserter(kits),
+                 [&](uint32_t k) { return copies_hairstyle_of_tied_state(k) && !wears(kits, {}, k); });
     std::vector<uint32_t> real;
     {
         std::lock_guard<SafeMutex> g(g_tied_mutex);
@@ -401,19 +483,6 @@ namespace {
 // open, the ped that shows the preview wears exactly the wanted hair (tied kits when on, the own hair when off),
 // checked every 150 ms and corrected at once with a look of its own; the player (when the studio has a ped of its
 // own) always keeps the own hair.
-
-std::vector<uint32_t> tied_kits_configured(uint32_t model)
-{
-    const uint32_t item = is_lucia_model(model)   ? g_options.tattoo_hair_lucia
-                          : is_jason_model(model) ? g_options.tattoo_hair_jason
-                                                  : 0;
-    if (!item)
-        return {};
-    std::vector<uint32_t> kits = kits_of_item(item);
-    if (kits.empty())
-        kits.push_back(item);
-    return kits;
-}
 
 } // namespace
 
@@ -713,8 +782,9 @@ void hair_ensure(EntityHandle ped, uint32_t model)
         std::vector<uint32_t> on, parts;
         if (ped_worn_kits(ped, on, parts))
             for (uint32_t k : on)
-                if (is_hair_kit(k) && !is_tied(k) && std::find(own.begin(), own.end(), k) == own.end())
-                    own.push_back(k);
+                if (is_hair_kit(k) && !is_tied(open_hair_of(k)) &&
+                    std::find(own.begin(), own.end(), open_hair_of(k)) == own.end())
+                    own.push_back(open_hair_of(k));
     }
     // Per character: after a switch in the studio the other character's hair is not this one's. Hair read from
     // the player is what goes back on when the visit ends: the visit's own note is only taken when a visit begins,
@@ -941,6 +1011,8 @@ bool dressing_brings_kept_hair(uint32_t model)
 // own hair goes back on.
 void tied_hair_tick(EntityHandle ped, uint32_t model)
 {
+    if (current_studio())
+        read_tied_own_hair(ped, model);
     // Once per model and session: whether the short hairstyle can go on at all (its kits loaded), and the hair worn.
     if (static std::unordered_set<uint32_t> told;
         tied_hair_item(model) && outfit_calls_ready() && told.insert(model).second) {
@@ -1196,10 +1268,10 @@ void tie_hair_in_preview(uint32_t coll, FilledCollection& filled)
             if (ped_worn_kits(player, on, parts)) {
                 for (uint32_t k : on)
                     if (is_hair_kit(k))
-                        real.push_back(k);
+                        real.push_back(open_hair_of(k));
                 for (uint32_t k : parts)
-                    if (is_hair_kit(k) && std::find(real.begin(), real.end(), k) == real.end())
-                        real.push_back(k);
+                    if (is_hair_kit(k) && std::find(real.begin(), real.end(), open_hair_of(k)) == real.end())
+                        real.push_back(open_hair_of(k));
             }
             // The player may wear the tied hair itself now (hair_ensure): never take that for the own hair
             const bool wore_hair = !real.empty();

@@ -253,7 +253,8 @@ Der Mod ergänzt die Shop-Menüs des Spiels um eigene Tabs und Kacheln mit seine
 - **Kamera:** Die Vorschau von NPC-Styles nutzt dieselbe Kamera und Pose wie die Styles des Spiels von derselben Art.
   Bei NPC-Tattoos kannst du mit <kbd>Bild auf</kbd> / <kbd>Bild ab</kbd> (Steuerkreuz hoch / runter) eine andere
   Kamera wählen. Der Mod speichert deine Wahl. In den Vorschauen von Kopf & Hals bindet <kbd>T</kbd> (<kbd>L3</kbd>)
-  die Haare zurück, damit Gesicht, Hals und Ohren sichtbar sind
+  die Haare zurück, damit Gesicht, Hals und Ohren sichtbar sind: eine lange Frisur als eigener Dutt oder Zopf, jede
+  andere als Kurzhaarfrisur
 - **Frisuren-Varianten auf einer Kachel:** Frisuren mit demselben 3D-Modell teilen sich eine Kachel. V (Controller:
   View) wechselt zwischen den Varianten. Ist **Shop tiles** auf eine Reihe gestellt, geht das mit Steuerkreuz hoch /
   runter

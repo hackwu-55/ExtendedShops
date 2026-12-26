@@ -561,9 +561,7 @@ void mark_newest_makeup_after_own_dressing(uint32_t model)
     }
 }
 
-// The NPC garment of the worn look put on last. The mod's own dressing takes its mark off again (rounds 4137-4139:
-// marked at pass 3, unmarked right after the next "dressing step"): it gets the mark back after each of them, as the
-// newest make-up does.
+// The NPC garment of the worn look put on last.
 uint32_t worn_garment_of(uint32_t model)
 {
     // 1.2.2-dev.4145 / 4147 took an NPC piercing or part for a garment worn
@@ -712,11 +710,10 @@ std::vector<uint32_t> tops_left_out_of_look(EntityHandle ped, uint32_t model, co
     return out;
 }
 
-void mark_newest_garment_after_own_dressing(uint32_t model)
+void look_at_newest_garment_after_own_dressing(uint32_t model)
 {
-    // The game takes the mark off a moment after the dressing, not during it (round 4140: still marked when the
-    // dressing ended, gone 1.2 s later in 4139): looked at 1 s and 3 s after it. Also when none is kept: the dressing
-    // follows a rack or the wardrobe, where an owned garment may have been put on again.
+    // Whether it is on the lead shows only once the look is drawn. Also when none is kept: the dressing follows a rack or
+    // the wardrobe, where an owned garment may have been put on again.
     const uint64_t now = GetTickCount64();
     GarmentRecheck& r = garment_recheck_of(model);
     r = {model, {now + 1000, now + 3000}, r.after_shop};
@@ -851,15 +848,6 @@ void recheck_newest_garment(uint32_t model)
         keep_owned_garment_the_lead_wears(model, inv);
         return;
     }
-    if (marked)
-        return;
-    std::lock_guard<SafeMutex> g(g_mutex);
-    if (g_wear_mark.kit) {
-        r.due[1] = now + 2000; // a purchase is being marked: once more after it
-        return;
-    }
-    g_wear_mark = {kit, model, now, 0, true, {}};
-    log("NPC garment %08X bought last gets the worn mark back after the mod's dressing", kit);
 }
 
 namespace {
