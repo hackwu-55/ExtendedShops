@@ -2707,6 +2707,11 @@ void store_looks_name_the_pieces_of_a_tile()
     CHECK(store_look_pieces(0x24890903u) == std::vector<uint64_t>{worn | 0x8C0ECB75u});
     CHECK(store_look_pieces(0x113F8B8Au) == std::vector<uint64_t>{worn | 0x9E2F7319u}); // the garment is left out
     CHECK(store_look_pieces(0x468E7EA4u).empty());
+    note_store_look_piece(0x340042u, worn | 0x0E4CE3C3u); // a T-shirt rack puts the jacket in and takes it out again
+    note_store_look_piece(0x340042u, worn | 0xFEC167A3u);
+    note_store_look_piece_out(0x340042u, 0xFEC167A3u);
+    note_store_look_garment(0x340042u, 0x5DAF0357u);
+    CHECK(store_look_pieces(0x5DAF0357u) == std::vector<uint64_t>{worn | 0x0E4CE3C3u});
     for (uint32_t look = 1; look < 40; ++look) // the newest ones are kept
         note_store_look_piece(look, worn | look);
     CHECK(store_look_pieces(0x24890903u).empty());
