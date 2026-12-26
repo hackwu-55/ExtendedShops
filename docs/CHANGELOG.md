@@ -116,6 +116,11 @@ Restart needed: yes
   - Fixed the wardrobe refusing to save the current outfit ("You don't own all clothes") while Lucia wears a skirt
   - Fixed moments in which Jason or Lucia could stand there without clothes
   - Removed Nudist Crop Top 3, which was never visible
+- **Play as**
+  - <details><summary>Fixed clothes keeping Jason's or Lucia's shape on most characters, such as a jacket at the hips</summary>
+    <sub><i>Clothes were only fitted to characters with a big body. Now they are fitted to the others too, the first
+    time a piece is worn or looked at in a store.</i></sub>
+    </details>
 - **Other Mods**
   - Fixed a crash shortly after the start with Wardrobe Studio installed
   - <details><summary>Fixed Lucia's barber showing Jason's tabs of Leonida Outfitters, such as a second "Nails"</summary>

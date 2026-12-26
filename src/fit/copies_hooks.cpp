@@ -75,7 +75,8 @@ constexpr uint8_t kFillKitObjectCode[] = {0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x
 constexpr size_t kRecordSize = 0x58, kPartSize = 184; // a kit record and one of its parts (model at part +8)
 // An own kit's hash is the game kit's hash with these bits flipped, per body: whatever copy of the mod runs (a hot
 // reload) finds the game kit again from it without a list.
-constexpr uint32_t kOwnKitBits[kRigs] = {0, 0x9E3779B9u, 0x7F4A7C15u, 0x2545F491u, 0x6C8E9CF5u};
+constexpr uint32_t kOwnKitBits[kRigs] = {0,           0x9E3779B9u, 0x7F4A7C15u, 0x2545F491u,
+                                         0x6C8E9CF5u, 0x5BD1E995u, 0x1B873593u};
 
 using AssetSearch = uint64_t* (*)(uint64_t, uint32_t, void*); // hash, groups, table
 using ModelData = uint8_t* (*)(uint64_t, uint32_t);
@@ -110,7 +111,7 @@ Fn game_fn(Fn hooked, uint32_t rva)
     return hooked ? hooked : reinterpret_cast<Fn>(g_base + rva);
 }
 
-// The lead plays as a character of the big body type (copies_set_lead_body): a look whose kit list holds the marker
+// The lead plays as a character whose body its clothes are fitted to (copies_set_lead_body): a look whose kit list holds the marker
 // kit (the character's head, worn only by the lead then) is built for that body's rig. Nothing links a look to its ped
 // (round 18, 2026-12-18: no pointer either way within a hop), but the lead's look lists 40 of the 42 kits it wears.
 // Both leads can play as a character at once (Lucia as Raina, Jason as Cal): each has its own marker, body and
@@ -1376,14 +1377,14 @@ uint8_t* answer_kit_lookup(uint32_t store, uint32_t hash)
 }
 
 // The last looks built (developer research for "play as another character": which look is the lead's,
-// dev/ped_fields find_look_links). A word each: look address with the body in the low 2 bits (looks are aligned).
+// dev/ped_fields find_look_links). A word each: look address with the body in the low 3 bits (looks are aligned).
 constexpr size_t kRecentLooks = 32;
 std::atomic<uint64_t> g_recent_looks[kRecentLooks];
 std::atomic<uint32_t> g_recent_next{0};
 
 void note_recent_look(uint8_t* look)
 {
-    const uint64_t word = reinterpret_cast<uint64_t>(look) | uint64_t(rig_of_look(look) & 3);
+    const uint64_t word = reinterpret_cast<uint64_t>(look) | uint64_t(rig_of_look(look) & 7);
     for (const auto& seen : g_recent_looks)
         if (seen.load(std::memory_order_relaxed) == word)
             return;
@@ -2375,7 +2376,7 @@ bool copies_parts::set_body_zone_map(const std::string& line)
     int used = 0;
     if (std::sscanf(line.c_str(), "zones %7s %n", body, &used) != 1 || !used)
         return false;
-    const int rig = !std::strcmp(body, "fb1") ? 3 : !std::strcmp(body, "mb1") ? 4 : 0;
+    const int rig = body_of_tag(body);
     if (!rig)
         return false;
     BodyZoneMap map;
@@ -2440,7 +2441,7 @@ std::vector<std::pair<uintptr_t, int>> copies_recent_looks()
     std::vector<std::pair<uintptr_t, int>> out;
     for (const auto& seen : copies_parts::g_recent_looks)
         if (const uint64_t word = seen.load(std::memory_order_relaxed))
-            out.push_back({uintptr_t(word & ~uint64_t(3)), int(word & 3)});
+            out.push_back({uintptr_t(word & ~uint64_t(7)), int(word & 7)});
     return out;
 }
 

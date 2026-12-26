@@ -53,11 +53,8 @@ void log_line(const std::string& text)
         g_log("copies: " + text);
 }
 
-// A garment of the lead for a character of the big body type (reskin.txt): rig 3 (fb1) or 4 (mb1); 0: no such word
-uint32_t big_body_rig(std::string_view word) { return word == "fb1" ? 3 : word == "mb1" ? 4 : 0; }
-
 // "copy <original> <copy> <rig> <path>", "copyt 88 <original> <copy> <rig> <path>" (a strand part) or
-// "copyb <original> <copy> fb1|mb1 <path>"
+// "copyb <original> <copy> fb1|mb1|fr1|mr1 <path>"
 bool parse_copy_line(const char* line, CopyEntry& c, uint32_t& type)
 {
     ListLine l(line);
@@ -74,7 +71,7 @@ bool parse_copy_line(const char* line, CopyEntry& c, uint32_t& type)
     if (!l.number(original, 16) || !l.number(copy, 16))
         return false;
     if (word == "copyb")
-        rig = big_body_rig(l.word());
+        rig = uint32_t(body_of_tag(l.word()));
     else if (!l.number(rig))
         return false;
     std::string path = l.rest();

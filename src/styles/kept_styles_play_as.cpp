@@ -70,7 +70,7 @@ struct Played {
     std::vector<BodyControl> controls, own_controls;
     float size = 0.0f, own_size = 0.0f; // height factors minus one, as the ped holds them
     bool has_size = false;
-    int big_body = 0;     // 3 fb1, 4 mb1: the character's torso is of the big body type
+    int fit_body = 0;     // the body the clothes are fitted to (copies_fit_body_of_kit), 0: none known
     bool leaving = false; // the next dressing puts the lead's own kits back, then the entry goes
 };
 
@@ -156,7 +156,7 @@ void write_controls(std::FILE* f, const char* word, uint32_t model, const std::v
 void write_entry(std::FILE* f, uint32_t model, const Played& p)
 {
     std::fprintf(f, "lead %08X %016llX %d %d %d %.6f %.6f %s\n", model, static_cast<unsigned long long>(p.character),
-                 p.big_body, p.has_size ? 1 : 0, 0, p.size, p.own_size, p.name.c_str());
+                 p.fit_body, p.has_size ? 1 : 0, 0, p.size, p.own_size, p.name.c_str());
     write_kits(f, "face", model, p.face);
     write_kits(f, "body", model, p.body);
     write_kits(f, "own", model, p.own);
@@ -244,10 +244,10 @@ void read()
         const char* rest = line + at;
         if (!std::strcmp(word, "lead")) {
             unsigned long long character = 0;
-            int big_body = 0, has_size = 0, leaving = 0, used = 0;
+            int fit_body = 0, has_size = 0, leaving = 0, used = 0;
             float size = 0.0f, own_size = 0.0f;
             entry = nullptr;
-            if (std::sscanf(rest, "%llx %d %d %d %f %f %n", &character, &big_body, &has_size, &leaving, &size,
+            if (std::sscanf(rest, "%llx %d %d %d %f %f %n", &character, &fit_body, &has_size, &leaving, &size,
                             &own_size, &used) != 6 ||
                 !character)
                 continue;
@@ -255,7 +255,7 @@ void read()
             entry_model = model;
             *entry = Played{};
             entry->character = character;
-            entry->big_body = big_body;
+            entry->fit_body = fit_body;
             entry->has_size = has_size != 0;
             entry->size = marked_height(size);
             entry->own_size = own_size;
@@ -475,8 +475,8 @@ void settle_look(EntityHandle ped, uint32_t model)
     log("play as: %d of %zu body controls of %s written to the lead", written, p.controls.size(), p.name.c_str());
     if (p.has_size)
         write_size(ped, p.size, p);
-    if (p.big_body)
-        copies_fit_clothes_for_body(ped, p.big_body, p.name);
+    if (p.fit_body)
+        copies_fit_clothes_for_body(ped, p.fit_body, p.name);
 }
 
 // The lead's looks draw the character: each of the lead's own face and body kits is answered with the character's
@@ -548,8 +548,8 @@ void draw_character(uint32_t model, const Played& p)
         if (!p.body.empty() && theirs == p.body.front())
             own_torso = own; // the torso is the first body kit (play_as_keep)
     copies_set_lead_aliases(aliases, !p.leaving, lead_rig_of(model));
-    const bool big = p.big_body && g_options.play_as_body && !p.leaving && own_torso;
-    copies_set_lead_body(lead_rig_of(model), big ? own_torso : 0, big ? p.big_body : 0);
+    const bool big = p.fit_body && g_options.play_as_body && !p.leaving && own_torso;
+    copies_set_lead_body(lead_rig_of(model), big ? own_torso : 0, big ? p.fit_body : 0);
 }
 
 // ---- the pick per save -------------------------------------------------------------------------------------------
@@ -833,13 +833,13 @@ size_t add_played_character(uint32_t model, const std::vector<uint32_t>& on_ped,
         }
     const bool ready = p->leaving || character_kits_ready(model, *p, kits_of(*p));
     look_of(model).drawn = ready;
-    if (ready && !p->leaving && !p->big_body) {
+    if (ready && !p->leaving && !p->fit_body) {
         // a torso kit names its models only in the kit store: at the keep the character's kits may be out of it
         for (uint32_t k : p->body)
-            if (const int big = copies_big_body_of_kit(k))
-                p->big_body = big;
-        if (p->big_body) {
-            log("play as: %s has a big %s body", p->name.c_str(), p->big_body == 3 ? "female" : "male");
+            if (const int big = copies_fit_body_of_kit(k))
+                p->fit_body = big;
+        if (p->fit_body) {
+            log("play as: %s's clothes are fitted to body %d", p->name.c_str(), p->fit_body);
             remember(model, *p);
         }
     }
@@ -847,7 +847,7 @@ size_t add_played_character(uint32_t model, const std::vector<uint32_t>& on_ped,
     if (look_of(model).aliases_changed && ready) {
         look_of(model).aliases_changed = false;
         g_clothes_anew = true;
-        g_clothes_twice = p->big_body && !p->leaving;
+        g_clothes_twice = p->fit_body && !p->leaving;
         ++changed; // the look is loaded anew: its kit objects are asked for again
     }
     g_settle_model = model;
@@ -878,7 +878,7 @@ bool redress_for_registered_copies(uint32_t model)
         return false;
     due_at = 0;
     const Played* p = played(model);
-    if (!p || !p->big_body || p->leaving)
+    if (!p || !p->fit_body || p->leaving)
         return false;
     if (now - window_from > kWindowMs) {
         window_from = now;
@@ -1042,8 +1042,8 @@ bool play_as_keep(EntityHandle lead, uint32_t model, EntityHandle character, uin
     // the torso first: it marks the lead's looks for the clothes fitted to a big body
     std::stable_partition(p.body.begin(), p.body.end(), [](uint32_t k) { return kit_category(k) == kHandsCategory; });
     for (uint32_t k : p.body)
-        if (const int big = copies_big_body_of_kit(k))
-            p.big_body = big;
+        if (const int big = copies_fit_body_of_kit(k))
+            p.fit_body = big;
     ped_body_controls(character, p.controls);
     leave_out_controls_the_game_moves(p.controls);
     p.has_size = read_size(character, p.size);
@@ -1053,9 +1053,10 @@ bool play_as_keep(EntityHandle lead, uint32_t model, EntityHandle character, uin
             face_sets_teach_name(k, p.name);
     log("play as: model %08X plays as %s (%016llX): %zu face kits, %zu body kits%s, %zu controls, height factor %s",
         model, p.name.c_str(), static_cast<unsigned long long>(character_model), p.face.size(), p.body.size(),
-        p.big_body == 3   ? " (big female body)"
-        : p.big_body == 4 ? " (big male body)"
-                          : "",
+        p.fit_body == 3   ? " (big female body)"
+        : p.fit_body == 4 ? " (big male body)"
+        : p.fit_body      ? " (the lead's body type)"
+                          : " (a body clothes are not fitted to)",
         p.controls.size(), p.has_size ? std::to_string(p.size + 1.0f).c_str() : "not read");
     find_pairs(p);
     remember(model, p);
@@ -1142,8 +1143,8 @@ std::string character_kits_not_drawn(EntityHandle lead, uint32_t model, EntityHa
                                                     : "legs");
             missing += word;
         }
-        if (const int big = copies_big_body_of_kit(k); big && big != p->big_body)
-            missing += " (big body not noticed)";
+        if (const int big = copies_fit_body_of_kit(k); big && big != p->fit_body)
+            missing += " (body not noticed)";
     }
     return missing;
 }
@@ -1511,7 +1512,7 @@ void play_as_note_look_put_on()
 
 namespace {
 
-// Clothing rack tiles fitted to the big body before the lead wears them (2026-12-20: the clothes were not
+// Clothing rack tiles fitted to the body before the lead wears them (2026-12-20: the clothes were not
 // converted): the focused tile and the next ones, gathered for a moment and fitted in one run once their kits are in
 // the kit store. A garment's preview is held back until then and put on in place when the run ends.
 SafeMutex g_fit_queue_mutex;
@@ -1531,7 +1532,7 @@ void fit_queued_garments(uint32_t model)
         std::lock_guard<SafeMutex> g(g_fit_queue_mutex);
         if (g_fit_queue.empty())
             return;
-        if (!p || !p->big_body || !g_options.play_as_body || p->leaving) {
+        if (!p || !p->fit_body || !g_options.play_as_body || p->leaving) {
             g_fit_queue.clear();
             return;
         }
@@ -1544,9 +1545,9 @@ void fit_queued_garments(uint32_t model)
             return true;
         });
     }
-    std::erase_if(ready, [&](uint32_t kit) { return !copies_kit_needs_fit(kit, p->big_body); });
-    if (!ready.empty() && copies_fit_kits_for_body(ready, p->big_body, p->name)) {
-        log("play as: %zu clothing rack garments are fitted to the big body before they are worn", ready.size());
+    std::erase_if(ready, [&](uint32_t kit) { return !copies_kit_needs_fit(kit, p->fit_body); });
+    if (!ready.empty() && copies_fit_kits_for_body(ready, p->fit_body, p->name)) {
+        log("play as: %zu clothing rack garments are fitted to the body before they are worn", ready.size());
         g_being_fitted = std::move(ready);
     } else if (!ready.empty() && esconvert_running_elsewhere()) {
         for (uint32_t kit : ready) // another run is going: asked again after it
@@ -1558,10 +1559,10 @@ void fit_queued_garments(uint32_t model)
 
 // A run ended: what it could not fit is shown as it is. The garments' looks loaded ahead were made without the copies:
 // made anew.
-void note_garment_run_ended(int big_body)
+void note_garment_run_ended(int fit_body)
 {
     for (uint32_t kit : std::exchange(g_being_fitted, {}))
-        if (copies_kit_needs_fit(kit, big_body))
+        if (copies_kit_needs_fit(kit, fit_body))
             g_never_fitted.push_back(kit);
     release_garment_models();
 }
@@ -1572,7 +1573,7 @@ void show_preview_with_new_copies(uint32_t model)
 {
     const Played* p = played(model);
     if (!g_being_fitted.empty() && !copies_body_fit_running())
-        note_garment_run_ended(p ? p->big_body : 0);
+        note_garment_run_ended(p ? p->fit_body : 0);
     if (!shop_menu_open()) {
         g_held_until_fit.clear();
         return;
@@ -1583,8 +1584,8 @@ void show_preview_with_new_copies(uint32_t model)
     const auto held = std::find(g_held_until_fit.begin(), g_held_until_fit.end(), focused);
     if (held == g_held_until_fit.end() || garment_waits_for_fit(focused) || !kit_in_store_now(focused))
         return;
-    if (p && p->big_body)
-        copies_prepare_preview(focused, p->big_body);
+    if (p && p->fit_body)
+        copies_prepare_preview(focused, p->fit_body);
     if (!rack_show_in_place(focused))
         return; // another garment is being put on: the next tick
     g_held_until_fit.erase(held);
@@ -1609,13 +1610,13 @@ void want_garment_fitted(uint32_t kit)
 bool garment_waits_for_fit(uint32_t kit)
 {
     const Played* p = played(g_player_model.load(std::memory_order_relaxed));
-    if (!kit || !p || !p->big_body || !g_options.play_as_body || p->leaving ||
+    if (!kit || !p || !p->fit_body || !g_options.play_as_body || p->leaving ||
         std::find(g_never_fitted.begin(), g_never_fitted.end(), kit) != g_never_fitted.end())
         return false;
     if (std::find(g_being_fitted.begin(), g_being_fitted.end(), kit) != g_being_fitted.end())
         return true;
     return (is_npc_garment(kit) || is_game_garment(kit)) && kit_in_store_now(kit) &&
-           copies_kit_needs_fit(kit, p->big_body);
+           copies_kit_needs_fit(kit, p->fit_body);
 }
 
 void hold_garment_until_fitted(uint32_t kit)
@@ -1719,14 +1720,14 @@ void play_as_tick(EntityHandle ped, uint32_t model, bool loading)
     static bool zones_asked = false;
     if (!zones_asked && !g_fit_at && g_state == Dress::Idle)
         if (const Played* p = played(model);
-            p && p->big_body && g_options.play_as_body && !p->leaving && !copies_body_zones_known(p->big_body)) {
+            p && p->fit_body && g_options.play_as_body && !p->leaving && !copies_body_zones_known(p->fit_body)) {
             zones_asked = true;
             g_fit_at = GetTickCount64() + 2000;
         }
     if (g_fit_at && GetTickCount64() >= g_fit_at) {
         g_fit_at = 0;
-        if (const Played* p = played(model); p && p->big_body && g_options.play_as_body && !p->leaving)
-            copies_fit_clothes_for_body(ped, p->big_body, p->name);
+        if (const Played* p = played(model); p && p->fit_body && g_options.play_as_body && !p->leaving)
+            copies_fit_clothes_for_body(ped, p->fit_body, p->name);
     }
     fit_queued_garments(model);
     show_preview_with_new_copies(model);

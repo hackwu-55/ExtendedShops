@@ -183,7 +183,7 @@ fn is_jewellery(model: &str) -> bool {
 
 // Raised with every change of what the converter writes (the mod and the copies' names follow it). What changed
 // when is in the commits.
-const CONVERTER_BUILD: u32 = 1304;
+const CONVERTER_BUILD: u32 = 1305;
 // 1.2.2-dev.2091 (fit styles on demand, nobody waits at the start): a full run stops while the player is in a
 // shop menu or when the mod wants a style fitted while the strand pass runs, with this exit code; started again it goes
 // on where it stopped (journal, convert_running.txt). Meanwhile short runs fit the styles the player wears or looks at.
@@ -2352,12 +2352,14 @@ fn run() -> Result<()> {
         }
     }
     if let Some(rl) = arg(&args, "--reskin-list") {
-        // play as another character (1.2.2-dev.1961): the lead's garments for a character of another body type. Lines
-        // "<model name or 16-hex hash> <body>" (body fb1 / mb1); each model gets a copy named for that body (copies::body_copy_name)
+        // play as another character (1.2.2-dev.1961): the lead's garments for that character. Lines "<model name or
+        // 16-hex hash> <body>": body fb1 / mb1 is the big body type, fr1 / mr1 the lead's own, whose shape the
+        // character's body controls change (a jacket hangs on garment bones alone and stayed in the lead's shape over
+        // the character's hips, 2026-12-26); each model gets a copy named for that body (copies::body_copy_name)
         // whose vertices on garment bones hang on the body bones under them (reskin.rs). reskin.txt lists them:
         //   copyb <original> <copy> <body> copies\<body>\<copy>.zdd
         let mut lines = Vec::new();
-        let mut bodies: HashMap<String, (std::collections::HashSet<u32>, reskin::Shift)> =
+        let mut bodies: HashMap<String, (std::collections::HashSet<u32>, reskin::Target)> =
             HashMap::new();
         let (mut failed, mut garments) = (0usize, 0usize);
         for l in std::fs::read_to_string(&rl)?.lines() {
@@ -2388,7 +2390,7 @@ fn run() -> Result<()> {
             };
             let model = model.as_str();
             if !bodies.contains_key(body) {
-                let made = (|| -> Result<(std::collections::HashSet<u32>, reskin::Shift)> {
+                let made = (|| -> Result<(std::collections::HashSet<u32>, reskin::Target)> {
                     let (k, kv) = read(if body.starts_with('f') {
                         "ambient_femalebody"
                     } else {
@@ -2413,12 +2415,21 @@ fn run() -> Result<()> {
                         eprintln!("{head}: no neck read, the torso alone counts");
                         reskin::Body::read(&parts, None)
                     };
+                    let lead_head = format!("head_{lead}_base_000_m_full");
+                    if body == lead {
+                        // the same mesh: the garment keeps its place and only takes the skin
+                        let own = whole(lead, &lead_head, "+hi").or_else(|e| {
+                            eprintln!("{body}: no close-up body ({e:#}), the far one counts");
+                            whole(lead, &lead_head, "")
+                        })?;
+                        return Ok((bones, reskin::Target::Same(own)));
+                    }
                     // the garment moves with the far models (their vertices pair) and is then kept outside the big
                     // body's close-up model, which is another mesh: a collar 3 mm over the far model's skin let the
                     // close-up model's skin through (round 24, 2026-12-18)
                     let big_head = format!("a_head_base_{body}_cau_000_m_full");
                     let mut by = reskin::Shift::between(
-                        whole(lead, &format!("head_{lead}_base_000_m_full"), "")?,
+                        whole(lead, &lead_head, "")?,
                         whole(body, &big_head, "")?,
                     )?;
                     match whole(body, &big_head, "+hi") {
@@ -2427,18 +2438,20 @@ fn run() -> Result<()> {
                             eprintln!("{body}: no close-up body ({e:#}), the far one alone counts")
                         }
                     }
-                    Ok((bones, by))
+                    Ok((bones, reskin::Target::Other(Box::new(by))))
                 })();
                 match made {
                     Ok((bones, by)) => {
                         // which of the lead's body zones lie under each zone of the big body: the mod hides the
                         // big body's zones by it under the lead's garments
-                        let map: Vec<String> = by
-                            .zone_map()
-                            .iter()
-                            .map(|(t, f, n)| format!("{t}:{f}:{n}"))
-                            .collect();
-                        lines.push(format!("zones {body} {}", map.join(" ")));
+                        if let reskin::Target::Other(shift) = &by {
+                            let map: Vec<String> = shift
+                                .zone_map()
+                                .iter()
+                                .map(|(t, f, n)| format!("{t}:{f}:{n}"))
+                                .collect();
+                            lines.push(format!("zones {body} {}", map.join(" ")));
+                        }
                         bodies.insert(body.to_string(), (bones, by));
                     }
                     Err(e) => eprintln!("{body}: the body was not read ({e:#})"),
@@ -2450,7 +2463,7 @@ fn run() -> Result<()> {
             let res = (|| -> Result<Vec<String>> {
                 ensure!(bodies.contains_key(body), "no body {body}");
                 let (bones, by) = &bodies[body];
-                let b = by.target();
+                let b = by.body();
                 let copy =
                     copies::body_copy_name(model, body).context("no lead body tag in the name")?;
                 ensure!(!is_head_piece(model), "a piece of the head (no body copy)");
@@ -2476,7 +2489,16 @@ fn run() -> Result<()> {
                         cloth =
                             !is_jewellery(model) && reskin::hangs_on_own_bones(&d, virt, bones)?;
                     }
-                    let far = reskin::shift(&mut d, virt, by)?;
+                    let far = match by {
+                        reskin::Target::Other(shift) => reskin::shift(&mut d, virt, shift)?,
+                        reskin::Target::Same(_) => {
+                            ensure!(
+                                cloth,
+                                "hangs on the body's bones alone, follows its shape as it is"
+                            );
+                            0.0
+                        }
+                    };
                     let rep = if cloth {
                         reskin::reskin(&mut d, virt, b, bones)?
                     } else {

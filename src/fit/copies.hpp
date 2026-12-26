@@ -79,8 +79,8 @@ int copies_own_kits_of(uint32_t kit, uint32_t (&own)[kMostOwnKits]);
 uint32_t copies_tied_state_of(uint32_t hairstyle);
 // The hairstyle such a kit stands for; 0 for any other kit. Any thread.
 uint32_t copies_hairstyle_of_tied_state(uint32_t kit);
-// The lead plays as a character of the big body type: a look that lists `marker_kit` (the character's head kit, which
-// only the lead wears then) draws the lead's garments from their copies for `body` (3 fb1 for Lucia, 4 mb1 for Jason,
+// The lead plays as a character: a look that lists `marker_kit` (the character's head kit, which
+// only the lead wears then) draws the lead's garments from their copies for `body` (copies_fit_body_of_kit,
 // see reskin.txt); body 0 ends it. Each lead (`lead_rig` 1 Lucia, 2 Jason) has its own. Any thread.
 void copies_set_lead_body(int lead_rig, uint32_t marker_kit, int body);
 // The lead plays as a character: every look that asks for the first kit of a pair (a face or body kit of the lead)
@@ -105,7 +105,7 @@ void copies_swap_part_model(uint64_t from, uint64_t to);
 // Developer research: body zones (0-255) every garment of a body copy look that hides some of the body hides too;
 // empty = the game's lists. Any thread.
 void copies_hide_body_zones(const std::vector<int>& zones);
-// The lead plays as a character of the big body type `body` (3, 4): its garments without a copy for that body yet are
+// The lead plays as a character with body `body` (copies_fit_body_of_kit): its garments without a copy for that body yet are
 // fitted to it in the background (esconvert, a busy notice with the character's `name`); the copies join the list
 // when the run ends. Game thread. False: nothing to fit, or another run is going (ask again at the next event).
 bool copies_fit_clothes_for_body(EntityHandle lead, int body, const std::string& name);
@@ -127,8 +127,9 @@ size_t copies_ask_clothes_anew(uint32_t coll, int lead_rig, uint64_t ped_lo, uin
 // Developer research (2026-12-22: a big body's feet stand bare and flat in heels after some dressings): the player's
 // body and clothes as drawn now, the name, the ped's list entry and the state of the copies. Goes once answered.
 void copies_tell_worn_kits();
-// A body kit of the big body type (its torso model is the big female or male body's): 3 fb1, 4 mb1, else 0.
-int copies_big_body_of_kit(uint32_t kit);
+// The body a character's torso kit draws, which the lead's clothes are fitted to: 3 fb1 and 4 mb1 (the big bodies),
+// 5 fr1 and 6 mr1 (the lead's own body type, shaped by the character's body controls); 0 for any other kit.
+int copies_fit_body_of_kit(uint32_t kit);
 // True once after a run of copies_fit_clothes_for_body ended with new copies: the lead's look is to be built anew, so
 // that it draws them. Any thread.
 bool copies_take_body_fit_ended();

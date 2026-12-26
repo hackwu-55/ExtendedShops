@@ -11,7 +11,8 @@
 //! nearest vertices of the target rig's nude body, in the share the garment's own bones had. The bones that come in
 //! take the palette places of garment bones no vertex uses any more, so the file keeps its size and layout.
 //! Before that the garment is moved with the body's surface from the lead's body to the big one (Shift): the two
-//! bodies are different meshes, and that difference is what came through the clothes.
+//! bodies are different meshes, and that difference is what came through the clothes. A character of the lead's own body
+//! type has the same mesh and differs by its controls only: there the garment stays in place and only takes the skin.
 
 use crate::Res;
 use anyhow::{ensure, Context, Result};
@@ -691,6 +692,24 @@ fn height_of_depth(depth: f64) -> f64 {
     let d = depth.max(DEEP);
     let fall = |d: f64| 1.0 - (d / DEPTH_FALL).exp();
     LIFT - (LIFT - LEAST_CLEARANCE) * fall(d) / fall(DEEP)
+}
+
+/// The body garments are fitted to.
+pub enum Target {
+    /// The lead's own body type: the same mesh, shaped by the played character's body controls alone.
+    Same(Body),
+    /// Another mesh, which the garments are moved to first.
+    Other(Box<Shift>),
+}
+
+impl Target {
+    /// The body whose skin the garments take.
+    pub fn body(&self) -> &Body {
+        match self {
+            Target::Same(body) => body,
+            Target::Other(shift) => shift.target(),
+        }
+    }
 }
 
 impl Shift {

@@ -57,26 +57,28 @@ pub fn copy_name(stem: &str, rig: u8) -> Option<String> {
     Some(s)
 }
 
-/// Two characters that change with the converter's build (40 builds until one comes again).
-fn build_mark() -> String {
+/// Two characters that change with the converter's build (40 builds until one comes again), the letter one of `letters`.
+fn build_mark(letters: [char; 5]) -> String {
     let b = crate::CONVERTER_BUILD;
-    format!(
-        "{}{}",
-        ['y', 'z', 'w', 'v', 'u'][(b % 5) as usize],
-        1 + b / 5 % 8
-    )
+    format!("{}{}", letters[(b % 5) as usize], 1 + b / 5 % 8)
 }
 
-/// The name of a garment's copy for a lead playing a character with another body type (`body` "fb1" / "mb1": the big
-/// female / male body): the body tag becomes `_fy1_` / `_my1_` and the like (same length, no game file uses them). None when the
+/// The letters for copies made for the big bodies, and for the lead's own body type in a character's shape.
+const BIG: [char; 5] = ['y', 'z', 'w', 'v', 'u'];
+const SHAPED: [char; 5] = ['q', 'j', 'g', 'h', 'd'];
+
+/// The name of a garment's copy for a lead playing a character (`body` "fb1" / "mb1": the big female / male body, "fr1" /
+/// "mr1": the lead's own body type in the character's shape): the body tag becomes `_fy1_` / `_my1_` and the like (same length, no game file uses them). None when the
 /// name has no lead body tag.
 pub fn body_copy_name(stem: &str, body: &str) -> Option<String> {
     let (at, _) = body_tag(stem)?;
     // the letter changes with the converter's build: a copy made anew gets a name the game has not loaded yet (round
     // 21: the game kept drawing the first copy of the same name after a re-run)
     let tag = match body {
-        "fb1" => format!("f{}", build_mark()),
-        "mb1" => format!("m{}", build_mark()),
+        "fb1" => format!("f{}", build_mark(BIG)),
+        "mb1" => format!("m{}", build_mark(BIG)),
+        "fr1" => format!("f{}", build_mark(SHAPED)),
+        "mr1" => format!("m{}", build_mark(SHAPED)),
         _ => return None,
     };
     let mut s = stem.to_string();
@@ -292,7 +294,7 @@ mod tests {
 
     #[test]
     fn body_names() {
-        let l = build_mark();
+        let (l, shaped) = (build_mark(BIG), build_mark(SHAPED));
         assert_eq!(
             body_copy_name("tshirtcrewneck_fr1_041_regular_cc_un_short_full", "fb1"),
             Some(format!("tshirtcrewneck_f{l}_041_regular_cc_un_short_full"))
@@ -300,6 +302,10 @@ mod tests {
         assert_eq!(
             body_copy_name("shirtcasual_mr1_001_slim_c_oc_un_long_full", "mb1"),
             Some(format!("shirtcasual_m{l}_001_slim_c_oc_un_long_full"))
+        );
+        assert_eq!(
+            body_copy_name("shirtcasual_mr1_001_slim_c_oc_un_long_full", "mr1"),
+            Some(format!("shirtcasual_m{shaped}_001_slim_c_oc_un_long_full"))
         );
         assert_eq!(body_copy_name("teethmodular_x", "fb1"), None);
     }

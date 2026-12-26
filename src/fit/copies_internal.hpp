@@ -13,21 +13,33 @@
 #include <cstdint>
 #include <memory>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <vector>
 
 namespace extshops::copies_parts {
 
 // The body a look is built for (look object +0xB0, dev.240): Lucia and female NPCs, Jason and male NPCs. Rig numbers
-// as in converted.txt: 1 female, 2 male. 3 and 4 are the lead (female, male) playing as a character of the big body
-// type (fb1, mb1; "copyb" lines of reskin.txt): their look draws the lead's garments from body copies first and
-// everything else as rig 1 or 2 does.
+// as in converted.txt: 1 female, 2 male. 3 to 6 are a lead playing as a character ("copyb" lines of reskin.txt), odd
+// female, even male: 3 and 4 of the big body type (fb1, mb1), 5 and 6 of the lead's own body type in another shape (fr1,
+// mr1). Their look draws the lead's garments from body copies first and everything else as rig 1 or 2 does.
 constexpr uint64_t kFemaleLookKey = 0x3639210EAB791B13ull, kMaleLookKey = 0xAE1C116888BE974Aull;
-constexpr int kRigs = 5; // index 0 unused
-constexpr int base_rig(int rig) { return rig > 2 ? rig - 2 : rig; }
+constexpr int kRigs = 7; // index 0 unused
+constexpr int base_rig(int rig) { return rig > 2 ? 2 - rig % 2 : rig; }
 constexpr const char* body_word(int rig)
 {
-    return rig == 1 ? "female" : rig == 2 ? "male" : rig == 3 ? "big female" : "big male";
+    constexpr const char* kWords[kRigs] = {"",         "female",        "male",       "big female",
+                                           "big male", "shaped female", "shaped male"};
+    return kWords[rig > 0 && rig < kRigs ? rig : 0];
+}
+// The body a "copyb" line and esconvert's --reskin-list name: rig 3 to 6, 0 for no such word
+constexpr const char* kBodyTags[kRigs] = {"", "", "", "fb1", "mb1", "fr1", "mr1"};
+constexpr int body_of_tag(std::string_view tag)
+{
+    for (int rig = 3; rig < kRigs; ++rig)
+        if (tag == kBodyTags[rig])
+            return rig;
+    return 0;
 }
 
 enum class CopyState : uint8_t { NotYet, Ready, Failed };

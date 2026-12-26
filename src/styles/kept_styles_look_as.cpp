@@ -448,8 +448,8 @@ void put_back_step(const vise::Host& host)
     p = LookAs{};
 }
 
-// look_as_body.request: "fit fb1|mb1" fits the lead's worn garments to that body (esconvert in the background);
-// "kit <hex> fb1|mb1" lets every look that lists that kit (the character's head on the lead) draw them; "off" ends
+// look_as_body.request: "fit fb1|mb1|fr1|mr1" fits the lead's worn garments to that body (esconvert in the background);
+// "kit <hex> fb1|mb1|fr1|mr1" lets every look that lists that kit (the character's head on the lead) draw them; "off" ends
 // that.
 // "wear <item hex> ...": the lead puts on the clothes of its inventory named (catalog item hashes), to try the
 // fitting on other garments without the wardrobe. Says which ones the inventory holds.
@@ -516,7 +516,12 @@ void body_request(EntityHandle player, uint32_t model, const std::vector<std::st
         return;
     }
     const auto body_of = [&](size_t i) {
-        return i < words.size() ? (words[i] == "fb1" ? 3 : words[i] == "mb1" ? 4 : 0) : 0;
+        return i < words.size() ? (words[i] == "fb1"   ? 3
+                                   : words[i] == "mb1" ? 4
+                                   : words[i] == "fr1" ? 5
+                                   : words[i] == "mr1" ? 6
+                                                       : 0)
+                                : 0;
     };
     if (words[0] == "fit" && body_of(1)) {
         tell("body: fitting the lead's garments to %s: %s", words[1].c_str(),
@@ -558,7 +563,8 @@ void body_request(EntityHandle player, uint32_t model, const std::vector<std::st
         copies_set_lead_body(2, 0, 0);
         tell("body: no look draws body copies");
     } else {
-        tell("body: request not understood (fit fb1|mb1, kit <hex> fb1|mb1, off, wear|held <item hex> ...)");
+        tell("body: request not understood (fit fb1|mb1|fr1|mr1, kit <hex> fb1|mb1|fr1|mr1, off, wear|held <item hex> "
+             "...)");
     }
 }
 
