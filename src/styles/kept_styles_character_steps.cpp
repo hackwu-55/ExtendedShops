@@ -190,17 +190,13 @@ void take_off_replaced_styles(EntityHandle ped, uint32_t model)
 
 namespace {
 
-void put_own_brows_and_lashes_back(EntityHandle ped, uint32_t model, const std::vector<uint32_t>& removed);
-
-// The own brow and lash kits a shop's remove gave back, to be put on anew once the make-up's removal is worked off
-struct OwnFaceRenew {
-    uint32_t model = 0;
-    std::vector<uint32_t> kits;
-    uint64_t at = 0;
+// A make-up a shop's remove used up, and the own brow and lash kits that take its place
+struct OwnFaceSwap {
+    uint32_t model = 0; // 0: nothing to do
+    std::vector<uint32_t> makeup, own;
     bool shop_ped_done = false; // the shop's own ped had its turn, the player is next
 };
-OwnFaceRenew g_own_face_renew;
-constexpr uint64_t kOwnFaceRenewMs = 700;
+OwnFaceSwap g_own_face_swap;
 } // namespace
 
 namespace kept_styles_parts {
@@ -234,10 +230,16 @@ void clear_styles_the_shop_used_up(EntityHandle ped)
         g_dressing = true;
         const EntityHandle other = shown_shop_ped();
         const uint32_t stored = stored_outfit_of_lead(model);
+        const std::vector<uint32_t> own_face = base_face_kits_for(model, used);
+        OwnFaceSwap swap{own_face.empty() ? 0 : model, {}, own_face};
         for (uint32_t kit : used) {
-            take_style_off_ped(ped, kit);
-            if (other.valid() && !(other == ped))
-                take_style_off_ped(other, kit);
+            if (swap.model && !is_hair_kit(kit)) { // hair stays on where a look only lacks it
+                swap.makeup.push_back(kit);
+            } else {
+                take_style_off_ped(ped, kit);
+                if (other.valid() && !(other == ped))
+                    take_style_off_ped(other, kit);
+            }
             if (stored)
                 remove_collection_item(stored, kit);
             {
@@ -250,64 +252,48 @@ void clear_styles_the_shop_used_up(EntityHandle ped)
         }
         g_dressing = false;
         note_just_taken_off(model, used);
-        put_own_brows_and_lashes_back(ped, model, used);
+        if (swap.model)
+            g_own_face_swap = std::move(swap);
         if (std::any_of(used.begin(), used.end(), is_toenail_style) && put_own_toenails_back(ped, model, used))
             start_dressing(ped, model, true);
     }
 }
 } // namespace kept_styles_parts
 
-namespace {
-
-// 2026-12-15: removing a brow make-up or lashes gives back the character's own brows and lashes, as the
-// game does with its own make-up, instead of leaving none.
-void put_own_brows_and_lashes_back(EntityHandle ped, uint32_t model, const std::vector<uint32_t>& removed)
+// 2026-12-15: removing a brow make-up or lashes gives back the character's own brows and lashes, as the game does with
+// its own make-up, instead of leaving none. The barber shows its menu on a ped of its own: that one comes first.
+// A brow make-up draws the model of the own brows too (00436A15 and 2E50B2E8 both end in browsflat_fr1_000). Taken off
+// the ped by itself, it took that model along a moment after the own kit had gone on (rounds 17 to 20). So it stays on
+// until the look that brings the own kits, put on anew, no longer holds it: one change for the game to work off.
+void swap_used_up_makeup_for_own_face(EntityHandle ped)
 {
-    const std::vector<uint32_t> face = base_face_kits_for(model, removed);
-    if (face.empty())
+    if (!g_own_face_swap.model || g_state == Dress::Loading)
         return;
-    g_put_on_extra.insert(g_put_on_extra.end(), face.begin(), face.end());
-    // A brow make-up draws the model of the own brows too (00436A15 and 2E50B2E8 both end in browsflat_fr1_000):
-    // taking it off the ped took that model with it while the own kit, put into the tile's look a moment before,
-    // still counted as worn, so no brows showed until another look was applied (round 18, 18:12:17). An own kit
-    // the ped already wears is put on anew with this look.
-    std::vector<uint32_t>& renew = g_renew_on_apply[model];
-    for (uint32_t kit : face)
-        if (std::find(renew.begin(), renew.end(), kit) == renew.end())
-            renew.push_back(kit);
-    log("the shop's remove took a make-up with brows or lashes: %zu own base kits go back on", face.size());
-    start_dressing(ped, model, true);
-    // The game works the make-up's removal off a moment after that look went on (round 19, 18:25:32: the own kit
-    // was worn, "0 put on anew", no brows): one more look a moment later puts the own kits on anew.
-    g_own_face_renew = {model, face, GetTickCount64() + kOwnFaceRenewMs};
-}
-} // namespace
-
-// A barber shows its menu on a ped of its own: the remove takes the make-up off that ped too, and the own brows put
-// on the player never reached it, so the figure on screen had none until the next tile's look (rounds 17 to 20).
-// The ped on screen comes first, the player a moment later.
-void renew_own_face_after_remove(EntityHandle ped)
-{
-    if (!g_own_face_renew.at || GetTickCount64() < g_own_face_renew.at || g_state == Dress::Loading)
+    const uint32_t model = g_own_face_swap.model;
+    if (model != g_player_model.load(std::memory_order_relaxed))
+        ped = ped_of_lead(model); // the shop served the lead standing by
+    if (!ped.valid()) {
+        g_own_face_swap = {};
         return;
-    OwnFaceRenew job = std::move(g_own_face_renew);
-    g_own_face_renew = {};
-    if (job.model != g_player_model.load(std::memory_order_relaxed))
-        ped = ped_of_lead(job.model); // the shop served the lead standing by
-    if (!ped.valid())
-        return;
-    const EntityHandle other = shown_shop_ped();
-    const bool on_shop_ped = !job.shop_ped_done && other.valid() && !(other == ped);
-    g_renew_on_apply[job.model] = job.kits;
-    g_put_on_extra.insert(g_put_on_extra.end(), job.kits.begin(), job.kits.end());
-    log("own brows and lashes after the shop's remove: %zu kits put on anew on %s now that the make-up is off",
-        job.kits.size(), on_shop_ped ? "the shop's own ped" : "the player");
-    start_dressing(on_shop_ped ? other : ped, job.model, true);
-    if (on_shop_ped) {
-        job.shop_ped_done = true;
-        job.at = GetTickCount64() + kOwnFaceRenewMs;
-        g_own_face_renew = std::move(job);
     }
+    const EntityHandle other = shown_shop_ped();
+    const bool on_shop_ped = !g_own_face_swap.shop_ped_done && other.valid() && !(other == ped);
+    const EntityHandle dressed = on_shop_ped ? other : ped;
+    const OwnFaceSwap job = g_own_face_swap;
+    g_own_face_swap.shop_ped_done = true;
+    if (!on_shop_ped)
+        g_own_face_swap = {};
+    log("the shop's remove took a make-up with brows or lashes: %zu own base kits go on in its place on %s",
+        job.own.size(), on_shop_ped ? "the shop's own ped" : "the player");
+    g_take_off.insert(g_take_off.end(), job.makeup.begin(), job.makeup.end());
+    g_put_on_extra.insert(g_put_on_extra.end(), job.own.begin(), job.own.end());
+    g_renew_on_apply[model] = job.own;
+    start_dressing(dressed, model, true);
+    if (g_state == Dress::Loading)
+        return;
+    log("the game did not take that look: the make-up alone comes off");
+    for (uint32_t kit : job.makeup)
+        take_style_off_ped(dressed, kit);
 }
 
 namespace {
@@ -1602,8 +1588,7 @@ bool put_back_what_a_renewal_lost(EntityHandle ped, uint32_t model, const std::v
     return true;
 }
 
-// A moment after the mod dressed the player, once: a hairstyle the load lost goes on again, a bare head gets the own
-// hairstyle. Nothing here runs on a timer (2026-12-15: no check whether our styles are still on, for other
+// A moment after the mod dressed the player, once: a bare head gets the own hairstyle. Nothing here runs on a timer (2026-12-15: no check whether our styles are still on, for other
 // mods' sake).
 bool check_look_after_dressing(EntityHandle ped, uint32_t model)
 {
@@ -1616,7 +1601,7 @@ bool check_look_after_dressing(EntityHandle ped, uint32_t model)
     take_off_removed_styles_again(ped, model);
     if (put_back_what_a_renewal_lost(ped, model, missing))
         return true;
-    return put_back_hair_lost_in_load(ped, model) || put_own_hair_on_bare_head(ped, model);
+    return put_own_hair_on_bare_head(ped, model);
 }
 } // namespace kept_styles_parts
 

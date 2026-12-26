@@ -159,7 +159,8 @@ namespace {
 // Styles just taken off the player (script thread only). The game works a kit's removal off a moment later, so a
 // dressing in the same tick copied the ped with them still on and put them straight back: NPC brows stayed on Jason
 // after tile E57D5A90 (inventory test 2026-12-16 11:41:39, "8 base kits left out" for brows that were gone). Every
-// dressing of the next seconds leaves them out of its copy of the ped.
+// dressing of the next seconds leaves them out of its copy of the ped. A workaround: it can go once every style leaves
+// with the look that replaces it (g_take_off) and none is taken off the ped by itself any more.
 struct JustTakenOff {
     uint32_t model;
     uint32_t kit;
@@ -665,7 +666,6 @@ uint8_t style_face_parts(const std::vector<uint32_t>& kits)
     return f;
 }
 
-std::vector<uint32_t> g_hair_before_load; // hairstyle kits the player wore when the mod last loaded a look
 namespace {
 
 // Worn kits whose parts body fit changed just now are renewed in this same load, so the look shows the models for
@@ -1362,11 +1362,6 @@ void start_dressing(EntityHandle ped, uint32_t model, bool refresh)
     }
     drop_look_still_loading("a dressing");
     g_renew_now = std::move(renew);
-    g_hair_before_load.clear();
-    if (ped_read && !other_char.on)
-        for (uint32_t k : on_ped)
-            if (is_hair_kit(k) && std::find(take_off.begin(), take_off.end(), k) == take_off.end())
-                g_hair_before_load.push_back(k);
     g_coll = coll;
     g_dress_ped = ped;
     g_waited = 0.0;
