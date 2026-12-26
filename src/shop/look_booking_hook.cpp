@@ -21,6 +21,7 @@
 #include <cstdio>
 #include <cstring>
 #include <iterator>
+#include <string>
 #include <vector>
 
 namespace extshops {
@@ -222,7 +223,10 @@ void* look_to_book(uint32_t index)
     std::transform(t_look.entries, t_look.entries + count, kits.begin(),
                    [](const LookEntry& e) { return e.kit ? value_at<uint32_t>(e.kit + kKitHash) : 0; });
     add_bought_styles(kits, owned.kits);
-    const BookingPlan plan = plan_look_booking(kits, owned.makeups_and_beards, owned.kits, &copies_is_own_kit_of);
+    BookingPlan plan = plan_look_booking(kits, owned.makeups_and_beards, owned.kits, &copies_is_own_kit_of);
+    if (const size_t left_out = leave_removed_styles_out(plan, kits, styles_removed_in_shop()))
+        log_text<LogArea::Shop>("a look is booked that still draws " + std::to_string(left_out) +
+                                " styles the shop's remove took off: not booked");
     t_no_items = plan.no_items;
     if (plan.renamed.empty())
         return reinterpret_cast<void*>(look);

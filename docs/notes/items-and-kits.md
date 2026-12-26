@@ -287,6 +287,10 @@ written as `<model base>__<hash>.strands` when a known part of that model covers
   bed's clothes, which holds the hairstyle worn when it was stored, then the look worn. A bought hairstyle drawn by an
   own kit named no item in the second one and was gone with the next save (Jason, 2026-12-26 16:04:52 and 16:17:35). So
   the bought styles count as owned there while the inventory lacks them (`bought_styles_drawn`).
+  Taking a kit off a ped has the game book its look some 20 ms later. Lucia bought the NPC brows `06A6DFCF` and took them
+  off 1.6 s later, 4 ms after the mod had taken the brows before them off her: the count went to 0, and 23 ms later it was
+  1 again and worn (2026-12-26 18:44:44.536 to .577), as she still had them on in the look booked then. What a shop's
+  remove took off is no item for a booking until it is bought again or the visit ends (`leave_removed_styles_out`).
   `MISC::_GET_ELEMENTS_OF_OUTFIT` with a last argument of 0 does not list hair and make-up, though the outfit holds them.
   Five make-ups name Lucia's face set (`2E50B2E8 776B20B8 5305781B 72C83830`) for either lead. In Jason's shop look they
   took the place of his `025F155A` and `5D08BCE5`; `keep_own_face_with_game_makeup` puts his back.

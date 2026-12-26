@@ -2397,6 +2397,12 @@ void take_npc_styles_of_makeup_off(uint32_t model, uint32_t item)
 
 } // namespace
 
+std::vector<uint32_t> styles_removed_in_shop()
+{
+    std::lock_guard<SafeMutex> g(g_removed_mutex);
+    return {g_removed_in_shop.begin(), g_removed_in_shop.end()};
+}
+
 // The game uses an item up: the shop's remove for a make-up.
 void on_item_used_up(uint32_t inventory, uint32_t item)
 {
@@ -2569,11 +2575,7 @@ std::vector<uint32_t> g_preview_off_in_visit;
 // put them back as "what the tile before took off" nor count them as taken off by its own tile.
 std::unordered_set<uint32_t> removed_styles_and_kits(uint32_t model)
 {
-    std::vector<uint32_t> items;
-    {
-        std::lock_guard<SafeMutex> g(g_removed_mutex);
-        items.assign(g_removed_in_shop.begin(), g_removed_in_shop.end());
-    }
+    std::vector<uint32_t> items = styles_removed_in_shop();
     {
         std::lock_guard<SafeMutex> g(g_mutex);
         if (const auto it = g_off.find(model); it != g_off.end())

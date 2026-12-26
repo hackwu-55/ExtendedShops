@@ -98,6 +98,20 @@ BookingPlan plan_look_booking(const std::vector<uint32_t>& look, const std::vect
     return plan;
 }
 
+size_t leave_removed_styles_out(BookingPlan& plan, const std::vector<uint32_t>& look,
+                                const std::vector<uint32_t>& removed)
+{
+    const auto is_removed = [&](uint32_t kit) {
+        return std::find(removed.begin(), removed.end(), kit) != removed.end();
+    };
+    plan.renamed.erase(std::remove_if(plan.renamed.begin(), plan.renamed.end(),
+                                      [&](const RenamedKit& r) { return is_removed(r.kit); }),
+                       plan.renamed.end());
+    const size_t before = plan.no_items.size();
+    std::copy_if(look.begin(), look.end(), std::back_inserter(plan.no_items), is_removed);
+    return plan.no_items.size() - before;
+}
+
 std::vector<uint32_t> bought_styles_drawn(const std::vector<uint32_t>& look, const std::vector<uint32_t>& bought,
                                           int rig, bool (*is_own_kit_for)(uint32_t kit, uint32_t game_kit, int rig))
 {

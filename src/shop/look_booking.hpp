@@ -60,4 +60,10 @@ BookingPlan plan_look_booking(const std::vector<uint32_t>& look, const std::vect
 std::vector<uint32_t> bought_styles_drawn(const std::vector<uint32_t>& look, const std::vector<uint32_t>& bought,
                                           int rig, bool (*is_own_kit_for)(uint32_t kit, uint32_t game_kit, int rig));
 
+// A shop's remove has just taken `removed` out of the inventory, and the look still draws them until the shop or the mod
+// dresses the lead anew. Booked in that moment, it would add their items again. So they are no items for that booking,
+// and an own kit of one keeps its name. Answers how many of them the look draws under the game's name.
+size_t leave_removed_styles_out(BookingPlan& plan, const std::vector<uint32_t>& look,
+                                const std::vector<uint32_t>& removed);
+
 } // namespace extshops
