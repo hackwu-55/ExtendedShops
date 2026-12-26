@@ -77,7 +77,7 @@ SaveData save_data_read(const char* name)
     SaveData data = read_through_vise(name);
     if (data.load_seen)
         own_save_writer_vise_works();
-    if (data.state == SaveDataState::Missing || !own_save_writer_works())
+    if (!own_save_writer_works())
         return data;
     data = own_save_read(name);
     data.load_seen = data.generation != 0;
