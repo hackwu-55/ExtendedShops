@@ -201,10 +201,6 @@ void lift_salon_ped_to_the_player(const vise::Host& host, EntityHandle ped, Enti
     float pelvis_over_feet = 0.0f;
     const bool sits = is_sitting(host, ped, pelvis_over_feet);
     const bool other_lead = entity_model(host, ped) != entity_model(host, player);
-    if (sits && tries == 0 && shop_ped_at_own_height(host, ped, "sits")) {
-        tries = 1; // the line below then tells where its feet are now
-        return;
-    }
     if (sits || other_lead) {
         log("toenail camera: the salon's ped is left where it is (%s, pelvis %.2f m above the feet, feet %.3f m above "
             "the ground)",

@@ -128,7 +128,7 @@ Restart needed: yes
   - Fixed the lead standing at a clothing rack without a top while a piece is being fitted: the worn one stays on
   - Fixed "Show/Hide" at clothing racks (hide a jacket, wear shorts under a swimsuit) having no effect, and a hidden
     jacket being on again after a purchase
-  - Fixed taller characters standing in the floor in the preview of clothing stores
+  - Fixed taller characters standing in the floor and smaller ones floating in the previews of shops and the wardrobe
   - <details><summary>Fixed clothes keeping Jason's or Lucia's shape on most characters, such as a jacket at the hips</summary>
     <sub><i>Clothes were only fitted to characters with a big body. Now they are fitted to the others too, the first
     time a piece is worn or looked at in a store.</i></sub>

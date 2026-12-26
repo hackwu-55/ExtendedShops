@@ -18,7 +18,6 @@
 // A character is learnt from its ped (play_as_keep): the PLAY AS page's pick (kept_styles_play_as_pick.cpp) or the
 // developer probe ("look_as_keep.request") hands one over.
 #include "styles/kept_styles_internal.hpp"
-#include "shop/native_aliases.hpp"
 #include "game/language.hpp"
 
 #include "fit/convert.hpp"
@@ -1192,18 +1191,23 @@ void write_height_at_spawn(EntityHandle ped, uint32_t model, bool loading)
 namespace {
 
 // The ped a clothes shop, barber or studio shows its previews on is a ped of the lead's model of its own: the looks
-// it gets draw the character's kits (the aliases answer any look), but its body controls and height are the model's
-// own, so the preview showed Jason's or Lucia's body (2026-12-19). They are written once to each new shop ped,
-// as soon as its control table is there; the game does not set them back when it draws a new look on it (developer
+// it gets draw the character's kits (the aliases answer any look), but its body controls are the model's own, so the
+// preview showed Jason's or Lucia's body (2026-12-19). They are written once to each new shop ped, as soon as its
+// control table is there; the game does not set them back when it draws a new look on it (developer
 // probe, dev.4014). The flashes of Jason's body seen at the studio tiles were his own kits put into the look copies
 // (fit/copies_hooks.cpp, now only in the stored outfit), not a reset, so nothing writes them again (no fighting the game every tick,
 // 2026-12-19).
-// The character's controls and the ped's own four height places, without a line. The stance places are left alone:
-// behind a shop's ped they are the lead's, and the lead's follow at settle_look.
-EntityHandle g_shop_ped_at_own_height{}; // shop_ped_at_own_height: later writes leave its height alone
+// A shop's ped stays as big as the lead. Its middle stands as high as the lead's own height puts it and the body grows
+// from there: with the character's height Lucia as somebody taller had her feet in the floor, in the salon's chair
+// (2026-12-22) and in clothing stores (2026-12-26), and Jason as somebody smaller floated. The shops' chairs, poses and
+// cameras are made for the lead's size too. Raising the ped does not do: it has to be frozen for that, and a frozen one no
+// longer turns or lifts its arm for the jewellery (1.3.3-rc13, the camera showed the floor).
+EntityHandle g_shop_ped_with_body{};
+
+// The ped's own four height places, without a line; the stance places follow at settle_look.
 size_t write_height_quietly(EntityHandle ped, const Played& p)
 {
-    if (!p.has_size || (ped.valid() && ped == g_shop_ped_at_own_height))
+    if (!p.has_size || (ped.valid() && ped == g_shop_ped_with_body))
         return 0;
     const std::vector<float*> places = size_places(ped);
     for (float* at : places)
@@ -1236,7 +1240,6 @@ void copy_other_controls_of_player(EntityHandle shop, const Played& p)
 
 // Written once per shop ped; again only at a later dressing of that ped while some of the character's controls were
 // not in its table yet (the studio's ped had 146 of 164 at the first write, dev.4026: its table grows with the look).
-EntityHandle g_shop_ped_with_body{};
 void give_shop_ped_the_body(const vise::Host& host, uint32_t model)
 {
     static EntityHandle checked{};
@@ -1261,20 +1264,13 @@ void give_shop_ped_the_body(const vise::Host& host, uint32_t model)
             return;
         checked = shop;
         is_lead_copy = theirs == model;
-        if (is_lead_copy && rack_kit_asked_for())
-            g_shop_ped_at_own_height = shop; // keep_store_ped_at_own_height
-        // The height first: its controls come up to half a second later, and until then the player saw the lead's own
-        // height, then the ped changed its size in the chair (2026-12-22)
-        if (is_lead_copy)
-            log("play as: height factor %.3f written to %zu places of the shop's ped", p->size + 1.0f,
-                write_height_quietly(shop, *p));
     }
     // Not once the shop's menu is known to be open: the controls went on 50 ms after it showed, and Mendez grew broader
     // before the maintainer's eyes (2026-12-22). A ped that is gone answers no model.
     if (!is_lead_copy || entity_model(host, shop) != model)
         return;
     const GameCallMark mark("styles", "play as: shop ped's body");
-    const int written = write_body_quietly(shop, *p);
+    const int written = set_ped_body_controls(shop, p->controls);
     if (written <= 0)
         return; // its control table is not made yet: the next tick looks again
     if (!serves_other)
@@ -1449,34 +1445,6 @@ void name_kept_bodies(uint32_t model, bool loading)
 
 } // namespace
 
-// A ped's middle stays as high as the lead's own height puts it, and the body grows from there: in the salon's chair
-// Lucia as a character 9 % taller had her feet 9 cm in the floor (2026-12-22). A sitting ped cannot be raised (it leaves
-// the chair), so it gets the height the chair is made for. True when that changed something.
-bool shop_ped_at_own_height(const vise::Host& host, EntityHandle ped, const char* why)
-{
-    const Played* p = played(entity_model(host, ped));
-    if (!p || !p->has_size || !(ped == g_shop_ped_with_body) || ped == g_shop_ped_at_own_height)
-        return false;
-    size_t written = 0;
-    for (float* at : size_places(ped))
-        written += write_game_memory(at, &p->own_size, 4) ? 1 : 0;
-    g_shop_ped_at_own_height = ped;
-    log("play as: the shop's ped %s: the lead's own height factor %.3f written to %zu places (the character's %.3f)",
-        why, p->own_size + 1.0f, written, p->size + 1.0f);
-    return written > 0;
-}
-
-// The same for a clothing store's copy of the lead: Lucia (0.942) as Bailey Moore (1.000) had her toes in the carpet
-// (2026-12-26 22:16). It stays as big as the lead, which is also what the store's poses and cameras are made for. Raising
-// it does not do: a ped has to be frozen for that, and a frozen one no longer turns or lifts its arm for the jewellery
-// (1.3.3-rc13, the camera showed the floor).
-void keep_store_ped_at_own_height(const vise::Host& host)
-{
-    if (const EntityHandle shop = shown_shop_ped();
-        rack_kit_asked_for() && shop.valid() && !(shop == current_player_ped()))
-        shop_ped_at_own_height(host, shop, "stands in a clothing store");
-}
-
 // Behind the loading screen the look just drawn, or a later one of the game's, leaves the lead's own shape: it is the
 // character's before the picture opens. Height and stance places follow at the spawn (write_height_at_spawn).
 void keep_body_behind_loading_screen(EntityHandle ped, uint32_t model)
@@ -1504,7 +1472,6 @@ void play_as_shop_ped_tick(const vise::Host& host, uint32_t model, bool loading)
     if (!loading && is_lead_model(model)) {
         settle_companion();
         correct_companion_stance(host);
-        keep_store_ped_at_own_height(host);
     }
     name_kept_bodies(model, loading);
     body_control_hook_tick();

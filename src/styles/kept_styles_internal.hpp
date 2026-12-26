@@ -513,8 +513,6 @@ std::string character_kits_not_drawn(EntityHandle lead, uint32_t model, EntityHa
 void play_as_body_check_tick(const vise::Host& host, EntityHandle player, uint32_t model, bool loading);
 // the shop's own preview ped of the lead's model gets the played character's body controls and height
 void play_as_shop_ped_tick(const vise::Host& host, uint32_t model, bool loading);
-// The lead's own height instead of the character's, for a shop's ped that sits or stands at it (`why`, for the log)
-bool shop_ped_at_own_height(const vise::Host& host, EntityHandle ped, const char* why);
 void met_characters_tick(EntityHandle player,
                          bool loading); // kept_styles_met.cpp: the list of characters and who is met
 // kept_styles_play_as_stance.cpp: how high the lead stands follows the factor written (copies of the lead's own
