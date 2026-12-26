@@ -1206,13 +1206,48 @@ impl Shift {
     }
 }
 
-/// Moves every vertex of the model with the body under it (Shift). The packed positions get a new box (offset and
-/// step of each vertex buffer) that holds the moved ones. Returns the farthest move in metres.
+/// Moves every vertex of the model with the body under it (Shift). Returns the farthest move in metres.
 pub fn shift(d: &mut [u8], virt: usize, by: &Shift) -> Result<f64> {
+    move_vertices(d, models(d, virt)?, |at| by.moves(at))
+}
+
+/// WORKAROUND: a jacket on the body's bones keeps less room for what is worn under it than on its own bones (blazer
+/// `07F3FE2B` over a polo shirt at the breast, one lead playing as someone: 14 mm between them in the middle, 20 mm on
+/// its own bones), and a polo shirt and a dress came through it in the game (2026-12-26). What drives a jacket's own
+/// bones is not known, nor why the dress came through: by the models it stays 9 mm under the blazer. It can go once
+/// the copies keep the movement of the jacket's own bones.
+const OUTER_LAYER_WIDER: f64 = 0.008;
+
+/// Makes a jacket wider all round. Returns the farthest move.
+pub fn widen(d: &mut [u8], virt: usize, body: &Body) -> Result<f64> {
+    move_vertices(d, models(d, virt)?, |at| outward_moves(body, at))
+}
+
+/// `OUTER_LAYER_WIDER` away from the body for every place near it, evened out between neighbours.
+fn outward_moves(body: &Body, at: &[V3]) -> Vec<V3> {
+    let surface = Surface::of(body);
+    let raw: Vec<V3> = at
+        .iter()
+        .map(|p| {
+            surface.bind(body, p).map_or([0.0; 3], |b| {
+                let [a, b, c] = body.triangles[b.triangle].map(|v| &body.points[v]);
+                unit_normal(a, b, c).map(|x| x * OUTER_LAYER_WIDER)
+            })
+        })
+        .collect();
+    shared_moves(at, &raw, LOOSE)
+}
+
+/// Moves the vertices of the models. The packed positions get a new box (offset and step of each vertex buffer) that
+/// holds the moved ones.
+fn move_vertices(
+    d: &mut [u8],
+    list: Vec<Model>,
+    moves_of: impl Fn(&[V3]) -> Vec<V3>,
+) -> Result<f64> {
     let mut done: HashSet<usize> = HashSet::new();
     let mut farthest = 0.0f64;
-    let all = models(d, virt)?;
-    let streams: Vec<&Stream> = all
+    let streams: Vec<&Stream> = list
         .iter()
         .flat_map(|m| &m.streams)
         .filter(|s| s.n > 0 && done.insert(s.base))
@@ -1221,7 +1256,7 @@ pub fn shift(d: &mut [u8], virt: usize, by: &Shift) -> Result<f64> {
         .iter()
         .flat_map(|s| (0..s.n).map(|v| s.position(d, v)))
         .collect();
-    let moves = by.moves(&at);
+    let moves = moves_of(&at);
     let mut first = 0;
     {
         for s in streams {
@@ -1618,6 +1653,16 @@ mod tests {
                 let skin = body.skin_at(&field, &p, &limbs);
                 assert!(skin.get(&bone).is_some_and(|w| *w > 0.99), "{mm} mm");
             }
+        }
+    }
+
+    #[test]
+    fn a_jacket_is_moved_away_from_the_body() {
+        let body = step_body(); // faces down -z
+        let at: Vec<V3> = (-8..-2).map(|i| [0.01 * i as f64, 0.0, -0.012]).collect();
+        for t in outward_moves(&body, &at) {
+            assert!((t[2] + OUTER_LAYER_WIDER).abs() < 0.0005, "{t:?}");
+            assert!(t[0].abs() < 0.0005 && t[1].abs() < 0.0005, "{t:?}");
         }
     }
 }

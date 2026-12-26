@@ -181,6 +181,13 @@ fn is_jewellery(model: &str) -> bool {
         .is_some_and(|w| KINDS.iter().any(|k| w.starts_with(k)))
 }
 
+/// A garment worn over others by a word of the model's name (`player_story000_00_jacketblazer_fr1_...`).
+fn is_outer_layer(model: &str) -> bool {
+    model
+        .split('_')
+        .any(|w| w.starts_with("jacket") || w.starts_with("coat"))
+}
+
 /// Footwear by a word of the model's name (`bootskneehigh_fr1_...`, `cs_roxy_bootsankle_fr1_...`).
 fn is_footwear(model: &str) -> bool {
     model
@@ -190,7 +197,7 @@ fn is_footwear(model: &str) -> bool {
 
 // Raised with every change of what the converter writes (the mod and the copies' names follow it). What changed
 // when is in the commits.
-const CONVERTER_BUILD: u32 = 1307;
+const CONVERTER_BUILD: u32 = 1308;
 // 1.2.2-dev.2091 (fit styles on demand, nobody waits at the start): a full run stops while the player is in a
 // shop menu or when the mod wants a style fitted while the strand pass runs, with this exit code; started again it goes
 // on where it stopped (journal, convert_running.txt). Meanwhile short runs fit the styles the player wears or looks at.
@@ -2502,12 +2509,16 @@ fn run() -> Result<()> {
                     }
                     let far = match by {
                         reskin::Target::Other(shift) => reskin::shift(&mut d, virt, shift)?,
-                        reskin::Target::Same(_) => {
+                        reskin::Target::Same(body) => {
                             ensure!(
                                 kind.is_some(),
                                 "hangs on the body's bones alone, follows its shape as it is"
                             );
-                            0.0
+                            if is_outer_layer(model) {
+                                reskin::widen(&mut d, virt, body)?
+                            } else {
+                                0.0
+                            }
                         }
                     };
                     let rep = if let Some(kind) = kind {

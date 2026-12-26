@@ -239,9 +239,15 @@ before that build.
   glasses hang on `PH_Glasses`, which sits right on each character's face; hung on the neck they cut into the cheeks.
   The foot of footwear: it has bones of its own (`4B4EF47E`, heel `FA2D9FCE`) that follow the shoe's heel, while the
   nude body stands flat; the shafts hang on the body's bones already.
-- Clothes the game never pairs can come through each other in its own shape too: the polo shirt made for wearing under
-  jackets (`tshirtpolo_fr1_006_slim_oc_tu_short_alt_00`) stands up to 7 mm out of the NPC blazer `07F3FE2B` at the right
-  breast before any fitting. The converter sees one garment at a time and cannot know the pair.
+- What is worn under the NPC blazer `07F3FE2B` came through its fitted copy while playing as someone (polo shirt
+  `050333E1` at the right breast, dress `D3A6F89B` at the left rump); as the lead itself the same pieces were clean
+  (2026-12-26). By the models in recorded poses the fitted blazer keeps less room at the breast than on its own bones
+  (middle 14 against 20 mm over the polo shirt), and the shirt's under-jacket model `_alt_00` overlaps the blazer a
+  little even unfitted. The dress stays 9 mm under it there: why it came through is NOT found. Workaround since
+  esconvert 1308: fitted jackets and coats are made 8 mm wider (`widen` in `reskin.rs`), which takes the
+  under-jacket shirt from 1 to 27 % of its points outside to 0 to 5 % and leaves the dress 17 mm (computed, not yet
+  seen in the game). Open: the body controls `7A60B9ED`, `0B59779C`
+  and `9275089C` change with the worn clothes; whether they move the jackets' own bones is not shown.
 - Height: the ped object holds its height factor minus one at `+0x5C` and `+0x6C`. The game does not write them
   every frame, but sets them anew a few seconds after a teleport and at a car door, from the block at ped `+0x38`,
   `+0x6C` and `+0x7C`, which it never writes. Writing all four once holds (four teleports, 150 s, rounds 12 to 14).
