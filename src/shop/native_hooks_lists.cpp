@@ -1283,6 +1283,7 @@ std::vector<uint32_t> tattoo_camera_candidates(uint32_t studio)
         // 16:49 torso groups (0.32.142 list): 2/5/9/14/16, 1/6, 4/7/12/15, 3/11, 10/13
         0xA8397FADu, 0x6D38D6EBu, 0x2DE69034u, 0x66CCE573u, 0x57581772u, 0xD5D5EF33u, 0xDF069D18u, 0x229A0EF7u,
         0xECE9ACBBu, 0x9C22F740u,
+        0x516A5860u, // = F6D91D40 (12-26, torso 5/6 of the six left)
         // 16:51 back groups: 2/4/6/9, 5/8/10
         0xCC1648A1u, 0xECAD5F25u, 0xDCDDCFEEu, 0x5D2EADACu, 0xC324FEBAu,
         // 16:45 left arm (list 41236719..): 5/12/17, 7/14 same

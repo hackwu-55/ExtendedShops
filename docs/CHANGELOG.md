@@ -84,6 +84,7 @@ Restart needed: yes
     <sub><i>With the runner's keyboard and mouse switched off the mod could not refresh the view. It works with the pad
     now.</i></sub>
     </details>
+  - Fixed two tattoo cameras of the torso showing the same view
   - Fixed "New Game" taking over bought styles and Play as of the save played before
   - Fixed bought styles made for the other character sometimes staying off until the next game start
   - <details><summary>Fixed styles made for the other character being shown wrong until the tile was looked at again</summary>
