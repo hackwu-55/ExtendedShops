@@ -93,6 +93,10 @@ entry of their own: what they change waits under [Unreleased] for the next relea
   - Fixed NPC hats and glasses of an older outfit on Jason's or Lucia's new clothes after switching to them
   - Fixed the wardrobe refusing to save the current outfit ("You don't own all clothes") while Lucia wears a skirt
   - Fixed a crash shortly after the start with Wardrobe Studio installed
+  - <details><summary>Fixed Lucia's barber showing Jason's tabs of Leonida Outfitters, such as a second "Nails"</summary>
+    <sub><i>The same went for Lucia's tabs at Jason's barber. Tabs of another mod now stay with the character that mod
+    made them for.</i></sub>
+    </details>
   - Fixed moments in which Jason or Lucia could stand there without clothes
   - Removed Nudist Crop Top 3, which was never visible
 - **Other Mods**

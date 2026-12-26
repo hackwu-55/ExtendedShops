@@ -35,6 +35,11 @@ Part of the [modding notes](../modding-notes.md) (GTA VI 1.0.2.1, RVAs in `game_
   Order in a row: the game's first tab, the mod's, the other character's, the game's others; with `game_tabs_first=1`
   the game's tabs, the mod's, the other character's (`add_first_mod_tab`). A new tab copies kind,
   flags and switch from the row's first tab, never from the last one, whose flags may hide it.
+- **Nodes only one lead's shop has** (without other mods, 2026-12-26): `509DE9C8` and `3F76EDD7` at Jason's barber,
+  `114C7BD5` Makeup at Lucia's, `46FFBF1E` (back of the legs) in Lucia's studio. `share_missing_tabs` copies only
+  these to the other lead. Leonida Outfitters (formerly Wardrobe Studio) adds nodes of its own to each lead's barber:
+  Body Hair `C11043F6`, Nails `FD0C5B02` and Experimental `E0488EE3` for Jason, Nails `E8EDDC37` and Experimental
+  `AC5F3BD9` for Lucia.
 - **The menu filters entries** whose item record does not belong to the list it shows. An extra entry has to
   borrow the record of an item that is in that very list (we use the list's first item), not just of an item of the
   same kind. This is why NPC face tattoos and beards first did not show up.

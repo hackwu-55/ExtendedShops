@@ -1720,6 +1720,22 @@ void the_mods_tabs_start_in_second_place()
     }
 }
 
+// Issue 908: a tab another mod gave one lead's barber stays there, the game's own (Makeup) goes to the other lead.
+void only_the_games_tabs_go_to_the_other_lead()
+{
+    using namespace extshops;
+    using Node = TestShops::Node;
+    const uint32_t makeup = 0x114C7BD5u, body_hair = 0xC11043F6u;
+    const Node mine{0x100, {{0x200, {{0x11, {}, 1}}}}};
+    const Node other{0x101, {{0x200, {{0x11, {}, 1}}}, {makeup, {{0x31, {}, 1}}}, {body_hair, {}, 3}}};
+    TestShops shops({{1, mine}, {2, other}});
+    std::vector<uint32_t> added, left_out;
+    PartnerTabs partner;
+    CHECK(share_missing_tabs(shops.image_base(), 1, 2, &added, &partner, &left_out) == 1);
+    CHECK(added == std::vector<uint32_t>{makeup});
+    CHECK(left_out == std::vector<uint32_t>{body_hair});
+}
+
 void install_check_reads_the_setups_lists()
 {
     const std::vector<ConflictRule> rules = parse_conflict_rules("; a note\n"
@@ -3791,6 +3807,7 @@ int main()
     install_check_reads_the_setups_lists();
     the_games_tabs_come_before_the_mods();
     the_mods_tabs_start_in_second_place();
+    only_the_games_tabs_go_to_the_other_lead();
     the_kits_of_a_worn_makeup_are_not_booked_from_a_look();
     a_loop_of_asks_is_not_a_fast_player();
     a_models_strand_parts_are_read_from_the_games_list();
