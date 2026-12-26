@@ -1200,7 +1200,7 @@ namespace {
 // 2026-12-19).
 // The character's controls and the ped's own four height places, without a line. The stance places are left alone:
 // behind a shop's ped they are the lead's, and the lead's follow at settle_look.
-EntityHandle g_shop_ped_at_own_height{}; // shop_ped_sits_at_own_height: later writes leave its height alone
+EntityHandle g_shop_ped_at_own_height{}; // shop_ped_at_own_height: later writes leave its height alone
 size_t write_height_quietly(EntityHandle ped, const Played& p)
 {
     if (!p.has_size || (ped.valid() && ped == g_shop_ped_at_own_height))
@@ -1261,6 +1261,8 @@ void give_shop_ped_the_body(const vise::Host& host, uint32_t model)
             return;
         checked = shop;
         is_lead_copy = theirs == model;
+        if (is_lead_copy && rack_kit_asked_for())
+            g_shop_ped_at_own_height = shop; // keep_store_ped_at_own_height
         // The height first: its controls come up to half a second later, and until then the player saw the lead's own
         // height, then the ped changed its size in the chair (2026-12-22)
         if (is_lead_copy)
@@ -1386,46 +1388,6 @@ void settle_companion()
     write_size(g_companion, p->size, *p);
 }
 
-constexpr float kSameHeight = 0.015f;
-
-// How high a ped's middle is above the ground under it; far off when the game does not say.
-float middle_above_ground(const vise::Host& host, EntityHandle ped)
-{
-    static const uint64_t height = native_of(host, "ENTITY::GET_ENTITY_HEIGHT_ABOVE_GROUND");
-    vise::NativeCall c;
-    c.push_handle({ped.lo, ped.hi});
-    return height && invoke_marked(host, "styles", height, c) == VISE_OK ? c.return_f32() : -99.0f;
-}
-
-// A clothing store puts its copy of the lead where the lead's own height belongs, and the character's body grows from
-// its middle: Lucia (0.942) as Bailey Moore (1.000) had her toes in the carpet (2026-12-26 22:16). Looked at once after
-// each look; a ped that sits or stands at another height already is left alone.
-void stand_store_ped_on_the_ground(const vise::Host& host)
-{
-    static uint64_t looked_at = 0;
-    const EntityHandle shop = shown_shop_ped();
-    if (!rack_kit_asked_for() || !shop.valid() || shop == current_player_ped() || !(shop == g_shop_ped_with_body))
-        return;
-    const uint64_t dressed =
-        shop == served_leads_ped() ? served_leads_ped_dressed_ms() : g_other_ped_ms.load(std::memory_order_relaxed);
-    if (std::exchange(looked_at, dressed) == dressed)
-        return;
-    const Played* p = played(entity_model(host, shop));
-    if (!p || p->leaving || !p->has_size || std::fabs(p->size - p->own_size) < kSameHeight)
-        return;
-    const float stands = middle_above_ground(host, shop), lift = p->size - p->own_size;
-    float pelvis_over_feet = 0.0f;
-    const bool at_own_height = std::fabs(stands - (1.0f + p->own_size)) <= kSameHeight;
-    const bool sits = at_own_height && is_sitting(host, shop, pelvis_over_feet);
-    const bool raised = at_own_height && !sits && raise_shop_ped(host, shop, lift);
-    static EntityHandle told{};
-    if (raised || !(std::exchange(told, shop) == shop))
-        log("play as: the store's ped stands %.3f m high, %s is %.3f: %s", stands, p->name.c_str(), 1.0f + p->size,
-            raised ? "raised by the difference"
-            : sits ? "left alone, it sits"
-                   : "left alone");
-}
-
 // Blocks that hold the stance are made anew while the lead stands by (2 to 18 places were found from one write to the
 // next), with the lead's own height in them, by game code no hook of the mod reaches (a workaround, it can go once that
 // code is found): Lucia, own 0.942, played as someone of 1.029, stood with bent knees beside
@@ -1435,6 +1397,7 @@ void correct_companion_stance(const vise::Host& host)
 {
     constexpr uint64_t kLookEveryMs = 4000;
     constexpr int kMostCorrections = 6;
+    constexpr float kSameHeight = 0.015f;
     static uint64_t next = 0, for_look = 0;
     static int corrections = 0;
     const uint64_t now = GetTickCount64();
@@ -1449,7 +1412,12 @@ void correct_companion_stance(const vise::Host& host)
         corrections = 0;
     if (corrections >= kMostCorrections || entity_model(host, g_companion) != g_companion_model)
         return;
-    const float stands = middle_above_ground(host, g_companion);
+    static const uint64_t height = native_of(host, "ENTITY::GET_ENTITY_HEIGHT_ABOVE_GROUND");
+    vise::NativeCall c;
+    c.push_handle({g_companion.lo, g_companion.hi});
+    if (!height || invoke_marked(host, "styles", height, c) != VISE_OK)
+        return;
+    const float stands = c.return_f32();
     if (std::fabs(stands - (1.0f + p->own_size)) > kSameHeight)
         return;
     ++corrections;
@@ -1484,7 +1452,7 @@ void name_kept_bodies(uint32_t model, bool loading)
 // A ped's middle stays as high as the lead's own height puts it, and the body grows from there: in the salon's chair
 // Lucia as a character 9 % taller had her feet 9 cm in the floor (2026-12-22). A sitting ped cannot be raised (it leaves
 // the chair), so it gets the height the chair is made for. True when that changed something.
-bool shop_ped_sits_at_own_height(const vise::Host& host, EntityHandle ped)
+bool shop_ped_at_own_height(const vise::Host& host, EntityHandle ped, const char* why)
 {
     const Played* p = played(entity_model(host, ped));
     if (!p || !p->has_size || !(ped == g_shop_ped_with_body) || ped == g_shop_ped_at_own_height)
@@ -1493,9 +1461,20 @@ bool shop_ped_sits_at_own_height(const vise::Host& host, EntityHandle ped)
     for (float* at : size_places(ped))
         written += write_game_memory(at, &p->own_size, 4) ? 1 : 0;
     g_shop_ped_at_own_height = ped;
-    log("play as: the shop's ped sits: the lead's own height factor %.3f written to %zu places (the character's %.3f)",
-        p->own_size + 1.0f, written, p->size + 1.0f);
+    log("play as: the shop's ped %s: the lead's own height factor %.3f written to %zu places (the character's %.3f)",
+        why, p->own_size + 1.0f, written, p->size + 1.0f);
     return written > 0;
+}
+
+// The same for a clothing store's copy of the lead: Lucia (0.942) as Bailey Moore (1.000) had her toes in the carpet
+// (2026-12-26 22:16). It stays as big as the lead, which is also what the store's poses and cameras are made for. Raising
+// it does not do: a ped has to be frozen for that, and a frozen one no longer turns or lifts its arm for the jewellery
+// (1.3.3-rc13, the camera showed the floor).
+void keep_store_ped_at_own_height(const vise::Host& host)
+{
+    if (const EntityHandle shop = shown_shop_ped();
+        rack_kit_asked_for() && shop.valid() && !(shop == current_player_ped()))
+        shop_ped_at_own_height(host, shop, "stands in a clothing store");
 }
 
 // Behind the loading screen the look just drawn, or a later one of the game's, leaves the lead's own shape: it is the
@@ -1525,7 +1504,7 @@ void play_as_shop_ped_tick(const vise::Host& host, uint32_t model, bool loading)
     if (!loading && is_lead_model(model)) {
         settle_companion();
         correct_companion_stance(host);
-        stand_store_ped_on_the_ground(host);
+        keep_store_ped_at_own_height(host);
     }
     name_kept_bodies(model, loading);
     body_control_hook_tick();

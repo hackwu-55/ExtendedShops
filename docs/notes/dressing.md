@@ -277,8 +277,9 @@ before that build.
   near 1 and was taken for a factor (the crash at `+0x3BF4` with `13F800000` is the same). Dwords with an upper half
   beside them are left alone since (`is_half_a_pointer`). `stance.request` ([docs/stance-probe.md](../stance-probe.md)) lists and writes places by hand.
 - A clothing store's own copy of the lead stands at the lead's own height too (Lucia 0.942 as Bailey Moore 1.000: toes
-  in the carpet, 2026-12-26). The stance places are not looked for on it, it is raised by the difference
-  (`stand_store_ped_on_the_ground`).
+  in the carpet, 2026-12-26). It keeps the lead's own height factor (`keep_store_ped_at_own_height`), which its poses
+  and cameras are made for. Freezing and raising it (1.3.3-rc12, rc13) took the poses away: it stood sideways, did not
+  lift the arm, and the camera on bracelets and rings showed the floor.
 - A kit record is 0x58 bytes, a part 184: `+0` variant tag (`44E21C90` "base" = worn alone, other tags are picked
   by the game from the other garments worn: a T-shirt's model for under a jacket), `+8` model, `+0x40` its layer,
   `+0x60` the zones of other layers it hides, `+0x78` items per detail level. Byte dumps in logs show layer hashes
@@ -320,7 +321,7 @@ before that build.
   controls and the ped's own four height places are written once to each new shop ped, as soon as its control table
   is made (the stance places stay the lead's; `play_as_shop_ped_tick`, log line "written to the shop's ped").
   A ped sitting in the nail salon gets the lead's own height back once the feet are shown: its middle stays at the
-  lead's own height, so a taller character's feet were 9 cm in the floor (2026-12-22, `shop_ped_sits_at_own_height`).
+  lead's own height, so a taller character's feet were 9 cm in the floor (2026-12-22, `shop_ped_at_own_height`).
   Writes every tick while a shop showed previews (dev.4014) are gone again: the game does not set them back.
 - What looked like a reset was not one: a probe (dev.4016) never saw the controls of the studio's ped set back. The flash came from
   the copy hook above: the studio copies its ped's look for every tile, the mod copies the player's look for each of

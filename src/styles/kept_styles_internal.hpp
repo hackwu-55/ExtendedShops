@@ -513,8 +513,8 @@ std::string character_kits_not_drawn(EntityHandle lead, uint32_t model, EntityHa
 void play_as_body_check_tick(const vise::Host& host, EntityHandle player, uint32_t model, bool loading);
 // the shop's own preview ped of the lead's model gets the played character's body controls and height
 void play_as_shop_ped_tick(const vise::Host& host, uint32_t model, bool loading);
-// The shop's ped sits and its feet are shown: the lead's own height instead of the character's
-bool shop_ped_sits_at_own_height(const vise::Host& host, EntityHandle ped);
+// The lead's own height instead of the character's, for a shop's ped that sits or stands at it (`why`, for the log)
+bool shop_ped_at_own_height(const vise::Host& host, EntityHandle ped, const char* why);
 void met_characters_tick(EntityHandle player,
                          bool loading); // kept_styles_met.cpp: the list of characters and who is met
 // kept_styles_play_as_stance.cpp: how high the lead stands follows the factor written (copies of the lead's own
@@ -1087,9 +1087,6 @@ void drop_script_cam(const vise::Host& host, int32_t cam, const wchar_t* mark);
 bool offset_from_ped(const vise::Host& host, EntityHandle ped, const vise::Vec3& offset, vise::Vec3& out);
 // The world position of a ped's bone by its index; false when it cannot be read
 bool bone_position(const vise::Host& host, EntityHandle ped, int32_t index, vise::Vec3& out);
-bool is_sitting(const vise::Host& host, EntityHandle ped, float& pelvis_over_feet); // also when its bones are not known
-// Held in place that much higher (lower: a negative lift). Only a shop's own ped that stands: one that sits gets up.
-bool raise_shop_ped(const vise::Host& host, EntityHandle ped, float lift);
 // While the mod menu shows the game in its middle: a camera on the character standing there, the HUD hidden
 // (kept_styles_menu_stage.cpp)
 void menu_stage_tick(const vise::Host& host, EntityHandle player, bool in_game);
