@@ -1087,6 +1087,9 @@ void drop_script_cam(const vise::Host& host, int32_t cam, const wchar_t* mark);
 bool offset_from_ped(const vise::Host& host, EntityHandle ped, const vise::Vec3& offset, vise::Vec3& out);
 // The world position of a ped's bone by its index; false when it cannot be read
 bool bone_position(const vise::Host& host, EntityHandle ped, int32_t index, vise::Vec3& out);
+bool is_sitting(const vise::Host& host, EntityHandle ped, float& pelvis_over_feet); // also when its bones are not known
+// Held in place that much higher (lower: a negative lift). Only a shop's own ped that stands: one that sits gets up.
+bool raise_shop_ped(const vise::Host& host, EntityHandle ped, float lift);
 // While the mod menu shows the game in its middle: a camera on the character standing there, the HUD hidden
 // (kept_styles_menu_stage.cpp)
 void menu_stage_tick(const vise::Host& host, EntityHandle player, bool in_game);

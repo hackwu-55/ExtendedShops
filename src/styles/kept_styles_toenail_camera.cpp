@@ -124,6 +124,8 @@ int32_t foot_bone(const vise::Host& host, EntityHandle ped, bool left)
     return -1;
 }
 
+} // namespace
+
 // Whether the ped sits (the salon's chair): the pelvis is then about a lower leg above the feet, not a whole leg.
 // A ped whose bones cannot be read counts as sitting: it is not to be moved.
 bool is_sitting(const vise::Host& host, EntityHandle ped, float& pelvis_over_feet)
@@ -144,6 +146,28 @@ bool is_sitting(const vise::Host& host, EntityHandle ped, float& pelvis_over_fee
     pelvis_over_feet = pelvis.z - (l.z + r.z) * 0.5f;
     return pelvis_over_feet < kStandingAtLeast;
 }
+
+bool raise_shop_ped(const vise::Host& host, EntityHandle ped, float lift)
+{
+    static const uint64_t freeze = native_of(host, "ENTITY::FREEZE_ENTITY_POSITION"),
+                          place = native_of(host, "ENTITY::SET_ENTITY_COORDS_NO_OFFSET");
+    vise::Vec3 at{};
+    if (!freeze || !place || !offset_from_ped(host, ped, {0.0f, 0.0f, 0.0f}, at))
+        return false;
+    vise::NativeCall f;
+    f.push_handle({ped.lo, ped.hi});
+    f.push_bool(true);
+    invoke_marked(host, "styles", freeze, f);
+    vise::NativeCall c;
+    c.push_handle({ped.lo, ped.hi});
+    c.push_vec3({at.x, at.y, at.z + lift}); // a vector argument takes two slots (x and y share the first)
+    c.push_bool(false);
+    c.push_bool(false);
+    c.push_bool(false);
+    return invoke_marked(host, "styles", place, c) == VISE_OK;
+}
+
+namespace {
 
 // Between the feet; without foot bones a little above the ground under the ped.
 bool feet_of(const vise::Host& host, EntityHandle ped, vise::Vec3& out, const char*& how)
@@ -184,12 +208,10 @@ float feet_above_ground(const vise::Host& host, EntityHandle ped)
 // the camera showed one foot).
 void lift_salon_ped_to_the_player(const vise::Host& host, EntityHandle ped, EntityHandle player)
 {
-    static const uint64_t freeze = native_of(host, "ENTITY::FREEZE_ENTITY_POSITION"),
-                          place = native_of(host, "ENTITY::SET_ENTITY_COORDS_NO_OFFSET");
     static EntityHandle lifted{};
     static int tries = 0;
     static uint64_t next_ms = 0;
-    if ((ped.lo == player.lo && ped.hi == player.hi) || !freeze || !place || GetTickCount64() < next_ms)
+    if ((ped.lo == player.lo && ped.hi == player.hi) || GetTickCount64() < next_ms)
         return;
     next_ms = GetTickCount64() + 500;
     if (ped.lo != lifted.lo || ped.hi != lifted.hi) {
@@ -224,20 +246,8 @@ void lift_salon_ped_to_the_player(const vise::Host& host, EntityHandle ped, Enti
         }
         return;
     }
-    vise::Vec3 at{};
-    if (!offset_from_ped(host, ped, {0.0f, 0.0f, 0.0f}, at))
+    if (!raise_shop_ped(host, ped, lift))
         return;
-    vise::NativeCall f;
-    f.push_handle({ped.lo, ped.hi});
-    f.push_bool(true);
-    invoke_marked(host, "styles", freeze, f);
-    vise::NativeCall c;
-    c.push_handle({ped.lo, ped.hi});
-    c.push_vec3({at.x, at.y, at.z + lift}); // a vector argument takes two slots (x and y share the first)
-    c.push_bool(false);
-    c.push_bool(false);
-    c.push_bool(false);
-    invoke_marked(host, "styles", place, c);
     ++tries;
     log("toenail camera: the salon's ped raised by %.3f m (feet %.3f m above the ground, the player's %.3f m)", lift,
         own, want);

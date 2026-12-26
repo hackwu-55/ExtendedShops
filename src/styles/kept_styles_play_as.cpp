@@ -18,6 +18,7 @@
 // A character is learnt from its ped (play_as_keep): the PLAY AS page's pick (kept_styles_play_as_pick.cpp) or the
 // developer probe ("look_as_keep.request") hands one over.
 #include "styles/kept_styles_internal.hpp"
+#include "shop/native_aliases.hpp"
 #include "game/language.hpp"
 
 #include "fit/convert.hpp"
@@ -1385,6 +1386,46 @@ void settle_companion()
     write_size(g_companion, p->size, *p);
 }
 
+constexpr float kSameHeight = 0.015f;
+
+// How high a ped's middle is above the ground under it; far off when the game does not say.
+float middle_above_ground(const vise::Host& host, EntityHandle ped)
+{
+    static const uint64_t height = native_of(host, "ENTITY::GET_ENTITY_HEIGHT_ABOVE_GROUND");
+    vise::NativeCall c;
+    c.push_handle({ped.lo, ped.hi});
+    return height && invoke_marked(host, "styles", height, c) == VISE_OK ? c.return_f32() : -99.0f;
+}
+
+// A clothing store puts its copy of the lead where the lead's own height belongs, and the character's body grows from
+// its middle: Lucia (0.942) as Bailey Moore (1.000) had her toes in the carpet (2026-12-26 22:16). Looked at once after
+// each look; a ped that sits or stands at another height already is left alone.
+void stand_store_ped_on_the_ground(const vise::Host& host)
+{
+    static uint64_t looked_at = 0;
+    const EntityHandle shop = shown_shop_ped();
+    if (!rack_kit_asked_for() || !shop.valid() || shop == current_player_ped() || !(shop == g_shop_ped_with_body))
+        return;
+    const uint64_t dressed =
+        shop == served_leads_ped() ? served_leads_ped_dressed_ms() : g_other_ped_ms.load(std::memory_order_relaxed);
+    if (std::exchange(looked_at, dressed) == dressed)
+        return;
+    const Played* p = played(entity_model(host, shop));
+    if (!p || p->leaving || !p->has_size || std::fabs(p->size - p->own_size) < kSameHeight)
+        return;
+    const float stands = middle_above_ground(host, shop), lift = p->size - p->own_size;
+    float pelvis_over_feet = 0.0f;
+    const bool at_own_height = std::fabs(stands - (1.0f + p->own_size)) <= kSameHeight;
+    const bool sits = at_own_height && is_sitting(host, shop, pelvis_over_feet);
+    const bool raised = at_own_height && !sits && raise_shop_ped(host, shop, lift);
+    static EntityHandle told{};
+    if (raised || !(std::exchange(told, shop) == shop))
+        log("play as: the store's ped stands %.3f m high, %s is %.3f: %s", stands, p->name.c_str(), 1.0f + p->size,
+            raised ? "raised by the difference"
+            : sits ? "left alone, it sits"
+                   : "left alone");
+}
+
 // Blocks that hold the stance are made anew while the lead stands by (2 to 18 places were found from one write to the
 // next), with the lead's own height in them, by game code no hook of the mod reaches (a workaround, it can go once that
 // code is found): Lucia, own 0.942, played as someone of 1.029, stood with bent knees beside
@@ -1394,7 +1435,6 @@ void correct_companion_stance(const vise::Host& host)
 {
     constexpr uint64_t kLookEveryMs = 4000;
     constexpr int kMostCorrections = 6;
-    constexpr float kSameHeight = 0.015f;
     static uint64_t next = 0, for_look = 0;
     static int corrections = 0;
     const uint64_t now = GetTickCount64();
@@ -1409,12 +1449,7 @@ void correct_companion_stance(const vise::Host& host)
         corrections = 0;
     if (corrections >= kMostCorrections || entity_model(host, g_companion) != g_companion_model)
         return;
-    static const uint64_t height = native_of(host, "ENTITY::GET_ENTITY_HEIGHT_ABOVE_GROUND");
-    vise::NativeCall c;
-    c.push_handle({g_companion.lo, g_companion.hi});
-    if (!height || invoke_marked(host, "styles", height, c) != VISE_OK)
-        return;
-    const float stands = c.return_f32();
+    const float stands = middle_above_ground(host, g_companion);
     if (std::fabs(stands - (1.0f + p->own_size)) > kSameHeight)
         return;
     ++corrections;
@@ -1490,6 +1525,7 @@ void play_as_shop_ped_tick(const vise::Host& host, uint32_t model, bool loading)
     if (!loading && is_lead_model(model)) {
         settle_companion();
         correct_companion_stance(host);
+        stand_store_ped_on_the_ground(host);
     }
     name_kept_bodies(model, loading);
     body_control_hook_tick();

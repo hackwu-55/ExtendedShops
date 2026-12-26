@@ -267,6 +267,9 @@ before that build.
   factor just written. The game's heap lies around 0x13F000000, so the lower half of a pointer there reads as a number
   near 1 and was taken for a factor (the crash at `+0x3BF4` with `13F800000` is the same). Dwords with an upper half
   beside them are left alone since (`is_half_a_pointer`). `stance.request` ([docs/stance-probe.md](../stance-probe.md)) lists and writes places by hand.
+- A clothing store's own copy of the lead stands at the lead's own height too (Lucia 0.942 as Bailey Moore 1.000: toes
+  in the carpet, 2026-12-26). The stance places are not looked for on it, it is raised by the difference
+  (`stand_store_ped_on_the_ground`).
 - A kit record is 0x58 bytes, a part 184: `+0` variant tag (`44E21C90` "base" = worn alone, other tags are picked
   by the game from the other garments worn: a T-shirt's model for under a jacket), `+8` model, `+0x40` its layer,
   `+0x60` the zones of other layers it hides, `+0x78` items per detail level. Byte dumps in logs show layer hashes
