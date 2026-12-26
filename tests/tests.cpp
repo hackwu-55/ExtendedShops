@@ -82,6 +82,7 @@
 #include "fit/list_line.hpp"
 #include "styles/garment_search.hpp"
 #include "styles/outfit_record.hpp"
+#include "shop/look_sources.hpp"
 #include "shop/own_kit_calls.hpp"
 #include "styles/load_settle.hpp"
 #include "styles/look_over_ped.hpp"
@@ -3533,6 +3534,29 @@ void a_kit_taken_out_of_a_look_takes_its_copies_along()
     CHECK(extshops::call_for_own_kits(&c, 1, own, 2, extshops::OwnKitCall::Every, take_out) == 0 && c.result[0] == 0);
 }
 
+// The look put on after UNEQUIP is made from the tile's look, without the piercing, and a copy of the lead that still
+// held the mod's own kit of it (2026-12-26 17:02:00.883)
+void a_kit_taken_out_of_one_source_leaves_the_others()
+{
+    extshops::KitsTakenOutOfLooks taken;
+    using Out = std::vector<std::pair<uint32_t, uint32_t>>;
+    const auto out_of = [&](const std::vector<uint32_t>& sources) {
+        Out out;
+        taken.before_fill(sources, [&](uint32_t look, uint32_t kit) { out.emplace_back(look, kit); });
+        return out;
+    };
+    constexpr uint32_t kLead = 0x002B0045, kTile = 0x00520047, kOtherTile = 0x00230042, kPiercing = 0x08CD164A;
+    CHECK(out_of({kLead, kTile}).empty());
+    taken.note(kTile, kPiercing);
+    taken.note(kTile, kPiercing);
+    CHECK(out_of({kLead, kTile}) == (Out{{kLead, kPiercing}}));
+    CHECK(out_of({kLead, kOtherTile}).empty()); // its look keeps what the lead wears
+    CHECK(out_of({}).empty());
+    for (uint32_t look = 1; look <= 64; ++look)
+        taken.note(look, kPiercing);
+    CHECK(out_of({kLead, kTile}).empty()); // long released
+}
+
 void a_shops_look_leaves_the_clothes_on()
 {
     constexpr uint64_t kTag = 0x44E21C90ull << 32;
@@ -3554,6 +3578,7 @@ int main()
     the_lead_is_dressed_as_the_loading_screen_goes();
     bought_styles_go_on_behind_the_loading_screen();
     a_kit_taken_out_of_a_look_takes_its_copies_along();
+    a_kit_taken_out_of_one_source_leaves_the_others();
     a_shops_look_leaves_the_clothes_on();
     own_face_and_toenails_stay_no_items();
     garment_search_tries_every_outfit();

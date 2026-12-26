@@ -244,11 +244,12 @@ void on_preview_kit(uint32_t kit);                             // a shop put a k
 uint32_t last_previewed_kit(uint64_t* at_ms);                  // the kit a shop put into a preview last, and when
 void before_mask_goes_in(uint32_t collection, uint32_t mask);  // before the game puts a mask into a look
 void on_preview_collection(uint32_t collection, uint32_t kit); // after the game put the previewed kit in
-void on_purchase_checked(uint32_t error);   // _INVENTORY_VALIDATE_ITEM_LIST answered (0 = the purchase goes ahead)
-void on_purchase_add_record(uint32_t item); // The item a purchase puts in (the game's own record)
-void on_purchase_out_record(uint32_t item); // The item a purchase takes out (research)
-void on_purchase_applied(bool ok);          // _INVENTORY_APPLY_ITEM_COLLECTION ran
-void on_purchase_item_lookup(uint32_t kit); // the transaction code looked an NPC style up
+void on_purchase_checked(uint32_t error); // _INVENTORY_VALIDATE_ITEM_LIST answered (0 = the purchase goes ahead)
+bool is_jewellery_a_script_takes_off(uint32_t kit); // an NPC piercing or grill, and not the mod's own call
+void on_purchase_add_record(uint32_t item);         // The item a purchase puts in (the game's own record)
+void on_purchase_out_record(uint32_t item);         // The item a purchase takes out (research)
+void on_purchase_applied(bool ok);                  // _INVENTORY_APPLY_ITEM_COLLECTION ran
+void on_purchase_item_lookup(uint32_t kit);         // the transaction code looked an NPC style up
 // _ADD_/_APPLY_INVENTORY_ITEM_TO_PED ran. `other_mod`: the module that called it when that was neither the game
 // nor this mod, else null.
 // Whether that name is VISE's own core: from 0.9 on the game's own calls reach the natives through it.

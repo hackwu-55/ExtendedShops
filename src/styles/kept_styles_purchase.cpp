@@ -2169,6 +2169,11 @@ bool is_npc_piercing_or_grill(uint32_t kit)
 
 } // namespace kept_styles_parts
 
+bool is_jewellery_a_script_takes_off(uint32_t kit)
+{
+    return !g_dressing.load(std::memory_order_relaxed) && is_npc_piercing_or_grill(kit);
+}
+
 void on_purchase_add_record(uint32_t item)
 {
     g_record_item.store(item, std::memory_order_relaxed);
@@ -2183,10 +2188,10 @@ namespace {
 std::atomic<uint32_t> g_put_on_owned{0}; // the tile an applied purchase without a put-in record was on
 
 // The same press on the tile of the style worn takes it off: the game unequips it, and the mod's lists have to follow,
-// else the next dressing puts it back on (grill 2026-12-23, piercing 2026-12-26). The focused tile's style, and whether the inventory marked it worn, are read
-// each tick, so the press knows which of the two it was.
-std::atomic<uint32_t> g_worn_style_tile{
-    0}; // the focused tile's NPC piercing or grill while the inventory marks it worn
+// else the next dressing puts it back on (grill 2026-12-23, piercing 2026-12-26). The focused tile's style, and whether
+// the inventory marked it worn, are read each tick, so the press knows which of the two it was.
+// The focused tile's NPC piercing or grill while the inventory marks it worn
+std::atomic<uint32_t> g_worn_style_tile{0};
 std::atomic<uint32_t> g_style_taken_off{0}; // pressed while worn, looked at by the tick
 std::atomic<uint64_t> g_style_press_ms{0};  // the last press on such a tile
 constexpr uint64_t kPressSettleMs = 1500;   // one purchase applies more than one collection
