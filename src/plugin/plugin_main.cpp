@@ -734,6 +734,7 @@ void VISE_CALL on_tick(void*, double dt)
 {
     const extshops::RuleSettings& s = g_rules.settings();
     extshops::log_tick(dt);
+    extshops::install_hooks_of_the_first_tick();
     extshops::start_watch_tick();
     extshops::hook_times_tick(dt, &log_dev); // before the timer below: this tick is in the next second's line
     const extshops::HookTimer timer(extshops::Timed::Tick);

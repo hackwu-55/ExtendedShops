@@ -81,6 +81,7 @@ Handler g_orig_set_entries = nullptr;
 namespace {
 
 bool g_minhook_ready = false;
+bool g_first_tick_hooks_in = false;
 
 } // namespace
 
@@ -818,7 +819,7 @@ HookReport install_hooks(uintptr_t image_base, StyleRules& rules, void (*log)(co
         r.not_working = "buying locked and NPC styles, the Remove tiles";
     r.count(hook_code(image_base, kUnlockFlagTestRva, kUnlockFlagTestCode, sizeof kUnlockFlagTestCode,
                       &detour_unlock_flag_test, &g_orig_unlock_flag_test, "unlock flag test", r.details));
-    hook_text_lookup(image_base, r);
+    check_text_lookup(image_base, r);
     hook_item_marks(image_base, r);
     r.count(hook_code(image_base, kItemLookupRva, kItemLookupCode, sizeof kItemLookupCode, &detour_item_lookup,
                       &g_orig_item_lookup, "item database lookup", r.details));
@@ -845,6 +846,12 @@ HookReport install_hooks(uintptr_t image_base, StyleRules& rules, void (*log)(co
         r.aliases = 0;
     }
     return r;
+}
+
+void install_hooks_of_the_first_tick()
+{
+    if (g_minhook_ready && !std::exchange(g_first_tick_hooks_in, true))
+        hook_text_lookup();
 }
 
 void remove_hooks()

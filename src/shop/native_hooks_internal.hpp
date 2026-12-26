@@ -237,7 +237,8 @@ bool developer();
 uint32_t current_shop_place();
 
 // ---- native_hooks_ui.cpp ---------------------------------------------------------------------------------------------
-void hook_text_lookup(uintptr_t image_base, HookReport& r);
+void check_text_lookup(uintptr_t image_base, HookReport& r);
+void hook_text_lookup();
 void hook_alert_buttons(uintptr_t image_base, HookReport& r);
 void log_stand_in_entry();
 void hook_item_marks(uintptr_t image_base, HookReport& r);

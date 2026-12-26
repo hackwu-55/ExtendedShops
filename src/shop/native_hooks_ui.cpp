@@ -36,6 +36,8 @@ constexpr uint32_t kPlainTextVtableRva = 0x06501A20u;
 
 constexpr uint32_t kPlainTextWordsRva = 0x03756770u; // slot 1 of that vtable
 
+uintptr_t g_text_lookup_base = 0; // set by check_text_lookup until the hook is in
+
 constexpr uint32_t kRemoveMakeupLabel = 0xF8C0D865u; // "Remove Makeup"
 
 constexpr uint32_t kRemovePolishLabel = 0xEF364213u; // "Remove Polish"
@@ -164,19 +166,37 @@ TextEntry* detour_text_lookup(uint64_t* selector, uint32_t label, bool is_hash, 
 
 } // namespace
 
-// install_hooks: the text lookup, only where a plain text entry looks the way the mod's own entries are built.
-void hook_text_lookup(uintptr_t image_base, HookReport& r)
+// install_hooks: whether the text lookup can be hooked: the known code, and a plain text entry that looks the way the
+// mod's own entries are built. The hook itself waits for the first tick (hook_text_lookup).
+void check_text_lookup(uintptr_t image_base, HookReport& r)
 {
     const auto* vtable = reinterpret_cast<const uintptr_t*>(image_base + kPlainTextVtableRva);
-    if (vtable[1] == image_base + kPlainTextWordsRva &&
-        hook_code(image_base, kTextLookupRva, kTextLookupCode, sizeof kTextLookupCode, &detour_text_lookup,
-                  &g_orig_text_lookup, "text lookup", r.details)) {
+    const bool known = vtable[1] == image_base + kPlainTextWordsRva &&
+                       may_be_called(reinterpret_cast<const uint8_t*>(image_base + kTextLookupRva), kTextLookupCode,
+                                     sizeof kTextLookupCode);
+    if (known) {
         item_texts_set_vtable(vtable);
-        r.count(true);
+        g_text_lookup_base = image_base;
     } else {
-        r.count(false);
         r.details += "text lookup: left alone, NPC styles keep their template's name\n";
     }
+    r.count(known);
+}
+
+// The first tick, not install_hooks: Larp More Better 0.9 starts with a jump of its own on this function and checks it
+// while the plugins are loaded. With our hook there first it refused to start ("misdirected extra detour
+// cut10_hle_ui_text_find_entry_37580d0", 2026-12-26). At the first tick a runner is long done with its own places.
+void hook_text_lookup()
+{
+    const uintptr_t image_base = std::exchange(g_text_lookup_base, 0);
+    if (!image_base)
+        return;
+    std::string details;
+    hook_code(image_base, kTextLookupRva, kTextLookupCode, sizeof kTextLookupCode, &detour_text_lookup,
+              &g_orig_text_lookup, "text lookup", details);
+    if (const MH_STATUS on = MH_ApplyQueued(); on != MH_OK)
+        details += std::string("text lookup: enabling failed: ") + MH_StatusToString(on) + "\n";
+    g_log(details.substr(0, details.size() - 1));
 }
 
 namespace {

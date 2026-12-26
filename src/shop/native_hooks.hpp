@@ -48,6 +48,8 @@ struct HookReport {
 
 // Installs the detours. `rules` must outlive them; `log` writes a line to the mod's log.
 HookReport install_hooks(uintptr_t image_base, StyleRules& rules, void (*log)(const std::string&));
+// The hooks on functions a runner checks while the plugins are loaded. Every tick; only the first one does something.
+void install_hooks_of_the_first_tick();
 void remove_hooks();
 
 // Game items whose camera an NPC tattoo of the studio's current row can borrow (tattoo_camera.cpp).
