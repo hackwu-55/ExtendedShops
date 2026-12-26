@@ -70,6 +70,7 @@
 #include "game/body_control_stub.hpp"
 #include "game/kept_body_controls.hpp"
 #include "game/hook_target.hpp"
+#include "fit/left_out_name.hpp"
 #include "game/log.hpp"
 #include "game/log_codes.hpp"
 #include "game/mod_files.hpp"
@@ -1499,6 +1500,17 @@ void recorder_keeps_events_and_mutes_chatty_natives()
 }
 
 // What stands at a function's start before a hook: the game's code, another mod's jump, or an unknown build.
+// 2026-12-26: a moustache left out while it was fitted stood on the ped as B0693F3A, a kit no store holds
+void a_style_left_out_is_read_as_the_style()
+{
+    constexpr uint32_t kMoustache = 0x11AADAAD, kOnThePed = 0xB0693F3A, kGameShirt = 0xD79C53C7;
+    CHECK(left_out_name(kMoustache) == kOnThePed);
+    CHECK(style_left_out_as(kOnThePed) == kMoustache);
+    CHECK(style_left_out_as(kMoustache) == 0);
+    CHECK(style_left_out_as(kGameShirt) == 0);
+    CHECK(style_left_out_as(left_out_name(kGameShirt)) == 0);
+}
+
 void hook_target_tells_game_code_from_another_mods_jump()
 {
     // the transaction unlock check of 1.0.2.1 and what a player's log showed there under another mod (1.1.1)
@@ -3806,6 +3818,7 @@ int main()
     log_repeats_are_counted_not_written();
     log_codes_are_unique_and_named_for_their_area();
     game_call_mark_names_the_last_call();
+    a_style_left_out_is_read_as_the_style();
     hook_target_tells_game_code_from_another_mods_jump();
     pause_row_copies_are_known_by_name();
     pause_entry_goes_into_vises_list_when_no_row_is_free();

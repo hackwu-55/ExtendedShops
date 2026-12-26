@@ -9,6 +9,7 @@
 #include "fit/copies.hpp"
 #include "fit/garment_ways.hpp"
 #include "fit/grill_colours.hpp"
+#include "fit/left_out_name.hpp"
 #include "fit/tied_state.hpp"
 #include "fit/stand_ins.hpp"
 #include "fit/body_fit.hpp"
@@ -20,6 +21,7 @@
 #include "game/played_body.hpp"
 #include "game/log.hpp"
 #include "game/safe_lock.hpp"
+#include "shop/virtual_items.hpp"
 #include "shop/native_hooks.hpp"
 #include "shop/npc_garments.hpp"
 
@@ -1684,7 +1686,6 @@ uint32_t own_way_of_npc_garment(uint32_t store, uint32_t kit)
 // Such a kit is asked for by a name no store holds: the game leaves its parts out, as it does with a kit that is not
 // loaded yet, and the look's list keeps the kit's own name (the worn marks are booked by it). A hairstyle or beard gets
 // the one worn drawn in its place: Jason was bald at every tile that waited (2026-12-26).
-constexpr uint32_t kLeftOutBits = 0xA1C3E597u;
 SafeMutex g_left_out_mutex;
 std::map<std::pair<uint32_t, int>, uint32_t> g_left_out; // kit, rig -> the kit drawn in its place, 0: none
 std::atomic<bool> g_any_left_out{false};
@@ -1726,7 +1727,7 @@ uint64_t detour_fill_kit_object(uint32_t store, uint32_t kit, uint32_t part, uin
         kit_part = way_with_a_part(store & 0xFF, kit, part);
     if (uint32_t instead = 0; t_look && t_look_rig > 0 && is_left_out(kit, t_look_rig, instead)) {
         if (!instead)
-            return g_orig_fill_kit_object(store, kit ^ kLeftOutBits, kit_part, kit_object);
+            return g_orig_fill_kit_object(store, left_out_name(kit), kit_part, kit_object);
         kit = instead; // named in the built look as an own kit is (below); the tile's collection keeps its style
     }
     // on the way back from a character the lead's kits are drawn as the game holds them again
@@ -2104,6 +2105,8 @@ int copies_own_kits_of(uint32_t kit, uint32_t (&own)[kMostOwnKits])
     for (int rig = 1; rig < kRigs && n < kMostOwnKits; ++rig)
         if (const auto it = g_own_names.find(own_kit_hash(kit, rig)); it != g_own_names.end() && it->second == kit)
             own[n++] = it->first;
+    if (n < kMostOwnKits && is_virtual_item(kit))
+        own[n++] = left_out_name(kit); // it stands in a look or on a ped until the style is put on fitted
     return n;
 }
 
@@ -2142,6 +2145,10 @@ uint32_t copies_game_kit_of(uint32_t kit)
 {
     if (const uint32_t game = copies_made_kit_original(kit))
         return game;
+    // Read as a kit of its own, it was a worn piece the store does not hold: the lead was not dressed any more and a
+    // character picked in Play as never showed (2026-12-26).
+    if (const uint32_t style = style_left_out_as(kit))
+        return style;
     // made by the copy of the mod before a hot reload: the game's kit is in the store and has copies or stand-ins for
     // the body. With converted styles off (no list) the lead's kits that drew a character are still read back.
     const CopyList* list = list_now();
