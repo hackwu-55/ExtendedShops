@@ -48,7 +48,7 @@ const char* body_name(int body) { return body > 2 && body < kRigs ? kBodyTags[bo
 
 // The first line of body_copies.txt. Raised when esconvert fits clothes to a body in another way: the copies made
 // before are thrown away and made anew at the next event.
-constexpr const char* kBodyFitHeader = "esconvert body fit 4";
+constexpr const char* kBodyFitHeader = "esconvert body fit 5";
 
 std::atomic<bool> g_fit_ended{false};
 

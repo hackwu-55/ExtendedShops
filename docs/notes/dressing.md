@@ -229,7 +229,9 @@ before that build.
 - Characters of the lead's own body type (`hand_fr1_000_nude_cull` / `hand_mr1_000_nude_cull`) have the lead's mesh and
   differ by their body controls. The game's denim jacket (`A1EB6D94`) hangs wholly on garment bones around the trunk
   and kept Lucia's shape on Bailey Moore (2026-12-26). esconvert 1305 makes copies for them too (`fr1`, `mr1`): the
-  garment stays in place and only takes the body's skin. Bodies `fo1` / `mo1` (another mesh, up to 12 cm apart) get no
+  garment stays in place and only takes the body's skin. By the nearest point of the body alone that skin jumps where
+  cloth spans a fold: under Bailey's breasts jackets broke into a ledge and their pockets stood off (game, 2026-12-26).
+  esconvert 1306 (body fit 5) gives cloth that hangs free the skin of the body around it. Bodies `fo1` / `mo1` (another mesh, up to 12 cm apart) get no
   copies yet.
 - Height: the ped object holds its height factor minus one at `+0x5C` and `+0x6C`. The game does not write them
   every frame, but sets them anew a few seconds after a teleport and at a car door, from the block at ped `+0x38`,

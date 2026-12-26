@@ -440,14 +440,15 @@ impl Body {
     /// The skin a garment's vertex takes at a point: near the body that of the surface right under it (the blend of
     /// the nearest triangle's corners), so that it moves as that piece of skin does; the blend of the nearest
     /// vertices alone was up to a tenth of the weight off at the collarbones, and a big character's skin came through
-    /// a T-shirt there (round 24, 2026-12-18). Where the cloth hangs free the nearest vertices count.
-    fn skin_at(&self, surface: &Surface, p: &V3) -> HashMap<u32, f64> {
+    /// a T-shirt there (round 24, 2026-12-18). Where the cloth hangs free the body around counts (Spread).
+    fn skin_at(&self, field: &Field, p: &V3) -> HashMap<u32, f64> {
+        let Some(b) = field.surface.bind(self, p) else {
+            return self.weights_at(p).into_iter().collect();
+        };
+        let (from, at) = field.free;
+        let far = ((b.height.abs() - from) / (at - from)).clamp(0.0, 1.0);
         let mut acc: HashMap<u32, f64> = HashMap::new();
-        let bound = surface.bind(self, p);
-        let far = bound.as_ref().map_or(1.0, |b| {
-            ((b.height.abs() - FREE_FROM) / (FREE_AT - FREE_FROM)).clamp(0.0, 1.0)
-        });
-        if let Some(b) = bound.filter(|_| far < 1.0) {
+        if far < 1.0 {
             for (&v, share) in self.triangles[b.triangle].iter().zip(b.shares) {
                 for (h, x) in &self.weights[v] {
                     *acc.entry(*h).or_default() += x * share * (1.0 - far);
@@ -455,7 +456,10 @@ impl Body {
             }
         }
         if far > 0.0 {
-            for (h, x) in self.weights_at(p) {
+            let [i, j, k] = self.triangles[b.triangle].map(|v| &self.points[v]);
+            let out = unit_normal(i, j, k);
+            let around = field.spread.skin_at(p, b.height.abs(), &out);
+            for (h, x) in around.unwrap_or_else(|| self.weights_at(p)) {
                 *acc.entry(h).or_default() += x * far;
             }
         }
@@ -479,6 +483,122 @@ impl Body {
         acc.into_iter().collect()
     }
 }
+
+/// A piece of the body's surface about `PATCH` wide that faces one way.
+#[derive(Default)]
+struct Patch {
+    middle: V3,
+    out: V3,
+    area: f64,
+    skin: Vec<(u32, f64)>,
+}
+
+/// The body around a point as cloth that hangs free of it follows it: every piece counts by its size and less the
+/// farther it is. The nearest point alone jumps where the cloth spans a fold: a jacket's front hung on the breast down
+/// to one row of vertices and on the ribs from the next on, and with a character's bigger breasts it broke into a
+/// ledge there, its pockets up to 13 mm off the cloth under them (2026-12-26). This changes evenly with the place, so
+/// layers that lie on each other move as one.
+struct Spread {
+    patches: Vec<Patch>,
+    grid: Grid,
+}
+
+const PATCH: f64 = 0.015;
+/// The distance up to which a piece counts whole: that of the nearest one, at least this.
+const LEAST_WIDTH: f64 = 0.025;
+/// Pieces count up to this many times that distance, and no more than `MOST_REACH` past it.
+const REACH: f64 = 3.0;
+const MOST_REACH: f64 = 0.10;
+
+impl Spread {
+    fn of(body: &Body) -> Spread {
+        type Place = ([i32; 3], [bool; 3]);
+        let mut places: HashMap<Place, usize> = HashMap::new();
+        let mut patches: Vec<Patch> = Vec::new();
+        for t in &body.triangles {
+            let [a, b, c] = t.map(|v| &body.points[v]);
+            let (u, v) = (sub(b, a), sub(c, a));
+            let area = (dot(&u, &u) * dot(&v, &v) - dot(&u, &v).powi(2))
+                .max(0.0)
+                .sqrt()
+                / 2.0;
+            let out = unit_normal(a, b, c);
+            let middle = [0, 1, 2].map(|k| (a[k] + b[k] + c[k]) / 3.0);
+            let place = (
+                middle.map(|x| (x / PATCH).floor() as i32),
+                out.map(|x| x < 0.0),
+            );
+            let at = *places.entry(place).or_insert_with(|| {
+                patches.push(Patch::default());
+                patches.len() - 1
+            });
+            let patch = &mut patches[at];
+            patch.area += area;
+            patch.middle = along(&patch.middle, &middle, area);
+            patch.out = along(&patch.out, &out, area);
+            for &v in t {
+                for (h, x) in &body.weights[v] {
+                    match patch.skin.iter_mut().find(|s| s.0 == *h) {
+                        Some(s) => s.1 += x * area / 3.0,
+                        None => patch.skin.push((*h, x * area / 3.0)),
+                    }
+                }
+            }
+        }
+        patches.retain(|p| p.area > 0.0);
+        let mut grid = Grid::new();
+        for (i, p) in patches.iter_mut().enumerate() {
+            p.middle = p.middle.map(|x| x / p.area);
+            let long = dot(&p.out, &p.out).sqrt().max(1e-12);
+            p.out = p.out.map(|x| x / long);
+            grid.entry(cell(&p.middle)).or_default().push(i as u32);
+        }
+        Spread { patches, grid }
+    }
+
+    /// The skin at a point `height` from the body, whose nearest piece faces `out`. A piece that faces the other way
+    /// is another limb (the arm beside the trunk, the other thigh) and does not count.
+    fn skin_at(&self, p: &V3, height: f64, out: &V3) -> Option<Vec<(u32, f64)>> {
+        let whole = height.max(LEAST_WIDTH);
+        let reach = (REACH * whole).min(whole + MOST_REACH);
+        let least = (whole / reach).powi(3);
+        let (lo, hi) = (cell(&p.map(|x| x - reach)), cell(&p.map(|x| x + reach)));
+        let mut acc: HashMap<u32, f64> = HashMap::new();
+        let mut sum = 0.0;
+        for x in lo.0..=hi.0 {
+            for y in lo.1..=hi.1 {
+                for z in lo.2..=hi.2 {
+                    for &i in self.grid.get(&(x, y, z)).into_iter().flatten() {
+                        let patch = &self.patches[i as usize];
+                        let off = sub(p, &patch.middle);
+                        let near = (whole / dot(&off, &off).sqrt().max(whole)).powi(3) - least;
+                        let share = near * (dot(out, &patch.out) + 0.5).clamp(0.0, 1.0);
+                        if share <= 0.0 {
+                            continue;
+                        }
+                        sum += share * patch.area;
+                        for (h, w) in &patch.skin {
+                            *acc.entry(*h).or_default() += w * share;
+                        }
+                    }
+                }
+            }
+        }
+        (sum > 0.0).then(|| acc.into_iter().map(|(h, w)| (h, w / sum)).collect())
+    }
+}
+
+/// The skin a body gives to cloth: its surface close to it, the body around farther away; `free`: from which distance
+/// on the cloth counts as hanging free, and from which on wholly.
+struct Field {
+    surface: Surface,
+    spread: Spread,
+    free: (f64, f64),
+}
+
+/// The lead's own body is hidden under the clothes, so cloth close to it need not follow each fold. A big body is
+/// drawn whole: cloth keeps to its surface up to `FREE_FROM`, else the skin comes through.
+const FREE_OVER_HIDDEN: (f64, f64) = (0.002, 0.012);
 
 /// How the body's surface moves from the lead's body to the big body of its kind (the two are different meshes of
 /// the same layout: 2 mm in the middle, over 10 mm for a tenth of the surface, 3 cm at most on the female body, 5 cm
@@ -983,11 +1103,24 @@ pub fn hangs_on_own_bones(d: &[u8], virt: usize, skeleton: &HashSet<u32>) -> Res
 
 /// Rewrites the weights of a garment so it follows the body's shape bones: every vertex takes the skin of the body
 /// under it. `skeleton` = bone hashes of the ped skeleton (bones not in it are the garment's own).
-pub fn reskin(d: &mut [u8], virt: usize, body: &Body, skeleton: &HashSet<u32>) -> Result<Report> {
+pub fn reskin(
+    d: &mut [u8],
+    virt: usize,
+    target: &Target,
+    skeleton: &HashSet<u32>,
+) -> Result<Report> {
     let mut rep = Report::default();
     let list = models(d, virt)?;
     let mut own_total = 0.0;
-    let surface = Surface::of(body);
+    let body = target.body();
+    let field = Field {
+        surface: Surface::of(body),
+        spread: Spread::of(body),
+        free: match target {
+            Target::Same(_) => FREE_OVER_HIDDEN,
+            Target::Other(_) => (FREE_FROM, FREE_AT),
+        },
+    };
     for m in &list {
         // new skin per vertex, by bone hash
         let mut new_skins: Vec<Vec<Vec<(u32, u8)>>> = Vec::new();
@@ -1013,7 +1146,7 @@ pub fn reskin(d: &mut [u8], virt: usize, body: &Body, skeleton: &HashSet<u32>) -
                 // do not grow with a bigger body either (round 21, 2026-12-18: with only the garment bones moved the
                 // holes at shoulders and hips stayed)
                 {
-                    kept = body.skin_at(&surface, &s.position(d, v));
+                    kept = body.skin_at(&field, &s.position(d, v));
                     rep.moved += 1;
                 }
                 let q = quantize(kept, 4 * s.pairs.len());
@@ -1175,5 +1308,56 @@ mod tests {
         }
         // an inner garment 3 mm under the surface and an outer one 1 mm under it
         assert!(height_of_depth(-0.001) - height_of_depth(-0.003) > 0.0004);
+    }
+
+    /// A body of two level strips along y that face down -z: bone 1 at z 0 for x < 0, bone 2 set back 20 mm beside it.
+    fn step_body() -> Body {
+        let mut b = Body {
+            points: Vec::new(),
+            weights: Vec::new(),
+            keys: Vec::new(),
+            zones: Vec::new(),
+            triangles: Vec::new(),
+            grid: HashMap::new(),
+        };
+        for (bone, x0, z) in [(1u32, -0.10, 0.0), (2, 0.0, 0.020)] {
+            for i in 0..10 {
+                for j in 0..20 {
+                    let (x, y) = (x0 + 0.01 * i as f64, -0.10 + 0.01 * j as f64);
+                    let at = b.points.len();
+                    for (dx, dy) in [(0.0, 0.0), (0.01, 0.0), (0.0, 0.01), (0.01, 0.01)] {
+                        let p = [x + dx, y + dy, z];
+                        b.grid
+                            .entry(cell(&p))
+                            .or_default()
+                            .push(b.points.len() as u32);
+                        b.points.push(p);
+                        b.weights.push(vec![(bone, 1.0)]);
+                    }
+                    b.triangles.push([at, at + 2, at + 1]);
+                    b.triangles.push([at + 1, at + 2, at + 3]);
+                }
+            }
+        }
+        b
+    }
+
+    #[test]
+    fn cloth_over_a_step_of_the_body_changes_its_skin_evenly() {
+        let body = step_body();
+        let field = Field {
+            surface: Surface::of(&body),
+            spread: Spread::of(&body),
+            free: FREE_OVER_HIDDEN,
+        };
+        let share = |x: f64| {
+            let skin = body.skin_at(&field, &[x, 0.0, -0.012]);
+            skin.get(&1).copied().unwrap_or(0.0)
+        };
+        assert!(share(-0.08) > 0.95 && share(0.08) < 0.05);
+        for mm in -60..60 {
+            let (a, b) = (share(mm as f64 / 1000.0), share((mm + 1) as f64 / 1000.0));
+            assert!((a - b).abs() < 0.06, "{mm} mm: {a:.2} then {b:.2}");
+        }
     }
 }

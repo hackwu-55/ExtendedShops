@@ -183,7 +183,7 @@ fn is_jewellery(model: &str) -> bool {
 
 // Raised with every change of what the converter writes (the mod and the copies' names follow it). What changed
 // when is in the commits.
-const CONVERTER_BUILD: u32 = 1305;
+const CONVERTER_BUILD: u32 = 1306;
 // 1.2.2-dev.2091 (fit styles on demand, nobody waits at the start): a full run stops while the player is in a
 // shop menu or when the mod wants a style fitted while the strand pass runs, with this exit code; started again it goes
 // on where it stopped (journal, convert_running.txt). Meanwhile short runs fit the styles the player wears or looks at.
@@ -2463,7 +2463,6 @@ fn run() -> Result<()> {
             let res = (|| -> Result<Vec<String>> {
                 ensure!(bodies.contains_key(body), "no body {body}");
                 let (bones, by) = &bodies[body];
-                let b = by.body();
                 let copy =
                     copies::body_copy_name(model, body).context("no lead body tag in the name")?;
                 ensure!(!is_head_piece(model), "a piece of the head (no body copy)");
@@ -2500,7 +2499,7 @@ fn run() -> Result<()> {
                         }
                     };
                     let rep = if cloth {
-                        reskin::reskin(&mut d, virt, b, bones)?
+                        reskin::reskin(&mut d, virt, by, bones)?
                     } else {
                         reskin::Report::default()
                     };
