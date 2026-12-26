@@ -34,6 +34,7 @@
 #include "shop/item_tables.hpp"
 
 #include "generated/alias_sites.hpp"
+#include "shop/look_sources.hpp"
 #include "shop/own_kit_calls.hpp"
 #include "game/game_calls.hpp"
 #include "game/game_image.hpp"
@@ -267,6 +268,7 @@ size_t g_is_equipped = SIZE_MAX;
 size_t g_apply_item_collection = SIZE_MAX;
 size_t g_using_component = SIZE_MAX;
 size_t g_remove_outfit_item = SIZE_MAX;
+size_t g_fill_look = SIZE_MAX;
 size_t g_remove_kit_from_ped = SIZE_MAX;
 size_t g_kit_props = SIZE_MAX;
 size_t g_kit_exists = SIZE_MAX;
@@ -651,6 +653,46 @@ void note_own_kits_taken(uint32_t look, uint32_t kit, int taken)
     std::snprintf(line, sizeof line, "the game takes %08X out of look %08X: %d own kits drawn in its place go too", kit,
                   look, taken);
     log_info(LogArea::Shop, line);
+}
+
+SafeMutex g_taken_out_mutex;
+KitsTakenOutOfLooks g_taken_out; // guarded by g_taken_out_mutex
+
+void note_jewellery_taken_out(uint32_t look, uint32_t kit)
+{
+    if (!is_jewellery_a_script_takes_off(kit))
+        return;
+    std::lock_guard<SafeMutex> g(g_taken_out_mutex);
+    g_taken_out.note(look, kit);
+}
+
+// The list of looks a fill reads: their count at +0x08, their numbers from +0x28 on.
+std::vector<uint32_t> looks_in_list(uint64_t list)
+{
+    constexpr uint32_t kMostLooks = 8;
+    const auto* words = reinterpret_cast<const uint32_t*>(list);
+    if (list < 0x10000 || !readable_now(words, 0x28) || !words[2] || words[2] > kMostLooks ||
+        !readable_now(words + 10, words[2] * sizeof *words))
+        return {};
+    return {words + 10, words + 10 + words[2]};
+}
+
+void take_unwanted_jewellery_out_of_sources(const NativeCallContext* c)
+{
+    const std::vector<uint32_t> sources = looks_in_list(c->args[1]);
+    std::vector<std::pair<uint32_t, uint32_t>> out; // look, kit
+    {
+        std::lock_guard<SafeMutex> g(g_taken_out_mutex);
+        g_taken_out.before_fill(sources, [&](uint32_t look, uint32_t kit) { out.emplace_back(look, kit); });
+    }
+    for (const auto& [look, kit] : out) {
+        if (!remove_collection_item(look, kit))
+            continue;
+        char line[150];
+        std::snprintf(line, sizeof line, "look %08X is made without %08X: taken out of its other source %08X too",
+                      low(c->args[0]), kit, look);
+        log_info(LogArea::Shop, line);
+    }
 }
 
 void before_look_is_put_on(const NativeCallContext* c)
@@ -1401,6 +1443,8 @@ std::string costliest_item_natives()
         lead_copied_into_look(ped, look);
         return;
     }
+    if (I == g_fill_look && c->arg_count >= 2 && c->args)
+        take_unwanted_jewellery_out_of_sources(c);
     if (I == g_fetch_kits && c->arg_count >= 1 && c->args)
         before_look_kits_fetched(low(c->args[0]));
     if (I == g_insert_outfit_item && c->arg_count >= 2 && c->args && (c->args[1] >> 32) != kKitRefTag &&
@@ -1859,11 +1903,13 @@ std::string costliest_item_natives()
     // 2026-12-18 12:18:43, grill EAD5F724 on Lucia): asked again with the own kits.
     if (I == g_using_component && c->arg_count >= 3 && c->args && c->result)
         call_again_for_own_kits(I, c, 2, OwnKitCall::FirstYes);
-    // The same for a script that takes a kit off: UNEQUIP on a worn piercing makes a look of what the lead wears and
-    // takes the game's kit out of it. The own kit stayed in, went back on and brought the worn mark back (Jason's
-    // piercing 08CD164A, worn as 77876A5F, 2026-12-26 16:54).
-    if (I == g_remove_outfit_item && c->arg_count >= 2 && c->args && c->result && !is_own_code(caller))
+    // The same for a script that takes a kit off: UNEQUIP on a worn piercing takes the game's kit out of the tile's look.
+    // The own kit stayed in, went back on and brought the worn mark back (Jason's piercing 08CD164A, worn as 77876A5F,
+    // 2026-12-26 16:54).
+    if (I == g_remove_outfit_item && c->arg_count >= 2 && c->args && c->result && !is_own_code(caller)) {
         note_own_kits_taken(low(c->args[0]), low(c->args[1]), call_again_for_own_kits(I, c, 1, OwnKitCall::Every));
+        note_jewellery_taken_out(low(c->args[0]), low(c->args[1]));
+    }
     if (I == g_remove_kit_from_ped && c->arg_count >= 3 && c->args && c->result && !is_own_code(caller))
         call_again_for_own_kits(I, c, 2, OwnKitCall::Every);
     if (I == g_add_to_ped)
@@ -1955,6 +2001,8 @@ int install_alias_hooks(uintptr_t base, std::string& details)
             g_using_component = i;
         else if (std::strcmp(name, "MISC::_REMOVE_OUTFIT_COLLECTION_ITEM") == 0)
             g_remove_outfit_item = i;
+        else if (std::strcmp(name, "MISC::_FILL_OUTFIT_COLLECTION_WITH_FILTER_ASYNC") == 0)
+            g_fill_look = i;
         else if (std::strcmp(name, "PED::_REMOVE_OUTFIT_KIT_FROM_PED") == 0)
             g_remove_kit_from_ped = i;
         else if (std::strcmp(name, "ITEMDATABASE::_ITEMDATABASE_FILLOUT_UI_DATA") == 0)
