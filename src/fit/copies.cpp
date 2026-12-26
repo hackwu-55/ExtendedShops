@@ -939,6 +939,21 @@ std::vector<uint64_t> copies_unfitted_strands(uint64_t model, int rig)
     return parts;
 }
 
+namespace {
+// g_register_mutex held. A worn style that got the rest of its strand parts: the ped drew it without them. Apart from
+// the 5 s of copies_want_kits: the kept styles are asked for just before the worn ones, and most are both.
+void complete_worn_kit(const CopyList& l, uint32_t kit, int rig)
+{
+    std::vector<uint32_t> models = waiting_models_of(l, kit, rig);
+    std::erase_if(models, [&](uint32_t m) { return !lacks_listed_strands(l, m); });
+    if (models.empty() || g_worn_waiting.size() >= 64 ||
+        std::any_of(g_worn_waiting.begin(), g_worn_waiting.end(), [&](const WornWait& w) { return w.kit == kit; }))
+        return;
+    queue_models(models);
+    g_worn_waiting.push_back({kit, std::move(models)});
+}
+} // namespace
+
 void copies_want_kits(const std::vector<uint32_t>& kits, int rig, bool worn)
 {
     const CopyList* l = list_now();
@@ -947,6 +962,8 @@ void copies_want_kits(const std::vector<uint32_t>& kits, int rig, bool worn)
     std::lock_guard<SafeMutex> g(g_register_mutex);
     const uint64_t now = GetTickCount64();
     for (uint32_t kit : kits) {
+        if (worn)
+            complete_worn_kit(*l, kit, rig);
         // a kit looked at in the last 5 s is left (this runs every few seconds for every kept style)
         uint64_t& at = g_kits_asked_ms[uint64_t(kit) << 8 | uint64_t(rig)];
         if (at && now - at < 5000)
