@@ -923,10 +923,18 @@ private:
         return found;
     }
 
+    // Larp More Better 0.9 converts the game to a program one folder up and leaves the old one in bin\, marked in
+    // larp-hosted-legacy.json: it is not started any more, nor is what lies beside it loaded.
+    static bool is_replaced(const std::wstring& dir) {
+        const std::wstring up = parent_of(dir);
+        return !up.empty() && file_exists(join(up, L"larp-hosted-legacy.json")) && file_exists(join(up, L"larp.exe"));
+    }
+
     // One folder: a known runner program, else a runner-like program found by its imports. A folder with VISE
     // in it counts as a runner folder even when no program there can be told apart.
     // Coroq's and Kelvaroq's own folder is none; it stays in the list only to remove a mod put there before.
     void inspect_one(const std::wstring& dir, const std::wstring& source) {
+        if (is_replaced(dir)) return;
         const extshops::VisePlace place = vise_place_in(dir);
         if (place == extshops::VisePlace::hook_host && !file_exists(join(dir, L"plugins\\ExtendedShops.asi"))) return;
         if (place == extshops::VisePlace::hook_folder && file_exists(join(dir, L"vise_core.dll"))) {
