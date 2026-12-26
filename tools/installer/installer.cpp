@@ -2250,7 +2250,7 @@ void check_install(Runner r, const RunnerList& list, const BackupResult& backup,
     if (r.unsupported)
         report(InstallStep{false, r.name + L" is not supported: the mod is known not to work with it", true});
     else if (!r.exe.empty() && !r.tested)
-        report(InstallStep{true, r.name + L" is untested (the mod is tested on LarpCity and Vodka). It should work; if something "
+        report(InstallStep{true, r.name + L" is untested (the mod is tested on Larp More Better and LarpCity). It should work; if something "
                                           L"is off, please report it with the runner's name"});
     if (r.running) report(InstallStep{false, L"The game is running from here: VISE loads the new build by itself, else restart the game", true});
 }
@@ -3259,7 +3259,7 @@ void draw_welcome(Graphics& gc, float W, float H) {
     const Row rows[] = {
         {L"Adds", L"ExtendedShops.asi and its folder in your runner's plugins folder, and a pause-menu icon script in scripts"},
         {L"Needs", L"Game build 1.0.2.1 and VISE " + widen(kMinVise) + L" or newer. The installer can add VISE for you"},
-        {L"Tested on", L"LarpCity and Vodka. Other larp forks should work"},
+        {L"Tested on", L"Larp More Better and LarpCity. Other larp forks should work"},
         {L"Keeps", L"Your settings, kept styles and saves. Saves are backed up first, the game files are not touched"},
     };
     float lw = g.s(96);

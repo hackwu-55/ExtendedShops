@@ -18,7 +18,7 @@
   <a href="docs/TERMS.md"><img src="https://img.shields.io/badge/license-PolyForm%20Strict%201.0.0-8a5cff?style=for-the-badge" alt="License: PolyForm Strict 1.0.0, source available"></a>
   <br>
   <img src="https://img.shields.io/badge/GTA%20VI-1.0.2.1-1f1f2e?style=for-the-badge" alt="GTA VI 1.0.2.1">
-  <img src="https://img.shields.io/badge/tested%20on-LarpCity%20%7C%20Vodka-1f1f2e?style=for-the-badge" alt="Tested on LarpCity and Vodka">
+  <img src="https://img.shields.io/badge/tested%20on-Larp%20More%20Better%20%7C%20LarpCity-1f1f2e?style=for-the-badge" alt="Tested on Larp More Better and LarpCity">
   <a href="https://github.com/letilav0/VISE"><img src="https://img.shields.io/badge/VISE-0.9.8%2B-1f1f2e?style=for-the-badge" alt="VISE 0.9.8 or newer"></a>
 </p>
 
@@ -74,7 +74,7 @@ The full list is in the [changelog](docs/CHANGELOG.md).
 <img src="docs/images/readme/section-installation.jpg?v=5" alt="Installation" width="100%">
 
 1. **Download** `ExtendedShops-Setup-<version>.exe` from the [Releases page](https://github.com/iMex6K/ExtendedShops/releases).
-2. **Run it.** The setup finds your runner (LarpCity, Vodka or another larp fork), installs
+2. **Run it.** The setup finds your runner (Larp More Better, LarpCity or another larp fork), installs
    [VISE](https://github.com/letilav0/VISE) if you want, backs up your saves and checks the folder at the end.
 3. **Start the game** and pick a preset. Then walk into any barber, tattoo studio, nail salon or clothing store.
 
@@ -85,7 +85,7 @@ The full list is in the [changelog](docs/CHANGELOG.md).
 | You need | |
 |---|---|
 | **Game** | GTA VI build 1.0.2.1. The mod does not work on other builds. Single player only |
-| **Runner** | A larp-based runner. Tested on LarpCity v1.4-rc.1 and Vodka 0.7.6 |
+| **Runner** | A larp-based runner. Tested on Larp More Better 0.8.1 and LarpCity v1.4-rc.1. Vodka 0.7.6 was tested up to ExtendedShops 1.3.2 |
 | **VISE** | 0.9.8 or newer; the setup can install it |
 | **Other mod loaders** | Only VISE is tested. ViceHook (Kerosene) and others are used at your own risk and can cause bugs |
 
@@ -101,8 +101,8 @@ The full list is in the [changelog](docs/CHANGELOG.md).
 <details>
 <summary><b>Install by hand, update, uninstall</b></summary>
 
-- **By hand:** copy the `bin` folder from the zip into your runner's `bin` folder, the one with `vise.ini` (on Vodka the
-  folder with `vodka.exe`). [File list](https://github.com/iMex6K/ExtendedShops/wiki/Installation#install)
+- **By hand:** copy the `bin` folder from the zip into your runner's `bin` folder, the one with `vise.ini`.
+  [File list](https://github.com/iMex6K/ExtendedShops/wiki/Installation#install)
 - **Update:** the mod shows a message at game start when a new release is available. **Start update** downloads,
   checks and installs it. You can also run the setup again. Your settings are kept. New styles need a game restart.
 - **Uninstall:** in the mod's menu, use **Styles → Remove all styles of the mod** for Jason and for Lucia, then save.

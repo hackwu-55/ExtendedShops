@@ -129,6 +129,20 @@
       }
     },
     {
+      "mod": "VISE",
+      "why": "takes another mod's jump at the start (exact game code behind it) and hooks there or behind the start",
+      "places": {
+        "0x13B8A20": ["core/src/inline_hook.cpp"],
+        "0x15BE960": ["core/src/inline_hook.cpp"],
+        "0x2358620": ["core/src/inline_hook.cpp"],
+        "0x37580D0": ["core/src/inline_hook.cpp"],
+        "0x37589B0": ["core/src/inline_hook.cpp"],
+        "0x4037A10": ["core/src/inline_hook.cpp"],
+        "0x4062610": ["core/src/inline_hook.cpp"],
+        "0x44CC9A0": ["core/src/inline_hook.cpp"]
+      }
+    },
+    {
       "mod": "Kerosene",
       "why": "the row belongs to another function that starts the same, named beside it",
       "places": {

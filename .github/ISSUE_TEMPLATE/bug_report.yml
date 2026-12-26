@@ -48,6 +48,7 @@ body:
     attributes:
       label: Runner
       options:
+        - Larp More Better
         - LarpCity
         - Vodka
         - Other (write it below)

@@ -9,6 +9,19 @@ entry of their own: what they change waits under [Unreleased] for the next relea
 
 ## [Unreleased]
 
+## [1.3.3] - 2026-12-26
+
+### Highlights
+
+- Fixed bought styles and NPC clothing that got lost or came back wrong after sleeping, loading or shopping
+- Fixed hairstyles with strands in the face or floating at the temples
+- Fixed masks, hats and glasses that came back after they were taken off
+- The tattoo studio ties back Jason's or Lucia's own hairstyle
+- The mod starts on Anachronic and other runners based on Hustler
+- Needs VISE 0.9.8 or newer
+
+Restart needed: yes
+
 ### Barber and Tattoo Studio
 
 - <details><summary>The tattoo studio ties back Jason's or Lucia's own hairstyle</summary>
@@ -92,14 +105,14 @@ entry of their own: what they change waits under [Unreleased] for the next relea
   - Fixed an NPC top bought earlier coming back after a start in place of the shirt worn since
   - Fixed NPC hats and glasses of an older outfit on Jason's or Lucia's new clothes after switching to them
   - Fixed the wardrobe refusing to save the current outfit ("You don't own all clothes") while Lucia wears a skirt
+  - Fixed moments in which Jason or Lucia could stand there without clothes
+  - Removed Nudist Crop Top 3, which was never visible
+- **Other Mods**
   - Fixed a crash shortly after the start with Wardrobe Studio installed
   - <details><summary>Fixed Lucia's barber showing Jason's tabs of Leonida Outfitters, such as a second "Nails"</summary>
     <sub><i>The same went for Lucia's tabs at Jason's barber. Tabs of another mod now stay with the character that mod
     made them for.</i></sub>
     </details>
-  - Fixed moments in which Jason or Lucia could stand there without clothes
-  - Removed Nudist Crop Top 3, which was never visible
-- **Other Mods**
   - <details><summary>Fixed the mod switching itself off on Anachronic and other runners based on Hustler</summary>
     <sub><i>The log said "game image 1.0.2.1 not found" although the game was the right version. These runners need
     VISE 1.0.0 or newer.</i></sub>
@@ -945,7 +958,8 @@ The first public release.
 - **Feels like the original:** bought styles follow the game's own flow (buy, tick, save, remove) and stay in your save.
 - **Off again any time:** "Remove Mod Styles" tiles in the shops, and a setup program with an uninstaller.
 
-[Unreleased]: https://github.com/iMex6K/ExtendedShops/compare/v1.3.2...HEAD
+[Unreleased]: https://github.com/iMex6K/ExtendedShops/compare/v1.3.3...HEAD
+[1.3.3]: https://github.com/iMex6K/ExtendedShops/compare/v1.3.2...v1.3.3
 [1.3.2]: https://github.com/iMex6K/ExtendedShops/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/iMex6K/ExtendedShops/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/iMex6K/ExtendedShops/compare/v1.2.1...v1.3.0

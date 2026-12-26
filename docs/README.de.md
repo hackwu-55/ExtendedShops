@@ -18,7 +18,7 @@
   <a href="TERMS.de.md"><img src="https://img.shields.io/badge/Lizenz-PolyForm%20Strict%201.0.0-8a5cff?style=for-the-badge" alt="Lizenz: PolyForm Strict 1.0.0, Quellcode einsehbar"></a>
   <br>
   <img src="https://img.shields.io/badge/GTA%20VI-1.0.2.1-1f1f2e?style=for-the-badge" alt="GTA VI 1.0.2.1">
-  <img src="https://img.shields.io/badge/getestet%20auf-LarpCity%20%7C%20Vodka-1f1f2e?style=for-the-badge" alt="Getestet auf LarpCity und Vodka">
+  <img src="https://img.shields.io/badge/getestet%20auf-Larp%20More%20Better%20%7C%20LarpCity-1f1f2e?style=for-the-badge" alt="Getestet auf Larp More Better und LarpCity">
   <a href="https://github.com/letilav0/VISE"><img src="https://img.shields.io/badge/VISE-0.9.8%2B-1f1f2e?style=for-the-badge" alt="VISE 0.9.8 oder neuer"></a>
 </p>
 
@@ -76,7 +76,7 @@ Die ganze Liste steht im [Changelog](CHANGELOG.md) (englisch).
 <img src="images/readme/section-installation.de.jpg?v=5" alt="Installation" width="100%">
 
 1. **Herunterladen:** `ExtendedShops-Setup-<version>.exe` von der [Releases-Seite](https://github.com/iMex6K/ExtendedShops/releases).
-2. **Starten.** Das Setup findet deinen Runner (LarpCity, Vodka oder einen anderen larp-Fork), installiert auf Wunsch
+2. **Starten.** Das Setup findet deinen Runner (Larp More Better, LarpCity oder einen anderen larp-Fork), installiert auf Wunsch
    [VISE](https://github.com/letilav0/VISE), sichert deine Spielstände und prüft am Ende den Ordner.
 3. **Spiel starten** und eine Voreinstellung wählen. Dann zu einem Friseur, Tattoostudio, Nagelstudio oder
    Kleidungsgeschäft gehen.
@@ -88,7 +88,7 @@ Die ganze Liste steht im [Changelog](CHANGELOG.md) (englisch).
 | Du brauchst | |
 |---|---|
 | **Spiel** | GTA VI Build 1.0.2.1. Auf anderen Builds funktioniert der Mod nicht. Nur für den Einzelspieler |
-| **Runner** | Einen larp-basierten Runner. Getestet mit LarpCity v1.4-rc.1 und Vodka 0.7.6 |
+| **Runner** | Einen larp-basierten Runner. Getestet mit Larp More Better 0.8.1 und LarpCity v1.4-rc.1. Vodka 0.7.6 wurde bis ExtendedShops 1.3.2 getestet |
 | **VISE** | 0.9.8 oder neuer; das Setup kann es installieren |
 | **Andere Mod-Loader** | Nur VISE ist getestet. ViceHook (Kerosene) und andere nutzt du auf eigene Gefahr, sie können Fehler auslösen |
 
@@ -104,8 +104,8 @@ Die ganze Liste steht im [Changelog](CHANGELOG.md) (englisch).
 <details>
 <summary><b>Von Hand installieren, aktualisieren, deinstallieren</b></summary>
 
-- **Von Hand:** den `bin`-Ordner aus der Zip in den `bin`-Ordner deines Runners kopieren, dort, wo `vise.ini` liegt (bei
-  Vodka der Ordner mit `vodka.exe`). [Dateiliste](https://github.com/iMex6K/ExtendedShops/wiki/Installieren#installieren)
+- **Von Hand:** den `bin`-Ordner aus der Zip in den `bin`-Ordner deines Runners kopieren, dort, wo `vise.ini`
+  liegt. [Dateiliste](https://github.com/iMex6K/ExtendedShops/wiki/Installieren#installieren)
 - **Aktualisieren:** Wenn ein neues Release verfügbar ist, zeigt der Mod beim Spielstart eine Meldung. **Start
   update** lädt es herunter, prüft und installiert es. Du kannst auch das Setup noch einmal starten. Deine
   Einstellungen bleiben erhalten. Neue Styles brauchen einen Neustart des Spiels.
