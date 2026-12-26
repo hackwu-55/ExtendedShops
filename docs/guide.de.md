@@ -1459,7 +1459,8 @@ Unterordner `target\release`.
 ### ExtendedShops fehlt im Pause-Menü
 
 Öffne das Menü mit <kbd>Strg</kbd> + <kbd>M</kbd> oder <kbd>R3</kbd> + Steuerkreuz rechts. Die Zeile im Pause-Menü braucht
-VISE 0.9.8 oder neuer.
+VISE 0.9.8 oder neuer. Auf Larp More Better 0.9 kann VISE 1.0.1 sie noch nicht einfügen: Sie kommt mit einem Update
+von VISE zurück.
 
 ### Shops und Styles
 
