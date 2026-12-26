@@ -39,6 +39,10 @@ loose parts 4: 11223344 55667788+
   and body parts. `models` are the kit's part models (hashes of the files), the converter's starting point for a
   new head.
 
+A file `model_probe.request` dropped beside the ini asks for one block with the skeleton right then, also past the
+300. The blocks of a kit change are written while the game builds the skeleton anew, with its shape bones at rest; ask
+some seconds later for the pose the clothes are really drawn in.
+
 ## A test round
 
 1. `developer=1` in the ini, the swap mod installed.

@@ -372,6 +372,11 @@ void walk_game_folder_step()
     }
 }
 
+// The pose once a look is settled: the block of a kit change is written while the game builds the skeleton anew, when
+// its shape bones still stand at rest (blazer over a dress, 2026-12-26). Asked for by dropping model_probe.request
+// beside the ini.
+bool take_request() { return DeleteFileW((mod_folder() + L"model_probe.request").c_str()) != 0; }
+
 } // namespace
 
 void model_probe_configure(void (*log_fn)(const std::string&)) { g_log = log_fn; }
@@ -381,20 +386,24 @@ void model_probe_tick(const vise::Host& host, double dt)
     if (!dev_triggers())
         return;
     walk_game_folder_step();
-    if (g_blocks >= kMaxBlocks)
-        return;
     g_since_check += dt;
     if (g_since_check < 1.0)
         return;
     g_since_check = 0.0;
+    const bool asked = take_request();
+    if (g_blocks >= kMaxBlocks && !asked)
+        return;
     Seen now;
     if (!read_seen(host, now))
         return;
-    const std::string why = why_changed(now);
+    const std::string why = asked ? "asked for" : why_changed(now);
     if (why.empty())
         return;
     write_block(now, why);
-    if ((!g_any || body_controls_differ(now.controls, g_last.controls)) && g_skeleton_blocks++ < kMaxSkeletonBlocks)
+    if (asked)
+        write_skeleton(now, why, !g_any);
+    else if ((!g_any || body_controls_differ(now.controls, g_last.controls)) &&
+             g_skeleton_blocks++ < kMaxSkeletonBlocks)
         write_skeleton(now, why, !g_any);
     log("dev: model probe: %s; model %08X (%s), character %08X, male %d, %zu kits, %zu body controls -> "
         "dev\\model_probe.txt",
