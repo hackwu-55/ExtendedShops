@@ -17,6 +17,7 @@
 #include "game/game_image.hpp"
 #include "game/log.hpp"
 #include "fit/list_line.hpp"
+#include "fit/strand_list.hpp"
 #include "game/safe_lock.hpp"
 #include "game/state_file.hpp"
 #include "game/text.hpp"
@@ -292,11 +293,11 @@ bool register_strand(const CopyList& l, uint32_t idx, int depth)
 
 constexpr size_t kObjectSize = 0x40, kStrandListSize = 0x110;
 
-// The model data object of a copy's original (dev.231: object +0x10 -> u32 header, then the part hashes; a copy of
+// A model's data object (dev.231: object +0x10 -> u32 header, then the part hashes; a copy of
 // 0x40 + 0x110 bytes was proven). False: none loaded, or it has no strand list (a grill, a piercing).
-bool read_strand_list(const CopyEntry& c, uint8_t (&head)[kObjectSize], uint8_t (&strands)[kStrandListSize])
+bool read_strand_list(uint64_t model, uint8_t (&head)[kObjectSize], uint8_t (&strands)[kStrandListSize])
 {
-    const uint8_t* const data = model_data_of(c.original);
+    const uint8_t* const data = model_data_of(model);
     uint64_t list = 0;
     SIZE_T got = 0;
     // read in one go: this is asked for every kit a shop previews, and readable() costs a memory query each time
@@ -326,7 +327,8 @@ void for_each_strand(const CopyList& l, int rig, const uint8_t (&strands)[kStran
 uint8_t* copy_model_data(const CopyList& l, const CopyEntry& c)
 {
     uint8_t head[kObjectSize], strands[kStrandListSize];
-    if (!read_strand_list(c, head, strands)) // first: such a model must not leave lasting memory behind at each ask
+    if (!read_strand_list(c.original, head,
+                          strands)) // first: such a model must not leave lasting memory behind at each ask
         return nullptr;
     uint8_t* const object = lasting_bytes(kObjectSize + kStrandListSize);
     if (!object)
@@ -425,15 +427,38 @@ bool register_model(const CopyList& l, uint32_t idx, int depth)
     return true;
 }
 
+// Whether a copy's own model data still names a strand part of the original whose copy came later: a style fitted before
+// the converter knew all its parts gets the rest while it is worn or shown.
+bool lacks_listed_strands(const CopyList& l, uint32_t model)
+{
+    const CopyEntry& c = l.models[model];
+    const uint8_t* const object = l.model_state[model].data.load(std::memory_order_acquire);
+    if (!object || c.rig > 2)
+        return false;
+    uint64_t list = 0;
+    std::memcpy(&list, object + 0x10, 8);
+    const auto& copies = l.strand_of_original[c.rig];
+    const std::vector<uint64_t> parts = named_strands(reinterpret_cast<const uint8_t*>(list), kStrandListSize);
+    return std::any_of(parts.begin(), parts.end(), [&](uint64_t part) {
+        const auto it = copies.find(part);
+        return it != copies.end() && l.strand_state[it->second].state.load() != CopyState::Failed;
+    });
+}
+
+// Whether a registered copy has no model data of its own yet, or one without all its strand parts
+bool wants_model_data(const CopyList& l, uint32_t model)
+{
+    return !l.model_state[model].data.load(std::memory_order_acquire) || lacks_listed_strands(l, model);
+}
+
 // Whether anything of a model copy can be made now: its registration, or model data of its own (with its strand parts)
 // once the original's is loaded.
 bool has_work_left(const CopyList& l, uint32_t model)
 {
     const ModelCopyState& s = l.model_state[model];
     uint8_t head[kObjectSize], strands[kStrandListSize];
-    return s.state.load() == CopyState::NotYet ||
-           (s.state.load() == CopyState::Ready && !s.data.load(std::memory_order_acquire) &&
-            read_strand_list(l.models[model], head, strands));
+    return s.state.load() == CopyState::NotYet || (s.state.load() == CopyState::Ready && wants_model_data(l, model) &&
+                                                   read_strand_list(l.models[model].original, head, strands));
 }
 
 // One strand part file of a model copy that is not registered yet, a LOD before the part it belongs to (registered,
@@ -442,7 +467,7 @@ bool register_next_strand_of(const CopyList& l, uint32_t model)
 {
     const CopyEntry& c = l.models[model];
     uint8_t head[kObjectSize], strands[kStrandListSize];
-    if (!read_strand_list(c, head, strands))
+    if (!read_strand_list(c.original, head, strands))
         return false;
     bool registered = false;
     for_each_strand(l, c.rig, strands, [&](size_t, uint32_t strand) {
@@ -460,6 +485,17 @@ bool register_next_strand_of(const CopyList& l, uint32_t model)
     return registered;
 }
 
+// Model data of its own for a registered copy that has none, or one without all its strand parts
+void give_model_data(const CopyList& l, uint32_t model)
+{
+    if (!wants_model_data(l, model))
+        return;
+    if (uint8_t* const data = copy_model_data(l, l.models[model])) {
+        l.model_state[model].data.store(data, std::memory_order_release);
+        g_ready_generation.fetch_add(1, std::memory_order_acq_rel);
+    }
+}
+
 // One file of a wanted model copy, so that the tick keeps to its time: a hairstyle is a dozen strand parts with their
 // LODs, 7 ms and more in one go. False: the model is done.
 bool register_next_file_of(const CopyList& l, uint32_t model)
@@ -470,8 +506,8 @@ bool register_next_file_of(const CopyList& l, uint32_t model)
         return true;
     if (l.model_state[model].state.load() == CopyState::NotYet)
         register_model(l, model, 0);
-    else if (body_copy_model_data(l, model))
-        g_ready_generation.fetch_add(1, std::memory_order_acq_rel);
+    else
+        give_model_data(l, model);
     return false;
 }
 
@@ -486,14 +522,9 @@ void give_copies_their_model_data(const CopyList& l, uint32_t kit, int rig)
         const int from = l.copy_rig(model, rig);
         if (!from)
             continue;
-        const auto it = l.model_of_original[from].find(model);
-        ModelCopyState& s = l.model_state[it->second];
-        if (s.state.load() != CopyState::Ready || s.data.load(std::memory_order_acquire))
-            continue;
-        if (uint8_t* const data = copy_model_data(l, l.models[it->second])) {
-            s.data.store(data, std::memory_order_release);
-            g_ready_generation.fetch_add(1, std::memory_order_acq_rel);
-        }
+        const uint32_t at = l.model_of_original[from].find(model)->second;
+        if (l.model_state[at].state.load() == CopyState::Ready)
+            give_model_data(l, at);
     }
 }
 
@@ -509,7 +540,7 @@ SafeMutex g_ready_mutex;
 std::vector<uint32_t> g_ready_worn;
 std::unordered_map<uint64_t, uint64_t> g_kits_asked_ms; // kit << 8 | rig -> when its models were last looked at
 
-// The model copies a kit draws for a body (listed, not registered yet)
+// The model copies a kit draws for a body (listed, not registered yet or without all their strand parts)
 std::vector<uint32_t> waiting_models_of(const CopyList& l, uint32_t kit, int rig)
 {
     std::vector<uint32_t> out;
@@ -521,7 +552,7 @@ std::vector<uint32_t> waiting_models_of(const CopyList& l, uint32_t kit, int rig
         if (!from)
             continue;
         const auto it = l.model_of_original[from].find(m);
-        if (l.model_state[it->second].state.load() == CopyState::NotYet)
+        if (l.model_state[it->second].state.load() == CopyState::NotYet || lacks_listed_strands(l, it->second))
             out.push_back(it->second);
     }
     return out;
@@ -556,8 +587,8 @@ void note_preview_prepared(const CopyList& l, uint32_t kit, int rig)
         const int from = l.copy_rig(model, rig);
         if (!from)
             continue;
-        const ModelCopyState& s = l.model_state[l.model_of_original[from].find(model)->second];
-        finished = finished && (s.state.load() == CopyState::Failed || s.data.load(std::memory_order_acquire));
+        const uint32_t at = l.model_of_original[from].find(model)->second;
+        finished = finished && (l.model_state[at].state.load() == CopyState::Failed || !wants_model_data(l, at));
     }
     g_prepared[uint64_t(kit) << 8 | uint64_t(rig)] = finished ? ~0ull : GetTickCount64() + kUnfinishedKitMs;
 }
@@ -891,6 +922,23 @@ bool copies_has_copy(uint64_t model, uint32_t type, int rig)
     return (type == 88 ? l->strand_of_original[rig] : l->model_of_original[rig]).count(model) != 0;
 }
 
+std::vector<uint64_t> copies_strand_parts(uint64_t model)
+{
+    uint8_t head[kObjectSize], strands[kStrandListSize];
+    if (!g_base || !read_strand_list(model, head, strands))
+        return {};
+    return named_strands(strands, sizeof strands);
+}
+
+std::vector<uint64_t> copies_unfitted_strands(uint64_t model, int rig)
+{
+    if (!copies_has_copy(model, 4, rig))
+        return {};
+    std::vector<uint64_t> parts = copies_strand_parts(model);
+    std::erase_if(parts, [&](uint64_t part) { return copies_has_copy(part, 88, rig); });
+    return parts;
+}
+
 void copies_want_kits(const std::vector<uint32_t>& kits, int rig, bool worn)
 {
     const CopyList* l = list_now();
@@ -1014,7 +1062,8 @@ void copies_tick()
     // worn styles whose copies are all there now: dressed again once (kept_styles' refit)
     for (auto it = g_worn_waiting.begin(); it != g_worn_waiting.end();) {
         const bool done = std::all_of(it->models.begin(), it->models.end(), [&](uint32_t m) {
-            return m >= l->models.size() || l->model_state[m].state.load() != CopyState::NotYet;
+            return m >= l->models.size() ||
+                   (l->model_state[m].state.load() != CopyState::NotYet && !lacks_listed_strands(*l, m));
         });
         if (!done) {
             ++it;

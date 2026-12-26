@@ -125,8 +125,12 @@ all of its kits into the kit store. `tools/gen_npc_styles.py` turns a scan of th
 ## Hair strand parts (type 88)
 
 A hairstyle's strands are type 88 resources named `<model name without _full><suffix>` (`_base`, `_nape`, ...,
-each with `_lod1`..`_lod3`); nothing in the kits or the model points at them, so the converter tries the suffixes in
-`tools/esconvert/src/hair_suffixes.txt`. A part under an unknown suffix is placed by its points alone ("all88"), and
+each with `_lod1`..`_lod3`). The game's model data lists a model's parts by their hashes (dressing.md, 0x694620); no
+file read so far does, so the converter tries the suffixes in `tools/esconvert/src/hair_suffixes.txt`, and since
+1.3.3-dev.4355 the mod names it the listed parts too (`<model> <kit> parts <hash> ...` in `convert_priority.txt`). A
+short run knew the others only from a table of guessed owners: some 15 of about 100 hairstyles looked at on 2026-12-26
+lacked parts, which hung in Jason's face or at his temples in Lucia's shape. A model without all its listed parts
+counts as not fitted. A part under an unknown suffix is placed by its points alone ("all88"), and
 a part that lies near both base heads or far from both stays as it is (`convert_unplaced.txt`). Most of those were
 male parts at the neck and lower edge (male neck height is where the female head sits): on Lucia they floated 9 cm
 too high. Names were found by hashing known model names with suffixes built from the words of hair names in

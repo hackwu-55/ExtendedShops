@@ -1129,7 +1129,8 @@ uint8_t* detour_model_data(uint64_t hash, uint32_t flags)
     return g_orig_model_data(hash, flags);
 }
 
-// A copy's LODs are the original's LODs, each replaced by its own copy where that is ready. Learned here, inside the
+// A copy's LODs are the original's LODs, each replaced by its own copy where that is ready, by the copy itself where
+// none is listed. Learned here, inside the
 // game's own call (the mod asking for an original's LODs from its tick ended in the game's int3, CNF 12-17); kept
 // once every LOD that has a copy is ready, until then made anew at each ask while the tick registers the missing ones.
 bool answer_copy_lods(const CopyList& list, uint32_t idx, StrandLodList* out)
@@ -1154,7 +1155,11 @@ bool answer_copy_lods(const CopyList& list, uint32_t idx, StrandLodList* out)
     bool all_ready = true;
     for (uint32_t i = 0; i < n; ++i) {
         const auto it = list.strand_of_original[c.rig].find(lods[i]);
-        if (it == list.strand_of_original[c.rig].end() || it->second == idx)
+        if (it == list.strand_of_original[c.rig].end()) {
+            lods[i] = c.copy; // a LOD under a name the converter does not know: the whole part has the right shape
+            continue;
+        }
+        if (it->second == idx)
             continue;
         const CopyState state = list.strand_state[it->second].state.load(std::memory_order_acquire);
         if (state == CopyState::Ready)

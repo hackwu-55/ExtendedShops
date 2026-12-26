@@ -13,7 +13,9 @@
 #include "fit/body_fit.hpp"
 #include "fit/convert.hpp"
 #include "fit/convert_files.hpp"
+#include "fit/copies.hpp"
 #include "fit/face_files.hpp"
+#include "fit/strand_list.hpp"
 #include "game/log.hpp"
 #include "generated/own_faces.hpp"
 #include "game/mod_files.hpp"
@@ -906,7 +908,7 @@ bool face_sets_fit_on_demand(const std::vector<uint64_t>& models)
     if (!f)
         return false;
     for (uint64_t m : models)
-        std::fprintf(f, "%016llX %08X\n", static_cast<unsigned long long>(m), 0u);
+        std::fputs(priority_line(m, 0, copies_strand_parts(m)).c_str(), f);
     std::fclose(f);
     log("face " + narrow(hex(head)) + ": " + std::to_string(models.size()) +
         " models of styles worn or looked at are fitted to it next");
@@ -927,7 +929,7 @@ bool face_sets_report(const std::vector<uint64_t>& models, uint32_t kit)
     if (!f)
         return false;
     for (uint64_t m : models)
-        std::fprintf(f, "%016llX %08X\n", static_cast<unsigned long long>(m), kit);
+        std::fputs(priority_line(m, kit, copies_strand_parts(m)).c_str(), f);
     std::fclose(f);
     if (g_run) {
         log("face " + narrow(hex(head)) + ": the reported style goes first in the run under way");

@@ -62,7 +62,7 @@ entry of their own: what they change waits under [Unreleased] for the next relea
     appears by itself once it is ready. Until then the current hairstyle or beard stays on. The open tile is fitted
     first, then the next ones.</i></sub>
     </details>
-  - Fixed newly fitted hairstyles with strands in the middle of the face or on the cheeks
+  - Fixed newly fitted hairstyles with strands in the middle of the face, on the cheeks or floating at the temples
   - Fixed fitted NPC piercings going into the save under a name the wardrobe does not know
   - Fixed Jason or Lucia losing clothes in the preview after a style was taken off or fitted during the visit
 - **Mod Menu**
