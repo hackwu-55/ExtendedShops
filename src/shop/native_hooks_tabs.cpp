@@ -477,9 +477,10 @@ void add_missing_tabs()
         const uint32_t partner = g_rules->partner_type(type);
         if (!partner)
             return; // other character's styles are off
-        std::vector<uint32_t> keys;
+        std::vector<uint32_t> keys, left_out;
         PartnerTabs tabs;
-        const int added = share_missing_tabs(g_game_base, type, partner, &keys, s.partner_tab ? &tabs : nullptr);
+        const int added =
+            share_missing_tabs(g_game_base, type, partner, &keys, s.partner_tab ? &tabs : nullptr, &left_out);
         if (added < 0)
             return; // the shop catalog is not loaded yet
         {
@@ -503,6 +504,12 @@ void add_missing_tabs()
             std::snprintf(text, sizeof text, "tabs of the other character's shop for %08X: %d added", type, added);
             std::string line = text;
             for (uint32_t key : keys) {
+                std::snprintf(text, sizeof text, " %08X", key);
+                line += text;
+            }
+            if (!left_out.empty())
+                line += "; another mod's, not taken over:";
+            for (uint32_t key : left_out) {
                 std::snprintf(text, sizeof text, " %08X", key);
                 line += text;
             }
