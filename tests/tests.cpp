@@ -3046,6 +3046,23 @@ void store_looks_name_the_pieces_of_a_tile()
     CHECK(store_look_pieces(0x24890903u).empty());
     forget_store_looks();
     CHECK(store_look_pieces(0x113F8B8Au).empty());
+    // tile 07A0507C focused: the look shown (jacket hidden), then the one for the next press of "Show/Hide"
+    constexpr uint32_t kTile = 0x07A0507Cu, kJacket = 0x4DDB4AAEu, kShirt = 0x2CB6E427u;
+    const auto ask_for = [&](uint32_t look, std::vector<uint32_t> pieces) {
+        for (const uint32_t piece : pieces)
+            note_store_look_piece(look, worn | piece);
+        note_store_look_garment(look, kTile);
+    };
+    ask_for(0x1BF0045u, {kShirt, kJacket}); // built ahead while the jacket still showed
+    next_script_step();
+    ask_for(0x200053u, {kShirt});
+    ask_for(0x43005Fu, {kShirt, kJacket});
+    CHECK(store_look_pieces(kTile) == std::vector<uint64_t>{worn | kShirt});
+    next_script_step();
+    ask_for(0x2C0054u, {kShirt, kJacket}); // pressed: the jacket shows
+    ask_for(0x49005Eu, {kShirt});
+    CHECK((store_look_pieces(kTile) == std::vector<uint64_t>{worn | kShirt, worn | kJacket}));
+    forget_store_looks();
 }
 
 // The worn top taken out for a garment still being fitted goes back into the look, and out again once that one is put on

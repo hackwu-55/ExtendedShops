@@ -962,6 +962,7 @@ bool rack_show_in_place(uint32_t kit)
 
 void rack_colours_tick(const vise::Host& host)
 {
+    next_script_step();
     const uint32_t focused = focused_item(host);
     note_menu_closed(focused);
     if (g_dress.active && focused != g_dress.focus)

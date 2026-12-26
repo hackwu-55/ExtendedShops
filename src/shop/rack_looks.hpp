@@ -23,7 +23,11 @@ void note_store_look_piece(uint32_t look, uint64_t item);
 void note_store_look_piece_out(uint32_t look, uint32_t kit);
 // The store asked for a look with this garment on top. Any thread.
 void note_store_look_garment(uint32_t look, uint32_t garment);
-// The pieces of the newest look the store built for `garment`, without the garment itself. Empty: none known.
+// The game's scripts ran once more (the mod's tick).
+void next_script_step();
+// The pieces of the look the store shows `garment` in, without the garment itself. Empty: none known. For the focused
+// tile the store asks for two looks in one step: the one it shows now, then the one the next press of "Show/Hide" would
+// show. The second one brought the hidden jacket back on a tile put on in place (2026-12-27).
 std::vector<uint64_t> store_look_pieces(uint32_t garment);
 // The kits the store took out of this look to make room for its tile's garment.
 std::vector<uint32_t> kits_taken_out_of(uint32_t look);
