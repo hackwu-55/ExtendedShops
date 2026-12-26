@@ -10,7 +10,8 @@
 // _ADD_INVENTORY_ITEM_TO_PED: the game puts on what the list names, whatever left the look since (2026-12-22: the
 // variant's tile instead of the variant, the beard of a remove tile). The look itself is right by then: as soon as the
 // ped wears one of the kits that left it, these come off, and what the look holds in their place goes on over what the
-// ped wears. Nothing happens where it does not.
+// ped wears. Nothing happens where it does not. A workaround: it can go once it is known what still names a kit that
+// left the look (not the call's fourth argument, tried on 2026-12-26), so that it can be taken out there.
 #include "styles/kept_styles_internal.hpp"
 
 namespace extshops::kept_styles_parts {

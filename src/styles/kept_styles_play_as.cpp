@@ -1688,7 +1688,8 @@ void play_as_tick(EntityHandle ped, uint32_t model, bool loading)
     settle_look(ped, model);
     if (g_options.developer)
         copies_tell_worn_kits();
-    // The first look after the change still drew the sleeves of the body before, the next one did not (self-test
+    // A workaround until it is known which part of the look keeps them:
+    // the first look after the change still drew the sleeves of the body before, the next one did not (self-test
     // 2026-12-22, states 2 and 4 of Raina)
     if (std::exchange(g_clothes_twice, false) && g_state == Dress::Idle && !shop_menu_open()) {
         g_clothes_anew = true;

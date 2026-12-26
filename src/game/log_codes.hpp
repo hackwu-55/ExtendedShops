@@ -150,6 +150,8 @@ inline constexpr LogCode kLogCodes[] = {
      "no worn mark in the save, or another mod dressed the lead", "styles/kept_styles_worn_look.cpp"},
     {"STYL-W30", "the tied-back hair of the tattoo studio did not come off after the visit",
      "the game refused the look with the own hair", "styles/kept_styles_tied_hair.cpp"},
+    {"STYL-W31", "the look before a random look came back only in part at first",
+     "the game was still loading the last roll", "styles/kept_styles_look_backup.cpp"},
     {"RAND-W01", "the random look's face camera could not be made", "the game refused a scripted camera",
      "styles/kept_styles_face_camera.cpp"},
     {"RAND-W02", "the clothes could not be saved: nothing was taken off for underwear", "the outfit was not readable",
