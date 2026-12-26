@@ -853,6 +853,15 @@ struct HairStore {
 };
 HairStore* g_hair_store = nullptr;
 
+// The shop asks for every kit of a stand-in: one of the mod's own among them would be answered with a stand-in again
+void a_stand_in_colour_holds_no_npc_style()
+{
+    CHECK(holds_virtual_item({0x83AA2AEAu, 0x1CA0B427u, 0x95D358B0u, 0xD78B3D56u}));
+    CHECK(holds_virtual_item({0x458F434Eu, 0x7F232E65u, 0x5C4B22E5u, 0x89976E69u}));
+    CHECK(!holds_virtual_item({0x83AA2AEAu, 0x1CA0B427u, 0x95D358B0u}));
+    CHECK(!holds_virtual_item({}));
+}
+
 uint8_t* look_up_hair(uint32_t, uint32_t kit)
 {
     for (auto& record : g_hair_store->records)
@@ -3725,6 +3734,7 @@ int main()
     own_range_survives_the_ini();
     garments_left_out_of_racks_stay_items();
     garments_without_colour_are_drawn_in_another_way();
+    a_stand_in_colour_holds_no_npc_style();
     a_hairstyle_has_its_own_tied_state();
     npc_garments_follow_the_range_of_their_rack();
     npc_clothing_off_leaves_nobody_bare();
