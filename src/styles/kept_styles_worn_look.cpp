@@ -285,6 +285,11 @@ void add_what_the_game_put_on(Garments& in_place, uint32_t model, const Garments
             in_place.push_back(kit);
 }
 
+bool other_clothes_than_saved(uint32_t inv, const Garments& record, const Garments& on)
+{
+    return game_dressed_anew(record, on, [&](uint32_t kit) { return inventory_item_worn(inv, kit); });
+}
+
 // The kit of a garment worn in the save came after the dressing that waited for it.
 bool put_late_garments_on(EntityHandle ped, uint32_t model, LeadLook& l)
 {
@@ -368,6 +373,20 @@ void worn_look_load_begins()
     g_last_event = "a load";
 }
 
+std::vector<uint32_t> garments_the_load_left_off(EntityHandle ped, uint32_t model)
+{
+    const Garments record = worn_look_of(model), before = look_before_of(model);
+    const uint32_t inv = inventory_calls_ready() ? inventory_of_model(model) : 0;
+    Garments on, parts;
+    if (!g_from_save || record.empty() || !inv || !ped_worn_kits(ped, on, parts) ||
+        (!before.empty() && wears_look_before(before, record, on)) || other_clothes_than_saved(inv, record, on))
+        return {};
+    Garments off = garments_to_put_back({}, without_masks_but(record, look_of(model).picked_mask),
+                                        [&](uint32_t kit) { return inventory_item_count(inv, kit) > 0; });
+    std::erase_if(off, [&](uint32_t kit) { return has(on, kit); });
+    return off;
+}
+
 void add_worn_look_of_save(EntityHandle ped, uint32_t model, std::vector<uint32_t>& garments)
 {
     LeadLook& l = look_of(model);
@@ -384,8 +403,7 @@ void add_worn_look_of_save(EntityHandle ped, uint32_t model, std::vector<uint32_
             keys_text(before).c_str());
         set_worn_look(model, before);
         record = before;
-    } else if (ped_worn_kits(ped, on, parts) &&
-               game_dressed_anew(record, on, [&](uint32_t kit) { return inventory_item_worn(inv, kit); })) {
+    } else if (ped_worn_kits(ped, on, parts) && other_clothes_than_saved(inv, record, on)) {
         // The lead standing by got other clothes since the save: at the first switch to Lucia the hat and glasses of
         // the save came onto them, for 25 s and with the next save for good (2026-12-26 03:45:33)
         log("after the load: the game gave the lead other clothes than the save's%s, they stay on: worn now:%s",

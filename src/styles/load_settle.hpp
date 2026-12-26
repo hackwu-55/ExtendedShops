@@ -7,8 +7,11 @@
 // How long the mod waits before it dresses a lead whose save was loaded or whose ped is new.
 #pragma once
 
+#include <algorithm>
 #include <cstdint>
+#include <iterator>
 #include <utility>
+#include <vector>
 
 namespace extshops {
 
@@ -41,22 +44,30 @@ private:
 // (2026-12-26 16:40). The game puts one or two looks on, 1.2 s apart at most, then nothing until the player is there.
 class DressedBehindScreen {
 public:
-    // Every look round; `looks`: how many looks the game has put on the player so far. True once for each time it put
-    // some on during this loading screen, as soon as a round brought no further one.
+    // Every look round; `looks`: how many looks the game has put on the player so far. True while the lead wears one the
+    // game put on during this loading screen and the round brought no further one.
     bool step(bool loading, uint32_t looks)
     {
-        if (!loading) {
-            seen_ = dressed_ = looks;
-            return false;
-        }
-        if (std::exchange(seen_, looks) != looks || dressed_ == looks)
-            return false;
-        dressed_ = looks;
-        return true;
+        if (!loading)
+            before_ = looks;
+        const bool new_look = std::exchange(seen_, looks) != looks;
+        if (new_look || !loading)
+            tried_.clear();
+        return loading && !new_look && looks != before_;
+    }
+    // Whether `missing` (kits this look lacks that could go on now) names one not told before: one dressing for each,
+    // also for a kit that comes later. The next look of the game counts anew.
+    bool not_tried_yet(const std::vector<uint32_t>& missing)
+    {
+        const size_t before = tried_.size();
+        std::copy_if(missing.begin(), missing.end(), std::back_inserter(tried_),
+                     [&](uint32_t kit) { return std::find(tried_.begin(), tried_.end(), kit) == tried_.end(); });
+        return tried_.size() != before;
     }
 
 private:
-    uint32_t seen_ = 0, dressed_ = 0;
+    uint32_t seen_ = 0, before_ = 0;
+    std::vector<uint32_t> tried_;
 };
 
 } // namespace extshops

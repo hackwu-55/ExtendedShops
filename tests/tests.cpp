@@ -3513,11 +3513,16 @@ void the_lead_is_dressed_as_the_loading_screen_goes()
 void bought_styles_go_on_behind_the_loading_screen()
 {
     extshops::DressedBehindScreen game;
-    CHECK(!game.step(false, 7));                          // playing, looks of before do not count
-    CHECK(!game.step(true, 7) && !game.step(true, 7));    // not dressed yet
-    CHECK(!game.step(true, 8) && game.step(true, 8));     // one look, then a round without another
-    CHECK(!game.step(true, 8));                           // once
-    CHECK(!game.step(true, 9) && game.step(true, 9));     // the second look took the style off again
+    CHECK(!game.step(false, 7));                       // playing, looks of before do not count
+    CHECK(!game.step(true, 7) && !game.step(true, 7)); // not dressed yet
+    CHECK(!game.step(true, 8) && game.step(true, 8));  // one look, then a round without another
+    CHECK(!game.not_tried_yet({}));                    // it lacks nothing
+    CHECK(game.not_tried_yet({0x27EAAE3C}));
+    CHECK(game.step(true, 8) && !game.not_tried_yet({0x27EAAE3C})); // one dressing for it, not one each round
+    // The T-shirt's kit comes later (17:39: it went on only once the screen was gone)
+    CHECK(game.not_tried_yet({0x27EAAE3C, 0x5DAF0357}) && !game.not_tried_yet({0x5DAF0357}));
+    CHECK(!game.step(true, 9) && game.step(true, 9)); // the second look took the style off again
+    CHECK(game.not_tried_yet({0x27EAAE3C}));
     CHECK(!game.step(false, 10) && !game.step(true, 10)); // a look after the screen is not this step's
 }
 

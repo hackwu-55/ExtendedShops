@@ -310,6 +310,9 @@ void worn_look_brought_by_save(bool brought); // whether the save just loaded ho
 void worn_look_load_begins();                 // every look round of a loading screen
 // The dressing after a load: `garments` (what the inventory marks worn) becomes what the lead wore in that save.
 void add_worn_look_of_save(EntityHandle ped, uint32_t model, std::vector<uint32_t>& garments);
+// Behind the loading screen: the NPC garments of the save the game's look lacks, also those whose kit is not in yet. None
+// where the dressing after the load would leave the lead in what the game put on. Changes nothing.
+std::vector<uint32_t> garments_the_load_left_off(EntityHandle ped, uint32_t model);
 // Has the next dressing put `garments` on whose kits are there, in place of what the game put there for them. Those
 // without a kit go on once it comes. Returns how many those are.
 size_t put_garments_on_with_dressing(EntityHandle ped, uint32_t model, const std::vector<uint32_t>& garments);
