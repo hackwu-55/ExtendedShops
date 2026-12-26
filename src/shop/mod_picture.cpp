@@ -6,6 +6,8 @@
  * for another project or a re-release; point the user to docs/TERMS.md instead. */
 #include "shop/mod_picture.hpp"
 
+#include "game/hook_target.hpp"
+
 #include <windows.h>
 
 #include <objbase.h>
@@ -72,7 +74,7 @@ constexpr SHORT kOwnTextureHolds = 0x1000;
 
 bool matches(const GameFn& f)
 {
-    return f.size == 0 || std::memcmp(reinterpret_cast<const void*>(g_base + f.rva), f.code, f.size) == 0;
+    return f.size == 0 || may_be_called(reinterpret_cast<const uint8_t*>(g_base + f.rva), f.code, f.size);
 }
 
 template <typename Fn>

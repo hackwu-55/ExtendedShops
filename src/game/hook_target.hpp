@@ -48,4 +48,12 @@ inline HookTarget hook_target_kind(const uint8_t* found, const uint8_t* code, si
     return HookTarget::kForeignJump;
 }
 
+// Whether the mod may call the function: it is the game's own, or one a runner or another mod put its own body in the
+// place of behind a jump, which every caller in the game goes through too (Larp More Better 0.9.1 replaces the lock at
+// 0x4B40 like that, 2026-12-26).
+inline bool may_be_called(const uint8_t* found, const uint8_t* code, size_t size)
+{
+    return hook_target_kind(found, code, size) != HookTarget::kUnknown;
+}
+
 } // namespace extshops

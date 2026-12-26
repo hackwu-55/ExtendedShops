@@ -1528,6 +1528,8 @@ void hook_target_tells_game_code_from_another_mods_jump()
     const uint8_t absolute[] = {0xFF, 0x25, 0x00, 0x00, 0x00, 0x00, 0x10, 0x20,
                                 0x30, 0x40, 0x50, 0x60, 0x00, 0x00, 0x35};
     CHECK(hook_target_kind(absolute, code, sizeof code) == HookTarget::kForeignJump);
+    CHECK(may_be_called(absolute, code, sizeof code) && may_be_called(code, code, sizeof code) &&
+          !may_be_called(other_build, code, sizeof code));
 }
 
 // The Settings row's copy in the pause list, as the game, the mod and VISE (0.9.1 and newer) name it.

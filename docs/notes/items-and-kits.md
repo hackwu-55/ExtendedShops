@@ -71,6 +71,10 @@ Sorted arrays of fixed-size entries, item key in the first 4 bytes, `{T* entries
 - Insert `0x3E4A090(store, const u32* kit)`: a kit that is there only gets its count raised and nothing but the hash is
   read; for one that is not there a whole record is copied from the caller. Remove `0x3E4A410(0xAB566B0, store, hash)`
   takes the lock itself. Lock `0x4B40` / unlock `0x4D9DAB0` on `0x98D4618`, one thread may take it more than once.
+  Larp More Better from 0.9 (which converts the game to a `larp.exe` of its own) puts jumps to its own code on 567
+  places, listed in its `tools\*.json`. Of the mod's places three are among them: this lock, the text lookup `0x37580D0`
+  and the texture maker `0x34BEB0`. A jump there is followed (`may_be_called`, `game/hook_target.hpp`); the log then says
+  "kit hold: lock: called through another one's jump" (2026-12-26).
 - NPC outfits given back took the kits of worn tattoos and garments along: tattoos came and went, and the game's own
   dressing after a load found no kit. `fit/kit_hold.cpp` counts the mod as one holder more for what the leads keep or
   wear, only while the kit is in the store and under the lock. Nothing is given back during a session.
