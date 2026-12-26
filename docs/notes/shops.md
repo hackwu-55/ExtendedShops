@@ -218,9 +218,10 @@ Part of the [modding notes](../modding-notes.md) (GTA VI 1.0.2.1, RVAs in `game_
   round jacket, T-shirt, nothing; at "T-shirt" the game lays the T-shirt worn last under the shirt, and it stays on.
   A T-shirt rack opens with the jacket hidden: it puts the jacket into each tile's look and takes it out again.
   On the tile of the worn garment the key dresses the lead itself and the rack reads its list anew. While playing as a
-  character this changed nothing: the look on the lead is filled from the tile's look and a copy of the lead, the jacket
-  stood in that copy as an own kit, and its booking marked it worn again (2026-12-26 22:01). What leaves the tile's look
-  leaves the copy too (`shop/look_sources.hpp`).
+  character this changed nothing, and a purchase with the jacket hidden brought it back: the look on the lead is filled
+  (`_FILL_OUTFIT_COLLECTION_ASYNC`, for tiles `..._WITH_FILTER_ASYNC`) from the tile's look and the lead's appearance (a
+  copy, or the stored outfit `3DB5F65A`), which holds no clothes in the game. The mod's own kits of clothes and jewellery
+  got into it; now they are kept out of both (`shop/appearance_copy.hpp`, `put_game_kits_into`, 2026-12-26 22:17:24).
 - An NPC shirt can poke through a jacket: the game's shirts have models of their own for under a jacket (part tags), the
   NPC shirts tried (`24890903`, `052AE6B1`, `499964A2`) have none.
 - Every real jacket, the game's or an NPC's, is of kit category `B82D0DBA`; bags, straps, armour, badges and aprons on

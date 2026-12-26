@@ -48,8 +48,6 @@ EXTRA = {"MISC::_INSERT_OUTFIT_COLLECTION_ITEM", "MISC::_GET_KIT_PROPERTY_VALUES
          "MISC::_START_NEW_STORY_MODE",
          # a script takes a kit out of a look: the mod's own kit drawn in its place has to go too
          "MISC::_REMOVE_OUTFIT_COLLECTION_ITEM",
-         # makes the look the studio puts on a ped out of others: what left one of them leaves the rest
-         "MISC::_FILL_OUTFIT_COLLECTION_WITH_FILTER_ASYNC",
          # the studio asks it for "Applied": a style drawn from its per-character copy is worn under the copy's kit
          "PED::IS_META_PED_USING_COMPONENT"}
 WANT = re.compile(r"^(ITEMDATABASE|INVENTORY|UNLOCK)::")

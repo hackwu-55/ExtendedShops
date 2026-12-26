@@ -90,7 +90,7 @@
 #include "fit/list_line.hpp"
 #include "styles/garment_search.hpp"
 #include "styles/outfit_record.hpp"
-#include "shop/look_sources.hpp"
+#include "shop/appearance_copy.hpp"
 #include "shop/own_kit_calls.hpp"
 #include "styles/load_settle.hpp"
 #include "styles/look_over_ped.hpp"
@@ -3915,32 +3915,20 @@ void a_kit_taken_out_of_a_look_takes_its_copies_along()
     CHECK(extshops::call_for_own_kits(&c, 1, own, 2, extshops::OwnKitCall::Every, take_out) == 0 && c.result[0] == 0);
 }
 
-// The look put on after UNEQUIP is made from the tile's look, without the piercing, and a copy of the lead that still
-// held the mod's own kit of it (2026-12-26 17:02:00.883)
-void a_kit_taken_out_of_one_source_leaves_the_others()
+// The mod's own kits of clothes and jewellery got into the game's copy of the appearance, and a hidden jacket came back
+// from there (2026-12-26 22:17:24)
+void own_kits_of_clothes_leave_the_appearance()
 {
-    extshops::KitsTakenOutOfLooks taken;
-    using Out = std::vector<std::pair<uint32_t, uint32_t>>;
-    const auto out_of = [&](const std::vector<uint32_t>& sources) {
-        Out out;
-        taken.before_fill(sources, [&](uint32_t look, uint32_t kit) { out.emplace_back(look, kit); });
-        return out;
+    constexpr uint32_t kJacket = 0x07F3FE2B, kOwnJacket = 0x5C2217BE, kHair = 0x9A20772D, kOwnHair = 0x11111111;
+    const auto game_kit_of = [](uint32_t kit) {
+        return kit == kOwnJacket ? kJacket : kit == kOwnHair ? kHair : kit == kJacket ? kJacket : 0u;
     };
-    constexpr uint32_t kLead = 0x002B0045, kTile = 0x00520047, kOtherTile = 0x00230042, kPiercing = 0x08CD164A;
-    CHECK(out_of({kLead, kTile}).empty());
-    taken.note(kTile, kPiercing);
-    taken.note(kTile, kPiercing);
-    CHECK(out_of({kLead, kTile}) == (Out{{kLead, kPiercing}}));
-    CHECK(out_of({kLead, kOtherTile}).empty()); // its look keeps what the lead wears
-    CHECK(out_of({}).empty());
-    // A rack makes the looks of its other tiles, four pieces out of each, before the focused one is filled
-    for (uint32_t look = 1; look <= 20; ++look)
-        for (uint32_t kit = 1; kit <= 4; ++kit)
-            taken.note(look, kit);
-    CHECK(out_of({kLead, kTile}) == (Out{{kLead, kPiercing}}));
-    for (uint32_t look = 1; look <= 256; ++look)
-        taken.note(look, kPiercing);
-    CHECK(out_of({kLead, kTile}).empty()); // long released
+    const auto is_put_on = [](uint32_t kit) { return kit == kJacket; };
+    using Kits = std::vector<uint32_t>;
+    CHECK(extshops::own_kits_to_leave_appearance(Kits{kOwnHair, kOwnJacket, kHair}, game_kit_of, is_put_on) ==
+          Kits{kOwnJacket});
+    CHECK(extshops::own_kits_to_leave_appearance(Kits{kJacket, kHair}, game_kit_of, is_put_on).empty()); // the game's
+    CHECK(extshops::own_kits_to_leave_appearance(Kits{}, game_kit_of, is_put_on).empty());
 }
 
 void a_shops_look_leaves_the_clothes_on()
@@ -3964,7 +3952,7 @@ int main()
     the_lead_is_dressed_as_the_loading_screen_goes();
     bought_styles_go_on_behind_the_loading_screen();
     a_kit_taken_out_of_a_look_takes_its_copies_along();
-    a_kit_taken_out_of_one_source_leaves_the_others();
+    own_kits_of_clothes_leave_the_appearance();
     a_shops_look_leaves_the_clothes_on();
     own_face_and_toenails_stay_no_items();
     garment_search_tries_every_outfit();

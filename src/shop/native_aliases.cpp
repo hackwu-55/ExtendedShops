@@ -35,7 +35,7 @@
 #include "shop/item_tables.hpp"
 
 #include "generated/alias_sites.hpp"
-#include "shop/look_sources.hpp"
+#include "shop/appearance_copy.hpp"
 #include "shop/own_kit_calls.hpp"
 #include "game/game_calls.hpp"
 #include "game/game_image.hpp"
@@ -271,7 +271,6 @@ size_t g_is_equipped = SIZE_MAX;
 size_t g_apply_item_collection = SIZE_MAX;
 size_t g_using_component = SIZE_MAX;
 size_t g_remove_outfit_item = SIZE_MAX;
-size_t g_fill_look = SIZE_MAX;
 size_t g_remove_kit_from_ped = SIZE_MAX;
 size_t g_kit_props = SIZE_MAX;
 size_t g_kit_exists = SIZE_MAX;
@@ -687,44 +686,13 @@ void note_own_kits_taken(uint32_t look, uint32_t kit, int taken)
     log_info(LogArea::Shop, line);
 }
 
-SafeMutex g_taken_out_mutex;
-KitsTakenOutOfLooks g_taken_out; // guarded by g_taken_out_mutex
-
-void note_worn_piece_taken_out(uint32_t look, uint32_t kit)
+void take_put_on_kits_out_of_appearance(EntityHandle ped, uint32_t look)
 {
-    if (!is_jewellery_a_script_takes_off(kit) && !is_npc_garment(kit) && !is_game_garment(kit))
+    std::vector<uint32_t> worn, parts;
+    if (!look || !ped_drawn_kits(ped, worn, parts))
         return;
-    std::lock_guard<SafeMutex> g(g_taken_out_mutex);
-    g_taken_out.note(look, kit);
-}
-
-// The list of looks a fill reads: their count at +0x08, their numbers from +0x28 on.
-std::vector<uint32_t> looks_in_list(uint64_t list)
-{
-    constexpr uint32_t kMostLooks = 8;
-    const auto* words = reinterpret_cast<const uint32_t*>(list);
-    if (list < 0x10000 || !readable_now(words, 0x28) || !words[2] || words[2] > kMostLooks ||
-        !readable_now(words + 10, words[2] * sizeof *words))
-        return {};
-    return {words + 10, words + 10 + words[2]};
-}
-
-void take_unwanted_pieces_out_of_sources(const NativeCallContext* c)
-{
-    const std::vector<uint32_t> sources = looks_in_list(c->args[1]);
-    std::vector<std::pair<uint32_t, uint32_t>> out; // look, kit
-    {
-        std::lock_guard<SafeMutex> g(g_taken_out_mutex);
-        g_taken_out.before_fill(sources, [&](uint32_t look, uint32_t kit) { out.emplace_back(look, kit); });
-    }
-    for (const auto& [look, kit] : out) {
-        if (!remove_collection_item(look, kit))
-            continue;
-        char line[150];
-        std::snprintf(line, sizeof line, "look %08X is made without %08X: taken out of its other source %08X too",
-                      low(c->args[0]), kit, look);
-        log_info(LogArea::Shop, line);
-    }
+    for (const uint32_t kit : own_kits_to_leave_appearance(worn, copies_game_kit_of, is_put_on_over_appearance))
+        remove_collection_item(look, kit);
 }
 
 void before_look_is_put_on(const NativeCallContext* c)
@@ -1474,11 +1442,10 @@ std::string costliest_item_natives()
         const EntityHandle ped{c->args[0], c->args[1]};
         const uint32_t look = low(c->args[2]);
         g_orig[I](c);
+        take_put_on_kits_out_of_appearance(ped, look);
         lead_copied_into_look(ped, look);
         return;
     }
-    if (I == g_fill_look && c->arg_count >= 2 && c->args)
-        take_unwanted_pieces_out_of_sources(c);
     if (I == g_fetch_kits && c->arg_count >= 1 && c->args)
         before_look_kits_fetched(low(c->args[0]));
     if (I == g_insert_outfit_item && c->arg_count >= 2 && c->args && (c->args[1] >> 32) != kKitRefTag &&
@@ -1935,7 +1902,6 @@ std::string costliest_item_natives()
     // 2026-12-26 16:54).
     if (I == g_remove_outfit_item && c->arg_count >= 2 && c->args && c->result && !is_own_code(caller)) {
         note_own_kits_taken(low(c->args[0]), low(c->args[1]), call_again_for_own_kits(I, c, 1, OwnKitCall::Every));
-        note_worn_piece_taken_out(low(c->args[0]), low(c->args[1]));
         // A T-shirt rack hides the jacket; the mod put it back on the preview, and the purchase went without it
         // (2026-12-26 17:35).
         // Not only while a rack is open: the first tile's look is made before the rack asks for its garment.
@@ -2035,8 +2001,6 @@ int install_alias_hooks(uintptr_t base, std::string& details)
             g_using_component = i;
         else if (std::strcmp(name, "MISC::_REMOVE_OUTFIT_COLLECTION_ITEM") == 0)
             g_remove_outfit_item = i;
-        else if (std::strcmp(name, "MISC::_FILL_OUTFIT_COLLECTION_WITH_FILTER_ASYNC") == 0)
-            g_fill_look = i;
         else if (std::strcmp(name, "PED::_REMOVE_OUTFIT_KIT_FROM_PED") == 0)
             g_remove_kit_from_ped = i;
         else if (std::strcmp(name, "ITEMDATABASE::_ITEMDATABASE_FILLOUT_UI_DATA") == 0)

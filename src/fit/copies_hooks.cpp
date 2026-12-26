@@ -24,6 +24,7 @@
 #include "shop/virtual_items.hpp"
 #include "shop/native_hooks.hpp"
 #include "shop/npc_garments.hpp"
+#include "styles/kept_styles.hpp"
 
 #include <map>
 #include <windows.h>
@@ -1845,7 +1846,10 @@ void note_stored_kit_entry(EntityHandle player, uint32_t kit)
 // `character`: whose stored outfit the collection goes into. Only the played lead's: the player's ped is the other
 // lead's at a switch of characters, and its kits went into this lead's stored outfit as the game's kits (LarpCity
 // self-test 2026-12-21: Jason came out of a switch with the face Lucia played as, her brows and her top).
-std::vector<std::pair<uint32_t, uint32_t>> put_game_kits_into(uint32_t coll, uint32_t character)
+// Clothes and jewellery stay out of the stored appearance, as with the game's own kits. The game's answer to a removal
+// does not tell: it is a yes for a kit the collection never held, and each jacket worn while playing as a character went
+// into the appearance and from there back on the lead at the next purchase (2026-12-26 22:17:24).
+std::vector<std::pair<uint32_t, uint32_t>> put_game_kits_into(uint32_t coll, uint32_t character, uint32_t outfit)
 {
     std::vector<std::pair<uint32_t, uint32_t>> swapped;
     if (!coll)
@@ -1871,7 +1875,9 @@ std::vector<std::pair<uint32_t, uint32_t>> put_game_kits_into(uint32_t coll, uin
     for (uint32_t kit : kits)
         // The fitted copies of bought styles too: under its own name the piercing 08CD164A was no item in the worn outfit
         // for the wardrobe's check (2026-12-26 16:05:01, 77876A5F)
-        if (const uint32_t game = copies_game_kit_of(kit); game && game != kit && remove_collection_item(coll, kit)) {
+        if (const uint32_t game = copies_game_kit_of(kit);
+            game && game != kit && !(outfit == kAppearanceOutfit && is_put_on_over_appearance(game)) &&
+            remove_collection_item(coll, kit)) {
             note_stored_kit_entry(player, kit);
             const uint32_t tag = own_kit_tag(kit);
             if (insert_kit_with_tag(coll, game, tag))
@@ -1914,7 +1920,8 @@ void detour_copy_to_stored(NativeCallContext* c)
                       static_cast<unsigned long long>(c->args[2]));
         copies_log(line);
     }
-    const auto swapped = put_game_kits_into(coll, character);
+    const uint32_t outfit = c->arg_count >= 3 ? static_cast<uint32_t>(c->args[2]) : 0;
+    const auto swapped = put_game_kits_into(coll, character, outfit);
     g_orig_copy_to_stored(c);
     put_own_kits_back(coll, swapped);
 }

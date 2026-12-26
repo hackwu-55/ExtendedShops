@@ -2169,9 +2169,9 @@ bool is_npc_piercing_or_grill(uint32_t kit)
 
 } // namespace kept_styles_parts
 
-bool is_jewellery_a_script_takes_off(uint32_t kit)
+bool is_put_on_over_appearance(uint32_t kit)
 {
-    return !g_dressing.load(std::memory_order_relaxed) && is_npc_piercing_or_grill(kit);
+    return is_npc_garment(kit) || is_game_garment(kit) || is_npc_piercing_or_grill(kit);
 }
 
 void on_purchase_add_record(uint32_t item)
