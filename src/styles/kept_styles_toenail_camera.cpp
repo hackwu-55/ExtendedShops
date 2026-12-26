@@ -35,7 +35,7 @@ constexpr uint64_t kRenewEveryMs = 250; // the camera is switched on again at mo
 
 int32_t g_toenail_cam = 0;
 std::atomic<uint32_t> g_focused_tile_now{0}; // the tile the menu's focus was on at the last tick
-std::atomic<uint64_t> g_focus_moved_ms{0};   // when it got there
+std::atomic<uint64_t> g_focus_moved_ms{0};   // when it got there, or left the last tile
 std::atomic<int32_t> g_held_cam{0};          // the camera the game may not end (read by the hook on the game's threads)
 EntityHandle g_cam_ped{};                    // the ped the camera looks at
 thread_local bool t_own_call = false;
@@ -384,6 +384,13 @@ void keep_showing(const vise::Host& host)
 } // namespace
 
 uint32_t focused_tile_this_tick() { return g_focused_tile_now.load(std::memory_order_relaxed); }
+
+bool shop_tile_focused()
+{
+    constexpr uint64_t kBetweenTilesMs = 500; // the menu names none for a moment while its focus moves
+    const uint64_t moved = g_focus_moved_ms.load(std::memory_order_relaxed);
+    return focused_tile_this_tick() || (moved && GetTickCount64() - moved < kBetweenTilesMs);
+}
 
 bool focus_just_moved_to(uint32_t tile)
 {

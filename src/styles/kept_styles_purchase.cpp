@@ -2952,7 +2952,7 @@ size_t remove_preview_take_over(const std::vector<uint64_t>& in)
     return in.size() - 1;
 }
 
-bool put_back_what_a_remove_preview_took(const vise::Host& host, EntityHandle ped, uint32_t model)
+bool put_back_what_a_remove_preview_took(EntityHandle ped, uint32_t model)
 {
     if (!g_preview_took_off.load(std::memory_order_relaxed) || !ped.valid() || !model ||
         g_remove_asked.load(std::memory_order_relaxed))
@@ -2961,13 +2961,8 @@ bool put_back_what_a_remove_preview_took(const vise::Host& host, EntityHandle pe
     // the player again as the chair is left; dressing at the same moment read a head without hair and put the own
     // hairstyle in. Now a moment later, and only when a style the preview took off is still owned and not worn.
     // 1.1.0-dev.109: only once the shop is really closed (the quiet time alone fired while the maintainer stayed on a tile)
-    // The quiet time alone is no closed shop while the menu still has its focus on a remove tile: resting on the
-    // tile dressed the player every 8.7 s and the tile's look took the styles off again (round 8, 10:33:12-10:33:29).
-    // A focus the menu left behind gives way after a minute.
-    const uint64_t quiet = ms_since_last_preview();
-    const bool quiet_closed =
-        !shop_menu_open() && quiet >= kShopQuietMs && (quiet >= 60000 || !is_reset_item(focused_tile(host, ped)));
-    const bool closed = (shop_closed_since_preview() && quiet >= 3000) || quiet_closed;
+    const bool ped_left = shop_closed_since_preview();
+    const bool closed = ped_left ? ms_since_last_preview() >= 3000 : !shop_menu_open();
     if (!closed || g_state != Dress::Idle)
         return false;
     std::vector<uint32_t> took;

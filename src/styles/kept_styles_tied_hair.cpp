@@ -152,12 +152,10 @@ void put_hair_in_lead_copies();
 // tiles and menus; log 17:51:30 / 38.9 / 47.7: untied and tied again within 0.6 s while a tile kept the focus).
 // The 1.5 s count from when the zone was first seen closed, not from the last call: a tick that came late (the game
 // busy loading) must not untie it.
-bool studio_menu_open();
-
 bool tie_zone_open()
 {
     const uint64_t now = GetTickCount64();
-    if (!studio_menu_open()) {
+    if (!shop_menu_open()) {
         g_tie_latched.store(false, std::memory_order_relaxed); // the visit is over: the next one starts untied
         return false;
     }
@@ -181,13 +179,6 @@ bool tie_zone_open()
     g_tie_latched.store(false, std::memory_order_relaxed);
     return false;
 }
-
-// The studio's menu is open: a preview came lately, or one of its tiles has the focus. Resting on one tile brings no
-// preview, and after shop_menu_open's quiet time (8 s) the hair was untied and tied again, every 8.8 s while the maintainer
-// looked at one tattoo (dev.144 log 18:31:15-18:31:50). On leaving, the focus key goes to 0 at once.
-// The shop's own ped gone after the last preview ends it at once: the focus key kept naming a tile for ~4 s after
-// standing up, and the tied hair stayed that long (2026-12-19 15:36, log 15:35:42 ped gone, 15:35:47 untied).
-bool studio_menu_open() { return !shop_closed_since_preview() && (shop_menu_open() || studio_tile_focused()); }
 
 std::atomic<uint64_t> g_switched_ms{0}; // when the player last pressed the switch
 
@@ -288,7 +279,7 @@ void read_tied_own_hair(EntityHandle ped, uint32_t model)
 // previews got the tied-back hair.
 bool tied_visit_of(uint32_t model)
 {
-    return model && tied_hair_item(model) && tie_zone_open() && studio_menu_open() &&
+    return model && tied_hair_item(model) && tie_zone_open() && shop_menu_open() &&
            g_tied_model.load(std::memory_order_relaxed) == model;
 }
 
@@ -950,7 +941,7 @@ uint64_t g_untie_first_try = 0;
 // While the studio shows its ped, and until the visit's tied hair is undone, the tied-hair step runs every tick: the
 // tick's look round runs only every 0.5 s, so the studio's ped showed the other hair up to half a second after each
 // switch and at the first tile (2026-12-19 16:02, log 16:01:36.573 switched, the ped first looked at 36.972).
-bool tied_hair_every_tick() { return studio_menu_open() || g_hair_off_player || g_held[0].coll || g_held[1].coll; }
+bool tied_hair_every_tick() { return shop_menu_open() || g_hair_off_player || g_held[0].coll || g_held[1].coll; }
 
 // Every tick, also while the mod's own dressing loads: the second ped's hair look goes on once loaded.
 void tied_hair_beside_tick()
@@ -1034,7 +1025,7 @@ void tied_hair_tick(EntityHandle ped, uint32_t model)
             tied_hair_item(model), kits.c_str(), hair.empty() ? " none read" : hair.c_str());
     }
     if (g_hair_off_player && g_state == Dress::Idle &&
-        (!tied_hair_item(model) || !tie_zone_open() || !studio_menu_open())) {
+        (!tied_hair_item(model) || !tie_zone_open() || !shop_menu_open())) {
         // The visit is over (or the hair untied): the own hair back on the player
         g_hair_off_player = false;
         std::vector<uint32_t> real;
@@ -1055,7 +1046,7 @@ void tied_hair_tick(EntityHandle ped, uint32_t model)
     // for some seconds (any look the game builds counts as a preview): after a switch right behind a visit the
     // other character was given their tied-back style out in the street (2026-12-14 12:20: Jason with the
     // buzzcut, log 12:19:18).
-    if (tie_zone_open() && studio_menu_open() && g_tied_model.load(std::memory_order_relaxed) == model) {
+    if (tie_zone_open() && shop_menu_open() && g_tied_model.load(std::memory_order_relaxed) == model) {
         if (g_tie_just_latched.exchange(false)) {
             refill_recent_previews();
             put_hair_in_lead_copies();
@@ -1067,7 +1058,7 @@ void tied_hair_tick(EntityHandle ped, uint32_t model)
     }
     if (!tie_zone_open())
         g_tie_just_latched.store(false, std::memory_order_relaxed);
-    if (studio_menu_open() && current_studio() && tied_hair_item(model)) {
+    if (shop_menu_open() && current_studio() && tied_hair_item(model)) {
         load_hair_of_visit(ped, model);
         return;
     }
@@ -1082,7 +1073,7 @@ void tied_hair_tick(EntityHandle ped, uint32_t model)
     checked = now;
     const std::vector<uint32_t> worn = tied_hair_worn_any(ped, model);
     if (worn.empty()) {
-        if (!tied_hair_in_use() && !studio_menu_open()) {
+        if (!tied_hair_in_use() && !shop_menu_open()) {
             g_tied_ms = 0; // visit over, nothing left on the player
             // ... but a beard taken off with the hair may still be missing
             const std::vector<uint32_t> beard = take_beard_note(model);
@@ -1106,7 +1097,7 @@ void tied_hair_tick(EntityHandle ped, uint32_t model)
             log("tied-back hair of Head & Neck is on the player, who wore it as the own hairstyle before the visit: "
                 "left on");
         }
-        if (!tied_hair_in_use() && !studio_menu_open())
+        if (!tied_hair_in_use() && !shop_menu_open())
             g_tied_ms = 0; // visit over
         return;
     }
@@ -1251,7 +1242,7 @@ void tie_hair_in_preview(uint32_t coll, FilledCollection& filled)
     const uint32_t model = g_player_model.load(std::memory_order_relaxed);
     if (!tie_zone_open() || !tied_hair_item(model)) {
         untie_hair(coll, filled, model);
-        if (tie_zone_open() && studio_menu_open() && g_tied_model.load(std::memory_order_relaxed) == model)
+        if (tie_zone_open() && shop_menu_open() && g_tied_model.load(std::memory_order_relaxed) == model)
             own_hair_into_preview(coll, model);
         return;
     }
@@ -1356,7 +1347,7 @@ void tie_hair_in_preview(uint32_t coll, FilledCollection& filled)
             words += w;
         }
         log("Head & Neck: tied-back hair %08X (%zu of %zu kits) in preview %08X, hair kits taken out:%s",
-            tied_hair_item(model), in, tied.size(), coll, words.empty() ? " none" : words.c_str());
+            tied.empty() ? 0 : tied.front(), in, tied.size(), coll, words.empty() ? " none" : words.c_str());
     } else {
         // The kept styles went in again above (a kept NPC hairstyle among them): out again, the short hair stays.
         std::vector<uint32_t> kept;
@@ -1389,7 +1380,7 @@ namespace {
 // What tie_hair_in_look does with a look now: 0 leaves it, 1 puts the tied hair in, 2 the own hair.
 int tie_state_for_look(uint32_t model)
 {
-    if (g_dressing.load(std::memory_order_relaxed) || !tie_zone_open() || !studio_menu_open() ||
+    if (g_dressing.load(std::memory_order_relaxed) || !tie_zone_open() || !shop_menu_open() ||
         g_tied_model.load(std::memory_order_relaxed) != model || !outfit_calls_ready())
         return 0;
     return tied_hair_item(model) ? 1 : 2;

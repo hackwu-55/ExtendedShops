@@ -73,20 +73,20 @@ bool shop_closed_since_preview()
     return g_shop_ped_gone_ms.load(std::memory_order_relaxed) >= g_last_kit_ms.load(std::memory_order_relaxed);
 }
 
-// For the purchase guard - the shop's ped is still there since the last preview (any time in the last
-// 15 min). shop_menu_open() wants a preview in the last 8 s: the game bought NPC beard 00CFFADC at 23:30:29 with no
-// press, 11 s after the last preview (the maintainer stood on the tile), and the guard did not look.
+// For the purchase guard - the shop's ped is still there since the last preview (any time in the last 15 min), whatever
+// the focus is on: the game bought NPC beard 00CFFADC at 23:30:29 with no press, 11 s after the last preview.
 bool shop_menu_open_for_guard()
 {
     const uint64_t at = g_last_kit_ms.load(std::memory_order_relaxed);
     return at && GetTickCount64() - at < 15 * 60 * 1000 && g_shop_ped_gone_ms.load(std::memory_order_relaxed) < at;
 }
 
+// The menu's focus on a tile tells it (logs of 2026-12-26: there from the first tile to the close, however long one tile
+// is looked at). It stays for up to 8 s after the menu, but the shop's own ped is gone by then. The wardrobe names no
+// focus, and between two lists there is none: there a preview of the last seconds has to do.
 bool shop_menu_open()
 {
-    if (ms_since_last_preview() >= kShopQuietMs)
-        return false;
-    return g_shop_ped_gone_ms.load(std::memory_order_relaxed) < g_last_kit_ms.load(std::memory_order_relaxed);
+    return shop_menu_open_for_guard() && (shop_tile_focused() || ms_since_last_preview() < kShopQuietMs);
 }
 
 bool is_game_through_vise(const char* caller) { return caller && std::strcmp(caller, "vise_core.dll") == 0; }
