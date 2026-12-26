@@ -21,6 +21,7 @@
 #include "fit/body_fit.hpp"
 #include "fit/copies.hpp"
 #include "fit/face_sets.hpp"
+#include "fit/strand_list.hpp"
 #include "styles/kept_styles.hpp"
 #include "ui/notify.hpp"
 #include "ui/overlay_toast.hpp"
@@ -30,6 +31,7 @@
 #include <algorithm>
 #include <atomic>
 #include <cstdio>
+#include <iterator>
 #include <mutex>
 #include <set>
 #include <unordered_map>
@@ -79,6 +81,8 @@ std::vector<uint64_t> g_face_wanted;
 std::set<std::pair<uint32_t, uint64_t>> g_face_asked;
 // models written to convert_priority.txt this session -> when (GetTickCount64, g_want_mutex)
 std::unordered_map<uint64_t, uint64_t> g_asked;
+// the strand parts named with them; a model asked for before the game had its data is asked for again with its parts
+std::unordered_set<uint64_t> g_parts_asked;
 std::atomic<uint64_t> g_served_ms{0};                   // the converter went through every model asked for up to then
 std::unordered_map<uint64_t, int> g_model_kind_of_hash; // listed model -> kind (filled at the configure)
 std::atomic<bool> g_game_known{false};                  // g_game is set (read by convert_want_kit on any thread)
@@ -869,6 +873,13 @@ bool convert_can_fit(uint32_t kit)
     });
 }
 
+static bool has_parts_not_asked(uint64_t model)
+{
+    const std::vector<uint64_t> parts = copies_strand_parts(model); // before the lock: it asks the game
+    std::lock_guard<SafeMutex> g(g_want_mutex);
+    return std::any_of(parts.begin(), parts.end(), [](uint64_t part) { return !g_parts_asked.count(part); });
+}
+
 bool convert_want_kit(uint32_t kit, bool looked_at)
 {
     if (!body_fit_on() || !g_game_known.load())
@@ -877,6 +888,9 @@ bool convert_want_kit(uint32_t kit, bool looked_at)
     // fitted to the lead's own face, not yet to the face another mod gave the lead (1.2.2: as needed for faces too)
     const std::vector<uint64_t> face_models = models.empty() ? body_fit_unfitted_face_models(kit) : models;
     const uint32_t face = models.empty() && !face_models.empty() ? face_sets_worn_head() : 0;
+    std::unordered_set<uint64_t> with_new_parts;
+    std::copy_if(models.begin(), models.end(), std::inserter(with_new_parts, with_new_parts.end()),
+                 has_parts_not_asked);
     bool any = false;
     std::lock_guard<SafeMutex> g(g_want_mutex);
     const bool newly_open = looked_at && !models.empty() && models != g_open_tile_models;
@@ -887,7 +901,7 @@ bool convert_want_kit(uint32_t kit, bool looked_at)
         if (k == g_model_kind_of_hash.end() || !g_want[k->second])
             continue;
         any = true;
-        if (const auto asked = g_asked.find(m); asked != g_asked.end()) {
+        if (const auto asked = g_asked.find(m); asked != g_asked.end() && !with_new_parts.count(m)) {
             // a whole page of tiles can be before it (2026-12-26: the open tile waited 45 s)
             if (newly_open && asked->second > g_served_ms.load())
                 g_first.push_back(m);
@@ -923,9 +937,8 @@ bool convert_kit_is_awaited(uint32_t kit)
     return std::any_of(models.begin(), models.end(),
                        [&](uint64_t m) {
                            const auto asked = g_asked.find(m);
-                           return asked != g_asked.end()
-                                      ? asked->second > served
-                                      : std::find(g_wanted.begin(), g_wanted.end(), m) != g_wanted.end();
+                           return (asked != g_asked.end() && asked->second > served) ||
+                                  std::find(g_wanted.begin(), g_wanted.end(), m) != g_wanted.end();
                        }) ||
            std::any_of(face_models.begin(), face_models.end(),
                        [&](uint64_t m) { return g_face_asked.count({face, m}) != 0; });
@@ -967,6 +980,13 @@ static void write_wanted_models()
     }
     if (!for_face.empty())
         face_sets_fit_on_demand(for_face);
+    std::vector<std::string> lines;
+    for (uint64_t m : wanted) {
+        const std::vector<uint64_t> parts = copies_strand_parts(m);
+        lines.push_back(priority_line(m, 0, parts));
+        std::lock_guard<SafeMutex> g(g_want_mutex);
+        g_parts_asked.insert(parts.begin(), parts.end());
+    }
     if (!g_proc)
         first.clear(); // no queue to change
     if (wanted.empty() && first.empty()) {
@@ -975,8 +995,8 @@ static void write_wanted_models()
         return;
     }
     if (FILE* f = _wfopen((g_dir + L"convert_priority.txt").c_str(), L"a")) {
-        for (uint64_t m : wanted)
-            fprintf(f, "%016llX %08X\n", static_cast<unsigned long long>(m), 0u);
+        for (const std::string& line : lines)
+            fputs(line.c_str(), f);
         for (uint64_t m : first)
             fprintf(f, "%016llX %08X first\n", static_cast<unsigned long long>(m), 0u);
         fclose(f);
@@ -1012,7 +1032,7 @@ static void convert_missing_files_again()
         return;
     if (FILE* f = _wfopen((g_dir + L"convert_priority.txt").c_str(), L"a")) {
         for (uint64_t m : models)
-            fprintf(f, "%016llX %08X\n", (unsigned long long)m, 0u);
+            fputs(priority_line(m, 0, copies_strand_parts(m)).c_str(), f);
         fclose(f);
     }
     log(std::to_string(models.size()) + " models whose converted file was missing or empty are converted again");
@@ -1065,7 +1085,7 @@ static void report_style()
     }
     if (FILE* f = _wfopen((g_dir + L"convert_priority.txt").c_str(), L"a")) {
         for (uint64_t m : models)
-            fprintf(f, "%016llX %08X\n", (unsigned long long)m, kits[0]);
+            fputs(priority_line(m, kits[0], copies_strand_parts(m)).c_str(), f);
         fclose(f);
     }
     if (FILE* f = _wfopen((g_dir + L"reported_styles.txt").c_str(), L"a")) {

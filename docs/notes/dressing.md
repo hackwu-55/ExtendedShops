@@ -87,7 +87,8 @@ copy's hash. What the game asks of a copy, each answered by a hook in `src/fit/c
   The copy gets the original's value with the copy's own names (dev.205, dev.222).
 - Model data 0x694620 (hash, flags): object 0x40 bytes, +0x10 the list of a hair model's strand parts (u32 header,
   count `(hdr >> 3) + (hdr & 7)`, then qword hashes; 0x110 bytes copied). The copy's list names the copied strands.
-- Strand LODs 0x2BD1980 (out `{pointer, count}`, strand hash): three LOD hashes (dev.231).
+- Strand LODs 0x2BD1980 (out `{pointer, count}`, strand hash): three LOD hashes (dev.231). A LOD without a copy of its
+  own is answered with the copy of the whole part.
 - Files: `RegisterStreamingFile` 0x258E220 for the model (raw entry via the RawStreamer 0x7BC7FC0 vtable +0x2A8);
   strands are refused there and go into store 88 with AddSlot (GetModule 0x55AEC90, vt+0xE0), SetObjectHandle
   0x5561790 and SetResourceFlag 0x55AEC40. A store is a pool of a fixed size: size +0x44, used +0x48, first free

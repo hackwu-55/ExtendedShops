@@ -35,6 +35,10 @@ void copies_load_list(const std::wstring& file);
 void copies_add_lines(const std::vector<std::string>& lines);
 // A converted file listed for `rig` that has a copy (the shop's "fitted" notice, body_fit).
 bool copies_has_copy(uint64_t model, uint32_t type, int rig);
+// The strand parts the game's model data lists for a hair model; empty while that data is not loaded. Any thread.
+std::vector<uint64_t> copies_strand_parts(uint64_t model);
+// Those of a model with a copy for `rig` that have none themselves: they would be drawn in the other lead's shape.
+std::vector<uint64_t> copies_unfitted_strands(uint64_t model, int rig);
 // The copy of `model` for `rig` comes from the set of a face another mod gave the lead (fit/face_sets.hpp)
 bool copies_copy_is_from_face_set(uint64_t model, int rig);
 // Styles the characters wear or keep (game thread): their copies are registered by copies_tick.

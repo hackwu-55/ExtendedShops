@@ -77,6 +77,7 @@
 #include "game/semver.hpp"
 #include "game/sha256.hpp"
 #include "fit/convert_files.hpp"
+#include "fit/strand_list.hpp"
 #include "fit/face_files.hpp"
 #include "generated/own_faces.hpp"
 #include "fit/list_line.hpp"
@@ -1734,6 +1735,26 @@ void the_kits_of_a_worn_makeup_are_not_booked_from_a_look()
     CHECK(extshops::load_books_kit_of_game_item(kLashes, kBooking) &&
           !extshops::load_books_kit_of_game_item(kLashes, kMenu));
     CHECK(std::none_of(all.begin(), all.end(), extshops::is_base_face_kit)); // the leads' own brows are theirs
+}
+
+// Curtains 1 on Jason (2026-12-26): the game's list names six strand parts, the converter knew the names of two.
+void a_models_strand_parts_are_read_from_the_games_list()
+{
+    std::vector<uint8_t> list(0x110, 0xAA); // behind the list lies something else
+    const uint32_t header = 0x30;
+    const uint64_t parts[] = {0x88CBA72C84C3E149u, 0x9730DB1665CD3FB4u, 0xE83657FA500AD0DDu,
+                              0x0CCE0D7C3C84B762u, 0x9EA8888F6BF0B02Du, 0x066BFC5F23BE2F12u};
+    std::memcpy(list.data(), &header, sizeof header);
+    std::memcpy(list.data() + sizeof header, parts, sizeof parts);
+    const std::vector<uint64_t> named = extshops::named_strands(list.data(), list.size());
+    CHECK(named == std::vector<uint64_t>(std::begin(parts), std::end(parts)));
+    CHECK(extshops::priority_line(0xD934E43A7190AB57u, 0, {named[0], named[2]}) ==
+          "D934E43A7190AB57 00000000 parts 88CBA72C84C3E149 E83657FA500AD0DD\n");
+    CHECK(extshops::priority_line(0xD934E43A7190AB57u, 0x08E66893u, {}) == "D934E43A7190AB57 08E66893\n");
+    CHECK(extshops::priority_line(1, 0, std::vector<uint64_t>(33, 1)).size() < extshops::kPriorityLineMost);
+    const std::vector<uint8_t> nonsense(0x110, 0xFF);
+    CHECK(extshops::named_strands(nonsense.data(), nonsense.size()).empty());
+    CHECK(extshops::named_strands(nonsense.data(), 2).empty());
 }
 
 void copies_leave_one_style_of_each_look()
@@ -3656,6 +3677,7 @@ int main()
     the_games_tabs_come_before_the_mods();
     the_mods_tabs_start_in_second_place();
     the_kits_of_a_worn_makeup_are_not_booked_from_a_look();
+    a_models_strand_parts_are_read_from_the_games_list();
     copies_leave_one_style_of_each_look();
     zip_holds_its_files();
     deleting_the_fitted_files_keeps_the_measured_faces();

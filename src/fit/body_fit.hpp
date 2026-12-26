@@ -55,7 +55,8 @@ KitFit body_fit_kit_fit(uint32_t kit);
 // while the kit is not in the store. Script thread.
 bool body_fit_kit_unfitted_for(uint32_t kit, int rig);
 bool body_fit_kit_made_for_other_body(uint32_t kit, int rig); // the same whether it is fitted or not
-// The kit's part models that make it NotForBody (made for the other body, no fitted copy for the played body yet):
+// The kit's part models that make it NotForBody (made for the other body, no fitted copy for the played body yet, or one
+// without all its strand parts):
 // what the converter is asked to fit on demand (fit/convert.hpp). Empty while unknown. Any thread.
 std::vector<uint64_t> body_fit_unfitted_models(uint32_t kit);
 // The kit's models fitted to the played lead's own face only while the lead wears another mod's face whose set is not

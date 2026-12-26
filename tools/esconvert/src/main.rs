@@ -183,7 +183,7 @@ fn is_jewellery(model: &str) -> bool {
 
 // Raised with every change of what the converter writes (the mod and the copies' names follow it). What changed
 // when is in the commits.
-const CONVERTER_BUILD: u32 = 1303;
+const CONVERTER_BUILD: u32 = 1304;
 // 1.2.2-dev.2091 (fit styles on demand, nobody waits at the start): a full run stops while the player is in a
 // shop menu or when the mod wants a style fitted while the strand pass runs, with this exit code; started again it goes
 // on where it stopped (journal, convert_running.txt). Meanwhile short runs fit the styles the player wears or looks at.
@@ -198,9 +198,6 @@ fn hold_is_on(out: &Path) -> bool {
         .and_then(|t| t.elapsed().ok())
         .is_some_and(|age| age.as_secs() < HOLD_FRESH_SECS)
 }
-// The strand parts no style names, with the style each belongs to (tools/gen_unnamed_strand_owners.py): a short run
-// has no strand pass and fits them with their style
-const UNNAMED_STRAND_OWNERS: &str = include_str!("unnamed_strand_owners.txt");
 fn rules_for(key: &str) -> u32 {
     let base = match key.as_bytes().first() {
         Some(b'm') => RULES_M,
@@ -1348,6 +1345,17 @@ fn is_model_line_of(line: &str, model: u64, rig: u8) -> bool {
         && w.get(1).and_then(|h| u64::from_str_radix(h, 16).ok()) == Some(model)
         && w.len() >= 4
         && w[w.len() - 2].parse::<u8>() == Ok(rig)
+}
+
+/// The strand parts a line of convert_priority.txt names: "<model> <kit> parts <hash> <hash> ...".
+fn strand_parts_of_line(line: &str) -> Vec<u64> {
+    let mut words = line.split_whitespace().skip(2);
+    if words.next() != Some("parts") {
+        return Vec::new();
+    }
+    words
+        .filter_map(|w| u64::from_str_radix(w, 16).ok())
+        .collect()
 }
 
 /// The units still in the queue go to its front, in this order; one that is done or under way stays as it is.
@@ -2972,6 +2980,9 @@ fn run() -> Result<()> {
     // not queued twice (the file of a user held 2,220 lines, many twice: each was done and counted twice, 2702/2564).
     // The mod empties the kit 0 lines once a run has ended.
     let mut queued: std::collections::HashSet<usize> = Default::default();
+    // the strand parts the mod read from the game's model data, by style
+    let game_parts: std::cell::RefCell<HashMap<usize, std::collections::BTreeSet<u64>>> =
+        Default::default();
     let poll_prio = |queue: &mut std::collections::VecDeque<usize>,
                      reported: &mut std::collections::HashSet<usize>,
                      forced: &mut std::collections::HashSet<usize>,
@@ -3014,7 +3025,9 @@ fn run() -> Result<()> {
                 );
                 continue;
             };
+            let parts = strand_parts_of_line(l);
             for &i in units {
+                game_parts.borrow_mut().entry(i).or_default().extend(&parts);
                 if in_shop && reported.insert(i) {
                     eprintln!("reported in a shop: {} first", jobs[i].0);
                 }
@@ -3104,17 +3117,6 @@ fn run() -> Result<()> {
             .collect();
         lines.extend(new);
     };
-    let mut unnamed_owned: HashMap<&str, Vec<(u64, u8)>> = HashMap::new();
-    for l in UNNAMED_STRAND_OWNERS.lines() {
-        let mut w = l.split_whitespace();
-        if let (Some(Ok(h)), Some(Ok(b)), Some(owner)) = (
-            w.next().map(|x| u64::from_str_radix(x, 16)),
-            w.next().map(|x| x.parse::<u8>()),
-            w.next(),
-        ) {
-            unnamed_owned.entry(owner).or_default().push((h, b));
-        }
-    }
     let mut strands_next: Option<usize> = None;
     loop {
         if strands_next.is_none() {
@@ -3391,47 +3393,37 @@ fn run() -> Result<()> {
                     }
                 }
             }
-            // 1.2.2-dev.2091: a short run has no strand pass: the parts of this style that no name points to come from
-            // the table of a complete run and are fitted the way that pass fits them (same move, same sink test)
-            if only && rig == *body {
-                for &(h, owner_body) in unnamed_owned.get(b.as_str()).map_or(&[][..], |v| &v[..]) {
-                    if owner_body != *body {
-                        continue;
-                    }
-                    let Some(f) = index.get(&h) else { continue };
+            // The parts the game lists for this model under names the suffix list does not know (named by the mod).
+            // Whose they are is known, so each is fitted like the named ones, without the strand pass's tests.
+            let listed = game_parts.borrow().get(&hi).cloned().unwrap_or_default();
+            let named: std::collections::HashSet<u64> =
+                hair_parts[hi].iter().map(|p| name64(p)).collect();
+            for h in listed
+                .into_iter()
+                .filter(|h| rig == *body && !named.contains(h))
+            {
+                let file = format!("{b}__{h:016X}.strands");
+                let res = (|| -> Result<u64> {
+                    let f = index.get(&h).context("not in the game's files")?;
                     let (a, e) = (&arcs[f.arc], &arcs[f.arc].entries[f.entry]);
-                    if e.ty != Some(88) {
-                        continue;
+                    ensure!(e.ty == Some(88), "no strand file but type {:?}", e.ty);
+                    let mut d = a.read(&exe, e)?;
+                    let virt = e.virt as usize;
+                    let (sb, sa) = retarget_strands(&mut d, virt, &t, fit_for(*body))?;
+                    check_line(&format!("{h:016X}"), *body, &sb, &sa, &t);
+                    write_whole(&dir.join(&file), &rsc8v(virt, d.len() - virt, 0x6A), &d)?;
+                    Ok(d.len() as u64 + 16)
+                })();
+                match res {
+                    Ok(z) => {
+                        bytes += z;
+                        lines.push(format!(
+                            "replacet 88 {h:016X} {rig} converted\\r{rig}\\{file}"
+                        ));
                     }
-                    let file = format!("{b}__{h:016X}.strands");
-                    let res = (|| -> Result<Option<u64>> {
-                        let mut d = a.read(&exe, e)?;
-                        let virt = e.virt as usize;
-                        let (sb, sa) = retarget_strands(&mut d, virt, &t, fit_for(*body))?;
-                        let after: Vec<V3> = sa
-                            .iter()
-                            .step_by((sa.len() / 300).max(1))
-                            .cloned()
-                            .collect();
-                        if fit_for(*body).map_or(0.0, |f| f.dst_inside(&after, 0.01)) > 0.25 {
-                            return Ok(None); // as in the strand pass: a part mostly inside the head stays as it is
-                        }
-                        check_line(&format!("{h:016X}"), *body, &sb, &sa, &t);
-                        write_whole(&dir.join(&file), &rsc8v(virt, d.len() - virt, 0x6A), &d)?;
-                        Ok(Some(d.len() as u64 + 16))
-                    })();
-                    match res {
-                        Ok(Some(z)) => {
-                            bytes += z;
-                            lines.push(format!(
-                                "replacet 88 {h:016X} {rig} converted\\r{rig}\\{file}"
-                            ));
-                        }
-                        Ok(None) => {}
-                        Err(e) => {
-                            failed += 1;
-                            eprintln!("{file}: {e:#}");
-                        }
+                    Err(e) => {
+                        failed += 1;
+                        eprintln!("{file}: {e:#}");
                     }
                 }
             }
@@ -3958,6 +3950,19 @@ mod name_tests {
         assert_eq!(queue, [2, 12, 0, 10, 1, 11]);
         move_to_front(&mut queue, &[3, 13]);
         assert_eq!(queue, [2, 12, 0, 10, 1, 11]);
+    }
+
+    #[test]
+    fn a_wanted_line_names_its_strand_parts() {
+        // Curtains 1 (2026-12-26): two of its six parts have names the suffix list knows
+        assert_eq!(
+            strand_parts_of_line(
+                "D934E43A7190AB57 00000000 parts 88CBA72C84C3E149 E83657FA500AD0DD"
+            ),
+            [0x88CBA72C84C3E149, 0xE83657FA500AD0DD]
+        );
+        assert!(strand_parts_of_line("D934E43A7190AB57 00000000").is_empty());
+        assert!(strand_parts_of_line("D934E43A7190AB57 00000000 first").is_empty());
     }
 
     #[test]
