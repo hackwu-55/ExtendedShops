@@ -295,6 +295,80 @@ impl Stream {
     }
 }
 
+/// How much of each limb something belongs to: trunk (with neck and head), left arm, right arm, left leg, right leg;
+/// together 1.
+type Limbs = [f64; 5];
+
+/// The bones of the ped skeleton with the limb each one moves.
+pub struct Skeleton {
+    limb: HashMap<u32, usize>,
+}
+
+impl Skeleton {
+    pub fn of(names: &HashMap<u32, String>) -> Skeleton {
+        const ARM: [&str; 11] = [
+            "Deltoid",
+            "UpperArm",
+            "Arm_Twist",
+            "Bicep",
+            "Tricep",
+            "Elbow",
+            "Forearm",
+            "Brachio",
+            "Wrist",
+            "Hand",
+            "Finger",
+        ];
+        const LEG: [&str; 11] = [
+            "Thigh",
+            "Hamstring",
+            "Quadriceps",
+            "Knee",
+            "Calf",
+            "Ankle",
+            "Metatarsal",
+            "Foot",
+            "Toe",
+            "Sole",
+            "Heel",
+        ];
+        let limb_of = |name: &str| {
+            let right = usize::from(name.contains("_R_"));
+            if ARM.iter().any(|k| name.contains(k)) {
+                1 + right
+            } else if LEG.iter().any(|k| name.contains(k)) {
+                3 + right
+            } else {
+                0
+            }
+        };
+        Skeleton {
+            limb: names.iter().map(|(h, n)| (*h, limb_of(n))).collect(),
+        }
+    }
+
+    fn contains(&self, bone: &u32) -> bool {
+        self.limb.contains_key(bone)
+    }
+
+    fn limbs(&self, skin: &[(u32, f64)]) -> Limbs {
+        let mut l = [0.0; 5];
+        for (h, w) in skin {
+            l[self.limb.get(h).copied().unwrap_or(0)] += w;
+        }
+        evened(l).unwrap_or([1.0, 0.0, 0.0, 0.0, 0.0])
+    }
+}
+
+fn evened(l: Limbs) -> Option<Limbs> {
+    let sum: f64 = l.iter().sum();
+    (sum > 0.0).then(|| l.map(|x| x / sum))
+}
+
+fn in_common(a: &Limbs, b: &Limbs) -> f64 {
+    a.iter().zip(b).map(|(x, y)| x.min(*y)).sum()
+}
+
 /// The nude body of a rig: its vertices with their weights by bone hash, and a grid to find the nearest ones.
 pub struct Body {
     points: Vec<V3>,
@@ -441,25 +515,28 @@ impl Body {
     /// the nearest triangle's corners), so that it moves as that piece of skin does; the blend of the nearest
     /// vertices alone was up to a tenth of the weight off at the collarbones, and a big character's skin came through
     /// a T-shirt there (round 24, 2026-12-18). Where the cloth hangs free the body around counts (Spread).
-    fn skin_at(&self, field: &Field, p: &V3) -> HashMap<u32, f64> {
-        let Some(b) = field.surface.bind(self, p) else {
-            return self.weights_at(p).into_iter().collect();
-        };
-        let (from, at) = field.free;
-        let far = ((b.height.abs() - from) / (at - from)).clamp(0.0, 1.0);
+    fn skin_at(&self, field: &Field, p: &V3, limbs: &Limbs) -> HashMap<u32, f64> {
         let mut acc: HashMap<u32, f64> = HashMap::new();
-        if far < 1.0 {
-            for (&v, share) in self.triangles[b.triangle].iter().zip(b.shares) {
-                for (h, x) in &self.weights[v] {
-                    *acc.entry(*h).or_default() += x * share * (1.0 - far);
+        let mut far = 1.0;
+        if let Some(b) = field.surface.bind(self, p) {
+            let (from, at) = field.free;
+            let free = ((b.height.abs() - from) / (at - from)).clamp(0.0, 1.0);
+            let common = in_common(limbs, &field.limbs[b.triangle]);
+            far =
+                free.max(1.0 - ((common - OTHER_LIMB) / (SAME_LIMB - OTHER_LIMB)).clamp(0.0, 1.0));
+            if far < 1.0 {
+                for (&v, share) in self.triangles[b.triangle].iter().zip(b.shares) {
+                    for (h, x) in &self.weights[v] {
+                        *acc.entry(*h).or_default() += x * share * (1.0 - far);
+                    }
                 }
             }
         }
         if far > 0.0 {
-            let [i, j, k] = self.triangles[b.triangle].map(|v| &self.points[v]);
-            let out = unit_normal(i, j, k);
-            let around = field.spread.skin_at(p, b.height.abs(), &out);
-            for (h, x) in around.unwrap_or_else(|| self.weights_at(p)) {
+            for (h, x) in field
+                .around(self, p, limbs)
+                .unwrap_or_else(|| self.weights_at(p))
+            {
                 *acc.entry(h).or_default() += x * far;
             }
         }
@@ -491,6 +568,7 @@ struct Patch {
     out: V3,
     area: f64,
     skin: Vec<(u32, f64)>,
+    limbs: Limbs,
 }
 
 /// The body around a point as cloth that hangs free of it follows it: every piece counts by its size and less the
@@ -511,7 +589,7 @@ const REACH: f64 = 3.0;
 const MOST_REACH: f64 = 0.10;
 
 impl Spread {
-    fn of(body: &Body) -> Spread {
+    fn of(body: &Body, skeleton: &Skeleton) -> Spread {
         type Place = ([i32; 3], [bool; 3]);
         let mut places: HashMap<Place, usize> = HashMap::new();
         let mut patches: Vec<Patch> = Vec::new();
@@ -549,6 +627,7 @@ impl Spread {
         let mut grid = Grid::new();
         for (i, p) in patches.iter_mut().enumerate() {
             p.middle = p.middle.map(|x| x / p.area);
+            p.limbs = skeleton.limbs(&p.skin);
             let long = dot(&p.out, &p.out).sqrt().max(1e-12);
             p.out = p.out.map(|x| x / long);
             grid.entry(cell(&p.middle)).or_default().push(i as u32);
@@ -558,7 +637,7 @@ impl Spread {
 
     /// The skin at a point `height` from the body, whose nearest piece faces `out`. A piece that faces the other way
     /// is another limb (the arm beside the trunk, the other thigh) and does not count.
-    fn skin_at(&self, p: &V3, height: f64, out: &V3) -> Option<Vec<(u32, f64)>> {
+    fn skin_at(&self, p: &V3, height: f64, out: &V3, limb: usize) -> Option<Vec<(u32, f64)>> {
         let whole = height.max(LEAST_WIDTH);
         let reach = (REACH * whole).min(whole + MOST_REACH);
         let least = (whole / reach).powi(3);
@@ -572,7 +651,8 @@ impl Spread {
                         let patch = &self.patches[i as usize];
                         let off = sub(p, &patch.middle);
                         let near = (whole / dot(&off, &off).sqrt().max(whole)).powi(3) - least;
-                        let share = near * (dot(out, &patch.out) + 0.5).clamp(0.0, 1.0);
+                        let share =
+                            near * patch.limbs[limb] * (dot(out, &patch.out) + 0.5).clamp(0.0, 1.0);
                         if share <= 0.0 {
                             continue;
                         }
@@ -593,8 +673,107 @@ impl Spread {
 struct Field {
     surface: Surface,
     spread: Spread,
+    limbs: Vec<Limbs>, // per triangle of the body
     free: (f64, f64),
 }
+
+impl Field {
+    fn of(body: &Body, skeleton: &Skeleton, free: (f64, f64)) -> Field {
+        let limbs = body
+            .triangles
+            .iter()
+            .map(|t| {
+                let skin: Vec<(u32, f64)> =
+                    t.iter().flat_map(|&v| body.weights[v].clone()).collect();
+                skeleton.limbs(&skin)
+            })
+            .collect();
+        Field {
+            surface: Surface::of(body),
+            spread: Spread::of(body, skeleton),
+            limbs,
+            free,
+        }
+    }
+
+    /// The skin of the body around a point: that of each limb the cloth hangs on, in the share it does.
+    fn around(&self, body: &Body, p: &V3, limbs: &Limbs) -> Option<Vec<(u32, f64)>> {
+        let mut acc: HashMap<u32, f64> = HashMap::new();
+        let mut sum = 0.0;
+        for (limb, share) in limbs.iter().enumerate().filter(|(_, s)| **s > 0.02) {
+            let of_limb = |t: usize| self.limbs[t][limb] >= 0.5;
+            let Some(b) = [24, 400, 4000]
+                .into_iter()
+                .find_map(|most| self.surface.bind_among(body, p, most, of_limb))
+            else {
+                continue;
+            };
+            let [i, j, k] = body.triangles[b.triangle].map(|v| &body.points[v]);
+            let out = unit_normal(i, j, k);
+            let Some(skin) = self.spread.skin_at(p, b.height.abs(), &out, limb) else {
+                continue;
+            };
+            sum += share;
+            for (h, x) in skin {
+                *acc.entry(h).or_default() += x * share;
+            }
+        }
+        (sum > 0.0).then(|| acc.into_iter().map(|(h, x)| (h, x / sum)).collect())
+    }
+
+    /// The limb each vertex of a model hangs on, by the garment's own skin. In the pose garments are made in the arms
+    /// are close to the trunk: a jacket's side panel under the armpit is nearer to the arm, took the arm's skin in
+    /// one row of vertices and the trunk's in the next, and was torn towards the arm (2026-12-26). A bone of the
+    /// garment's own has no name that tells its limb, but most of the vertices it carries are clearly at one.
+    fn limbs_of(&self, d: &[u8], m: &Model, body: &Body, skeleton: &Skeleton) -> Vec<Vec<Limbs>> {
+        let mut own: HashMap<u32, Limbs> = HashMap::new();
+        for s in &m.streams {
+            for v in 0..s.n {
+                let Some(b) = self.surface.bind(body, &s.position(d, v)) else {
+                    continue;
+                };
+                for (j, w) in s.skin(d, v) {
+                    let Some(h) = m.bones.get(j).filter(|h| !skeleton.contains(h)) else {
+                        continue;
+                    };
+                    let of = own.entry(*h).or_default();
+                    for (sum, x) in of.iter_mut().zip(self.limbs[b.triangle]) {
+                        *sum += x * w as f64;
+                    }
+                }
+            }
+        }
+        // squared: a bone at one limb with a few vertices near another is that limb's
+        for of in own.values_mut() {
+            *of = evened(of.map(|x| x * x)).unwrap_or_default();
+        }
+        let limbs_at = |s: &Stream, v: usize| {
+            let mut l = [0.0; 5];
+            for (j, w) in s.skin(d, v) {
+                let Some(h) = m.bones.get(j) else { continue };
+                match (skeleton.limb.get(h), own.get(h)) {
+                    (Some(&limb), _) => l[limb] += w as f64,
+                    (None, Some(of)) => {
+                        for (sum, x) in l.iter_mut().zip(of) {
+                            *sum += x * w as f64;
+                        }
+                    }
+                    _ => {}
+                }
+            }
+            evened(l).unwrap_or([0.2; 5])
+        };
+        m.streams
+            .iter()
+            .map(|s| (0..s.n).map(|v| limbs_at(s, v)).collect())
+            .collect()
+    }
+}
+
+/// A piece of the body with this much of its limbs in common with the cloth or less is another limb's, from the second
+/// on it is the cloth's own.
+const OTHER_LIMB: f64 = 0.2;
+const SAME_LIMB: f64 = 0.5;
 
 /// The lead's own body is hidden under the clothes, so cloth close to it need not follow each fold. A big body is
 /// drawn whole: cloth keeps to its surface up to `FREE_FROM`, else the skin comes through.
@@ -723,8 +902,22 @@ impl Surface {
 
     /// The nearest point of the surface among the triangles with the nearest middles.
     fn bind(&self, body: &Body, p: &V3) -> Option<Bound> {
+        self.bind_among(body, p, 24, |_| true)
+    }
+
+    /// The same among the triangles that count, of the `most` nearest ones.
+    fn bind_among(
+        &self,
+        body: &Body,
+        p: &V3,
+        most: usize,
+        counts: impl Fn(usize) -> bool,
+    ) -> Option<Bound> {
         let mut best: Option<Bound> = None;
-        for (_, t) in nearest_in(&self.grid, &self.middles, p, 24) {
+        for (_, t) in nearest_in(&self.grid, &self.middles, p, most) {
+            if !counts(t) {
+                continue;
+            }
             let [a, b, c] = body.triangles[t].map(|v| &body.points[v]);
             let shares = nearest_on_triangle(p, a, b, c);
             let foot = [0, 1, 2].map(|k| shares[0] * a[k] + shares[1] * b[k] + shares[2] * c[k]);
@@ -1089,7 +1282,7 @@ pub struct Report {
 
 /// Whether a model has weight on bones outside the ped skeleton somewhere: cloth has (its own garment bones);
 /// a bikini, jewellery, hats, teeth and brows hang on the ped's bones alone.
-pub fn hangs_on_own_bones(d: &[u8], virt: usize, skeleton: &HashSet<u32>) -> Result<bool> {
+pub fn hangs_on_own_bones(d: &[u8], virt: usize, skeleton: &Skeleton) -> Result<bool> {
     Ok(models(d, virt)?.iter().any(|m| {
         m.streams.iter().any(|s| {
             (0..s.n).any(|v| {
@@ -1101,55 +1294,96 @@ pub fn hangs_on_own_bones(d: &[u8], virt: usize, skeleton: &HashSet<u32>) -> Res
     }))
 }
 
+/// What a garment is, as far as its skin goes.
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Kind {
+    Cloth,
+    Footwear,
+}
+
+/// Footwear keeps its own bones below `ANKLE` and takes the body's skin for them wholly from `SHAFT` on (metres, in
+/// the pose garments are made in; the body's ankle bone is at -0.86, the middle of the calf at -0.73).
+const ANKLE: f64 = -0.83;
+const SHAFT: f64 = -0.74;
+/// The height over the body's highest vertex (the neck) from which on nothing takes its skin.
+const HEAD_ABOVE_NECK: f64 = 0.03;
+
+/// How much of a vertex's skin the body gives; `own`: the share its garment's own bones hold.
+fn share_of_body(kind: Kind, height: f64, own: f64, neck: f64) -> f64 {
+    // the body ends at the neck: glasses were hung on it instead of on the ped's bone for glasses, which places them on
+    // each character's face, and cut into the cheeks (2026-12-26)
+    let below_head = 1.0 - ((height - neck) / HEAD_ABOVE_NECK).clamp(0.0, 1.0);
+    match kind {
+        // cloth takes the body's skin as a whole: arm and hip bones of the garment's own skin do not grow with a bigger
+        // body either (round 21, 2026-12-18: with only the garment bones moved the holes at shoulders and hips stayed)
+        Kind::Cloth => below_head,
+        // the shaft hangs on the body's bones already. The foot has bones of its own that follow the shoe's heel, while
+        // the nude body stands flat: its nearest skin is that of another part of the foot (high heels were pulled out of
+        // shape, 2026-12-26)
+        Kind::Footwear => own * ((height - ANKLE) / (SHAFT - ANKLE)).clamp(0.0, 1.0),
+    }
+}
+
 /// Rewrites the weights of a garment so it follows the body's shape bones: every vertex takes the skin of the body
-/// under it. `skeleton` = bone hashes of the ped skeleton (bones not in it are the garment's own).
+/// under it as far as it lies over the body (`share_of_body`). `skeleton`: the bones of the ped (others are the garment's own).
 pub fn reskin(
     d: &mut [u8],
     virt: usize,
     target: &Target,
-    skeleton: &HashSet<u32>,
+    skeleton: &Skeleton,
+    kind: Kind,
 ) -> Result<Report> {
     let mut rep = Report::default();
     let list = models(d, virt)?;
     let mut own_total = 0.0;
     let body = target.body();
-    let field = Field {
-        surface: Surface::of(body),
-        spread: Spread::of(body),
-        free: match target {
-            Target::Same(_) => FREE_OVER_HIDDEN,
-            Target::Other(_) => (FREE_FROM, FREE_AT),
-        },
+    let free = match target {
+        Target::Same(_) => FREE_OVER_HIDDEN,
+        Target::Other(_) => (FREE_FROM, FREE_AT),
     };
+    let field = Field::of(body, skeleton, free);
+    let neck = body.points.iter().map(|p| p[2]).fold(f64::MIN, f64::max);
     for m in &list {
+        let limbs = field.limbs_of(d, m, body, skeleton);
         // new skin per vertex, by bone hash
         let mut new_skins: Vec<Vec<Vec<(u32, u8)>>> = Vec::new();
         let mut used: HashSet<u32> = HashSet::new();
-        for s in &m.streams {
+        for (s, limbs) in m.streams.iter().zip(&limbs) {
             let mut skins = Vec::with_capacity(s.n);
-            for v in 0..s.n {
-                let old = s.skin(d, v);
-                let mut own = 0.0;
-                let mut kept: HashMap<u32, f64> = HashMap::new();
-                for (j, w) in &old {
-                    let h = m.bones.get(*j).copied().unwrap_or(0);
-                    let w = *w as f64 / 255.0;
-                    if skeleton.contains(&h) {
-                        *kept.entry(h).or_default() += w;
-                    } else {
-                        own += w;
-                    }
-                }
+            for (v, limbs) in limbs.iter().enumerate() {
+                let p = s.position(d, v);
+                let old: Vec<(u32, f64)> = s
+                    .skin(d, v)
+                    .into_iter()
+                    .map(|(j, w)| (m.bones.get(j).copied().unwrap_or(0), w as f64 / 255.0))
+                    .collect();
+                let own: f64 = old
+                    .iter()
+                    .filter(|(h, _)| !skeleton.contains(h))
+                    .map(|(_, w)| w)
+                    .sum();
                 own_total += own;
                 rep.vertices += 1;
-                // the whole vertex takes the skin of the body under it: arm and hip bones of the garment's own skin
-                // do not grow with a bigger body either (round 21, 2026-12-18: with only the garment bones moved the
-                // holes at shoulders and hips stayed)
-                {
-                    kept = body.skin_at(&field, &s.position(d, v));
+                let share = share_of_body(kind, p[2], own, neck);
+                let mut taken: HashMap<u32, f64> = HashMap::new();
+                if share > 0.0 {
+                    for (h, w) in body.skin_at(&field, &p, limbs) {
+                        taken.insert(h, w * share);
+                    }
                     rep.moved += 1;
                 }
-                let q = quantize(kept, 4 * s.pairs.len());
+                // what it keeps: of footwear only bones of its own give way
+                for (h, w) in &old {
+                    let keeps = match kind {
+                        Kind::Footwear if skeleton.contains(h) => 1.0,
+                        Kind::Footwear => 1.0 - share / own,
+                        Kind::Cloth => 1.0 - share,
+                    };
+                    if keeps > 0.0 {
+                        *taken.entry(*h).or_default() += w * keeps;
+                    }
+                }
+                let q = quantize(taken, 4 * s.pairs.len());
                 used.extend(q.iter().map(|x| x.0));
                 skins.push(q);
             }
@@ -1345,19 +1579,45 @@ mod tests {
     #[test]
     fn cloth_over_a_step_of_the_body_changes_its_skin_evenly() {
         let body = step_body();
-        let field = Field {
-            surface: Surface::of(&body),
-            spread: Spread::of(&body),
-            free: FREE_OVER_HIDDEN,
-        };
+        let field = Field::of(&body, &Skeleton::of(&HashMap::new()), FREE_OVER_HIDDEN);
         let share = |x: f64| {
-            let skin = body.skin_at(&field, &[x, 0.0, -0.012]);
+            let skin = body.skin_at(&field, &[x, 0.0, -0.012], &[1.0, 0.0, 0.0, 0.0, 0.0]);
             skin.get(&1).copied().unwrap_or(0.0)
         };
         assert!(share(-0.08) > 0.95 && share(0.08) < 0.05);
         for mm in -60..60 {
             let (a, b) = (share(mm as f64 / 1000.0), share((mm + 1) as f64 / 1000.0));
             assert!((a - b).abs() < 0.06, "{mm} mm: {a:.2} then {b:.2}");
+        }
+    }
+    #[test]
+    fn a_heeled_foot_and_what_sits_on_the_head_keep_their_skin() {
+        let share = |kind, height, own| share_of_body(kind, height, own, 0.52);
+        assert_eq!(share(Kind::Cloth, 0.30, 0.0), 1.0);
+        assert_eq!(share(Kind::Cloth, 0.57, 1.0), 0.0);
+        assert_eq!(share(Kind::Footwear, -1.0, 1.0), 0.0);
+        assert_eq!(share(Kind::Footwear, -0.6, 0.0), 0.0);
+        assert_eq!(share(Kind::Footwear, -0.6, 0.4), 0.4);
+    }
+
+    /// Cloth beside another limb: the body's strips are the trunk (1) and, 20 mm nearer to the cloth, an arm (2).
+    #[test]
+    fn cloth_of_the_trunk_does_not_take_the_skin_of_the_arm_beside_it() {
+        let body = step_body();
+        let names = HashMap::from([
+            (1, "BM_L_UpperArm".to_string()),
+            (2, "BM_Spine5".to_string()),
+        ]);
+        let field = Field::of(&body, &Skeleton::of(&names), FREE_OVER_HIDDEN);
+        for (limbs, bone) in [
+            ([1.0, 0.0, 0.0, 0.0, 0.0], 2),
+            ([0.0, 1.0, 0.0, 0.0, 0.0], 1),
+        ] {
+            for mm in -20..20 {
+                let p = [mm as f64 / 1000.0, 0.0, -0.001];
+                let skin = body.skin_at(&field, &p, &limbs);
+                assert!(skin.get(&bone).is_some_and(|w| *w > 0.99), "{mm} mm");
+            }
         }
     }
 }

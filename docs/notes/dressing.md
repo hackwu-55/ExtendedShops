@@ -231,8 +231,17 @@ before that build.
   and kept Lucia's shape on Bailey Moore (2026-12-26). esconvert 1305 makes copies for them too (`fr1`, `mr1`): the
   garment stays in place and only takes the body's skin. By the nearest point of the body alone that skin jumps where
   cloth spans a fold: under Bailey's breasts jackets broke into a ledge and their pockets stood off (game, 2026-12-26).
-  esconvert 1306 (body fit 5) gives cloth that hangs free the skin of the body around it. Bodies `fo1` / `mo1` (another mesh, up to 12 cm apart) get no
-  copies yet.
+  esconvert 1306 (body fit 5) gives cloth that hangs free the skin of the body around it. Bodies `fo1` / `mo1`
+  (another mesh, up to 12 cm apart) get no copies yet.
+- What a garment does not take from the body (esconvert 1307, body fit 6, checked on the models, 2026-12-26). The skin
+  of another limb: in the pose garments are made in, a jacket's side panel is nearer to the arm than to the ribs, and
+  one row of its vertices went with the arm; now the garment's own bones tell which limb a vertex belongs to. The head:
+  glasses hang on `PH_Glasses`, which sits right on each character's face; hung on the neck they cut into the cheeks.
+  The foot of footwear: it has bones of its own (`4B4EF47E`, heel `FA2D9FCE`) that follow the shoe's heel, while the
+  nude body stands flat; the shafts hang on the body's bones already.
+- Clothes the game never pairs can come through each other in its own shape too: the polo shirt made for wearing under
+  jackets (`tshirtpolo_fr1_006_slim_oc_tu_short_alt_00`) stands up to 7 mm out of the NPC blazer `07F3FE2B` at the right
+  breast before any fitting. The converter sees one garment at a time and cannot know the pair.
 - Height: the ped object holds its height factor minus one at `+0x5C` and `+0x6C`. The game does not write them
   every frame, but sets them anew a few seconds after a teleport and at a car door, from the block at ped `+0x38`,
   `+0x6C` and `+0x7C`, which it never writes. Writing all four once holds (four teleports, 150 s, rounds 12 to 14).

@@ -181,9 +181,16 @@ fn is_jewellery(model: &str) -> bool {
         .is_some_and(|w| KINDS.iter().any(|k| w.starts_with(k)))
 }
 
+/// Footwear by a word of the model's name (`bootskneehigh_fr1_...`, `cs_roxy_bootsankle_fr1_...`).
+fn is_footwear(model: &str) -> bool {
+    model
+        .split('_')
+        .any(|w| w.starts_with("boots") || w.starts_with("shoes"))
+}
+
 // Raised with every change of what the converter writes (the mod and the copies' names follow it). What changed
 // when is in the commits.
-const CONVERTER_BUILD: u32 = 1306;
+const CONVERTER_BUILD: u32 = 1307;
 // 1.2.2-dev.2091 (fit styles on demand, nobody waits at the start): a full run stops while the player is in a
 // shop menu or when the mod wants a style fitted while the strand pass runs, with this exit code; started again it goes
 // on where it stopped (journal, convert_running.txt). Meanwhile short runs fit the styles the player wears or looks at.
@@ -2359,8 +2366,7 @@ fn run() -> Result<()> {
         // whose vertices on garment bones hang on the body bones under them (reskin.rs). reskin.txt lists them:
         //   copyb <original> <copy> <body> copies\<body>\<copy>.zdd
         let mut lines = Vec::new();
-        let mut bodies: HashMap<String, (std::collections::HashSet<u32>, reskin::Target)> =
-            HashMap::new();
+        let mut bodies: HashMap<String, (reskin::Skeleton, reskin::Target)> = HashMap::new();
         let (mut failed, mut garments) = (0usize, 0usize);
         for l in std::fs::read_to_string(&rl)?.lines() {
             let w: Vec<&str> = l.split_whitespace().collect();
@@ -2390,13 +2396,13 @@ fn run() -> Result<()> {
             };
             let model = model.as_str();
             if !bodies.contains_key(body) {
-                let made = (|| -> Result<(std::collections::HashSet<u32>, reskin::Target)> {
+                let made = (|| -> Result<(reskin::Skeleton, reskin::Target)> {
                     let (k, kv) = read(if body.starts_with('f') {
                         "ambient_femalebody"
                     } else {
                         "ambient_malebody"
                     })?;
-                    let bones = skeleton(&k, kv)?.keys().copied().collect();
+                    let bones = reskin::Skeleton::of(&skeleton_full(&k, kv)?.1);
                     // the lead's own body of that kind: what the garment was made around
                     let lead = if body.starts_with('f') { "fr1" } else { "mr1" };
                     // a body with its neck, which belongs to the head: the big bodies' base head and the leads' (a
@@ -2470,7 +2476,7 @@ fn run() -> Result<()> {
                 // inside). Without copies of those the game draws its own +hi model close up: the garment looked
                 // unchanged on the lead however its copy was made (rounds 21 and 22, 2026-12-18)
                 let mut made = Vec::new();
-                let mut cloth = false;
+                let mut kind = None;
                 for s in ["", "+hi", "+lo"] {
                     let Ok((mut d, virt)) = read(&format!("{model}{s}")) else {
                         ensure!(!s.is_empty(), "no file of the model");
@@ -2484,22 +2490,36 @@ fn run() -> Result<()> {
                     // Jewellery has bones of its own too (about half a watch's weight), but they are what holds it
                     // at the wrist or neck: reskinned to the body's surface, Lucia's watch on Raina's big body lay at
                     // the ped's root between the feet (LarpCity 2026-12-21). It keeps its skin like a rigid piece.
-                    if s.is_empty() {
-                        cloth =
-                            !is_jewellery(model) && reskin::hangs_on_own_bones(&d, virt, bones)?;
+                    if s.is_empty()
+                        && !is_jewellery(model)
+                        && reskin::hangs_on_own_bones(&d, virt, bones)?
+                    {
+                        kind = Some(if is_footwear(model) {
+                            reskin::Kind::Footwear
+                        } else {
+                            reskin::Kind::Cloth
+                        });
                     }
                     let far = match by {
                         reskin::Target::Other(shift) => reskin::shift(&mut d, virt, shift)?,
                         reskin::Target::Same(_) => {
                             ensure!(
-                                cloth,
+                                kind.is_some(),
                                 "hangs on the body's bones alone, follows its shape as it is"
                             );
                             0.0
                         }
                     };
-                    let rep = if cloth {
-                        reskin::reskin(&mut d, virt, by, bones)?
+                    let rep = if let Some(kind) = kind {
+                        let rep = reskin::reskin(&mut d, virt, by, bones, kind)?;
+                        // a boot on a big body was moved to it at least
+                        let shifted_boot = matches!(by, reskin::Target::Other(_))
+                            && kind == reskin::Kind::Footwear;
+                        ensure!(
+                            rep.moved > 0 || shifted_boot || !s.is_empty(),
+                            "takes nothing of the body's skin, the game places it as it is"
+                        );
+                        rep
                     } else {
                         reskin::Report::default()
                     };
