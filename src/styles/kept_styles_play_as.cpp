@@ -1344,7 +1344,8 @@ void settle_companion()
 }
 
 // Blocks that hold the stance are made anew while the lead stands by (2 to 18 places were found from one write to the
-// next), with the lead's own height in them: Lucia, own 0.942, played as someone of 1.029, stood with bent knees beside
+// next), with the lead's own height in them, by game code no hook of the mod reaches (a workaround, it can go once that
+// code is found): Lucia, own 0.942, played as someone of 1.029, stood with bent knees beside
 // Jason (2026-12-22 21:41). The ped's middle tells: it is as high above the ground as the stance says. Looked at now
 // and then, written only when it stands at the lead's own height, a few times for one look.
 void correct_companion_stance(const vise::Host& host)

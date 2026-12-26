@@ -1134,7 +1134,7 @@ void tied_hair_tick(EntityHandle ped, uint32_t model)
     }
     if (++g_untie_tries > 4) {
         if (g_untie_tries == 5)
-            log("tied-back hair still on the player after 4 tries: left as it is (a game restart or the barber helps)");
+            warn(LogArea::Styles, "STYL-W30", "tied-back hair still on the player after 4 tries: left as it is");
         return;
     }
     // The tied kits leave in the same look that brings the own hair back: taken off the ped first, the head was bare
