@@ -3450,6 +3450,10 @@ void only_the_mods_shops_get_the_grid()
     CHECK(menu_kind_of(0x9D28EA9Cu) == ShopMenuKind::Mod && menu_kind_of(0x39C5D33Fu) == ShopMenuKind::Mod);
     CHECK(menu_kind_of(0x584369CBu) == ShopMenuKind::Wardrobe && menu_kind_of(0xD1F7F979u) == ShopMenuKind::Wardrobe);
 
+    // the wardrobe opened after a tattoo studio was taken for its Head & Neck (2026-12-26 17:17)
+    CHECK(ends_studio_visit(0x584369CBu) && ends_studio_visit(0x9D28EA9Cu) && ends_studio_visit(kBarberJason));
+    CHECK(!ends_studio_visit(kTattooJason) && !ends_studio_visit(kTattooLucia) && !ends_studio_visit(kOthers[0]));
+
     CHECK(!menu_takes_grid()); // no shop asked yet
 
     // a barber: asked, open, a tile in focus; another shop's lists read meanwhile take nothing from it

@@ -46,6 +46,11 @@ ShopMenuKind menu_kind_of(uint32_t type)
     return style_shop || is_clothing_shop_type(type) ? ShopMenuKind::Mod : ShopMenuKind::Other;
 }
 
+bool ends_studio_visit(uint32_t type)
+{
+    return type != kTattooLucia && type != kTattooJason && menu_kind_of(type) != ShopMenuKind::Other;
+}
+
 void shop_tabs_asked(ShopMenuKind kind)
 {
     if (kind == ShopMenuKind::Mod)

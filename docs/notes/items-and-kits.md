@@ -276,6 +276,8 @@ written as `<model base>__<hash>.strands` when a known part of that model covers
   the booking of that look marked the piercing worn again (Jason, `08CD164A` as `77876A5F`, 2026-12-26 16:54 and 17:02).
   `_REMOVE_OUTFIT_COLLECTION_ITEM` and `_REMOVE_OUTFIT_KIT_FROM_PED` of a script take the own kits along
   (`shop/own_kit_calls.hpp`), and what left one source of a fill leaves the others before it (`shop/look_sources.hpp`).
+  Seen at 17:14: a neighbour tile's other source is the copy of the lead, that of the lead's own look after UNEQUIP is
+  look `00010004`, probably a stored one (it names the hairstyle worn before the visit).
   Hair has one place in the inventory: booking a look with another hairstyle takes the bought one out (count 0), and the
   next look with it puts it in again, by its name. Lying down does both within 70 ms: first the look stored with the
   bed's clothes, which holds the hairstyle worn when it was stored, then the look worn. A bought hairstyle drawn by an

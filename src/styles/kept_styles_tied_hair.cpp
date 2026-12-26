@@ -679,6 +679,15 @@ void load_hair_of_visit(EntityHandle ped, uint32_t model)
     keep_hair_loaded(model, hair);
 }
 
+// The player gets the tied hair in place of the own one. Only the previews noted that, and where none was made, the
+// hair stayed tied after the visit (2026-12-26 17:17).
+void note_player_tied(uint32_t model)
+{
+    if (!g_tied_ms.load(std::memory_order_relaxed) && g_own_hair_is_tied_model.load(std::memory_order_relaxed) == model)
+        g_own_hair_is_tied_model.store(0, std::memory_order_relaxed);
+    g_tied_ms.store(GetTickCount64(), std::memory_order_relaxed);
+}
+
 void hair_ensure(EntityHandle ped, uint32_t model)
 {
     const bool busy = g_state != Dress::Idle; // a look of the mod is loading: only taking off, no new swap
@@ -845,6 +854,8 @@ void hair_ensure(EntityHandle ped, uint32_t model)
             b += w;
         }
         const bool ok = beside ? hair_swap_beside(t.who, *t.want, off) : hair_swap(t.who, *t.want, off);
+        if (tied && !beside)
+            note_player_tied(model);
         log("tied-back hair %s: %s gets%s%s, off:%s (%s%s)", tied ? "on" : "off", t.name, a.c_str(),
             missing ? "" : " (already on)", b.empty() ? " none" : b.c_str(), ok ? "look handed to the game" : "FAILED",
             beside && ok ? ", beside the first" : "");
