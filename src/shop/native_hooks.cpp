@@ -771,7 +771,9 @@ HookReport install_hooks(uintptr_t image_base, StyleRules& rules, void (*log)(co
     };
     for (const NativeHook& h : native_hooks)
         r.count(hook(image_base, h.site, h.detour, h.original, r.details));
-    // Not counted: a mod for the saved outfits may hold these two, the shops work without them.
+    // Not counted: a mod for the saved outfits may hold these three, the shops work without them.
+    hook(image_base, kActiveOutfitSite, reinterpret_cast<void*>(&detour_active_outfit), &g_orig_active_outfit,
+         r.details);
     hook(image_base, kSavedOutfitHandleSite, reinterpret_cast<void*>(&detour_saved_outfit_handle),
          &g_orig_saved_outfit_handle, r.details);
     hook(image_base, kOutfitElementsSite, reinterpret_cast<void*>(&detour_outfit_elements), &g_orig_outfit_elements,

@@ -370,6 +370,12 @@ Part of the [modding notes](../modding-notes.md) (GTA VI 1.0.2.1, RVAs in `game_
   (`_GET_ACTIVE_PERSCHAR_OUTFIT_HASH(character, 1)`): one entry that is an item and not owned locks it with "You don't
   own all clothes". With the mod every skirt of Lucia's did (issue 913, 1.3.2): a kit in her look the game passes over is
   an item there. The mod's kits are passed over in this check too.
+- Only func_6BA60D asks for the worn outfit's hash (second argument 1) directly inside the ask for its handle; the
+  script lists the worn outfit in many other places (func_5E37BB, func_2058BA, func_75F1E8, ...). 1.3.3-dev passed the
+  mod's kits over after each of them. When the wardrobe tile's detail step (func_8B3F91) was the next to ask and the
+  garment was the outfit's first entry, `_ITEMDATABASE_IS_KEY_VALID` said no, func_5195E5 left the label list empty and
+  the script walked it: crash at `+0x3DE5CEA`, script `08D17348` offset `8B45D6` (issue 968, read from the script and the
+  reporter's log, not reproduced). Since then the ask for the hash must come right before (`begins_worn_outfit_check`).
 - A saved outfit holds clothing only: wearing one left a removed NPC beard off (1.3.1-dev.4311, 2026-12-24).
 - `_GET_ELEMENTS_OF_OUTFIT` hands out an array object, not a plain count and cells (dev.4311 could not read it that way).
   It is laid out as the one of `_GET_ALL_INVENTORY_ITEMS_FOR_SLOT` (count +8, entry size +0x10, entries from +0x28).

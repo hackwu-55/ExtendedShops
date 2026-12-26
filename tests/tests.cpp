@@ -114,7 +114,6 @@
 using namespace extshops;
 
 // The game is asked for it (game_calls.cpp needs the game)
-bool extshops::is_active_outfit(uint32_t, uint32_t) { return false; }
 
 namespace {
 
@@ -3519,6 +3518,24 @@ void a_saved_outfit_is_checked_without_the_mods_kits()
     CHECK((garments_of_saved_outfits(&listed_ms) == std::vector<uint32_t>{0x35354747u, 0x22A087EEu}) && listed_ms);
 }
 
+// Issue 968 (2026-12-26): the worn outfit is listed in many places. Only the ask for its handle that follows directly on
+// the ask for which one is worn belongs to the check; elsewhere a worn NPC garment stays an item for the wardrobe's tile.
+void only_the_check_of_the_worn_outfit_begins_one()
+{
+    constexpr uint32_t kLucia = 0xD058819Fu, kJason = 0x072B3FF4u, kWorn = 0xA714BF1Au, kOther = 0x3DB5F65Au;
+    CHECK(!begins_worn_outfit_check(kLucia, kWorn)); // listed without the ask
+    note_worn_outfit_asked(kLucia, kWorn);
+    CHECK(begins_worn_outfit_check(kLucia, kWorn) && !begins_worn_outfit_check(kLucia, kWorn));
+    note_worn_outfit_asked(kLucia, kWorn);
+    CHECK(!begins_worn_outfit_check(kLucia, kOther) && !begins_worn_outfit_check(kLucia, kWorn));
+    note_worn_outfit_asked(kLucia, kWorn);
+    CHECK(!begins_worn_outfit_check(kJason, kWorn));
+    note_worn_outfit_asked(kLucia, kWorn);
+    CHECK(!saved_outfit_check_passes_over(true, 0x00FB6CF1u) && !begins_worn_outfit_check(kLucia, kWorn));
+    note_worn_outfit_asked(kLucia, 0);
+    CHECK(!begins_worn_outfit_check(kLucia, 0));
+}
+
 // A game start drops NPC clothing from the saved outfits: the save's record tells what goes back.
 void saved_outfits_get_their_entries_back()
 {
@@ -3842,6 +3859,7 @@ int main()
     the_native_view_key_counts_no_press_twice();
     the_looks_of_a_wheel_press_are_told_by_their_order();
     a_saved_outfit_is_checked_without_the_mods_kits();
+    only_the_check_of_the_worn_outfit_begins_one();
     saved_outfits_get_their_entries_back();
     a_beard_and_a_moustache_share_one_place();
     only_the_mods_shops_get_the_grid();

@@ -27,6 +27,7 @@
 
 namespace extshops {
 
+Handler g_orig_active_outfit = nullptr;
 Handler g_orig_saved_outfit_handle = nullptr;
 Handler g_orig_outfit_elements = nullptr;
 
@@ -42,6 +43,7 @@ constexpr uint64_t kCheckMs = 100; // the script checks the entries right after 
 // The script asks for the outfit's handle, its entries and each entry in one go on one thread.
 thread_local uint32_t t_slot = 0, t_handle = 0, t_character = 0;
 thread_local bool t_is_worn_outfit = false; // t_slot is the outfit worn now, none of the saved ones
+thread_local uint32_t t_asked_character = 0, t_asked_outfit = 0; // the worn outfit a script just asked for
 thread_local bool t_own_calls = false;
 thread_local std::vector<uint32_t> t_pass_over;
 thread_local uint64_t t_pass_over_until = 0;
@@ -147,6 +149,18 @@ bool is_saved_outfit_slot(uint32_t slot)
     return std::find(std::begin(kSavedOutfitSlots), std::end(kSavedOutfitSlots), slot) != std::end(kSavedOutfitSlots);
 }
 
+void note_worn_outfit_asked(uint32_t character, uint32_t outfit)
+{
+    t_asked_character = character;
+    t_asked_outfit = outfit;
+}
+
+bool begins_worn_outfit_check(uint32_t character, uint32_t outfit)
+{
+    const uint32_t asked = std::exchange(t_asked_outfit, 0);
+    return asked && asked == outfit && t_asked_character == character;
+}
+
 bool entries_of_list(const void* list, std::vector<uint64_t>& entries)
 {
     entries.clear();
@@ -196,6 +210,7 @@ int saved_outfit_listed(const void* list, uint32_t* count, bool saved)
 
 bool saved_outfit_check_passes_over(bool asks_for_validity, uint32_t key)
 {
+    t_asked_outfit = 0;
     if (t_pass_over.empty())
         return false;
     if (GetTickCount64() > t_pass_over_until || (!t_check_began && !(asks_for_validity && key == t_first_entry))) {
@@ -218,20 +233,32 @@ std::vector<uint32_t> garments_of_saved_outfits(uint64_t* listed_ms)
     return g_garments;
 }
 
+void detour_active_outfit(NativeCallContext* c)
+{
+    const GameCallMark mark("shop hook", "detour_active_outfit");
+    const bool own = t_own_calls || is_own_code(__builtin_return_address(0));
+    const bool asks = c->arg_count >= 2 && c->args && static_cast<uint32_t>(c->args[1]) == 1;
+    const uint32_t character = asks ? static_cast<uint32_t>(c->args[0]) : 0;
+    g_orig_active_outfit(c);
+    if (!own)
+        note_worn_outfit_asked(character, asks && c->result ? static_cast<uint32_t>(c->result[0]) : 0);
+}
+
 void detour_saved_outfit_handle(NativeCallContext* c)
 {
     const GameCallMark mark("shop hook", "detour_saved_outfit_handle");
     const bool own = t_own_calls || is_own_code(__builtin_return_address(0));
     const uint32_t slot = c->arg_count >= 2 && c->args ? static_cast<uint32_t>(c->args[1]) : 0;
+    const uint32_t character = slot ? static_cast<uint32_t>(c->args[0]) : 0;
     g_orig_saved_outfit_handle(c);
     if (own)
         return;
     t_pass_over.clear(); // a check that failed asks for the handle again to empty the outfit: it is over
     const bool saved = is_saved_outfit_slot(slot);
-    t_is_worn_outfit = slot && c->result && !saved && is_active_outfit(static_cast<uint32_t>(c->args[0]), slot);
+    t_is_worn_outfit = begins_worn_outfit_check(character, slot) && !saved;
     t_slot = slot && c->result && (saved || t_is_worn_outfit) ? slot : 0;
     t_handle = t_slot ? static_cast<uint32_t>(c->result[0]) : 0;
-    t_character = t_slot ? static_cast<uint32_t>(c->args[0]) : 0;
+    t_character = t_slot ? character : 0;
 }
 
 void detour_outfit_elements(NativeCallContext* c)
