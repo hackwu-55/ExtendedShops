@@ -318,6 +318,7 @@ bool other_look_mod_seen();              // another mod put a look on the player
 bool shop_menu_open_for_guard();         // Shop ped still there since the last preview (15 min)
 bool focus_just_moved_to(uint32_t tile); // the menu's focus came to this tile within the last ticks
 uint32_t focused_tile_this_tick();       // the shop tile the menu's focus was on in this tick (0: none known)
+bool shop_tile_focused();                // the menu's focus is on a tile, or between two of them
 bool shop_menu_open();                   // a style shop's menu is open (its own ped is there)
 bool in_style_shop();                    // the shop's item list within minutes while its ped is there
 uint32_t kept_makeup_of_page(int page);  // the NPC make-up of that category worn (kept, held), 0: none
@@ -359,7 +360,6 @@ uint32_t kept_styles_change_count();
 bool owned_garments_of_model(uint32_t model, std::vector<uint32_t>& out);
 uint32_t look_state_of_model(uint32_t model);
 uint64_t played_character_of_model(uint32_t model, std::string& name);
-bool shop_menu_open_for_mods();
 // Another mod says the player emptied or replaced the slot of `kit` in its menu: the bought styles there go to it at
 // the next tick (release_asked_slots). Returns how many.
 uint32_t kept_styles_release_slot(uint32_t model, uint32_t kit);

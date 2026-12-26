@@ -157,10 +157,6 @@ uint64_t played_character_of_model(uint32_t model, std::string& name)
     return it->second.character;
 }
 
-// shop_menu_open() ends 8 s after the last preview. Here the menu also counts as open while it has its focus on a
-// tile and the shop's own ped is there: either alone can outlast the menu.
-bool shop_menu_open_for_mods() { return shop_menu_open() || (shop_menu_open_for_guard() && focused_tile_this_tick()); }
-
 namespace {
 
 using kept_styles_parts::GarmentScan;
@@ -225,7 +221,7 @@ void read_owned_garments()
         }
         return;
     }
-    const bool open = shop_menu_open_for_mods();
+    const bool open = shop_menu_open();
     if (g_options.developer && open != was_open)
         log("dev: mod API: shop menu %s", open ? "open" : "closed");
     if (std::exchange(was_open, open) && !open) {

@@ -10,7 +10,6 @@
 #include "fit/kit_hold.hpp"
 #include "shop/tile_numbers.hpp"
 
-#include "dev/shop_state_watch.hpp"
 #include "game/mod_files.hpp"
 #include "game/saved_state.hpp"
 #include "game/game_call_mark.hpp"
@@ -884,8 +883,6 @@ void kept_styles_tick(const vise::Host& host, double dt)
     hold_owned_garments_probe_tick();
     lookup_callers_probe_tick();
     look_without_probe_tick();
-    if (g_options.developer)
-        shop_state_watch_tick();
     if (!g_in_loading)
         garment_check_tick(current_player_ped(), g_player_model.load() == kJasonModel, dt);
     skin_probe_tick(current_player_ped(), g_player_model.load(), g_in_loading);
@@ -1056,7 +1053,7 @@ void kept_styles_tick(const vise::Host& host, double dt)
         return;
     if (show_remove_tile_look(host, ped, model))
         return;
-    if (put_back_what_a_remove_preview_took(host, ped, model))
+    if (put_back_what_a_remove_preview_took(ped, model))
         return;
     tick_step("look: refit");
     if (refit_worn_styles(ped, model, dt))
