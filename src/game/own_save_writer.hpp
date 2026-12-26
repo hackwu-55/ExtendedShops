@@ -26,6 +26,7 @@ void own_save_writer_start(uintptr_t image_base);
 // Unload: the slots back, the blobs kept for the next copy of the mod.
 void own_save_writer_stop();
 
+void own_save_new_story();         // the parts of the save before are not written into the story begun now
 bool own_save_writer_works();      // the mod sits in the game's save object and VISE has reported no load
 void own_save_writer_vise_works(); // VISE reported a load: the mod's part only passes calls on from now on
 SaveData own_save_read(const char* name);

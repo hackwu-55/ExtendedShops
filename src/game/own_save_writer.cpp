@@ -392,6 +392,12 @@ void own_save_writer_vise_works()
         log_text<LogArea::Core>("VISE sees the game's saves: the mod's part goes through VISE again");
 }
 
+void own_save_new_story()
+{
+    std::lock_guard<SafeMutex> g(g_lock);
+    g_blobs.new_story();
+}
+
 SaveData own_save_read(const char* name)
 {
     std::lock_guard<SafeMutex> g(g_lock);

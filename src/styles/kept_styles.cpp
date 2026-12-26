@@ -11,6 +11,7 @@
 #include "shop/tile_numbers.hpp"
 
 #include "game/mod_files.hpp"
+#include "game/save_data.hpp"
 #include "game/saved_state.hpp"
 #include "game/game_call_mark.hpp"
 #include "dev/dev_triggers.hpp"
@@ -887,6 +888,7 @@ void kept_styles_tick(const vise::Host& host, double dt)
         garment_check_tick(current_player_ped(), g_player_model.load() == kJasonModel, dt);
     skin_probe_tick(current_player_ped(), g_player_model.load(), g_in_loading);
     look_as_probe_tick(host, current_player_ped(), g_player_model.load(), g_in_loading);
+    save_data_tick(g_in_loading);
     tick_step("play as");
     note_shops_new_ped(host);
     note_whose_rack_is_open(host);

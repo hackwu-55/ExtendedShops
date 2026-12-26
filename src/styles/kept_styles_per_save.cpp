@@ -76,7 +76,8 @@ void take_lists_of_loaded_save(const SaveData& data)
     // The loading screen's own step may come after this one and would put the lists before the random look back.
     random_look_end_at_loading();
     KeptLists save;
-    const bool own = data.state == SaveDataState::Present && save_lists_from(data.payload, save);
+    // A new story begins with an empty list: the one of all saves is what the stories before wore.
+    const bool own = data.new_story || (data.state == SaveDataState::Present && save_lists_from(data.payload, save));
     size_t kept = 0, elsewhere = 0;
     {
         std::lock_guard<SafeMutex> g(g_mutex);
@@ -97,8 +98,9 @@ void take_lists_of_loaded_save(const SaveData& data)
     worn_look_brought_by_save(own);
     log("save %llu loaded: %s, %zu kept styles, %zu more only in other saves",
         static_cast<unsigned long long>(data.generation),
-        own ? "it has its own list of what the leads wear"
-            : "it has no list of its own yet, the one of all saves counts",
+        data.new_story ? "a new story, the leads wear nothing of the mod yet"
+        : own          ? "it has its own list of what the leads wear"
+                       : "it has no list of its own yet, the one of all saves counts",
         kept, elsewhere);
 }
 

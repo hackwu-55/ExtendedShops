@@ -13,7 +13,7 @@ watched as well: the shop's preview (_INSERT_OUTFIT_COLLECTION_ITEM) and the kit
 pose (_GET_KIT_PROPERTY_VALUES), and _DOES_KIT_EXIST, which the shops ask before they list an item. The natives that
 put a look on a ped are watched for the log line that says why bought styles left the player's look, and the text
 and UI field of the barber's remove prompt for shop/remove_prompt.cpp, and the three CAMERA natives that end a script
-camera for the nail salon's feet camera. Hashes and handler addresses come from VISE's
+camera for the nail salon's feet camera, and the one that begins a new story for the mod's part of the saves. Hashes and handler addresses come from VISE's
 natives json (MIT).
 
 usage: gen_alias_sites.py <natives.1.0.2.1.json> <out header>
@@ -44,6 +44,8 @@ EXTRA = {"MISC::_INSERT_OUTFIT_COLLECTION_ITEM", "MISC::_GET_KIT_PROPERTY_VALUES
          "HUD::_CREATE_LOCALIZED_TEXT", "UIEVENTS::_EVENTS_UI_NOTIFY_FIELD_CHANGED",
          # the game's calls that end a script camera: the nail salon's feet camera (kept_styles_toenail_camera.cpp)
          "CAMERA::RENDER_SCRIPT_CAMS", "CAMERA::SET_CAM_ACTIVE", "CAMERA::DESTROY_CAM",
+         # "New Game" of the pause menu: no save is read then (game/save_data.hpp)
+         "MISC::_START_NEW_STORY_MODE",
          # a script takes a kit out of a look: the mod's own kit drawn in its place has to go too
          "MISC::_REMOVE_OUTFIT_COLLECTION_ITEM",
          # makes the look the studio puts on a ped out of others: what left one of them leaves the rest

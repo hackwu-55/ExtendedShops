@@ -51,6 +51,8 @@ inline constexpr LogCode kLogCodes[] = {
      "game/own_save_writer.cpp"},
     {"CORE-W12", "a part of the mod's data could not be written into a save: the save keeps the older one",
      "the runner refused it (only where the mod writes saves without VISE)", "game/own_save_writer.cpp"},
+    {"CORE-W13", "a new game was begun, the mod's data of the save played before stays in it", "VISE did not drop it",
+     "game/save_data.cpp"},
     {"SHOP-W01", "a style asks the shop for its own kits in a loop", "how that style is sorted in the game's tables",
      "shop/native_aliases.cpp"},
     {"SHOP-W02", "the mod's logo was dropped from the game's picture store", "memory pressure in the game",

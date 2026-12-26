@@ -2577,6 +2577,25 @@ void own_save_blobs_follow_the_loaded_save()
     CHECK(blobs.get("styles").generation == 3);
 }
 
+// "New Game" reads no save: nothing of the one before may go into the new story, and that save loaded again is a new
+// load with its own blobs.
+void a_new_story_takes_nothing_of_the_save_before()
+{
+    using extshops::SaveDataState;
+    extshops::OwnSaveBlobs blobs;
+    std::map<std::string, extshops::OwnSaveBlob> one;
+    one["styles"] = {SaveDataState::Present, "one"};
+    CHECK(blobs.loaded("SARC0001", one, 1000));
+    blobs.new_story();
+    const extshops::SaveData begun = blobs.get("styles");
+    CHECK(begun.state == SaveDataState::Absent && begun.payload.empty() && begun.new_story && begun.generation == 2);
+    CHECK(blobs.to_write().empty());
+    CHECK(!blobs.set("styles", 1, "of the story before"));
+    CHECK(blobs.set("styles", 2, "new") && blobs.to_write().size() == 1);
+    CHECK(blobs.loaded("SARC0001", one, 2000));
+    CHECK(blobs.get("styles").payload == "one" && !blobs.get("styles").new_story);
+}
+
 void own_save_blobs_survive_a_hot_reload()
 {
     using extshops::SaveDataState;
@@ -3907,6 +3926,7 @@ int main()
     play_as_picks_round_trip();
     play_as_pick_without_a_seen_load_comes_back();
     own_save_blobs_follow_the_loaded_save();
+    a_new_story_takes_nothing_of_the_save_before();
     own_save_blobs_survive_a_hot_reload();
     men_seldom_get_long_hair();
     the_menus_camera_keeps_the_head_below_the_tabs();

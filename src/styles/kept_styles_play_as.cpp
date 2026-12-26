@@ -650,7 +650,7 @@ void follow_save(bool loading)
         g_unseen_picks.clear();
         save();
     }
-    const bool older = absent && data.load_seen && !g_older_picks.empty();
+    const bool older = absent && data.load_seen && !data.new_story && !g_older_picks.empty();
     if (older) {
         picks = g_older_picks;
         g_older_picks.clear();

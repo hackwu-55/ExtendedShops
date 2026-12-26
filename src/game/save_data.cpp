@@ -7,11 +7,13 @@
 #include "game/save_data.hpp"
 
 #include "game/game_call_mark.hpp"
+#include "game/log.hpp"
 #include "game/own_save_writer.hpp"
 #include "game/vise_game_ui.hpp"
 
 #include <windows.h>
 
+#include <atomic>
 #include <cstddef>
 
 namespace extshops {
@@ -67,6 +69,21 @@ SaveData read_through_vise(const char* name)
     return out;
 }
 
+std::atomic<uint64_t> g_new_story_noted_ms{0};
+uint64_t g_vise_new_story = 0; // VISE's generation that is a story begun anew (0: none)
+
+// Only where VISE has seen a load: without one it holds nothing, and a count it gives out is taken for a load it saw.
+bool new_story_through_vise()
+{
+    if (!read_through_vise(kSavedStyles).load_seen)
+        return true;
+    constexpr size_t kNeeded = offsetof(vise_gameui_api_v1, save_data_reset) + sizeof g_ui.save_data_reset;
+    if (g_ui.size < kNeeded || !g_ui.save_data_reset)
+        return false;
+    const GameCallMark mark("game", "VISE save data: new story");
+    return g_ui.save_data_reset(g_ui.ctx, &g_vise_new_story) == VISE_OK;
+}
+
 // The loads the mod saw itself count from here on, so that they are never taken for one of VISE's.
 constexpr uint64_t kOwnGenerations = 1000000;
 
@@ -77,8 +94,10 @@ SaveData save_data_read(const char* name)
     SaveData data = read_through_vise(name);
     if (data.load_seen)
         own_save_writer_vise_works();
-    if (!own_save_writer_works())
+    if (!own_save_writer_works()) {
+        data.new_story = data.load_seen && data.generation == g_vise_new_story;
         return data;
+    }
     data = own_save_read(name);
     data.load_seen = data.generation != 0;
     data.generation += kOwnGenerations;
@@ -94,6 +113,26 @@ bool save_data_write(const char* name, uint64_t generation, const std::string& p
     const GameCallMark mark("game", "VISE save data: write");
     return g_ui.save_data_set(g_ui.ctx, name, generation, payload.data(), static_cast<uint32_t>(payload.size())) ==
            VISE_OK;
+}
+
+void save_data_note_new_story() { g_new_story_noted_ms.store(GetTickCount64(), std::memory_order_relaxed); }
+
+void save_data_tick(bool loading)
+{
+    constexpr uint64_t kNoScreenMs = 20000; // the screen was missed: the new story is on by then
+    const uint64_t noted = g_new_story_noted_ms.load(std::memory_order_relaxed);
+    if (!noted || (!loading && GetTickCount64() - noted < kNoScreenMs))
+        return;
+    g_new_story_noted_ms.store(0, std::memory_order_relaxed);
+    if (own_save_writer_works())
+        own_save_new_story();
+    else if (!new_story_through_vise()) {
+        log_warn(LogArea::Core, "CORE-W13",
+                 "a new game was begun, but VISE did not drop the data of the save played before: it goes into the new "
+                 "game's saves");
+        return;
+    }
+    log_text<LogArea::Core>("a new game begins: the mod's part of the save played before is not taken into it");
 }
 
 } // namespace extshops

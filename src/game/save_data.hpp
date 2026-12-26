@@ -29,6 +29,7 @@ struct SaveData {
     uint64_t generation = 0; // another one each time the game loads a story save
     std::string payload;
     bool load_seen = false; // a load was seen since the game started (else the state says nothing about a save)
+    bool new_story = false; // not a load: a new story was begun, nothing of the save before belongs to it
 };
 
 // The mod's blobs in a save. The names stay: saves hold them.
@@ -39,5 +40,11 @@ inline constexpr const char* kSavedPlayAs = "ExtendedShops.play_as";
 SaveData save_data_read(const char* name);
 // Replaces the name's blob for the next save, only while `generation` is the current one. False: refused.
 bool save_data_write(const char* name, uint64_t generation, const std::string& payload);
+
+// "New Game" reads no save, so neither VISE nor the mod's own way sees a load. The game's call that begins one is noted
+// (any thread); the data of the save before goes once the loading screen is there: until then that story is still played
+// and may be saved.
+void save_data_note_new_story();
+void save_data_tick(bool loading); // script thread, before the reads of a tick
 
 } // namespace extshops

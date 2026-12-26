@@ -29,6 +29,8 @@ public:
     // The game read the story save `container`; `read` holds every name's blob there. The same save read again within
     // a minute with nothing set since is the same load (the game reads one twice). True: a new load.
     bool loaded(const std::string& container, const std::map<std::string, OwnSaveBlob>& read, uint64_t now_ms);
+    // A new story begins: what the save before held is not its own. Counts as a load of a save without any blob.
+    void new_story();
     SaveData get(const std::string& name) const;
     // Only while `generation` is the current load, and not over a blob that could not be read. False: refused.
     bool set(const std::string& name, uint64_t generation, const std::string& payload);
@@ -45,6 +47,7 @@ private:
     std::string last_read_;
     uint64_t last_read_ms_ = 0;
     bool set_since_read_ = false;
+    bool new_story_ = false; // the current load is a story begun anew
 };
 
 } // namespace extshops

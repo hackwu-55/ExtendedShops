@@ -330,7 +330,12 @@ before that build.
   2026-12-26). Larp More Better 0.9.1 with VISE 1.0.1: the game's save functions (`+0x55DF32C` to `+0x55DFC04`) are
   untouched and ask `QueryApiImpl` (kept at `+0x6E04EB0`) for the save object, whose method table still led into the
   runner alone: VISE had wrapped another object. The names in the save are VISE's, so either side reads what the other
-  wrote. Not covered: a game begun anew keeps the blobs of the save loaded before it.
+  wrote.
+- "New Game" of the pause menu reads no save. Its script (`17CA1D94`) calls `MISC::_START_NEW_STORY_MODE` (no arguments,
+  handler `+0x3CD9150`, sets `mode=Story000` and `newgame` and starts the launch chain); nothing else calls it, the
+  start screen goes on with `_CONTINUE_STORY_MODE`. The mod notes the call and drops the blobs of the save before once
+  the loading screen is there (`save_data_tick`), through VISE's `save_data_reset` where VISE does the saving. Read from
+  the scripts and the game's code.
 - Who a lead plays as is kept per save (2026-12-19, 1.2.2-dev.2361): the character's model per lead in VISE's save
   data (`ExtendedShops.play_as`, one line `lead <model> <character>`), the rest per character in `data\play_as.txt`.
   The save's stored outfit is a copy of the ped's look (`_COPY_PED_OUTFIT_TO_COLLECTION`, then

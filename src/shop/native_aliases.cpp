@@ -39,6 +39,7 @@
 #include "shop/own_kit_calls.hpp"
 #include "game/game_calls.hpp"
 #include "game/game_image.hpp"
+#include "game/save_data.hpp"
 #include "styles/kept_styles.hpp"
 #include "generated/appearance_items.hpp"
 #include "generated/shop_item_kinds.hpp"
@@ -255,6 +256,7 @@ size_t g_fillout_item_info = SIZE_MAX;
 size_t g_children_in_slot_item = SIZE_MAX;
 size_t g_create_text = SIZE_MAX;
 size_t g_notify_field = SIZE_MAX;
+size_t g_start_new_story = SIZE_MAX;
 size_t g_fillout_item_by_name = SIZE_MAX;
 size_t g_insert_outfit_item = SIZE_MAX;
 size_t g_collection_with_filter = SIZE_MAX; // INVENTORY::_INVENTORY_CREATE_ITEM_COLLECTION_WITH_FILTER
@@ -1390,6 +1392,8 @@ std::string costliest_item_natives()
         g_orig[I](c);
         return;
     }
+    if (I == g_start_new_story)
+        save_data_note_new_story();
     // The barber's remove prompt (remove_prompt.hpp): two UI natives the menus call often, so they only pass by.
     if (I == g_notify_field) {
         if (c->arg_count >= 1 && c->args) {
@@ -1965,6 +1969,8 @@ int install_alias_hooks(uintptr_t base, std::string& details)
             g_create_text = i;
         else if (std::strcmp(name, "UIEVENTS::_EVENTS_UI_NOTIFY_FIELD_CHANGED") == 0)
             g_notify_field = i;
+        else if (std::strcmp(name, "MISC::_START_NEW_STORY_MODE") == 0)
+            g_start_new_story = i;
         else if (std::strcmp(name, "ITEMDATABASE::ITEMDATABASE_FILLOUT_ITEM_BY_NAME") == 0)
             g_fillout_item_by_name = i;
         else if (std::strcmp(name, "MISC::_INSERT_OUTFIT_COLLECTION_ITEM") == 0)

@@ -38,8 +38,18 @@ bool OwnSaveBlobs::loaded(const std::string& container, const std::map<std::stri
         return false;
     ++generation_;
     set_since_read_ = false;
+    new_story_ = false;
     blobs_ = read;
     return true;
+}
+
+void OwnSaveBlobs::new_story()
+{
+    ++generation_;
+    blobs_.clear();
+    last_read_.clear(); // the save played before, loaded again, is a new load
+    set_since_read_ = false;
+    new_story_ = true;
 }
 
 SaveData OwnSaveBlobs::get(const std::string& name) const
@@ -47,6 +57,7 @@ SaveData OwnSaveBlobs::get(const std::string& name) const
     SaveData data;
     data.state = SaveDataState::Absent;
     data.generation = generation_;
+    data.new_story = new_story_;
     if (const auto it = blobs_.find(name); it != blobs_.end()) {
         data.state = it->second.state;
         data.payload = it->second.payload;
