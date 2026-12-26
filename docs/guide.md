@@ -417,9 +417,7 @@ Lucia.
 - **Only characters you have met:** if this setting is on, the list only contains characters you have already met in
   the story. A message appears when a new character is available. It is on in the preset Immersive and off in the
   others
-- Your choice is saved per save game, separately for Jason and Lucia. On Larp More Better 0.9 VISE 1.0.1 does not
-  notice when the game saves or loads: until VISE is updated, your choice counts for every save game there. NPC clothes
-  in outfits you saved in the wardrobe can be missing there after a restart
+- Your choice is saved per save game, separately for Jason and Lucia
 - **Other mods:** Play as is disabled while Protagonist Swap or Modmee is loaded. The page then shows which mod is the
   reason. It works beside [Kerosene](#kerosene), but Kerosene's body sliders then have little or no effect
 

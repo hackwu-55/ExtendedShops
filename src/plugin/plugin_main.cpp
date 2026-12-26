@@ -22,6 +22,7 @@
 #include "game/frontend_sound.hpp"
 #include "game/mod_files.hpp"
 #include "game/other_mods.hpp"
+#include "game/own_save_writer.hpp"
 #include "game/play_stats.hpp"
 #include "game/process_end.hpp"
 #include "plugin/folder_migration.hpp"
@@ -1563,6 +1564,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info)
     configure_menu_sounds(s);
     start_update_check();
     start_install_check();
+    extshops::own_save_writer_start(g_image_base);
     const extshops::HookReport r = extshops::install_hooks(g_image_base, g_rules, &log_shop);
     extshops::start_watch_begin();
     extshops::wide_trace_arm_focus(g_dir);
@@ -1608,6 +1610,7 @@ VISE_PLUGIN_SHUTDOWN(const vise_host_api_v1* host)
     hand_over_to_next_copy(); // after the tick is gone: nothing changes the state any more
     extshops::play_stats_save();
     extshops::kept_styles_shutdown();
+    extshops::own_save_writer_stop();
     extshops::npc_outfits_shutdown(); // the next copy gives the held outfits back (hot reload)
     extshops::convert_shutdown();
     extshops::stop_own_tones();

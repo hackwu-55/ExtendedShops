@@ -326,6 +326,11 @@ before that build.
   replaced, and its worn shirt was forgotten. A save without that data uses the list of all saves
   (`data\KeptStyles.txt`), as before. VISE reads a name only at loads that begin after it was first asked for: after
   the update to this version a fresh game start is needed. Not checked in the game yet.
+- Where VISE does not see the game's saves the mod reads and writes its blobs itself (`game/own_save_writer.cpp`,
+  2026-12-26). Larp More Better 0.9.1 with VISE 1.0.1: the game's save functions (`+0x55DF32C` to `+0x55DFC04`) are
+  untouched and ask `QueryApiImpl` (kept at `+0x6E04EB0`) for the save object, whose method table still led into the
+  runner alone: VISE had wrapped another object. The names in the save are VISE's, so either side reads what the other
+  wrote. Not covered: a game begun anew keeps the blobs of the save loaded before it.
 - Who a lead plays as is kept per save (2026-12-19, 1.2.2-dev.2361): the character's model per lead in VISE's save
   data (`ExtendedShops.play_as`, one line `lead <model> <character>`), the rest per character in `data\play_as.txt`.
   The save's stored outfit is a copy of the ped's look (`_COPY_PED_OUTFIT_TO_COLLECTION`, then

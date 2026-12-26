@@ -52,3 +52,4 @@ src/fit/garment_ways.cpp
 src/fit/left_out_name.cpp
 src/fit/tied_state.cpp
 src/game/lasting_memory.cpp
+src/game/own_save_blobs.cpp

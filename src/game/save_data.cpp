@@ -7,6 +7,7 @@
 #include "game/save_data.hpp"
 
 #include "game/game_call_mark.hpp"
+#include "game/own_save_writer.hpp"
 #include "game/vise_game_ui.hpp"
 
 #include <windows.h>
@@ -40,9 +41,7 @@ bool save_data_calls()
     return true;
 }
 
-} // namespace
-
-SaveData save_data_read(const char* name)
+SaveData read_through_vise(const char* name)
 {
     SaveData out;
     if (!save_data_calls())
@@ -64,11 +63,32 @@ SaveData save_data_read(const char* name)
     out.state = present < 0 ? SaveDataState::NotRead : present ? SaveDataState::Present : SaveDataState::Absent;
     if (present > 0)
         out.payload.assign(buffer, size < sizeof buffer ? size : sizeof buffer);
+    out.load_seen = out.generation != 0;
     return out;
+}
+
+// Marks the loads the mod saw itself, so that they are never taken for one of VISE's.
+constexpr uint64_t kOwnGeneration = 1ull << 63;
+
+} // namespace
+
+SaveData save_data_read(const char* name)
+{
+    SaveData data = read_through_vise(name);
+    if (data.load_seen)
+        own_save_writer_vise_works();
+    if (data.state == SaveDataState::Missing || !own_save_writer_works())
+        return data;
+    data = own_save_read(name);
+    data.load_seen = data.generation != 0;
+    data.generation |= kOwnGeneration;
+    return data;
 }
 
 bool save_data_write(const char* name, uint64_t generation, const std::string& payload)
 {
+    if (generation & kOwnGeneration)
+        return own_save_writer_works() && own_save_write(name, generation & ~kOwnGeneration, payload);
     if (!save_data_calls() || payload.size() > 4096)
         return false;
     const GameCallMark mark("game", "VISE save data: write");

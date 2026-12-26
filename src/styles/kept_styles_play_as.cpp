@@ -58,7 +58,6 @@ constexpr uint32_t kHandsCategory = 0x3817131Du, kFeetCategory = 0x44925BFDu; //
 constexpr double kQuickDressSeconds = 0.5; // a pick or the way back: dressed this long after it is asked for
 constexpr uint64_t kSettleMs = 1500; // the look is on for this long before the controls are written (probe rounds)
 constexpr const char* kNoticeKey = "play_as";
-constexpr const char* kSaveName = "ExtendedShops.play_as"; // the name of the mod's blob in the story saves
 constexpr const char* kViseTooOld = tr_later("VISE is too old: update it to 0.9.8 or newer");
 
 struct Played {
@@ -80,11 +79,11 @@ std::map<std::pair<uint32_t, uint64_t>, Played> g_known; // every character a le
 // From the file: picks of a build before saves kept them (taken over once, by the first save that holds none), and a
 // way back a hot reload cut short (the save no longer names the character, the lead's own controls are still owed)
 std::map<uint32_t, uint64_t> g_older_picks, g_owed_way_back;
-// A workaround for runners where VISE sees neither loads nor saves (Larp More Better 0.9 with VISE 1.0.1: the generation
-// stays 0 and no blob reaches a save): the picks made then wait in the file and count for every save. A load VISE does
-// see decides alone and clears them; can go once VISE sees the loads there.
+// A workaround for runners where nobody sees the loads and saves, neither VISE nor the mod itself
+// (game/own_save_writer.hpp): the picks made then wait in the file and count for every save. A load that is seen decides
+// alone and clears them; can go together with own_save_writer.
 PlayAsPicks g_unseen_picks;
-uint64_t g_save_generation = 0; // the load of a story save the picks were taken from (0: VISE has seen none)
+uint64_t g_save_generation = 0; // the load of a story save the picks were taken from (0: none was seen)
 bool g_save_followed = false;   // the picks of that load were taken
 bool g_read = false;
 uint64_t g_fit_at = 0;    // when the worn clothes are fitted to the big body (0: nothing due)
@@ -567,7 +566,7 @@ PlayAsPicks current_picks()
 // Whether a pick can go into the loaded save now. False with the reason for the player.
 bool save_takes_picks(SaveData& data, const char*& why_not)
 {
-    data = save_data_read(kSaveName);
+    data = save_data_read(kSavedPlayAs);
     why_not = data.state == SaveDataState::Missing ? kViseTooOld
               : data.state == SaveDataState::NotRead || data.state == SaveDataState::Busy ||
                       data.generation != g_save_generation
@@ -580,12 +579,12 @@ bool save_takes_picks(SaveData& data, const char*& why_not)
 void keep_picks_in_save(const SaveData& data)
 {
     const std::string text = play_as_picks_text(current_picks());
-    if (data.generation == 0) {
+    if (!data.load_seen) {
         g_unseen_picks = current_picks();
         save();
-        log("play as: VISE has seen no save load, the pick is kept for every save meanwhile");
+        log("play as: no save load was seen, the pick is kept for every save meanwhile");
     }
-    if (save_data_write(kSaveName, data.generation, text))
+    if (save_data_write(kSavedPlayAs, data.generation, text))
         log("play as: the next save keeps: %s", text.empty() ? "every lead as itself\n" : text.c_str());
     else {
         warn(LogArea::Styles, "STYL-W15", "play as: VISE refused the pick for the save (load %llu)",
@@ -635,7 +634,7 @@ void follow_save(bool loading)
     if (now - asked_at < 250)
         return;
     asked_at = now;
-    const SaveData data = save_data_read(kSaveName);
+    const SaveData data = save_data_read(kSavedPlayAs);
     if (data.state == SaveDataState::Missing || data.state == SaveDataState::Busy ||
         (g_save_followed && data.generation == g_save_generation))
         return;
@@ -646,12 +645,12 @@ void follow_save(bool loading)
         return;
     }
     const bool absent = data.state == SaveDataState::Absent;
-    PlayAsPicks picks = play_as_picks_of_load(data.generation, absent, data.payload, g_unseen_picks);
-    if (data.generation && !g_unseen_picks.empty()) {
+    PlayAsPicks picks = play_as_picks_of_load(data.load_seen, absent, data.payload, g_unseen_picks);
+    if (data.load_seen && !g_unseen_picks.empty()) {
         g_unseen_picks.clear();
         save();
     }
-    const bool older = absent && data.generation && !g_older_picks.empty();
+    const bool older = absent && data.load_seen && !g_older_picks.empty();
     if (older) {
         picks = g_older_picks;
         g_older_picks.clear();
@@ -671,6 +670,8 @@ void follow_save(bool loading)
             leads.push_back(model);
     for (uint32_t model : leads)
         take_pick(model, picks.count(model) ? picks[model] : 0, loading);
+    if (absent && !data.load_seen && !picks.empty())
+        save_data_write(kSavedPlayAs, data.generation, play_as_picks_text(picks)); // the next save holds them
     if (older) {
         save(); // the file in format 2: the older picks are taken
         keep_picks_in_save(data);

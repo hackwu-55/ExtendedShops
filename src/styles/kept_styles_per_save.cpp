@@ -14,8 +14,7 @@
 namespace extshops::kept_styles_parts {
 namespace {
 
-constexpr const char* kSaveName = "ExtendedShops.styles"; // the name of the mod's blob in the story saves
-constexpr size_t kMostInSave = 4096;                      // VISE's limit for one blob
+constexpr size_t kMostInSave = 4096; // VISE's limit for one blob
 constexpr uint64_t kNoSave = ~0ull;
 
 uint64_t g_followed = kNoSave; // VISE's count of loaded saves the lists belong to
@@ -63,7 +62,7 @@ void put_lists_into_save()
     const std::string text = text_for_save();
     if (text == g_in_save)
         return;
-    const bool taken = save_data_write(kSaveName, g_followed, text);
+    const bool taken = save_data_write(kSavedStyles, g_followed, text);
     if (taken)
         g_in_save = text;
     static bool told = false;
@@ -105,7 +104,7 @@ void take_lists_of_loaded_save(const SaveData& data)
 
 void follow_loaded_save(bool loading)
 {
-    const SaveData data = save_data_read(kSaveName);
+    const SaveData data = save_data_read(kSavedStyles);
     if (data.state == SaveDataState::Missing || data.state == SaveDataState::Busy || data.generation == g_followed)
         return;
     // A copy of the mod that takes over in the running game: KeptStyles.txt is as the copy before left it, a

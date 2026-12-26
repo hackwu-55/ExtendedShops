@@ -36,10 +36,9 @@ PlayAsPicks play_as_picks_from(const std::string& text)
     return picks;
 }
 
-PlayAsPicks play_as_picks_of_load(uint64_t generation, bool absent, const std::string& payload,
-                                  const PlayAsPicks& unseen)
+PlayAsPicks play_as_picks_of_load(bool load_seen, bool absent, const std::string& payload, const PlayAsPicks& unseen)
 {
-    return generation == 0 && absent ? unseen : play_as_picks_from(payload);
+    return !load_seen && absent ? unseen : play_as_picks_from(payload);
 }
 
 } // namespace extshops
