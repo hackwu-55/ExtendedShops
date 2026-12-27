@@ -11,6 +11,7 @@
 #include "game/other_mods.hpp"
 #include "game/safe_lock.hpp"
 #include "generated/garment_categories.hpp"
+#include "generated/costume_garments.hpp"
 #include "generated/garment_copies.hpp"
 #include "generated/garment_groups.hpp"
 #include "generated/jacket_rack_places.hpp"
@@ -94,6 +95,8 @@ bool is_left_out_of_racks(uint32_t kit)
 {
     if (std::find(std::begin(kGarmentsWithoutModels), std::end(kGarmentsWithoutModels), kit) !=
         std::end(kGarmentsWithoutModels))
+        return true;
+    if (std::binary_search(std::begin(kCostumeGarments), std::end(kCostumeGarments), kit))
         return true;
     const auto end = std::begin(kGarmentCopies) + kGarmentCopyCount;
     const auto it = std::lower_bound(std::begin(kGarmentCopies), end, kit,

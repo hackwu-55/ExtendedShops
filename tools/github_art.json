@@ -7,7 +7,7 @@
       "All of Leonida's styles",
       "in its own shops"
     ],
-    "line": "6,400+ NPC styles · 27,800+ clothes · play as 200+ characters"
+    "line": "6,400+ NPC styles · 27,700+ clothes · play as 200+ characters"
   },
   "social": {
     "background": "features",
@@ -17,7 +17,7 @@
       "All of Leonida's styles",
       "in its own shops"
     ],
-    "line": "6,400+ NPC styles · 27,800+ clothes · play as 200+ characters"
+    "line": "6,400+ NPC styles · 27,700+ clothes · play as 200+ characters"
   },
   "portwatch": {
     "background": "hero",
@@ -26,7 +26,7 @@
       "All of Leonida's styles",
       "in its own shops"
     ],
-    "line": "6,400+ NPC styles · 27,800+ clothes · play as 200+ characters"
+    "line": "6,400+ NPC styles · 27,700+ clothes · play as 200+ characters"
   },
   "lineup": {
     "background": "hero",
@@ -217,8 +217,8 @@
           0.35,
           0.77
         ],
-        "big_en": "27,800+",
-        "big_de": "Über 27.800"
+        "big_en": "27,700+",
+        "big_de": "Über 27.700"
       },
       {
         "title_en": "Play as others",

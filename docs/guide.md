@@ -390,8 +390,8 @@ stay on, and the message names the place of the crash.
   </tr>
 </table>
 
-- **Selection:** clothing stores sell over 27,800 pieces that only NPCs wear in the original game: 13,991 for Jason
-  and 13,836 for Lucia. Every colour and print is counted, identical copies are not. The pieces are on the racks with
+- **Selection:** clothing stores sell over 27,700 pieces that only NPCs wear in the original game: 13,940 for Jason
+  and 13,823 for Lucia. Every colour and print is counted, identical copies are not. The pieces are on the racks with
   the store's own clothes of the same kind. [Where to find NPC clothing](#npc-clothing-racks) lists every rack and its
   stores
 - **Colours:** all colours of a piece share one tile. A color wheel in the corner of the tile means that more colours
@@ -544,7 +544,6 @@ stores sell about half of the matching pieces, so stores of the same style have 
 | Cat-eye sunglasses | Cat-eye sunglasses | 17 | 247 (all 11 stores); A&L Surf Mart; Bargain World; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; De'Luge Swimwear; Ferruccio Tucci (all 5 stores); Flip Flop House; Gellhorn Outfitters; Hamlet Thrift; Iron & Oak; MID (all 3 stores); Nola (all 5 stores); Prestige Firearms; Sarena's Bargain Store; Stock 305; Suburban; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Vice City Firearms; Xero store (Belville) |
 | Chain bracelets | Chain bracelets | 71 | Aline's Thrift Store; Bargain World; Coquina Box; De'Luge Swimwear; Dock Ring Souvenirs; Dollar Domain; Dr Froogal; Hamlet Thrift; Island Gifts; Knick Knack Paddle Shack; MID (all 3 stores); Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Sunshine Sally's; This / That (all 4 stores); Vice Style |
 | Chain necklaces | Chain necklaces | 129 | Aline's Thrift Store; Bargain World; Coquina Box; De'Luge Swimwear; Dock Ring Souvenirs; Dollar Domain; Hamlet Thrift; Island Gifts; Knick Knack Paddle Shack; MID (all 3 stores); Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Sunshine Sally's; This / That (all 4 stores); Vice Style |
-| Costumes (animal, demon, hero) and their parts | Zip hoodies | 51 | Aline's Thrift Store; Alpha Sports (all 6 stores); Drip Drops; Stock 305; Suburban; The Wonder Whale; Urban Legendz |
 | Cowboy hats | Cowboy hats | 59 | Yard sale (Port Gellhorn) |
 | Dress watches | Dress watches | 37 | Ferruccio Tucci (all 5 stores); Hamlet Thrift; MID (all 3 stores); Nola (all 5 stores) |
 | Fedoras | Fedoras | 75 | Billie's Key Lento Gift Shop; Little Cuba Souvenir Store |
@@ -596,7 +595,7 @@ stores sell about half of the matching pieces, so stores of the same style have 
 | Suit jackets<br><sub>also Ties, bow ties, cravats</sub> | 188 | Ferruccio Tucci (all 5 stores); MID (all 3 stores); Nifty Threads Island Wear; Nola (all 5 stores); Stock 305; Suburban |
 | Track jackets | 37 | Aline's Thrift Store; Eris; Hamlet Thrift |
 | Track jackets (sports stores)<br><sub>also Bags, backpacks, fanny packs, belt buckles, suspenders</sub> | 115 | Endzone (all 4 stores) |
-| Zip hoodies<br><sub>also Costumes (animal, demon, hero) and their parts</sub> | 106 | Aline's Thrift Store; Alpha Sports (all 6 stores); Drip Drops; Stock 305; Suburban; The Wonder Whale; Urban Legendz |
+| Zip hoodies | 55 | Aline's Thrift Store; Alpha Sports (all 6 stores); Drip Drops; Stock 305; Suburban; The Wonder Whale; Urban Legendz |
 
 **Shirts and tops**
 
@@ -685,7 +684,6 @@ stores sell about half of the matching pieces, so stores of the same style have 
 | Cat-eye sunglasses | Cat-eye sunglasses | 318 | 247 (all 11 stores); A&L Surf Mart; Bargain World; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; De'Luge Swimwear; Ferruccio Tucci (all 5 stores); Flip Flop House; Gellhorn Outfitters; Hamlet Thrift; Iron & Oak; MID (all 3 stores); Nola (all 5 stores); Prestige Firearms; Sarena's Bargain Store; Stock 305; Suburban; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Vice City Firearms; Xero store (Belville) |
 | Chain bracelets | Chain bracelets | 97 | Aline's Thrift Store; Bargain World; Coquina Box; De'Luge Swimwear; Dock Ring Souvenirs; Dollar Domain; Dr Froogal; Ferruccio Tucci (all 5 stores); Hamlet Thrift; Island Gifts; Knick Knack Paddle Shack; MID (all 3 stores); Nola (all 5 stores); Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Stock 305; Sunshine Sally's; This / That (all 4 stores); Vice Style |
 | Chain necklaces | Chain necklaces | 68 | Aline's Thrift Store; Bargain World; Coquina Box; De'Luge Swimwear; Dock Ring Souvenirs; Dollar Domain; Ferruccio Tucci (all 5 stores); Hamlet Thrift; Island Gifts; Knick Knack Paddle Shack; MID (all 3 stores); Nola (all 5 stores); Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Stock 305; Sunshine Sally's; This / That (all 4 stores); Vice Style |
-| Costumes (animal, demon, hero) and their parts | Bodysuits | 13 | Alpha Sports (all 6 stores); Eris; Ferruccio Tucci (all 5 stores); Nola (all 5 stores); Suburban |
 | Cowboy hats | Cowboy hats | 10 | Yard sale (Port Gellhorn) |
 | Dress watches | Dress watches | 6 | Ferruccio Tucci (all 5 stores); Hamlet Thrift; MID (all 3 stores) |
 | Fedoras | Fedoras | 23 | Billie's Key Lento Gift Shop; Little Cuba Souvenir Store |
@@ -785,7 +783,7 @@ stores sell about half of the matching pieces, so stores of the same style have 
 
 | Hangs on this rack | NPC pieces | Stores with this rack |
 |---|---:|---|
-| Bodysuits<br><sub>also Costumes (animal, demon, hero) and their parts</sub> | 71 | Alpha Sports (all 6 stores); Eris; Ferruccio Tucci (all 5 stores); Nola (all 5 stores); Suburban |
+| Bodysuits | 58 | Alpha Sports (all 6 stores); Eris; Ferruccio Tucci (all 5 stores); Nola (all 5 stores); Suburban |
 | Cocktail and maxi dresses | 175 | De'Luge Swimwear; Ferruccio Tucci (all 5 stores); MID (all 3 stores); Nola (all 5 stores); Stock 305; Suburban; This / That (all 4 stores) |
 | Jumpsuits | 42 | Alpha Sports (all 6 stores); Ferruccio Tucci (all 5 stores); Nola (all 5 stores); Suburban |
 | Mini dresses | 145 | Aline's Thrift Store; Bargain World; De'Luge Swimwear; Ferruccio Tucci (all 5 stores); MID (all 3 stores); Nola (all 5 stores); Stock 305; Suburban; This / That (all 4 stores) |
@@ -1493,7 +1491,7 @@ If the problem remains, check the [known issues](#known-issues) and [report it](
 - **Some styles do not fit correctly.** Hair can float or clip into the head, and grillz can be in the wrong place.
   Please [report](#found-a-bug) styles that do not fit.
 - **Some NPC clothing is displayed incorrectly.** A piece can hide part of the body or be invisible, and small spots
-  of a top can show through a jacket. Not all of the 27,800 pieces have been checked in the game. To take a piece off,
+  of a top can show through a jacket. Not all of the 27,700 pieces have been checked in the game. To take a piece off,
   use a changing room or the wardrobe. Please [report](#found-a-bug) such pieces and collect several of them, with
   their names, in one report.
 - **Clothes do not fit every Play as character.** Some characters have a body of another build. On them clothes keep

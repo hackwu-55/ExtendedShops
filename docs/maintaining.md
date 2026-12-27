@@ -95,6 +95,8 @@ version, the README, the guide, the wiki, the mod's page, the pictures, issues a
 - The guide's tables of NPC clothing racks (between the `npc-racks` marks, both languages) are written by
   `tools/gen_npc_garments.py` when it gets the `docs` folder as its last argument: run it so (after `tools/gen_garment_racks.py`), never edit them by hand.
   The stores' English names there are in `tools/store_names.tsv`.
+- Costumes among the NPC clothes are on no rack until they get a store of their own (`tools/gen_costume_garments.py`;
+  run it after a change of `src/generated/npc_garments.hpp`, before the guide's tables).
 - What a clothing store sells with its own range is decided in `tools/gen_store_ranges.py` (the kinds of the stores and
   the labels stand at its top). After a change of the garment tables run `gen_npc_garments.py`, `gen_garment_groups.py`,
   `gen_garment_racks.py` and `gen_store_ranges.py` in this order.

@@ -836,6 +836,18 @@ void garments_left_out_of_racks_stay_items()
     CHECK(is_npc_garment(0x4A0273B1u) && is_left_out_of_racks(0x4A0273B1u) && garment_drawn_for(0x4A0273B1u) == 0);
 }
 
+// No store has a rack for costumes (2026-12-27: they hung with the hoodies and bodysuits): the Hero Cape, an animal
+// costume and a demon's horns are in no rack's list and stay items; the novelty mask, a mask, is offered.
+void costumes_hang_on_no_rack()
+{
+    for (const uint32_t costume : {0x04BC8890u, 0x1F1302BAu, 0x19993C18u}) {
+        CHECK(is_left_out_of_racks(costume) && is_npc_garment(costume) && garment_template(costume) != 0);
+        size_t index = 0, count = 0;
+        CHECK(!garment_colour_place(costume, &index, &count));
+    }
+    CHECK(is_npc_garment(0x0890DC91u) && !is_left_out_of_racks(0x0890DC91u));
+}
+
 // An NPC swimsuit without a garment category of its own is worn like every game swimsuit (2026-12-27: it stayed on
 // under a T-shirt); where the game's garments of a kind differ, and for its own garments, nothing is made up.
 void npc_garments_take_the_category_of_their_kind()
@@ -4468,6 +4480,7 @@ int main()
     shop_ranges_know_every_list_and_garment_kind();
     own_range_survives_the_ini();
     garments_left_out_of_racks_stay_items();
+    costumes_hang_on_no_rack();
     npc_garments_take_the_category_of_their_kind();
     a_piece_of_a_whole_outfit_undresses_nobody();
     garments_without_colour_are_drawn_in_another_way();
