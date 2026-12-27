@@ -64,8 +64,8 @@ Story-Figuren spielen.
 - **Shop-Kacheln im 3-x-3-Raster** und Namen wie "Wavy Lob" statt "NPC Hairstyle 17"
 - **Brauen und Wimpern** aller NPCs und zweifarbige Grillz in 8 Farbkombinationen
 - **Menü auf Englisch, Deutsch oder Französisch**, eigene Sprachen kannst du ergänzen
-- **Styles und Kleidung werden an deine Figur angepasst**, wenn du sie trägst oder ansiehst, Kleidung auch an jede
-  Figur, als die du spielst
+- **Styles und Kleidung werden an deine Figur angepasst**, wenn du sie trägst oder ansiehst, Kleidung auch an die
+  meisten Figuren, als die du spielst
 - **Rund 1.000 weitere NPC-Tattoos**, und das Tattoostudio bindet lange Haare zurück, damit du Gesicht, Hals und Ohren
   siehst
 
@@ -210,6 +210,9 @@ keinen Look, den ein anderer Mod deiner Figur gibt.
   sein, und kleine Stellen eines Oberteils können durch eine Jacke stechen. Nicht alle der 27.800 Teile wurden im
   Spiel geprüft. In einer Umkleide oder am Kleiderschrank kannst du ein Teil ausziehen. Bitte
   [melde](#fehler-gefunden) solche Teile und sammle mehrere davon, mit Namen, in einem Bericht.
+- **Kleidung passt nicht jeder Play-as-Figur.** Einige Figuren haben einen anders gebauten Körper. An ihnen
+  behält Kleidung die Form von Jason oder Lucia, und der Körper kann durchstechen. Bei Figuren mit großem Körper können
+  enge Hosen durch Overknee-Stiefel stechen.
 - **Eine ausgeblendete Jacke wird beim Kauf eines Hemds ausgezogen.** Blendest du deine Jacke im Laden aus und kaufst
   dann ein Hemd, trägst du die Jacke danach nicht mehr. Das Spiel macht das bei seinen eigenen Hemden genauso. Blende
   die Jacke vor dem Kauf wieder ein oder ziehe sie am Kleiderschrank wieder an.
