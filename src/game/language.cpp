@@ -134,6 +134,12 @@ std::string tr(std::string_view english, std::initializer_list<TextValue> values
     return fill_in(tr(english), values);
 }
 
+bool has_translation(std::string_view english)
+{
+    const auto texts = texts_in_use();
+    return texts && texts->contains(std::string(english));
+}
+
 std::wstring tr_wide(std::string_view english) { return wide(tr(english)); }
 
 LanguageFile read_po(std::string_view po)

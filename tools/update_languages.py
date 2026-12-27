@@ -26,6 +26,7 @@ import tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEMPLATE = "languages/ExtendedShops.pot"
 TABLE = "src/generated/language_files.cpp"
+ITEM_NAMES = "src/generated/item_names.hpp"  # the one generated table with texts to translate
 # names, the same in every language
 NOT_TRANSLATED = ("ExtendedShops", "Jason", "Lucia")
 KEYWORDS = ["tr", "tr_wide", "tr_later", "load_text:3"]
@@ -46,10 +47,10 @@ def without_dates(text):
 def template_text():
     sources = sorted(
         os.path.relpath(p, ROOT) for p in glob.glob(os.path.join(ROOT, "src/*/*.[ch]pp")) if "/generated/" not in p
-    )
+    ) + [ITEM_NAMES]
     text = run(
         "xgettext", "--language=C++", "--from-code=UTF-8", "--keyword", *[f"--keyword={k}" for k in KEYWORDS],
-        "--add-location=file", "--no-wrap", "--package-name=ExtendedShops", "--copyright-holder=iMex6K",
+        "--add-comments=item name:", "--add-location=file", "--no-wrap", "--package-name=ExtendedShops", "--copyright-holder=iMex6K",
         "--output=-", *sources,
     )
     header, _, entries = without_dates(text).partition("\n\n")
@@ -82,12 +83,24 @@ def texts_gettext_misses():
     return found
 
 
+def without_guessed_names(text):
+    """msgmerge fills a new text with one that looks like it, marked fuzzy: for the parts of the item names ("Ankle
+    Boots" from "Boots") that is only a wrong name to delete, so they come empty."""
+    def cleared(entry):
+        if "\n#. item name:" not in "\n" + entry or not re.search("^#, fuzzy", entry, re.M):
+            return entry
+        entry = re.sub(r"^#(?:, fuzzy|\|.*)\n", "", entry, flags=re.M)
+        return re.sub(r"^msgstr .*(?:\n\".*)*", 'msgstr ""', entry, flags=re.M)
+    return "\n\n".join(cleared(e) for e in text.split("\n\n"))
+
+
 def merged(language, template):
     with tempfile.NamedTemporaryFile("w", suffix=".pot", encoding="utf-8") as pot:
         pot.write(template)
         pot.flush()
-        return without_dates(run("msgmerge", "--quiet", "--no-wrap", "--add-location=file", "--previous",
-                                 language, pot.name, "--output=-"))
+        return without_guessed_names(without_dates(
+            run("msgmerge", "--quiet", "--no-wrap", "--add-location=file", "--previous", language, pot.name,
+                "--output=-")))
 
 
 def names(text):
