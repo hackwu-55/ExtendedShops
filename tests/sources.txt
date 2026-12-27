@@ -58,3 +58,4 @@ src/game/lasting_memory.cpp
 src/game/own_save_blobs.cpp
 src/fit/kit_part_models.cpp
 src/fit/boot_layers.cpp
+src/fit/tight_shirt_sleeves.cpp
