@@ -11,7 +11,7 @@ der Mod innen funktioniert. Die [README](README.de.md) ist die Kurzfassung. Im
 <details open>
 <summary><b>Inhalt</b></summary>
 
-- [Installation](#installation): [Voraussetzungen](#voraussetzungen) · [Installieren](#installieren) · [Aktualisieren](#aktualisieren) · [Deinstallieren](#deinstallieren)
+- [Installation](#installation): [Voraussetzungen](#voraussetzungen) · [Runner](#runner) · [Installieren](#installieren) · [Aktualisieren](#aktualisieren) · [Deinstallieren](#deinstallieren)
 - [Deine Wahl](#deine-wahl): die vier Voreinstellungen
 - [Funktionen](#funktionen): [In den Shops](#in-den-shops) · [NPC-Styles](#npc-styles) · [Passend für deinen Körper](#passend-für-deinen-körper) · [NPC-Kleidung](#npc-kleidung) · [Play as](#play-as) · [Zufalls-Look](#zufalls-look) · [Mod-Styles wieder entfernen](#mod-styles-wieder-entfernen)
 - [Wo du NPC-Kleidung findest](#npc-kleidung-staender)
@@ -19,7 +19,7 @@ der Mod innen funktioniert. Die [README](README.de.md) ist die Kurzfassung. Im
 - [Einstellungen](#einstellungen): [Das Menü des Mods](#das-menü-des-mods) · [Schalter](#schalter) · [Texte](#texte) · [Logo und Symbol](#logo-und-symbol) · [Dateien](#dateien) · [Logs](#logs)
 - [Styles sortieren helfen](#sortieren-helfen): [Sortieren](#styles-in-die-richtigen-tabs-sortieren) · [Kopien finden](#gleich-aussehende-styles-finden) · [Einschicken](#deine-sortierung-einschicken)
 - [Den Mod übersetzen](#mod-uebersetzen): [Übersetzung anlegen](#eine-übersetzung-anlegen) · [Worauf achten](#worauf-du-achten-musst) · [Einschicken](#deine-übersetzung-einschicken)
-- [Andere Mods](#andere-mods): [Protagonist Swap](#protagonist-swap) · [Modmee](#modmee) · [Kerosene](#kerosene) · [Wardrobe Studio](#wardrobe-studio)
+- [Andere Mods](#andere-mods): [Protagonist Swap](#protagonist-swap) · [Modmee](#modmee) · [Kerosene](#kerosene) · [Leonida Outfitters](#wardrobe-studio)
 - [Hilfe bei Problemen](#hilfe): [Der Mod startet nicht](#der-mod-startet-nicht) · [Shops und Styles](#shops-und-styles) · [Deine Figur](#deine-figur) · [Spielstand zurückholen](#einen-spielstand-zurückholen)
 - [Bekannte Probleme](#bekannte-probleme)
 - [Fehler gefunden?](#fehler-gefunden)
@@ -52,17 +52,32 @@ der Mod innen funktioniert. Die [README](README.de.md) ist die Kurzfassung. Im
 | | |
 |---|---|
 | **Spiel** | GTA VI, Xbox-Series-Build **1.0.2.1**. Auf anderen Builds funktioniert der Mod nicht: Er vergleicht vor jeder Änderung den Code des Spiels und lässt ihn unverändert, wenn er nicht übereinstimmt. Nur für den Einzelspieler |
-| **Runner** | Ein larp-basierter Runner: Larp More Better (getestet mit 0.9.1) oder LarpCity (getestet mit v1.4-rc.1). Vodka 0.7.6 wurde bis ExtendedShops 1.3.2 getestet. Das Setup findet auch andere larp-Forks und zeigt sie als ungetestet |
-| **[VISE](https://github.com/letilav0/VISE)** | **0.9.8** oder neuer. Mit einem älteren VISE wird der Mod noch geladen, fordert dich aber bei jedem Spielstart auf, VISE zu aktualisieren. Das Setup-Programm installiert oder aktualisiert VISE für dich |
+| **Runner** | Ein larp-basierter Runner, am besten Larp More Better. Was getestet wurde und was bei welchem Runner zu beachten ist, steht unter [Runner](#runner) |
+| **[VISE](https://github.com/letilav0/VISE)** | **0.9.8** oder neuer. Auf Larp More Better 0.9 nimm **1.1.0** oder neuer, mit einem älteren fehlt dort die Zeile im Pause-Menü. Mit einem VISE vor 0.9.8 wird der Mod noch geladen, fordert dich aber bei jedem Spielstart auf, es zu aktualisieren. Das Setup-Programm installiert oder aktualisiert VISE für dich |
 | **Andere Mod-Loader** | Der Mod ist nur mit VISE getestet. Andere Loader wie ViceHook (von Kerosene verwendet) sind ungetestet. Die Nutzung zusammen mit ExtendedShops geschieht auf eigene Gefahr und kann Fehler auslösen, zum Beispiel bei der Steuerung mit dem Controller |
 | **Optional** | `vise-menu.asi` (gehört zu VISE): dessen <kbd>F4</kbd>-Menü hat einen Eintrag, der das Menü des Mods öffnet |
 | **Speicherplatz** | Angepasste Kopien der NPC-Styles werden auf der Festplatte gespeichert. Bei **On demand** (Standard) sind das nur die Styles, die du trägst oder ansiehst. **All in advance** speichert alle Styles und braucht deutlich mehr Platz |
+
+### Runner
+
+| Runner | Getestet | Was du wissen solltest |
+|---|---|---|
+| **Larp More Better** | Ja, 0.9.1 mit VISE 1.1.0 | Version 0.9 lädt Mods aus dem Ordner mit der `larp.exe`, frühere Versionen aus `bin`. Starte das Setup noch einmal, wenn du von einer früheren Version aktualisierst. Die Zeile im Pause-Menü braucht VISE 1.1.0 oder neuer |
+| **LarpCity** | Ja, v1.4-rc.1, zuletzt mit ExtendedShops 1.3.0 | Mods liegen im Ordner `bin`. Der Mod steht still, solange das Pause-Menü offen ist. Wählst du sein Menü dort aus, kann es deshalb einen Moment später aufgehen |
+| **Vodka** | Nicht mehr, zuletzt 0.7.6 mit ExtendedShops 1.3.2 | Mods liegen neben der `vodka.exe`. Forks von Vodka sind ungetestet |
+| **Anachronic** und andere auf Basis von **Hustler** | Nein | Sie brauchen ExtendedShops 1.3.3 und VISE 1.0.0 oder neuer |
+| **Coroq**, **Kelvaroq** | Nein | VISE ist dort ein Script-Hook in einem eigenen Ordner. Entpacke den Download VISE-Kelvaroq, füge seine `vise_kelvaroq_hook.dll` im Tab Mods des Runners hinzu und wähle dann diesen Ordner im Setup. Das Setup installiert und aktualisiert VISE dort nicht |
+| **PengVIn** (Linux) | Nein | Die [Portierung für PengVIn](https://git.gtahub.st/pengvin-community/pengvin-community-mods) macht dessen Community. Bitte melde Probleme damit dort |
+| **Andere larp-Forks** | Nein | Sie sollten funktionieren. Das Setup kennt viele mit Namen und zeigt sie als ungetestet. Bei allen anderen hilft **Add folder** |
+
+Funktioniert etwas auf einem ungetesteten Runner nicht, [melde es bitte](#fehler-gefunden) mit Name und Version des
+Runners.
 
 ### Installieren
 
 1. `ExtendedShops-Setup-<version>.exe` aus dem [neuesten Release](https://github.com/iMex6K/ExtendedShops/releases/latest) herunterladen und starten.
 2. Deinen Runner auswählen. Das Setup durchsucht die üblichen Ordner. Einen anderen Ordner fügst du mit **Add folder**
-   hinzu. Bei Vodka wählst du den Ordner mit `vodka.exe`.
+   hinzu. Wähle den Ordner mit dem Programm des Runners.
 3. Die Übersicht prüfen. Sie zeigt die anderen Mods im Ordner, ob sie mit ExtendedShops funktionieren, und alles, was
    die Installation verhindert: Das Spiel läuft noch, Schreibrechte fehlen, der Speicherplatz reicht nicht oder VISE
    ist zu alt.
@@ -96,8 +111,9 @@ again**. [So funktioniert runners.ini](../tools/installer/README.md#finding-runn
 
 1. Das neueste [Release](https://github.com/iMex6K/ExtendedShops/releases/latest) herunterladen (oder selbst bauen,
    siehe [Selbst bauen](#selbst-bauen)).
-2. Den Inhalt des `bin`-Ordners in den `bin`-Ordner des Runners kopieren, dort, wo `vise.ini` liegt (bei Vodka der
-   Ordner mit `vodka.exe`, wo auch VISE hinkommt):
+2. Den Inhalt des `bin`-Ordners aus der Zip in den Ordner mit der `vise.ini` kopieren. Bei Larp More Better 0.9 ist das
+   der Ordner mit der `larp.exe`, bei den meisten anderen Runnern der `bin`-Ordner. Alle Pfade in dieser Anleitung
+   beginnen in diesem Ordner.
 
    ```
    bin\plugins\ExtendedShops.asi                 der Mod, wird von VISE geladen
@@ -115,7 +131,7 @@ again**. [So funktioniert runners.ini](../tools/installer/README.md#finding-runn
 </details>
 
 **Erster Start:** Der Mod fragt, wie du spielen willst (siehe [Deine Wahl](#deine-wahl)), und schreibt seine
-Einstellungen in `bin\plugins\ExtendedShops\ExtendedShops.ini`. Dann zu einem Friseur, Haarsalon, Nagelstudio,
+Einstellungen in `plugins\ExtendedShops\ExtendedShops.ini`. Dann zu einem Friseur, Haarsalon, Nagelstudio,
 Tattoostudio oder Kleidungsgeschäft gehen. NPC-Styles werden geladen, wenn der Shop sie zeigt, deshalb kann es einige
 Sekunden dauern, bis ein neuer Tab vollständig ist.
 
@@ -161,7 +177,7 @@ Sekunden dauern, bis ein neuer Tab vollständig ist.
 **Mit dem Setup:** Starte es noch einmal. Es behält deine Einstellungen, bietet zuerst an, sich selbst zu
 aktualisieren, und fragt nach, bevor es eine ältere Version über eine neuere legt.
 
-**Von Hand:** Spiel schließen und den `bin`-Ordner des Releases über die alten Dateien kopieren.
+**Von Hand:** Spiel schließen und den Inhalt des `bin`-Ordners aus dem Release über die alten Dateien kopieren.
 
 > [!IMPORTANT]
 > Neue Styles und neue Menüpunkte brauchen immer einen Neustart, weil sich die Item-Tabellen des Spiels nur einmal pro
@@ -177,7 +193,7 @@ offenes Shop-Menü wird nicht aktualisiert. Verlasse den Shop und betritt ihn wi
 
 Versionsnummern folgen [Semantic Versioning](https://semver.org), `MAJOR.MINOR.PATCH`: Die letzte Zahl steigt bei
 Fehlerbehebungen, die mittlere bei neuen Funktionen, die erste bei Änderungen, die nicht mit früheren Versionen
-kompatibel sind. Ein Testbuild trägt die Nummer des kommenden Releases und eine Build-Nummer, etwa `1.1.0-dev.51`, und
+kompatibel sind. Ein Testbuild trägt die Nummer des kommenden Releases und eine Build-Nummer, etwa `1.4.0-dev.5`, und
 gilt als älter als dieses Release. Update-Prüfung und Setup bieten nur Releases an, nie Testbuilds.
 
 </details>
@@ -189,10 +205,10 @@ gilt als älter als dieses Release. Update-Prüfung und Setup bieten nur Release
    besitzt. Kann ein Teil nicht ersetzt werden, erscheint eine Meldung. Danach das Spiel speichern. NPC-Styles und
    NPC-Kleidung, die noch in einem Spielstand stehen, kann das Spiel ohne den Mod nicht zeigen.
 2. Spiel schließen und **Uninstall ExtendedShops** starten (in Windows unter *Installierte Apps* oder
-   `bin\plugins\ExtendedShops\Uninstall ExtendedShops.exe`). Es sichert zuerst deine Spielstände. Deine Einstellungen
+   `plugins\ExtendedShops\Uninstall ExtendedShops.exe`). Es sichert zuerst deine Spielstände. Deine Einstellungen
    und angepassten Styles bleiben erhalten, wenn du nichts anderes wählst. Nach einer Installation von Hand:
-   `bin\plugins\ExtendedShops.asi`, den Ordner `bin\plugins\ExtendedShops\`,
-   `bin\scripts\ExtendedShops_pause_icon.luau` und den Ordner `bin\scripts\ExtendedShops\` löschen.
+   `plugins\ExtendedShops.asi`, den Ordner `plugins\ExtendedShops\`,
+   `scripts\ExtendedShops_pause_icon.luau` und den Ordner `scripts\ExtendedShops\` löschen.
 
 <a name="deine-wahl"></a>
 
@@ -405,7 +421,7 @@ Absturzes.
   Preise (Voreinstellung Lite) ist NPC-Kleidung kostenlos
 - **Ausziehen:** Zieh ein anderes Teil an. **Remove all styles of the mod** im Menü des Mods zieht alle NPC-Teile aus
   und ersetzt sie durch Kleidung des Spiels, die du besitzt. Gekaufte NPC-Teile behältst du
-- **Wardrobe Studio:** Solange Wardrobe Studio geladen ist, ist NPC-Kleidung deaktiviert. Bereits gekaufte Teile
+- **Leonida Outfitters** (früher Wardrobe Studio): Solange es geladen ist, ist NPC-Kleidung deaktiviert. Bereits gekaufte Teile
   [können aus deinem Spielstand verloren gehen](#andere-mods)
 - **Darstellungsfehler:** Nicht jedes Teil wurde im Spiel geprüft. Wenn ein Teil falsch aussieht, [melde es
   bitte](#fehler-gefunden). Sammle dafür mehrere Teile mit Namen in einem Bericht
@@ -948,7 +964,7 @@ Spieler werden können. Die Anleitung steht unter [Styles sortieren helfen](#sor
 
 ### Schalter
 
-Alle Einstellungen stehen in `bin\plugins\ExtendedShops\ExtendedShops.ini`, Abschnitt `[ExtendedShops]`. `1` bedeutet
+Alle Einstellungen stehen in `plugins\ExtendedShops\ExtendedShops.ini`, Abschnitt `[ExtendedShops]`. `1` bedeutet
 an, `0` bedeutet aus. Änderungen an der Datei gelten ab dem nächsten Spielstart.
 
 > [!NOTE]
@@ -971,7 +987,7 @@ an, `0` bedeutet aus. Änderungen an der Datei gelten ab dem nächsten Spielstar
 | `missing_tabs` | 1 | Mit `cross_character`: ein Shop bekommt auch die Tabs, die nur der Shop der anderen Figur hat |
 | `partner_tab` | 1 | Mit `missing_tabs`: die Styles der anderen Figur stehen in einem eigenen Tab (**Jason** / **Lucia**) statt zwischen deinen eigenen Styles |
 | `npc_styles` | 1 | NPC-Styles als zusätzliche Shop-Artikel |
-| `npc_clothing` | 1 | Die Kleidungsgeschäfte verkaufen Kleidung, die nur NPCs tragen, an den Ständern derselben Art und nur für die Figur, deren Körper sie passt. Hat ein Ständer ein eigenes Sortiment (`all_styles_everywhere` `0` oder `own_range_tabs`), verkauft ein Laden nur Teile, die zu seinem Stil passen; Uniformen und Arbeitskleidung gibt es dann in den Secondhandläden. Deaktiviert, solange Wardrobe Studio geladen ist |
+| `npc_clothing` | 1 | Die Kleidungsgeschäfte verkaufen Kleidung, die nur NPCs tragen, an den Ständern derselben Art und nur für die Figur, deren Körper sie passt. Hat ein Ständer ein eigenes Sortiment (`all_styles_everywhere` `0` oder `own_range_tabs`), verkauft ein Laden nur Teile, die zu seinem Stil passen; Uniformen und Arbeitskleidung gibt es dann in den Secondhandläden. Deaktiviert, solange Leonida Outfitters (Wardrobe Studio) geladen ist |
 | `clothing_sort_by_cut` | 1 | Sortiert die NPC-Kleidung an einem Ständer so, dass alle Farben und Muster eines Teils nebeneinander stehen |
 | `clothing_colours_in_tile` | 1 | Alle Farben und Muster eines Teils der NPC-Kleidung teilen sich eine Kachel. V (Controller: View) oder Bild auf / Bild ab wechselt zwischen ihnen |
 | `clothing_look_tabs` | 0 | Die Ständer mit der meisten NPC-Kleidung bekommen Tabs: All (die Teile des Ladens, dann alle NPC-Teile), Casual, Sport, Swim, Going Out, Work, Street und Story. Der Tab richtet sich nach den NPCs, die das Teil tragen. Braucht einen Neustart des Spiels |
@@ -1090,16 +1106,16 @@ allen Texten an und öffnet ihren Ordner. Änderungen an der Datei erscheinen so
 
 ### Logo und Symbol
 
-`logo.png` und `symbol.png` in `bin\plugins\ExtendedShops\` lassen sich durch eigene Bilder ersetzen (PNG,
+`logo.png` und `symbol.png` in `plugins\ExtendedShops\` lassen sich durch eigene Bilder ersetzen (PNG,
 quadratisch, transparent, höchstens 512 × 512). Eine geänderte Datei gilt ab dem nächsten Spielstart. Updates ersetzen
 dein eigenes Bild nicht. Um das Original wiederherzustellen, lösche deine Datei und installiere den Mod noch einmal.
 Quelle und Generator des Logos liegen in [`assets/logo`](../assets/logo).
 
 ### Dateien
 
-Alle Dateien des Mods liegen in `bin\plugins\ExtendedShops\`. Direkt in diesem Ordner liegen die Einstellungen, das
-Haupt-Log und die Dateien des Setups, alle anderen Dateien in Unterordnern. Dateien aus Versionen vor 1.1.0 werden
-beim ersten Start dorthin verschoben und nicht gelöscht. **Help > Open the mod folder** im Menü des Mods öffnet den
+Alle Dateien des Mods liegen in `plugins\ExtendedShops\`. Direkt in diesem Ordner liegen die Einstellungen, das
+Haupt-Log und die Dateien des Setups, alle anderen Dateien in Unterordnern.
+**Help > Open the mod folder** im Menü des Mods öffnet den
 Ordner.
 
 <details>
@@ -1117,7 +1133,7 @@ Ordner.
 | Ordner `reports\` | Dateien zum Lesen oder Einschicken: `ExtendedShops_report_<Zeit>.zip` und `ExtendedShops_worn_styles.txt` von der Seite Help, `exports\ExtendedShops_sorting_<Zeit>.txt` von der Seite Styles |
 | Ordner `update\` | Das Update im Spiel: das geladene Setup, sein Installations-Log und `backup-<Version>\` (eine Kopie deiner Dateien von vor dem Update) |
 | Ordner `dev\` | Nur mit `developer=1`: Dumps und Tabellen der Entwickler-Werkzeuge |
-| `before-1.1.0\` in einem Ordner | Nur wenn das Update auf 1.1.0 eine Datei doppelt fand (die alte oben und eine neuere in ihrem Ordner): die alte liegt dort. Nichts darin wird benutzt; lösch es, wenn alles läuft |
+| `before-1.1.0\` in einem Ordner | Übrig vom Update einer sehr alten Version. Nichts darin wird benutzt, du kannst es löschen |
 | `logo.png`, `symbol.png` | Kachelbild und Symbol |
 | `installed.txt`, `Uninstall ExtendedShops.exe` | Vom Setup-Programm: die Liste der installierten Dateien und der Uninstaller |
 
@@ -1329,7 +1345,13 @@ des Setups und auf der Menüseite **Help**.
 | **[Protagonist Swap](#protagonist-swap)** | Ja, mit zwei Einstellungen | Play as ist deaktiviert |
 | **[Modmee](#modmee)** | Teilweise | Kann gekaufte Styles entfernen, Play as ist deaktiviert |
 | **[Kerosene](#kerosene)** | Auf eigene Gefahr, es nutzt einen anderen Mod-Loader | Body Shape hat kaum oder keine Wirkung, solange du als andere Figur spielst |
-| **[Wardrobe Studio](#wardrobe-studio)** | Ja | NPC-Kleidung ist deaktiviert |
+| **[Leonida Outfitters](#wardrobe-studio)** (früher Wardrobe Studio) | Ja | NPC-Kleidung ist deaktiviert |
+
+### Mods, die ohne weitere Einstellungen funktionieren
+
+Diese wurden zusammen mit ExtendedShops ausprobiert: **PandaMart**, **SkipPlayerSelect**, **FlyingCars**,
+**vi-vignette** und die Plugins, die mit VISE kommen. Auch ein Mod, der hier fehlt, macht meist keine Probleme. Das
+Setup zeigt ihn als nicht getestet.
 
 ### Wie sich ExtendedShops bei jedem anderen Mod verhält
 
@@ -1342,7 +1364,12 @@ des Setups und auf der Menüseite **Help**.
   [Play as](#play-as), behält ExtendedShops den Körper der gewählten Figur bei, und die Regler haben kaum oder keine
   Wirkung. Das ist so vorgesehen.
 - **Mods, die dieselben Spielfunktionen ändern**, etwa die Textsuche: ExtendedShops ruft auch deren Änderungen auf.
-- **Andere Mod-Loader:** ExtendedShops ist nur mit VISE getestet. Andere Loader nutzt du auf eigene Gefahr.
+- **Kleidung anderer Mods**, die sie über VISE hinzufügen, lässt sich neben ExtendedShops kaufen.
+- **Tabs anderer Mods** in den Shops bleiben bei der Figur, für die der Mod sie gemacht hat.
+- **Pause-Menü:** Dort ist Platz für vier Zeilen von Mods. Belegen andere Mods alle, findest du ExtendedShops unter
+  **VISE Plugins**.
+- **Andere Mod-Loader** (zum Beispiel ViceHook, LuzHook, VIper und ScriptHook VI): ExtendedShops ist nur mit VISE
+  getestet. Andere Loader nutzt du auf eigene Gefahr.
 - **vise-menu** ist optional. Sein <kbd>F4</kbd>-Menü hat einen Eintrag, der das Menü des Mods öffnet.
 
 <a name="protagonist-swap"></a>
@@ -1401,8 +1428,7 @@ nötig.
 - **Gesichter:** ExtendedShops [passt die Styles](#passend-für-deinen-körper) an die Gesichter von Modmee-Figuren an.
 - **[Play as](#play-as)** ist deaktiviert, solange Modmee geladen ist, weil beide Mods Jason und Lucia einen anderen
   Look geben. Die dort gewählte Figur bleibt gespeichert und wird ohne Modmee wieder verwendet.
-- **Körper-Regler:** ExtendedShops 1.3.0 schaltet sie ab. In späteren Versionen ist das behoben.
-- **Importierte Figuren:** ExtendedShops 1.3.2 und älter blockiert sie. In späteren Versionen ist das behoben.
+- **Importierte Figuren** brauchen ExtendedShops 1.3.3 oder neuer.
 
 <a name="kerosene"></a>
 
@@ -1421,8 +1447,7 @@ eigenen Loader von ViceHook neben VISE nutzt du auf eigene Gefahr.
 - **Heavy Weight**, eine Erweiterung für Kerosene, ändert denselben Körper. Dafür gilt das Gleiche. Nachdem du Play as
   genutzt hast, wirken seine Fettstufen eventuell nur teilweise. Lade in dem Fall einen Spielstand. Ein Neustart des
   Spiels ist nicht nötig.
-- **Body Shape ist gesperrt:** ExtendedShops 1.3.0 schaltet Body Shape und Heavy Weight ab. In späteren Versionen ist
-  das behoben. Aktualisiere ExtendedShops und starte das Spiel neu.
+- **Body Shape ist gesperrt:** Aktualisiere ExtendedShops und starte das Spiel neu.
 - **ExtendedShops startet nicht mehr:** Die Loader von VISE und Kerosene heißen beide `xinput1_4.dll`. Ersetzt der
   Installer von Kerosene die Datei von VISE, startet VISE nicht mehr. Die ersetzte Datei liegt im Ordner
   `Kerosene-backup`.
@@ -1431,13 +1456,18 @@ eigenen Loader von ViceHook neben VISE nutzt du auf eigene Gefahr.
 
 <a name="wardrobe-studio"></a>
 
-## Wardrobe Studio
+## Leonida Outfitters
 
-Solange **Wardrobe Studio** geladen ist, ist [NPC-Kleidung](#npc-kleidung) deaktiviert. Haare, Bärte, Tattoos und alle
+Solange **Leonida Outfitters** geladen ist, ist [NPC-Kleidung](#npc-kleidung) deaktiviert. Der Mod hieß früher
+Wardrobe Studio, und so heißt er auch noch im Menü von ExtendedShops. Haare, Bärte, Tattoos und alle
 anderen Styles sind nicht betroffen.
 
-Bereits gekaufte NPC-Kleidung kann aus deinem Spielstand verloren gehen, wenn Wardrobe Studio das Teil nicht selbst
-enthält. Behalte eine Kopie deines Spielstands von vor der Installation von Wardrobe Studio.
+Bereits gekaufte NPC-Kleidung kann aus deinem Spielstand verloren gehen, wenn Leonida Outfitters das Teil nicht
+selbst enthält. Behalte eine Kopie deines Spielstands von vor der Installation.
+
+Getestet wurde ExtendedShops mit Leonida Outfitters 2.1.0: Laden, Spielen und ein Friseurbesuch als Lucia. Die
+Kleidungsgeschäfte und das Spielen als Jason wurden nicht getestet. Die eigenen Tabs des Mods beim Friseur, etwa Body
+Hair, gehören nicht zu ExtendedShops.
 
 <a name="hilfe"></a>
 
@@ -1445,19 +1475,21 @@ enthält. Behalte eine Kopie deines Spielstands von vor der Installation von War
 
 ### Der Mod startet nicht
 
-1. Öffne `vise.log` im `bin`-Ordner des Runners (bei Vodka neben `vodka.exe`). Dort stehen die Plugins, die VISE geladen
+1. Öffne `vise.log` im Ordner mit der `vise.ini`: bei Larp More Better 0.9 der Ordner mit der `larp.exe`, bei den
+   meisten anderen Runnern der `bin`-Ordner. Dort stehen die Plugins, die VISE geladen
    hat.
 2. Gibt es keine `vise.log`, ist VISE in diesem Runner nicht installiert. Starte das Setup noch einmal und wähle die
    Installation von VISE.
-3. Steht `ExtendedShops.asi` nicht in der Liste, liegt der Mod im falschen Ordner. Verschiebe ihn in den Ordner
+3. Starte das Setup nach einem Update auf Larp More Better 0.9 noch einmal. Diese Version lädt Mods aus einem anderen
+   Ordner als vorher.
+4. Steht `ExtendedShops.asi` nicht in der Liste, liegt der Mod im falschen Ordner. Verschiebe ihn in den Ordner
    `plugins` neben der `vise.ini`.
-4. Steht er in der Liste, funktioniert aber nicht, prüfe den Build des Spiels. Der Mod läuft nur auf 1.0.2.1.
+5. Steht er in der Liste, funktioniert aber nicht, prüfe den Build des Spiels. Der Mod läuft nur auf 1.0.2.1.
 
 ### Das Setup findet deinen Runner nicht
 
-Drück **Add folder** und wähl den Ordner mit dem Programm des Runners, bei Vodka den mit `vodka.exe`. AmericasLauncher
-legt seine Runner in `%LOCALAPPDATA%\AmericasLauncher\sources\` ab; hat er Vodka selbst gebaut, liegt das Programm im
-Unterordner `target\release`.
+Drück **Add folder** und wähl den Ordner mit dem Programm des Runners. AmericasLauncher legt seine Runner in
+`%LOCALAPPDATA%\AmericasLauncher\sources\` ab.
 
 ### ExtendedShops fehlt im Pause-Menü
 
@@ -1469,7 +1501,7 @@ VISE 0.9.8 oder neuer, auf Larp More Better 0.9 VISE 1.1.0 oder neuer. Das Setup
 | Was du siehst | Was du tun kannst |
 |---|---|
 | Ein Tab ist leer oder kurz | NPC-Styles werden geladen, wenn der Shop sie zeigt. Warte einige Sekunden, schließe dann das Menü und öffne es wieder |
-| Keine NPC-Kleidung im Laden | NPC-Kleidung hängt an den Ständern bei den Teilen des Ladens, siehe [Wo du NPC-Kleidung findest](#npc-kleidung-staender). Prüfe, ob **NPC clothing** an ist (Menüseite **Shops**) und dass Wardrobe Studio nicht geladen ist |
+| Keine NPC-Kleidung im Laden | NPC-Kleidung hängt an den Ständern bei den Teilen des Ladens, siehe [Wo du NPC-Kleidung findest](#npc-kleidung-staender). Prüfe, ob **NPC clothing** an ist (Menüseite **Shops**) und dass Leonida Outfitters (Wardrobe Studio) nicht geladen ist |
 | Ein Shop hat nur einen Teil der Styles | In der Voreinstellung Immersive hat jeder Shop sein eigenes Sortiment. Schalte auf der Seite **Shops** **Everything in every shop** ein |
 | Ein Style schwebt oder sitzt an der falschen Stelle | Prüfe, ob **Fit NPC styles** an ist; die Voreinstellung Lite schaltet es aus. Passt der Style trotzdem nicht, melde ihn im Shop mit <kbd>Strg</kbd> + <kbd>Umschalt</kbd> + <kbd>C</kbd> oder <kbd>R3</kbd> + Steuerkreuz runter. Der Mod passt ihn dann neu an |
 
@@ -1498,9 +1530,9 @@ Besteht das Problem weiter, prüfe die [bekannten Probleme](#bekannte-probleme) 
 - **Einige Styles passen nicht richtig.** Haare können schweben oder in den Kopf ragen, und Grillz können an der
   falschen Stelle sitzen. Bitte [melde](#fehler-gefunden) Styles, die nicht passen.
 - **Einige NPC-Kleidung wird falsch dargestellt.** Ein Teil kann eine Stelle des Körpers verdecken oder unsichtbar
-  sein, und manche Hemden stechen durch eine Jacke. Nicht alle der 27.800 Teile wurden im Spiel geprüft. In einer
-  Umkleide oder am Kleiderschrank kannst du ein Teil ausziehen. Bitte [melde](#fehler-gefunden) solche Teile und sammle
-  mehrere davon, mit Namen, in einem Bericht.
+  sein, und kleine Stellen eines Oberteils können durch eine Jacke stechen. Nicht alle der 27.800 Teile wurden im
+  Spiel geprüft. In einer Umkleide oder am Kleiderschrank kannst du ein Teil ausziehen. Bitte
+  [melde](#fehler-gefunden) solche Teile und sammle mehrere davon, mit Namen, in einem Bericht.
 - **Eine ausgeblendete Jacke wird beim Kauf eines Hemds ausgezogen.** Blendest du deine Jacke im Laden aus und kaufst
   dann ein Hemd, trägst du die Jacke danach nicht mehr. Das Spiel macht das bei seinen eigenen Hemden genauso. Blende
   die Jacke vor dem Kauf wieder ein oder ziehe sie am Kleiderschrank wieder an.
@@ -1509,7 +1541,7 @@ Besteht das Problem weiter, prüfe die [bekannten Probleme](#bekannte-probleme) 
   Spiels an und speichere, bevor du den Mod deinstallierst.
 - **Ohrpiercings gehen ab, solange eine Maske die Ohren bedeckt.** Das Spiel zeigt nie beides. NPC-Piercing-Sets und
   Piercings am Ohrläppchen kommen zurück, wenn du die Maske abnimmst.
-- **Einige der neuen NPC-Tattoos zeigen nichts.** Nicht alle der 1.000 neuen Tattoos wurden im Spiel geprüft. Bitte
+- **Einige NPC-Tattoos zeigen nichts.** Nicht alle der 3.000 Tattoos wurden im Spiel geprüft. Bitte
   [melde](#fehler-gefunden) Kacheln ohne Tattoo.
 
 <a name="fehler-gefunden"></a>
@@ -1552,7 +1584,7 @@ Dein Windows-Benutzername in Pfaden und der Computername werden durch `<user>` u
 
 [Issue öffnen](https://github.com/iMex6K/ExtendedShops/issues/new?template=bug_report.yml) und dazulegen:
 
-1. `ExtendedShops.log` und den Ordner `logs` aus `bin\plugins\ExtendedShops\`, dazu `bin\vise.log`. Nach einem Absturz
+1. `ExtendedShops.log` und den Ordner `logs` aus `plugins\ExtendedShops\`, dazu `vise.log`. Nach einem Absturz
    auch die `.previous.log`-Dateien, weil der nächste Start neue Logs beginnt.
 2. Die Version des Mods (erste Zeile im Log) und welche anderen Mods und Skripte du nutzt.
 3. Was du gemacht hast, was du erwartet hast, und einen Screenshot, wenn das Problem im Spiel zu sehen ist.

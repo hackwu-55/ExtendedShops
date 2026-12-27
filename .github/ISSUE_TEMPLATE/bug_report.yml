@@ -29,9 +29,9 @@ body:
     attributes:
       label: Report zip with the logs
       description: >
-        Paste the zip here with Ctrl+V or drag it in. It is in bin\plugins\ExtendedShops\reports\. A screenshot does not
-        replace it. If the mod's menu does not open, attach these files from bin\plugins\ExtendedShops\ instead:
-        ExtendedShops.log, the logs folder as a zip and, after a crash, the .previous.log files. bin\vise.log helps too.
+        Paste the zip here with Ctrl+V or drag it in. It is in plugins\ExtendedShops\reports\. A screenshot does not
+        replace it. If the mod's menu does not open, attach these files from plugins\ExtendedShops\ instead:
+        ExtendedShops.log, the logs folder as a zip and, after a crash, the .previous.log files. vise.log helps too.
       placeholder: "Drag ExtendedShops_report_....zip in here. If you have no logs, write why."
     validations:
       required: true

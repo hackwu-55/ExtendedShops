@@ -56,16 +56,15 @@ saved with your game. You can also play as one of over 200 story characters.
 
 **New in version 1.3**
 
-- **About 1,000 more NPC tattoos** in the tattoo studios, with 1.3.2
-- **NPC clothing** in the clothing stores
+- **NPC clothing** in the clothing stores, on the racks of its kind
 - **[Play as](https://github.com/iMex6K/ExtendedShops/wiki/Features#play-as)** one of more than 200 story characters: their face and body, your clothes, styles, money and save
 - **A new menu** with your character in the middle, a page for what each shop sells, and keys you can change
 - **Shop tiles in a 3 x 3 grid**, and names like "Wavy Lob" instead of "NPC Hairstyle 17"
 - **Brows and lashes** of all NPCs, and two-tone grillz in 8 colour combinations
 - **Menu in English, German or French**, and you can add your own language
-- **NPC styles are fitted to your character** when you wear or preview them, instead of all at once
-- **Repair for an invisible character after loading:** runs automatically. If needed, use **Repair invisible
-  character** on the menu page **Help**
+- **Styles and clothes are fitted** to your character when you wear or preview them, clothes also to everyone you play
+  as
+- **About 1,000 more NPC tattoos**, and the tattoo studio ties back long hair so that you see the face, neck and ears
 
 The full list is in the [changelog](docs/CHANGELOG.md).
 
@@ -85,8 +84,8 @@ The full list is in the [changelog](docs/CHANGELOG.md).
 | You need | |
 |---|---|
 | **Game** | GTA VI build 1.0.2.1. The mod does not work on other builds. Single player only |
-| **Runner** | A larp-based runner. Tested on Larp More Better 0.9.1 and LarpCity v1.4-rc.1. Vodka 0.7.6 was tested up to ExtendedShops 1.3.2 |
-| **VISE** | 0.9.8 or newer; the setup can install it |
+| **Runner** | A larp-based runner. Tested on Larp More Better 0.9.1 and LarpCity v1.4-rc.1, others are untested. [What to know about each runner](https://github.com/iMex6K/ExtendedShops/wiki/Installation#runners) |
+| **VISE** | 0.9.8 or newer (1.1.0 for the pause menu row on Larp More Better 0.9); the setup can install it |
 | **Other mod loaders** | Only VISE is tested. ViceHook (Kerosene) and others are used at your own risk and can cause bugs |
 
 <a name="virus-scanner"></a>
@@ -101,7 +100,8 @@ The full list is in the [changelog](docs/CHANGELOG.md).
 <details>
 <summary><b>Install by hand, update, uninstall</b></summary>
 
-- **By hand:** copy the `bin` folder from the zip into your runner's `bin` folder, the one with `vise.ini`.
+- **By hand:** copy the contents of the zip's `bin` folder into the folder with `vise.ini`. On Larp More Better 0.9 this
+  is the folder with `larp.exe`, on most other runners the `bin` folder.
   [File list](https://github.com/iMex6K/ExtendedShops/wiki/Installation#install)
 - **Update:** the mod shows a message at game start when a new release is available. **Start update** downloads,
   checks and installs it. You can also run the setup again. Your settings are kept. New styles need a game restart.
@@ -188,8 +188,9 @@ another mod gives your character.
   look. This requires an update of Modmee. [More](https://github.com/iMex6K/ExtendedShops/wiki/Modmee)
 - **Kerosene:** uses another mod loader, so you use it at your own risk. Its Body Shape sliders have little or no effect
   while you use Play as. [More](https://github.com/iMex6K/ExtendedShops/wiki/Kerosene)
-- **Wardrobe Studio:** NPC clothing is disabled while it is loaded. [More](https://github.com/iMex6K/ExtendedShops/wiki/Wardrobe-Studio)
+- **Leonida Outfitters** (formerly Wardrobe Studio): NPC clothing is disabled while it is loaded. [More](https://github.com/iMex6K/ExtendedShops/wiki/Wardrobe-Studio)
 - **Play as** is disabled while Protagonist Swap or Modmee is loaded.
+- **Without further settings:** PandaMart, SkipPlayerSelect, FlyingCars and vi-vignette.
 - **All other mods:** [Other mods in the wiki](https://github.com/iMex6K/ExtendedShops/wiki/Other-mods)
 
 <a name="known-issues"></a>
@@ -198,10 +199,10 @@ another mod gives your character.
 
 - **Some styles do not fit correctly.** Hair can float or clip into the head, and grillz can be in the wrong place.
   Please [report](#found-a-bug) styles that do not fit.
-- **Some NPC clothing is displayed incorrectly.** A piece can hide part of the body or be invisible, and some shirts
-  poke through a jacket. Not all of the 27,800 pieces have been checked in the game. To take a piece off, use a
-  changing room or the wardrobe. Please [report](#found-a-bug) such pieces and collect several of them, with their
-  names, in one report.
+- **Some NPC clothing is displayed incorrectly.** A piece can hide part of the body or be invisible, and small spots
+  of a top can show through a jacket. Not all of the 27,800 pieces have been checked in the game. To take a piece off,
+  use a changing room or the wardrobe. Please [report](#found-a-bug) such pieces and collect several of them, with
+  their names, in one report.
 - **A hidden jacket comes off when you buy a shirt.** If you hide your jacket in the store and then buy a shirt, you no
   longer wear the jacket. The game does the same with its own shirts. Show the jacket before you buy, or put it on again
   at the wardrobe.
@@ -210,7 +211,7 @@ another mod gives your character.
   the game instead and save.
 - **Ear piercings come off while a mask covers the ears.** The game never shows both. NPC piercing sets and ear lobe
   piercings come back when you take the mask off.
-- **Some of the new NPC tattoos show nothing.** Not all of the 1,000 new tattoos have been checked in the game. Please
+- **Some NPC tattoos show nothing.** Not all of the 3,000 tattoos have been checked in the game. Please
   [report](#found-a-bug) tiles without a tattoo.
 
 <a name="upcoming"></a>
@@ -243,14 +244,14 @@ reports](https://github.com/iMex6K/ExtendedShops/wiki/Report-a-bug)
 
 | | |
 |---|---|
-| **[Installation](https://github.com/iMex6K/ExtendedShops/wiki/Installation)** | Requirements, install by hand, update, uninstall |
+| **[Installation](https://github.com/iMex6K/ExtendedShops/wiki/Installation)** | Requirements, runners, install by hand, update, uninstall |
 | **[Presets](https://github.com/iMex6K/ExtendedShops/wiki/Presets)** | The four presets compared |
 | **[Features](https://github.com/iMex6K/ExtendedShops/wiki/Features)** | Shops, NPC styles, NPC clothing, Play as, fitting, random look, removing styles |
 | **[NPC clothing](https://github.com/iMex6K/ExtendedShops/wiki/NPC-clothing-racks)** | Every rack with NPC clothing and the stores that have it |
 | **[Settings](https://github.com/iMex6K/ExtendedShops/wiki/Settings)** | The mod's menu page by page, every ini switch, texts, files, logs |
 | **[Screenshots](https://github.com/iMex6K/ExtendedShops/wiki/Screenshots)** | Pictures from the game |
 | **[Troubleshooting](https://github.com/iMex6K/ExtendedShops/wiki/Troubleshooting)** | Menu does not open, tab is empty, style is missing, restoring a save |
-| **[Other mods](https://github.com/iMex6K/ExtendedShops/wiki/Other-mods)** | How ExtendedShops works with every other mod, and a page each for [Protagonist Swap](https://github.com/iMex6K/ExtendedShops/wiki/Protagonist-Swap), [Modmee](https://github.com/iMex6K/ExtendedShops/wiki/Modmee), [Kerosene](https://github.com/iMex6K/ExtendedShops/wiki/Kerosene) and [Wardrobe Studio](https://github.com/iMex6K/ExtendedShops/wiki/Wardrobe-Studio) |
+| **[Other mods](https://github.com/iMex6K/ExtendedShops/wiki/Other-mods)** | How ExtendedShops works with every other mod, and a page each for [Protagonist Swap](https://github.com/iMex6K/ExtendedShops/wiki/Protagonist-Swap), [Modmee](https://github.com/iMex6K/ExtendedShops/wiki/Modmee), [Kerosene](https://github.com/iMex6K/ExtendedShops/wiki/Kerosene) and [Leonida Outfitters](https://github.com/iMex6K/ExtendedShops/wiki/Wardrobe-Studio) |
 | **[Sort the styles](https://github.com/iMex6K/ExtendedShops/wiki/Help-sort-styles)** | Put styles into the right tabs, find copies, send in your sorting |
 | **[Translate the mod](https://github.com/iMex6K/ExtendedShops/wiki/Translate-the-mod)** | Add your language to the menu, no programming needed |
 | **[For modders](https://github.com/iMex6K/ExtendedShops/wiki/For-modders)** | How it works, [modding notes](docs/modding-notes.md), [mod API](https://github.com/iMex6K/ExtendedShops/wiki/Mod-API), [all styles](docs/styles), building |

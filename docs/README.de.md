@@ -57,17 +57,17 @@ Story-Figuren spielen.
 
 **Neu in Version 1.3**
 
-- **Rund 1.000 weitere NPC-Tattoos** in den Tattoo-Studios, seit 1.3.2
-- **NPC-Kleidung** in den Kleidungsgeschäften
+- **NPC-Kleidung** in den Kleidungsgeschäften, an den Ständern ihrer Art
 - **[Play as](https://github.com/iMex6K/ExtendedShops/wiki/Funktionen#play-as):** Spiel als eine von über 200 Story-Figuren, mit ihrem Gesicht und Körper, aber deiner Kleidung,
   deinen Styles, deinem Geld und deinem Spielstand
 - **Ein neues Menü** mit deiner Figur in der Mitte, einer Seite für das Sortiment jedes Shops und Tasten, die du ändern kannst
 - **Shop-Kacheln im 3-x-3-Raster** und Namen wie "Wavy Lob" statt "NPC Hairstyle 17"
 - **Brauen und Wimpern** aller NPCs und zweifarbige Grillz in 8 Farbkombinationen
 - **Menü auf Englisch, Deutsch oder Französisch**, eigene Sprachen kannst du ergänzen
-- **NPC-Styles werden an deine Figur angepasst**, wenn du sie trägst oder ansiehst, statt alle auf einmal
-- **Reparatur für eine unsichtbare Figur nach dem Laden:** läuft automatisch. Falls nötig, nutze **Repair invisible
-  character** auf der Menüseite **Help**
+- **Styles und Kleidung werden an deine Figur angepasst**, wenn du sie trägst oder ansiehst, Kleidung auch an jede
+  Figur, als die du spielst
+- **Rund 1.000 weitere NPC-Tattoos**, und das Tattoostudio bindet lange Haare zurück, damit du Gesicht, Hals und Ohren
+  siehst
 
 Die ganze Liste steht im [Changelog](CHANGELOG.md) (englisch).
 
@@ -88,8 +88,8 @@ Die ganze Liste steht im [Changelog](CHANGELOG.md) (englisch).
 | Du brauchst | |
 |---|---|
 | **Spiel** | GTA VI Build 1.0.2.1. Auf anderen Builds funktioniert der Mod nicht. Nur für den Einzelspieler |
-| **Runner** | Einen larp-basierten Runner. Getestet mit Larp More Better 0.9.1 und LarpCity v1.4-rc.1. Vodka 0.7.6 wurde bis ExtendedShops 1.3.2 getestet |
-| **VISE** | 0.9.8 oder neuer; das Setup kann es installieren |
+| **Runner** | Einen larp-basierten Runner. Getestet mit Larp More Better 0.9.1 und LarpCity v1.4-rc.1, andere sind ungetestet. [Was du über die einzelnen Runner wissen solltest](https://github.com/iMex6K/ExtendedShops/wiki/Installieren#runner) |
+| **VISE** | 0.9.8 oder neuer (1.1.0 für die Zeile im Pause-Menü auf Larp More Better 0.9); das Setup kann es installieren |
 | **Andere Mod-Loader** | Nur VISE ist getestet. ViceHook (Kerosene) und andere nutzt du auf eigene Gefahr, sie können Fehler auslösen |
 
 <a name="virenscanner"></a>
@@ -104,8 +104,8 @@ Die ganze Liste steht im [Changelog](CHANGELOG.md) (englisch).
 <details>
 <summary><b>Von Hand installieren, aktualisieren, deinstallieren</b></summary>
 
-- **Von Hand:** den `bin`-Ordner aus der Zip in den `bin`-Ordner deines Runners kopieren, dort, wo `vise.ini`
-  liegt. [Dateiliste](https://github.com/iMex6K/ExtendedShops/wiki/Installieren#installieren)
+- **Von Hand:** den Inhalt des `bin`-Ordners aus der Zip in den Ordner mit der `vise.ini` kopieren. Bei Larp More
+  Better 0.9 ist das der Ordner mit der `larp.exe`, bei den meisten anderen Runnern der `bin`-Ordner. [Dateiliste](https://github.com/iMex6K/ExtendedShops/wiki/Installieren#installieren)
 - **Aktualisieren:** Wenn ein neues Release verfügbar ist, zeigt der Mod beim Spielstart eine Meldung. **Start
   update** lädt es herunter, prüft und installiert es. Du kannst auch das Setup noch einmal starten. Deine
   Einstellungen bleiben erhalten. Neue Styles brauchen einen Neustart des Spiels.
@@ -195,8 +195,9 @@ keinen Look, den ein anderer Mod deiner Figur gibt.
   [Mehr](https://github.com/iMex6K/ExtendedShops/wiki/Mit-Modmee)
 - **Kerosene:** nutzt einen anderen Mod-Loader, du verwendest es also auf eigene Gefahr. Seine Regler unter Body Shape
   haben kaum oder keine Wirkung, solange du Play as nutzt. [Mehr](https://github.com/iMex6K/ExtendedShops/wiki/Mit-Kerosene)
-- **Wardrobe Studio:** NPC-Kleidung ist deaktiviert, solange es geladen ist. [Mehr](https://github.com/iMex6K/ExtendedShops/wiki/Mit-Wardrobe-Studio)
+- **Leonida Outfitters** (früher Wardrobe Studio): NPC-Kleidung ist deaktiviert, solange es geladen ist. [Mehr](https://github.com/iMex6K/ExtendedShops/wiki/Mit-Wardrobe-Studio)
 - **Play as** ist deaktiviert, solange Protagonist Swap oder Modmee geladen ist.
+- **Ohne weitere Einstellungen:** PandaMart, SkipPlayerSelect, FlyingCars und vi-vignette.
 - **Alle anderen Mods:** [Andere Mods im Wiki](https://github.com/iMex6K/ExtendedShops/wiki/Andere-Mods)
 
 <a name="bekannte-probleme"></a>
@@ -206,9 +207,9 @@ keinen Look, den ein anderer Mod deiner Figur gibt.
 - **Einige Styles passen nicht richtig.** Haare können schweben oder in den Kopf ragen, und Grillz können an der
   falschen Stelle sitzen. Bitte [melde](#fehler-gefunden) Styles, die nicht passen.
 - **Einige NPC-Kleidung wird falsch dargestellt.** Ein Teil kann eine Stelle des Körpers verdecken oder unsichtbar
-  sein, und manche Hemden stechen durch eine Jacke. Nicht alle der 27.800 Teile wurden im Spiel geprüft. In einer
-  Umkleide oder am Kleiderschrank kannst du ein Teil ausziehen. Bitte [melde](#fehler-gefunden) solche Teile und sammle
-  mehrere davon, mit Namen, in einem Bericht.
+  sein, und kleine Stellen eines Oberteils können durch eine Jacke stechen. Nicht alle der 27.800 Teile wurden im
+  Spiel geprüft. In einer Umkleide oder am Kleiderschrank kannst du ein Teil ausziehen. Bitte
+  [melde](#fehler-gefunden) solche Teile und sammle mehrere davon, mit Namen, in einem Bericht.
 - **Eine ausgeblendete Jacke wird beim Kauf eines Hemds ausgezogen.** Blendest du deine Jacke im Laden aus und kaufst
   dann ein Hemd, trägst du die Jacke danach nicht mehr. Das Spiel macht das bei seinen eigenen Hemden genauso. Blende
   die Jacke vor dem Kauf wieder ein oder ziehe sie am Kleiderschrank wieder an.
@@ -217,7 +218,7 @@ keinen Look, den ein anderer Mod deiner Figur gibt.
   Spiels an und speichere, bevor du den Mod deinstallierst.
 - **Ohrpiercings gehen ab, solange eine Maske die Ohren bedeckt.** Das Spiel zeigt nie beides. NPC-Piercing-Sets und
   Piercings am Ohrläppchen kommen zurück, wenn du die Maske abnimmst.
-- **Einige der neuen NPC-Tattoos zeigen nichts.** Nicht alle der 1.000 neuen Tattoos wurden im Spiel geprüft. Bitte
+- **Einige NPC-Tattoos zeigen nichts.** Nicht alle der 3.000 Tattoos wurden im Spiel geprüft. Bitte
   [melde](#fehler-gefunden) Kacheln ohne Tattoo.
 
 <a name="geplant"></a>
@@ -250,7 +251,7 @@ Fehlerberichten](https://github.com/iMex6K/ExtendedShops/wiki/Fehler-melden)
 
 | | |
 |---|---|
-| **[Installieren](https://github.com/iMex6K/ExtendedShops/wiki/Installieren)** | Voraussetzungen, von Hand installieren, aktualisieren, deinstallieren |
+| **[Installieren](https://github.com/iMex6K/ExtendedShops/wiki/Installieren)** | Voraussetzungen, Runner, von Hand installieren, aktualisieren, deinstallieren |
 | **[Voreinstellungen](https://github.com/iMex6K/ExtendedShops/wiki/Voreinstellungen)** | Die vier Voreinstellungen im Vergleich |
 | **[Funktionen](https://github.com/iMex6K/ExtendedShops/wiki/Funktionen)** | Shops, NPC-Styles, NPC-Kleidung, Play as, Anpassen, Zufalls-Look, Entfernen |
 | **[NPC-Kleidung](https://github.com/iMex6K/ExtendedShops/wiki/NPC-Kleidung-Staender)** | Jeder Ständer mit NPC-Kleidung und die Läden, die ihn haben |
