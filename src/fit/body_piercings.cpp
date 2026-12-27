@@ -7,10 +7,12 @@
 #include "fit/body_piercings.hpp"
 
 #include "game/lasting_memory.hpp"
+#include "game/log.hpp"
 #include "game/safe_lock.hpp"
 
 #include <algorithm>
 #include <array>
+#include <cstdio>
 #include <cstring>
 #include <iterator>
 #include <mutex>
@@ -182,6 +184,24 @@ uint8_t* make_record(const BodyPiercing& piercing, const Source& source)
     return record;
 }
 
+// Three designs of one template all looked like its first (2026-12-27): what each is really made of
+void log_made(const BodyPiercing& piercing, const Source& source)
+{
+    if (!log_wants(LogLevel::Debug, LogArea::Fit))
+        return;
+    const uint8_t* const part = source.part.data();
+    char line[256];
+    std::snprintf(
+        line, sizeof line,
+        "dev: body piercing %08X made from %08X (%u parts): way %08X, model %016llX, %zu hide lists, the first "
+        "for layer %08X zones %08X",
+        piercing.kit, piercing.source, read_field<uint32_t>(source.record.data() + kPartCountAt),
+        read_field<uint32_t>(part), static_cast<unsigned long long>(read_field<uint64_t>(part + kModelAt)),
+        source.hides.size() / kHideEntrySize, read_field<uint32_t>(source.hides.data()),
+        read_field<uint32_t>(source.hides.data() + 4));
+    log_write(LogLevel::Debug, LogArea::Fit, nullptr, line);
+}
+
 struct Made {
     Source from;
     uint8_t* record = nullptr; // lasting memory
@@ -217,6 +237,7 @@ uint8_t* body_piercing_record(uint32_t store, uint32_t kit, KitRecordLookup look
         uint8_t* const own = make_record(*piercing, source);
         if (!own)
             return made.record;
+        log_made(*piercing, source);
         made = {std::move(source), own};
     }
     return made.record;
