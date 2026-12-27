@@ -9,7 +9,7 @@ entry of their own: what they change waits under [Unreleased] for the next relea
 
 ## [Unreleased]
 
-## [1.3.3] - 2026-12-26
+## [1.3.3] - 2026-12-27
 
 ### Highlights
 
