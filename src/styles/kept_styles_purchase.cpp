@@ -2214,6 +2214,13 @@ void note_press_without_record(uint32_t looked_at)
         g_put_on_owned.store(tile, std::memory_order_relaxed);
 }
 
+bool is_on_kept_list(uint32_t model, uint32_t kit)
+{
+    std::lock_guard<SafeMutex> g(g_mutex);
+    const auto it = g_kept.find(model);
+    return it != g_kept.end() && std::find(it->second.begin(), it->second.end(), kit) != it->second.end();
+}
+
 bool wear_owned_piercing_or_grill(uint32_t kit)
 {
     AppearanceItem a{};
@@ -2230,6 +2237,17 @@ bool wear_owned_piercing_or_grill(uint32_t kit)
 }
 
 } // namespace
+
+void on_kit_taken_out_of_look(uint32_t kit)
+{
+    const uint64_t now = GetTickCount64();
+    if (kit != focused_tile_this_tick() || !is_npc_piercing_or_grill(kit) ||
+        now - input_device_game_accept_ms() > kPressSettleMs ||
+        g_worn_style_tile.load(std::memory_order_relaxed) == kit)
+        return; // a worn one is told by its mark (note_press_without_record)
+    g_style_press_ms.store(now, std::memory_order_relaxed);
+    g_style_taken_off.store(kit, std::memory_order_relaxed);
+}
 
 void note_booked_purchase()
 {
@@ -3132,8 +3150,10 @@ void watch_worn_style_tile(EntityHandle ped)
         }
         return;
     }
-    if (wear_style_pressed_unworn(tile, is_npc_piercing_or_grill(tile) && inventory_item_count(inventory, tile) &&
-                                            !is_worn(tile))) {
+    // All piercings share one worn mark: one that is kept without it is on, so a press does not put it on
+    const bool owned_not_worn = is_npc_piercing_or_grill(tile) && inventory_item_count(inventory, tile) &&
+                                !is_worn(tile) && !is_on_kept_list(model, tile);
+    if (wear_style_pressed_unworn(tile, owned_not_worn)) {
         if (left_off == tile)
             left_off = 0;
         return;

@@ -253,6 +253,9 @@ bool is_put_on_over_appearance(uint32_t kit);
 void on_purchase_add_record(uint32_t item); // The item a purchase puts in (the game's own record)
 void on_purchase_out_record(uint32_t item); // The item a purchase takes out (research)
 void on_purchase_applied(bool ok);          // _INVENTORY_APPLY_ITEM_COLLECTION ran
+// A script of the game took `kit` out of a look. UNEQUIP on the tile of a piercing without a worn mark (all piercings
+// share one) is told by nothing else: no purchase is applied (2026-12-27 20:55:17, navel piercing beside a face set).
+void on_kit_taken_out_of_look(uint32_t kit);
 void on_purchase_item_lookup(uint32_t kit); // the transaction code looked an NPC style up
 // _ADD_/_APPLY_INVENTORY_ITEM_TO_PED ran. `other_mod`: the module that called it when that was neither the game
 // nor this mod, else null.

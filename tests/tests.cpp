@@ -1061,6 +1061,18 @@ void a_body_piercing_is_one_way_of_the_games_kit()
     CHECK(body_piercing_record(0, kSecondNavel, look_up_piercing) == nullptr);
 }
 
+// The game wears one kit of these categories at a time: in one category the second piercing pushed the first off
+void a_navel_and_a_breast_piercing_have_categories_of_their_own()
+{
+    uint32_t category[2] = {};
+    for (const BodyPiercing& p : kBodyPiercings) {
+        uint32_t& of_place = category[p.place == BodyPiercingPlace::Breasts];
+        CHECK(p.category && (!of_place || of_place == p.category));
+        of_place = p.category;
+    }
+    CHECK(category[0] != category[1]);
+}
+
 void body_piercings_are_styles_with_an_outfit_to_load()
 {
     int designs[3][2] = {};
@@ -4893,6 +4905,7 @@ int main()
     a_stand_in_colour_holds_no_npc_style();
     a_hairstyle_has_its_own_tied_state();
     a_body_piercing_is_one_way_of_the_games_kit();
+    a_navel_and_a_breast_piercing_have_categories_of_their_own();
     body_piercings_are_styles_with_an_outfit_to_load();
     piercings_on_the_breasts_are_no_face_piercings();
     npc_garments_follow_the_range_of_their_rack();

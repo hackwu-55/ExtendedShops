@@ -25,7 +25,6 @@
 #include "shop/npc_garments.hpp"
 #include "shop/saved_outfits.hpp"
 #include "shop/style_copies.hpp"
-#include "fit/body_piercings.hpp"
 #include "styles/piercing_places.hpp"
 #include "styles/tattoo_places.hpp"
 
@@ -268,14 +267,6 @@ std::vector<uint32_t> game_hairstyles()
     return items;
 }
 
-uint32_t place_of_kit(uint32_t kit)
-{
-    const BodyPiercing* const piercing = body_piercing_of(kit);
-    if (piercing && piercing->place == BodyPiercingPlace::Breasts)
-        return kBreastPiercingPlace;
-    return piercing_place(kit_category(kit));
-}
-
 // Styles that sit in the same place on the body replace each other: one hairstyle, one beard, one hair colour ...
 // Tattoos and piercings go by their kit category (the exact body position; piercing_places.hpp), the rest by group and page.
 uint64_t slot_of(uint32_t kit)
@@ -284,7 +275,7 @@ uint64_t slot_of(uint32_t kit)
     if (!describe(kit, a))
         return 0;
     if (a.group == StyleGroup::Tattoos || a.group == StyleGroup::Piercings) {
-        const uint32_t cat = place_of_kit(kit);
+        const uint32_t cat = piercing_place(kit_category(kit)); // a tattoo's category stays as it is
         return cat ? (1ull << 40) | cat : 0;
     }
     return (2ull << 40) | (uint64_t(a.group) << 8) | place_page(a);
