@@ -196,8 +196,9 @@ void take_run_lines(DWORD code)
     if (code != 0)
         log_warn(LogArea::Convert, "CONV-W06", "fitting the lead's clothes to another body stopped with an error",
                  {{"code", std::to_string(code)}, {"fitted", std::to_string(added.size())}});
-    copies_log(std::to_string(added.size()) + " of " + std::to_string(g_run.asked) + " garment models fitted to the " +
-               body_word(g_run.body) + " body, " + std::to_string(none.size()) + " get no copy");
+    copies_log(std::to_string(added.size()) + " copies made of " + std::to_string(g_run.asked) +
+               " garment models, fitted to the " + body_word(g_run.body) + " body, " + std::to_string(none.size()) +
+               " get no copy");
     if (!added.empty() && for_character) {
         overlay_show(tr("Clothes fitted for {name}", {{"name", g_run.name}}),
                      added.size() == 1 ? tr("1 piece")
