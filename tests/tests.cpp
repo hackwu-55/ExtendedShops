@@ -1081,6 +1081,41 @@ void npc_clothing_off_leaves_nobody_bare()
     CHECK(p.off.empty() && p.stay == Kits{npc_shirt}); // no open jacket over nothing
     p = plan_garments_off({shirt, jeans}, {tee});
     CHECK(p.off.empty() && p.put_on.empty() && p.stay.empty());
+
+    // One sort: the other NPC clothing is not touched, and what it covers needs no piece of the game
+    const uint32_t npc_bikini = npc("brabikini");
+    CHECK(npc_bikini);
+    p = plan_garments_off({npc_shirt, npc_jeans, npc_hat}, {tee, shorts}, sort_bit(GarmentSort::Headwear));
+    CHECK(p.off == Kits{npc_hat} && p.put_on.empty() && p.stay.empty());
+    p = plan_garments_off({npc_shirt, npc_jeans, npc_hat}, {tee, shorts}, sort_bit(GarmentSort::Tops));
+    CHECK(p.off == Kits{npc_shirt} && p.put_on == Kits{tee} && p.stay.empty());
+    p = plan_garments_off({bomber, npc_shirt, npc_jeans}, {}, sort_bit(GarmentSort::Jackets));
+    CHECK(p.off == Kits{bomber} && p.put_on.empty() && p.stay.empty());
+    p = plan_garments_off({bomber, npc_bikini, npc_jeans}, {tee}, sort_bit(GarmentSort::Jackets));
+    CHECK(p.off == Kits{bomber} && p.put_on.empty()); // no shirt over the bikini
+    p = plan_garments_off({npc_shirt, npc_bikini, npc_jeans}, {tee}, sort_bit(GarmentSort::Tops));
+    CHECK(p.off == Kits{npc_shirt} && p.put_on == Kits{tee});
+}
+
+// The menu takes NPC clothing off by sort: a garment without one would stay on even with "all"
+void every_garment_has_a_sort()
+{
+    size_t without = 0;
+    for (const NpcGarment& g : kNpcGarments)
+        without += garment_sort(g.kit) == GarmentSort::Count;
+    CHECK(without == 0);
+    CHECK(garment_sort(1u) == GarmentSort::Count);
+
+    const auto sort_of_kind = [](const char* kind) {
+        for (const NpcGarment& g : kNpcGarments)
+            if (!std::strcmp(kGarmentKindNames[g.kind], kind))
+                return garment_sort(g.kit);
+        return GarmentSort::Count;
+    };
+    CHECK(sort_of_kind("braceletchain") == GarmentSort::Jewelry && sort_of_kind("brasports") == GarmentSort::Underwear);
+    CHECK(sort_of_kind("shirtdress") == GarmentSort::Tops && sort_of_kind("wrapbandana") == GarmentSort::Masks);
+    constexpr uint32_t kGameArmour = 0x03FC7FC1u;
+    CHECK(garment_sort(kGameArmour) == GarmentSort::Bags);
 }
 
 // The generated characters' model hashes are the game's hashes of their names (cs_vicki = 63073D1EE4A0783A, seen in
@@ -4488,6 +4523,7 @@ int main()
     a_hairstyle_has_its_own_tied_state();
     npc_garments_follow_the_range_of_their_rack();
     npc_clothing_off_leaves_nobody_bare();
+    every_garment_has_a_sort();
     play_as_candidates_carry_their_model_hash();
     piercing_sets_and_lobe_piercings_share_a_place();
     a_full_chest_tattoo_excludes_the_halves();

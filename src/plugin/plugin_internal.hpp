@@ -252,7 +252,7 @@ struct GuiHelpKind {
     const char* button; // the kind alone, on its button
     const char* label;
     const char* help;
-    uint32_t ask; // kept_styles_help_remove: StyleGroup bits, 0x100 hairstyles only, 0x200 hair colours only
+    uint32_t ask; // for kept_styles_help_remove
 };
 void gui_main_tick(double dt);
 void count_play_time(double dt); // the play stats' clock (game/play_stats.hpp), every tick

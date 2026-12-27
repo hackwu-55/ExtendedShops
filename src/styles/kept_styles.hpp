@@ -384,7 +384,9 @@ void on_item_used_up(uint32_t inventory, uint32_t item);
 void on_preview_without_kept(uint32_t collection, uint32_t tile);
 void kept_styles_remove_all(uint32_t tile);
 // The mod window's Help page: take the mod's styles off the current character like a shop's remove tile.
-// Bits 0-7 = StyleGroup bits, 0x100 hairstyles only, 0x200 hair colours only. Done by the next tick.
+// Bits 0-7 = StyleGroup bits, 0x100 hairstyles only, 0x200 hair colours only, from kHelpGarmentShift on the sorts of NPC
+// clothing (sort_bit); all StyleGroup bits take all NPC clothing off too. Done by the next tick.
+constexpr unsigned kHelpGarmentShift = 16;
 void kept_styles_help_remove(uint32_t ask);
 // The mod window's Help page: base kits (head, eyes, body) a lead's look lost go on again, the look is loaded anew.
 void kept_styles_repair_body();

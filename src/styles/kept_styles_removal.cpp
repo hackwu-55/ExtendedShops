@@ -1168,8 +1168,26 @@ void remove_styles(const vise::Host& host, EntityHandle ped, uint32_t model, uin
 
 // The mod window's Help page takes the mod's styles off the current character at once, by the same
 // steps a shop's remove tile takes (kept list, off list, inventory unequip, ped, stored outfit); one pass per kind of
-// shop the kinds belong to. Bits 0-7 StyleGroup, bit 8 hairstyles only, bit 9 hair colours only.
+// shop the kinds belong to. `ask`: see kept_styles_help_remove.
 std::atomic<uint32_t> g_help_remove_asked{0};
+
+namespace {
+std::string garments_off_text(GarmentsOff garments)
+{
+    switch (garments) {
+    case GarmentsOff::NotReadable:
+        return tr("The NPC clothing could not be taken off just now. Try again in a moment.");
+    case GarmentsOff::NoneWorn:
+        return tr("You are not wearing any NPC clothing of this kind.");
+    case GarmentsOff::SomeStay:
+        return tr("Some NPC clothing stays on because you own no matching clothing of the game. Put on a piece of the "
+                  "game from a store or the wardrobe.");
+    case GarmentsOff::Off:
+        break;
+    }
+    return tr("The NPC clothing was taken off. You still own it.");
+}
+} // namespace
 
 void help_remove_styles(const vise::Host& host, EntityHandle ped, uint32_t model, uint32_t ask)
 {
@@ -1201,19 +1219,23 @@ void help_remove_styles(const vise::Host& host, EntityHandle ped, uint32_t model
         remove_styles_of(host, ped, model, *p.action, f, 0, inventory, true);
         ++done;
     }
-    // Only with "Remove all styles of the mod"; after the passes, which work off g_take_off themselves
+    // After the passes, which work off g_take_off themselves
     const bool all = (groups & kEveryKind) == kEveryKind;
-    const bool dressed_by_game = !all || take_npc_garments_off(ped, model, inventory);
-    g_redress_asked = true;
-    if (!done)
+    const uint32_t sorts = all ? kEveryGarmentSort : (ask >> kHelpGarmentShift) & kEveryGarmentSort;
+    const GarmentsOff garments = sorts ? take_npc_garments_off(ped, model, inventory, sorts) : GarmentsOff::NoneWorn;
+    const bool some_stay = garments == GarmentsOff::SomeStay;
+    if (done || garments == GarmentsOff::Off || some_stay)
+        g_redress_asked = true;
+    if (!done && !sorts)
         return;
     show_message(host, g_options.mod_name,
-                 !all ? tr("The mod's styles were taken off. The game's own styles are kept.")
-                 : dressed_by_game
+                 !done || (some_stay && !all) ? garments_off_text(garments)
+                 : !all                       ? tr("The mod's styles were taken off. The game's own styles are kept.")
+                 : !some_stay
                      ? tr("The mod's styles and NPC clothing were taken off. The game's own styles are kept.")
                      : tr("The mod's styles were taken off. Some NPC clothing stays on because you own no matching "
                           "clothing of the game. Put on a piece of the game from a store or the wardrobe."),
-                 dressed_by_game ? 6.0f : 9.0f, g_log);
+                 some_stay ? 9.0f : 6.0f, g_log);
 }
 
 // Jason cannot enter a nail salon. Up to 1.2.1 a pair bought there for Lucia while he was played went onto his list and

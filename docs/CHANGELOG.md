@@ -45,6 +45,11 @@ entry of their own: what they change waits under [Unreleased] for the next relea
 
 ### Mod Menu
 
+- <details><summary>Added buttons that take off NPC clothing, all of it or one kind</summary>
+  <sub><i>Page Styles, "NPC clothing": tops, jackets, trousers and skirts, dresses, shoes, underwear, headwear, masks,
+  glasses, jewelry, or bags and gear. Clothes of the game that you own go on in place of tops, trousers and shoes. You
+  keep the pieces you bought.</i></sub>
+  </details>
 - <details><summary>Added a key of your own for the next color or hairstyle variant</summary>
   <sub><i>Page Controls, "Next color or variant": a letter or F1 to F12. The line under the name shows your key beside
   the game's.</i></sub>
