@@ -400,30 +400,89 @@ void probe_put(float value, size_t from, size_t to)
     log("dev: stance: %.4f written to %zu of the places %zu to %zu", double(value), written, from, to);
 }
 
-// "way": the one way the search of 2026-12-27 points to, read step by step whatever lies there. In one session the
-// factor stood at +38>+8>+20>+78>+298, in another at +38>+8>+20>+358: the same block if +78 names what lies 0xC0 behind.
-void probe_way()
+// `count` words of 4 bytes from `from` on, hexadecimal; the word at `mark` in brackets
+std::string words_text(const uint8_t* from, size_t count, const uint8_t* mark = nullptr)
+{
+    std::string text;
+    for (size_t i = 0; i < count; ++i) {
+        uint32_t word = 0;
+        const uint8_t* const at = from + i * 4;
+        if (!readable_now(at, sizeof word)) {
+            text += " ?";
+            continue;
+        }
+        std::memcpy(&word, at, sizeof word);
+        char part[16];
+        std::snprintf(part, sizeof part, at == mark ? " [%08X]" : " %08X", word);
+        text += part;
+    }
+    return text;
+}
+
+// "row 64": the factor lies in the block the way below ends at, but not at the same place in every session (+298 or
+// +1F8, sometimes past the 0x400 bytes a walk reads). Lists every place of its first 64 KB that holds a factor of the
+// lead with what stands around it, and the fields of the block before, to tell the right place by.
+void probe_row(size_t kilobytes)
 {
     constexpr size_t kWay[] = {0x38, 0x8, 0x20, 0x78};
     PointerPath way{.root = game_ped_object(current_player_ped())};
     for (const size_t offset : kWay) {
         const uint8_t* const slot = way.end() + offset;
         const uint8_t* to = nullptr;
-        if (!way.root || !readable_now(slot, sizeof to))
-            break;
-        std::memcpy(&to, slot, sizeof to);
-        if (!to)
-            break;
+        if (way.root && readable_now(slot, sizeof to))
+            std::memcpy(&to, slot, sizeof to);
+        if (!to) {
+            log("dev: stance: row: the way ends after %s", way_text(way).c_str());
+            return;
+        }
         way = way.with(slot, to);
     }
-    const float* const at = reinterpret_cast<const float*>(way.end() + 0x298);
-    float v = 0.0f;
-    const bool whole = way.count == std::size(kWay) && readable_now(at, sizeof v);
-    if (whole)
+    const uint8_t* const owner = way.steps[2].to;
+    for (size_t o = 0; o < 0x200; o += 0x40)
+        log("dev: stance: row: owner +%03zX%s", o, words_text(owner + o, 16).c_str());
+    for (size_t o = 0; o < 0x140; o += 0x40)
+        log("dev: stance: row: start +%03zX%s", o, words_text(way.end() + o, 16).c_str());
+    const Stance& stance = stance_of(current_player_ped());
+    size_t found = 0;
+    size_t o = 0;
+    for (; o < kilobytes * 1024 && found < 40; o += 4) {
+        const uint8_t* const at = way.end() + o;
+        float v = 0.0f;
+        if (!readable_remembered(at, sizeof v))
+            break;
         std::memcpy(&v, at, sizeof v);
-    const long long behind = whole ? static_cast<long long>(way.steps[3].to - way.steps[2].to) : 0;
-    log("dev: stance: way %s%s = %.6f kinds%s, last block %lld behind the one before", way_text(way).c_str(),
-        whole ? "+298" : " ends here", double(v), kinds_text(way).c_str(), behind);
+        if (!is_known(stance, v))
+            continue;
+        ++found;
+        log("dev: stance: row: %.6f at +%zX:%s", double(v), o, words_text(at - 0x50, 32, at).c_str());
+    }
+    log("dev: stance: row: %zu places in %zu bytes", found, o);
+}
+
+// "poke 1.000437 1F8": writes the value there, counted from the start of that row
+void probe_poke(float value, size_t offset)
+{
+    constexpr size_t kWay[] = {0x38, 0x8, 0x20, 0x78};
+    const uint8_t* at = game_ped_object(current_player_ped());
+    for (const size_t step : kWay) {
+        const uint8_t* to = nullptr;
+        if (!at || !readable_now(at + step, sizeof to))
+            return;
+        std::memcpy(&to, at + step, sizeof to);
+        at = to;
+    }
+    if (!at)
+        return;
+    auto* const place = const_cast<uint8_t*>(at + offset);
+    float before = 0.0f;
+    if (!readable_now(place, sizeof before, true))
+        return;
+    std::memcpy(&before, place, sizeof before);
+    const bool factor = before > 0.5f && before < 1.5f;
+    if (factor)
+        write_game_memory(place, &value, sizeof value);
+    log("dev: stance: poke: %.6f at +%zX %s %.6f", double(before), offset, factor ? "is now" : "left alone, not",
+        double(value));
 }
 
 void probe_tick()
@@ -444,14 +503,21 @@ void probe_tick()
     char word[16] = {};
     float value = 0.0f;
     unsigned from = 0, to = 0;
-    const int read = std::fscanf(f, "%15s %f %u %u", word, &value, &from, &to);
+    unsigned offset = 0;
+    char line[96] = {};
+    const bool any = std::fgets(line, sizeof line, f) != nullptr;
     std::fclose(f);
+    const int read = any ? std::sscanf(line, "%15s %f %u %u", word, &value, &from, &to) : 0;
+    if (any)
+        std::sscanf(line, "%*s %*f %x", &offset); // for "poke", hexadecimal
     DeleteFileW(path.c_str());
     const std::string what = word;
     if (what == "list") {
         probe_list();
-    } else if (what == "way") {
-        probe_way();
+    } else if (what == "row") {
+        probe_row(read >= 2 && value >= 1.0f && value <= 1024.0f ? static_cast<size_t>(value) : 64);
+    } else if (what == "poke" && read >= 2 && value > 0.5f && value < 1.5f) {
+        probe_poke(value, offset);
     } else if (what == "put" && read == 4 && value > 0.5f && value < 1.5f) {
         probe_put(value, from, to);
     } else if (what == "walk") {

@@ -7,7 +7,9 @@ Drop `stance.request` beside `ExtendedShops.ini`; it is read and deleted. One li
 
 - `walk 4`: lists every place up to four pointers (at most five) from the player's ped that holds a factor of the lead,
   its own or the played character's. Nothing is written. The walk reads 2 ms a tick, so a long one takes a while.
-- `way`: reads `+38>+8>+20>+78>+298` from the player's ped, with the kinds of its blocks
+- `row 64`: the first 64 KB of the block behind `+38>+8>+20>+78`: every factor of the lead with what stands around it
+  (0x50 bytes before, 0x30 after, the place in brackets), its start, and the fields of the block before
+- `poke 1.000437 1F8`: writes the value at `+1F8` of that block, only where a factor stands
 - `list`: what the places of the last walk hold now
 - `put 0.945 3 7`: writes 0.945 (0.5 to 1.5) into the places 3 to 7 of the list
 
