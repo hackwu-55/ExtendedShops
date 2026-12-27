@@ -1146,7 +1146,7 @@ void npc_garments_follow_the_range_of_their_rack()
 void npc_clothing_off_leaves_nobody_bare()
 {
     const auto starts = [](uint16_t kind, const char* p) {
-        return std::strncmp(kGarmentKindNames[kind], p, std::strlen(p)) == 0;
+        return kind < std::size(kGarmentKindNames) && std::strncmp(kGarmentKindNames[kind], p, std::strlen(p)) == 0;
     };
     const auto npc = [&](const char* kind) {
         for (const NpcGarment& g : kNpcGarments)
@@ -1164,7 +1164,7 @@ void npc_clothing_off_leaves_nobody_bare()
     const uint32_t npc_shirt = npc("shirtcasual"), npc_jeans = npc("pantsjeans"), npc_dress = npc("dress"),
                    npc_hat = npc("hat"), npc_jacket = npc("jacket");
     const uint32_t shirt = game("shirtcasual"), tee = game("tshirtcrewneck"), jeans = game("pantsjeans"),
-                   shorts = game("shorts"), tank = game("tanktop"), jacket = game("jacket");
+                   shorts = game("shortscargo"), tank = game("tanktop"), jacket = game("jacket");
     CHECK(npc_shirt && npc_jeans && npc_dress && npc_hat && npc_jacket);
     CHECK(shirt && tee && jeans && shorts && tank && jacket);
 
@@ -1216,6 +1216,24 @@ void npc_clothing_off_leaves_nobody_bare()
     CHECK(p.off == Kits{bomber} && p.put_on.empty()); // no shirt over the bikini
     p = plan_garments_off({npc_shirt, npc_bikini, npc_jeans}, {tee}, sort_bit(GarmentSort::Tops));
     CHECK(p.off == Kits{npc_shirt} && p.put_on == Kits{tee});
+}
+
+// Socks hang at the sports shorts and badges at the work trousers, but nobody is dressed by them: Jason got socks for
+// the NPC trousers taken off, and a tile with socks took his trousers off (2026-12-27).
+void what_hangs_beside_clothes_dresses_nobody()
+{
+    constexpr uint32_t kGameSocks = 0x00663C84u, kNpcSocks = 0x020C2245u, kNpcShorts = 0x05F644C0u,
+                       kGameShorts = 0xF06DC5BFu, kNpcArmour = 0x078920DDu, kGameArmour = 0x03FC7FC1u;
+    CHECK(garment_regions(kGameSocks) == 0 && garment_regions(kNpcSocks) == 0);
+    CHECK(garment_regions(kNpcShorts) != 0 && garment_regions(kGameShorts) != 0);
+    CHECK(!garments_share_a_place(kNpcSocks, kGameShorts) && garments_share_a_place(kNpcSocks, kGameSocks));
+    CHECK(garments_share_a_place(kNpcArmour, kGameArmour));
+    CHECK(garment_template(kNpcSocks) == kGameSocks); // the store takes out what lies in the copied item's place
+    CHECK(garment_sort(kNpcSocks) == GarmentSort::Underwear);
+    GarmentsOffPlan p = plan_garments_off({kNpcShorts}, {kGameSocks, kGameShorts});
+    CHECK(p.off == std::vector<uint32_t>{kNpcShorts} && p.put_on == std::vector<uint32_t>{kGameShorts});
+    p = plan_garments_off({kNpcShorts}, {kGameSocks});
+    CHECK(p.put_on.empty() && p.stay == std::vector<uint32_t>{kNpcShorts});
 }
 
 // The menu takes NPC clothing off by sort: a garment without one would stay on even with "all"
@@ -4822,6 +4840,7 @@ int main()
     npc_garments_follow_the_range_of_their_rack();
     npc_clothing_off_leaves_nobody_bare();
     every_garment_has_a_sort();
+    what_hangs_beside_clothes_dresses_nobody();
     play_as_candidates_carry_their_model_hash();
     piercing_sets_and_lobe_piercings_share_a_place();
     a_full_chest_tattoo_excludes_the_halves();
