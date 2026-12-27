@@ -90,9 +90,9 @@ int sleeves_below(const HiddenZones& body)
     return bare >= kElbow ? kSleevesFromUpperArm : bare >= 5 ? 15 : bare >= 3 ? 17 : bare >= 2 ? 19 : 0;
 }
 
-// What a garment without a word on shirts hides of a tight one, by the skin it covers itself: a tucked-in uniform shirt
-// covers the hips, and the tight shirt's hem hung out over the trousers.
-HiddenZones tight_shirt_zones_from_body(const HiddenZones& body)
+// What a garment without a word on shirts hides of one below, by the skin it covers itself: a tucked-in uniform shirt
+// covers the hips, and the shirt's hem hung out over the trousers.
+HiddenZones shirt_zones_from_body(const HiddenZones& body)
 {
     HiddenZones entry;
     show_only_sleeves(entry, sleeves_below(body));
@@ -116,6 +116,14 @@ std::vector<HiddenZones>::iterator entry_of(std::vector<HiddenZones>& list, uint
     return std::find_if(list.begin(), list.end(), [&](const HiddenZones& e) { return e.layer == layer; });
 }
 
+// The game's lists are sorted by layer.
+void put_in_order(std::vector<HiddenZones>& list, uint32_t layer, HiddenZones added)
+{
+    added.layer = layer;
+    const auto place = std::find_if(list.begin(), list.end(), [&](const HiddenZones& e) { return e.layer > layer; });
+    list.insert(place, added);
+}
+
 bool add_tight_shirt_zones(std::vector<HiddenZones>& list)
 {
     if (entry_of(list, kTightShirtLayer) != list.end())
@@ -125,15 +133,25 @@ bool add_tight_shirt_zones(std::vector<HiddenZones>& list)
     if (t_shirt != list.end() && leaves_one_pair_of_sleeves(*t_shirt))
         added = tight_shirt_zones_from(*t_shirt);
     else if (body != list.end())
-        added = tight_shirt_zones_from_body(*body);
+        added = shirt_zones_from_body(*body);
     else
         show_only_sleeves(added, kSleeves[0]);
     if (body != list.end())
         hide_covered_trunk(added, *body);
-    added.layer = kTightShirtLayer;
-    const auto place =
-        std::find_if(list.begin(), list.end(), [](const HiddenZones& e) { return e.layer > kTightShirtLayer; });
-    list.insert(place, added);
+    put_in_order(list, kTightShirtLayer, added);
+    return true;
+}
+
+// Without an entry a T-shirt below is drawn in its own model, whole. The game's shirts that name T-shirts hide every
+// part of one that lies on covered skin (chest, belly and waist in all of 124 lists, the ribs in all but 2).
+bool add_t_shirt_zones(uint32_t own_layer, std::vector<HiddenZones>& list)
+{
+    const auto body = entry_of(list, kBodyLayer);
+    if (own_layer == kTShirtLayer || entry_of(list, kTShirtLayer) != list.end() || body == list.end())
+        return false;
+    HiddenZones added = shirt_zones_from_body(*body);
+    hide_covered_trunk(added, *body);
+    put_in_order(list, kTShirtLayer, added);
     return true;
 }
 
@@ -176,8 +194,9 @@ bool complete_shirt_zones(uint32_t own_layer, std::vector<HiddenZones>& list)
 {
     if (std::find(std::begin(kLayersAbove), std::end(kLayersAbove), own_layer) == std::end(kLayersAbove))
         return false;
-    const bool added = add_tight_shirt_zones(list);
-    return show_sleeves_below_short_ones(list) || added;
+    const bool tight_added = add_tight_shirt_zones(list);
+    const bool t_shirt_added = add_t_shirt_zones(own_layer, list);
+    return show_sleeves_below_short_ones(list) || tight_added || t_shirt_added;
 }
 
 } // namespace extshops

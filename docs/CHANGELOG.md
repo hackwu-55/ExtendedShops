@@ -91,8 +91,8 @@ entry of their own: what they change waits under [Unreleased] for the next relea
     </details>
   - Fixed the key symbol of a hairstyle with variants covering the tile counter: it stands beside the last row now
   - Fixed gaps in the numbers on the tiles of a clothing rack when a store sells only what suits it
-  - Fixed wrong numbers on the tiles of a clothing rack after a purchase, a jump to its last page or a visit to another
-    store
+  - Fixed wrong numbers on the tiles of a clothing rack after a purchase, putting on an owned piece, a jump to its last
+    page or a visit to another store
   - Fixed worn NPC trousers missing in the preview of belts and holsters
   - Fixed the hospital gown ending at the hips under a hoodie or jacket
   - Fixed Jason and Lucia standing at the rack without clothes in a chest guard or other motocross gear, or without
@@ -100,7 +100,7 @@ entry of their own: what they change waits under [Unreleased] for the next relea
   - Fixed shower caps hanging with the swimsuits (now with the hats) and shoulder lights with the hats (now with the
     bomber jackets)
   - Fixed the sleeves of a tight shirt standing out under a waistcoat, and the shirt or its hem showing through a turtleneck
-  - Fixed a tight shirt hanging out over the trousers under a tucked-in uniform shirt
+  - Fixed T-shirts and tight shirts showing through a uniform shirt or hanging out under it
   - Fixed the neck showing through the collar of a turtleneck
   - Fixed a long-sleeved shirt losing its sleeves, and the forearms with them, under a short-sleeved hoodie
   - <details><summary>Fixed the same garments several times and wrong numbers on a rack after an update in the running game</summary>

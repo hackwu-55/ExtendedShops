@@ -385,13 +385,6 @@ bool shop_tile_focused()
     return focused_tile_this_tick() || (moved && GetTickCount64() - moved < kBetweenTilesMs);
 }
 
-bool focus_just_moved_to(uint32_t tile)
-{
-    constexpr uint64_t kJustMovedMs = 100;
-    return tile && focused_tile_this_tick() == tile &&
-           GetTickCount64() - g_focus_moved_ms.load(std::memory_order_relaxed) <= kJustMovedMs;
-}
-
 uint32_t focused_tile(const vise::Host& host, EntityHandle player)
 {
     const auto named_on = [&](EntityHandle ped) -> uint32_t {
