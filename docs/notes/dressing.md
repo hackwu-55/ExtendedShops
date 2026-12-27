@@ -299,6 +299,11 @@ before that build.
   zones (40 to 43, 46, 64 to 66, 74 to 76, 108 to 110). Sleeves, as the records with entries have them: shoulders 185
   and 186 bare (sleeveless) 9; arm bare up to 172 or higher 13 (79 of about 90 short-sleeved ones), to 169 15, to 167
   17, only 166 19, covered none.
+  Trunk (dev.4377: the hem was gone, the belly came through the front of buttoned shirts): a part goes where all the skin
+  it lies on is covered. Nearest zones measured between `basetopssports_mr1_006_..._cull_00` and the nude trunk
+  (`hand_mr1_000_nude_cull`): chest 1, belly 2, ribs 6, waist 7. Of the game's 283 records with both lists at most 5 a part
+  are covered there and leave the shirt in. A shirt open over the belly (`67E18CA0`) keeps 1 and 2: the tight shirt has to
+  show in the opening, and what comes through beside it cannot be told apart by zones.
 - Collars (2026-12-27, measured in the game's files): the collar of `sweatshirtturtleneck_mr1_000` hangs whole on bones
   of its own at the lower neck (`GM_U01_C_Neck1_*`), the skin at that height (z 0.58 to 0.62) up to 79 % on `BM_Head`.
   The skin turns with the head, the collar does not, and Jason has 1.5 to 2.2 mm of room there (the head base 3.6 to 7):

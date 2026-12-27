@@ -4757,11 +4757,23 @@ void a_garment_without_a_word_on_shirts_covers_what_it_covers_of_the_body()
         return list[0];
     };
     // uniform shirt DF1535AD: short sleeves, tucked in
-    CHECK(added(body(true, true, 176)) == entry(kShirt, {3, 4, 5, 9, 11, 15, 17, 19, 20, 21, 22}));
+    CHECK(added(body(true, true, 176)) == entry(kShirt, {2, 3, 4, 5, 7, 9, 11, 15, 17, 19, 20, 21, 22}));
     CHECK(added(body(false, true, 176)) == entry(kShirt, {9, 11, 15, 17, 19})); // open at the hips
-    CHECK(added(body(true, true, 166)) == entry(kShirt, {3, 4, 5, 9, 11, 13, 15, 17, 19, 20, 21, 22})); // long sleeves
-    CHECK(added(body(false, true, 170)) == entry(kShirt, {9, 11, 13, 17, 19}));                         // to the elbow
-    CHECK(added(body(false, false, 178)) == entry(kShirt, {11, 13, 15, 17, 19}));                       // sleeveless
+    CHECK(added(body(true, true, 166)) ==
+          entry(kShirt, {2, 3, 4, 5, 7, 9, 11, 13, 15, 17, 19, 20, 21, 22}));     // long sleeves
+    CHECK(added(body(false, true, 170)) == entry(kShirt, {9, 11, 13, 17, 19}));   // to the elbow
+    CHECK(added(body(false, false, 178)) == entry(kShirt, {11, 13, 15, 17, 19})); // sleeveless
+    // Buttoned up to the collar nothing of the trunk is left to come through its front; open over the belly it shows
+    HiddenZones closed = body(true, true, 176);
+    for (int zone = 1; zone < 35; ++zone)
+        closed.zones[size_t(zone) / 8] |= uint8_t(1 << (zone % 8));
+    for (const int zone : {229, 230})
+        closed.zones[size_t(zone) / 8] |= uint8_t(1 << (zone % 8));
+    CHECK(added(closed) == entry(kShirt, {1, 2, 3, 4, 5, 6, 7, 9, 11, 15, 17, 19, 20, 21, 22}));
+    HiddenZones open = closed;
+    for (const int zone : {16, 17, 18, 35, 36, 37, 38, 50, 55}) // uniform shirt 67E18CA0
+        open.zones[size_t(zone) / 8] &= uint8_t(~(1 << (zone % 8)));
+    CHECK(added(open) == entry(kShirt, {3, 4, 5, 6, 7, 9, 11, 15, 17, 19, 20, 21, 22}));
 }
 
 // 2026-12-27: a short-sleeved hoodie over a long-sleeved shirt stood there without forearms.
