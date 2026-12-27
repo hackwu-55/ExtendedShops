@@ -1059,7 +1059,7 @@ example to give the mod another name. A text you change here is used in every la
 
 **Language:** the menu's page **Settings > Language** (`language` in the ini) sets the language of the mod's menu,
 messages, panels and shop tabs: Automatic (the default: the game's language), English, German or French. The names in the
-shops change at the next game start; the names of NPC styles, the logs and the Setup stay English.
+shops change at the next game start; the logs and the Setup stay English.
 
 **Adding a language:** **Settings > Translate the mod yourself** creates a file with all texts and opens its folder.
 Changes to the file appear in the game immediately. For instructions, see [Translate the mod](#translate).
@@ -1283,6 +1283,8 @@ You do not have to translate everything. Texts without a translation stay Englis
 - **Names in braces** such as `{count}` or `{name}` are filled in by the mod. Do not change them. You can move them within
   the sentence. If the braces differ from the English text, the text stays English.
 - **Length:** keep the text about as long as the English one. Longer text gets smaller, wraps or ends in "…".
+- **Item names** consist of two texts, who wears the item (`Bank`) and what it is (`Aviator Glasses`). `{wearer} {item}`
+  sets their order. A name stays English until both parts and the order are translated.
 - **Special characters:** keep `\n` (line break), `\"` and `\\`.
 - **Buttons, files and ini keys** such as `LB`, `R3` or `ExtendedShops.ini` stay as they are.
 
@@ -1298,7 +1300,7 @@ Send in only your own work. The [licence of contributions](../.github/CONTRIBUTI
 
 ### What stays English
 
-The names of the NPC styles and NPC clothing, the logs, the details of the install check, the Setup, the uninstaller and
+The names of the mod's own grillz colors, the logs, the details of the install check, the Setup, the uninstaller and
 the converter window cannot be translated. More details are in [Translating](translating.md).
 
 <a name="other-mods"></a>

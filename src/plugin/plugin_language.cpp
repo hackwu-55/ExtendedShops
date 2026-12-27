@@ -269,8 +269,7 @@ void add_language_rows(extshops::GuiPage& page)
         tr("Automatic ({language})", {{"language", name_of(best_match(automatic_language()))}});
     page.rows.push_back(choice_row("language", tr("Language"),
                                    tr("The language of the mod's menu, messages and panels. Automatic: the one the "
-                                      "game is set to. The names in the "
-                                      "shops change at the next game start. NPC styles keep their English names."),
+                                      "game is set to. The names in the shops change at the next game start."),
                                    g_choice == kAutomatic ? automatic : name_of(g_choice), automatic));
 }
 

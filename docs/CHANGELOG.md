@@ -32,6 +32,13 @@ entry of their own: what they change waits under [Unreleased] for the next relea
   update if you play with it. The setting is grey while "Everything in every shop" is on.</i></sub>
   </details>
 
+### Languages
+
+- <details><summary>The names of NPC styles and NPC clothing can be translated, German is complete</summary>
+  <sub><i>"Bank Aviator Glasses" reads "Pilotenbrille (Bank)" in German. Names without a translation stay English.
+  A new language shows in the shops after a restart.</i></sub>
+  </details>
+
 ### Mod Menu
 
 - <details><summary>Added a key of your own for the next color or hairstyle variant</summary>

@@ -1082,7 +1082,7 @@ Abschnitt `[Texts]`. Die Namen der Tabs, Menüpunkte und Kacheln des Mods und ei
 
 **Sprache:** Die Menüseite **Settings > Language** (**Einstellungen > Sprache**, in der ini `language`) stellt die Sprache
 von Menü, Meldungen, Panels und Shop-Tabs des Mods ein: Automatisch (Standard: die Sprache des Spiels), Englisch, Deutsch oder Französisch. Die Namen in den Shops ändern sich
-beim nächsten Spielstart; die Namen der NPC-Styles, die Logs und das Setup bleiben englisch. Dieses Handbuch nennt die
+beim nächsten Spielstart; die Logs und das Setup bleiben englisch. Dieses Handbuch nennt die
 englischen Namen der Menüseiten.
 
 **Sprache hinzufügen:** **Settings > Translate the mod yourself** (**Mod selbst übersetzen**) legt eine Datei mit
@@ -1319,6 +1319,9 @@ Du musst nicht alles übersetzen. Texte ohne Übersetzung bleiben englisch.
 - **Namen in geschweiften Klammern** wie `{count}` oder `{name}` füllt der Mod aus. Ändere sie nicht. Du kannst sie im Satz
   verschieben. Weichen die Klammern vom englischen Text ab, bleibt der Text englisch.
 - **Länge:** Der Text sollte etwa so lang sein wie der englische. Längerer Text wird kleiner, bricht um oder endet mit „…“.
+- **Item-Namen** bestehen aus zwei Texten: wer das Teil trägt (`Bank`) und was es ist (`Aviator Glasses`).
+  `{wearer} {item}` legt die Reihenfolge fest. Ein Name bleibt englisch, bis beide Teile und die Reihenfolge übersetzt
+  sind.
 - **Sonderzeichen:** `\n` (Zeilenumbruch), `\"` und `\\` müssen erhalten bleiben.
 - **Tasten, Dateien und ini-Schlüssel** wie `LB`, `R3` oder `ExtendedShops.ini` bleiben unverändert.
 
@@ -1335,7 +1338,7 @@ Beiträge](../.github/CONTRIBUTING.md#licence-of-contributions) (englisch).
 
 ### Was englisch bleibt
 
-Die Namen der NPC-Styles und der NPC-Kleidung, die Logs, die Einzelheiten der Installationsprüfung, das Setup, der
+Die Namen der eigenen Grillz-Farben des Mods, die Logs, die Einzelheiten der Installationsprüfung, das Setup, der
 Uninstaller und das Fenster des Konverters lassen sich nicht übersetzen. Mehr dazu steht unter
 [Translating](translating.md) (englisch).
 

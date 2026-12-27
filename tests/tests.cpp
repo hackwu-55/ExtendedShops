@@ -54,6 +54,7 @@
 #include "generated/hair_bodies.hpp"
 #include "generated/hair_duplicates.hpp"
 #include "generated/item_names.hpp"
+#include "shop/item_names.hpp"
 #include "shop/shop_ranges.hpp"
 #include "shop/shop_menu_kind.hpp"
 #include "shop/shop_tabs.hpp"
@@ -2740,23 +2741,24 @@ void play_as_pick_without_a_seen_load_comes_back()
 
 // An NPC garment hangs on the racks of its kind for its body, and a store sells it when its style fits the store's
 // (or every store, with every_store); a garment and a store of the other body never meet.
-// Every NPC garment has a name, the table is sorted, and no two items share a full name (base and number), but for
+// Every NPC garment has a name, the table is sorted, and no two items share a full name (English, with its number), but for
 // the hairstyles of one 3D model (one tile with variants).
 void item_names_are_sorted_and_unique()
 {
     using namespace extshops;
-    bool sorted = true, bases_ok = true;
+    bool sorted = true, parts_ok = true;
     for (size_t i = 1; i < std::size(kItemNames); ++i)
         sorted = sorted && kItemNames[i - 1].kit < kItemNames[i].kit;
-    std::vector<uint32_t> full;
+    const ItemNames names;
+    std::vector<std::string> full;
     for (const ItemName& n : kItemNames) {
-        bases_ok = bases_ok && n.base < std::size(kItemNameBases);
+        parts_ok = parts_ok && n.wearer < std::size(kItemNameWearers) && n.item < std::size(kItemNameItems);
         if (!std::binary_search(std::begin(kVirtualHairKits), std::end(kVirtualHairKits), n.kit))
-            full.push_back(uint32_t(n.base) << 16 | n.number);
+            full.push_back(names.of(n.kit));
     }
     std::sort(full.begin(), full.end());
     CHECK(sorted);
-    CHECK(bases_ok);
+    CHECK(parts_ok);
     CHECK(std::adjacent_find(full.begin(), full.end()) == full.end());
     size_t named = 0;
     for (const NpcGarment& g : kNpcGarments) {
@@ -3414,6 +3416,63 @@ void a_text_the_player_changed_in_the_ini_stays()
     CHECK(load_text(ini, L"hair_variant", "Variant") == "Look");
     extshops::use_translations({});
     DeleteFileW(ini.c_str());
+}
+
+const extshops::ItemName* name_with(const char* wearer, const char* item)
+{
+    for (const extshops::ItemName& n : extshops::kItemNames)
+        if (n.number && !std::strcmp(extshops::kItemNameWearers[n.wearer], wearer) &&
+            !std::strcmp(extshops::kItemNameItems[n.item], item))
+            return &n;
+    return nullptr;
+}
+
+void an_item_name_is_translated_as_a_whole_or_not_at_all()
+{
+    using namespace extshops;
+    const ItemName* bank = name_with("Bank", "Loafers");
+    const ItemName* plain = name_with("", "Tattoo");
+    CHECK(bank && plain);
+    if (!bank || !plain)
+        return;
+    const std::string bank_number = " " + std::to_string(bank->number), number = " " + std::to_string(plain->number);
+    CHECK(ItemNames().of(bank->kit) == "Bank Loafers" + bank_number);
+    CHECK(ItemNames().of(plain->kit) == "Tattoo" + number);
+    CHECK(ItemNames().of(1u).empty());
+    use_translations({{"{wearer} {item}", "{item} de {wearer}"}, {"Loafers", "Mocassins"}, {"Tattoo", "Tatouage"}});
+    CHECK(ItemNames().of(bank->kit) == "Bank Loafers" + bank_number); // "Bank" has no translation
+    CHECK(ItemNames().of(plain->kit) == "Tatouage" + number);
+    use_translations({{"Loafers", "Mocassins"}, {"Bank", "banque"}});
+    CHECK(ItemNames().of(bank->kit) == "Bank Loafers" + bank_number); // their order has no translation
+    use_translations({{"{wearer} {item}", "{item} de {wearer}"},
+                      {"Loafers", "Loafers"},
+                      {"Bank", "banque"},
+                      {"Tattoo", "Tatouage"}});
+    CHECK(ItemNames().of(bank->kit) == "Loafers de banque" + bank_number); // the same word is a translation too
+    use_translations({});
+}
+
+// Two items with one name could not be told apart: the numbers are given by the English names.
+void german_item_names_are_all_there_and_unique()
+{
+    using namespace extshops;
+    for (const BuiltInLanguage& l : built_in_languages())
+        if (std::string_view(l.code) == "de")
+            use_translations(read_po(l.po).texts);
+    size_t missing = 0;
+    for (const char* text : kItemNameWearers)
+        missing += *text && !has_translation(text) ? 1 : 0;
+    for (const char* text : kItemNameItems)
+        missing += has_translation(text) ? 0 : 1;
+    CHECK(missing == 0);
+    const ItemNames names;
+    std::vector<std::string> all;
+    for (const ItemName& n : kItemNames)
+        if (!std::binary_search(std::begin(kVirtualHairKits), std::end(kVirtualHairKits), n.kit))
+            all.push_back(names.of(n.kit));
+    std::sort(all.begin(), all.end());
+    CHECK(std::adjacent_find(all.begin(), all.end()) == all.end());
+    use_translations({});
 }
 
 void built_in_languages_can_be_read()
@@ -4371,6 +4430,8 @@ int main()
     texts_come_in_the_language_in_use();
     the_games_language_is_known_by_its_hash();
     a_text_the_player_changed_in_the_ini_stays();
+    an_item_name_is_translated_as_a_whole_or_not_at_all();
+    german_item_names_are_all_there_and_unique();
     built_in_languages_can_be_read();
     missing_base_kits_are_found_by_their_place();
     memory_given_back_is_noticed_at_once();

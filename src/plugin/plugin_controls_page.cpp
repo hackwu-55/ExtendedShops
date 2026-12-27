@@ -22,10 +22,10 @@ using extshops::GuiRow;
 
 constexpr int kNoKeys = 5; // key_mod: the combo is off
 const std::vector<std::string> kModifiers[] = {{tr_later("Ctrl"), tr_later("Shift")},
-                                               {tr_later("Ctrl"), tr_later("Alt")},
-                                               {tr_later("Shift"), tr_later("Alt")},
+                                               {tr_later("Ctrl"), "Alt"},
+                                               {tr_later("Shift"), "Alt"},
                                                {tr_later("Ctrl")},
-                                               {tr_later("Alt")},
+                                               {"Alt"},
                                                {}};
 
 struct PadButton {
@@ -101,7 +101,8 @@ std::vector<std::string> key_caps(int mod, int vk)
         return {};
     std::vector<std::string> caps;
     for (const std::string& modifier : kModifiers[mod])
-        caps.push_back(tr(modifier));
+        caps.push_back(modifier == "Alt" ? modifier
+                                         : tr(modifier)); // "Alt" is an item name's word too (item_names.hpp)
     caps.push_back(key_name(vk));
     return caps;
 }
