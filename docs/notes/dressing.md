@@ -310,6 +310,10 @@ before that build.
   (`hand_mr1_000_nude_cull`): chest 1, belly 2, ribs 6, waist 7. Of the game's 283 records with both lists at most 5 a part
   are covered there and leave the shirt in. A shirt open over the belly (`67E18CA0`) keeps 1 and 2: the tight shirt has to
   show in the opening, and what comes through beside it cannot be told apart by zones.
+  T-shirts the same (2026-12-27, dev.4379: `7E208713` came through all six uniform shirts, which have no entry for
+  their layer either, so it was drawn in its own model, whole). The second model of a T-shirt has the tight shirt's zones,
+  and the game's 124 shirt records with an entry for T-shirts follow the rule already: chest, belly and waist are hidden
+  in all of them where the skin below is covered, the ribs in 91 of 93.
 - Collars (2026-12-27, measured in the game's files): the collar of `sweatshirtturtleneck_mr1_000` hangs whole on bones
   of its own at the lower neck (`GM_U01_C_Neck1_*`), the skin at that height (z 0.58 to 0.62) up to 79 % on `BM_Head`.
   The skin turns with the head, the collar does not, and Jason has 1.5 to 2.2 mm of room there (the head base 3.6 to 7):

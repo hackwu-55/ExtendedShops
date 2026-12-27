@@ -256,6 +256,7 @@ size_t g_fillout_item_info = SIZE_MAX;
 size_t g_children_in_slot_item = SIZE_MAX;
 size_t g_create_text = SIZE_MAX;
 size_t g_notify_field = SIZE_MAX;
+size_t g_set_blackboard_hash = SIZE_MAX;
 size_t g_start_new_story = SIZE_MAX;
 size_t g_fillout_item_by_name = SIZE_MAX;
 size_t g_insert_outfit_item = SIZE_MAX;
@@ -1372,6 +1373,21 @@ std::string costliest_item_natives()
     return text;
 }
 
+// _SET_PED_BLACKBOARD_HASH(ped (two words), key, value, -1): the shop menu's script names the node it has open and then
+// the tab of it, 0 without tabs, before it fills the tiles (shared.cs func_64531B).
+void note_menu_names_its_list(const NativeCallContext* c)
+{
+    constexpr uint32_t kOpenNode = 0xFB84369Bu, kOpenTab = 0x5DF47896u;
+    static std::atomic<uint32_t> open_node{0};
+    if (c->arg_count < 4 || !c->args)
+        return;
+    const uint32_t key = low(c->args[2]), value = low(c->args[3]);
+    if (key == kOpenNode)
+        open_node.store(value, std::memory_order_relaxed);
+    else if (key == kOpenTab)
+        note_shown_list(value ? value : open_node.load(std::memory_order_relaxed));
+}
+
 // One body for every item native: the detours below only pass their number and their caller on (as a template body
 // each of the ~190 was a full copy of this function: 2.3 MB of the .asi and a minute of every build). The static
 // counters and lists in it each belong to the one native their branch asks for.
@@ -1391,6 +1407,11 @@ std::string costliest_item_natives()
     }
     if (I == g_start_new_story)
         save_data_note_new_story();
+    if (I == g_set_blackboard_hash) { // many scripts write there: it only passes by
+        note_menu_names_its_list(c);
+        g_orig[I](c);
+        return;
+    }
     // The barber's remove prompt (remove_prompt.hpp): two UI natives the menus call often, so they only pass by.
     if (I == g_notify_field) {
         if (c->arg_count >= 1 && c->args) {
@@ -1789,7 +1810,6 @@ std::string costliest_item_natives()
         // The check inside a purchase's transaction names the bare inventory (C0000002 / C0000003; the menu's own
         // checks at highlighting carry 1 or 2 in the high half): the purchase black box is written (developer).
         if (is_purchase_check(c)) {
-            note_tiles_bound_anew();
             wide_trace_purchase_started("purchase started (presses: " + input_device_recent(5000) + ")");
             if (g_dev_log)
                 trace_item_natives(20000); // what the purchase changes (research, developer)
@@ -1889,10 +1909,8 @@ std::string costliest_item_natives()
     }
     if (I == g_insert_outfit_item && c->arg_count >= 2 && c->args && !is_own_code(caller) && rack_kit_asked_for())
         note_store_look_piece(low(c->args[0]), c->args[1]);
-    if (I == g_apply_item_collection && c->arg_count >= 1 && c->result) {
+    if (I == g_apply_item_collection && c->arg_count >= 1 && c->result)
         on_purchase_applied(c->result[0] != 0);
-        note_tiles_bound_anew();
-    }
     // IS_META_PED_USING_COMPONENT(ped, kit): the studio reads "Applied" from it. A style drawn from its per-character
     // copy is worn under the copy's own kit, so the game's kit read as not worn and the tile said "Owned" (round 13,
     // 2026-12-18 12:18:43, grill EAD5F724 on Lucia): asked again with the own kits.
@@ -1967,6 +1985,8 @@ int install_alias_hooks(uintptr_t base, std::string& details)
             g_create_text = i;
         else if (std::strcmp(name, "UIEVENTS::_EVENTS_UI_NOTIFY_FIELD_CHANGED") == 0)
             g_notify_field = i;
+        else if (std::strcmp(name, "PED::_SET_PED_BLACKBOARD_HASH") == 0)
+            g_set_blackboard_hash = i;
         else if (std::strcmp(name, "MISC::_START_NEW_STORY_MODE") == 0)
             g_start_new_story = i;
         else if (std::strcmp(name, "ITEMDATABASE::ITEMDATABASE_FILLOUT_ITEM_BY_NAME") == 0)
