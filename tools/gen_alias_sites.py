@@ -33,8 +33,6 @@ SKIP = {  # hooked on their own in native_hooks.cpp
 EXTRA = {"MISC::_INSERT_OUTFIT_COLLECTION_ITEM", "MISC::_GET_KIT_PROPERTY_VALUES", "MISC::_DOES_KIT_EXIST",
          # a mask's ways of wearing, read without a check for none (native_aliases.cpp, issue 864)
          "MISC::_GET_EXPANDED_KIT_HASHES",
-         # what a garment is not worn together with: some NPC garments name nothing (native_aliases.cpp)
-         "MISC::_GET_GARMENT_CATEGORY_AND_CONFLICTS",
          "MISC::_GET_INCLUDED_KITS_FOR_MODEL", "MISC::_FETCH_OUTFIT_COLLECTION_KITS_ASYNC",
          # the tattoo studio copies the lead's hair and styles into the look it makes its tiles' looks from
          "MISC::_COPY_APPEARANCE_OF_PED_TO_OUTFIT_COLLECTION",

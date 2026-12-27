@@ -275,7 +275,6 @@ size_t g_remove_kit_from_ped = SIZE_MAX;
 size_t g_kit_props = SIZE_MAX;
 size_t g_kit_exists = SIZE_MAX;
 size_t g_kit_ways = SIZE_MAX;
-size_t g_garment_conflicts = SIZE_MAX;
 size_t g_included_kits = SIZE_MAX;
 thread_local uint32_t t_kit_asked = 0; // the kit _DOES_KIT_EXIST was last asked about on this thread
 size_t g_fillout_ui_data = SIZE_MAX;
@@ -1005,58 +1004,6 @@ void answer_ways_of_garment(size_t site, NativeCallContext* c)
     log_info(LogArea::Shop, line);
 }
 
-// _GET_GARMENT_CATEGORY_AND_CONFLICTS(kit and way, &category, &kinds) -> whether it answered; the kinds are the kit
-// categories the garment is not worn together with. How many there are: the script's array (argument 2 points at it)
-// holds its count in the second cell.
-uint32_t conflicts_named(const NativeCallContext* c)
-{
-    uint64_t cells[8];
-    return c->result[0] && read_property_cells(c, cells) ? low(cells[1]) : 0;
-}
-
-// The scripts of the stores and the wardrobe ask this for the garment of a tile and for each one worn, and take off
-// what does not go together. An NPC garment that names nothing stayed on under everything and took nothing off: the
-// swimsuit 07A0507C shone through the T-shirt worn over it, which a game swimsuit makes room for (2026-12-27). The
-// game garment it copies its item from answers for it; the category stays its own.
-void answer_conflicts_of_garment(size_t site, NativeCallContext* c)
-{
-    constexpr uint32_t kPlainWay = 0x44E21C90u;
-    g_orig[site](c);
-    const uint32_t kit = c->arg_count >= 3 && c->args && c->result ? low(c->args[0]) : 0;
-    const uint32_t tmpl = kit ? garment_template(kit) : 0;
-    if (!tmpl)
-        return;
-    const uint32_t own = conflicts_named(c);
-    uint32_t of_template = 0;
-    if (!own) {
-        const uint64_t asked = c->args[0];
-        auto* category = reinterpret_cast<uint32_t*>(c->args[1]);
-        const uint32_t own_category = category ? *category : 0;
-        c->args[0] = (uint64_t(kPlainWay) << 32) | tmpl;
-        g_orig[site](c);
-        c->args[0] = asked;
-        if (own_category)
-            *category = own_category;
-        of_template = conflicts_named(c);
-    }
-    static SafeMutex mutex;
-    static std::unordered_set<uint64_t> told;
-    std::lock_guard<SafeMutex> g(mutex);
-    if ((own && !g_dev_log) || !told.insert(c->args[0]).second)
-        return;
-    char line[200];
-    if (own) {
-        std::snprintf(line, sizeof line, "dev: NPC garment %08X (way %08X) names %u kinds it is not worn with", kit,
-                      static_cast<uint32_t>(c->args[0] >> 32), own);
-        g_dev_log(line);
-        return;
-    }
-    std::snprintf(line, sizeof line,
-                  "NPC garment %08X names nothing it is not worn with: %08X answers for it (%u kinds)", kit, tmpl,
-                  of_template);
-    log_info(LogArea::Shop, line);
-}
-
 HMODULE module_at(const void* code)
 {
     HMODULE m = nullptr;
@@ -1462,10 +1409,6 @@ std::string costliest_item_natives()
     }
     if (I == g_kit_ways) {
         answer_ways_of_garment(I, c);
-        return;
-    }
-    if (I == g_garment_conflicts) {
-        answer_conflicts_of_garment(I, c);
         return;
     }
     const HookTimer timer(Timed::ItemNatives);
@@ -2042,8 +1985,6 @@ int install_alias_hooks(uintptr_t base, std::string& details)
             g_kit_exists = i;
         else if (std::strcmp(name, "MISC::_GET_EXPANDED_KIT_HASHES") == 0)
             g_kit_ways = i;
-        else if (std::strcmp(name, "MISC::_GET_GARMENT_CATEGORY_AND_CONFLICTS") == 0)
-            g_garment_conflicts = i;
         else if (std::strcmp(name, "MISC::_GET_INCLUDED_KITS_FOR_MODEL") == 0)
             g_included_kits = i;
         else if (std::strcmp(name, "INVENTORY::_INVENTORY_VALIDATE_ITEM_LIST") == 0)
