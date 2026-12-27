@@ -21,6 +21,7 @@
 #include "styles/hair_variants.hpp"
 #include "styles/kept_styles.hpp"
 #include "styles/npc_outfits.hpp"
+#include "ui/colour_control.hpp"
 #include "ui/notify.hpp"
 
 #include <windows.h>
@@ -911,7 +912,7 @@ void waiting_tick()
 
 } // namespace
 
-void rack_colour_key(int step) { g_keys.fetch_add(step); }
+void rack_colour_key(int step, bool repeat) { queue_key_step(g_keys, step, repeat); }
 
 void rack_colours_read_dress_way(int (*read)()) { g_read_dress_way = read; }
 

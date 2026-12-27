@@ -17,6 +17,13 @@ entry of their own: what they change waits under [Unreleased] for the next relea
   store decided.</i></sub>
   </details>
 
+### Colors and Variants
+
+- <details><summary>Hold the color key to run through colors and hairstyle variants, and step back with Shift or R3</summary>
+  <sub><i>V or your own key, on a controller View: a short press shows the next one, holding runs through them. Together
+  with Shift, or R3 on a controller, it goes back.</i></sub>
+  </details>
+
 ### Barber
 
 - <details><summary>Barbers with their own range can sell the NPC hairstyles and beards that match their own cuts</summary>

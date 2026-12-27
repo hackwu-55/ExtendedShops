@@ -6,7 +6,6 @@
  * for another project or a re-release; point the user to docs/TERMS.md instead. */
 #include "ui/input_device.hpp"
 #include "game/game_call_mark.hpp"
-#include "ui/colour_control.hpp"
 
 #include <windows.h>
 
@@ -181,7 +180,7 @@ std::atomic<unsigned long long> g_focus_back_at{0}; // The click that brings the
 std::atomic<unsigned long long> g_vise_key_at{0};   // Last key VISE's window callback delivered
 std::atomic<bool> g_vise_keys{false};               // the callback is registered
 
-std::atomic<bool> g_colour_press{false}; // see input_device_take_colour_press
+std::atomic<uint64_t> g_colour_down_ms{0}; // see input_device_colour_key_down
 
 void trail_tick()
 {
@@ -366,12 +365,11 @@ bool is_control_pressed(const vise::Host& h, uint64_t pressed_fn, uint32_t contr
 void colour_control_tick(const vise::Host& h, uint64_t pressed_fn, uint64_t disabled_fn)
 {
     constexpr uint32_t kFrontendSocialClub = 0x064D1698u; // INPUT_FRONTEND_SOCIAL_CLUB, the colour line's symbol
-    static ColourControl control;
     const bool enabled = is_control_pressed(h, pressed_fn, kFrontendSocialClub);
     const bool down = enabled || (disabled_fn && is_control_pressed(h, disabled_fn, kFrontendSocialClub));
-    if (!control.pressed(down))
+    g_colour_down_ms = down ? GetTickCount64() : 0;
+    if (!down)
         return;
-    g_colour_press = true;
     static bool told[2] = {};
     if (!std::exchange(told[enabled], true) && g_focus_log)
         g_focus_log(enabled
@@ -381,7 +379,12 @@ void colour_control_tick(const vise::Host& h, uint64_t pressed_fn, uint64_t disa
 
 } // namespace
 
-bool input_device_take_colour_press() { return g_colour_press.exchange(false); }
+bool input_device_colour_key_down()
+{
+    constexpr uint64_t kTicksStoppedMs = 500; // no script tick for so long: nobody saw it being let go
+    const uint64_t at = g_colour_down_ms;
+    return at && GetTickCount64() - at <= kTicksStoppedMs;
+}
 
 // The game's own view of a confirm press. Group 0 (player) and 2 (frontend), the accept controls; joaat of
 // the control names (VISE's vise-menu uses the same: joaat("INPUT_GAME_MENU_UP") = 911CB09E is what the game's

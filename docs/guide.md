@@ -265,7 +265,7 @@ The mod adds its styles and clothes to the shop menus of the game, as additional
   mod saves your choice. In the Head & Neck previews, <kbd>T</kbd> (<kbd>L3</kbd>) ties the hair back so that the
   face, neck and ears are visible: a long hairstyle as a bun or ponytail of its own, any other as a short hairstyle
 - **Hairstyle variants on one tile:** hairstyles with the same 3D model share one tile. Press V (controller: View) to
-  switch between the variants. If **Shop tiles** is set to One row, use D-pad up / down
+  switch between the variants, hold it to run through them. With Shift (controller: R3) it goes back. If **Shop tiles** is set to One row, use D-pad up / down
 
 ### NPC styles
 
@@ -394,7 +394,8 @@ stay on, and the message names the place of the crash.
   the store's own clothes of the same kind. [Where to find NPC clothing](#npc-clothing-racks) lists every rack and its
   stores
 - **Colours:** all colours of a piece share one tile. A color wheel in the corner of the tile means that more colours
-  are available. Press <kbd>V</kbd> (controller: View) to switch between them. The line under the name shows the
+  are available. Press <kbd>V</kbd> (controller: View) to switch between them, hold it to run
+  through them. <kbd>Shift</kbd> + <kbd>V</kbd> (controller: <kbd>R3</kbd> + View) goes back. The line under the name shows the
   current colour and the key. If you gave the key another place in the game's settings, the mod uses that one. On the
   menu page **Controls** you can add a key of your own
 - **Wardrobe:** bought pieces are saved with your game and are available in the wardrobe and in changing rooms. In the
@@ -971,7 +972,7 @@ means off. Changes to the file apply from the next game start.
 | `npc_styles` | 1 | NPC styles as extra shop items |
 | `npc_clothing` | 1 | Clothing stores sell clothing that only NPCs wear, on the racks of the same kind and only for the character whose body it fits. If a rack has its own range (`all_styles_everywhere` `0` or `own_range_tabs`), a store only sells pieces that match its style and brand. Disabled while Leonida Outfitters (Wardrobe Studio) is loaded |
 | `clothing_sort_by_cut` | 1 | Sorts NPC clothing on a rack so that all colors and prints of a piece are next to each other |
-| `clothing_colours_in_tile` | 1 | All colors and prints of a piece of NPC clothing share one tile. V (controller: View) or Page Up / Page Down switches between them |
+| `clothing_colours_in_tile` | 1 | All colors and prints of a piece of NPC clothing share one tile. V (controller: View) or Page Down shows the next one, Shift + V (controller: R3 + View) or Page Up the one before; a held key runs through them |
 | `clothing_look_tabs` | 0 | The racks with the most NPC clothing get tabs: All (the store's own pieces, then all NPC pieces), Casual, Sport, Swim, Going Out, Work, Street and Story. The tab depends on the NPCs that wear the piece. Requires a game restart |
 | `npc_tab` | 1 | NPC hairstyles (barber: Short, Medium, Long, Dreads) and NPC nails (nail salon) get tabs of their own; `0` puts them into *Special* and the salon's own tabs |
 | `hair_own_body` | 0 (1 with Immersive) | `1`: the barbers list only the NPC hairstyles made for the body you play: men's for Jason, women's for Lucia. Applies from the next visit to a barber (Shops > Only hair for this body) |

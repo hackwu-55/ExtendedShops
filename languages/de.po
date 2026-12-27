@@ -636,6 +636,10 @@ msgid "Shows the next color of NPC clothing or the next variant of a hairstyle. 
 msgstr "Zeigt die nächste Farbe bei NPC-Kleidung oder die nächste Variante einer Frisur. Die Taste, die das Spiel unter dem Namen anzeigt, geht immer; hier kannst du eine eigene dazunehmen."
 
 #: src/plugin/plugin_controls_page.cpp
+msgid "Hold the key to run through them. With Shift, or with the hold button (R3), it goes back."
+msgstr "Halte die Taste gedrückt, um schnell durchzublättern. Mit Umschalt oder der Haltetaste (R3) geht es zurück."
+
+#: src/plugin/plugin_controls_page.cpp
 msgid "Select, then press a letter or F1 to F12 alone. Delete: only the game's key."
 msgstr "Auswählen, dann einen einzelnen Buchstaben oder F1 bis F12 drücken. Entf: nur die Taste des Spiels."
 

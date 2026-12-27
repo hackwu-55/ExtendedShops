@@ -636,6 +636,10 @@ msgid "Shows the next color of NPC clothing or the next variant of a hairstyle. 
 msgstr "Affiche la couleur suivante d'un vêtement de PNJ ou la variante suivante d'une coiffure. La touche que le jeu affiche sous le nom fonctionne toujours ; vous pouvez en ajouter une ici."
 
 #: src/plugin/plugin_controls_page.cpp
+msgid "Hold the key to run through them. With Shift, or with the hold button (R3), it goes back."
+msgstr "Maintenez la touche pour les faire défiler. Avec Maj ou le bouton à maintenir (R3), on revient en arrière."
+
+#: src/plugin/plugin_controls_page.cpp
 msgid "Select, then press a letter or F1 to F12 alone. Delete: only the game's key."
 msgstr "Sélectionnez, puis appuyez sur une seule lettre ou sur F1 à F12. Suppr : seulement la touche du jeu."
 
