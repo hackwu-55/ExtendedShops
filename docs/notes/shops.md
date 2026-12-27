@@ -240,6 +240,12 @@ Part of the [modding notes](../modding-notes.md) (GTA VI 1.0.2.1, RVAs in `game_
   copies a game item of its own type now (`WORN_AS` in `tools/gen_npc_garments.py`, `kWornBeside`).
 - The menu binds a rack's tiles anew 0.3 s after a purchase started, before the item is put in, and one step left from
   the first tile binds the whole last page at once. Neither is a tab that opens (`shop/tab_change.hpp`, 2026-12-27).
+  Putting on a piece the player owns binds them anew too, with no purchase check. Two stores can get the very same list
+  (same address and count): what one store showed is no sign for the next, its "no" is.
+
+- A piece the mod puts on in place goes into a copy of what the ped wears, and the garment of the tile before goes out.
+  After an NPC trouser tile the lead's own NPC trousers were missing under every belt and holster until the store dressed
+  the ped itself (2026-12-27, dev.4377: gone whenever the tile before was trousers or overalls).
 
 ## The game's script memory (2026-12-20, 1.2.2-dev.4066)
 - One block set up at the game start: 13 MB (`mov qword [rdi], 0xD00000` at 0x29DEBDE), the first 2 MB for new
