@@ -39,4 +39,7 @@ inline constexpr KindGarmentCategory kKindGarmentCategories[] = {
     {140, 0x32A8F717u}, // wrapbalaclava, 30 of 30
 };
 
+// Categories that take off tops, trousers and shoes at once: the motocross suit's and one unused. Sorted.
+inline constexpr uint32_t kWholeOutfitCategories[] = {0x0E825D83u, 0x54FC4306u, 0x7D2FC6F3u, 0x84FA8D2Eu, 0xBC4489B3u};
+
 } // namespace extshops

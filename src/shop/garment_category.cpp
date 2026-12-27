@@ -28,16 +28,20 @@ constexpr uint8_t kGarmentCategoryCode[] = {0x48, 0x83, 0xEC, 0x28, 0xC7, 0x44, 
 using GarmentCategoryFn = void* (*)(uint32_t* out, uint32_t store, uint32_t kit, uint32_t way);
 GarmentCategoryFn g_orig_garment_category = nullptr;
 
-void tell_once(uint32_t kit, uint32_t category)
+void tell_once(uint32_t kit, uint32_t own, uint32_t category)
 {
     static SafeMutex mutex;
     static std::unordered_set<uint32_t> told;
     std::lock_guard<SafeMutex> g(mutex);
     if (!told.insert(kit).second)
         return;
-    char line[120];
-    std::snprintf(line, sizeof line, "NPC garment %08X names no garment category: worn like its kind's %08X", kit,
-                  category);
+    char line[160];
+    if (own)
+        std::snprintf(line, sizeof line, "NPC garment %08X is a piece of a whole outfit (%08X): worn like a single one",
+                      kit, own);
+    else
+        std::snprintf(line, sizeof line, "NPC garment %08X names no garment category: worn like its kind's %08X", kit,
+                      category);
     log_info(LogArea::Shop, line);
 }
 
@@ -45,13 +49,16 @@ void* detour_garment_category(uint32_t* out, uint32_t store, uint32_t kit, uint3
 {
     GameCallMark mark("shop", "garment category");
     void* const result = g_orig_garment_category(out, store, kit, way);
-    if (!out || *out || !kit)
+    if (!out || !kit || (*out && !is_whole_outfit_category(*out)))
         return result;
     // Worn on another body it is a kit of the mod's own
     const uint32_t made_from = is_npc_garment(kit) ? kit : copies_made_kit_original(kit);
-    if (const uint32_t category = made_from ? garment_category_of_kind(made_from) : 0) {
+    if (!made_from || !is_npc_garment(made_from))
+        return result;
+    const uint32_t own = *out, category = garment_category_worn(made_from, own);
+    if (category != own) {
         *out = category;
-        tell_once(made_from, category);
+        tell_once(made_from, own, category);
     }
     return result;
 }

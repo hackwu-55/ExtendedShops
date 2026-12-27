@@ -58,6 +58,11 @@ uint32_t garment_template(uint32_t key);
 // The garment category (what is worn together, shop/garment_category.hpp) every game garment of an NPC garment's kind
 // has; 0: not an NPC garment, or its kind has no common one.
 uint32_t garment_category_of_kind(uint32_t key);
+// The category takes off tops, trousers and shoes at once: a piece of a suit that is worn as a whole.
+bool is_whole_outfit_category(uint32_t category);
+// The garment category an NPC garment is worn by, `own` being the one its kit names (0: none). 0: the one in the kit's
+// record, for a single piece of a whole outfit too: it would undress the lead.
+uint32_t garment_category_worn(uint32_t key, uint32_t own);
 // Every NPC garment and its template, sorted by key (for the item tables).
 struct GarmentPair {
     uint32_t key;
