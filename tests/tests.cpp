@@ -4012,9 +4012,30 @@ void the_model_worn_under_a_jacket_is_replaced()
     CHECK(extshops::layered_model_of(plain.data(), read) == kCopy);
 }
 
+// Shirt 1DEDADEC (2026-12-27): its own parts bring colours only, so the game draws the base's models, and the base must
+// draw their copies. The courts 61A3B7F3 have a model in every slot of their base.
+void a_part_without_a_model_does_not_replace_the_bases()
+{
+    const auto parts = [](std::vector<std::pair<uint32_t, uint64_t>> list) {
+        std::vector<uint8_t> out(list.size() * extshops::kKitPartSize);
+        for (size_t i = 0; i < list.size(); ++i) {
+            std::memcpy(out.data() + i * extshops::kKitPartSize, &list[i].first, 4);
+            std::memcpy(out.data() + i * extshops::kKitPartSize + 8, &list[i].second, 8);
+        }
+        return out;
+    };
+    const auto base = parts({{0xDD6CF7CC, 0xA85065CE3123C189}, {0xCB0C56D7, 0x10FF6E813D15C256}});
+    CHECK(!extshops::every_base_model_replaced(parts({{0xDD6CF7CC, 0}, {0xCB0C56D7, 0}}), base));
+    CHECK(!extshops::every_base_model_replaced(parts({{0xDD6CF7CC, 5}, {0xCB0C56D7, 0}}), base));
+    CHECK(!extshops::every_base_model_replaced(parts({{0xDD6CF7CC, 5}}), base));
+    CHECK(extshops::every_base_model_replaced(parts({{0xCB0C56D7, 5}, {0xDD6CF7CC, 5}}), base));
+    CHECK(!extshops::every_base_model_replaced({}, base) && !extshops::every_base_model_replaced(base, {}));
+}
+
 int main()
 {
     the_model_worn_under_a_jacket_is_replaced();
+    a_part_without_a_model_does_not_replace_the_bases();
     the_lead_is_dressed_as_the_loading_screen_goes();
     bought_styles_go_on_behind_the_loading_screen();
     a_kit_taken_out_of_a_look_takes_its_copies_along();
