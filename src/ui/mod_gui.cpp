@@ -19,6 +19,7 @@
 #include "ui/markdown.hpp"
 #include "ui/menu_sound.hpp"
 #include "ui/pad_press.hpp"
+#include "ui/wine_window.hpp"
 
 #include <windows.h>
 
@@ -356,6 +357,8 @@ void push(bool show)
         ShowWindow(g_window, SW_HIDE);
         return;
     }
+    if (!IsWindowVisible(g_window))
+        stay_over_game_on_wine(g_window, game_window());
     HDC screen = GetDC(nullptr);
     HDC mem = CreateCompatibleDC(screen);
     HGDIOBJ old = SelectObject(mem, g_drawing.bitmap);
