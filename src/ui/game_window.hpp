@@ -23,7 +23,8 @@ RECT game_client_area();
 bool grab_screen_area(const RECT& area, std::vector<uint8_t>& bgra);
 
 // While it lives, this thread's window sizes and screen reads are in the screen's own pixels, not scaled by the
-// Windows display scale; for a picture of the window cut out by where the game projects a point (0..1 each way).
+// Windows display scale. The threads of the mod's own windows hold one for their whole life: a window made meanwhile is
+// shown pixel by pixel, never stretched by Windows.
 class ScreenPixelScope {
 public:
     ScreenPixelScope();

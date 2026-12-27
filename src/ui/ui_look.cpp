@@ -186,13 +186,11 @@ void Canvas::fill(int x, int y, int w, int h, COLORREF c)
 {
     flush();
     const int x0 = std::max(0, x), x1 = std::min(w_, x + w), y0 = std::max(0, y), y1 = std::min(h_, y + h);
+    const uint32_t colour = GetBValue(c) | GetGValue(c) << 8 | GetRValue(c) << 16;
     for (int yy = y0; yy < y1; ++yy) {
-        uint8_t* d = &px_[(static_cast<size_t>(yy) * w_ + x0) * 4];
-        for (int xx = x0; xx < x1; ++xx, d += 4) {
-            d[0] = GetBValue(c);
-            d[1] = GetGValue(c);
-            d[2] = GetRValue(c);
-        }
+        auto* d = reinterpret_cast<uint32_t*>(px_) + static_cast<size_t>(yy) * w_;
+        for (int xx = x0; xx < x1; ++xx)
+            d[xx] = (d[xx] & 0xFF000000u) | colour; // the alpha is finish_alpha's
     }
 }
 
@@ -524,24 +522,39 @@ void Canvas::finish_alpha(const std::vector<uint8_t>& by_x, const std::vector<ui
     // how far a pixel must be from the shade to be fully opaque
     constexpr int kOpaqueFrom = 72;
     const int sb = GetBValue(shade), sg = GetGValue(shade), sr = GetRValue(shade);
-    flush();
-    for (int y = 0; y < h_; ++y)
-        for (int x = 0; x < w_; ++x) {
-            int a = std::max(x < static_cast<int>(by_x.size()) ? by_x[x] : 255,
-                             y < static_cast<int>(by_y.size()) ? by_y[y] : 255);
-            for (const RECT& r : solid)
-                if (x >= r.left && x < r.right && y >= r.top && y < r.bottom)
-                    a = 255;
-            uint8_t* d = &px_[(static_cast<size_t>(y) * w_ + x) * 4];
-            if (a < 255) {
-                const int off = std::max({std::abs(d[0] - sb), std::abs(d[1] - sg), std::abs(d[2] - sr)});
-                a += (255 - a) * std::min(off, kOpaqueFrom) / kOpaqueFrom;
-            }
-            d[0] = static_cast<uint8_t>(d[0] * a / 255);
-            d[1] = static_cast<uint8_t>(d[1] * a / 255);
-            d[2] = static_cast<uint8_t>(d[2] * a / 255);
-            d[3] = static_cast<uint8_t>(a);
+    const auto finished = [&](uint32_t pixel, int a) {
+        const int b = pixel & 0xFF, g = pixel >> 8 & 0xFF, r = pixel >> 16 & 0xFF;
+        if (a < 255) {
+            const int off = std::max({std::abs(b - sb), std::abs(g - sg), std::abs(r - sr)});
+            a += (255 - a) * std::min(off, kOpaqueFrom) / kOpaqueFrom;
         }
+        return static_cast<uint32_t>(b * a / 255 | (g * a / 255) << 8 | (r * a / 255) << 16 | a << 24);
+    };
+    flush();
+    std::vector<RECT> here; // the solid areas this row crosses
+    for (int y = 0; y < h_; ++y) {
+        here.clear();
+        for (const RECT& r : solid)
+            if (y >= r.top && y < r.bottom)
+                here.push_back(r);
+        const int row = y < static_cast<int>(by_y.size()) ? by_y[y] : 255;
+        auto* d = reinterpret_cast<uint32_t*>(px_) + static_cast<size_t>(y) * w_;
+        // Most pixels are like the one before: its result is taken again (a 4K window has 8 million of them)
+        uint32_t last_pixel = 0, last_result = 0;
+        int last_alpha = -1;
+        for (int x = 0; x < w_; ++x) {
+            int a = std::max<int>(x < static_cast<int>(by_x.size()) ? by_x[x] : 255, row);
+            for (const RECT& r : here)
+                if (x >= r.left && x < r.right)
+                    a = 255;
+            if (a != last_alpha || d[x] != last_pixel) {
+                last_pixel = d[x];
+                last_alpha = a;
+                last_result = finished(last_pixel, a);
+            }
+            d[x] = last_result;
+        }
+    }
 }
 
 } // namespace extshops

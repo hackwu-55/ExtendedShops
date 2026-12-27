@@ -1077,6 +1077,7 @@ LRESULT CALLBACK window_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
 
 DWORD WINAPI ui_thread(void*)
 {
+    const ScreenPixelScope real_pixels; // sharp also where Windows would stretch the runner's windows
     HINSTANCE instance = GetModuleHandleW(nullptr);
     WNDCLASSW wc{};
     wc.lpfnWndProc = window_proc;

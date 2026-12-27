@@ -163,13 +163,13 @@ def shop_tile(icon):
 def done_band():
     # The first-start setup's Done step: the page's install picture toned like the page, the figure cut out
     bg = Image.open(os.path.join(SITE, "install-bg.webp")).convert("RGB")
-    w, h = 1280, 400
+    w, h = 2400, 750  # up to 3840 wide on a 4K screen; the source has 2400
     scale = max(w / bg.size[0], h / bg.size[1])
     bg = bg.resize((round(bg.size[0] * scale), round(bg.size[1] * scale)), Image.LANCZOS)
     x0, y0 = (bg.size[0] - w) // 2, round((bg.size[1] - h) * 0.6)
     band = bg.crop((x0, y0, x0 + w, y0 + h))
     figure = Image.open(os.path.join(SITE, "install-figure.webp")).convert("RGBA")
-    fh = 520
+    fh = 1118  # the source; drawn 1180 high on a 4K screen
     figure = figure.resize((round(figure.size[0] * fh / figure.size[1]), fh), Image.LANCZOS)
     return band, figure
 
@@ -177,7 +177,7 @@ def done_band():
 def random_card():
     # The Random look card left of the mod window: a part of the random look panel screenshot
     pic = Image.open(os.path.join(ROOT, "docs", "screenshots", "random-panel.jpg")).convert("RGB")
-    cw, ch, fx, fy, zoom = 480, 400, 0.32, 0.4, 0.95
+    cw, ch, fx, fy, zoom = 1000, 833, 0.32, 0.4, 0.95
     sh = pic.size[1] * zoom
     sw = sh * cw / ch
     x0 = min(max(pic.size[0] * fx - sw / 2, 0), pic.size[0] - sw)
@@ -195,7 +195,7 @@ def array(out, name, data):
 def main():
     anton = TTFont(os.path.join(ROOT, "assets", "logo", "fonts", "Anton-Regular.woff2"))
     numbers = [number_svg(anton, d) for d in "1234"]
-    jobs = [at_width(read("logo-sun.svg"), 640), (round_icon_svg(), 256, 256), at_width(read("stroke-pink-long.svg"), 588),
+    jobs = [at_width(read("logo-sun.svg"), 640), (round_icon_svg(), 256, 256), at_width(read("stroke-pink-long.svg"), 1176),
             at_width(read("stroke-teal-short.svg"), 188), (white_marker_svg(), 128, 128)]
     jobs += [at_height(n, 128) for n in numbers]
     logo, icon, brush, brush_teal, marker, *digits = render(jobs)

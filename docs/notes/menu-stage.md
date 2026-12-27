@@ -23,12 +23,17 @@ What the game did when the mod menu put the character in its middle.
 - Not measured yet: how far they run on although the controls are blocked and `TASK_TURN_PED_TO_FACE_COORD` was given
   (`mod menu stage: the character ran on N m` in `styles.log`).
 
-## Head below the page's tabs (2026-12-23)
+## Head below the page's tabs (2026-12-23, answered another way 2026-12-27)
 
-- The page Shops has its tabs across the picture down to 28.5 % of the height; a tall character's head stood behind
-  them. The camera now looks higher on such a page, so that the top of the head (`SKEL_Head` 34C53E77 + 0.24 m) comes
-  right below the tabs (`styles/stage_aim.hpp`), and glides there and back when the page changes.
-- Not measured yet: whether 0.24 m is enough for high hair (`mod menu stage: the head reaches N m` in `styles.log`).
+- The tabs of the page Shops stood across the picture at 24 to 28.5 % of the height, over the character's face. The
+  camera looked higher on that page to bring the head below them, so the character sank by about a fifth of the
+  picture when the page opened; that was not wanted.
+- Now the tabs run along the top edge (2.6 to 7.4 %), above the head, and the camera is the same on every page.
+
+## Sharp on a scaled screen (2026-12-27)
+
+- A runner that does not tell Windows it knows the display scale gets its windows stretched: at 4K and 175 % the
+  menu was drawn at 2194 x 1234 and enlarged. The threads of the mod's windows now hold a `ScreenPixelScope`.
 
 ## Keys (2026-12-23)
 

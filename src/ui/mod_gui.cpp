@@ -496,6 +496,9 @@ LRESULT CALLBACK window_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
 
 DWORD WINAPI ui_thread(void*)
 {
+    // On a runner that knows nothing of the Windows display scale the window was drawn in a small size and stretched by
+    // Windows, so it was blurred (2026-12-27: 2194 x 1234 on a 4K screen at 175 %)
+    const ScreenPixelScope real_pixels;
     HINSTANCE instance = GetModuleHandleW(nullptr);
     WNDCLASSW wc{};
     wc.lpfnWndProc = window_proc;
@@ -1057,6 +1060,14 @@ void info_buttons(State& s, unsigned fire, std::vector<GuiInput>& out)
     }
 }
 
+// While the character's look changes the menu stays as it is (2026-12-27: closed in the middle of a Play as change). For
+// a limited time: the change's end is seen on the mod's tick, which can stand still.
+bool menu_held(const State& s, uint64_t now_ms)
+{
+    constexpr uint64_t kMostMs = 25000;
+    return !s.busy.empty() && now_ms - s.busy_since < kMostMs;
+}
+
 // The pad and keys turned into moves in the window; what the plugin must do (rows chosen, values changed) goes to `out`.
 void apply_buttons(unsigned b, uint64_t now_ms, std::vector<GuiInput>& out)
 {
@@ -1083,6 +1094,8 @@ void apply_buttons(unsigned b, uint64_t now_ms, std::vector<GuiInput>& out)
         return;
     std::lock_guard<std::mutex> lock(g_mutex);
     State& s = g_state;
+    if (menu_held(s, now_ms))
+        return;
     if (s.notes_open) {
         // the changelog: scroll, open the release page on GitHub, or close it (back to the menu)
         const int most = g_notes_most.load();
@@ -1468,19 +1481,9 @@ bool gui_shows_game_middle()
 }
 double gui_middle_share()
 {
+    const ScreenPixelScope real_pixels;
     const RECT r = game_client_area();
     return mod_gui_parts::middle_centre_share(r.right - r.left, r.bottom - r.top);
-}
-double gui_covered_top_share()
-{
-    {
-        std::lock_guard<std::mutex> lock(g_mutex);
-        const bool page = g_state.page >= 0 && g_state.page < static_cast<int>(g_state.pages.size());
-        if (!page || g_state.pages[g_state.page].strip.empty())
-            return 0.0;
-    }
-    const RECT r = game_client_area();
-    return mod_gui_parts::strip_end_share(r.right - r.left, r.bottom - r.top);
 }
 GuiStageInput gui_stage_input()
 {
@@ -1523,11 +1526,13 @@ void gui_set_busy(const std::string& text)
     if (g_state.busy == text)
         return;
     g_state.busy = text;
+    g_state.busy_since = GetTickCount64();
     ++g_state.serial;
     poke();
 }
 double gui_aspect()
 {
+    const ScreenPixelScope real_pixels;
     const RECT r = game_client_area();
     return r.bottom > r.top ? double(r.right - r.left) / (r.bottom - r.top) : 16.0 / 9.0;
 }

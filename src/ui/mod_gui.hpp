@@ -218,8 +218,6 @@ bool gui_shows_game_middle();
 // Where the middle the game shows through lies, as a share of the game's width (0.5 = the screen's middle), and the
 // game's width / height
 double gui_middle_share();
-// How much of the game's height the open page's own tabs cover from the top, 0 on a page without them
-double gui_covered_top_share();
 double gui_aspect();
 // Any thread, while the middle shows the game: how the player turns the view round the character and moves it
 // nearer (each -1 .. 1, this frame): Z / C and Q / E, or the right stick
@@ -230,7 +228,8 @@ GuiStageInput gui_stage_input();
 // How dark the sides of the menu are: 0 light, 1 normal, 2 dark
 void gui_set_shade(int level);
 // Any thread: a loading ring with this line in the middle of the menu while something changes on the character
-// (2026-12-19: the menu stays open while the look changes), "kicker\ntitle"; "" takes it away
+// (2026-12-19: the menu stays open while the look changes), "kicker\ntitle"; "" takes it away.
+// The menu takes no buttons meanwhile, so it cannot be closed in the middle of the change (25 s at most)
 void gui_set_busy(const std::string& text);
 
 } // namespace extshops

@@ -9,6 +9,20 @@ entry of their own: what they change waits under [Unreleased] for the next relea
 
 ## [Unreleased]
 
+### Mod Menu
+
+- <details><summary>The camera stays in place on the page Shops</summary>
+  <sub><i>The shop tabs moved to the top edge, above the character's head.</i></sub>
+  </details>
+- The menu stays open until a Play as change is finished
+
+### Bug Fixes
+
+- **Mod Menu**
+  - <details><summary>Fixed blurred menu and messages on high resolutions</summary>
+    <sub><i>On some runners Windows enlarged them when the display scale was above 100 %.</i></sub>
+    </details>
+
 ## [1.3.3] - 2026-12-27
 
 ### Highlights
