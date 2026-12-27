@@ -190,7 +190,7 @@ fn is_footwear(model: &str) -> bool {
 
 // Raised with every change of what the converter writes (the mod and the copies' names follow it). What changed
 // when is in the commits.
-const CONVERTER_BUILD: u32 = 1315;
+const CONVERTER_BUILD: u32 = 1316;
 // 1.2.2-dev.2091 (fit styles on demand, nobody waits at the start): a full run stops while the player is in a
 // shop menu or when the mod wants a style fitted while the strand pass runs, with this exit code; started again it goes
 // on where it stopped (journal, convert_running.txt). Meanwhile short runs fit the styles the player wears or looks at.
@@ -1578,7 +1578,13 @@ fn piece_of_other_lead(
             OtherLead::Torso(torso) => torso.fit(d, virt)?,
         };
         let further = match then {
-            Some((_, reskin::Target::Other(shift))) => reskin::shift(d, *virt, shift)?,
+            Some((_, reskin::Target::Other(shift))) => {
+                let further = reskin::shift(d, *virt, shift)?;
+                if let OtherLead::Torso(_) = by {
+                    reskin::other_torso::make_room_on(d, *virt, shift)?;
+                }
+                further
+            }
             _ => 0.0,
         };
         // a top takes the skin of the body it ends on, a shoe stays on the bones of the foot

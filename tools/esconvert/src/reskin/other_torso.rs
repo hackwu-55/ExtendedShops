@@ -184,6 +184,19 @@ fn make_room(body: &Body, surface: &Surface, at: &[V3], moves: &mut [V3]) {
     }
 }
 
+/// The same room on the body of a character the lead plays as, once a top was moved on to it: small dots of the chest
+/// came through a jersey there (2026-12-28). Returns the farthest move in metres.
+pub fn make_room_on(d: &mut [u8], virt: usize, by: &Shift) -> Result<f64> {
+    move_vertices(d, virt, |at| {
+        let mut moves = vec![[0.0; 3]; at.len()];
+        make_room(&by.to, &by.to_surface, at, &mut moves);
+        if let Some((close, surface)) = &by.drawn {
+            make_room(close, surface, at, &mut moves);
+        }
+        moves
+    })
+}
+
 impl OtherTorso {
     /// `from`, `to`: the far models of the whole bodies the top was made for and of this lead's; `close`: the close-up
     /// model of this lead's. `bones`: the bones of this lead's skeleton by hash.

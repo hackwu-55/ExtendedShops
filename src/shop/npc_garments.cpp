@@ -347,6 +347,12 @@ bool is_clothing_shop_type(uint32_t type) { return type == kClothingFemale || ty
 
 int clothing_shop_body(uint32_t type) { return type == kClothingFemale ? 1 : type == kClothingMale ? 2 : 0; }
 
+bool is_garment_of_other_body_at(uint32_t kit, uint32_t shop_type, bool wardrobe)
+{
+    const int body = npc_garment_body(kit), lead = clothing_shop_body(shop_type);
+    return !wardrobe && body && lead && body != lead;
+}
+
 bool is_wardrobe_type(uint32_t type) { return type == kWardrobeJason || type == kWardrobeLucia; }
 
 std::array<uint32_t, 2> wardrobe_types() { return {kWardrobeJason, kWardrobeLucia}; }

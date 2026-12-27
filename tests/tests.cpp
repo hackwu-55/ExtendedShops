@@ -110,6 +110,7 @@
 #include "shop/own_kit_calls.hpp"
 #include "styles/load_settle.hpp"
 #include "styles/look_over_ped.hpp"
+#include "styles/redress_turns.hpp"
 #include "styles/worn_look.hpp"
 #include "generated/play_as_people.hpp"
 #include "generated/virtual_hair.hpp"
@@ -1170,6 +1171,41 @@ void a_shoe_booked_the_plain_way_keeps_its_model()
     CHECK(worn_in_way(all_parts(records), kPlain).model == kTemplate);
     CHECK(worn_in_way(all_parts(records), way_with_colour(records, kPlain)).model == kShoe);
     CHECK(way_with_colour(records, kRack) == kRack);
+}
+
+// Lucia came back from playing as someone 55 s after the look before had asked: the word must not be lost (issue 406)
+void a_late_copy_gets_its_look_within_the_same_minute()
+{
+    RedressTurns turns;
+    uint64_t now = 1000000;
+    CHECK(!turns.is_due(now));
+    turns.note_word(now);
+    CHECK(!turns.is_due(now));
+    CHECK(turns.is_due(now += 1500));
+    turns.note_all_fitted();
+    CHECK(!turns.is_due(now += 1500));
+    turns.note_word(now += 52000);
+    CHECK(turns.is_due(now += 1500));
+    // A copy the game never takes: a word with every look, six looks a minute, the rest once the minute is over
+    int looks = 0;
+    const uint64_t from = now += 100000;
+    for (turns.note_word(now); now < from + 60000; now += 100)
+        if (turns.is_due(now)) {
+            turns.note_look(now);
+            turns.note_word(now);
+            ++looks;
+        }
+    CHECK(looks == 6);
+    CHECK(turns.is_due(now + 5000));
+}
+
+// A shirt of Jason's stays on in his wardrobe though the last store's rack was Lucia's
+void a_wardrobe_leaves_no_garment_out_for_the_last_stores_lead()
+{
+    constexpr uint32_t kFemaleStore = 0x9D28EA9Cu, kJasonsShirt = 0x2827BD5Cu;
+    CHECK(npc_garment_body(kJasonsShirt) == 2);
+    CHECK(is_garment_of_other_body_at(kJasonsShirt, kFemaleStore, false));
+    CHECK(!is_garment_of_other_body_at(kJasonsShirt, kFemaleStore, true));
 }
 
 void other_leads_garments_hang_at_the_right_racks()
@@ -5057,6 +5093,8 @@ int main()
     a_piece_of_a_whole_outfit_undresses_nobody();
     garments_without_colour_are_drawn_in_another_way();
     a_shoe_booked_the_plain_way_keeps_its_model();
+    a_late_copy_gets_its_look_within_the_same_minute();
+    a_wardrobe_leaves_no_garment_out_for_the_last_stores_lead();
     a_stand_in_colour_holds_no_npc_style();
     a_hairstyle_has_its_own_tied_state();
     other_leads_garments_hang_at_the_right_racks();

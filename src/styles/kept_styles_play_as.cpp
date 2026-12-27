@@ -18,6 +18,7 @@
 // A character is learnt from its ped (play_as_keep): the PLAY AS page's pick (kept_styles_play_as_pick.cpp) or the
 // developer probe ("look_as_keep.request") hands one over.
 #include "styles/kept_styles_internal.hpp"
+#include "styles/redress_turns.hpp"
 #include "game/language.hpp"
 
 #include "fit/convert.hpp"
@@ -925,26 +926,20 @@ bool redress_for_registered_copies(uint32_t model)
 }
 
 // The lead as themselves wears a shoe made for the other lead whose copy was not there when the look was built (the list
-// of copies is new, or the game start did not register it): the look is built anew once it is. Twice a minute at most: a
-// copy the game does not take must not dress the lead in a loop.
+// of copies is new, or the game start did not register it): the look is built anew once it is.
 void redress_in_fitted_pieces(EntityHandle ped, uint32_t model)
 {
-    static int looks_left = 0;
-    static uint64_t next_at = 0, counted_from = 0;
+    static RedressTurns turns;
     const uint64_t now = GetTickCount64();
-    if (copies_take_lead_fit_news() && (!counted_from || now - counted_from > 60000)) {
-        looks_left = 2;
-        counted_from = now;
-        next_at = now + 1500;
-    }
-    if (!looks_left || now < next_at || g_state != Dress::Idle || g_dressing.load() || shop_menu_open())
+    if (copies_take_lead_fit_news())
+        turns.note_word(now);
+    if (!turns.is_due(now) || g_state != Dress::Idle || g_dressing.load() || shop_menu_open())
         return;
     if (!copies_lead_wears_unfitted(lead_rig_of(model), ped.lo, ped.hi)) {
-        looks_left = 0;
+        turns.note_all_fitted();
         return;
     }
-    --looks_left;
-    next_at = now + 1500;
+    turns.note_look(now);
     g_clothes_anew = true;
     ask_for_dressing("a piece made for the other lead was fitted");
 }

@@ -78,7 +78,11 @@ bool is_sellable_garment(uint32_t key);
 
 bool is_clothing_shop_type(uint32_t type);
 int clothing_shop_body(uint32_t type); // 1 the stores' racks for a female body, 2 for a male one, 0 no clothing store
-bool is_wardrobe_type(uint32_t type);  // a lead's wardrobe: its lists hold everything, it shows what is owned
+// Whether an NPC's garment is made for the other body than the lead the open rack serves. `shop_type`: of the store's rack
+// asked for last. A wardrobe asks for no such rack, the type is still that of the last store: Jason's top went off in
+// his wardrobe after Lucia had been to a store (2026-12-28).
+bool is_garment_of_other_body_at(uint32_t kit, uint32_t shop_type, bool wardrobe);
+bool is_wardrobe_type(uint32_t type); // a lead's wardrobe: its lists hold everything, it shows what is owned
 std::array<uint32_t, 2> wardrobe_types();
 // The NPC garments for a rack (its node in the shop type's tree): those that hang with its like, of the shop type's
 // body, in the order of the table. A rack the table does not know (another mod's, a game update's) gets those of the

@@ -20,6 +20,7 @@
 #include "shop/rack_overview.hpp"
 #include "shop/remove_prompt.hpp"
 #include "shop/saved_outfits.hpp"
+#include "shop/shop_menu_kind.hpp"
 #include "game/game_call_mark.hpp"
 #include "game/hook_count.hpp"
 #include "game/log.hpp"
@@ -597,8 +598,7 @@ bool refuse_garment_of_other_body(const NativeCallContext* c)
     if (c->arg_count < 2 || !c->args || !rack_kit_asked_for())
         return false;
     const uint32_t kit = low(c->args[1]);
-    const int body = npc_garment_body(kit), lead = clothing_shop_body(rack_type_asked_last());
-    if (!body || !lead || body == lead)
+    if (!is_garment_of_other_body_at(kit, rack_type_asked_last(), menu_is_wardrobe()))
         return false;
     if (c->result)
         c->result[0] = 1;
