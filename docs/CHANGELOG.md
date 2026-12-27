@@ -9,6 +9,14 @@ entry of their own: what they change waits under [Unreleased] for the next relea
 
 ## [Unreleased]
 
+## [1.3.4] - 2026-12-27
+
+### Highlights
+
+- Fixed bent knees and standing on tiptoe while playing as another character
+
+Restart needed: yes
+
 ### Bug Fixes
 
 - **Play as**
@@ -1019,7 +1027,8 @@ The first public release.
 - **Feels like the original:** bought styles follow the game's own flow (buy, tick, save, remove) and stay in your save.
 - **Off again any time:** "Remove Mod Styles" tiles in the shops, and a setup program with an uninstaller.
 
-[Unreleased]: https://github.com/iMex6K/ExtendedShops/compare/v1.3.3...HEAD
+[Unreleased]: https://github.com/iMex6K/ExtendedShops/compare/v1.3.4...HEAD
+[1.3.4]: https://github.com/iMex6K/ExtendedShops/compare/v1.3.3...v1.3.4
 [1.3.3]: https://github.com/iMex6K/ExtendedShops/compare/v1.3.2...v1.3.3
 [1.3.2]: https://github.com/iMex6K/ExtendedShops/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/iMex6K/ExtendedShops/compare/v1.3.0...v1.3.1
