@@ -7,6 +7,7 @@
 // The game's lookups for per-character copies, and the swap of kits while a look is built (fit/copies.hpp).
 #include "fit/copies_internal.hpp"
 #include "fit/copies.hpp"
+#include "fit/boot_layers.hpp"
 #include "fit/garment_ways.hpp"
 #include "fit/grill_colours.hpp"
 #include "fit/kit_part_models.hpp"
@@ -1759,6 +1760,53 @@ bool is_left_out(uint32_t kit, int rig, uint32_t& instead)
     return true;
 }
 
+// ---- thigh-high boots and trousers (fit/boot_layers.hpp) ------------------------------------------------------------
+// The lists a part names are completed in the game's own arrays, before a kit object is made from them: their length
+// stays, so the game frees what it allocated. Every look gets it, an NPC's too, and own records share the lists.
+bool complete_part_for_thigh_boots(const uint8_t* part)
+{
+    uint32_t own_layer = 0;
+    uint64_t list_at = 0;
+    uint16_t count = 0;
+    std::memcpy(&own_layer, part + 0x40, 4);
+    std::memcpy(&list_at, part + 0x60, 8);
+    std::memcpy(&count, part + 0x68, 2);
+    if (!own_layer || !list_at || !count || count > 64)
+        return false;
+    std::vector<HiddenZones> list(count);
+    const size_t size = list.size() * sizeof(HiddenZones);
+    if (!read_record(reinterpret_cast<const uint8_t*>(list_at), size, list.data()) ||
+        !complete_for_thigh_boots(own_layer, list))
+        return false;
+    return write_game_memory(reinterpret_cast<void*>(uintptr_t(list_at)), list.data(), size);
+}
+
+void complete_kit_for_thigh_boots(uint32_t store, uint32_t kit)
+{
+    for (int depth = 0; kit && depth < 6; ++depth) {
+        const uint8_t* const record = game_record(store, kit);
+        uint8_t rec[kRecordSize];
+        uint32_t category = 0;
+        if (!record || !read_record(record, kRecordSize, rec))
+            return;
+        std::memcpy(&category, rec + 0x18, 4);
+        if (!can_cover_boots_or_legs(category))
+            return;
+        const std::vector<uint8_t> parts = parts_of_record(record);
+        int completed = 0;
+        for (size_t at = 0; at < parts.size(); at += kPartSize)
+            completed += complete_part_for_thigh_boots(parts.data() + at);
+        if (completed) {
+            char line[140];
+            std::snprintf(line, sizeof line,
+                          "copies: kit %08X: the hidden zones of %d parts completed for thigh-high boots", kit,
+                          completed);
+            log_write(LogLevel::Info, LogArea::Fit, nullptr, line);
+        }
+        std::memcpy(&kit, rec + 4, 4); // its base
+    }
+}
+
 uint64_t detour_fill_kit_object(uint32_t store, uint32_t kit, uint32_t part, uint8_t* kit_object)
 {
     GameCallMark mark("fit", "copies: fill kit object");
@@ -1776,6 +1824,7 @@ uint64_t detour_fill_kit_object(uint32_t store, uint32_t kit, uint32_t part, uin
     // stayed on the next character's feet (self-test 2026-12-22).
     if (t_look && t_look_rig > 0 && (t_look_rig > 2 || g_has_aliases.load(std::memory_order_relaxed)))
         kit = game_kit_of_own(store & 0xFF, kit);
+    complete_kit_for_thigh_boots(store & 0xFF, kit);
     if (t_look && part == kKitRefTag && is_npc_garment(kit))
         if (const uint32_t way = own_way_of_npc_garment(store & 0xFF, kit))
             kit_part = way;

@@ -261,6 +261,16 @@ before that build.
   What is left (314 mm², 1.1 mm deep) is an overlap of the game's own two far models: untouched files show 265 mm²,
   2 mm deep, with Lucia's own controls. The blazer hides zones 9, 11, 13, 15, 17 and 39 of the swimsuit's layer, this
   swimsuit has none of them.
+- Trousers and boots (2026-12-27, read from the game's files): `kit_settings.zmt` holds the 64 layers from inner to
+  outer; tight trousers `A9E764EB` (24), boots `BF1F8F5F` (25), wide trousers `64B4D967` (26). A trouser model is on the
+  wide layer when its calf is wider than a boot, also one named slim (`pantsjeans_fr1_009`). The bits of a hidden zone
+  set are one lower than the zone byte of the vertices (slot 26). Boots: vertices 1 foot, 10 calf, 9, 8 knee, 7, 6 thigh;
+  trousers: 32 ankle, 31, 30, 29 to above the knee, 9 thigh up to the hip. The base records `C2335420`, `9DD6AC53`,
+  `2722DCC4`, `03D5648A` and the boiler suits `38D1BD54`, `5EDEC370` hide the shaft at the knee but not above it, all
+  other wide trousers hide all of it. The only thigh-high boots record `40A95AA4` (`bootslong`) hides nothing of tight
+  trousers, knee-high ones hide their legs. `fit/boot_layers.hpp` completes both in the game's own lists. What
+  stays: above the knee tight trousers cannot be hidden under the shaft (their zone 9 reaches the hip), and there the
+  leggings `pantsleggings_fr1_006` stand out of the shaft by about 1 mm at half their vertices, up to 5 mm.
 - Height: the ped object holds its height factor minus one at `+0x5C` and `+0x6C`. The game does not write them
   every frame, but sets them anew a few seconds after a teleport and at a car door, from the block at ped `+0x38`,
   `+0x6C` and `+0x7C`, which it never writes. Writing all four once holds (four teleports, 150 s, rounds 12 to 14).

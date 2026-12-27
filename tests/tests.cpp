@@ -14,6 +14,7 @@
 
 #include "dev/recorder_filter.hpp"
 #include "fit/body_fit_crash.hpp"
+#include "fit/boot_layers.hpp"
 #include "fit/garment_ways.hpp"
 #include "fit/kit_part_models.hpp"
 #include "fit/tied_state.hpp"
@@ -4016,6 +4017,40 @@ void a_part_without_a_model_does_not_replace_the_bases()
     CHECK(!extshops::every_base_model_replaced({}, base) && !extshops::every_base_model_replaced(base, {}));
 }
 
+void thigh_boots_go_over_tight_and_under_wide_trousers()
+{
+    using extshops::HiddenZones;
+    constexpr uint32_t kTight = 0xA9E764EB, kBoots = 0xBF1F8F5F, kWide = 0x64B4D967, kTights = 0xE0622B84;
+    const auto entry = [](uint32_t layer, std::initializer_list<int> zones) {
+        HiddenZones made{layer, {}};
+        for (const int zone : zones)
+            made.zones[size_t(zone) / 8] |= uint8_t(1 << (zone % 8));
+        return made;
+    };
+    using List = std::vector<HiddenZones>;
+    // the loose jeans A5AC3CFB (C2335420) hid the shaft up to the knee only
+    List jeans = {entry(kBoots, {1, 7, 8, 9}), entry(kTights, {63})};
+    CHECK(extshops::complete_for_thigh_boots(kWide, jeans));
+    CHECK((jeans == List{entry(kBoots, {1, 4, 5, 6, 7, 8, 9}), entry(kTights, {63})}));
+    CHECK(!extshops::complete_for_thigh_boots(kWide, jeans)); // once is enough
+    // trousers tucked into boots, and ones that end above the shaft's knee, stay
+    List tucked = {entry(kTights, {63})}, cropped = {entry(kBoots, {5, 6})};
+    CHECK(!extshops::complete_for_thigh_boots(kWide, tucked) && !extshops::complete_for_thigh_boots(kWide, cropped));
+    // the thigh-high boots 40A95AA4 said nothing of tight trousers; the list keeps its length and its order
+    List boots = {entry(0x9583343F, {63}), entry(kTights, {63, 138}), entry(0xEDF746AE, {20}), entry(0xFE838E0E, {})};
+    CHECK(extshops::complete_for_thigh_boots(kBoots, boots));
+    CHECK((boots == List{entry(0x9583343F, {63}), entry(kTight, {28, 29, 30, 31}), entry(kTights, {63, 138}),
+                         entry(0xEDF746AE, {20})}));
+    CHECK(!extshops::complete_for_thigh_boots(kBoots, boots));
+    // knee-high boots, a single thigh-high one, and a list without room stay
+    List knee = {entry(kTight, {30, 31}), entry(kTights, {69, 144})};
+    List left = {entry(kTights, {63}), entry(0xFE838E0E, {})}, full = {entry(kTights, {63, 138})};
+    CHECK(!extshops::complete_for_thigh_boots(kBoots, knee) && !extshops::complete_for_thigh_boots(kBoots, left));
+    CHECK(!extshops::complete_for_thigh_boots(kBoots, full));
+    CHECK((full == List{entry(kTights, {63, 138})}));
+    CHECK(extshops::can_cover_boots_or_legs(0x1D4C528A) && !extshops::can_cover_boots_or_legs(0xB82D0DBA));
+}
+
 int main()
 {
     the_model_worn_under_a_jacket_is_replaced();
@@ -4136,6 +4171,7 @@ int main()
     saved_outfits_get_their_entries_back();
     a_beard_and_a_moustache_share_one_place();
     only_the_mods_shops_get_the_grid();
+    thigh_boots_go_over_tight_and_under_wide_trousers();
     std::printf("%d checks, %d failed\n", g_checks, g_failed);
     return g_failed;
 }
