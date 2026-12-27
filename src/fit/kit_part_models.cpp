@@ -84,7 +84,8 @@ bool every_base_model_replaced(const std::vector<uint8_t>& own_parts, const std:
     for (size_t base = 0; base + kKitPartSize <= base_parts.size(); base += kKitPartSize) {
         bool replaced = false;
         for (size_t own = 0; own + kKitPartSize <= own_parts.size() && !replaced; own += kKitPartSize)
-            replaced = value_at<uint32_t>(own_parts.data() + own) == value_at<uint32_t>(base_parts.data() + base);
+            replaced = value_at<uint32_t>(own_parts.data() + own) == value_at<uint32_t>(base_parts.data() + base) &&
+                       value_at<uint64_t>(own_parts.data() + own + kModelAt);
         if (!replaced)
             return false;
     }

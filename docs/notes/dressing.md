@@ -247,6 +247,9 @@ before that build.
   the blazer `07F3FE2B` it did not, the blazer did. So a second model without a copy leaves the garment in the lead's
   shape under a jacket (also polo `050333E1`, top `7A6DEAB8`). It is fitted and replaced like the part's own model
   (`fit/kit_part_models.hpp`). Not traced: the instruction that picks it for drawing.
+- A part without a model only brings colours, the model comes from the base record (1303 kits have such parts in every
+  slot of their base, for example shirt `1DEDADEC`). Counted as "replaces the base", they kept such garments from ever
+  drawing their copies ("own 00000000" in the log, 2026-12-27).
 - Height: the ped object holds its height factor minus one at `+0x5C` and `+0x6C`. The game does not write them
   every frame, but sets them anew a few seconds after a teleport and at a car door, from the block at ped `+0x38`,
   `+0x6C` and `+0x7C`, which it never writes. Writing all four once holds (four teleports, 150 s, rounds 12 to 14).
