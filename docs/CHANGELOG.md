@@ -41,6 +41,10 @@ entry of their own: what they change waits under [Unreleased] for the next relea
 
 ### Bug Fixes
 
+- **General**
+  - <details><summary>Fixed the last save not loading by itself when the game took long to start</summary>
+    <sub><i>The game said that the save could not be loaded, and it had to be picked by hand.</i></sub>
+    </details>
 - **Shops**
   - <details><summary>Fixed the color and variant key doing nothing when the game showed another key than V</summary>
     <sub><i>The mod always used V, also when the key was changed in the game's settings.</i></sub>

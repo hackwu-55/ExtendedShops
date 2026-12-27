@@ -478,8 +478,7 @@ const void* g_icon_lists[16] = {};
 size_t g_icon_next = 0;
 int g_icon_lines = 0;
 constexpr const char kIconName[] = "extshops_pause"; // dictionary and texture name (see the .luau)
-uint64_t g_icon_since = 0;
-std::unordered_set<const void*> g_icon_not_pause; // lists already looked at that are not the pause list
+std::unordered_set<const void*> g_icon_not_pause;    // lists already looked at that are not the pause list
 
 std::string elem_name(const uint8_t (&e)[kElementBytes])
 {
@@ -599,6 +598,7 @@ using InsertAfterFn = void (*)(void* element, void* previous);
 std::atomic<CopyElementFn> g_copy_element{nullptr};
 std::atomic<InsertAfterFn> g_insert_after{nullptr};
 int g_row_lines = 0;
+std::atomic<bool> g_player_seen{false}; // the player has a character: the saved game is loaded
 std::atomic<uint32_t> g_own_row_id{0};  // VISE's id of the mod's entry, 0: not known
 std::atomic<bool> g_has_own_row{false}; // not when the entry is in VISE's list "VISE Plugins"
 
@@ -647,7 +647,6 @@ void put_in_pause_row(void* element)
 void pause_icon_configure(bool on, void (*log)(const std::string&), bool rename)
 {
     g_icon_log = log;
-    g_icon_since = GetTickCount64();
     g_icon_on = on;
     g_rename_on = rename;
     g_any_on = on || rename;
@@ -670,10 +669,14 @@ void pause_row_configure(uintptr_t image_base, uint32_t vise_row_id)
                  "rows of another mod the mod's row stays out");
 }
 
+void pause_icon_player_seen() { g_player_seen.store(true, std::memory_order_relaxed); }
+
 void pause_icon_before_parse(void* element)
 {
-    if (!element || GetTickCount64() - g_icon_since < 45000)
-        return; // not at boot: the parser reads all game data then
+    // Not before the player is in the game: the parser reads all game data at boot and again while the save loads by
+    // itself. The game refused that load when this ran during it (issue 668).
+    if (!element || !g_player_seen.load(std::memory_order_relaxed))
+        return;
     put_in_pause_row(element);
     if (!g_any_on.load(std::memory_order_relaxed))
         return;
