@@ -84,7 +84,8 @@ std::array<uint32_t, 2> wardrobe_types();
 // body, in the order of the table. A rack the table does not know (another mod's, a game update's) gets those of the
 // kind most of its game items (`items`, `count`) have. Empty when the switch is off.
 std::vector<uint32_t> garments_for_rack(uint32_t type, uint32_t rack, const uint32_t* items, size_t count);
-// A garment no rack offers: another one shows its look, or the game cannot draw it.
+// A garment no rack offers: another one shows its look, the game cannot draw it, or it is a costume
+// (generated/costume_garments.hpp).
 bool is_left_out_of_racks(uint32_t kit);
 // The garment to show in place of one left out (a copy, or a bare template that draws nothing itself), else 0. A copy of
 // a game item has none: one bought before stays the item it is.

@@ -55,6 +55,9 @@ def read_tsv(path):
 MIN_STORES = 3
 LEFT_OUT_PREFIXES = ("mannequin", "legacy", "scextrahiddenpoly", "piercing", "earrings", "fingernails", "toenails")
 
+# Not offered until a store of their own is found (gen_costume_garments.py): they hang on these racks, but unseen.
+COSTUMES = ("Costumes (animal, demon, hero) and their parts", "Kostüme (Tier, Dämon, Held) und ihre Teile")
+
 # (name in the guide EN, DE), type name starts, racks in order of preference. The first match wins.
 PLACES = [
     (("Bags, backpacks, fanny packs, belt buckles, suspenders", "Taschen, Rucksäcke, Bauchtaschen, Gürtelschnallen, "
@@ -83,7 +86,7 @@ PLACES = [
     (("Square glasses", "Eckige Brillen"), ("specssquare",), ("specssquare", "specsrectangle")),
     (("Towels and shower caps", "Handtücher und Duschhauben"), ("towel", "fittedshowercap"),
      ("shortsboard", "swimsuitsport", "shortsswim")),
-    (("Costumes (animal, demon, hero) and their parts", "Kostüme (Tier, Dämon, Held) und ihre Teile"),
+    (COSTUMES,
      ("costume", "capehero", "sc"), ("fullbodybodysuit", "dresscocktail", "hoodiezip", "hoodiepullover")),
     (("Nipple tape", "Nippel-Tape"), ("tapepasties",), ("brabalcony", "brastrapless", "undiesswimming")),
     (("Swimsuits", "Badeanzüge"), ("swimsuit",), ("swimsuitsport", "shortsswim")),
@@ -410,12 +413,15 @@ def clothing_group(kind):
 
 
 def kits_left_out(generated):
-    """The garments the racks leave out as exact copies (garment_copies.hpp beside the output)."""
-    path = os.path.join(generated, "garment_copies.hpp")
-    if not os.path.exists(path):
-        return set()
-    with open(path, encoding="utf-8") as f:
-        return {int(k, 16) for k in re.findall(r"^    \{0x([0-9A-F]{8})u, 0x[0-9A-F]{8}u\}", f.read(), re.M)}
+    """The garments the racks leave out: exact copies (garment_copies.hpp beside the output) and costumes
+    (costume_garments.hpp)."""
+    left_out = set()
+    for name in ("garment_copies.hpp", "costume_garments.hpp"):
+        path = os.path.join(generated, name)
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as f:
+                left_out |= {int(k, 16) for k in re.findall(r"^    \{?0x([0-9A-F]{8})u,", f.read(), re.M)}
+    return left_out
 
 
 # The garments that hang on another rack than their garment type says (garment_racks.hpp: sort of clothes), as the guide

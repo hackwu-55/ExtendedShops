@@ -11,6 +11,10 @@ entry of their own: what they change waits under [Unreleased] for the next relea
 
 ### Clothing Stores
 
+- <details><summary>Costumes are no longer on the clothing racks</summary>
+  <sub><i>Animal, demon and hero costumes and their parts hung with the hoodies and bodysuits, and some were drawn
+  without a material. They come back once there is a fitting store for them. Pieces you already bought stay yours.</i></sub>
+  </details>
 - <details><summary>Stores with their own range only sell NPC clothing that matches their style and brand</summary>
   <sub><i>For example in the preset Immersive. Eris only sells Eris designs and plain sportswear, gift shops
   sell more versions of the clothes they already have, and tactical gear is sold at gun stores and thrift stores. Until now the location of the
