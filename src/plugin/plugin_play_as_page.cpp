@@ -10,6 +10,7 @@
 #include "plugin/plugin_internal.hpp"
 
 #include "game/played_body.hpp"
+#include "styles/play_as_picks.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -120,6 +121,13 @@ std::vector<extshops::PlayAsPerson> people_for(extshops::Lead lead)
     return people;
 }
 
+// The row of who the lead is already: marked ACTIVE, and the select key does nothing on it
+void mark_played_now(extshops::GuiRow& row, bool played_now)
+{
+    row.active = played_now;
+    row.locked = played_now;
+}
+
 void add_people_rows(extshops::GuiPage& page, extshops::Lead lead, const std::string& own, const std::string& playing)
 {
     const std::vector<extshops::PlayAsPerson> people = people_for(lead);
@@ -133,7 +141,7 @@ void add_people_rows(extshops::GuiPage& page, extshops::Lead lead, const std::st
                                    : tr("Changes back to {lead}'s own face and body.", {{"lead", own}}));
     self.value = playing.empty() ? "" : tr("back to yourself");
     self.kind = extshops::GuiKind::Pick;
-    self.active = playing.empty();
+    mark_played_now(self, playing.empty());
     page.rows.push_back(std::move(self));
     page.rows.push_back(section_row(tr("Characters \xc2\xb7 {count} of {all} met",
                                        {{"count", std::to_string(met)}, {"all", std::to_string(people.size())}})));
@@ -147,6 +155,7 @@ void add_people_rows(extshops::GuiPage& page, extshops::Lead lead, const std::st
                      "/ right on the controller. Select or Back again ends the search.");
     page.rows.push_back(std::move(search));
     const uint64_t picking = extshops::play_as_picking();
+    const uint64_t played = extshops::play_as_character(extshops::model_of(lead));
     size_t shown = 0;
     // the people met first (only they can be picked), each group in the list's own order; the row ids keep the index
     std::vector<size_t> order(people.size());
@@ -164,14 +173,17 @@ void add_people_rows(extshops::GuiPage& page, extshops::Lead lead, const std::st
                                           tr("Not available yet. You have to meet this character in the game first.")));
             continue;
         }
-        extshops::GuiRow r =
-            action_row(kPersonPrefix + std::to_string(i), p.name,
-                       tr("Changes face, skin, brows and lashes to {name}'s, and the body and height if Body shape is "
-                          "on. Clothes, hair, bought styles, weapons, money and save of {lead} do not change.",
-                          {{"name", p.name}, {"lead", own}}));
+        const bool played_now = extshops::is_played_now(p.model, picking, played);
+        extshops::GuiRow r = action_row(
+            kPersonPrefix + std::to_string(i), p.name,
+            played_now
+                ? tr("You play as {lead} now.", {{"lead", p.name}})
+                : tr("Changes face, skin, brows and lashes to {name}'s, and the body and height if Body shape is "
+                     "on. Clothes, hair, bought styles, weapons, money and save of {lead} do not change.",
+                     {{"name", p.name}, {"lead", own}}));
         r.kind = extshops::GuiKind::Pick;
         r.value = picking == p.model ? tr("getting ready ...") : "";
-        r.active = picking != p.model && p.name == playing;
+        mark_played_now(r, played_now);
         page.rows.push_back(std::move(r));
     }
     if (!shown && !g_search.empty())
@@ -315,6 +327,10 @@ bool play_as_page_do(const extshops::GuiInput& in)
     const std::vector<extshops::PlayAsPerson> people = people_for(lead);
     const size_t i = std::strtoul(id.c_str() + std::strlen(kPersonPrefix), nullptr, 10);
     if (i >= people.size() || !people[i].met)
+        return true;
+    // the window's rows may be older than the look: the row was not locked yet when it was selected
+    if (extshops::is_played_now(people[i].model, extshops::play_as_picking(),
+                                extshops::play_as_character(extshops::model_of(lead))))
         return true;
     g_pick_model = people[i].model;
     g_pick_name = people[i].name;

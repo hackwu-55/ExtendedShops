@@ -22,5 +22,8 @@ PlayAsPicks play_as_picks_from(const std::string& text);
 // The picks that count now: what the loaded save holds, or `unseen` (made while no load was seen) as long as none was
 // seen and nothing was put down for the next save.
 PlayAsPicks play_as_picks_of_load(bool load_seen, bool absent, const std::string& payload, const PlayAsPicks& unseen);
+// Whether the lead is `character` already, so that picking it would change nothing: it plays as it (`played`, 0: as
+// itself) and no pick of another one (`picking`, 0: none) is on its way.
+bool is_played_now(uint64_t character, uint64_t picking, uint64_t played);
 
 } // namespace extshops

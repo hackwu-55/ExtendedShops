@@ -2739,6 +2739,17 @@ void play_as_pick_without_a_seen_load_comes_back()
     CHECK(extshops::play_as_picks_of_load(true, false, blob, unseen) == saved);
 }
 
+// The character a lead plays as already cannot be picked again (2026-12-27: it was read and put on anew)
+void played_character_is_not_picked_again()
+{
+    constexpr uint64_t kRaina = 0x95FDE9269319160Eull, kVicki = 0x45AB7E764CE674A0ull;
+    CHECK(extshops::is_played_now(kRaina, 0, kRaina));
+    CHECK(!extshops::is_played_now(kVicki, 0, kRaina));
+    CHECK(!extshops::is_played_now(kRaina, 0, 0));           // the lead plays as itself
+    CHECK(!extshops::is_played_now(kRaina, kVicki, kRaina)); // on its way to another one: back is a pick
+    CHECK(!extshops::is_played_now(kRaina, kRaina, 0));      // not on yet
+}
+
 // An NPC garment hangs on the racks of its kind for its body, and a store sells it when its style fits the store's
 // (or every store, with every_store); a garment and a store of the other body never meet.
 // Every NPC garment has a name, the table is sorted, and no two items share a full name (English, with its number), but for
@@ -4506,6 +4517,7 @@ int main()
     played_body_comes_from_the_lead_or_the_ped();
     mod_api_answers_and_hands_over_after_a_reload();
     play_as_picks_round_trip();
+    played_character_is_not_picked_again();
     play_as_pick_without_a_seen_load_comes_back();
     own_save_blobs_follow_the_loaded_save();
     a_new_story_takes_nothing_of_the_save_before();
