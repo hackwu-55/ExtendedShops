@@ -1694,8 +1694,7 @@ void show_preview_with_new_copies()
     const auto held = std::find(g_held_until_fit.begin(), g_held_until_fit.end(), focused);
     if (held == g_held_until_fit.end() || garment_waits_for_fit(focused) || !kit_in_store_now(focused))
         return;
-    if (const int body = body_to_fit(focused))
-        copies_prepare_preview(focused, body);
+    prepare_garment_preview(focused);
     if (!rack_show_in_place(focused))
         return; // another garment is being put on: the next tick
     g_held_until_fit.erase(held);
@@ -1725,6 +1724,17 @@ bool garment_waits_for_fit(uint32_t kit)
     if (std::find(g_being_fitted.begin(), g_being_fitted.end(), kit) != g_being_fitted.end())
         return true;
     return (is_npc_garment(kit) || is_game_garment(kit)) && kit_in_store_now(kit) && copies_kit_needs_fit(kit, body);
+}
+
+bool is_garment_to_fit(uint32_t kit)
+{
+    return kit && (is_npc_garment(kit) || is_game_garment(kit)) && body_to_fit(kit);
+}
+
+void prepare_garment_preview(uint32_t kit)
+{
+    if (const int body = kit ? body_to_fit(kit) : 0)
+        copies_prepare_preview(kit, body);
 }
 
 void hold_garment_until_fitted(uint32_t kit)
