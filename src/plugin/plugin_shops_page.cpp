@@ -89,6 +89,11 @@ const ShopSwitch kNpcClothing = {"clothes", &RuleSettings::npc_clothing, tr_late
                                  tr_later("Clothing stores also sell clothing that only NPCs wear, on the racks of the "
                                           "same kind. Disabled while Wardrobe Studio is loaded."),
                                  true};
+const ShopSwitch kOtherLeadClothing = {
+    "other_lead", &RuleSettings::other_lead_clothing, tr_later("Shoes of the other lead"),
+    tr_later("Clothing stores also sell Lucia's flat shoes to Jason and Jason's to Lucia, fitted to their feet. Bought "
+             "ones stay when this is off. Disabled while Wardrobe Studio is loaded."),
+    true};
 const ShopSwitch kRackTabs = {"looks", &RuleSettings::clothing_look_tabs, tr_later("Racks with tabs"),
                               tr_later("The racks with the most NPC clothing get tabs: All first, then Casual, Sport, "
                                        "Swim, Going Out, Work, Street and Story. Takes a game restart."),
@@ -333,6 +338,7 @@ GuiPage single_shop_page(int shop)
     if (clothing) {
         page.rows.push_back(section_row(tr("How the racks look")));
         page.rows.push_back(setting_row(kNpcClothing));
+        page.rows.push_back(setting_row(kOtherLeadClothing));
         page.rows.push_back(rack_colours_row());
         page.rows.push_back(setting_row(kRackTabs));
     }
@@ -344,7 +350,7 @@ std::string first_row_of(int tab) { return tab == 0 ? kAll : kMasterRow + std::t
 
 void set_recommended_racks(RuleSettings& s)
 {
-    s.npc_clothing = s.clothing_sort_by_cut = s.clothing_colours_in_tile = true;
+    s.npc_clothing = s.other_lead_clothing = s.clothing_sort_by_cut = s.clothing_colours_in_tile = true;
     s.clothing_look_tabs = false;
 }
 
@@ -397,7 +403,7 @@ const ShopSwitch* find_switch(const std::string& id)
     for (const ShopSwitch& w : kAddSwitches)
         if (id == w.id)
             return &w;
-    for (const ShopSwitch* w : {&kTileNumbers, &kNpcClothing, &kRackTabs})
+    for (const ShopSwitch* w : {&kTileNumbers, &kNpcClothing, &kOtherLeadClothing, &kRackTabs})
         if (id == w->id)
             return w;
     return nullptr;

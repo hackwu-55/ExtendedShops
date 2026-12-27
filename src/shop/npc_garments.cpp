@@ -179,10 +179,12 @@ uint16_t kind_of_most(const uint32_t* items, size_t count)
     return most;
 }
 
-bool every_store_sells(const NpcGarment& g)
+bool every_store_sells_kind(uint16_t kind)
 {
-    return g.kind < g_every_store.size() && g_every_store[g.kind].load(std::memory_order_relaxed);
+    return kind < g_every_store.size() && g_every_store[kind].load(std::memory_order_relaxed);
 }
+
+bool every_store_sells(const NpcGarment& g) { return every_store_sells_kind(g.kind); }
 
 // The same garment is sold at the same stores every time (no random roll): a mix of the two keys.
 uint32_t mix(uint32_t a, uint32_t b)
@@ -462,6 +464,14 @@ uint8_t garment_look(uint32_t kit)
 }
 
 bool is_clothing_stock_list(uint32_t list) { return find_store_range(list) != nullptr; }
+
+int clothing_stock_body(uint32_t list)
+{
+    const StoreRange* const store = find_store_range(list);
+    return store ? (store->female ? 1 : 2) : 0;
+}
+
+bool every_store_sells_like(uint32_t game_garment) { return every_store_sells_kind(kind_of_game_item(game_garment)); }
 
 bool find_wardrobe_studio()
 {

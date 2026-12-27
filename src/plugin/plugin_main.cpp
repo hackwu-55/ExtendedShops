@@ -31,6 +31,7 @@
 #include "plugin/update_test_source.hpp"
 #include "shop/rack_colours.hpp"
 #include "shop/npc_garments.hpp"
+#include "shop/other_lead_garments.hpp"
 #include "shop/rack_overview.hpp"
 #include "shop/remove_prompt.hpp"
 #include "shop/category_fixes.hpp"
@@ -760,6 +761,7 @@ void VISE_CALL on_tick(void*, double dt)
     run_npc_outfits(s, npc_styles, dt);
     extshops::tick_step("NPC garments");
     extshops::set_garment_settings({s.enabled && s.npc_clothing, s.all_styles_everywhere, s.own_range});
+    extshops::set_other_lead_garments(s.enabled && s.other_lead_clothing);
     extshops::set_rack_settings({s.clothing_sort_by_cut, s.clothing_colours_in_tile, s.clothing_look_tabs});
     extshops::item_marks_research(s.developer, &log_shop);
     extshops::other_mods_tick();

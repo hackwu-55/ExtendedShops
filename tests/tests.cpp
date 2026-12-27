@@ -43,6 +43,7 @@
 #include "styles/tattoo_places.hpp"
 #include "shop/garment_racks.hpp"
 #include "shop/npc_garments.hpp"
+#include "shop/other_lead_garments.hpp"
 #include "shop/saved_outfits.hpp"
 #include "styles/wheel_press.hpp"
 #include "shop/garment_prices.hpp"
@@ -50,6 +51,7 @@
 #include "generated/garment_groups.hpp"
 #include "generated/garment_racks.hpp"
 #include "generated/npc_garments.hpp"
+#include "generated/other_lead_garments.hpp"
 #include "generated/store_ranges.hpp"
 #include "generated/barber_styles.hpp"
 #include "generated/hair_bodies.hpp"
@@ -1001,6 +1003,47 @@ void garments_without_colour_are_drawn_in_another_way()
     colour.parts.push_back(part(kPlain, 0, -1, {1, 0, 0}));
     base.parts[1] = part(kOpen, 8, 10, {5, 6, 7});
     CHECK(way_with_colour({colour, base}, kPlain) == kPlain);
+}
+
+void other_leads_garments_hang_at_the_right_racks()
+{
+    constexpr uint32_t kFemale = 0x9D28EA9Cu, kMale = 0x39C5D33Fu;
+    constexpr uint32_t kRook5High = 0x104F0B36u; // Lucia's
+    CHECK(other_lead_garment_body(kRook5High) == 1 && other_lead_garment_body(0x12345678u) == 0);
+    CHECK(is_made_for_other_lead(kRook5High, 2) && !is_made_for_other_lead(kRook5High, 1));
+    CHECK(!is_made_for_other_lead(kRook5High, 6)); // as a character: that body's own copies
+    CHECK(is_other_leads_at(kRook5High, kMale) && !is_other_leads_at(kRook5High, kFemale));
+
+    size_t on_no_rack = 0, not_sold = 0, sold_at_own_racks = 0, no_game_garment = 0;
+    std::unordered_set<uint32_t> offered[2];
+    for (const RackShelf& rack : kRackShelves)
+        for (uint32_t kit : other_lead_garments_for_rack(rack.female ? kFemale : kMale, rack.rack))
+            offered[rack.female ? 1 : 0].insert(kit);
+    set_garment_settings({true, true});
+    for (const OtherLeadGarment& g : kOtherLeadGarments) {
+        on_no_rack += offered[g.female ? 0 : 1].count(g.kit) ? 0 : 1;
+        not_sold += other_lead_garment_sold_here(g.kit, g.female ? kMale : kFemale) == 1 ? 0 : 1;
+        sold_at_own_racks += other_lead_garment_sold_here(g.kit, g.female ? kFemale : kMale) == -1 ? 0 : 1;
+        no_game_garment += is_game_garment(g.kit) && is_game_garment(g.like) ? 0 : 1;
+    }
+    CHECK(on_no_rack == 0 && not_sold == 0 && sold_at_own_racks == 0);
+    CHECK(no_game_garment == 0);
+
+    // With its own range a store sells the cuts it has for the other lead
+    set_garment_settings({true, false});
+    size_t rows_not_sold = 0;
+    for (const OtherLeadStock& s : kOtherLeadStock)
+        for (const OtherLeadGarment& g : kOtherLeadGarments)
+            if (g.cut == s.cut)
+                rows_not_sold += other_lead_garment_sold_here(g.kit, s.list) == 1 ? 0 : 1;
+    CHECK(rows_not_sold == 0);
+    CHECK(other_lead_garment_sold_here(kRook5High, kMale, 0, 0x0059FB7Fu) == 0);
+
+    set_other_lead_garments(false);
+    CHECK(other_lead_garment_sold_here(kRook5High, kMale) == 0);
+    CHECK(is_made_for_other_lead(kRook5High, 2)); // a bought one stays fitted
+    set_other_lead_garments(true);
+    set_garment_settings({true, true});
 }
 
 void npc_garments_follow_the_range_of_their_rack()
@@ -4616,6 +4659,7 @@ int main()
     garments_without_colour_are_drawn_in_another_way();
     a_stand_in_colour_holds_no_npc_style();
     a_hairstyle_has_its_own_tied_state();
+    other_leads_garments_hang_at_the_right_racks();
     npc_garments_follow_the_range_of_their_rack();
     npc_clothing_off_leaves_nobody_bare();
     every_garment_has_a_sort();

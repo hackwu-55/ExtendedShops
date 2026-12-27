@@ -367,7 +367,7 @@ std::vector<uint32_t> take_new_tile_styles()
 
 namespace {
 SafeMutex g_places_mutex;
-bool is_numbered_item(uint32_t item) { return is_virtual_item(item) || is_npc_garment(item); }
+bool is_numbered_item(uint32_t item) { return is_virtual_item(item) || is_mods_rack_garment(item); }
 TilePlaces g_places(is_numbered_item, rack_tile_of); // the mod's items: their place in the view the menu shows
 
 uint32_t place_of(uint32_t key)
@@ -427,7 +427,7 @@ void note_tile_places(const void* entries, uint32_t count, size_t stride, bool l
     for (uint32_t i = 0; i < count && !wheels; ++i, at += stride) {
         uint32_t item;
         std::memcpy(&item, at, 4);
-        wheels = is_npc_garment(item) && rack_tile_has_colours(item);
+        wheels = rack_tile_has_colours(item);
     }
     tile_numbers_want(highest); // a longer list than numbers made: the rest is made once no shop menu is open
     tile_wheels_want(wheels ? highest : 0);
@@ -509,7 +509,7 @@ int mark_tile_picture(void* value, size_t size, uint64_t picture, bool number)
     if (number)
         note_bound_tile(key);
     // NPC garments on a clothing rack are the game's items, without a picture of their own: they get the logo too.
-    const bool garment = is_npc_garment(key);
+    const bool garment = is_mods_rack_garment(key);
     if (!is_virtual_item(key) && !garment)
         return 0;
     const bool tile = is_reset_item(key);

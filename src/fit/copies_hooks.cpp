@@ -28,6 +28,7 @@
 #include "shop/virtual_items.hpp"
 #include "shop/native_hooks.hpp"
 #include "shop/npc_garments.hpp"
+#include "shop/other_lead_garments.hpp"
 #include "styles/kept_styles.hpp"
 
 #include <map>
@@ -1285,7 +1286,7 @@ uint8_t* detour_model_data(uint64_t hash, uint32_t flags)
         // grills, round 10 of 2026-12-18, their previews showed bare teeth) is drawn with the original's
         if (it != list->model_of_copy.end()) {
             // a garment for another body must not get the original's (its cloth parts): made as soon as it is there
-            if (list->models[it->second].rig > 2)
+            if (list->models[it->second].is_garment())
                 if (uint8_t* const made = body_copy_model_data(*list, it->second))
                     return made;
             uint8_t* const own = g_orig_model_data(hash, flags);
@@ -2022,6 +2023,13 @@ bool has_ready_copy(const CopyList& list, uint32_t kit, int rig)
 // fits over them, once that copy is there. Big bodies keep their own boots.
 int copy_rig_in_look(const CopyList& list, uint32_t store, uint32_t kit)
 {
+    // A shoe made for the other lead: fitted when a look holds it, without a word, unless a shop had it fitted before
+    if (is_made_for_other_lead(kit, t_look_rig)) {
+        want_copies_quietly(kit, t_look_rig, t_look_rig);
+        if (!has_ready_copy(list, kit, t_look_rig))
+            g_lead_fit_news.store(true, std::memory_order_relaxed);
+        return t_look_rig;
+    }
     if (const int rig = rig_that_draws(kit, t_look_rig); rig != t_look_rig) {
         if (has_ready_copy(list, kit, rig))
             return rig;
@@ -2071,8 +2079,12 @@ uint64_t detour_fill_kit_object(uint32_t store, uint32_t kit, uint32_t part, uin
     uint32_t kit_part = part; // the way of wearing it is drawn in
     // Also an own kit of another body (a piece the lead wore as the character before): the shoes fitted to the big body
     // stayed on the next character's feet (self-test 2026-12-22).
-    if (t_look && t_look_rig > 0 && (t_look_rig > 2 || g_has_aliases.load(std::memory_order_relaxed)))
-        kit = game_kit_of_own(store & 0xFF, kit);
+    // And the other lead's shoes, whose look is built anew under the own kit's name once they are fitted.
+    if (t_look && t_look_rig > 0) {
+        const uint32_t game = game_kit_of_own(store & 0xFF, kit);
+        if (t_look_rig > 2 || g_has_aliases.load(std::memory_order_relaxed) || is_made_for_other_lead(game, t_look_rig))
+            kit = game;
+    }
     // which shaft boots need, and whether the collar's copy is there, is asked anew
     else if (t_look && t_look_rig > 0)
         if (const uint32_t game = kit_drawn_from_special_copy(store & 0xFF, kit, t_look_rig))
@@ -2620,6 +2632,16 @@ bool has_body_copy(uint32_t game, int body)
 
 } // namespace
 
+bool copies_lead_wears_unfitted(int lead_rig, uint64_t ped_lo, uint64_t ped_hi)
+{
+    const EntityHandle ped{ped_lo, ped_hi};
+    std::vector<uint32_t> kits, parts;
+    return g_base && ped.valid() && ped_drawn_kits(ped, kits, parts) &&
+           std::any_of(kits.begin(), kits.end(), [&](uint32_t kit) {
+               return is_made_for_other_lead(kit, lead_rig) && has_body_copy(kit, lead_rig);
+           });
+}
+
 size_t copies_ask_clothes_anew(uint32_t coll, int lead_rig, uint64_t ped_lo, uint64_t ped_hi)
 {
     const int body = g_lead_bodies[lead_index(lead_rig)].load(std::memory_order_relaxed);
@@ -2642,6 +2664,8 @@ size_t copies_ask_clothes_anew(uint32_t coll, int lead_rig, uint64_t ped_lo, uin
             name = character ? own_kit_hash(game, body ? body : lead_rig) : game;
             if (name == drawn)
                 continue;
+        } else if (!body && drawn == game && is_made_for_other_lead(game, lead_rig) && has_body_copy(game, lead_rig)) {
+            name = own_kit_hash(game, lead_rig);
         } else if (big_name || (body && has_body_copy(game, body))) {
             name = big_name ? game : own_kit_hash(game, body);
         } else {

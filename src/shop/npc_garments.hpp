@@ -107,6 +107,9 @@ bool is_game_garment(uint32_t item);
 std::vector<uint32_t> all_garment_items();
 // Whether a stock list is a clothing store's.
 bool is_clothing_stock_list(uint32_t list);
+int clothing_stock_body(uint32_t list); // the body a clothing store's stock list is for (1, 2), 0: no such list
+// Every clothing store sells what is of this game garment's kind (all_styles_everywhere without an own range)
+bool every_store_sells_like(uint32_t game_garment);
 
 // The NPC garments of one 3D model and body form a group: a rack shows one tile per group and its garments (other
 // colours and prints of the same cut) as the tile's variants. 0xFFFF = not an NPC garment.

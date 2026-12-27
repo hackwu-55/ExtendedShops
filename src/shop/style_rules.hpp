@@ -46,6 +46,7 @@ struct RuleSettings {
     bool price_range = false;             // experimental: NPC style prices spread over the game's price range
     bool npc_styles = true;               // NPC styles (kits without a shop item) as extra shop items
     bool npc_clothing = true;             // NPC clothing on the clothing stores' racks (off with Wardrobe Studio)
+    bool other_lead_clothing = true;      // the other lead's shoes on the racks, fitted to this one
     bool clothing_sort_by_cut = true;     // on a rack the colours of one NPC garment cut stand side by side
     bool clothing_colours_in_tile = true; // a cut is one rack tile, Page Up / Down step its colours
     bool clothing_look_tabs = false;      // a rack with many NPC garments gets tabs: Store, then one per look

@@ -24,6 +24,7 @@ src/shop/style_copies.cpp
 src/shop/look_booking.cpp
 src/shop/virtual_items.cpp
 src/shop/npc_garments.cpp
+src/shop/other_lead_garments.cpp
 src/shop/garment_racks.cpp
 src/shop/garment_prices.cpp
 src/shop/barber_styles.cpp

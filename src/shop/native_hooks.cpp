@@ -13,6 +13,7 @@
 #include "shop/garment_category.hpp"
 #include "shop/look_booking_hook.hpp"
 #include "shop/npc_garments.hpp"
+#include "shop/other_lead_garments.hpp"
 #include "shop/rack_overview.hpp"
 #include "shop/saved_outfits.hpp"
 #include "shop/unlock_check_stub.hpp"
@@ -161,18 +162,22 @@ void note_rack_store(uint32_t store)
     g_log(line);
 }
 
-// What the racks of the store say about an NPC garment (garment_sold_here); -1: not one.
+// What the racks of the store say about a garment the mod puts there: an NPC's, or one of the game's made for the other
+// lead; -1: the game's answer stands.
 int ask_racks_for_garment(const NativeCallContext* c)
 {
     const uint32_t item = arg_u32(c, 0), list = arg_u32(c, 1);
-    if (!is_npc_garment(item))
+    const bool npc = is_npc_garment(item);
+    if (!npc && !other_lead_garment_body(item))
         return -1;
     if (c->arg_count < 4 || !is_clothing_shop_type(list))
-        return garment_sold_here(item, list, current_shop_place());
+        return npc ? garment_sold_here(item, list, current_shop_place()) : other_lead_garment_sold_here(item, list);
     const uint32_t store = arg_u32(c, 2), node = arg_u32(c, 3), above = rack_above_tab(list, node);
     if (g_log)
         note_rack_store(store);
-    return garment_sold_here(item, list, current_shop_place(), above ? above : node, store);
+    const uint32_t rack = above ? above : node;
+    return npc ? garment_sold_here(item, list, current_shop_place(), rack, store)
+               : other_lead_garment_sold_here(item, list, rack, store);
 }
 
 // IS_SOURCE_LIST_ITEM(u32 item, u32 list, u32 store rules, u32 node, u32) -> bool
@@ -218,23 +223,25 @@ const std::vector<ListEntry>* clothing_stock_list(uint32_t list, const ListEntry
     struct Made {
         const ListEntry* from = nullptr;
         uint32_t from_count = 0;
-        bool on = false;
+        int on = 0; // which of the mod's garments are in it
         std::vector<ListEntry> list;
     };
     static SafeMutex mutex;
     static std::unordered_map<uint32_t, Made> made;
     static std::vector<std::vector<ListEntry>> retired; // the game may still read a list it was given
-    const bool on = npc_clothing_on();
+    const int on = (npc_clothing_on() ? 1 : 0) + (other_lead_garments_on() ? 2 : 0);
     std::lock_guard<SafeMutex> g(mutex);
     Made& m = made[list];
     if (m.from != entries || m.from_count != count || m.on != on) {
-        const std::vector<uint32_t> garments = garments_sold_in(list);
+        std::vector<uint32_t> garments = garments_sold_in(list);
+        const std::vector<uint32_t> other_leads = other_lead_garments_sold_in(list);
+        garments.insert(garments.end(), other_leads.begin(), other_leads.end());
         std::vector<ListEntry> longer(entries, entries + count);
         longer.insert(longer.end(), garments.begin(), garments.end());
         if (g_log && (developer() || m.from == nullptr)) {
             char line[140];
-            std::snprintf(line, sizeof line, "clothing stock list %08X: %u game items, +%zu NPC garments", list, count,
-                          garments.size());
+            std::snprintf(line, sizeof line, "clothing stock list %08X: %u game items, +%zu garments of the mod's",
+                          list, count, garments.size());
             g_log(line);
         }
         retired.push_back(std::move(m.list));
@@ -286,12 +293,20 @@ void note_watched_lock_test(const char* name, const NativeCallContext* c, uint64
     g_log(line);
 }
 
+// A garment the mod sells at the rack asked for last: no lock of the game's holds there (an NPC's carries the flags of
+// the game garment it copies, the other lead's those of that lead).
+bool is_garment_for_sale(uint32_t item)
+{
+    if (is_npc_garment(item))
+        return npc_clothing_on();
+    return other_lead_garments_on() && is_other_leads_at(item, rack_type_asked_last());
+}
+
 void force_unlock(NativeCallContext* c)
 {
     if (c->arg_count < 1)
         return;
-    // An NPC garment carries the lock flags of the game garment it copies: on the racks it is always for sale.
-    if (!answer(c) && is_npc_garment(arg_u32(c, 0)) && npc_clothing_on()) {
+    if (!answer(c) && is_garment_for_sale(arg_u32(c, 0))) {
         c->result[0] = 1;
         return;
     }
@@ -493,7 +508,7 @@ bool detour_unlock_check(uint32_t id, const uint8_t* flag, void* transaction)
     if (ok || !g_rules)
         return ok;
     // An NPC garment carries the lock flags of the game garment it copies (an edition item, for one): it is for sale.
-    if (is_npc_garment(id) && npc_clothing_on())
+    if (is_garment_for_sale(id))
         return true;
     const RuleSettings& s = g_rules->settings();
     if (!s.enabled || !s.unlock_locked_styles)
@@ -525,7 +540,7 @@ bool detour_unlock_flag_test(const void* set, uint32_t id, uint8_t flags)
     const GameCallMark mark("shop hook", "detour_unlock_flag_test");
     const HookTimer timer(Timed::UnlockTests);
     const bool ok = g_orig_unlock_flag_test(set, id, flags);
-    if (!ok && is_npc_garment(id) && npc_clothing_on()) {
+    if (!ok && is_garment_for_sale(id)) {
         if (developer())
             log_once("unlock flag test of NPC garment", id, reinterpret_cast<uintptr_t>(__builtin_return_address(0)),
                      "refused, passed");

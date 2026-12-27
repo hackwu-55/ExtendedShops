@@ -514,7 +514,11 @@ Tattoos**, **Remove All Piercings**). You keep them.
 
 NPC clothing is sold on the racks of the clothing stores, together with the store's own pieces of the same kind
 (switch `npc_clothing`). For example, NPC polo shirts are on the T-shirt rack and NPC helmets are on the army cap
-rack. Jason's and Lucia's racks only contain pieces made for their body.
+rack. Jason's and Lucia's racks only contain NPC pieces made for their body.
+
+The racks also hold the other lead's flat shoes (switch `other_lead_clothing`): Lucia's sneakers for Jason, Jason's
+loafers for Lucia. The converter fits a shoe to the foot when you first look at it, which takes a few seconds. High
+heels are not included.
 
 - **Accessories** (bags, gloves, hats, glasses, jewellery, watches, masks) are in the first table for each character.
   It lists the rack for each kind and the stores that have this rack. Kinds that the game has no rack for are on the
@@ -972,6 +976,7 @@ means off. Changes to the file apply from the next game start.
 | `partner_tab` | 1 | With `missing_tabs`: the other character's styles are in a separate tab (**Jason** / **Lucia**) instead of between your own styles |
 | `npc_styles` | 1 | NPC styles as extra shop items |
 | `npc_clothing` | 1 | Clothing stores sell clothing that only NPCs wear, on the racks of the same kind and only for the character whose body it fits. If a rack has its own range (`all_styles_everywhere` `0` or `own_range_tabs`), a store only sells pieces that match its style and brand. Disabled while Leonida Outfitters (Wardrobe Studio) is loaded |
+| `other_lead_clothing` | 1 | Clothing stores also sell Lucia's flat shoes to Jason and Jason's to Lucia, fitted to their feet. With `0` the stores stop offering them, pieces you bought stay. Disabled while Leonida Outfitters (Wardrobe Studio) is loaded |
 | `clothing_sort_by_cut` | 1 | Sorts NPC clothing on a rack so that all colors and prints of a piece are next to each other |
 | `clothing_colours_in_tile` | 1 | All colors and prints of a piece of NPC clothing share one tile. V (controller: View) or Page Down shows the next one, Shift + V (controller: R3 + View) or Page Up the one before; a held key runs through them |
 | `clothing_look_tabs` | 0 | The racks with the most NPC clothing get tabs: All (the store's own pieces, then all NPC pieces), Casual, Sport, Swim, Going Out, Work, Street and Story. The tab depends on the NPCs that wear the piece. Requires a game restart |

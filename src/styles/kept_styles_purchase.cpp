@@ -18,6 +18,8 @@
 #include "shop/look_booking.hpp"
 #include "shop/native_hooks.hpp"
 #include "shop/npc_garments.hpp"
+#include "shop/other_lead_garments.hpp"
+#include "shop/rack_overview.hpp"
 #include "shop/rack_colours.hpp"
 #include "shop/item_marks.hpp"
 #include "shop/remove_prompt.hpp"
@@ -495,6 +497,10 @@ void want_focused_garment(const vise::Host& host, EntityHandle player)
     // third tile's outfit was asked for only once the second one had it (00D82766, night of 2026-12-22).
     if (focused) {
         std::vector<uint32_t> now_near = tiles_beside(focused, kGarmentsAhead);
+        const auto of_other_lead = [](uint32_t item) { return is_other_leads_at(item, rack_type_asked_last()); };
+        for (uint32_t item : now_near)
+            if (item != focused && of_other_lead(item))
+                want_garment_fitted(item); // before the player gets to it; its kit is in the game's store
         std::erase_if(now_near, [](uint32_t item) { return !is_npc_garment(item); });
         if (is_npc_garment(focused))
             now_near.insert(now_near.begin(), focused);

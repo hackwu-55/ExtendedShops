@@ -71,12 +71,18 @@ fn over_mark() -> u32 {
 /// The letters for copies made for the big bodies, and for the lead's own body type in a character's shape.
 const BIG: [char; 5] = ['y', 'z', 'w', 'v', 'u'];
 const SHAPED: [char; 5] = ['q', 'j', 'g', 'h', 'd'];
+/// The letters for copies of the other lead's garments for a lead as themselves.
+const LEAD: [char; 5] = ['a', 'e', 'l', 'n', 't'];
 
 /// The name of a garment's copy for a lead playing a character (`body` "fb1" / "mb1": the big female / male body, "fr1" /
 /// "mr1": the lead's own body type in the character's shape; "ov1" to "ov3": boots over tight trousers): the body tag becomes `_fy1_` / `_my1_` and the like (same length, no game file uses them). None when the
 /// name has no lead body tag.
+/// A garment made for the other lead ("lf1" / "lm1": for the female / male lead as themselves) gets `_x??_` on a female
+/// body and `_z??_` on a male one: both leads have shoes of the same name, whose copies would share theirs otherwise.
 pub fn body_copy_name(stem: &str, body: &str) -> Option<String> {
-    let (at, _) = body_tag(stem)?;
+    let (at, native) = body_tag(stem)?;
+    let female = body.starts_with('f') || body == "lf1";
+    let crossed = !body.starts_with('o') && (native == 1) != female;
     // the letter changes with the converter's build: a copy made anew gets a name the game has not loaded yet (round
     // 21: the game kept drawing the first copy of the same name after a re-run)
     let tag = match body {
@@ -84,6 +90,8 @@ pub fn body_copy_name(stem: &str, body: &str) -> Option<String> {
         "mb1" => format!("m{}", build_mark(BIG)),
         "fr1" => format!("f{}", build_mark(SHAPED)),
         "mr1" => format!("m{}", build_mark(SHAPED)),
+        "lf1" => format!("f{}", build_mark(LEAD)),
+        "lm1" => format!("m{}", build_mark(LEAD)),
         // boots over tight trousers (reskin/shaft.rs), one letter a group
         "ov1" => format!("fk{}", over_mark()),
         "ov2" => format!("fm{}", over_mark()),
@@ -92,7 +100,15 @@ pub fn body_copy_name(stem: &str, body: &str) -> Option<String> {
     };
     let mut s = stem.to_string();
     s.replace_range(at..at + 3, &tag);
+    if crossed {
+        s.replace_range(at..at + 1, if female { "x" } else { "z" });
+    }
     Some(s)
+}
+
+/// Whether a garment's name says it was made for the female lead's body; None: the name has no lead body tag.
+pub fn made_for_female(stem: &str) -> Option<bool> {
+    body_tag(stem).map(|(_, body)| body == 1)
 }
 
 /// A strand part converted from the other body: its copy's hash. Named parts are renamed like models; unnamed ones
@@ -316,6 +332,14 @@ mod tests {
             body_copy_name("shirtcasual_mr1_001_slim_c_oc_un_long_full", "mr1"),
             Some(format!("shirtcasual_m{shaped}_001_slim_c_oc_un_long_full"))
         );
+        // both leads have a shoe of this name: their copies for one body are two
+        let (hers, his) = (
+            "shoessneakers_fr1_016_low_fh_full",
+            "shoessneakers_mr1_016_low_fh_full",
+        );
+        for body in ["fb1", "mb1", "fr1", "mr1", "lf1", "lm1"] {
+            assert_ne!(body_copy_name(hers, body), body_copy_name(his, body));
+        }
         assert_eq!(body_copy_name("teethmodular_x", "fb1"), None);
     }
 
