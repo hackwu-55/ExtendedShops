@@ -409,8 +409,10 @@ stay on, and the message names the place of the crash.
   the piece. Clothes of wealthy NPCs cost close to the highest price, work clothes and clothes of poor NPCs cost close
   to the lowest. Colours of the same piece can have different prices. If prices are off (preset Lite), NPC clothing is
   free
-- **Taking it off:** put on another piece. **Remove all styles of the mod** in the mod's menu takes off all NPC
-  clothing and replaces it with clothes of the game that you own. You keep the NPC pieces you bought
+- **Taking it off:** put on another piece. Or use the section **NPC clothing** on the menu page **Styles**: **Take off all NPC
+  clothing**, or only one kind such as tops, shoes or masks. Kinds are sorted as on the racks. Tops, trousers and shoes
+  are replaced with clothes of the game that you own; if you own no matching piece, the NPC piece stays on. You keep the
+  NPC pieces you bought. **Remove all styles of the mod** takes off all NPC clothing too
 - **Leonida Outfitters** (formerly Wardrobe Studio): NPC clothing is disabled while it is loaded. Pieces you already
   bought [can be lost from your save](#other-mods)
 - **Display errors:** not every piece has been checked in the game. If a piece looks wrong, please [report
@@ -477,8 +479,8 @@ Lucia.
   <sub>The page Styles of the mod's menu: take the mod's styles off, sort them, start the random look</sub>
 </p>
 
-On the menu page **Styles** you can take off all styles of the mod, or all styles of one kind, without visiting a
-shop. The shops also have entries for this. `remove_entry=0` removes these entries from the next game start:
+On the menu page **Styles** you can take off all styles of the mod, all styles of one kind, or NPC clothing, without
+visiting a shop. The shops also have entries for this. `remove_entry=0` removes these entries from the next game start:
 
 | Shop | Entry | Takes off |
 |---|---|---|
@@ -920,7 +922,7 @@ the menu for a screenshot.
 | **Settings** | The mod's main switch, how many messages it shows and where, updates (tell me, download, off), this menu's language, button symbols, sounds and shade, **Reset everything on every page** |
 | **Controls** | The combos that open this menu and Random look or report a wrong style in a shop: select a line and press the new keys. Switches for the keys in the shops and, behind a line, for those inside the Random look panel. **Next color or variant** and **Previous color or variant** each take a key of your own, a letter or F1 to F12; **Previous on the controller** takes R3 or L3 |
 | **Fit NPC styles** | Left: the switch Fit NPC styles and "When to fit" (On demand or All in advance). Right: the progress, fit all again (with All in advance) and delete the fitted files |
-| **Styles** | Left: take off all styles of the mod, or one kind, without a shop. Right: put NPC styles into the right tabs, find styles that look the same, export your sorting (see [Help sort the styles](#help-sorting)), start Random look |
+| **Styles** | Left: take off all styles of the mod, or one kind, without a shop, and NPC clothing, all of it or one kind. Right: put NPC styles into the right tabs, find styles that look the same, export your sorting (see [Help sort the styles](#help-sorting)), start Random look |
 | **Help** | **Report a problem on GitHub** (logs as a zip, opens the bug report form), **Repair invisible character**, the guide, the website; version, problems of this session, the install check, what runs right now; the newest log lines, the log files, clearing them; mod info, worn styles panel, **Open the mod folder** |
 
 A button with cut corners runs an action immediately. A row with an arrow › opens another page or list. A switch turns

@@ -148,13 +148,36 @@ uint8_t garment_half_regions(uint32_t kit);
 // The parts nobody is bare at with it: what it dresses, or covers as underwear or a swimsuit. Not a jacket.
 uint8_t garment_decent_regions(uint32_t kit);
 
+// The sorts of clothing the menu takes off one by one: the kinds as the stores' racks hold them, so gloves are beside the
+// bracelets and socks beside the tights. Every NPC garment has one.
+enum class GarmentSort : uint8_t {
+    Tops,
+    Jackets,
+    Bottoms,
+    Dresses,
+    Shoes,
+    Underwear, // with swimwear, sports tops and tights
+    Headwear,
+    Masks,
+    Glasses,
+    Jewelry, // with watches
+    Bags,    // what hangs on the jacket racks without being a jacket: bags, straps, armour, badges
+    Count
+};
+constexpr uint32_t sort_bit(GarmentSort s) { return 1u << static_cast<unsigned>(s); }
+constexpr uint32_t kEveryGarmentSort = sort_bit(GarmentSort::Count) - 1;
+// The sort of a garment, the game's or an NPC's; Count: no garment, or one of the game without a kind.
+GarmentSort garment_sort(uint32_t kit);
+
 // Taking the NPC clothing off a lead: `off` comes off, the game garments `put_on` go on in its place where the body
 // would be bare without it, `stay` are left on because the lead owns nothing of the game to wear there.
 struct GarmentsOffPlan {
     std::vector<uint32_t> off, put_on, stay;
 };
-// `worn`: every kit the lead wears; `owned`: the game garments the lead owns and the game can draw now.
-GarmentsOffPlan plan_garments_off(const std::vector<uint32_t>& worn, const std::vector<uint32_t>& owned);
+// `worn`: every kit the lead wears; `owned`: the game garments the lead owns and the game can draw now; `sorts`: the
+// sort_bit()s of what is to come off, the other NPC clothing is not touched.
+GarmentsOffPlan plan_garments_off(const std::vector<uint32_t>& worn, const std::vector<uint32_t>& owned,
+                                  uint32_t sorts = kEveryGarmentSort);
 
 // Asks Windows now whether Wardrobe Studio is loaded (for the item tables, made before the first tick).
 bool find_wardrobe_studio();

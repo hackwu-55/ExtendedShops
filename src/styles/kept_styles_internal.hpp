@@ -716,9 +716,10 @@ bool is_toenail_style(uint32_t kit);
 // `taken_off`: kits taken off the ped a moment ago, which its list still shows.
 bool put_own_toenails_back(EntityHandle ped, uint32_t model, const std::vector<uint32_t>& taken_off);
 bool take_nails_off_jason(const vise::Host& host, EntityHandle ped, uint32_t model); // a tick step
-// kept_styles_garments_off.cpp: the NPC clothing the character wears goes into g_take_off (start a dressing after it);
-// false when some of it stays on because no clothing of the game is owned for its place.
-bool take_npc_garments_off(EntityHandle ped, uint32_t model, uint32_t inventory);
+// kept_styles_garments_off.cpp: the NPC clothing of these sorts (sort_bit) the character wears goes into g_take_off
+// (start a dressing after it). SomeStay: no clothing of the game is owned for its place.
+enum class GarmentsOff { NotReadable, NoneWorn, Off, SomeStay };
+GarmentsOff take_npc_garments_off(EntityHandle ped, uint32_t model, uint32_t inventory, uint32_t sorts);
 void check_garments_off(EntityHandle ped, uint32_t model); // a tick step
 // 0.32.374 (2026-12-14: Remove Mod Styles left Lucia bald). The characters' own hair is mostly no item at all
 // (Lucia's inventory holds no hairstyle of the game), but kits of her look. The mod remembers the game's own

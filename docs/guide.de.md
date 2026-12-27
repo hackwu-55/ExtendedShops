@@ -425,8 +425,11 @@ Absturzes.
   NPCs, die das Teil tragen. Kleidung reicher NPCs kostet fast so viel wie das teuerste Teil, Arbeitskleidung und
   Kleidung armer NPCs fast so wenig wie das billigste. Farben desselben Teils können verschieden viel kosten. Ohne
   Preise (Voreinstellung Lite) ist NPC-Kleidung kostenlos
-- **Ausziehen:** Zieh ein anderes Teil an. **Remove all styles of the mod** im Menü des Mods zieht alle NPC-Teile aus
-  und ersetzt sie durch Kleidung des Spiels, die du besitzt. Gekaufte NPC-Teile behältst du
+- **Ausziehen:** Zieh ein anderes Teil an. Oder nutze den Abschnitt **NPC clothing** auf der Menüseite **Styles**:
+  **Take off all NPC clothing** oder nur eine Art, zum Beispiel Oberteile, Schuhe oder Masken. Die Arten sind sortiert
+  wie auf den Kleiderständern. Oberteile, Hosen und Schuhe werden durch Kleidung des Spiels ersetzt, die du besitzt;
+  besitzt du kein passendes Teil, bleibt das NPC-Teil an. Gekaufte NPC-Teile behältst du. **Remove all styles of the
+  mod** zieht ebenfalls alle NPC-Teile aus
 - **Leonida Outfitters** (früher Wardrobe Studio): Solange es geladen ist, ist NPC-Kleidung deaktiviert. Bereits gekaufte Teile
   [können aus deinem Spielstand verloren gehen](#andere-mods)
 - **Darstellungsfehler:** Nicht jedes Teil wurde im Spiel geprüft. Wenn ein Teil falsch aussieht, [melde es
@@ -495,8 +498,8 @@ weibliche.
   <sub>Die Seite Styles im Menü des Mods: Styles abnehmen, sortieren, den Zufalls-Look starten</sub>
 </p>
 
-Auf der Menüseite **Styles** nimmst du alle Styles des Mods oder alle Styles einer Art ab, ohne einen Shop zu
-besuchen. Auch die Shops haben dafür Menüpunkte. `remove_entry=0` entfernt diese Menüpunkte ab dem nächsten
+Auf der Menüseite **Styles** nimmst du alle Styles des Mods, alle Styles einer Art oder NPC-Kleidung ab, ohne einen
+Shop zu besuchen. Auch die Shops haben dafür Menüpunkte. `remove_entry=0` entfernt diese Menüpunkte ab dem nächsten
 Spielstart:
 
 | Shop | Menüpunkt | Nimmt ab |
@@ -941,7 +944,7 @@ für einen Screenshot aus.
 | **Settings** | Der Hauptschalter des Mods, wie viele Meldungen er zeigt und wo, Updates (melden, laden, aus), Sprache, Tastensymbole, Töne und Dunkelheit dieses Menüs, **Reset everything on every page** |
 | **Controls** | Die Kombinationen, die dieses Menü und den Zufalls-Look öffnen oder einen falschen Style im Shop melden: Zeile auswählen und die neuen Tasten drücken. Schalter für die Tasten in den Shops und, hinter einer Zeile, für die im Panel des Zufalls-Looks. **Next color or variant** und **Previous color or variant** nehmen je eine eigene Taste, einen Buchstaben oder F1 bis F12; **Previous on the controller** nimmt R3 oder L3 |
 | **Fit NPC styles** | Links: der Schalter Fit NPC styles und "When to fit" (On demand oder All in advance). Rechts: der Fortschritt, alle neu anpassen (bei All in advance) und die angepassten Dateien löschen |
-| **Styles** | Links: alle Styles des Mods oder eine Art abnehmen, ohne Shop. Rechts: NPC-Styles in die richtigen Tabs sortieren, gleich aussehende Styles finden, die Sortierung exportieren (siehe [Styles sortieren helfen](#sortieren-helfen)), den Zufalls-Look starten |
+| **Styles** | Links: alle Styles des Mods oder eine Art abnehmen, ohne Shop, und NPC-Kleidung ausziehen, alles oder eine Art. Rechts: NPC-Styles in die richtigen Tabs sortieren, gleich aussehende Styles finden, die Sortierung exportieren (siehe [Styles sortieren helfen](#sortieren-helfen)), den Zufalls-Look starten |
 | **Help** | **Report a problem on GitHub** (Logs als Zip, öffnet das Fehlerformular), **Repair invisible character**, die Anleitung, die Website; Version, Probleme dieser Sitzung, die Installationsprüfung, was gerade läuft; die neuesten Log-Zeilen, die Log-Dateien, Logs leeren; Mod-Info, Panel mit getragenen Styles, **Open the mod folder** |
 
 Ein Knopf mit abgeschnittenen Ecken führt sofort eine Aktion aus. Eine Zeile mit Pfeil › öffnet eine weitere Seite

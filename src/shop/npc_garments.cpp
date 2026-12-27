@@ -614,15 +614,46 @@ uint8_t garment_decent_regions(uint32_t kit)
     return dressed_regions(kind) | (kind_starts_with(kind, {"jacket", "gilet"}) ? 0 : half_dressed_regions(kind));
 }
 
-GarmentsOffPlan plan_garments_off(const std::vector<uint32_t>& worn, const std::vector<uint32_t>& owned)
+GarmentSort garment_sort(uint32_t kit)
+{
+    static constexpr struct {
+        const char* prefix;
+        GarmentSort sort;
+    } kSorts[] = {
+        // "bracelet" stands before "bra"
+        {"bracelet", GarmentSort::Jewelry},  {"wrap", GarmentSort::Masks},         {"mask", GarmentSort::Masks},
+        {"shirt", GarmentSort::Tops},        {"tshirt", GarmentSort::Tops},        {"sweatshirt", GarmentSort::Tops},
+        {"hoodie", GarmentSort::Tops},       {"tanktop", GarmentSort::Tops},       {"bodice", GarmentSort::Tops},
+        {"jacket", GarmentSort::Jackets},    {"gilet", GarmentSort::Jackets},      {"pants", GarmentSort::Bottoms},
+        {"shorts", GarmentSort::Bottoms},    {"skirt", GarmentSort::Bottoms},      {"dress", GarmentSort::Dresses},
+        {"fullbody", GarmentSort::Dresses},  {"boots", GarmentSort::Shoes},        {"shoes", GarmentSort::Shoes},
+        {"bra", GarmentSort::Underwear},     {"undies", GarmentSort::Underwear},   {"lingerie", GarmentSort::Underwear},
+        {"base", GarmentSort::Underwear},    {"swimsuit", GarmentSort::Underwear}, {"hat", GarmentSort::Headwear},
+        {"bandana", GarmentSort::Headwear},  {"shades", GarmentSort::Glasses},     {"specs", GarmentSort::Glasses},
+        {"necklace", GarmentSort::Jewelry},  {"rings", GarmentSort::Jewelry},      {"watch", GarmentSort::Jewelry},
+        {"piercings", GarmentSort::Jewelry},
+    };
+    if (no_jacket_category(kit))
+        return GarmentSort::Bags;
+    const uint16_t kind = garment_kind(kit);
+    for (const auto& s : kSorts)
+        if (kind_starts_with(kind, {s.prefix}))
+            return s.sort;
+    return GarmentSort::Count;
+}
+
+GarmentsOffPlan plan_garments_off(const std::vector<uint32_t>& worn, const std::vector<uint32_t>& owned, uint32_t sorts)
 {
     GarmentsOffPlan plan;
     uint8_t dressed = 0; // by what stays on anyway
+    uint8_t decent = 0;  // the same with underwear and swimwear
     for (uint32_t kit : worn) {
-        if (is_npc_garment(kit))
+        if (is_npc_garment(kit) && (sorts & sort_bit(garment_sort(kit)))) {
             plan.off.push_back(kit);
-        else
-            dressed |= dressed_regions(garment_kind(kit));
+        } else {
+            dressed |= garment_regions(kit);
+            decent |= garment_decent_regions(kit);
+        }
     }
     for (uint8_t region : {uint8_t(kUpperBody), uint8_t(kLowerBody), uint8_t(kFeet)}) {
         const auto covers = [&](uint32_t kit) {
@@ -630,6 +661,10 @@ GarmentsOffPlan plan_garments_off(const std::vector<uint32_t>& worn, const std::
             return ((dressed_regions(kind) | half_dressed_regions(kind)) & region) != 0;
         };
         if ((dressed & region) || std::none_of(plan.off.begin(), plan.off.end(), covers))
+            continue;
+        // Only a jacket comes off over a bikini or bra that stays: worn like that on purpose, no shirt goes over it
+        if ((decent & region) && std::none_of(plan.off.begin(), plan.off.end(),
+                                              [&](uint32_t kit) { return (garment_regions(kit) & region) != 0; }))
             continue;
         if (const uint32_t item = stand_in_for(region, plan.off, owned)) {
             plan.put_on.push_back(item);

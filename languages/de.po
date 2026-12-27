@@ -1238,6 +1238,139 @@ msgstr "Mod-Nägel entfernen"
 msgid "NPC nails come off."
 msgstr "NPC-Nägel kommen ab."
 
+#: src/plugin/plugin_menu.cpp src/shop/shop_ranges.cpp
+msgid "Tops"
+msgstr "Oberteile"
+
+#: src/plugin/plugin_menu.cpp
+msgid "Take off NPC tops"
+msgstr "NPC-Oberteile ablegen"
+
+#: src/plugin/plugin_menu.cpp
+msgid "NPC shirts, T-shirts, sweatshirts, hoodies and tank tops come off."
+msgstr "NPC-Hemden, T-Shirts, Sweatshirts, Hoodies und Tanktops kommen ab."
+
+#: src/plugin/plugin_menu.cpp src/shop/shop_ranges.cpp
+msgid "Jackets"
+msgstr "Jacken"
+
+#: src/plugin/plugin_menu.cpp
+msgid "Take off NPC jackets"
+msgstr "NPC-Jacken ablegen"
+
+#: src/plugin/plugin_menu.cpp
+msgid "NPC jackets and vests come off."
+msgstr "NPC-Jacken und -Westen kommen ab."
+
+#: src/plugin/plugin_menu.cpp
+msgid "Trousers and skirts"
+msgstr "Hosen und Röcke"
+
+#: src/plugin/plugin_menu.cpp
+msgid "Take off NPC trousers and skirts"
+msgstr "NPC-Hosen und -Röcke ablegen"
+
+#: src/plugin/plugin_menu.cpp
+msgid "NPC trousers, shorts and skirts come off."
+msgstr "NPC-Hosen, -Shorts und -Röcke kommen ab."
+
+#: src/plugin/plugin_menu.cpp src/shop/shop_ranges.cpp
+msgid "Dresses"
+msgstr "Kleider"
+
+#: src/plugin/plugin_menu.cpp
+msgid "Take off NPC dresses"
+msgstr "NPC-Kleider ablegen"
+
+#: src/plugin/plugin_menu.cpp
+msgid "NPC dresses, jumpsuits and rompers come off."
+msgstr "NPC-Kleider, -Jumpsuits und -Einteiler kommen ab."
+
+#: src/plugin/plugin_menu.cpp src/shop/shop_ranges.cpp
+msgid "Shoes"
+msgstr "Schuhe"
+
+#: src/plugin/plugin_menu.cpp
+msgid "Take off NPC shoes"
+msgstr "NPC-Schuhe ablegen"
+
+#: src/plugin/plugin_menu.cpp
+msgid "NPC shoes and boots come off."
+msgstr "NPC-Schuhe und -Stiefel kommen ab."
+
+#: src/plugin/plugin_menu.cpp src/shop/shop_ranges.cpp
+#: src/styles/kept_styles_random_panel.cpp
+msgid "Underwear"
+msgstr "Unterwäsche"
+
+#: src/plugin/plugin_menu.cpp
+msgid "Take off NPC underwear"
+msgstr "NPC-Unterwäsche ablegen"
+
+#: src/plugin/plugin_menu.cpp
+msgid "NPC underwear, swimwear, sports tops, tights and socks come off."
+msgstr "NPC-Unterwäsche, -Bademode, -Sporttops, -Strumpfhosen und -Socken kommen ab."
+
+#: src/plugin/plugin_menu.cpp
+msgid "Headwear"
+msgstr "Kopfbedeckungen"
+
+#: src/plugin/plugin_menu.cpp
+msgid "Take off NPC headwear"
+msgstr "NPC-Kopfbedeckungen ablegen"
+
+#: src/plugin/plugin_menu.cpp
+msgid "NPC hats, helmets, headphones and headbands come off."
+msgstr "NPC-Hüte, -Helme, -Kopfhörer und -Stirnbänder kommen ab."
+
+#: src/plugin/plugin_menu.cpp src/shop/shop_ranges.cpp
+msgid "Masks"
+msgstr "Masken"
+
+#: src/plugin/plugin_menu.cpp
+msgid "Take off NPC masks"
+msgstr "NPC-Masken ablegen"
+
+#: src/plugin/plugin_menu.cpp
+msgid "NPC masks, balaclavas and bandanas for the face come off."
+msgstr "NPC-Masken, -Sturmhauben und -Halstücher für das Gesicht kommen ab."
+
+#: src/plugin/plugin_menu.cpp src/shop/shop_ranges.cpp
+msgid "Glasses"
+msgstr "Brillen"
+
+#: src/plugin/plugin_menu.cpp
+msgid "Take off NPC glasses"
+msgstr "NPC-Brillen ablegen"
+
+#: src/plugin/plugin_menu.cpp
+msgid "NPC glasses, sunglasses and goggles come off."
+msgstr "NPC-Brillen, -Sonnenbrillen und -Schutzbrillen kommen ab."
+
+#: src/plugin/plugin_menu.cpp
+msgid "Jewelry"
+msgstr "Schmuck"
+
+#: src/plugin/plugin_menu.cpp
+msgid "Take off NPC jewelry"
+msgstr "NPC-Schmuck ablegen"
+
+#: src/plugin/plugin_menu.cpp
+msgid "NPC necklaces, bracelets, rings, watches and gloves come off."
+msgstr "NPC-Ketten, -Armbänder, -Ringe, -Uhren und -Handschuhe kommen ab."
+
+#: src/plugin/plugin_menu.cpp
+msgid "Bags and gear"
+msgstr "Taschen und Ausrüstung"
+
+#: src/plugin/plugin_menu.cpp
+msgid "Take off NPC bags and gear"
+msgstr "NPC-Taschen und -Ausrüstung ablegen"
+
+#: src/plugin/plugin_menu.cpp
+msgid "NPC bags, straps, holsters, body armor and badges come off."
+msgstr "NPC-Taschen, -Gurte, -Holster, -Schutzwesten und -Abzeichen kommen ab."
+
 #: src/plugin/plugin_menu.cpp
 msgid "Game folder"
 msgstr "Spielordner"
@@ -1718,6 +1851,18 @@ msgstr "Nimmt der jetzigen Figur alle NPC-Styles, alle Styles der anderen Figur 
 msgid "Or only one kind"
 msgstr "Oder nur eine Art"
 
+#: src/plugin/plugin_menu.cpp src/plugin/plugin_shops_page.cpp
+msgid "NPC clothing"
+msgstr "NPC-Kleidung"
+
+#: src/plugin/plugin_menu.cpp
+msgid "Take off all NPC clothing"
+msgstr "Alle NPC-Kleidung ablegen"
+
+#: src/plugin/plugin_menu.cpp
+msgid "Takes all NPC clothing off the current character. Hair, tattoos and other styles stay on. Tops, trousers and shoes are replaced with clothes of the game that you own. You keep the NPC clothing you bought."
+msgstr "Nimmt der jetzigen Figur alle NPC-Kleidung ab. Haare, Tattoos und andere Styles bleiben. Oberteile, Hosen und Schuhe werden durch Kleidung des Spiels ersetzt, die du besitzt. Gekaufte NPC-Kleidung behältst du."
+
 #: src/plugin/plugin_menu.cpp
 msgid "Start Random look"
 msgstr "Random Look starten"
@@ -1853,6 +1998,10 @@ msgstr "Figur wird repariert ..."
 #: src/plugin/plugin_menu.cpp
 msgid "Taking all styles of the mod off ..."
 msgstr "Alle Styles der Mod werden abgelegt ..."
+
+#: src/plugin/plugin_menu.cpp
+msgid "Taking all NPC clothing off ..."
+msgstr "Alle NPC-Kleidung wird abgelegt ..."
 
 #: src/plugin/plugin_menu.cpp src/ui/mod_gui_draw.cpp
 msgid "Mod menu"
@@ -2116,10 +2265,6 @@ msgstr "Kleidung"
 #: src/plugin/plugin_shops_page.cpp
 msgid "Clothing stores"
 msgstr "Kleidungsläden"
-
-#: src/plugin/plugin_shops_page.cpp
-msgid "NPC clothing"
-msgstr "NPC-Kleidung"
 
 #: src/plugin/plugin_shops_page.cpp
 msgid "Everything in every store"
@@ -2973,16 +3118,8 @@ msgid "All {all} zones"
 msgstr "Alle {all} Zonen"
 
 #: src/shop/shop_ranges.cpp
-msgid "Tops"
-msgstr "Oberteile"
-
-#: src/shop/shop_ranges.cpp
 msgid "All {all} racks"
 msgstr "Alle {all} Ständer"
-
-#: src/shop/shop_ranges.cpp
-msgid "Jackets"
-msgstr "Jacken"
 
 #: src/shop/shop_ranges.cpp
 msgid "Trousers & Shorts"
@@ -2995,10 +3132,6 @@ msgstr "Kleider & Röcke"
 #: src/shop/shop_ranges.cpp
 msgid "Underwear & Swimwear"
 msgstr "Unterwäsche & Bademode"
-
-#: src/shop/shop_ranges.cpp
-msgid "Shoes"
-msgstr "Schuhe"
 
 #: src/shop/shop_ranges.cpp
 msgid "Hats & Masks"
@@ -3115,10 +3248,6 @@ msgid "Sport Shorts"
 msgstr "Sportshorts"
 
 #: src/shop/shop_ranges.cpp
-msgid "Dresses"
-msgstr "Kleider"
-
-#: src/shop/shop_ranges.cpp
 msgid "Skirts"
 msgstr "Röcke"
 
@@ -3129,10 +3258,6 @@ msgstr "Overalls"
 #: src/shop/shop_ranges.cpp
 msgid "Bras"
 msgstr "BHs"
-
-#: src/shop/shop_ranges.cpp src/styles/kept_styles_random_panel.cpp
-msgid "Underwear"
-msgstr "Unterwäsche"
 
 #: src/shop/shop_ranges.cpp
 msgid "Corsets"
@@ -3173,10 +3298,6 @@ msgid "Bandanas"
 msgstr "Bandanas"
 
 #: src/shop/shop_ranges.cpp
-msgid "Masks"
-msgstr "Masken"
-
-#: src/shop/shop_ranges.cpp
 msgid "Necklaces"
 msgstr "Halsketten"
 
@@ -3192,10 +3313,6 @@ msgstr "Ringe"
 #: src/shop/shop_ranges.cpp
 msgid "Watches"
 msgstr "Uhren"
-
-#: src/shop/shop_ranges.cpp
-msgid "Glasses"
-msgstr "Brillen"
 
 #: src/styles/kept_styles_copy_check.cpp
 #: src/styles/kept_styles_random_panel.cpp
@@ -4021,6 +4138,22 @@ msgstr "Zufalls-Look gespeichert: Das ist jetzt dein eigener Look"
 #: src/styles/kept_styles_removal.cpp
 msgid "A style could not be removed. Try again or reload the save."
 msgstr "Ein Style ließ sich nicht entfernen. Versuch es noch einmal oder lade den Spielstand neu."
+
+#: src/styles/kept_styles_removal.cpp
+msgid "The NPC clothing could not be taken off just now. Try again in a moment."
+msgstr "Die NPC-Kleidung konnte gerade nicht abgelegt werden. Versuch es gleich noch einmal."
+
+#: src/styles/kept_styles_removal.cpp
+msgid "You are not wearing any NPC clothing of this kind."
+msgstr "Du trägst keine NPC-Kleidung dieser Art."
+
+#: src/styles/kept_styles_removal.cpp
+msgid "Some NPC clothing stays on because you own no matching clothing of the game. Put on a piece of the game from a store or the wardrobe."
+msgstr "Etwas NPC-Kleidung bleibt an, weil du keine passende Kleidung des Spiels besitzt. Zieh ein Teil des Spiels aus einem Laden oder dem Kleiderschrank an."
+
+#: src/styles/kept_styles_removal.cpp
+msgid "The NPC clothing was taken off. You still own it."
+msgstr "Die NPC-Kleidung wurde abgelegt. Du besitzt sie weiterhin."
 
 #: src/styles/kept_styles_removal.cpp
 msgid "The mod's styles were taken off. The game's own styles are kept."
@@ -8753,3 +8886,8 @@ msgstr "Troyer"
 #: src/generated/item_names.hpp
 msgid "Zipped Hoodie"
 msgstr "Kapuzenjacke"
+
+#, fuzzy
+#~| msgid "Face and skin"
+#~ msgid "Pants and skirts"
+#~ msgstr "Gesicht und Haut"
