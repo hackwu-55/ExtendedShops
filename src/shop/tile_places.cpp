@@ -12,6 +12,8 @@
 namespace extshops {
 namespace {
 constexpr uint8_t kMod = 0, kGameUnseen = 1, kGameSeen = 2;
+
+uint64_t stock_key(uint32_t item, uint32_t asked_as) { return uint64_t(asked_as) << 32 | item; }
 } // namespace
 
 int TilePlaces::View::find(uint32_t item) const
@@ -21,7 +23,7 @@ int TilePlaces::View::find(uint32_t item) const
 }
 
 uint32_t TilePlaces::note_list(const void* entries, uint32_t count, size_t stride, bool look_tab, uint32_t rack,
-                               bool whole)
+                               bool whole, uint32_t asked_as)
 {
     // Menus ask for the same lists again and again: a known list is only marked as asked.
     auto known = std::find_if(views_.begin(), views_.end(),
@@ -34,6 +36,7 @@ uint32_t TilePlaces::note_list(const void* entries, uint32_t count, size_t strid
         v.entries = entries;
         v.count = count;
         v.rack = rack;
+        v.asked_as = asked_as;
         v.look_tab = look_tab;
         v.whole = whole;
         v.keys.resize(count);
@@ -130,8 +133,8 @@ void TilePlaces::follow_tab(uint32_t item, bool same_tab)
         return;
     }
     size_t tab = 0;
-    while (tab < views_.size() && (views_[tab].rack != views_[all].rack || !views_[tab].look_tab ||
-                                   !views_[tab].count || views_[tab].keys[0] != item))
+    while (tab < views_.size() &&
+           (views_[tab].rack != views_[all].rack || !views_[tab].look_tab || !starts_with(views_[tab], item)))
         ++tab;
     // The first tile of "All" can be a tab's first as well: their numbers are the same.
     const uint32_t place = place_in(views_[all], item);
@@ -172,13 +175,28 @@ void TilePlaces::note_bound(uint32_t bound, bool same_tab)
     v->places_valid = false;
 }
 
-void TilePlaces::note_stock(uint32_t item, bool sold)
+void TilePlaces::note_stock(uint32_t item, bool sold, uint32_t asked_as)
 {
-    const auto [it, added] = sold_.emplace(item, sold);
+    const auto [it, added] = sold_.emplace(stock_key(item, is_mod_(item) ? asked_as : 0), sold);
     if (!added && it->second == sold)
         return;
     it->second = sold;
     ++stock_changes_;
+}
+
+int TilePlaces::sold_in(const View& v, uint32_t entry) const
+{
+    const auto answer = sold_.find(stock_key(v.keys[entry], v.state[entry] == kMod ? v.asked_as : 0));
+    return answer == sold_.end() ? -1 : answer->second;
+}
+
+// The item is the list's first one the store does not leave out
+bool TilePlaces::starts_with(const View& v, uint32_t item) const
+{
+    for (uint32_t i = 0; i < v.count; ++i)
+        if (sold_in(v, i) != 0)
+            return v.keys[i] == item;
+    return false;
 }
 
 void TilePlaces::count_places(View& v)
@@ -187,10 +205,12 @@ void TilePlaces::count_places(View& v)
     v.places.assign(v.count, 0);
     uint32_t n = 0;
     const auto shown = [&](uint32_t i) {
-        if (v.state[i] != kGameUnseen)
+        if (v.state[i] == kGameSeen)
             return true;
-        if (const auto answer = sold_.find(v.keys[i]); answer != sold_.end())
-            return answer->second;
+        if (const int sold = sold_in(v, i); sold >= 0)
+            return sold == 1;
+        if (v.state[i] == kMod)
+            return true;
         return !any_game_seen && (v.first_bound == UINT32_MAX || i > v.first_bound);
     };
     for (uint32_t i = 0; i < v.count; ++i)

@@ -16,6 +16,8 @@
 // with 69 game items the store does not stock, its first tile, a garment, read 70). A clothing rack asks for each game
 // garment whether the store sells it, right after it got its lists: that answer counts before any of this (one step
 // left from the first crop top bound the last tile, a game item, and the 115 others not bound yet stopped counting).
+// It asks the same for the mod's garments, and a store with its own range says no to most of them (2026-12-27: 72 on a
+// jacket rack that showed 15, so its tiles read 9 11 12 23). A garment can hang on one rack and not on another.
 // A look tab's garments are in its rack's "All" too, and nothing is asked when the player changes the tab. A tab that
 // opens binds its tiles from its first: the first garment of a tab, bound without its neighbour in "All" bound before
 // it, is that tab opening (round 4223: CASUAL read 10 11 12 14 ...). Two other things bind a tab's first garment out of
@@ -43,13 +45,14 @@ public:
     // `rack`: the same for a rack's "All" and its look tabs, 0 for every other list.
     // `whole`: the menu shows the list as it is; the wardrobe shows only what the character owns of it, so nothing in
     // it has a known place (2026-12-22: wrong numbers there).
+    // `asked_as`: what the store's answers for this list are noted under (note_stock).
     // Returns the highest place of a mod item in it (the numbers to make).
     uint32_t note_list(const void* entries, uint32_t count, size_t stride, bool look_tab, uint32_t rack,
-                       bool whole = true);
+                       bool whole = true, uint32_t asked_as = 0);
     // The menu bound a tile of `bound`: the view follows it. `same_tab`: this is known to be no change of the tab.
     void note_bound(uint32_t bound, bool same_tab = false);
-    // The store's answer whether it sells a game item.
-    void note_stock(uint32_t item, bool sold);
+    // The store's answer whether it sells an item: a game item anywhere, a mod's in the lists of the rack `asked_as`.
+    void note_stock(uint32_t item, bool sold, uint32_t asked_as = 0);
     // The item's place in the view (1 = first tile), 0: not known.
     uint32_t place(uint32_t item);
     // The items on the `ahead` tiles after the item's in the view and on the one before it, the nearest first.
@@ -60,6 +63,7 @@ private:
         const void* entries = nullptr;
         uint32_t count = 0;
         uint32_t rack = 0;
+        uint32_t asked_as = 0;
         bool look_tab = false;
         bool whole = true;
         std::vector<uint32_t> keys;
@@ -83,12 +87,15 @@ private:
     uint32_t place_in(View& v, uint32_t item);
     void forget_oldest();
     void count_places(View& v);
+    // 1 sold, 0 not, -1 the store was not asked
+    int sold_in(const View& v, uint32_t entry) const;
+    bool starts_with(const View& v, uint32_t item) const;
 
     ItemTest is_mod_;
     TileOf tile_of_;
     std::vector<View> views_;
     std::unordered_map<uint32_t, uint32_t> in_views_; // item -> how many lists hold it: most bound values are none
-    std::unordered_map<uint32_t, bool> sold_;         // game item -> the store's last answer
+    std::unordered_map<uint64_t, bool> sold_;         // asked_as (0: game item) and item -> the store's last answer
     uint32_t stock_changes_ = 0;
     size_t entries_ = 0; // of all views together
     size_t current_ = SIZE_MAX;

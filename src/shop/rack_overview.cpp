@@ -497,6 +497,12 @@ bool is_look_tab(uint32_t node) { return is_tab_key(node) && (node & 0xF) != kOw
 
 uint32_t rack_of_tab(uint32_t type, uint32_t node) { return is_tab_key(node) ? type ^ node >> 4 : 0; }
 
+uint32_t rack_asked_as(uint32_t type, uint32_t node)
+{
+    const uint32_t rack = rack_of_tab(type, node);
+    return rack ? rack : node;
+}
+
 const char* rack_tab_title(uint32_t label)
 {
     if (!is_tab_key(label))
