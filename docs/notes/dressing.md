@@ -252,15 +252,20 @@ before that build.
   drawing their copies ("own 00000000" in the log, 2026-12-27).
 - Palettes of the far models (esconvert 1309, body fit 8, measured on the models with Bailey Moore's controls,
   2026-12-27). A model names the bones its vertices may hang on; the far ones have few places: the second model of
-  swimsuit `07A0507C` 40, its body there 94 bones, that of blazer `07F3FE2B` 83 of 144. The lightest bones were left out,
-  in each garment others: the swimsuit was up to 20 mm off at the breasts and showed through the blazer (694 mm²
-  from the front). The model now gets a longer palette at the end of the virtual block and is off by nothing. The length
-  stands at model `+0x14` (u16) and `+0x30` (u8) and at `+0x2C` (u32) of each geometry, the pointer at model `+0x28`;
-  the longest in the game's files has 199 bones. The file names its number of 64 KB pages, so it grows only within the
-  last one; without room the lightest bones still go (`bones_dropped` in the converter's line, else `bones_added`).
-  What is left (314 mm², 1.1 mm deep) is an overlap of the game's own two far models: untouched files show 265 mm²,
-  2 mm deep, with Lucia's own controls. The blazer hides zones 9, 11, 13, 15, 17 and 39 of the swimsuit's layer, this
-  swimsuit has none of them.
+  `swimsuithalter_fr1_004` 40, its body there 94 bones, that of blazer `07F3FE2B` 83 of 144. The lightest bones were
+  left out, in each garment others, up to 20 mm off at the breasts. The model now gets a longer palette at the end of
+  the virtual block and is off by nothing. The length stands at model `+0x14` (u16) and `+0x30` (u8) and at `+0x2C`
+  (u32) of each geometry, the pointer at model `+0x28`; the longest in the game's files has 199 bones. The file names
+  its number of 64 KB pages, so it grows only within the last one; without room the lightest bones still go
+  (`bones_dropped` in the converter's line, else `bones_added`).
+- Tight cloth without garment bones (esconvert 1310, body fit 9, 2026-12-27): swimsuits, corsets and rompers hang on the
+  ped's shape bones alone, and the converter left them out as "follows its shape as it is". They follow it as painted
+  by hand, not as the body does. NPC swimsuit `07A0507C` (`swimsuitsport_fr1_000`, found by the model's hash in
+  `dev/model_probe.txt`) showed through the fitted blazer `07F3FE2B` on both breasts of Bailey Moore; computed from the
+  close-up models with the controls of the game it is the same two spots: 877 mm² and 2.7 mm deep, with the swimsuit
+  fitted too 435 mm² and 1.3 mm. That rest is in the game's files: untouched and in the shape they are made in, this
+  swimsuit stands 1.2 mm out of this blazer there (327 mm²); `swimsuitsport_fr1_004` stays 3.8 mm inside it. The spots
+  lie in the swimsuit's zone 2 (front middle), which the blazer does not hide (it hides 10 and 40).
 - Trousers and boots (2026-12-27, read from the game's files): `kit_settings.zmt` holds the 64 layers from inner to
   outer; tight trousers `A9E764EB` (24), boots `BF1F8F5F` (25), wide trousers `64B4D967` (26). A trouser model is on the
   wide layer when its calf is wider than a boot, also one named slim (`pantsjeans_fr1_009`). The bits of a hidden zone
