@@ -400,7 +400,7 @@ stay on, and the message names the place of the crash.
 - **Wardrobe:** bought pieces are saved with your game and are available in the wardrobe and in changing rooms. In the
   wardrobe, each group has a shelf named "ExtendedShops" for them, for example Tops > Shirts > ExtendedShops
 - **Stores:** by default every store sells all pieces for its racks. If you give the stores their own range on the
-  menu page **Shops**, each store only sells pieces that match its style and brand. Eris only sells Eris designs,
+  menu page **Shops**, each store only sells pieces that match its style and brand. Eris only sells Eris designs and plain sportswear,
   gift shops sell more versions of the clothes they already have, and tactical gear is sold at gun stores and thrift
   stores. To remove NPC clothing from all stores, switch **NPC clothing** off
 - **Prices** are within the price range of the store's own pieces of the same kind and depend on the NPCs that wear

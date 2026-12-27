@@ -415,7 +415,7 @@ Absturzes.
   Shirts
 - **Läden:** Standardmäßig verkauft jeder Laden alle Teile für seine Ständer. Wenn du den Läden auf der Menüseite
   **Shops** ein eigenes Sortiment gibst, verkauft jeder Laden nur Teile, die zu seinem Stil und seiner Marke
-  passen. Eris verkauft nur Designs von Eris, Souvenirläden verkaufen weitere Varianten der Kleidung, die sie schon
+  passen. Eris verkauft nur Designs von Eris und markenlose Sportkleidung, Souvenirläden verkaufen weitere Varianten der Kleidung, die sie schon
   haben, und taktische Ausrüstung gibt es in Waffenläden und Secondhandläden. Um NPC-Kleidung aus allen Läden zu
   entfernen, schalte **NPC clothing** aus
 - **Preise** liegen im Preisbereich der Teile, die die Läden von derselben Art verkaufen, und richten sich nach den
