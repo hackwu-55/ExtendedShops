@@ -644,16 +644,26 @@ bool move_zones_to_big_body(uint8_t* bits, const BodyZoneMap& map)
     return true;
 }
 
-// A zone set of a part that hides some of the body: moved to the big body's zones (a garment of the lead), then
-// widened by the extra zones; true when changed
-bool hide_big_body_zones(uint8_t* bits, int rig, bool lead_made)
+// Whose body a part's zone set names
+enum class MadeFor : uint8_t {
+    ThisBody,  // the body drawn, or nothing is known of it
+    Lead,      // the lead's own body, drawn on a character's
+    OtherLead, // the other lead's: their torsos number their zones in another way
+};
+
+// A zone set of a part that hides some of the body: moved to the zones of the body drawn, from the other lead's by way
+// of the lead's own, then widened by the extra zones; true when changed
+bool hide_big_body_zones(uint8_t* bits, int rig, MadeFor made_for)
 {
     bool any = false;
     for (int i = 0; i < 32; ++i)
         any = any || bits[i];
     if (!any)
         return false;
-    bool changed = lead_made && g_zone_maps[rig].known && move_zones_to_big_body(bits, g_zone_maps[rig]);
+    const BodyZoneMap& lead = g_zone_maps[base_rig(rig)];
+    bool changed = made_for == MadeFor::OtherLead && lead.known && move_zones_to_big_body(bits, lead);
+    if (is_character_rig(rig) && made_for != MadeFor::ThisBody && g_zone_maps[rig].known)
+        changed = move_zones_to_big_body(bits, g_zone_maps[rig]) || changed;
     for (int w = 0; w < 4; ++w) {
         const uint64_t extra = g_extra_body_zones[w].load(std::memory_order_relaxed);
         for (int b = 0; b < 8; ++b) {
@@ -684,11 +694,11 @@ std::string zones_text(const uint8_t* bits)
 }
 
 // A part's body hides (+0x60 entries and the levels' items under +0x78) on a big body: those of a garment of the
-// lead (`lead_made`: its model has a copy for the big body) in the big body's zones, all widened by the extra zones;
-// true when the part now points at own lists.
-bool hide_big_body_zones_in_part(uint8_t* part, int rig, bool lead_made)
+// lead (its model has a copy for the big body) in the big body's zones, all widened by the extra zones; and what a piece
+// of the other lead's hides on any body. True when the part now points at own lists.
+bool hide_big_body_zones_in_part(uint8_t* part, int rig, MadeFor made_for)
 {
-    if (!is_character_rig(rig))
+    if (!is_character_rig(rig) && made_for != MadeFor::OtherLead)
         return false;
     bool any_extra = false;
     for (const auto& w : g_extra_body_zones)
@@ -696,10 +706,12 @@ bool hide_big_body_zones_in_part(uint8_t* part, int rig, bool lead_made)
     for (const auto& w : g_kept_body_zones)
         any_extra = any_extra || w.load(std::memory_order_relaxed);
     std::lock_guard<SafeMutex> g(g_shown_mutex);
-    if (!any_extra && !(lead_made && g_zone_maps[rig].known))
+    const bool moved = (made_for != MadeFor::ThisBody && g_zone_maps[rig].known) ||
+                       (made_for == MadeFor::OtherLead && g_zone_maps[base_rig(rig)].known);
+    if (!any_extra && !moved)
         return false;
     // the own lists differ per body and per kind of part
-    const uint32_t kind = uint32_t(rig) << 18 | (lead_made ? 1u << 17 : 0u);
+    const uint32_t kind = uint32_t(rig) << 18 | uint32_t(made_for) << 16;
     bool done = false;
     uint64_t list_at = 0;
     uint16_t count = 0;
@@ -719,7 +731,7 @@ bool hide_big_body_zones_in_part(uint8_t* part, int rig, bool lead_made)
                         continue;
                     uint8_t before[32];
                     std::memcpy(before, entry + 4, sizeof before);
-                    if (hide_big_body_zones(entry + 4, rig, lead_made))
+                    if (hide_big_body_zones(entry + 4, rig, made_for))
                         changed = true;
                     // research (round 4161: Raina's belly still hidden): which zones a part hides, before and after
                     if (log_wants(LogLevel::Debug, LogArea::Fit)) {
@@ -732,7 +744,10 @@ bool hide_big_body_zones_in_part(uint8_t* part, int rig, bool lead_made)
                                       "dev: copies: part model %016llX (tag %08X) on body %d hides zones ",
                                       static_cast<unsigned long long>(model), tag, rig);
                         log_write(LogLevel::Debug, LogArea::Fit, nullptr,
-                                  head + zones_text(before) + (lead_made ? " (lead's), drawn " : ", drawn ") +
+                                  head + zones_text(before) +
+                                      (made_for == MadeFor::Lead        ? " (lead's), drawn "
+                                       : made_for == MadeFor::OtherLead ? " (other lead's), drawn "
+                                                                        : ", drawn ") +
                                       zones_text(entry + 4));
                     }
                 }
@@ -771,7 +786,7 @@ bool hide_big_body_zones_in_part(uint8_t* part, int rig, bool lead_made)
                     bool items_changed = false;
                     for (uint16_t k = 0; k < items; ++k)
                         items_changed =
-                            hide_big_body_zones(item_bytes.data() + size_t(k) * kHideEntrySize + 4, rig, lead_made) ||
+                            hide_big_body_zones(item_bytes.data() + size_t(k) * kHideEntrySize + 4, rig, made_for) ||
                             items_changed;
                     uint8_t* const own_items = items_changed ? lasting_bytes(item_bytes.size()) : nullptr;
                     if (!own_items)
@@ -813,6 +828,7 @@ uint8_t* make_own_record(const CopyList& list, uint32_t store, uint32_t kit, int
             return nullptr;
         for (size_t at = 0; at < own_parts.size(); at += kPartSize)
             complete_shirt_zones_of_part(own_parts.data() + at);
+        const bool other_leads = is_made_for_other_lead(kit, base_rig(rig));
         const auto model_at = [&](uint32_t i) {
             uint64_t model = 0;
             std::memcpy(&model, own_parts.data() + size_t(i) * kPartSize + 8, 8);
@@ -856,7 +872,10 @@ uint8_t* make_own_record(const CopyList& list, uint32_t store, uint32_t kit, int
                 drawn = true;
             if (is_character_rig(rig) && show_layers_in_levels(own_parts.data() + size_t(i) * kPartSize))
                 drawn = true;
-            if (hide_big_body_zones_in_part(own_parts.data() + size_t(i) * kPartSize, rig, has_copy))
+            if (hide_big_body_zones_in_part(own_parts.data() + size_t(i) * kPartSize, rig,
+                                            !has_copy     ? MadeFor::ThisBody
+                                            : other_leads ? MadeFor::OtherLead
+                                                          : MadeFor::Lead))
                 drawn = true;
             // developer research: the part's lists per layer at +0x78 and +0x50 left empty
             if (is_character_rig(rig) && g_empty_lists.load(std::memory_order_relaxed)) {
@@ -2813,7 +2832,7 @@ bool copies_parts::set_body_zone_map(const std::string& line)
 bool copies_parts::body_zone_map_known(int rig)
 {
     std::lock_guard<SafeMutex> g(g_shown_mutex);
-    return rig > 2 && rig < kRigs && g_zone_maps[rig].known;
+    return rig > 0 && rig < kRigs && g_zone_maps[rig].known;
 }
 
 void copies_hide_body_zones(const std::vector<int>& zones)

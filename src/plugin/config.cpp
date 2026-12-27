@@ -50,8 +50,8 @@ constexpr Switch kSwitches[] = {
      "1: clothing only NPCs wear (no store sells it) on the clothing stores' racks of its kind, for the lead\n"
      ";    whose body it is made for. Off by itself while Wardrobe Studio is loaded."},
     {L"other_lead_clothing", nullptr, &RuleSettings::other_lead_clothing,
-     "1: the clothing stores also sell Lucia's flat shoes to Jason and his to Lucia, fitted to their feet.\n"
-     ";    Bought ones stay with 0. Off by itself while Wardrobe Studio is loaded."},
+     "1: the clothing stores also sell Lucia's flat shoes and baseball jerseys to Jason and his to Lucia,\n"
+     ";    fitted to the body. Bought ones stay with 0. Off by itself while Wardrobe Studio is loaded."},
     {L"clothing_sort_by_cut", nullptr, &RuleSettings::clothing_sort_by_cut,
      "1: on a rack the colours and prints of one cut of the NPC clothing stand side by side. 0: in the order of the\n"
      ";    mod's table."},

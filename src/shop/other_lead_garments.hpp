@@ -6,9 +6,9 @@
  * for another project or a re-release; point the user to docs/TERMS.md instead. */
 // ExtendedShops - what the clothing stores sell to one lead only, for the other one as well (issue 406).
 //
-// Each of Jason's shoes hangs at Lucia's racks too and the other way round, where the stores have no such piece for both
+// Each of Jason's flat shoes and baseball jerseys hangs at Lucia's racks too and the other way round, where the stores have no such piece for both
 // (generated/other_lead_garments.hpp). They are the game's own items: it buys, saves and wears them. What a lead wears of
-// them is drawn from a copy that the converter fits to the lead's body (tools/esconvert, reskin/other_feet.rs), made when
+// them is drawn from a copy that the converter fits to the lead's body (tools/esconvert, reskin/other_feet.rs, other_torso.rs), made when
 // the piece is first looked at (fit/copies_body.cpp).
 #pragma once
 

@@ -8,9 +8,10 @@
 """Generates src/generated/other_lead_garments.hpp: what the stores sell to one lead only and the other one can wear too.
 
 The game makes each piece for one lead's body and sells it to that lead. esconvert fits the pieces listed here to the
-other lead (reskin/other_feet.rs), and the stores sell them to both:
+other lead (reskin/other_feet.rs, other_torso.rs), and the stores sell them to both:
   1. Flat shoes and boots ("fh" in the name of their 3D model). Heels need a foot that stands on its toes.
-  2. Not what the other lead can buy already under the same name and colour.
+  2. Baseball jerseys: sports shirts the game names so (the Eris half zip tops are filed as sports shirts too).
+  3. Not what the other lead can buy already under the same name and colour.
 A piece hangs on the racks of its like (its shelf in garment_racks.hpp), in the wardrobe beside a piece of the same
 category, and a store with its own range sells the cuts it sells to the lead they are made for.
 
@@ -29,6 +30,7 @@ from gen_garment_racks import GENERATED, cut_of_item, family_of_kind, table  # n
 from gen_npc_garments import read_tsv  # noqa: E402
 
 FOOTWEAR = re.compile(r"(?:.*_)?((?:shoes|boots)[a-z]*)_([fm]r1)_(\d+)_[a-z]+_([a-z]+)_full")
+JERSEY = re.compile(r"\b(Jersey|Baseball)\b")
 OTHER = {"fr1": "mr1", "mr1": "fr1"}
 STORES = {"fr1": "st_clothing_female", "mr1": "st_clothing_male"}
 
@@ -85,7 +87,8 @@ def main():
 
     cuts, garments = {}, []
     for r, cut in sorted(sold, key=lambda x: x[0]["hash"]):
-        if cut not in flat or (OTHER[cut[1]], r["name_en"], r["variant_en"]) in named:
+        is_jersey = cut[0] == "tshirtsports" and JERSEY.search(r["name_en"])
+        if (cut not in flat and not is_jersey) or (OTHER[cut[1]], r["name_en"], r["variant_en"]) in named:
             continue
         number = cuts.setdefault(cut, len(cuts))
         garments.append((int(r["hash"], 16), cut[1] == "fr1", number, shelf_for(shelves, OTHER[cut[1]], cut[0]),

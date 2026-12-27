@@ -46,6 +46,60 @@ fn solved(mut a: [[f64; 4]; 4], mut b: [[f64; 3]; 4]) -> Option<V3> {
     Some(b[0].map(|x| x / a[0][0]))
 }
 
+/// The move of a place with the body around it: the linear map that brings `points` there closest to where they go
+/// (`moves`), near ones counting more by a bell of the width `around`; only those that count.
+pub(super) fn stretch(
+    points: &[V3],
+    moves: &[V3],
+    p: &V3,
+    around: f64,
+    counts: impl Fn(&V3) -> bool,
+) -> V3 {
+    let mut sums = [[0.0f64; 4]; 4];
+    let mut sides = [[0.0f64; 3]; 4];
+    for (q, by) in points.iter().zip(moves) {
+        let off = sub(q, p);
+        let near = dot(&off, &off);
+        if near > (4.0 * around).powi(2) || !counts(q) {
+            continue;
+        }
+        let w = (-0.5 * near / (around * around)).exp();
+        let row = [1.0, off[0], off[1], off[2]];
+        for i in 0..4 {
+            for j in 0..4 {
+                sums[i][j] += w * row[i] * row[j];
+            }
+            for a in 0..3 {
+                sides[i][a] += w * row[i] * by[a];
+            }
+        }
+    }
+    // far from the body a stretch says nothing: the plain mean of the moves is left there
+    let least = (1e-5f64).max(0.01 * around * around) * sums[0][0];
+    for (i, row) in sums.iter_mut().enumerate().skip(1) {
+        row[i] += least;
+    }
+    solved(sums, sides).unwrap_or([0.0; 3])
+}
+
+/// The push that puts a place back outside this lead's body if it lay outside the other lead's.
+pub(super) fn push_at(shift: &Shift, p: &V3, by: &V3) -> V3 {
+    let none = [0.0; 3];
+    let Some(before) = shift.from_surface.bind(&shift.from, p) else {
+        return none;
+    };
+    let q = along(p, by, 1.0);
+    let Some(now) = shift.to_surface.bind(&shift.to, &q) else {
+        return none;
+    };
+    let wanted = before.height.min(LEAST_CLEARANCE);
+    if before.height <= 0.0 || now.height >= wanted || now.height < -BOUND_WITHIN {
+        return none;
+    }
+    let [a, b, c] = shift.to.triangles[now.triangle].map(|v| &shift.to.points[v]);
+    along(&none, &unit_normal(a, b, c), wanted - now.height)
+}
+
 /// The other lead's feet and what brings a shoe onto the ones of this lead.
 pub struct OtherFeet {
     by: Shift,
@@ -93,7 +147,7 @@ impl OtherFeet {
         let pushes: Vec<V3> = at
             .iter()
             .zip(&moves)
-            .map(|(p, m)| self.push_at(p, m))
+            .map(|(p, m)| push_at(&self.by, p, m))
             .collect();
         for (m, push) in moves.iter_mut().zip(shared_moves(at, &pushes, LOOSE)) {
             *m = along(m, &push, 1.0);
@@ -101,56 +155,15 @@ impl OtherFeet {
         moves
     }
 
-    /// The move of a place with the foot around it: the linear map that brings the other lead's foot there closest to
-    /// this lead's, near vertices counting more. The sole stays on the ground and a heel straight under the foot.
+    /// The move of a place with the foot around it. The sole stays on the ground and a heel straight under the foot.
     fn stretch_at(&self, p: &V3) -> V3 {
         let height = p[2];
         let p = &[p[0], p[1], height.max(OFF_GROUND)];
-        let mut sums = [[0.0f64; 4]; 4];
-        let mut sides = [[0.0f64; 3]; 4];
-        for (q, by) in self.by.from.points.iter().zip(&self.by.by) {
-            let off = sub(q, p);
-            let near = dot(&off, &off);
-            if q[0] * p[0] < 0.0 || near > (4.0 * AROUND).powi(2) {
-                continue;
-            }
-            let w = (-0.5 * near / (AROUND * AROUND)).exp();
-            let row = [1.0, off[0], off[1], off[2]];
-            for i in 0..4 {
-                for j in 0..4 {
-                    sums[i][j] += w * row[i] * row[j];
-                }
-                for a in 0..3 {
-                    sides[i][a] += w * row[i] * by[a];
-                }
-            }
-        }
-        // far from the foot a stretch says nothing: the plain mean of the moves is left there
-        let least = 1e-5 * sums[0][0];
-        for (i, row) in sums.iter_mut().enumerate().skip(1) {
-            row[i] += least;
-        }
-        let mut by = solved(sums, sides).unwrap_or([0.0; 3]);
+        let mut by = stretch(&self.by.from.points, &self.by.by, p, AROUND, |q| {
+            q[0] * p[0] >= 0.0
+        });
         by[2] *= smooth((height - GROUND) / (OFF_GROUND - GROUND));
         by
-    }
-
-    /// The push that puts a place back outside this lead's foot if it lay outside the other lead's.
-    fn push_at(&self, p: &V3, by: &V3) -> V3 {
-        let none = [0.0; 3];
-        let Some(before) = self.by.from_surface.bind(&self.by.from, p) else {
-            return none;
-        };
-        let q = along(p, by, 1.0);
-        let Some(now) = self.by.to_surface.bind(&self.by.to, &q) else {
-            return none;
-        };
-        let wanted = before.height.min(LEAST_CLEARANCE);
-        if before.height <= 0.0 || now.height >= wanted || now.height < -BOUND_WITHIN {
-            return none;
-        }
-        let [a, b, c] = self.by.to.triangles[now.triangle].map(|v| &self.by.to.points[v]);
-        along(&none, &unit_normal(a, b, c), wanted - now.height)
     }
 
     /// Moves a shoe onto this lead's feet and hangs it on bones this lead has. Returns the farthest move in metres.

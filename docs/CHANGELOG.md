@@ -11,9 +11,9 @@ entry of their own: what they change waits under [Unreleased] for the next relea
 
 ### Clothing Stores
 
-- <details><summary>Jason can wear Lucia's flat shoes and Lucia can wear Jason's</summary>
-  <sub><i>Sneakers, boots, loafers and sandals of the other lead are on the shoe racks, fitted to the foot. The first
-  look at a shoe takes a few seconds. Setting "Shoes of the other lead" on the menu page Shops.</i></sub>
+- <details><summary>Jason can wear Lucia's flat shoes and baseball jerseys, and Lucia can wear Jason's</summary>
+  <sub><i>Sneakers, boots, loafers, sandals and jerseys of the other lead are on the racks, fitted to the body. The first
+  look at a piece takes a few seconds. Setting "Shoes and jerseys of the other lead" on the menu page Shops.</i></sub>
   </details>
 - <details><summary>Costumes are no longer on the clothing racks</summary>
   <sub><i>Animal, demon and hero costumes and their parts hung with the hoodies and bodysuits, and some were drawn

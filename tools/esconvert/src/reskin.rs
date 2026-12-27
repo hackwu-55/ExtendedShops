@@ -20,6 +20,7 @@ use anyhow::{ensure, Context, Result};
 use std::collections::{HashMap, HashSet};
 
 pub mod other_feet;
+pub mod other_torso;
 pub mod shaft;
 
 type V3 = [f64; 3];
