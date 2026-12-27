@@ -33,9 +33,10 @@ constexpr size_t kRecordSize = 0x58, kKitAt = 0, kPartCountAt = 8, kPartsAt = 0x
 // A property: +0 key, +8 how many values, +0x10 the values (32 bits each)
 constexpr size_t kPropertySize = 24, kValueCountAt = 8, kValuesAt = 0x10;
 constexpr uint32_t kMaxProperties = 64, kMaxValues = 256;
-// A part: +0 way of wearing, +8 model, +0x10 three materials, +0x60 the zones it hides (a layer and 32 bytes of zone
+// A part: +0 way of wearing, +8 model, +0x10 three materials, +0x40 its layer, +0x60 the zones it hides (a layer and 32 bytes of zone
 // bits each), +0x68 how many entries that list has
-constexpr size_t kPartSize = 184, kModelAt = 8, kMaterialsAt = 0x10, kHideListAt = 0x60, kHideCountAt = 0x68;
+constexpr size_t kPartSize = 184, kModelAt = 8, kMaterialsAt = 0x10, kLayerAt = 0x40, kHideListAt = 0x60,
+                 kHideCountAt = 0x68;
 constexpr size_t kHideEntrySize = 36;
 constexpr uint32_t kMaxParts = 32, kMaxHideEntries = 64;
 constexpr uint32_t kPlainWay = 0x44E21C90u;
@@ -180,6 +181,7 @@ uint8_t* make_record(const BodyPiercing& piercing, const Source& source)
     write_field(record + kStoreFieldAt, uint32_t{0});
     write_field(part, kPlainWay);
     std::memcpy(part + kMaterialsAt, piercing.materials, sizeof piercing.materials);
+    write_field(part + kLayerAt, piercing.layer);
     write_field(part + kHideListAt, hides);
     return record;
 }

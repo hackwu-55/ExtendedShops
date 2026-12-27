@@ -16,6 +16,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -55,8 +56,11 @@ void npc_look_left_loading(uint64_t lo, uint32_t hi, uint32_t kit);
 
 // A character the lead plays as: the first outfit of its model is asked for and held for the session, so that its
 // face and body kits (`kits`) stay in the kit store without the character around. A load empties the store: the outfit
-// is asked for anew when one of them left. Script thread.
-void npc_outfit_hold_model(uint64_t model, const std::vector<uint32_t>& kits);
+// is asked for anew when one of them left. An outfit that does not bring them all is given back and the model's next one
+// asked for (`first_outfit`: the one to begin with). Script thread.
+void npc_outfit_hold_model(uint64_t model, const std::vector<uint32_t>& kits, uint32_t first_outfit = 0);
+// The outfit that brought these kits after they were missing; none while that is not known.
+std::optional<uint32_t> npc_outfit_that_brought(uint64_t model, const std::vector<uint32_t>& kits);
 
 // An NPC garment on a clothing store's rack is previewed (or bought: `for_session`): the outfit of an NPC model that
 // wears it is asked for. At most two such outfits are held; one is given back once its garment was not previewed

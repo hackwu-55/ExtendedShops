@@ -445,18 +445,25 @@ Absturzes.
 </p>
 
 Du kannst als eine von über 200 Story-Figuren spielen. Für Jason stehen männliche Figuren zur Auswahl, für Lucia
-weibliche.
+weibliche. Über die Suche kannst du auch als fast jeder andere im Spiel spielen: Leute auf der Straße, Personal,
+Gangs und Leute aus Missionen, knapp 2.000 Arten.
 
 - **Figur wählen:** Öffne die Menüseite **Play as** und wähle eine Figur. Um zurückzuwechseln, wähle Jason oder Lucia
   oben in der Liste. **Search** filtert die Liste nach Namen. Am Controller wählst du den Anfangsbuchstaben mit
   links / rechts
+- **Alle anderen:** Gib mindestens zwei Buchstaben eines Namens oder Modellnamens ein, zum Beispiel `strip club` oder
+  `s_f_x_pg_stripclubdancers_00`; Leertaste und Unterstrich (die Minus-Taste) gehen auch. Oder wähle in der Zeile
+  **Anzeigen (Show)** eine Gruppe, zum Beispiel **Gangs**, und dann einen Buchstaben. Das geht auch am Controller
+- **Jedes Mal jemand anderes:** Eine Art von Passant oder Personal hat viele Gesichter. Du wirst eine Person davon.
+  Wähle dieselbe Zeile noch einmal, um eine andere zu werden. Der Spielstand merkt sich genau diese Person
+- **Nicht in der Liste:** Kinder, Tiere und Schaufensterpuppen
 - **Was sich ändert:** Gesicht, Haut, Brauen und Wimpern. Ist **Body shape and height** an (Standard), ändert sich
   auch der Körper, und deine Kleidung wird an ihn angepasst
 - **Was gleich bleibt:** Kleidung, Haare, gekaufte Styles, Waffen, Geld, Spielstand und Stimme. Deine Styles werden an
   das neue Gesicht angepasst
 - **Nur Figuren, die du getroffen hast (Only characters you have met):** Ist diese Einstellung an, enthält die Liste
   nur Figuren, die du in der Story schon getroffen hast. Kommt eine neue Figur dazu, erscheint eine Meldung. In der
-  Voreinstellung Immersive ist sie an, in den anderen aus
+  Voreinstellung Immersive ist sie an, in den anderen aus. Solange sie an ist, erscheinen nur Story-Figuren
 - Deine Wahl wird pro Spielstand gespeichert, für Jason und Lucia getrennt
 - **Andere Mods:** Play as ist deaktiviert, solange Protagonist Swap oder Modmee geladen ist. Die Seite zeigt dann,
   welcher Mod der Grund ist. Neben [Kerosene](#kerosene) funktioniert es, Kerosenes Körper-Regler haben dann aber

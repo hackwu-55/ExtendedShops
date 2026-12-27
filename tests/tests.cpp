@@ -83,6 +83,7 @@
 #include "ui/pad_press.hpp"
 #include "ui/pad_reading_table.hpp"
 #include "ui/wine_window.hpp"
+#include "styles/play_as_crowd.hpp"
 #include "styles/play_as_picks.hpp"
 #include "game/game_image.hpp"
 #include "game/game_call_mark.hpp"
@@ -1045,6 +1046,7 @@ void a_body_piercing_is_one_way_of_the_games_kit()
     CHECK(at_offset<uint32_t>(part, 0) == PiercingStore::kPlain);
     CHECK(at_offset<uint64_t>(part, 8) == 0xC93869B5D0BF640Cull);
     CHECK(at_offset<uint64_t>(part, 0x10) == piercing->materials[0]);
+    CHECK(at_offset<uint32_t>(part, 0x40) == piercing->layer);
     // Nothing points into the store: the template goes with the NPC outfit that brought it
     const auto* const hides = at_offset<const uint8_t*>(part, 0x60);
     CHECK(hides != store.hides[1] && hides[4] == 0x11 && at_offset<uint16_t>(part, 0x68) == 1);
@@ -1063,16 +1065,21 @@ void a_body_piercing_is_one_way_of_the_games_kit()
     CHECK(body_piercing_record(0, kSecondNavel, look_up_piercing) == nullptr);
 }
 
-// The game wears one kit of these categories at a time: in one category the second piercing pushed the first off
-void a_navel_and_a_breast_piercing_have_categories_of_their_own()
+// The game wears one kit of these categories at a time: in one category the second piercing pushed the first off. And it
+// hides the same pieces for all parts on a layer: on one layer only one of the two was drawn.
+void a_navel_and_a_breast_piercing_have_a_category_and_a_layer_of_their_own()
 {
-    uint32_t category[2] = {};
+    constexpr uint32_t kFaceSetLayer = 0x8FF4334Du;
+    uint32_t category[2] = {}, layer[2] = {};
     for (const BodyPiercing& p : kBodyPiercings) {
         uint32_t& of_place = category[p.place == BodyPiercingPlace::Breasts];
         CHECK(p.category && (!of_place || of_place == p.category));
         of_place = p.category;
+        uint32_t& layer_of_place = layer[p.place == BodyPiercingPlace::Breasts];
+        CHECK(p.layer && p.layer != kFaceSetLayer && (!layer_of_place || layer_of_place == p.layer));
+        layer_of_place = p.layer;
     }
-    CHECK(category[0] != category[1]);
+    CHECK(category[0] != category[1] && layer[0] != layer[1]);
 }
 
 void body_piercings_are_styles_with_an_outfit_to_load()
@@ -2798,16 +2805,69 @@ void men_seldom_get_long_hair()
 // Who a lead plays as goes into the save as text and comes back the same; anything else in it is left out.
 void play_as_picks_round_trip()
 {
-    const extshops::PlayAsPicks picks{{0x3F959856u, 0x95FDE9269319160Eull}, {0x0B19B5D5u, 0x45AB7E764CE674A0ull}};
+    const extshops::PlayAsPicks picks{{0x3F959856u, {0x95FDE9269319160Eull}},
+                                      {0x0B19B5D5u, {0x56B067BC55B53E42ull, 0x1234ABCDu}}};
     const std::string text = extshops::play_as_picks_text(picks);
-    CHECK(text.find("lead 3F959856 95FDE9269319160E\n") != std::string::npos);
+    CHECK(text.find("lead 3F959856 95FDE9269319160E\n") != std::string::npos); // as every build wrote it
+    CHECK(text.find("lead 0B19B5D5 56B067BC55B53E42 person 1234ABCD\n") != std::string::npos);
     CHECK(extshops::play_as_picks_from(text) == picks);
     CHECK(extshops::play_as_picks_text({}).empty());
     CHECK(extshops::play_as_picks_from("").empty());
     const extshops::PlayAsPicks odd = extshops::play_as_picks_from(
         "lead 3F959856 0\nlead 0 95FDE9269319160E\nnext 1 2\nlead 3F959856 95FDE9269319160E extra\n"
+        "lead 3F959856 95FDE9269319160E person 0\nlead 3F959856 95FDE9269319160E person 5 extra\n"
         "lead 0B19B5D5 45AB7E764CE674A0\r\n");
-    CHECK(odd.size() == 1 && odd.at(0x0B19B5D5u) == 0x45AB7E764CE674A0ull);
+    CHECK(odd.size() == 1 && odd.at(0x0B19B5D5u) == extshops::PlayAsPick{0x45AB7E764CE674A0ull});
+}
+
+// Two people of one crowd model are told apart, the same look is the same person whatever order it is read in
+void people_of_a_crowd_model_have_numbers()
+{
+    using extshops::person_number;
+    const uint32_t one = person_number({0x11u, 0x22u}, {{0xA1u, 0.5f}, {0xB2u, -0.25f}});
+    CHECK(one && one == person_number({0x22u, 0x11u}, {{0xB2u, -0.25f}, {0xA1u, 0.5f}}));
+    CHECK(one != person_number({0x11u, 0x33u}, {{0xA1u, 0.5f}, {0xB2u, -0.25f}}));
+    CHECK(one != person_number({0x11u, 0x22u}, {{0xA1u, 0.7f}, {0xB2u, -0.25f}}));
+}
+
+void crowd_is_found_by_name_and_model_name()
+{
+    using namespace extshops;
+    CHECK(search_finds("Cal Brother In Law", "BRO") && !search_finds("Cal Brother In Law", "ROTHER"));
+    CHECK(search_finds("s_f_x_pg_stripclubdancers_00", "S F X_PG STRIPCLUB"));
+    CHECK(search_finds("anyone", "") && !search_finds("", "A"));
+    const CrowdModel* dancer = crowd_model(0x56B067BC55B53E42ull);
+    CHECK(dancer && dancer->female && dancer->group == CrowdGroup::Staff);
+    for (const char* words : {"STRIPCLUB", "STRIP CLUB", "S_F_X_PG_STRIPCLUBDANCERS_00", "CLUB DANCER"}) {
+        const CrowdHits hits = find_crowd(words, std::nullopt, true, 40);
+        CHECK(std::find(hits.shown.begin(), hits.shown.end(), dancer) != hits.shown.end());
+        CHECK(find_crowd(words, CrowdGroup::Gang, true, 40).all == 0);
+    }
+    const CrowdHits few = find_crowd("", CrowdGroup::Staff, false, 5);
+    CHECK(few.shown.size() == 5 && few.all > 5);
+    CHECK(!crowd_model(0));
+}
+
+// With a controller only first letters can be searched for: each must fit the page. No child is ever listed, and
+// nobody the story list has.
+void crowd_table_is_complete_and_grown_up()
+{
+    using namespace extshops;
+    std::set<uint64_t> models;
+    for (const PlayAsCandidate& c : kPlayAsCandidates)
+        models.insert(c.model);
+    for (const CrowdModel& c : kPlayAsCrowd) {
+        const std::string name = c.name;
+        CHECK(model_hash(name) == c.model && models.insert(c.model).second && *c.label);
+        for (const char* child : {"_kid", "_baby", "_toddler", "_child", "_teen", "cs_tomas", "cs_rafanavarro"})
+            CHECK(name.find(child) == std::string::npos || name.find("_kidnap") != std::string::npos ||
+                  name.find("_kidnp") != std::string::npos);
+    }
+    for (const bool female : {false, true})
+        for (const CrowdGroup group :
+             {CrowdGroup::Street, CrowdGroup::Staff, CrowdGroup::Gang, CrowdGroup::Mission, CrowdGroup::Story})
+            for (const char letter : crowd_letters(group, female))
+                CHECK(find_crowd(std::string(1, letter), group, female, 100).all <= 100);
 }
 
 // The mod's own part of the saves, where VISE does not see them: every load brings that save's blobs, what is set goes
@@ -2971,8 +3031,8 @@ void own_save_blobs_survive_a_hot_reload()
 // A pick made where no load is seen comes back at the next start; a load that is seen decides alone.
 void play_as_pick_without_a_seen_load_comes_back()
 {
-    const extshops::PlayAsPicks unseen{{0x3F959856u, 0x95FDE9269319160Eull}};
-    const extshops::PlayAsPicks saved{{0x0B19B5D5u, 0x45AB7E764CE674A0ull}};
+    const extshops::PlayAsPicks unseen{{0x3F959856u, {0x95FDE9269319160Eull}}};
+    const extshops::PlayAsPicks saved{{0x0B19B5D5u, {0x45AB7E764CE674A0ull, 7u}}};
     const std::string blob = extshops::play_as_picks_text(saved);
     CHECK(extshops::play_as_picks_of_load(false, true, "", unseen) == unseen);
     CHECK(extshops::play_as_picks_of_load(false, false, blob, unseen) == saved);
@@ -4954,7 +5014,7 @@ int main()
     a_hairstyle_has_its_own_tied_state();
     other_leads_garments_hang_at_the_right_racks();
     a_body_piercing_is_one_way_of_the_games_kit();
-    a_navel_and_a_breast_piercing_have_categories_of_their_own();
+    a_navel_and_a_breast_piercing_have_a_category_and_a_layer_of_their_own();
     body_piercings_are_styles_with_an_outfit_to_load();
     piercings_on_the_breasts_are_no_face_piercings();
     npc_garments_follow_the_range_of_their_rack();
@@ -5005,6 +5065,9 @@ int main()
     played_body_comes_from_the_lead_or_the_ped();
     mod_api_answers_and_hands_over_after_a_reload();
     play_as_picks_round_trip();
+    people_of_a_crowd_model_have_numbers();
+    crowd_is_found_by_name_and_model_name();
+    crowd_table_is_complete_and_grown_up();
     played_character_is_not_picked_again();
     play_as_pick_without_a_seen_load_comes_back();
     own_save_blobs_follow_the_loaded_save();

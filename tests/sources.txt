@@ -41,6 +41,7 @@ src/fit/convert_files.cpp
 src/fit/face_files.cpp
 src/plugin/mod_api.cpp
 src/styles/play_as_picks.cpp
+src/styles/play_as_crowd.cpp
 src/styles/kept_lists.cpp
 src/styles/worn_look.cpp
 src/styles/outfit_record.cpp

@@ -2012,7 +2012,55 @@ msgid "Favourite shop"
 msgstr ""
 
 #: src/plugin/plugin_play_as_page.cpp
+msgid "People in the street"
+msgstr ""
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "Staff and police"
+msgstr ""
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "Gangs"
+msgstr ""
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "People from missions"
+msgstr ""
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "Minor story characters"
+msgstr ""
+
+#: src/plugin/plugin_play_as_page.cpp
 msgid "Play as"
+msgstr ""
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "You play as this person now. Select again to become someone else of this kind. ({model})"
+msgstr ""
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "Changes face and skin, and the body and height if Body shape is on. Everyone of this kind has another face, you become one of them. Clothes, hair, bought styles, weapons, money and save of {lead} do not change. ({model})"
+msgstr ""
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "getting ready ..."
+msgstr ""
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "More people"
+msgstr ""
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "{group} · {count}"
+msgstr ""
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "{count} more"
+msgstr ""
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "Search for more letters to see them."
 msgstr ""
 
 #: src/plugin/plugin_play_as_page.cpp
@@ -2033,6 +2081,18 @@ msgstr ""
 
 #: src/plugin/plugin_play_as_page.cpp
 msgid "Characters · {count} of {all} met"
+msgstr ""
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "Show"
+msgstr ""
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "Story characters"
+msgstr ""
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "Who the list shows. With the story characters, the search also finds everyone else in the game from two letters on, by name or by model name."
 msgstr ""
 
 #: src/plugin/plugin_play_as_page.cpp
@@ -2060,7 +2120,7 @@ msgid "Changes face, skin, brows and lashes to {name}'s, and the body and height
 msgstr ""
 
 #: src/plugin/plugin_play_as_page.cpp
-msgid "getting ready ..."
+msgid "No one is called \"{name}\""
 msgstr ""
 
 #: src/plugin/plugin_play_as_page.cpp

@@ -10,16 +10,22 @@
 #include "plugin/plugin_internal.hpp"
 
 #include "game/played_body.hpp"
+#include "styles/play_as_crowd.hpp"
 #include "styles/play_as_picks.hpp"
 
 #include <algorithm>
 #include <cctype>
+#include <optional>
 
 namespace es_plugin {
 
 namespace {
 
 constexpr const char* kPersonPrefix = "play_as_person_";
+constexpr const char* kCrowdPrefix = "play_as_crowd_"; // and the index in kPlayAsCrowd
+
+// The crowd (styles/play_as_crowd.hpp) is far too long for a list: it shows from this many letters on, or a group of it
+constexpr size_t kCrowdFromLetters = 2, kMostFound = 40, kMostOfGroup = 100;
 
 // The page's pick waits here while the window and the pause menu close (close_window_into_game takes no argument)
 uint64_t g_pick_model = 0;
@@ -30,26 +36,43 @@ void start_pick() { extshops::play_as_pick(g_pick_model, g_pick_name); }
 // The search row (2026-12-19: a search field for the long list): capitals, "" shows everyone
 std::string g_search;
 
-// A name matches when one of its words starts with the search ("CAL" finds "Cal" and "Cal Brother In Law")
-bool matches_search(const std::string& name)
+// The group of the crowd the list shows; none: the story characters
+std::optional<extshops::CrowdGroup> g_group;
+constexpr extshops::CrowdGroup kGroups[] = {extshops::CrowdGroup::Street, extshops::CrowdGroup::Staff,
+                                            extshops::CrowdGroup::Gang, extshops::CrowdGroup::Mission,
+                                            extshops::CrowdGroup::Story};
+
+std::string group_name(extshops::CrowdGroup group)
 {
-    if (g_search.empty())
-        return true;
-    for (size_t at = 0; at < name.size();
-         at = name.find(' ', at) == std::string::npos ? name.size() : name.find(' ', at) + 1) {
-        size_t i = 0;
-        while (i < g_search.size() && at + i < name.size() &&
-               std::toupper(static_cast<unsigned char>(name[at + i])) == g_search[i])
-            ++i;
-        if (i == g_search.size())
-            return true;
+    switch (group) {
+    case extshops::CrowdGroup::Street:
+        return tr("People in the street");
+    case extshops::CrowdGroup::Staff:
+        return tr("Staff and police");
+    case extshops::CrowdGroup::Gang:
+        return tr("Gangs");
+    case extshops::CrowdGroup::Mission:
+        return tr("People from missions");
+    case extshops::CrowdGroup::Story:
+        return tr("Minor story characters");
     }
-    return false;
+    return {};
 }
 
-// Left / right on the search row (a controller has no letters): the next or the previous first letter of the names
-// listed, then "" (everyone) again
-void step_search_letter(const std::vector<extshops::PlayAsPerson>& people, int dir)
+// Left / right / select on the group row: the story characters, then each group
+void step_group(int dir)
+{
+    constexpr int kCount = static_cast<int>(std::size(kGroups)) + 1;
+    const int now = g_group ? static_cast<int>(*g_group) + 1 : 0;
+    const int next = (now + (dir < 0 ? kCount - 1 : 1)) % kCount;
+    g_group = next ? std::optional(kGroups[next - 1]) : std::nullopt;
+    g_search.clear();
+}
+
+bool crowd_listed() { return !g_rules.settings().play_as_met_only; }
+
+// The first letters of the people met, in order, each once
+std::string first_letters(const std::vector<extshops::PlayAsPerson>& people)
 {
     std::string letters;
     for (const extshops::PlayAsPerson& p : people)
@@ -59,6 +82,13 @@ void step_search_letter(const std::vector<extshops::PlayAsPerson>& people, int d
                 letters += c;
         }
     std::sort(letters.begin(), letters.end());
+    return letters;
+}
+
+// Left / right on the search row (a controller has no letters): the next or the previous first letter of the names
+// listed, then "" (everyone) again
+void step_search_letter(const std::string& letters, int dir)
+{
     if (letters.empty())
         return;
     const size_t now = g_search.empty() ? std::string::npos : letters.find(g_search[0]);
@@ -105,6 +135,14 @@ void change_look_in_menu(void (*change)(), const std::string& to)
     extshops::gui_set_busy(tr("Play as") + "\n" + to);
 }
 
+void pick_person(uint64_t model, const std::string& name)
+{
+    g_pick_model = model;
+    g_pick_name = name;
+    log_line("menu window: play as " + g_pick_name);
+    change_look_in_menu(&start_pick, g_pick_name);
+}
+
 // The lead played now ("Jason" / "Lucia"), from the log's character name; None outside the game
 extshops::Lead played_lead()
 {
@@ -128,6 +166,50 @@ void mark_played_now(extshops::GuiRow& row, bool played_now)
     row.locked = played_now;
 }
 
+// One of the crowd. It stays selectable while it is played: another pick is another person of the same model.
+extshops::GuiRow crowd_row(const extshops::CrowdModel& c, const std::string& own)
+{
+    const bool played = extshops::play_as_character(extshops::model_of(played_lead())) == c.model;
+    extshops::GuiRow r = action_row(
+        kCrowdPrefix + std::to_string(&c - extshops::kPlayAsCrowd), c.label,
+        played ? tr("You play as this person now. Select again to become someone else of this kind. ({model})",
+                    {{"model", c.name}})
+               : tr("Changes face and skin, and the body and height if Body shape is on. Everyone of this kind has "
+                    "another face, you become one of them. Clothes, hair, bought styles, weapons, money and save of "
+                    "{lead} do not change. ({model})",
+                    {{"lead", own}, {"model", c.name}}));
+    r.kind = extshops::GuiKind::Pick;
+    r.active = played;
+    r.value = extshops::play_as_picking() == c.model ? tr("getting ready ...") : played ? "" : group_name(c.group);
+    return r;
+}
+
+// What the search finds in the crowd, or the group picked. Returns how many rows were added.
+size_t add_crowd_rows(extshops::GuiPage& page, extshops::Lead lead, const std::string& own)
+{
+    if (!crowd_listed() || (!g_group && g_search.size() < kCrowdFromLetters))
+        return 0;
+    // looked for once per change, the page is built all the time
+    static std::string found_for;
+    static extshops::CrowdHits hits;
+    const bool female = lead == extshops::Lead::Lucia;
+    const std::string asked =
+        g_search + (female ? "|f" : "|m") + (g_group ? std::to_string(static_cast<int>(*g_group)) : "");
+    if (std::exchange(found_for, asked) != asked)
+        hits = extshops::find_crowd(g_search, g_group, female, g_group ? kMostOfGroup : kMostFound);
+    if (!hits.all)
+        return 0;
+    page.rows.push_back(
+        section_row(tr("{group} \xc2\xb7 {count}", {{"group", g_group ? group_name(*g_group) : tr("More people")},
+                                                    {"count", std::to_string(hits.all)}})));
+    for (const extshops::CrowdModel* c : hits.shown)
+        page.rows.push_back(crowd_row(*c, own));
+    if (hits.shown.size() < hits.all)
+        page.rows.push_back(focus_row(tr("{count} more", {{"count", std::to_string(hits.all - hits.shown.size())}}), "",
+                                      tr("Search for more letters to see them.")));
+    return hits.shown.size();
+}
+
 void add_people_rows(extshops::GuiPage& page, extshops::Lead lead, const std::string& own, const std::string& playing)
 {
     const std::vector<extshops::PlayAsPerson> people = people_for(lead);
@@ -143,8 +225,21 @@ void add_people_rows(extshops::GuiPage& page, extshops::Lead lead, const std::st
     self.kind = extshops::GuiKind::Pick;
     mark_played_now(self, playing.empty());
     page.rows.push_back(std::move(self));
+    const uint64_t played = extshops::play_as_character(extshops::model_of(lead));
+    if (const extshops::CrowdModel* now = extshops::crowd_model(played))
+        page.rows.push_back(crowd_row(*now, own));
     page.rows.push_back(section_row(tr("Characters \xc2\xb7 {count} of {all} met",
                                        {{"count", std::to_string(met)}, {"all", std::to_string(people.size())}})));
+    if (crowd_listed()) {
+        extshops::GuiRow group;
+        group.kind = extshops::GuiKind::Choice;
+        group.id = "play_as_group";
+        group.label = tr("Show");
+        group.value = g_group ? group_name(*g_group) : tr("Story characters");
+        group.help = tr("Who the list shows. With the story characters, the search also finds everyone else in the "
+                        "game from two letters on, by name or by model name.");
+        page.rows.push_back(std::move(group));
+    }
     extshops::GuiRow search;
     search.kind = extshops::GuiKind::Choice;
     search.id = "play_as_search";
@@ -155,17 +250,18 @@ void add_people_rows(extshops::GuiPage& page, extshops::Lead lead, const std::st
                      "/ right on the controller. Select or Back again ends the search.");
     page.rows.push_back(std::move(search));
     const uint64_t picking = extshops::play_as_picking();
-    const uint64_t played = extshops::play_as_character(extshops::model_of(lead));
     size_t shown = 0;
     // the people met first (only they can be picked), each group in the list's own order; the row ids keep the index
     std::vector<size_t> order(people.size());
     for (size_t i = 0; i < order.size(); ++i)
         order[i] = i;
     std::stable_partition(order.begin(), order.end(), [&](size_t i) { return people[i].met; });
+    if (g_group && crowd_listed())
+        order.clear(); // the list shows a group of the crowd instead
     for (const size_t i : order) {
         const extshops::PlayAsPerson& p = people[i];
         // the search finds met people by name; the ones not met have none to find
-        if (!g_search.empty() && (!p.met || !matches_search(p.name)))
+        if (!g_search.empty() && (!p.met || !extshops::search_finds(p.name, g_search)))
             continue;
         ++shown;
         if (!p.met) {
@@ -186,9 +282,11 @@ void add_people_rows(extshops::GuiPage& page, extshops::Lead lead, const std::st
         mark_played_now(r, played_now);
         page.rows.push_back(std::move(r));
     }
+    shown += add_crowd_rows(page, lead, own);
     if (!shown && !g_search.empty())
-        page.rows.push_back(focus_row(tr("No one you met is called \"{name}\"", {{"name", g_search}}), "",
-                                      tr("Change the search, or clear it with Backspace or left / right.")));
+        page.rows.push_back(focus_row(crowd_listed() ? tr("No one is called \"{name}\"", {{"name", g_search}})
+                                                     : tr("No one you met is called \"{name}\"", {{"name", g_search}}),
+                                      "", tr("Change the search, or clear it with Backspace or left / right.")));
 }
 
 void add_what_changes_rows(extshops::GuiPage& page, const std::string& own)
@@ -311,7 +409,14 @@ bool play_as_page_do(const extshops::GuiInput& in)
         if (in.dir == extshops::kGuiTyped)
             type_into_search(in.text);
         else if (in.dir != 0)
-            step_search_letter(people_for(lead), in.dir);
+            step_search_letter(g_group && crowd_listed()
+                                   ? extshops::crowd_letters(*g_group, lead == extshops::Lead::Lucia)
+                                   : first_letters(people_for(lead)),
+                               in.dir);
+        return true;
+    }
+    if (id == "play_as_group") {
+        step_group(in.dir);
         return true;
     }
     if (id == "play_as_self") {
@@ -320,6 +425,12 @@ bool play_as_page_do(const extshops::GuiInput& in)
             return true;
         log_line("menu window: play as: back to the lead's own look");
         change_look_in_menu(&stop_playing_as, own_name(lead));
+        return true;
+    }
+    if (id.rfind(kCrowdPrefix, 0) == 0) {
+        const size_t c = std::strtoul(id.c_str() + std::strlen(kCrowdPrefix), nullptr, 10);
+        if (c < std::size(extshops::kPlayAsCrowd) && crowd_listed())
+            pick_person(extshops::kPlayAsCrowd[c].model, extshops::kPlayAsCrowd[c].label);
         return true;
     }
     if (id.rfind(kPersonPrefix, 0) != 0)
@@ -332,10 +443,7 @@ bool play_as_page_do(const extshops::GuiInput& in)
     if (extshops::is_played_now(people[i].model, extshops::play_as_picking(),
                                 extshops::play_as_character(extshops::model_of(lead))))
         return true;
-    g_pick_model = people[i].model;
-    g_pick_name = people[i].name;
-    log_line("menu window: play as " + g_pick_name);
-    change_look_in_menu(&start_pick, g_pick_name);
+    pick_person(people[i].model, people[i].name);
     return true;
 }
 

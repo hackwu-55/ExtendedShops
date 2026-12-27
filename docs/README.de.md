@@ -58,7 +58,7 @@ Story-Figuren spielen.
 **Neu in Version 1.3**
 
 - **NPC-Kleidung** in den Kleidungsgeschäften, an den Ständern ihrer Art
-- **[Play as](https://github.com/iMex6K/ExtendedShops/wiki/Funktionen#play-as):** Spiel als eine von über 200 Story-Figuren, mit ihrem Gesicht und Körper, aber deiner Kleidung,
+- **[Play as](https://github.com/iMex6K/ExtendedShops/wiki/Funktionen#play-as):** Spiel als eine von über 200 Story-Figuren oder fast jeder andere im Spiel, mit ihrem Gesicht und Körper, aber deiner Kleidung,
   deinen Styles, deinem Geld und deinem Spielstand
 - **Ein neues Menü** mit deiner Figur in der Mitte, einer Seite für das Sortiment jedes Shops und Tasten, die du ändern kannst
 - **Shop-Kacheln im 3-x-3-Raster** und Namen wie "Wavy Lob" statt "NPC Hairstyle 17"

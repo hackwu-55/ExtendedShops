@@ -34,6 +34,11 @@ FIRST_KIT = 0xE57D6800
 # takes off itself: with it a navel and a breast piercing pushed each other off (2026-12-27). 1D6C8B51 is the garment
 # category (kit property D4A5BD74) the game gives the breast piercing B468CDA8; it takes off itself alone as well.
 CATEGORY = {"Navel": "800930D2", "Breasts": "1D6C8B51"}
+# The layer of the part (+0x40), one of the 64 in kit_settings.zmt. Of the parts worn on one layer the list of hidden
+# pieces of one counts for all: with both places on BC768C55 only one was drawn, and the pairs of 80D01CDE, on the face
+# sets' 8FF4334D, all showed the pieces the worn face set leaves (2026-12-27). The game puts body piercings on BC768C55;
+# 036191EA is on no part of the game and no part hides anything of it.
+LAYER = {"Navel": "BC768C55", "Breasts": "036191EA"}
 NAVEL_WAYS = {"AEFFA9B4", "04AD5512", "1370F299", "E91A9DED", "67E81B86"}
 # Template -> body (1 women, 2 men), an NPC whose outfits bring it (one the mod loads anyway where there is one), and
 # of the last of the game's kits made from it (809A989F, 7797ABFF, 1A342614, 1886794A) the materials, the colour field
@@ -154,6 +159,7 @@ def main():
            "    uint32_t replaces; // the face piercing that is this design, 0 for none",
            "    BodyPiercingPlace place;",
            "    uint32_t category; // record +0x18: what it takes off",
+           "    uint32_t layer;    // part +0x40: its own, the pieces hidden on a layer are the same for all on it",
            "    int number; // counts the designs of one place on one body",
            "    int body;   // the body the model is made for: 1 female (Lucia), 2 male (Jason)",
            "    uint64_t materials[3];",
@@ -166,8 +172,8 @@ def main():
         place = place_of(way)
         number = count[body, place] = count.get((body, place), 0) + 1
         t = int.from_bytes(bytes.fromhex(tints), "little")
-        out.append("    {0x%su, 0x%su, 0x%su, %s, BodyPiercingPlace::%s, 0x%su, %d, %d, {%s}, 0x%su, 0x%06Xu}," % (
-            kit, template, way, "0x%su" % replaces if replaces else "0", place, CATEGORY[place], number, body,
+        out.append("    {0x%su, 0x%su, 0x%su, %s, BodyPiercingPlace::%s, 0x%su, 0x%su, %d, %d, {%s}, 0x%su, 0x%06Xu}," % (
+            kit, template, way, "0x%su" % replaces if replaces else "0", place, CATEGORY[place], LAYER[place], number, body,
             ", ".join("0x%sull" % m for m in materials), field, t))
     out += ["};", "", "} // namespace extshops", ""]
     write("body_piercings.hpp", "\n".join(out))
