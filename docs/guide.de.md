@@ -889,7 +889,7 @@ NPC-Kleidung. Die Ladennamen sind die der englischen Spielversion.
 
 Das Menü lässt sich auf drei Arten öffnen:
 
-- Pause-Menü öffnen und **ExtendedShops** wählen. Das braucht VISE 0.9.8 oder neuer.
+- Pause-Menü öffnen und **ExtendedShops** wählen. Das braucht VISE 0.9.8 oder neuer (Larp More Better 0.9: 1.1.0).
 - <kbd>Strg</kbd> + <kbd>M</kbd> drücken, oder <kbd>R3</kbd> halten und Steuerkreuz rechts drücken.
 - <kbd>F4</kbd> (vise-menu) drücken und **ExtendedShops** wählen.
 
@@ -1462,8 +1462,7 @@ Unterordner `target\release`.
 ### ExtendedShops fehlt im Pause-Menü
 
 Öffne das Menü mit <kbd>Strg</kbd> + <kbd>M</kbd> oder <kbd>R3</kbd> + Steuerkreuz rechts. Die Zeile im Pause-Menü braucht
-VISE 0.9.8 oder neuer. Auf Larp More Better 0.9 kann VISE 1.0.1 sie noch nicht einfügen: Sie kommt mit einem Update
-von VISE zurück.
+VISE 0.9.8 oder neuer, auf Larp More Better 0.9 VISE 1.1.0 oder neuer. Das Setup aktualisiert VISE.
 
 ### Shops und Styles
 
