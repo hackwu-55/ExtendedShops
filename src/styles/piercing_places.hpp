@@ -22,4 +22,8 @@ constexpr uint32_t piercing_place(uint32_t category)
     return category == kEarLobeCategory ? kPiercingSetCategory : category;
 }
 
+// The mod's own body piercings share one kit category: those of the navel keep it, those of the breasts are a place of
+// their own, so one of each can be worn.
+constexpr uint32_t kBreastPiercingPlace = 0xE57D6800u;
+
 } // namespace extshops

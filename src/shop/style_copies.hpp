@@ -9,7 +9,8 @@
 // Two sources (2026-12-15: "of what is marked as a copy only one may be in the shop, over all tabs, the game's
 // and ours"):
 // - proven copies (generated/proven_copies.hpp, tools/gen_identical_styles.py): hair and beard colours,
-//   hairstyles, piercings and nails whose data makes the same look; they are out of the mod for everyone.
+//   hairstyles, piercings and nails whose data makes the same look; they are out of the mod for everyone. So are
+//   two face piercings that sit on the breasts and are sold as body piercings (fit/body_piercings.hpp).
 // - copies marked by the player in the copy check (copy_check.txt beside the ini, groups with the verdict "same"):
 //   the group's first style stays, the others are hidden. Read at start; the shop rows are made once per game, so
 //   a new mark shows after a restart.

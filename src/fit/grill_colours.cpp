@@ -42,7 +42,6 @@ struct Made {
 SafeMutex g_mutex;
 std::unordered_map<uint64_t, Made> g_made; // store << 32 | kit
 std::atomic<uint32_t> g_records{0}, g_answers{0};
-std::atomic<int> g_played_body{0};
 
 // A copy of `record`'s own parts in lasting memory; nullptr when it has none. The record must not keep the game's parts: the store frees them when the outfit that brought the grill goes
 // (a crash in the studio's Grillz tab, 2026-12-18 00:44, right as an outfit was given back while colours of Gold &
@@ -131,17 +130,6 @@ const uint8_t* grill_colour_record_made(uint32_t store, uint32_t kit)
     const auto it = g_made.find(uint64_t(store) << 32 | kit);
     return it == g_made.end() ? nullptr : it->second.own;
 }
-
-bool is_hidden_grill_colour(uint32_t kit)
-{
-    const GrillColour* c = grill_colour_of(kit);
-    if (!c)
-        return false;
-    const int played = g_played_body.load(std::memory_order_relaxed);
-    return played && c->body != played;
-}
-
-void grill_colours_set_played_body(int body) { g_played_body.store(body, std::memory_order_relaxed); }
 
 std::string grill_colour_counts()
 {

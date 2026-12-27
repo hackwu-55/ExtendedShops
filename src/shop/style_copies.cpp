@@ -7,6 +7,7 @@
 // ExtendedShops - NPC styles that are copies of another style (see the header).
 #include "shop/style_copies.hpp"
 
+#include "fit/body_piercings.hpp"
 #include "game/safe_lock.hpp"
 #include "generated/proven_copies.hpp"
 #include "shop/virtual_items.hpp"
@@ -33,7 +34,7 @@ uint32_t proven_original(uint32_t kit)
     const ProvenCopy* const end = std::end(kProvenCopies);
     const ProvenCopy* const it = std::lower_bound(std::begin(kProvenCopies), end, kit,
                                                   [](const ProvenCopy& c, uint32_t k) { return c.kit < k; });
-    return it != end && it->kit == kit ? it->original : 0;
+    return it != end && it->kit == kit ? it->original : body_piercing_instead_of(kit);
 }
 
 // The keys of a group line of copy_check.txt, in its order: "D12 same Beard colour: KEY name | KEY name ...".
@@ -134,6 +135,8 @@ std::vector<uint32_t> copies_of_original(uint32_t original)
     for (const ProvenCopy& c : kProvenCopies)
         if (c.original == original)
             copies.push_back(c.kit);
+    if (const BodyPiercing* const piercing = body_piercing_of(original); piercing && piercing->replaces)
+        copies.push_back(piercing->replaces);
     std::lock_guard<SafeMutex> g(g_mutex);
     for (const auto& [kit, kept] : g_marked)
         if (kept == original)

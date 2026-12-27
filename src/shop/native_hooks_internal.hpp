@@ -208,6 +208,8 @@ constexpr NpcKindTab kNpcKindTabs[] = {
      "piercings, brows", 0, kNpcPiercingKindTabNode + 2, KindFilter::PiercingKind, 5},
     {kNpcPiercingKindTabNode + 4, 0x9AB9D8BEu, true, static_cast<int>(StyleGroup::Piercings), kAllPages,
      "piercings, other", 0, kNpcPiercingKindTabNode + 3, KindFilter::PiercingKind, 0},
+    {kBodyPiercingTabNode, 0x9AB9D8BEu, true, static_cast<int>(StyleGroup::Piercings), kAllPages, "piercings, body", 0,
+     kNpcPiercingKindTabNode + 4, KindFilter::PiercingKind, kBodyPiercingKind},
 };
 bool node_has_npc_kind_tab(uint32_t type, uint32_t node);
 bool answer_reset_entry(NativeCallContext* c, uint32_t type, uint32_t node);

@@ -202,6 +202,15 @@ written as `<model base>__<hash>.strands` when a known part of that model covers
 - The game leaves a piercing off when a look holds a piercing set (`1B2AE76C`) and an ear lobe piercing (`CC2298F7`),
   although their categories differ; upper ear, nose, brow and lip go with a set. With a lobe piercing worn all 62 set
   tiles showed nothing (2026-12-23). The mod counts both as one place (`styles/piercing_places.hpp`).
+- Body piercings (read from the files 2026-12-26, issue 747): one model per body (`bodypiercingsmulti_fr1_000`,
+  `..._mr1_000`) and one chain of kits, category `800930D2` (`bodypiercings`), which no shop item has. Women: template
+  `41B72B4D`, made from it `A6F78952` (metal `99DACB59...`), from that the worn `809A989F`; men `07552547`,
+  `BC14197F`, `7797ABFF`. The template's 21 (22) ways each hide all pieces but one design, by the second byte of vertex
+  slot 26 minus 1: navel 14 to 18 (ways `AEFFA9B4 04AD5512 1370F299 E91A9DED 67E81B86`, the second is Bae-Luxe's),
+  nipple pairs 0 to 13, the other ways combine two or three of them. `80D01CDE` and `DAECEEB7`
+  (`piercingsmulti_?r1_026`) have the category of the face sets and hold three more pairs. A shop names no way, so
+  `fit/body_piercings.cpp` answers the lookup for a kit of the mod's own per design: the template's record with that
+  way's part as the plain one and the metal of the kits made from it, all in the mod's memory.
 - `copies_hooks` detours the kit lookup `0x65FB0`: a check of its bytes after that sees the mod's own jump. NPC
   piercings stayed black because the step that gives them their metal was switched off by such a check (2026-12-23).
 - NPC piercing sets have templates too (2026-12-18): 25 NPC piercings draw with the palette set `D2288F45` and a
