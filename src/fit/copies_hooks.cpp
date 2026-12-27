@@ -68,6 +68,12 @@ constexpr uint8_t kStrandLodsCode[] = {0x56, 0x57, 0x44, 0x8B, 0x0D};
 // array when NPC outfits come and go, and a slot's record index then pointed into nothing).
 constexpr uint32_t kKitLookupRva = 0x65FB0;
 constexpr uint8_t kKitLookupCode[] = {0x0F, 0xB6, 0xC1, 0x48, 0x8D, 0x0C, 0x40, 0xC1, 0xE1, 0x04, 0x48, 0x03, 0x0D};
+// The parts of a kit a look already holds: 0x4EAB7F0 (kit, u8 store) -> {u32, u32 count, parts}, the kit's record from
+// +8 on. Asked by what draws a built look (0x27B0490 collects the hidden zones there, long after the look build).
+constexpr uint32_t kKitPartsRva = 0x4EAB7F0;
+constexpr uint8_t kKitPartsCode[] = {0x48, 0x83, 0xEC, 0x28, 0x85, 0xC9, 0x74, 0x1E,
+                                     0x89, 0xC8, 0x89, 0xD1, 0x89, 0xC2, 0xE8};
+constexpr size_t kPartsInRecord = 8;
 // One look is built by 0x2795BD0 (look object); the look object names its body at +0xB0 once the build runs.
 constexpr uint32_t kLookBuildRva = 0x2795BD0;
 constexpr uint8_t kLookBuildCode[] = {0x41, 0x56, 0x56, 0x57, 0x53, 0x48, 0x83, 0xEC, 0x38, 0x48, 0x89, 0xCE};
@@ -90,6 +96,7 @@ struct StrandLodList {
 };
 using StrandLods = void (*)(StrandLodList*, uint64_t);
 using KitLookup = uint8_t* (*)(uint32_t, uint32_t);
+using KitPartsLookup = uint8_t* (*)(uint32_t, uint32_t);
 using LookBuild = void (*)(void*);
 using FillKitObject = uint64_t (*)(uint32_t, uint32_t, uint32_t, uint8_t*);
 
@@ -97,6 +104,7 @@ AssetSearch g_orig_asset_search = nullptr;
 ModelData g_orig_model_data = nullptr;
 StrandLods g_orig_strand_lods = nullptr;
 KitLookup g_orig_kit_lookup = nullptr;
+KitPartsLookup g_orig_kit_parts = nullptr;
 LookBuild g_orig_look_build = nullptr;
 FillKitObject g_orig_fill_kit_object = nullptr;
 
@@ -457,8 +465,8 @@ uint8_t* make_record_with_tight_shirt_zones(uint32_t kit, const uint8_t* game)
     return own;
 }
 
-// While a look is built, a garment without an entry for tight shirts is answered with a record that has one, under the
-// same name: nothing that names kits sees a difference. nullptr: the game's record stays.
+// A garment without an entry for tight shirts gets a record that has one, under the same name: nothing that names kits
+// sees a difference. nullptr: the game's record stays.
 uint8_t* record_with_tight_shirt_zones(uint32_t store, uint32_t kit, const uint8_t* game)
 {
     struct Made {
@@ -1486,10 +1494,8 @@ uint8_t* detour_kit_lookup(uint32_t store, uint32_t hash)
 uint8_t* answer_kit_lookup(uint32_t store, uint32_t hash)
 {
     uint8_t* found = g_orig_kit_lookup(store, hash);
-    if (found) {
-        uint8_t* const completed = t_look ? record_with_tight_shirt_zones(store & 0xFF, hash, found) : nullptr;
-        return completed ? completed : found;
-    }
+    if (found)
+        return found;
     // the mod's own grill colours (before the copies: a look of the other body asks for the own kit of one)
     found = grill_colour_record(store & 0xFF, hash, g_orig_kit_lookup);
     if (found)
@@ -1527,6 +1533,18 @@ uint8_t* answer_kit_lookup(uint32_t store, uint32_t hash)
             return found;
     }
     return found;
+}
+
+// Which model of a tight shirt is drawn and with which sleeves is read here, from the garment above it: without an
+// entry for tight shirts it is the shirt's own model, whole (0x27BC3B3, 0x27BDA40).
+uint8_t* detour_kit_parts(uint32_t kit, uint32_t store)
+{
+    GameCallMark mark("fit", "copies: kit parts");
+    uint8_t* const parts = g_orig_kit_parts(kit, store);
+    if (!parts)
+        return nullptr;
+    uint8_t* const completed = record_with_tight_shirt_zones(store & 0xFF, kit, parts - kPartsInRecord);
+    return completed ? completed + kPartsInRecord : parts;
 }
 
 // The last looks built (developer research for "play as another character": which look is the lead's,
@@ -2394,6 +2412,8 @@ HookTally copies_hook(uintptr_t image_base, std::string& details)
     set_hang_reporter(&tell_lookups_while_hung);
     placed.add(hook_code(image_base, kKitLookupRva, kKitLookupCode, sizeof kKitLookupCode, &detour_kit_lookup,
                          &g_orig_kit_lookup, "copies: kit lookup", details));
+    placed.add(hook_code(image_base, kKitPartsRva, kKitPartsCode, sizeof kKitPartsCode, &detour_kit_parts,
+                         &g_orig_kit_parts, "copies: kit parts", details));
     placed.add(hook_code(image_base, kLookBuildRva, kLookBuildCode, sizeof kLookBuildCode, &detour_look_build,
                          &g_orig_look_build, "copies: look build", details));
     placed.add(hook_code(image_base, kFillKitObjectRva, kFillKitObjectCode, sizeof kFillKitObjectCode,

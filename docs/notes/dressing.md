@@ -266,14 +266,19 @@ before that build.
   fitted too 435 mm² and 1.3 mm. That rest is in the game's files: untouched and in the shape they are made in, this
   swimsuit stands 1.2 mm out of this blazer there (327 mm²); `swimsuitsport_fr1_004` stays 3.8 mm inside it. The spots
   lie in the swimsuit's zone 2 (front middle), which the blazer does not hide (it hides 10 and 40).
-- Sleeves of a tight shirt (2026-12-27, read from the models and kit files): the second model of
+- Sleeves of a tight shirt (2026-12-27, read from the models, kit files and game code): the second model of
   `basetopssports_mr1_006` (`..._cull_00`) holds six pairs of sleeves on top of each other, all down to the wrist, from
   whole ones (zone byte 10) over 12, 14, 16, 18 to cuffs (20), one bit lower in a hidden zone set. A garment above hides
-  all but one pair: gilets leave the whole ones, long jackets the cuffs. The waistcoat `8EFEC780`, the turtleneck
-  `E2BD0ACC` and others have no entry for the tight shirts' layer `07429D18`, so all six were drawn (elbows under the
-  waistcoat) and the shirt, 1 to 7 mm inside the turtleneck, came through it. Their entry for T-shirts (`15793985`) is
-  there; in most records with both, the two are the same. `fit/tight_shirt_sleeves.hpp` adds the entry in the record
-  the kit lookup answers while a look is built.
+  all but one pair: gilets leave the whole ones, long jackets the cuffs. The shirt's own model (`..._full`) has zone
+  byte 0 everywhere: nothing of it can be hidden.
+- Which of the two models is drawn (2026-12-27, from the code): `0x27B0490` collects the hidden zones of a built look
+  (called by `0x27BB3B0` when the look is drawn, not by the look build `0x2795BD0`). For each garment it asks the base
+  record again through `0x4EAB7F0` (kit, store -> record +8). A layer named in the list of a garment above gets the
+  second model (`0x27BC3B3`, `0x27BDA40`), any other keeps its own. The waistcoat `8EFEC780`, the turtleneck
+  `E2BD0ACC` and others have no entry for the tight shirts' layer `07429D18`, so the shirt was drawn whole: its elbows
+  stood out under the waistcoat, and it came through the turtleneck it lies 1 to 7 mm inside of. Their entry for
+  T-shirts (`15793985`) is there; in most records with both, the two are the same. `fit/tight_shirt_sleeves.hpp` adds
+  the entry in what `0x4EAB7F0` answers. In dev.4371 it was added in the look build only: no effect in the game.
 - Trousers and boots (2026-12-27, read from the game's files): `kit_settings.zmt` holds the 64 layers from inner to
   outer; tight trousers `A9E764EB` (24), boots `BF1F8F5F` (25), wide trousers `64B4D967` (26). A trouser model is on the
   wide layer when its calf is wider than a boot, also one named slim (`pantsjeans_fr1_009`). The bits of a hidden zone
