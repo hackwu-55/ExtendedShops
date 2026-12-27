@@ -1224,16 +1224,18 @@ std::string allow_up_down(const void* scroll)
     return std::string(", up/down ") + (done ? "wrapping y" : "NOT changed");
 }
 
-// The counter ("9 / 239") sits at the right edge of the description grid above the row, which keeps the row's
-// full width (1432). Above the grid's right edge a long item name ran over it (clothing racks, 2026-12-20), so
-// it stands right of the grid's top row (~56 px of 900 wide = ~240 layout units, plus a gap).
-constexpr int kCounterRightOfGrid = 280;
+// The counter ("9 / 239") sits at the right edge of the box above the row, wherever the text beside it ends: a long
+// line runs over it. 280 beside the grid was enough for clothing, but not for a hairstyle's name with its variant and
+// the key (V and a pad's symbol lay on the number, 2026-12-27). The longest of them needs about 1430 units, the
+// game's own place for a row.
+constexpr int kCounterRightOfGrid = 720;
+constexpr int kRowWidth = 1432;
 void narrow_counter_container(const void* list, int width)
 {
     const void* const box = item_named(list, "GRD_Description_And_Counter_Container");
     if (!box)
         return;
-    width += kCounterRightOfGrid;
+    width = std::min(width + kCounterRightOfGrid, kRowWidth);
     const bool done = set_number_leaf(child_called(child_called(box, "LayoutParams"), "width"), width);
     log_debug(LogArea::Ui, std::string("dev: grid test, counter box width ") +
                                (done ? std::to_string(width) : std::string("NOT changed")));
