@@ -538,7 +538,8 @@ Jasons und Lucias Ständer enthalten nur Teile, die für ihren Körper gemacht s
 
 Die Zahl ist die Gesamtzahl der NPC-Teile für diesen Ständer. Mit `all_styles_everywhere=1` verkauft jeder dieser
 Läden alle davon. Mit `all_styles_everywhere=0` verkauft jeder Laden etwa die Hälfte davon. Die Auswahl hängt
-vom Standort des Ladens ab, nicht von seiner Marke oder seinem Stil. Die Ladennamen sind die der englischen Spielversion.
+vom Standort des Ladens ab, nicht von seiner Marke oder seinem Stil. Die Ladennamen sind die der englischen
+Spielversion.
 
 <!-- npc-racks:start (written by tools/gen_npc_garments.py, do not edit by hand) -->
 #### Accessoires und Besonderes für Jason
