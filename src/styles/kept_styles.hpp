@@ -414,6 +414,7 @@ bool random_look_on();
 // Playing as another character (kept_styles_play_as.cpp). Script thread.
 // The name of the character the lead of `model` plays as; "" when it plays as itself.
 std::string play_as_name(uint32_t model);
+bool play_as_on_way_back(uint32_t model);   // asked to play as itself, still dressed as the character
 uint64_t play_as_character(uint32_t model); // the character's 64-bit model hash, 0 when it plays as itself
 // The lead of `model` gets its own face and body back at the next dressing; false when it plays as itself.
 bool play_as_stop(uint32_t model);

@@ -263,9 +263,12 @@ void play_as_page_tick()
     if (g_changing_to.empty())
         return;
     const extshops::Lead lead = played_lead();
-    const std::string playing = extshops::play_as_name(extshops::model_of(lead));
+    const uint32_t model = extshops::model_of(lead);
+    const std::string playing = extshops::play_as_name(model);
+    // On the way back the name is gone at once, the look follows seconds later (2026-12-27: the menu closed before)
+    const bool is_itself = playing.empty() && !extshops::play_as_on_way_back(model);
     const bool through =
-        !extshops::play_as_picking() && (g_changing_to == own_name(lead) ? playing.empty() : playing == g_changing_to);
+        !extshops::play_as_picking() && (g_changing_to == own_name(lead) ? is_itself : playing == g_changing_to);
     const uint64_t now = GetTickCount64(), took = now - g_changing_since;
     if (!through && took < kChangeGiveUpMs && !pick_came_to_nothing(now))
         return;

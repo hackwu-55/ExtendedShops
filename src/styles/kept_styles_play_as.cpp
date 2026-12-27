@@ -1159,6 +1159,12 @@ std::string play_as_name(uint32_t model)
     return p && !p->leaving ? p->name : std::string();
 }
 
+bool play_as_on_way_back(uint32_t model)
+{
+    const Played* p = played(model);
+    return p && p->leaving;
+}
+
 uint64_t play_as_character(uint32_t model)
 {
     const Played* p = played(model);
