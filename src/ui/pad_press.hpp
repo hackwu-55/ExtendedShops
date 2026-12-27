@@ -12,6 +12,8 @@
 
 #include <windows.h>
 
+#include <cstdint>
+
 namespace extshops {
 
 // Holds the D-pad's button for the arrow key `vk` in what the game reads of the pad, in place of the player's own D-pad.
@@ -19,10 +21,12 @@ namespace extshops {
 bool pad_press(WORD vk);
 void pad_release(); // the game reads the pad as it is again; also at the unload
 
-// The game gets no pad and no key from the runner while `hide` is on (the mod's window is open): in what it reads, so it
-// does not matter how the runner came by them (2026-12-27: Larp More Better 0.9 makes pad buttons of the keys in its
-// larp_runtime.dll, past the key filter of ui/mod_gui.cpp: Esc in the mod menu opened the pause menu behind it). Any thread; nothing where the runner's
-// reading was not found.
+// The game gets no pad and no key from the runner while `hide` is on (the mod's window is open): in what it reads, so
+// also what a runner makes of the mouse, which no key filter sees (Larp More Better 0.9). Single keys are hidden by the
+// key filter in ui/mod_gui.cpp. Any thread; nothing where the runner's reading was not found.
 void hide_input_from_game(bool hide);
+
+// Hiding pauses until then (GetTickCount64): for the Esc the window holds for the game to close its pause menu.
+void let_input_through_until(uint64_t tick_ms);
 
 } // namespace extshops

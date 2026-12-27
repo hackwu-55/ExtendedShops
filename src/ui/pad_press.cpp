@@ -34,7 +34,10 @@ uintptr_t* g_table = nullptr; // the runner's method table of a reading
 SafeMutex g_change;           // the presses come from the script thread, the hiding also from the window's
 std::atomic<uint32_t> g_held{0};
 std::atomic<bool> g_hidden{false};
+std::atomic<uint64_t> g_through_until{0}; // let_input_through_until
 std::atomic<uintptr_t> g_orig_get_gamepad_state{0}, g_orig_get_key_count{0}, g_orig_get_key_state{0};
+
+bool is_hidden_now() { return g_hidden.load() && GetTickCount64() >= g_through_until.load(); }
 
 bool detour_get_gamepad_state(void* reading, GamepadState* state)
 {
@@ -42,7 +45,7 @@ bool detour_get_gamepad_state(void* reading, GamepadState* state)
     const bool answered = reinterpret_cast<GetGamepadState>(g_orig_get_gamepad_state.load())(reading, state);
     if (!answered || !state)
         return answered;
-    if (g_hidden.load())
+    if (is_hidden_now())
         *state = GamepadState{};
     if (const uint32_t held = g_held.load())
         state->buttons = (state->buttons & ~(kUp | kDown | kLeft | kRight)) | held;
@@ -52,13 +55,13 @@ bool detour_get_gamepad_state(void* reading, GamepadState* state)
 uint32_t detour_get_key_count(void* reading)
 {
     const GameCallMark mark("ui", "key reading");
-    return g_hidden.load() ? 0 : reinterpret_cast<GetKeyCount>(g_orig_get_key_count.load())(reading);
+    return is_hidden_now() ? 0 : reinterpret_cast<GetKeyCount>(g_orig_get_key_count.load())(reading);
 }
 
 uint32_t detour_get_key_state(void* reading, uint32_t room, void* keys)
 {
     const GameCallMark mark("ui", "key reading");
-    return g_hidden.load() ? 0 : reinterpret_cast<GetKeyState>(g_orig_get_key_state.load())(reading, room, keys);
+    return is_hidden_now() ? 0 : reinterpret_cast<GetKeyState>(g_orig_get_key_state.load())(reading, room, keys);
 }
 
 // One question of the game to the runner that the mod can answer itself
@@ -185,6 +188,8 @@ void pad_release()
     if (g_held.exchange(0) && !g_hidden.load())
         take_out(kPadPlace);
 }
+
+void let_input_through_until(uint64_t tick_ms) { g_through_until = tick_ms; }
 
 void hide_input_from_game(bool hide)
 {
