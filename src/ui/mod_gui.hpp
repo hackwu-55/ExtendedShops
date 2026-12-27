@@ -88,7 +88,7 @@ struct GuiRow {
     // grey plate with a pink edge and an ACTIVE chip in place of the value
     bool active = false;
     bool mixed = false;  // Toggle: some of what it switches is on, some off (a half switch)
-    bool locked = false; // Toggle: has nothing to decide right now: grey, the select key does nothing, its help shows
+    bool locked = false; // Toggle (grey), Pick: nothing to decide now: the select key does nothing, its help shows
     bool half = false;   // Action: half the column wide, the next half one stands beside it
     std::string note{};  // Toggle: a second line under the label; the row is higher then
     int picture = -1;    // Toggle with a note: the shop's picture before the label (generated/gui_shops.hpp)

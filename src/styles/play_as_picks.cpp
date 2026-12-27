@@ -41,4 +41,9 @@ PlayAsPicks play_as_picks_of_load(bool load_seen, bool absent, const std::string
     return !load_seen && absent ? unseen : play_as_picks_from(payload);
 }
 
+bool is_played_now(uint64_t character, uint64_t picking, uint64_t played)
+{
+    return character && character == played && !picking;
+}
+
 } // namespace extshops
