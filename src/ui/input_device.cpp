@@ -11,6 +11,7 @@
 
 #include <vise.hpp>
 
+#include <algorithm>
 #include <atomic>
 #include <cstdio>
 #include <cstdlib>
@@ -165,8 +166,23 @@ bool is_player_confirm(const char* name)
     return false;
 }
 
+std::atomic<void (*)(bool)> g_press_told{nullptr}; // set by input_device_set_press_told
+
+void tell_press(bool moves_focus)
+{
+    if (const auto told = g_press_told.load(std::memory_order_relaxed))
+        told(moves_focus);
+}
+
+bool is_focus_move(const char* name)
+{
+    static const char* const kMoves[] = {"Left", "Right", "Up", "Down", "pad left", "pad right", "pad up", "pad down"};
+    return std::any_of(std::begin(kMoves), std::end(kMoves), [&](const char* m) { return !std::strcmp(name, m); });
+}
+
 void note_press(const char* name)
 {
+    tell_press(is_focus_move(name));
     std::lock_guard<std::mutex> g(g_trail_mutex);
     Press& p = g_trail[g_trail_n++ % 24];
     p.at = GetTickCount64();
@@ -209,6 +225,9 @@ void trail_tick()
             note_press(b.name);
         }
     pad_was = now;
+    constexpr int kStickMoves = 16000;
+    if ((now & 0x000F) || (read && (std::abs(st.lx) > kStickMoves || std::abs(st.ly) > kStickMoves)))
+        tell_press(true); // held: the focus runs on
     // 0.32.221 (alt-tab out, left click back in, then a purchase nobody saw): focus changes are logged, and
     // the click that brings the window back is caught too (bit 0 = pressed since the last call, between frames).
     static int fg_was = -1;
@@ -265,6 +284,8 @@ void trail_tick()
         if ((down && !key_was[k.vk]) || (!down && (state & 1)))
             note_press(k.name);
         key_was[k.vk] = down;
+        if (down && is_focus_move(k.name))
+            tell_press(true);
     }
 }
 
@@ -279,6 +300,7 @@ bool game_is_foreground()
 
 void input_device_press_tick() { trail_tick(); }
 void input_device_set_log(void (*log)(const std::string&)) { g_focus_log = log; }
+void input_device_set_press_told(void (*told)(bool moves_focus)) { g_press_told = told; }
 
 // VISE 0.5.0's game-window key callback. Runs on the window thread: no natives, only the trail.
 namespace {

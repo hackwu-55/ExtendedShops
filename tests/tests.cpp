@@ -69,6 +69,7 @@
 #include "shop/look_booking.hpp"
 #include "shop/style_copies.hpp"
 #include "shop/shop_tabs.hpp"
+#include "shop/tab_change.hpp"
 #include "shop/tile_places.hpp"
 #include "shop/virtual_items.hpp"
 #include "styles/hair_length_odds.hpp"
@@ -3364,6 +3365,48 @@ void tile_places_count_per_view()
     CHECK(places.place(1939) == 41);
 }
 
+// Tiles 7 to 13 of a rack read 1 2 1 1 2 3 4 after a purchase, tiles 19 to 35 1 1 2 3 ... after one step left from the
+// first tile (2026-12-27): each look's first garment bound out of turn counted as its tab opening.
+void a_tab_opens_only_after_a_key_that_can_open_it()
+{
+    using extshops::TabChange;
+    TabChange t;
+    CHECK(t.possible(100000)); // nothing pressed yet
+    t.note_move(100000);
+    CHECK(!t.possible(100120));
+    CHECK(t.possible(103000)); // long ago: a key nobody told of can have come since
+    t.note_move(110000);
+    t.note_other(110200); // Q, E, LB, RB, a click
+    CHECK(t.possible(110250));
+    t.note_bought(120000);
+    CHECK(!t.possible(120290));
+    CHECK(t.possible(124000));
+
+    struct Entry {
+        uint32_t item;
+        uint8_t rest[20];
+    };
+    extshops::TilePlaces places([](uint32_t item) { return item >= 1000; }, nullptr);
+    std::vector<Entry> all = {{1, {}}, {2, {}}, {3, {}}}, looks[3];
+    for (uint32_t i = 1000; i < 1009; ++i) {
+        all.push_back({i, {}});
+        looks[(i - 1000) / 3].push_back({i, {}});
+    }
+    places.note_list(all.data(), uint32_t(all.size()), sizeof(Entry), false, 5);
+    for (const auto& look : looks)
+        places.note_list(look.data(), uint32_t(look.size()), sizeof(Entry), true, 5);
+    for (uint32_t i = 1; i <= 3; ++i)
+        places.note_bound(i);
+    t.note_move(130000); // left from the first tile: the last page
+    for (uint32_t i = 1003; i < 1009; ++i) {
+        places.note_bound(i, !t.possible(130100));
+        CHECK(places.place(i) == i - 1000 + 4);
+    }
+    t.note_other(131000); // the second look's tab opens
+    places.note_bound(1003, !t.possible(131050));
+    CHECK(places.place(1003) == 1);
+}
+
 void store_looks_name_the_pieces_of_a_tile()
 {
     const uint64_t worn = 0x44E21C90ull << 32;
@@ -4800,6 +4843,7 @@ int main()
     release_answer_names_the_setup_and_its_hash();
     update_test_source_reads_only_its_folder();
     tile_places_count_per_view();
+    a_tab_opens_only_after_a_key_that_can_open_it();
     markdown_reads_like_github();
     sha256_matches_the_known_values();
     model_hash_matches_the_games_names();
