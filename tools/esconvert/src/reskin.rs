@@ -9,7 +9,8 @@
 //! garment bones instead (GM_*, not in the ped skeleton: a T-shirt 90 %), so on a bigger body the body grows through
 //! them (holes). Here such vertices take the weights of the body under them: the inverse-distance blend of the four
 //! nearest vertices of the target rig's nude body, in the share the garment's own bones had. The bones that come in
-//! take the palette places of garment bones no vertex uses any more, so the file keeps its size and layout.
+//! take the palette places of garment bones no vertex uses any more; where these are too few, the model gets a longer
+//! palette at the end of the file's virtual block.
 //! Before that the garment is moved with the body's surface from the lead's body to the big one (Shift): the two
 //! bodies are different meshes, and that difference is what came through the clothes. A character of the lead's own body
 //! type has the same mesh and differs by its controls only: there the garment stays in place and only takes the skin.
@@ -50,6 +51,8 @@ enum Wide {
 
 /// A model: its bone palette (hashes, at `palette`) and its streams.
 struct Model {
+    at: usize,
+    geometries: Vec<usize>,
     palette: usize,
     bones: Vec<u32>,
     streams: Vec<Stream>,
@@ -81,12 +84,17 @@ fn models(d: &[u8], virt: usize) -> Result<Vec<Model>> {
                     .collect::<Result<Vec<_>>>()?;
                 let gp = r.q(m, 8)?;
                 let mut streams = Vec::new();
+                let mut geometries = Vec::new();
                 for gi in 0..r.u16(m, 0x10)? as usize {
-                    if let Ok(s) = stream(&r, r.q(gp, 8 * gi)?) {
+                    let g = r.q(gp, 8 * gi)?;
+                    geometries.push(r.at(g)?);
+                    if let Ok(s) = stream(&r, g) {
                         streams.push(s);
                     }
                 }
                 out.push(Model {
+                    at: r.at(m)?,
+                    geometries,
                     palette,
                     bones,
                     streams,
@@ -1276,7 +1284,8 @@ pub struct Report {
     pub moved: usize,          // vertices that took body weights
     pub own_share_before: f64, // weight on garment-own bones, all vertices
     pub models_skipped: usize, // palette too small for the bones needed (model left as it was)
-    pub bones_dropped: usize,  // light bones left out so the rest fit the palette
+    pub bones_added: usize,    // palette places added for the bones needed
+    pub bones_dropped: usize,  // light bones left out where no place could be added
     pub bare_vertices: usize, // vertices left with no bone by that, given their nearest vertex's skin
 }
 
@@ -1326,16 +1335,25 @@ fn share_of_body(kind: Kind, height: f64, own: f64, neck: f64) -> f64 {
 
 /// Rewrites the weights of a garment so it follows the body's shape bones: every vertex takes the skin of the body
 /// under it as far as it lies over the body (`share_of_body`). `skeleton`: the bones of the ped (others are the garment's own).
+///
+/// The far models of a garment have few palette places (a swimsuit 40, its body there 94 bones). The bones that found
+/// none were left out and their weight went to whatever else moved the vertex: up to 20 mm off at Bailey Moore's
+/// breasts, and a swimsuit came through the blazer over it, each with other bones missing (2026-12-27). So the model
+/// gets as many places as it needs; `virt`, the size of the virtual block, grows by them.
 pub fn reskin(
-    d: &mut [u8],
-    virt: usize,
+    d: &mut Vec<u8>,
+    virt: &mut usize,
     target: &Target,
     skeleton: &Skeleton,
     kind: Kind,
 ) -> Result<Report> {
     let mut rep = Report::default();
-    let list = models(d, virt)?;
+    let list = models(d, *virt)?;
     let mut own_total = 0.0;
+    // the file names how many pages its blocks have (block map at +8): it grows within its last one
+    let room = virt.next_multiple_of(VIRTUAL_PAGE) - *virt;
+    let mut added = 0;
+    let mut made = Vec::with_capacity(list.len());
     let body = target.body();
     let free = match target {
         Target::Same(_) => FREE_OVER_HIDDEN,
@@ -1389,81 +1407,50 @@ pub fn reskin(
             }
             new_skins.push(skins);
         }
-        // more bones than palette places: the lightest bones of the model go (their weight to the others)
-        let mut total: HashMap<u32, f64> = HashMap::new();
-        for skins in &new_skins {
-            for skin in skins {
-                for (h, w) in skin {
-                    *total.entry(*h).or_default() += *w as f64;
-                }
+        let grown = palette_size(4 * used.len());
+        let most = if used.len() <= m.bones.len() {
+            m.bones.len()
+        } else if used.len() <= MOST_BONES && added + grown <= room && m.counts_agree(d) {
+            added += grown;
+            used.len()
+        } else {
+            rep.bones_dropped += drop_lightest_bones(&mut new_skins, &mut used, m.bones.len());
+            // a vertex whose every bone went with the lightest ones has no skin left and is drawn at the ped's root
+            // (a watch on the big body lay on the floor between the feet, 16 bones dropped, LarpCity 2026-12-21): it
+            // takes the skin of the nearest vertex that kept one
+            for (s, skins) in m.streams.iter().zip(new_skins.iter_mut()) {
+                give_bare_vertices_nearest_skin(d, s, skins, &mut rep);
             }
-        }
-        while used.len() > m.bones.len() {
-            let Some((&h, _)) = total
-                .iter()
-                .filter(|(h, _)| used.contains(h))
-                .min_by(|a, b| a.1.total_cmp(b.1).then(a.0.cmp(b.0)))
-            else {
-                break;
-            };
-            used.remove(&h);
-            total.remove(&h);
-            rep.bones_dropped += 1;
-            for skins in &mut new_skins {
-                for skin in skins.iter_mut() {
-                    if skin.iter().any(|x| x.0 == h) {
-                        let most = skin.len();
-                        *skin = quantize(
-                            skin.iter()
-                                .filter(|x| x.0 != h)
-                                .map(|x| (x.0, x.1 as f64))
-                                .collect(),
-                            most,
-                        );
-                    }
-                }
-            }
-        }
-        // a vertex whose every bone went with the lightest ones has no skin left and is drawn at the ped's root (a
-        // watch on the big body lay on the floor between the feet, 16 bones dropped, LarpCity 2026-12-21): it takes
-        // the skin of the nearest vertex that kept one
-        for (s, skins) in m.streams.iter().zip(new_skins.iter_mut()) {
-            give_bare_vertices_nearest_skin(d, s, skins, &mut rep);
-        }
-        // palette: bones already in it stay in place; new ones take places no vertex uses any more
-        let mut places: HashMap<u32, usize> = m
-            .bones
-            .iter()
-            .enumerate()
-            .filter(|(_, h)| used.contains(h))
-            .map(|(j, h)| (*h, j))
-            .collect();
-        let mut free: Vec<usize> = (0..m.bones.len())
-            .filter(|j| !used.contains(&m.bones[*j]))
-            .collect();
-        free.reverse();
-        let mut fits = true;
-        for h in &used {
-            if places.contains_key(h) {
-                continue;
-            }
-            match free.pop() {
-                Some(j) => {
-                    places.insert(*h, j);
-                }
-                None => {
-                    fits = false;
-                    break;
-                }
-            }
-        }
-        if !fits {
+            m.bones.len()
+        };
+        let palette = palette_with(&m.bones, &used, most);
+        if palette.is_none() {
             rep.models_skipped += 1;
+        }
+        rep.bones_added += most - m.bones.len();
+        made.push(palette.map(|p| (p, new_skins)));
+    }
+    // the longer palettes go behind the virtual block; pointers count from the start of their block and stay right
+    let mut free_at = *virt;
+    d.splice(*virt..*virt, std::iter::repeat_n(0, added));
+    *virt += added;
+    for (m, made) in models(d, *virt)?.iter().zip(made) {
+        let Some((palette, new_skins)) = made else {
             continue;
+        };
+        let at = if palette.len() > m.bones.len() {
+            let at = free_at;
+            free_at += palette_size(4 * palette.len());
+            m.name_palette(d, at, palette.len());
+            at
+        } else {
+            m.palette
+        };
+        for (j, h) in palette.iter().enumerate() {
+            d[at + 4 * j..at + 4 * j + 4].copy_from_slice(&h.to_le_bytes());
         }
-        for (h, j) in &places {
-            d[m.palette + 4 * j..m.palette + 4 * j + 4].copy_from_slice(&h.to_le_bytes());
-        }
+        let places: HashMap<u32, usize> =
+            palette.iter().enumerate().map(|(j, h)| (*h, j)).collect();
         for (s, skins) in m.streams.iter().zip(new_skins) {
             for (v, skin) in skins.into_iter().enumerate() {
                 let placed: Vec<(usize, u8)> = skin.iter().map(|(h, w)| (places[h], *w)).collect();
@@ -1477,6 +1464,102 @@ pub fn reskin(
         0.0
     };
     Ok(rep)
+}
+
+/// The size of a virtual page of a resource file.
+const VIRTUAL_PAGE: usize = 0x1_0000;
+/// The longest palette a model of the game has (the nude torso).
+const MOST_BONES: usize = 199;
+
+/// Blocks and what lies in them start at multiples of 16.
+fn palette_size(bytes: usize) -> usize {
+    bytes.next_multiple_of(16)
+}
+
+impl Model {
+    /// The places that say how long the palette is: u16 at +0x14 and u8 at +0x30 of the model, u32 at +0x2C of each
+    /// geometry. False: one says something else, the format is not the one known here.
+    fn counts_agree(&self, d: &[u8]) -> bool {
+        let n = self.bones.len();
+        let u32_at = |a: usize| {
+            d.get(a..a + 4)
+                .map(|b| u32::from_le_bytes(b.try_into().unwrap()))
+        };
+        d.get(self.at + 0x30).is_some_and(|x| *x as usize == n)
+            && self
+                .geometries
+                .iter()
+                .all(|g| u32_at(g + 0x2C) == Some(n as u32))
+    }
+
+    /// Makes the model use the palette of `n` bones at `at` in the virtual block.
+    fn name_palette(&self, d: &mut [u8], at: usize, n: usize) {
+        d[self.at + 0x28..self.at + 0x30].copy_from_slice(&(0x5000_0000 | at as u64).to_le_bytes());
+        d[self.at + 0x14..self.at + 0x16].copy_from_slice(&(n as u16).to_le_bytes());
+        d[self.at + 0x30] = n as u8;
+        for g in &self.geometries {
+            d[g + 0x2C..g + 0x30].copy_from_slice(&(n as u32).to_le_bytes());
+        }
+    }
+}
+
+/// The palette with every used bone: those already in it stay in place, new ones take the places no vertex uses any
+/// more, then further ones up to `most`. None: too few places.
+fn palette_with(bones: &[u32], used: &HashSet<u32>, most: usize) -> Option<Vec<u32>> {
+    let mut palette = bones.to_vec();
+    let mut new: Vec<u32> = used
+        .iter()
+        .copied()
+        .filter(|h| !bones.contains(h))
+        .collect();
+    new.sort_unstable();
+    let mut new = new.into_iter();
+    for place in palette.iter_mut().filter(|h| !used.contains(h)) {
+        let Some(h) = new.next() else { break };
+        *place = h;
+    }
+    palette.extend(new);
+    palette.resize(palette.len().max(most), 0);
+    (palette.len() == most).then_some(palette)
+}
+
+/// Leaves out the bones that hold the least weight of the model until `most` are left; their weight goes to the others
+/// of the vertex. Returns how many went.
+fn drop_lightest_bones(
+    new_skins: &mut [Vec<Vec<(u32, u8)>>],
+    used: &mut HashSet<u32>,
+    most: usize,
+) -> usize {
+    let mut total: HashMap<u32, f64> = HashMap::new();
+    for (h, w) in new_skins.iter().flatten().flatten() {
+        *total.entry(*h).or_default() += *w as f64;
+    }
+    let mut dropped = 0;
+    while used.len() > most {
+        let Some((&h, _)) = total
+            .iter()
+            .filter(|(h, _)| used.contains(h))
+            .min_by(|a, b| a.1.total_cmp(b.1).then(a.0.cmp(b.0)))
+        else {
+            break;
+        };
+        used.remove(&h);
+        total.remove(&h);
+        dropped += 1;
+        for skin in new_skins.iter_mut().flatten() {
+            if skin.iter().any(|x| x.0 == h) {
+                let places = skin.len();
+                *skin = quantize(
+                    skin.iter()
+                        .filter(|x| x.0 != h)
+                        .map(|x| (x.0, x.1 as f64))
+                        .collect(),
+                    places,
+                );
+            }
+        }
+    }
+    dropped
 }
 
 fn give_bare_vertices_nearest_skin(
@@ -1528,6 +1611,76 @@ fn quantize(w: HashMap<u32, f64>, most: usize) -> Vec<(u32, u8)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The swimsuit's far model has 40 places and needs 94 bones (2026-12-27).
+    #[test]
+    fn a_palette_grows_by_the_bones_it_lacks() {
+        let bones: Vec<u32> = (1..=40).collect();
+        let used: HashSet<u32> = (31..=124).collect();
+        let palette = palette_with(&bones, &used, 94).unwrap();
+        assert_eq!(palette.len(), 94);
+        assert_eq!(palette[30..40], bones[30..40]); // stays in place
+        assert_eq!(palette.iter().copied().collect::<HashSet<_>>(), used);
+        assert!(palette_with(&bones, &used, 93).is_none());
+        // enough places: the size stays, a place that is left over keeps its bone
+        let few: HashSet<u32> = [1, 2, 200].into();
+        let palette = palette_with(&bones, &few, 40).unwrap();
+        assert_eq!((palette.len(), palette[2], palette[3]), (40, 200, 4));
+    }
+
+    /// A file of one model with one geometry of two vertices.
+    fn small_file() -> (Vec<u8>, usize) {
+        let mut d = vec![0u8; 0x600];
+        let mut put = |at: usize, b: &[u8]| d[at..at + b.len()].copy_from_slice(b);
+        let p = |at: u64| (0x5000_0000 | at).to_le_bytes();
+        put(0x30, &p(0x40)); // drawables
+        put(0x38, &1u16.to_le_bytes());
+        put(0x40, &p(0x50));
+        put(0x50 + 0x50, &p(0xC0)); // its first detail level
+        put(0xC0, &p(0xD0));
+        put(0xC8, &1u16.to_le_bytes());
+        put(0xD0, &p(0x100)); // the model
+        put(0x100 + 0x08, &p(0x140));
+        put(0x100 + 0x10, &1u16.to_le_bytes());
+        put(0x100 + 0x14, &2u16.to_le_bytes());
+        put(0x100 + 0x28, &p(0x150)); // its palette
+        put(0x100 + 0x30, &[2]);
+        put(0x140, &p(0x160)); // the geometry
+        put(0x150, &7u32.to_le_bytes());
+        put(0x154, &8u32.to_le_bytes());
+        put(0x160 + 0x08, &p(0x200));
+        put(0x160 + 0x2C, &2u32.to_le_bytes());
+        put(0x200 + 0x18, &0x6000_0000u64.to_le_bytes()); // vertex data
+        put(0x200 + 0x40, &p(0x2F0)); // its layout: positions, weights, places
+        put(0x2F0, &0x80u32.to_le_bytes());
+        put(0x2F0 + 4 * 16, &0x90u32.to_le_bytes());
+        put(0x2F0 + 4 * 20, &0x98u32.to_le_bytes());
+        put(0x2F0 + 0xD0, &[8]);
+        put(0x2F0 + 0xD0 + 16, &[4]);
+        put(0x2F0 + 0xD0 + 20, &[4]);
+        d[0x590..0x594].copy_from_slice(&[200, 55, 0, 0]);
+        d[0x598..0x59C].copy_from_slice(&[0, 1, 0, 0]);
+        (d, 0x500)
+    }
+
+    #[test]
+    fn a_longer_palette_is_named_wherever_the_file_counts_it() {
+        let (mut d, mut virt) = small_file();
+        let list = models(&d, virt).unwrap();
+        assert_eq!(list[0].bones, [7, 8]);
+        assert_eq!(list[0].streams[0].skin(&d, 0), [(0, 200), (1, 55)]);
+        assert!(list[0].counts_agree(&d));
+        d.splice(virt..virt, [0u8; 16]);
+        virt += 16;
+        list[0].name_palette(&mut d, 0x500, 3);
+        d[0x500..0x504].copy_from_slice(&9u32.to_le_bytes());
+        let list = models(&d, virt).unwrap();
+        assert_eq!(list[0].bones, [9, 0, 0]);
+        assert!(list[0].counts_agree(&d));
+        assert_eq!(list[0].streams[0].skin(&d, 0), [(0, 200), (1, 55)]); // the vertices moved along
+        d[list[0].geometries[0] + 0x2C] = 2;
+        assert!(!list[0].counts_agree(&d));
+    }
 
     #[test]
     fn layers_under_the_surface_keep_their_order_and_stay_apart() {

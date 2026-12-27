@@ -135,7 +135,7 @@ Restart needed: yes
     <sub><i>Clothes were only fitted to characters with a big body. Now they are fitted to the others too, the first
     time a piece is worn or looked at in a store.</i></sub>
     </details>
-  - Fixed dresses, polo shirts and tops coming through a jacket worn over them
+  - Fixed dresses, polo shirts, tops and swimsuits coming through a jacket worn over them
 - **Other Mods**
   - Fixed a crash shortly after the start with Wardrobe Studio installed
   - <details><summary>Fixed Lucia's barber showing Jason's tabs of Leonida Outfitters, such as a second "Nails"</summary>
