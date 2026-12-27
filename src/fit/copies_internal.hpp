@@ -111,7 +111,7 @@ bool tell_kit_outcome(uint32_t kit, int rig, bool own_kit_made, bool waiting);
 // A kit seen in a look of `rig` whose copies are not registered yet: the tick registers them (NPCs).
 void note_kit_waiting(uint32_t kit, int rig);
 std::vector<std::pair<uint32_t, int>> take_kits_waiting();
-// The part models of a kit in the game's kit store (its base kits' too); false when it is not there. Any thread.
+// The part models of a kit in the game's kit store (its base kits' and those worn under a jacket too); false when it is not there. Any thread.
 // `whole`: whether every base of the kit was there too (one not loaded yet brings its models later)
 bool kit_models(uint32_t kit, std::vector<uint64_t>& models, bool* whole = nullptr);
 std::string hook_counts_text(); // "own kits 12, swapped 340 (female 300, male 40), ..." for the log

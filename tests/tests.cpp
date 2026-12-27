@@ -15,6 +15,7 @@
 #include "dev/recorder_filter.hpp"
 #include "fit/body_fit_crash.hpp"
 #include "fit/garment_ways.hpp"
+#include "fit/kit_part_models.hpp"
 #include "fit/tied_state.hpp"
 #include "game/language.hpp"
 #include "game/language_files.hpp"
@@ -3964,8 +3965,56 @@ void a_shops_look_leaves_the_clothes_on()
     CHECK(c.off.empty() && c.in.empty());
 }
 
+// The dress D3A6F89B came through the blazer 07F3FE2B on Bailey Moore (2026-12-27): under a jacket the game draws the
+// model named by property 46E1A048 of the part, and that one had no copy
+void the_model_worn_under_a_jacket_is_replaced()
+{
+    using Part = std::vector<uint8_t>;
+    struct Entry {
+        uint32_t name, unused;
+        const uint64_t* value;
+    };
+    const auto read = [](const uint8_t* at, size_t size, void* out) {
+        std::memcpy(out, at, size);
+        return true;
+    };
+    const auto part_with = [](uint32_t slot, uint64_t model, const Entry* list, uint16_t count) {
+        Part part(extshops::kKitPartSize);
+        std::memcpy(part.data(), &slot, 4);
+        std::memcpy(part.data() + 8, &model, 8);
+        std::memcpy(part.data() + 0x30, &list, 8);
+        std::memcpy(part.data() + 0x38, &count, 2);
+        return part;
+    };
+    constexpr uint64_t kDress = 0xD3C6422423A88EF7, kUnderJacket = 0x46BAA9DFF37A5722, kCopy = 0x1122334455667788;
+    const uint64_t other[2] = {7, 0x7304A12156BD27AB}, layered[2] = {9, kUnderJacket};
+    const Entry list[2] = {{0x1A271DE4, 0, other}, {0x46E1A048, 0, layered}};
+    Part dress = part_with(0x44E21C90, kDress, list, 2);
+    CHECK(extshops::layered_model_of(dress.data(), read) == kUnderJacket);
+    CHECK(extshops::layered_model_of(part_with(0x44E21C90, kDress, list, 1).data(), read) == 0);
+    CHECK(extshops::layered_model_of(part_with(0x44E21C90, kDress, nullptr, 0).data(), read) == 0);
+
+    alignas(16) uint8_t own[64];
+    const uint64_t at = reinterpret_cast<uintptr_t>(own);
+    const Part made = extshops::properties_with_layered_model(dress.data(), kCopy, at, read);
+    CHECK(made.size() == 48);
+    std::memcpy(own, made.data(), made.size());
+    extshops::set_part_properties(dress.data(), at);
+    CHECK(extshops::layered_model_of(dress.data(), read) == kCopy);
+    CHECK(layered[1] == kUnderJacket);         // the game's own value stays
+    CHECK(!std::memcmp(own, &list[0], 16));    // and the other properties are the game's
+    CHECK(!std::memcmp(own + 32, layered, 8)); // of the same kind
+    CHECK(extshops::properties_with_layered_model(part_with(1, kDress, list, 1).data(), kCopy, at, read).empty());
+
+    Part plain = part_with(0x44E21C90, kDress, nullptr, 0);
+    CHECK(extshops::has_no_properties(plain.data()) && !extshops::has_no_properties(dress.data()));
+    extshops::take_part_properties(plain.data(), dress.data());
+    CHECK(extshops::layered_model_of(plain.data(), read) == kCopy);
+}
+
 int main()
 {
+    the_model_worn_under_a_jacket_is_replaced();
     the_lead_is_dressed_as_the_loading_screen_goes();
     bought_styles_go_on_behind_the_loading_screen();
     a_kit_taken_out_of_a_look_takes_its_copies_along();

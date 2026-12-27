@@ -239,9 +239,14 @@ before that build.
   glasses hang on `PH_Glasses`, which sits right on each character's face; hung on the neck they cut into the cheeks.
   The foot of footwear: it has bones of its own (`4B4EF47E`, heel `FA2D9FCE`) that follow the shoe's heel, while the
   nude body stands flat; the shafts hang on the body's bones already.
-- Clothes the game never pairs can come through each other in its own shape too: the polo shirt made for wearing under
-  jackets (`tshirtpolo_fr1_006_slim_oc_tu_short_alt_00`) stands up to 7 mm out of the NPC blazer `07F3FE2B` at the right
-  breast before any fitting. The converter sees one garment at a time and cannot know the pair.
+- A garment worn under others can name a second model: property `46E1A048` of the kit part (list at part `+0x30`, 16-byte
+  entries of name and value pointer, u16 count at `+0x38`; the value is a vtable and the model's hash). 744 parts have
+  one, jackets have none. The look build (`0x2790680` through `0x3E4D790`) loads it beside the part's model, and
+  `0x27B0490` takes its hidden zones from part `+0x88`. Both read the list from the first record of the chain that has
+  properties. Measured 2026-12-27 with marked copies as Bailey Moore: the dress `D3A6F89B` alone showed the mark, under
+  the blazer `07F3FE2B` it did not, the blazer did. So a second model without a copy leaves the garment in the lead's
+  shape under a jacket (also polo `050333E1`, top `7A6DEAB8`). It is fitted and replaced like the part's own model
+  (`fit/kit_part_models.hpp`). Not traced: the instruction that picks it for drawing.
 - Height: the ped object holds its height factor minus one at `+0x5C` and `+0x6C`. The game does not write them
   every frame, but sets them anew a few seconds after a teleport and at a car door, from the block at ped `+0x38`,
   `+0x6C` and `+0x7C`, which it never writes. Writing all four once holds (four teleports, 150 s, rounds 12 to 14).
