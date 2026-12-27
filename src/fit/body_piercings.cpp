@@ -37,7 +37,6 @@ constexpr size_t kPartSize = 184, kModelAt = 8, kMaterialsAt = 0x10, kHideListAt
 constexpr size_t kHideEntrySize = 36;
 constexpr uint32_t kMaxParts = 32, kMaxHideEntries = 64;
 constexpr uint32_t kPlainWay = 0x44E21C90u;
-constexpr uint32_t kBodyPiercingCategory = 0x800930D2u;
 
 using Record = std::array<uint8_t, kRecordSize>;
 using Part = std::array<uint8_t, kPartSize>;
@@ -173,7 +172,7 @@ uint8_t* make_record(const BodyPiercing& piercing, const Source& source)
     write_field(record + kPartCountAt, uint32_t{1});
     write_field(record + kPartCountAt + 4, uint32_t{1});
     write_field(record + kPartsAt, part);
-    write_field(record + kCategoryAt, kBodyPiercingCategory);
+    write_field(record + kCategoryAt, piercing.category);
     write_field(record + kColourFieldAt, piercing.colour_field);
     std::memcpy(record + kTintsAt, &piercing.tints, 3);
     write_field(record + kStoreFieldAt, uint32_t{0});

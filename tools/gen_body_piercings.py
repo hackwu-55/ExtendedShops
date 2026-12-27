@@ -30,18 +30,21 @@ from model_hash import model_hash
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GEN = os.path.join(ROOT, "src", "generated")
 FIRST_KIT = 0xE57D6800
-BODY_PIERCINGS = "800930D2"  # joaat "bodypiercings", the game's kit category of the two templates
+# The kit category decides what is worn together. The game files both places under 800930D2 (joaat "bodypiercings"), which
+# takes off itself: with it a navel and a breast piercing pushed each other off (2026-12-27). 1D6C8B51 is the garment
+# category (kit property D4A5BD74) the game gives the breast piercing B468CDA8; it takes off itself alone as well.
+CATEGORY = {"Navel": "800930D2", "Breasts": "1D6C8B51"}
 NAVEL_WAYS = {"AEFFA9B4", "04AD5512", "1370F299", "E91A9DED", "67E81B86"}
 # Template -> body (1 women, 2 men), an NPC whose outfits bring it (one the mod loads anyway where there is one), and
-# of the game's kits made from it (A6F78952 and 809A989F, BC14197F and 7797ABFF, B468CDA8, 5D33CB22) the materials,
-# the colour field and the tints.
+# of the last of the game's kits made from it (809A989F, 7797ABFF, 1A342614, 1886794A) the materials, the colour field
+# and the tints. The ones in between (B468CDA8, 5D33CB22) are black.
 FEMALE_METAL = ("99DACB5968F396BB", "C437E3E46C660B58", "EE38EF5463206474")
 MALE_METAL = ("D01C36CA7EA7EEF4", "78F25E15D5A85AC5", "50FEDABFDBD50555")
 MADE_FROM = {
     "41B72B4D": (1, "m_bil_fun_f_00", FEMALE_METAL, "05317603", "040404"),
     "07552547": (2, "g_m_m_koltandassoc_00", MALE_METAL, "05317603", "040404"),
-    "80D01CDE": (1, None, ("2E67967223889F9D", "F3DC98C2EF614224", "B2A38E646D133C20"), "A7C8D8E0", "000000"),
-    "DAECEEB7": (2, None, MALE_METAL, "A7C8D8E0", "000000"),
+    "80D01CDE": (1, None, ("FFBF9AAF65EEABDF", "F3DC98C2EF614224", "B2A38E646D133C20"), "00000000", "06FFFF"),
+    "DAECEEB7": (2, None, MALE_METAL, "2451ECAF", "05FFFF"),
 }
 
 
@@ -67,6 +70,10 @@ def read_list():
     kits = [r[0] for r in rows]
     assert len(set(kits)) == len(kits), "a number is given twice"
     return sorted(rows)
+
+
+def place_of(way):
+    return "Navel" if way in NAVEL_WAYS else "Breasts"
 
 
 def table_with(text, head, row, rows, old):
@@ -126,7 +133,7 @@ def main():
     write("virtual_styles.hpp", table_with(read("virtual_styles.hpp"),
                                            "inline constexpr AppearanceItem kVirtualStyleKits[] = {\n",
                                            r"    \{0x([0-9A-F]{8})u, StyleGroup::\w+, \d+\},", styles, old))
-    cats = [(kit, "    {0x%su, 0x%su}," % (kit, BODY_PIERCINGS)) for kit, *_ in rows]
+    cats = [(kit, "    {0x%su, 0x%su}," % (kit, CATEGORY[place_of(way)])) for kit, _, way, _ in rows]
     write("npc_kit_categories.hpp", table_with(read("npc_kit_categories.hpp"),
                                                "inline constexpr NpcKitCategory kNpcKitCategories[] = {\n",
                                                r"    \{0x([0-9A-F]{8})u, 0x[0-9A-F]{8}u\},", cats, old))
@@ -146,6 +153,7 @@ def main():
            "    uint32_t way;      // the template's part it draws",
            "    uint32_t replaces; // the face piercing that is this design, 0 for none",
            "    BodyPiercingPlace place;",
+           "    uint32_t category; // record +0x18: what it takes off",
            "    int number; // counts the designs of one place on one body",
            "    int body;   // the body the model is made for: 1 female (Lucia), 2 male (Jason)",
            "    uint64_t materials[3];",
@@ -155,11 +163,11 @@ def main():
     count = {}
     for kit, template, way, replaces in rows:
         body, _, materials, field, tints = MADE_FROM[template]
-        place = "Navel" if way in NAVEL_WAYS else "Breasts"
+        place = place_of(way)
         number = count[body, place] = count.get((body, place), 0) + 1
         t = int.from_bytes(bytes.fromhex(tints), "little")
-        out.append("    {0x%su, 0x%su, 0x%su, %s, BodyPiercingPlace::%s, %d, %d, {%s}, 0x%su, 0x%06Xu}," % (
-            kit, template, way, "0x%su" % replaces if replaces else "0", place, number, body,
+        out.append("    {0x%su, 0x%su, 0x%su, %s, BodyPiercingPlace::%s, 0x%su, %d, %d, {%s}, 0x%su, 0x%06Xu}," % (
+            kit, template, way, "0x%su" % replaces if replaces else "0", place, CATEGORY[place], number, body,
             ", ".join("0x%sull" % m for m in materials), field, t))
     out += ["};", "", "} // namespace extshops", ""]
     write("body_piercings.hpp", "\n".join(out))

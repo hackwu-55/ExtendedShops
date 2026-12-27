@@ -211,6 +211,9 @@ written as `<model base>__<hash>.strands` when a known part of that model covers
   (`piercingsmulti_?r1_026`) have the category of the face sets and hold three more pairs. A shop names no way, so
   `fit/body_piercings.cpp` answers the lookup for a kit of the mod's own per design: the template's record with that
   way's part as the plain one and the metal of the kits made from it, all in the mod's memory.
+  `800930D2` takes off itself, so the breast designs have `1D6C8B51` instead (game test 2026-12-27: before, the second
+  piercing pushed the first off). It is the garment category the game gives `B468CDA8`, made from `80D01CDE`. That kit and
+  `5D33CB22` are black; the metal is in `1A342614` and `1886794A`, made from them.
 - `copies_hooks` detours the kit lookup `0x65FB0`: a check of its bytes after that sees the mod's own jump. NPC
   piercings stayed black because the step that gives them their metal was switched off by such a check (2026-12-23).
 - NPC piercing sets have templates too (2026-12-18): 25 NPC piercings draw with the palette set `D2288F45` and a
