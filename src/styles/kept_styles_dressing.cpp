@@ -1096,6 +1096,7 @@ void leave_lead_covered(uint32_t model, const std::vector<uint32_t>& on_ped, std
     log("dressing: worn clothes stay on model %08X, nothing else covers that place yet:%s", model,
         keys_text(stay).c_str());
     std::erase_if(take_off, [&](uint32_t kit) { return std::find(stay.begin(), stay.end(), kit) != stay.end(); });
+    garments_stay_on(stay); // the look at the lead afterwards took them off the ped after all (2026-12-27 00:48)
 }
 } // namespace
 

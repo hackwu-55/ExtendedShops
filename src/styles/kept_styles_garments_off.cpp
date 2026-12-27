@@ -131,6 +131,12 @@ void kept_styles_parts::check_garments_after_look(uint32_t model, const std::vec
     g_garments_off_check = {model, off, put_on, GetTickCount64() + kGarmentsOffCheckMs, give_back};
 }
 
+void kept_styles_parts::garments_stay_on(const std::vector<uint32_t>& stay)
+{
+    std::erase_if(g_garments_off_check.off,
+                  [&](uint32_t kit) { return std::find(stay.begin(), stay.end(), kit) != stay.end(); });
+}
+
 bool kept_styles_parts::garments_check_waits() { return g_garments_off_check.at != 0; }
 
 void kept_styles_parts::forget_garments_check() { g_garments_off_check = {}; }

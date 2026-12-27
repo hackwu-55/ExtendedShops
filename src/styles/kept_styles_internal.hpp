@@ -360,6 +360,8 @@ void put_mask_in_last(uint32_t coll, uint32_t model);
 // did not come on leaves nobody bare, `off` goes on again there.
 void check_garments_after_look(uint32_t model, const std::vector<uint32_t>& off, const std::vector<uint32_t>& put_on,
                                bool give_back);
+// The dressing itself left `stay` on, so nobody is bare: the check must not take them off either.
+void garments_stay_on(const std::vector<uint32_t>& stay);
 bool garments_check_waits();
 void stop_marking_garment_if_among(uint32_t model, const std::vector<uint32_t>& off); // one just bought or picked
 void forget_garments_check();
