@@ -9,6 +9,14 @@ entry of their own: what they change waits under [Unreleased] for the next relea
 
 ## [Unreleased]
 
+### Bug Fixes
+
+- **Play as**
+  - <details><summary>Fixed bent knees and standing on tiptoe while playing as another character</summary>
+    <sub><i>The height of the character was not applied after some game starts. Taller characters then stood too low
+    and bent their knees, smaller ones stood on tiptoe.</i></sub>
+    </details>
+
 ## [1.3.3] - 2026-12-27
 
 ### Highlights
