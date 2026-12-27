@@ -62,8 +62,8 @@ saved with your game. You can also play as one of over 200 story characters.
 - **Shop tiles in a 3 x 3 grid**, and names like "Wavy Lob" instead of "NPC Hairstyle 17"
 - **Brows and lashes** of all NPCs, and two-tone grillz in 8 colour combinations
 - **Menu in English, German or French**, and you can add your own language
-- **Styles and clothes are fitted** to your character when you wear or preview them, clothes also to everyone you play
-  as
+- **Styles and clothes are fitted** to your character when you wear or preview them, clothes also to most
+  characters you play as
 - **About 1,000 more NPC tattoos**, and the tattoo studio ties back long hair so that you see the face, neck and ears
 
 The full list is in the [changelog](docs/CHANGELOG.md).
@@ -203,6 +203,9 @@ another mod gives your character.
   of a top can show through a jacket. Not all of the 27,800 pieces have been checked in the game. To take a piece off,
   use a changing room or the wardrobe. Please [report](#found-a-bug) such pieces and collect several of them, with
   their names, in one report.
+- **Clothes do not fit every Play as character.** Some characters have a body of another build. On them clothes keep
+  the shape of Jason or Lucia, so the body can show through. On characters with a big body, tight trousers can show
+  through thigh-high boots.
 - **A hidden jacket comes off when you buy a shirt.** If you hide your jacket in the store and then buy a shirt, you no
   longer wear the jacket. The game does the same with its own shirts. Show the jacket before you buy, or put it on again
   at the wardrobe.
