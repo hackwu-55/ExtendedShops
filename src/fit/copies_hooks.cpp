@@ -77,6 +77,11 @@ constexpr uint32_t kKitPartsRva = 0x4EAB7F0;
 constexpr uint8_t kKitPartsCode[] = {0x48, 0x83, 0xEC, 0x28, 0x85, 0xC9, 0x74, 0x1E,
                                      0x89, 0xC8, 0x89, 0xD1, 0x89, 0xC2, 0xE8};
 constexpr size_t kPartsInRecord = 8;
+// The model a kit object is worn with under a jacket: 0x3E4D790 (kit object, u64* out), 0 when its record names none.
+// Asked by the look build and by the zones of a look that is drawn. A kit object holds its own model at +0x10.
+constexpr uint32_t kLayeredModelRva = 0x3E4D790;
+constexpr uint8_t kLayeredModelCode[] = {0x56, 0x48, 0x83, 0xEC, 0x20, 0x48, 0x89, 0xD6, 0xBA, 0x48, 0xA0, 0xE1, 0x46};
+constexpr size_t kModelInKitObject = 0x10;
 // One look is built by 0x2795BD0 (look object); the look object names its body at +0xB0 once the build runs.
 constexpr uint32_t kLookBuildRva = 0x2795BD0;
 constexpr uint8_t kLookBuildCode[] = {0x41, 0x56, 0x56, 0x57, 0x53, 0x48, 0x83, 0xEC, 0x38, 0x48, 0x89, 0xCE};
@@ -108,6 +113,7 @@ ModelData g_orig_model_data = nullptr;
 StrandLods g_orig_strand_lods = nullptr;
 KitLookup g_orig_kit_lookup = nullptr;
 KitPartsLookup g_orig_kit_parts = nullptr;
+void (*g_orig_layered_model)(const uint8_t* kit_object, uint64_t* out) = nullptr;
 LookBuild g_orig_look_build = nullptr;
 FillKitObject g_orig_fill_kit_object = nullptr;
 
@@ -362,13 +368,14 @@ bool base_stays_the_games(uint32_t store, uint32_t base, std::vector<uint8_t>& o
 }
 
 // The model a part is worn with under a jacket (fit/kit_part_models.hpp), drawn from its copy like the part's own model.
-// g_own_mutex held.
-bool draw_layered_model_from_copy(const CopyList& list, uint8_t* part, int rig, bool& waiting)
+// `own_model`: the part's model in the game's record. g_own_mutex held.
+bool draw_layered_model_from_copy(const CopyList& list, uint8_t* part, uint64_t own_model, int rig, bool& waiting)
 {
     static std::map<std::vector<uint8_t>, uint8_t*> own_lists; // by what is in them: lasting memory, made once each
-    const uint64_t model = layered_model_of(part, &read_record);
-    if (!model)
+    const uint64_t named = layered_model_of(part, &read_record);
+    if (!named)
         return false;
+    const uint64_t model = model_under_a_jacket(own_model, named);
     if (!list.copy_rig(model, rig)) {
         if (is_character_rig(rig))
             g_body_copy_missing.store(true, std::memory_order_relaxed);
@@ -805,6 +812,7 @@ uint8_t* make_own_record(const CopyList& list, uint32_t store, uint32_t kit, int
     std::memcpy(&count, rec + 8, 4);
     std::memcpy(&parts, rec + 0x10, 8);
     std::vector<uint8_t> own_parts;
+    std::vector<uint64_t> own_models; // of the game's record, by part
     bool drawn = false;
     if (count && count <= 32 && parts) {
         own_parts.resize(size_t(count) * kPartSize);
@@ -812,6 +820,9 @@ uint8_t* make_own_record(const CopyList& list, uint32_t store, uint32_t kit, int
             return nullptr;
         for (size_t at = 0; at < own_parts.size(); at += kPartSize)
             complete_shirt_zones_of_part(own_parts.data() + at);
+        own_models.resize(count);
+        for (uint32_t i = 0; i < count; ++i)
+            std::memcpy(&own_models[i], own_parts.data() + size_t(i) * kPartSize + 8, 8);
         const auto model_at = [&](uint32_t i) {
             uint64_t model = 0;
             std::memcpy(&model, own_parts.data() + size_t(i) * kPartSize + 8, 8);
@@ -876,8 +887,8 @@ uint8_t* make_own_record(const CopyList& list, uint32_t store, uint32_t kit, int
     bool base_waiting = false;
     const bool has_base = base && base != kit && depth < 4;
     const bool base_is_games = has_base && base_stays_the_games(store, base, own_parts);
-    for (size_t at = 0; at < own_parts.size(); at += kPartSize)
-        if (draw_layered_model_from_copy(list, own_parts.data() + at, rig, waiting))
+    for (size_t i = 0; i < own_models.size(); ++i)
+        if (draw_layered_model_from_copy(list, own_parts.data() + i * kPartSize, own_models[i], rig, waiting))
             drawn = true;
     if (has_base && !base_is_games && own_record_locked(list, store, base, rig, depth + 1, &base_waiting)) {
         const uint32_t own_base = own_kit_hash(base, rig);
@@ -1541,6 +1552,16 @@ uint8_t* detour_kit_parts(uint32_t kit, uint32_t store)
         return nullptr;
     uint8_t* const completed = record_with_shirt_zones(store & 0xFF, kit, parts - kPartsInRecord);
     return completed ? completed + kPartsInRecord : parts;
+}
+
+// A workaround for a wrong record of the game (model_under_a_jacket); it can go once the game's record is right.
+void detour_layered_model(const uint8_t* kit_object, uint64_t* out)
+{
+    const GameCallMark mark("fit", "copies: model under a jacket");
+    g_orig_layered_model(kit_object, out);
+    uint64_t own = 0;
+    std::memcpy(&own, kit_object + kModelInKitObject, 8);
+    *out = model_under_a_jacket(own, *out);
 }
 
 // The last looks built (developer research for "play as another character": which look is the lead's,
@@ -2373,7 +2394,7 @@ bool kit_models(uint32_t kit, std::vector<uint64_t>& models, bool* whole)
                 continue;
             uint64_t model = 0;
             std::memcpy(&model, part + 8, 8);
-            for (const uint64_t m : {model, layered_model_of(part, &read_record)})
+            for (const uint64_t m : {model, model_under_a_jacket(model, layered_model_of(part, &read_record))})
                 if (m && std::find(models.begin(), models.end(), m) == models.end())
                     models.push_back(m);
         }
@@ -2454,6 +2475,8 @@ HookTally copies_hook(uintptr_t image_base, std::string& details)
                          &g_orig_kit_lookup, "copies: kit lookup", details));
     placed.add(hook_code(image_base, kKitPartsRva, kKitPartsCode, sizeof kKitPartsCode, &detour_kit_parts,
                          &g_orig_kit_parts, "copies: kit parts", details));
+    placed.add(hook_code(image_base, kLayeredModelRva, kLayeredModelCode, sizeof kLayeredModelCode,
+                         &detour_layered_model, &g_orig_layered_model, "copies: model under a jacket", details));
     placed.add(hook_code(image_base, kLookBuildRva, kLookBuildCode, sizeof kLookBuildCode, &detour_look_build,
                          &g_orig_look_build, "copies: look build", details));
     placed.add(hook_code(image_base, kFillKitObjectRva, kFillKitObjectCode, sizeof kFillKitObjectCode,

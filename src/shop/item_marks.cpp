@@ -437,11 +437,11 @@ std::vector<uint32_t> tiles_beside(uint32_t item, size_t ahead)
 
 void note_tiles_bound_anew() { g_tab_change.note_bought(GetTickCount64()); }
 
-void note_menu_press(bool moves_focus)
+void note_menu_press(bool tab_stays)
 {
     const uint64_t now = GetTickCount64();
-    if (moves_focus)
-        g_tab_change.note_move(now);
+    if (tab_stays)
+        g_tab_change.note_staying(now);
     else
         g_tab_change.note_other(now);
 }

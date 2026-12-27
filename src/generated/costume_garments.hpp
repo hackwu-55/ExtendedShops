@@ -13,10 +13,12 @@
 
 namespace extshops {
 
-inline constexpr uint32_t kCostumeGarments[67] = {
+inline constexpr uint32_t kCostumeGarments[79] = {
     0x00A510D0u, // scloweraccsdemon_mr1_001_regular_ws00_full
     0x00EEBA28u, // scupperaccsgeneric_mr1_002_regular_ws00_full
     0x03690554u, // schelmetgeneric_fr1_000_regular_ws00_full
+    0x03FAA7C4u, // cs_ghost_hatflatcap_mr1_000_regular_ws00_full
+    0x048030BEu, // cs_mister_mangrove_skirtcustom_mr1_000_regular_mw_mid_full
     0x04BC8890u, // capehero_mr1_000_large_ws00_full
     0x09A46AA4u, // scupperaccsgeneric_mr1_003_regular_ws00_full
     0x0E5542FBu, // scloweraccsdemon_mr1_001_regular_ws00_full
@@ -31,9 +33,12 @@ inline constexpr uint32_t kCostumeGarments[67] = {
     0x2A0432A6u, // costumebondage_mr1_000_compression_ws00_full
     0x2B6DD336u, // scuppergarmentdemon_fr1_000_regular_ws00_full
     0x356158CAu, // scuppergarmentdemon_fr1_000_regular_ws00_full
+    0x3D0A46AFu, // cs_ghost_hatflatcap_mr1_000_regular_ws00_full
     0x408405AAu, // costumeanimal_mr1_004_regular_ws00_full
+    0x44C69C15u, // cs_ghost_tshirtpolo_mr1_000_regular_oc_tu_short_full
     0x4B591157u, // scupperaccsgeneric_mr1_002_regular_ws00_full
     0x4BE3A864u, // costumebondage_mr1_000_compression_ws00_full
+    0x4DC56633u, // cs_ghost_pantschinos_mr1_000_slim_mw_long_full
     0x4E0FCD93u, // schornsdemon_mr1_002_regular_ws00_full
     0x566C6919u, // schornsdemon_mr1_000_regular_ws00_full
     0x5D13B2ADu, // scloweraccsdemon_fr1_002_regular_ws00_full
@@ -47,14 +52,18 @@ inline constexpr uint32_t kCostumeGarments[67] = {
     0x759D771Du, // schornsdemon_fr1_001_regular_ws00_full
     0x8164FD58u, // scloweraccsdemon_mr1_000_regular_ws00_full
     0x8175868Du, // costumebondage_mr1_000_compression_ws00_full
+    0x83281B06u, // cs_ghost_pantsdress_mr1_000_loose_mw_long_full
     0x83350801u, // costumeanimal_mr1_000_regular_ws00_full
     0x85AAF5D4u, // scupperaccsdemon_fr1_002_regular_ws00_full
+    0x876A5BE5u, // cs_ghost_pantschinos_mr1_000_slim_mw_long_full
     0x8A8F4553u, // costumetail_mr1_000_compression_ws00_full
     0x8F6CE9D7u, // costumeanimal_mr1_005_regular_ws00_full
+    0x91A8C587u, // cs_ghost_jacketsuit_mr1_000_regular_o_hl_long_full
     0x94AC1A28u, // costumetail_mr1_000_compression_ws00_full
     0x9851D678u, // schelmetdemon_mr1_000_regular_ws00_full
     0x9B850E63u, // scupperaccsgeneric_mr1_002_regular_ws00_full
     0xA00F22DFu, // sc_boss_demon_scmouth_mr1_000_full
+    0xA6C62EA5u, // cs_ghost_tshirtpolo_mr1_000_regular_oc_tu_short_full
     0xACD0ED1Cu, // scupperaccsgeneric_mr1_002_regular_ws00_full
     0xAE55C064u, // costumeanimal_mr1_000_regular_ws00_full
     0xB2F0A042u, // scupperaccsdemon_mr1_001_regular_ws00_full
@@ -68,11 +77,14 @@ inline constexpr uint32_t kCostumeGarments[67] = {
     0xC98F25B5u, // costumebondage_mr1_000_compression_ws00_full
     0xCB7AEB0Du, // cs_ghost_schelmetgeneric_mr1_001_regular_ws00_full
     0xCE9550BFu, // schelmetdemon_mr1_000_regular_ws00_full
+    0xD5763C78u, // cs_ghost_pantsdress_mr1_000_loose_mw_long_full
     0xDFAFF2F4u, // schelmetdemon_mr1_001_regular_ws00_full
     0xE1290424u, // scupperaccsgeneric_mr1_004_regular_ws00_full
     0xE5707CFFu, // schornsdemon_mr1_002_regular_ws00_full
     0xE6335AD8u, // scupperaccsgeneric_mr1_003_regular_ws00_full
+    0xEAB8D996u, // cs_ghost_jacketsuit_mr1_000_regular_o_hl_long_full
     0xEB5266F8u, // schelmetgeneric_fr1_000_regular_ws00_full
+    0xF011286Bu, // cs_mister_mangrove_skirtcustom_mr1_000_regular_mw_mid_full
     0xF256DE1Eu, // scloweraccsdemon_mr1_003_regular_ws00_full
     0xF4325C39u, // scupperaccsdemon_mr1_003_regular_ws00_full
     0xF47D9F12u, // scupperaccsgeneric_fr1_000_regular_ws00_full
