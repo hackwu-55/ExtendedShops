@@ -134,9 +134,10 @@ store. NPC styles load when the shop shows them, so a new tab can take a few sec
 > If the mod does not appear in the game, see [Troubleshooting](#troubleshooting).
 
 > [!NOTE]
-> **Virus scanner warnings.** A few scanners flag `ExtendedShops-Setup-<version>.exe` and the uninstaller. At our last
-> check these were Microsoft Defender (a machine-learning hit, the name ends in `!ml`), SecureAge and Skyhigh. All of
-> them were heuristic: the scanner judges how a program behaves and has not recognised known malware. The setup
+> **Virus scanner warnings.** A few scanners flag the setup, the uninstaller or the mod's own files. At our last check
+> (1.3.4) these were Bkav, Trapmine, Skyhigh and APEX, one or two of about 70 scanners per file. For earlier versions
+> Microsoft Defender (a machine-learning hit, the name ends in `!ml`) and SecureAge reported something too.
+> We regard all of them as heuristic: the scanner judges how a program looks and behaves. The setup
 > carries other programs inside it, writes them into your runner folder and can download VISE from GitHub, and the
 > uninstaller deletes itself at the end. It also isn't code-signed, so Windows SmartScreen may ask before it starts.
 >

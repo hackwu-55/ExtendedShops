@@ -139,10 +139,11 @@ Sekunden dauern, bis ein neuer Tab vollständig ist.
 > Wenn der Mod im Spiel nicht erscheint, siehe [Hilfe bei Problemen](#hilfe).
 
 > [!NOTE]
-> **Virenscanner-Warnungen.** Einzelne Scanner schlagen bei `ExtendedShops-Setup-<version>.exe` und beim Uninstaller
-> an. Bei unserer letzten Prüfung waren das Microsoft Defender (ein Machine-Learning-Treffer, der Name endet auf
-> `!ml`), SecureAge und Skyhigh. Alle Treffer waren heuristisch: Der Scanner bewertet, wie sich ein Programm verhält,
-> und hat keine bekannte Schadsoftware erkannt. Das Setup enthält andere Programme, schreibt sie in deinen
+> **Virenscanner-Warnungen.** Einzelne Scanner schlagen beim Setup, beim Uninstaller oder bei Dateien des Mods an. Bei
+> unserer letzten Prüfung (1.3.4) waren das Bkav, Trapmine, Skyhigh und APEX, ein oder zwei von rund 70 Scannern pro
+> Datei. Bei früheren Versionen meldeten auch Microsoft Defender (ein Machine-Learning-Treffer, der Name endet auf
+> `!ml`) und SecureAge etwas. Wir halten alle Treffer für heuristisch: Der Scanner bewertet, wie ein Programm aussieht
+> und sich verhält. Das Setup enthält andere Programme, schreibt sie in deinen
 > Runner-Ordner und kann VISE von GitHub laden, und der Uninstaller löscht sich am Ende selbst. Außerdem ist es nicht
 > signiert, deshalb kann Windows SmartScreen vor dem Start nachfragen.
 >
