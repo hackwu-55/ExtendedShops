@@ -871,7 +871,7 @@ selection differs between stores. 247 and most gift shops and gun stores then se
 
 You can open the menu in three ways:
 
-- Open the pause menu and choose **ExtendedShops**. This needs VISE 0.9.8 or newer.
+- Open the pause menu and choose **ExtendedShops**. This needs VISE 0.9.8 or newer (Larp More Better 0.9: 1.1.0).
 - Press <kbd>Ctrl</kbd> + <kbd>M</kbd>, or hold <kbd>R3</kbd> and press D-pad right.
 - Press <kbd>F4</kbd> (vise-menu) and choose **ExtendedShops**.
 
@@ -1420,7 +1420,7 @@ program is in the subfolder `target\release`.
 ### ExtendedShops is missing from the pause menu
 
 Open the menu with <kbd>Ctrl</kbd> + <kbd>M</kbd> or <kbd>R3</kbd> + D-pad right. The pause menu row needs VISE 0.9.8 or
-newer. On Larp More Better 0.9 VISE 1.0.1 cannot add it yet: it comes back with an update of VISE.
+newer, on Larp More Better 0.9 VISE 1.1.0 or newer. The Setup updates VISE.
 
 ### Shops and styles
 

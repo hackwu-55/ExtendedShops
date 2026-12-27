@@ -18,8 +18,8 @@ entry of their own: what they change waits under [Unreleased] for the next relea
 - Fixed masks, hats and glasses that came back after they were taken off
 - The tattoo studio ties back Jason's or Lucia's own hairstyle
 - The mod starts on Larp More Better 0.9, Anachronic and other runners based on Hustler
-- Note for Larp More Better 0.9: the pause menu row "ExtendedShops" is missing until VISE is updated. Open the menu
-  with Ctrl + M or R3 + D-pad right
+- On Larp More Better 0.9 update VISE to 1.1.0 as well (the Setup does it): it brings the pause menu row
+  "ExtendedShops" back
 - Needs VISE 0.9.8 or newer
 
 Restart needed: yes
@@ -161,10 +161,10 @@ Restart needed: yes
     </details>
   - <details><summary>Fixed the mod switching itself off on Larp More Better 0.9</summary>
     <sub><i>This version loads mods from the folder of the new larp.exe, no longer from <code>bin</code>. Run the Setup
-    once more, it finds the new folder. VISE 1.0.1 cannot add its pause menu rows there yet, so "ExtendedShops" is
-    missing from the pause menu until VISE is updated. The menu opens with Ctrl + M or R3 + D-pad right.</i></sub>
-    <br><sub><i>VISE 1.0.1 does not notice there when the game saves or loads either. Until it does, the mod keeps its
-    part of each save (styles worn, wardrobe outfits, Play as) by itself.</i></sub>
+    once more, it finds the new folder. The pause menu row "ExtendedShops" needs VISE 1.1.0
+    there. The menu also opens with Ctrl + M or R3 + D-pad right.</i></sub>
+    <br><sub><i>VISE 1.0.1 does not notice there when the game saves or loads. With it the mod keeps its part of each
+    save (styles worn, wardrobe outfits, Play as) by itself.</i></sub>
     </details>
   - Fixed imported characters of Modmee being blocked
 
