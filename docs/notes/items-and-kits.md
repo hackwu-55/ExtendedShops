@@ -302,3 +302,12 @@ written as `<model base>__<hash>.strands` when a known part of that model covers
   took the place of his `025F155A` and `5D08BCE5`; `keep_own_face_with_game_makeup` puts his back.
   The shops leave such an NPC style out (`game_item_of_kit`, `shop/style_copies.cpp`); all shop
   items were asked for their kits, these three pairs are the whole list.
+
+## What is worn together: the garment category
+- A garment's category is the property `D4A5BD74` of its kit in the way it is worn (`0x3E49490`: out, store, kit, way),
+  else the category in the kit's record (+0x18). `0x2778000` adds the categories that come off for one, from a table by
+  category. The look build asks both, and so does `MISC::_GET_GARMENT_CATEGORY_AND_CONFLICTS` (`0x3EB1D10`; its third
+  argument has to be an array of a script, a null one crashes the game).
+- Game swimsuits name `6EA295D5` there, polos `B83A569E`; most T-shirts name none. Many NPC garments lack the property:
+  the swimsuit `07A0507C` and a T-shirt left each other on. `shop/garment_category.cpp` answers for them with the
+  category all game garments of the kind share (`generated/garment_categories.hpp`).

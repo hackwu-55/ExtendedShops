@@ -124,6 +124,7 @@ Restart needed: yes
   - Fixed the wardrobe refusing to save the current outfit ("You don't own all clothes") while Lucia wears a skirt
   - Fixed moments in which Jason or Lucia could stand there without clothes
   - Removed Nudist Crop Top 3, which was never visible
+  - Fixed NPC swimsuits staying on under a T-shirt or dress and showing through it
 - **Play as**
   - Fixed the lead standing at a clothing rack without a top while a piece is being fitted: the worn one stays on
   - Fixed "Show/Hide" at clothing racks (hide a jacket, wear shorts under a swimsuit) having no effect, and a hidden

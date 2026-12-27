@@ -55,6 +55,9 @@ bool is_hairstyle_headband(uint32_t key);
 bool is_footwear(uint32_t kit);
 // The game garment whose item records an NPC garment copies, 0 = none.
 uint32_t garment_template(uint32_t key);
+// The garment category (what is worn together, shop/garment_category.hpp) every game garment of an NPC garment's kind
+// has; 0: not an NPC garment, or its kind has no common one.
+uint32_t garment_category_of_kind(uint32_t key);
 // Every NPC garment and its template, sorted by key (for the item tables).
 struct GarmentPair {
     uint32_t key;

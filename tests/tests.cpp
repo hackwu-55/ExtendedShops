@@ -827,6 +827,15 @@ void garments_left_out_of_racks_stay_items()
     CHECK(is_npc_garment(0x4A0273B1u) && is_left_out_of_racks(0x4A0273B1u) && garment_drawn_for(0x4A0273B1u) == 0);
 }
 
+// An NPC swimsuit without a garment category of its own is worn like every game swimsuit (2026-12-27: it stayed on
+// under a T-shirt); where the game's garments of a kind differ, and for its own garments, nothing is made up.
+void npc_garments_take_the_category_of_their_kind()
+{
+    CHECK(garment_category_of_kind(0x07A0507Cu) == 0x6EA295D5u && garment_category_of_kind(0x1F433B2Cu) == 0x6EA295D5u);
+    CHECK(garment_category_of_kind(0x9ED1CC66u) == 0 && garment_category_of_kind(0) == 0);
+    CHECK(is_npc_garment(0x0013BAB1u) && garment_category_of_kind(0x0013BAB1u) == 0); // a crew-neck T-shirt
+}
+
 // Three kits of a store: an own hairstyle without parts, its base with the open and the tied hair, one that has no
 // tied-back state.
 struct HairStore {
@@ -4071,6 +4080,7 @@ int main()
     shop_ranges_know_every_list_and_garment_kind();
     own_range_survives_the_ini();
     garments_left_out_of_racks_stay_items();
+    npc_garments_take_the_category_of_their_kind();
     garments_without_colour_are_drawn_in_another_way();
     a_stand_in_colour_holds_no_npc_style();
     a_hairstyle_has_its_own_tied_state();

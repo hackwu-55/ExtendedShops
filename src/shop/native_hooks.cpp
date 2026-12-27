@@ -10,6 +10,7 @@
 #include "shop/garment_racks.hpp"
 #include "shop/item_lookup_stub.hpp"
 #include "shop/look_booking.hpp"
+#include "shop/garment_category.hpp"
 #include "shop/look_booking_hook.hpp"
 #include "shop/npc_garments.hpp"
 #include "shop/rack_overview.hpp"
@@ -829,6 +830,7 @@ HookReport install_hooks(uintptr_t image_base, StyleRules& rules, void (*log)(co
     // Always: a saved game read before the start thread extended the item tables would lose its NPC styles.
     hook_item_def_lookup(image_base, r);
     r.count(hook_look_booking(image_base, r.details));
+    r.count(hook_garment_category(image_base, r.details));
     // How the game's process ends: a close is told from a crash for the body fit guard (game/process_end.hpp)
     r.count(hook_process_end(r.details));
     // 1.1.3: the per-character copies' lookups and the kit swap at the look build (fit/copies.hpp)

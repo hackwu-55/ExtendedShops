@@ -10,6 +10,7 @@
 #include "game/log.hpp"
 #include "game/other_mods.hpp"
 #include "game/safe_lock.hpp"
+#include "generated/garment_categories.hpp"
 #include "generated/garment_copies.hpp"
 #include "generated/garment_groups.hpp"
 #include "generated/jacket_rack_places.hpp"
@@ -296,6 +297,16 @@ uint32_t garment_template(uint32_t key)
 {
     const NpcGarment* g = find_garment(key);
     return g ? g->tmpl : 0;
+}
+
+uint32_t garment_category_of_kind(uint32_t key)
+{
+    const NpcGarment* g = find_garment(key);
+    if (!g)
+        return 0;
+    const auto* const at = std::find_if(std::begin(kKindGarmentCategories), std::end(kKindGarmentCategories),
+                                        [&](const KindGarmentCategory& k) { return k.kind == g->kind; });
+    return at != std::end(kKindGarmentCategories) ? at->category : 0;
 }
 
 const std::vector<GarmentPair>& garment_pairs()
