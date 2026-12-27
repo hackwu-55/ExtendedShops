@@ -401,7 +401,7 @@ bool draw_layered_model_from_copy(const CopyList& list, uint8_t* part, int rig, 
     return true;
 }
 
-// ---- the sleeves of a tight shirt under another garment (fit/tight_shirt_sleeves.hpp) -------------------------------
+// ---- what shows of a shirt under another garment (fit/tight_shirt_sleeves.hpp) ------------------------------------
 std::vector<HiddenZones> hidden_zones_of(const uint8_t* part)
 {
     uint64_t list_at = 0;
@@ -416,9 +416,9 @@ std::vector<HiddenZones> hidden_zones_of(const uint8_t* part)
     return list;
 }
 
-// The part's list of hidden zones with an entry for tight shirts, in memory of the mod: the game's array has no room for
-// one more, and it frees what it allocated.
-bool add_tight_shirt_zones_to_part(uint8_t* part)
+// The part's list of hidden zones with what is missing for shirts, in memory of the mod: the game's array has no room
+// for one more entry, and it frees what it allocated.
+bool complete_shirt_zones_of_part(uint8_t* part)
 {
     static SafeMutex mutex;
     static std::map<std::vector<uint8_t>, uint8_t*> own_lists; // by what is in them: lasting memory, made once each
@@ -427,7 +427,7 @@ bool add_tight_shirt_zones_to_part(uint8_t* part)
     std::vector<HiddenZones> list = hidden_zones_of(part);
     uint16_t count = 0;
     std::memcpy(&count, part + 0x68, 2);
-    if (list.size() != count || !add_tight_shirt_zones(own_layer, list)) // a list that cannot be read stays
+    if (list.size() != count || !complete_shirt_zones(own_layer, list)) // a list that cannot be read stays
         return false;
     const auto* const bytes = reinterpret_cast<const uint8_t*>(list.data());
     const std::vector<uint8_t> content(bytes, bytes + list.size() * sizeof(HiddenZones));
@@ -446,13 +446,13 @@ bool add_tight_shirt_zones_to_part(uint8_t* part)
     return true;
 }
 
-uint8_t* make_record_with_tight_shirt_zones(uint32_t kit, const uint8_t* game)
+uint8_t* make_record_with_shirt_zones(uint32_t kit, const uint8_t* game)
 {
     const std::vector<uint8_t> parts = parts_of_record(game);
     std::vector<uint8_t> own_parts = parts;
     int added = 0;
     for (size_t at = 0; at < own_parts.size(); at += kPartSize)
-        added += add_tight_shirt_zones_to_part(own_parts.data() + at);
+        added += complete_shirt_zones_of_part(own_parts.data() + at);
     uint8_t* const own = added ? copy_game_record(game, kit) : nullptr;
     if (!own)
         return nullptr;
@@ -460,15 +460,14 @@ uint8_t* make_record_with_tight_shirt_zones(uint32_t kit, const uint8_t* game)
     std::memcpy(&parts_at, own + 0x10, 8);
     std::memcpy(reinterpret_cast<void*>(uintptr_t(parts_at)), own_parts.data(), own_parts.size());
     char line[140];
-    std::snprintf(line, sizeof line, "copies: kit %08X: %d parts say which sleeves of a tight shirt show under them",
-                  kit, added);
+    std::snprintf(line, sizeof line, "copies: kit %08X: %d parts say what of a shirt shows under them", kit, added);
     log_write(LogLevel::Info, LogArea::Fit, nullptr, line);
     return own;
 }
 
-// A garment without an entry for tight shirts gets a record that has one, under the same name: nothing that names kits
-// sees a difference. nullptr: the game's record stays.
-uint8_t* record_with_tight_shirt_zones(uint32_t store, uint32_t kit, const uint8_t* game)
+// A garment whose zones of shirts are incomplete gets a record with complete ones, under the same name: nothing that
+// names kits sees a difference. nullptr: the game's record stays.
+uint8_t* record_with_shirt_zones(uint32_t store, uint32_t kit, const uint8_t* game)
 {
     struct Made {
         uint8_t seen[kRecordSize];
@@ -487,7 +486,7 @@ uint8_t* record_with_tight_shirt_zones(uint32_t store, uint32_t kit, const uint8
     const uint64_t key = uint64_t(store) << 32 | kit;
     if (const auto it = made.find(key); it != made.end() && !std::memcmp(it->second.seen, now.seen, kRecordSize))
         return it->second.own;
-    now.own = make_record_with_tight_shirt_zones(kit, game);
+    now.own = make_record_with_shirt_zones(kit, game);
     made[key] = now;
     return now.own;
 }
@@ -810,7 +809,7 @@ uint8_t* make_own_record(const CopyList& list, uint32_t store, uint32_t kit, int
         if (!read_record(reinterpret_cast<const uint8_t*>(parts), own_parts.size(), own_parts.data()))
             return nullptr;
         for (size_t at = 0; at < own_parts.size(); at += kPartSize)
-            add_tight_shirt_zones_to_part(own_parts.data() + at);
+            complete_shirt_zones_of_part(own_parts.data() + at);
         const auto model_at = [&](uint32_t i) {
             uint64_t model = 0;
             std::memcpy(&model, own_parts.data() + size_t(i) * kPartSize + 8, 8);
@@ -1544,7 +1543,7 @@ uint8_t* detour_kit_parts(uint32_t kit, uint32_t store)
     uint8_t* const parts = g_orig_kit_parts(kit, store);
     if (!parts)
         return nullptr;
-    uint8_t* const completed = record_with_tight_shirt_zones(store & 0xFF, kit, parts - kPartsInRecord);
+    uint8_t* const completed = record_with_shirt_zones(store & 0xFF, kit, parts - kPartsInRecord);
     return completed ? completed + kPartsInRecord : parts;
 }
 

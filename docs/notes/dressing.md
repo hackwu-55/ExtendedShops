@@ -279,6 +279,16 @@ before that build.
   stood out under the waistcoat, and it came through the turtleneck it lies 1 to 7 mm inside of. Their entry for
   T-shirts (`15793985`) is there; in most records with both, the two are the same. `fit/tight_shirt_sleeves.hpp` adds
   the entry in what `0x4EAB7F0` answers. In dev.4371 it was added in the look build only: no effect in the game.
+- Hem and short sleeves of a shirt below (2026-12-27, measured in the game's files). Hem: bands 4 and 5 in front, 21 and
+  22 at the back. T-shirts end at z -0.12 to -0.17 and hang out under a sweater, so its entry for them leaves 5 and 22;
+  a tight shirt ends at -0.06 to -0.09, inside the turtleneck (-0.12), and came through it while walking. The game's
+  crewneck `EC8FB62E` has both entries and hides the whole hem of the tight shirt. Copied from the T-shirts' entry, the
+  last band goes where the one above it is hidden: nothing opens, the garment reaches down to where that band begins.
+  Sleeves: the body's arms are zones 164 (wrist) to 177 (shoulder) and 204 to 217 of layer `B4D9D470`. Garments with
+  short sleeves hide 176 and 177 and leave 172 to 175 or more; nearly all leave the shirt's sleeves 13 (from the upper
+  arm, x 0.19). The hoodie `7666081C` (`hoodiepullover_mr1_009`, kit file only) hides all six with its hood up and leaves
+  the cuffs plain: over a long-sleeved shirt, which takes the arms off, it has no forearms. Short T-shirts have
+  no sleeve of band 13, so they do not change.
 - Collars (2026-12-27, measured in the game's files): the collar of `sweatshirtturtleneck_mr1_000` hangs whole on bones
   of its own at the lower neck (`GM_U01_C_Neck1_*`), the skin at that height (z 0.58 to 0.62) up to 79 % on `BM_Head`.
   The skin turns with the head, the collar does not, and Jason has 1.5 to 2.2 mm of room there (the head base 3.6 to 7):
