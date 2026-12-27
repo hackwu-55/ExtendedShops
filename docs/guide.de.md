@@ -64,7 +64,8 @@ der Mod innen funktioniert. Die [README](README.de.md) ist die Kurzfassung. Im
 |---|---|---|
 | **Larp More Better** | Ja, 0.9.1 mit VISE 1.1.0 | Version 0.9 lädt Mods aus dem Ordner mit der `larp.exe`, frühere Versionen aus `bin`. Starte das Setup noch einmal, wenn du von einer früheren Version aktualisierst. Die Zeile im Pause-Menü braucht VISE 1.1.0 oder neuer |
 | **LarpCity** | Ja, v1.4-rc.1, zuletzt mit ExtendedShops 1.3.0 | Mods liegen im Ordner `bin`. Der Mod steht still, solange das Pause-Menü offen ist. Wählst du sein Menü dort aus, kann es deshalb einen Moment später aufgehen |
-| **Vodka** | Nicht mehr, zuletzt 0.7.6 mit ExtendedShops 1.3.2 | Mods liegen neben der `vodka.exe`. Forks von Vodka sind ungetestet |
+| **Vodka Continued** | Ja, 1.1.2 mit VISE 1.1.0 und ExtendedShops 1.3.4 | Er führt den eingestellten Runner Vodka fort. Mods liegen im Ordner mit der `vodka-continued.exe` |
+| **Vodka** | Nicht mehr, zuletzt 0.7.6 mit ExtendedShops 1.3.2 | Mods liegen neben der `vodka.exe`. Andere Forks von Vodka sind ungetestet |
 | **Anachronic** und andere auf Basis von **Hustler** | Nein | Sie brauchen ExtendedShops 1.3.3 und VISE 1.0.0 oder neuer |
 | **Coroq**, **Kelvaroq** | Nein | VISE ist dort ein Script-Hook in einem eigenen Ordner. Entpacke den Download VISE-Kelvaroq, füge seine `vise_kelvaroq_hook.dll` im Tab Mods des Runners hinzu und wähle dann diesen Ordner im Setup. Das Setup installiert und aktualisiert VISE dort nicht |
 | **PengVIn** (Linux) | Nein | Die [Portierung für PengVIn](https://git.gtahub.st/pengvin-community/pengvin-community-mods) macht dessen Community. Bitte melde Probleme damit dort |
