@@ -311,3 +311,10 @@ written as `<model base>__<hash>.strands` when a known part of that model covers
 - Game swimsuits name `6EA295D5` there, polos `B83A569E`; most T-shirts name none. Many NPC garments lack the property:
   the swimsuit `07A0507C` and a T-shirt left each other on. `shop/garment_category.cpp` answers for them with the
   category all game garments of the kind share (`generated/garment_categories.hpp`).
+- The table of what comes off is in `kit_settings.zmt` (2069 categories, 40-byte entries of block type `0x108`: category,
+  count at +0x10, list at +0x18). The motocross suit is worn as a whole there: chest guard `84FA8D2E`, jersey `54FC4306`,
+  trousers `0E825D83` and boots `BC4489B3` each take off 233 categories, tops, trousers and shoes included. So the look
+  build refused the chest guard `078920DD` beside the lead's trousers (answer 0, all 28 times in one visit, no other tile),
+  the store put no look on, and the mod's dressing in place took all other clothes off: Jason stood there naked
+  (2026-12-27, 1.3.5-dev.4364). NPC garments with such a category go by the one in their kit's record (armour
+  `F8BB65BE`: takes off armour and coats only).

@@ -267,6 +267,16 @@ uint32_t garment_category_of_kind(uint32_t key)
     return at != std::end(kKindGarmentCategories) ? at->category : 0;
 }
 
+bool is_whole_outfit_category(uint32_t category)
+{
+    return std::binary_search(std::begin(kWholeOutfitCategories), std::end(kWholeOutfitCategories), category);
+}
+
+uint32_t garment_category_worn(uint32_t key, uint32_t own)
+{
+    return own && !is_whole_outfit_category(own) ? own : garment_category_of_kind(key);
+}
+
 const std::vector<GarmentPair>& garment_pairs()
 {
     static const auto pairs = [] {

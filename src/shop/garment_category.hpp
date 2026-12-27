@@ -9,6 +9,8 @@
 // the category in their record says nothing about other clothes: the swimsuit 07A0507C stayed on under a T-shirt and
 // shone through it, a game swimsuit and a T-shirt take each other off (2026-12-27). They get the category their game
 // garments have; engine and scripts both ask the function hooked here.
+// The pieces of the motocross suit name categories that take off everything but the suit: the chest guard 078920DD left
+// Jason naked at a rack (2026-12-27). As single pieces they go by the category in their kit's record.
 #pragma once
 
 #include <cstdint>

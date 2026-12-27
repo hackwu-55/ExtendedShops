@@ -835,6 +835,23 @@ void npc_garments_take_the_category_of_their_kind()
     CHECK(is_npc_garment(0x0013BAB1u) && garment_category_of_kind(0x0013BAB1u) == 0); // a crew-neck T-shirt
 }
 
+// A chest guard, jersey, trousers or boots of the motocross suit take off all other clothes by their own category: the
+// lead stood naked at the rack in the chest guard 078920DD (2026-12-27). Sold singly, they go by their kit's record.
+void a_piece_of_a_whole_outfit_undresses_nobody()
+{
+    for (uint32_t suit : {0x84FA8D2Eu, 0x54FC4306u, 0x0E825D83u, 0xBC4489B3u})
+        for (uint32_t kit : {0x078920DDu, 0x5B399CCCu, 0xF74E77EFu, 0xA6D82181u}) {
+            CHECK(is_npc_garment(kit));
+            CHECK(!is_whole_outfit_category(garment_category_worn(kit, suit)));
+        }
+    CHECK(garment_category_worn(0x078920DDu, 0x84FA8D2Eu) == 0);           // its record's: armour, over any clothes
+    CHECK(garment_category_worn(0x078920DDu, 0xE3B7EC17u) == 0xE3B7EC17u); // any other own one stays
+    CHECK(garment_category_worn(0x07A0507Cu, 0) == 0x6EA295D5u);
+    // Trousers, dresses and whole-body suits take off what they cover
+    for (uint32_t category : {0u, 0x1D4C528Au, 0xE067789Fu, 0xAC82AD6Bu, 0x596DBAB8u, 0x6EA295D5u})
+        CHECK(!is_whole_outfit_category(category));
+}
+
 // Three kits of a store: an own hairstyle without parts, its base with the open and the tied hair, one that has no
 // tied-back state.
 struct HairStore {
@@ -4202,6 +4219,7 @@ int main()
     own_range_survives_the_ini();
     garments_left_out_of_racks_stay_items();
     npc_garments_take_the_category_of_their_kind();
+    a_piece_of_a_whole_outfit_undresses_nobody();
     garments_without_colour_are_drawn_in_another_way();
     a_stand_in_colour_holds_no_npc_style();
     a_hairstyle_has_its_own_tied_state();
