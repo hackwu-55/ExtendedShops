@@ -15,6 +15,7 @@ src/game/model_hash.cpp
 src/plugin/release_info.cpp
 src/plugin/update_test_source.cpp
 src/ui/markdown.cpp
+src/ui/pad_press.cpp
 src/dev/recorder_filter.cpp
 src/plugin/install_check_lists.cpp
 src/shop/item_lookup_stub.cpp

@@ -67,6 +67,7 @@
 #include "styles/kept_lists.hpp"
 #include "styles/look_backup_file.hpp"
 #include "game/own_save_blobs.hpp"
+#include "ui/pad_press.hpp"
 #include "ui/pad_reading_table.hpp"
 #include "styles/play_as_picks.hpp"
 #include "game/game_image.hpp"
@@ -2589,6 +2590,67 @@ void the_pad_reading_table_is_told_by_its_form()
     CHECK(!extshops::is_pad_reading_table(table, is_code));
 }
 
+// A runner's reading as pad_press.cpp looks for it in the program: a key held and the pad's Menu button down
+struct FakePad {
+    uint32_t buttons;
+    float axes[6];
+};
+void reading_part_a() {}
+void reading_part_b() {}
+uint32_t no_answer(void*) { return 0; }
+uint32_t one_key(void*) { return 1; }
+uint32_t key_held(void*, uint32_t, void*) { return 1; }
+bool pad_state(void*, FakePad* s)
+{
+    *s = FakePad{1, {0.5f, 0, 0, 0, 0, 1.0f}};
+    return true;
+}
+// Typed places, so that the table is a constant of the program as a runner's is
+struct FakeReading {
+    void (*first[3])();
+    void (*others[4])();
+    uint32_t (*no[7])(void*);
+    uint32_t (*key_count)(void*);
+    uint32_t (*key_state)(void*, uint32_t, void*);
+    uint32_t (*no_more[6])(void*);
+    bool (*gamepad_state)(void*, FakePad*);
+    uint32_t (*last[2])(void*);
+};
+static_assert(sizeof(FakeReading) == extshops::kReadingMethods * sizeof(uintptr_t));
+extern constinit const FakeReading kFakeReading;
+constinit const FakeReading kFakeReading{{reading_part_a, reading_part_a, reading_part_a},
+                                         {reading_part_b, reading_part_b, reading_part_b, reading_part_b},
+                                         {no_answer, no_answer, no_answer, no_answer, no_answer, no_answer, no_answer},
+                                         one_key,
+                                         key_held,
+                                         {no_answer, no_answer, no_answer, no_answer, no_answer, no_answer},
+                                         pad_state,
+                                         {no_answer, no_answer}};
+
+// While the mod's window is open the game reads no key and no button, but still a press the mod makes; after that the
+// runner's own answers are back in its table.
+void an_open_window_hides_pad_and_keys_from_the_game()
+{
+    const volatile FakeReading& table = kFakeReading; // read anew each time: the mod changes it
+    const auto keys = [&] { return table.key_count(nullptr); };
+    const auto held = [&] { return table.key_state(nullptr, 4, nullptr); };
+    const auto pad = [&] {
+        FakePad s{};
+        CHECK(table.gamepad_state(nullptr, &s));
+        return s;
+    };
+    CHECK(keys() == 1 && held() == 1 && pad().buttons == 1);
+    extshops::hide_input_from_game(true);
+    CHECK(keys() == 0 && held() == 0 && pad().buttons == 0 && pad().axes[0] == 0.0f && pad().axes[5] == 0.0f);
+    CHECK(extshops::pad_press(VK_UP));
+    CHECK(pad().buttons == 0x40);
+    extshops::pad_release();
+    CHECK(pad().buttons == 0);
+    extshops::hide_input_from_game(false);
+    CHECK(keys() == 1 && held() == 1 && pad().buttons == 1);
+    CHECK(table.key_count == one_key && table.key_state == key_held && table.gamepad_state == pad_state);
+}
+
 // "New Game" reads no save: nothing of the one before may go into the new story, and that save loaded again is a new
 // load with its own blobs.
 void a_new_story_takes_nothing_of_the_save_before()
@@ -4142,6 +4204,7 @@ int main()
     own_save_blobs_follow_the_loaded_save();
     a_new_story_takes_nothing_of_the_save_before();
     the_pad_reading_table_is_told_by_its_form();
+    an_open_window_hides_pad_and_keys_from_the_game();
     own_save_blobs_survive_a_hot_reload();
     men_seldom_get_long_hair();
     npc_garments_cost_what_their_kind_costs();

@@ -115,6 +115,7 @@ Restart needed: yes
     <sub><i>On some runners Windows enlarged them when the display scale was above 100 %.</i></sub>
     </details>
   - Fixed the pause menu staying open under the mod menu in Larp More Better
+  - Fixed Esc in the mod menu also opening the pause menu in Larp More Better 0.9
   - <details><summary>Fixed the mod missing from the pause menu when other mods take all rows there</summary>
     <sub><i>There is room for four. If they are taken, ExtendedShops is found under "VISE Plugins".</i></sub>
     </details>

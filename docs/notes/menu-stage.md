@@ -37,6 +37,13 @@ What the game did when the mod menu put the character in its middle.
 
 ## Keys (2026-12-23)
 
+- Larp More Better 0.9 (2026-12-27, read from `larp_runtime.dll` 0.9.1): the runner's code is in that library, and
+  `larp.exe` imports no `GetAsyncKeyState`, so the key filter on the program's imports finds nothing (`ui.log`:
+  "GetAsyncKeyState no, GetKeyState no"). The library polls keys and raw input itself (`+0x11E020`) and puts them into the
+  reading it hands the game (`+0x130370`; Esc is bound to the pad's Menu button). While the mod's window is open the mod
+  answers the game's three questions to a reading: slot 14 key count, 15 key state, 22 gamepad state
+  (`ui/pad_press.cpp`).
+
 - The pad's mask does not stop the keyboard: the runners make a pad of it themselves through `GetAsyncKeyState`. A
   panel of the mod that uses keys must hide them there too (`gui_hide_panel_keys`), or arrow up also opens the phone
   and Esc the pause menu.
