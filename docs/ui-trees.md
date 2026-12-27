@@ -49,9 +49,11 @@ scroll bar container's `height` leaf is moved (relinked) under it (trading conte
 `CONTENT_MODE_RAW`. `64` lets up and down go to the tile below (with it the mod's NPC hairstyle variants are its own groups, not the
 game's, and step with Page Up / Down, on a controller with the hold button + D-pad down: the game's variant tiles
 keep up / down to themselves): the row's navigable behaviour has only
-`NAV_FLAGS_INSTANT_SCROLL_ON_FOCUS_HINT`, the game's grid `NAV_FLAGS_WRAPPING_Y` (written over it in place). `128` gives
-the description and counter grid above the row (`GRD_Description_And_Counter_Container`) the grid's width plus 720 (at
-most the row's 1432), so the counter stands clear of the longest name. `256` renames the row's `hScrollBarVisibility` to `vScrollBarVisibility` (same length and text, hash
+`NAV_FLAGS_INSTANT_SCROLL_ON_FOCUS_HINT`, the game's grid `NAV_FLAGS_WRAPPING_Y` (written over it in place). `128` puts
+the counter (`PAN_Counter_Container`) beside the grid's last row: its box above the row gets the grid's width plus
+280, and the counter moves down by the grid's height plus 39 through a `bottomMargin` below zero, while its fixed
+`height` grows by as much so that name and price stay in place (the margin leaf is relinked from `SP_Stats`, which none
+of these shops shows; the counter cannot move into the row, whose content is a tree of its own). `256` renames the row's `hScrollBarVisibility` to `vScrollBarVisibility` (same length and text, hash
 `AAE66720`) instead of part `1`: without it the viewer did not scroll down, and the barber's list stopped at 19 of 51
 (round 12, 4 columns). Alone that left sideways scrolling on: one long row again and a stop (80000003) seconds later
 (round 13). So part `256` also turns it off with a second leaf the row lacks: the left arrow's numeric

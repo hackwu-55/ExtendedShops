@@ -306,8 +306,9 @@ Part of the [modding notes](../modding-notes.md) (GTA VI 1.0.2.1, RVAs in `game_
   0.9.1: table `+0x18A90B8`, one match), changed only while the button is held (`ui/pad_press.cpp`).
 - The key symbol in the name covered the number of the tile counter: the counter stands at the right edge of its box
   (`GRD_Description_And_Counter_Container`, narrowed for the grid), not behind the text, so no spaces in the text move
-  it (2026-12-27; the same place at a rack with a short line and at the barber with a long one). The box is wide
-  enough for the longest name now.
+  it (2026-12-27; the same place at a rack with a short line and at the barber with a long one). A box as wide as the
+  longest name put the number far from the grid, so it stands beside the grid's last row, at the bottom (part `128` in
+  `docs/ui-trees.md`).
 
 - The shop knows only the tile: the purchase books the tile's own hairstyle and dresses the player in it. The look is no
   help (the variant put into it right before `_ADD_INVENTORY_ITEM_TO_PED` did not show, dev.4267): the call's 4th
