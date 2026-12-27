@@ -18,11 +18,14 @@
 // left from the first crop top bound the last tile, a game item, and the 115 others not bound yet stopped counting).
 // It asks the same for the mod's garments, and a store with its own range says no to most of them (2026-12-27: 72 on a
 // jacket rack that showed 15, so its tiles read 9 11 12 23). A garment can hang on one rack and not on another.
+// Two stores can get the very same list: a game item seen bound in one and not sold by the next does not count there
+// (2026-12-27, dev.4377: five caps of the store before stood in front, the first garment read 1, the last 60 of 55).
 // A look tab's garments are in its rack's "All" too, and nothing is asked when the player changes the tab. A tab that
 // opens binds its tiles from its first: the first garment of a tab, bound without its neighbour in "All" bound before
 // it, is that tab opening (round 4223: CASUAL read 10 11 12 14 ...). Two other things bind a tab's first garment out of
 // turn in "All" (dev.4259: 7 8 9 read 1 2 3): a page that starts with it, where the focus has just moved to it (a tab
-// that opens binds its tiles 23 to 40 ms before the focus follows), and a purchase, which binds the garments anew.
+// that opens binds its tiles 23 to 40 ms before the focus follows), and a purchase, which binds the garments anew. The
+// press before the tiles tells these apart (tab_change.hpp).
 #pragma once
 
 #include <cstddef>
@@ -87,6 +90,7 @@ private:
     uint32_t place_in(View& v, uint32_t item);
     void forget_oldest();
     void count_places(View& v);
+    void forget_seen(uint32_t item);
     // 1 sold, 0 not, -1 the store was not asked
     int sold_in(const View& v, uint32_t entry) const;
     bool starts_with(const View& v, uint32_t item) const;

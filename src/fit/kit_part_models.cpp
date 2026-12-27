@@ -54,6 +54,14 @@ uint64_t layered_model_of(const uint8_t* part, ReadKitMemory read)
     return read_layered_model(part, read, layered) ? value_at<uint64_t>(layered.value + 8) : 0;
 }
 
+uint64_t model_under_a_jacket(uint64_t own, uint64_t layered)
+{
+    // Of all 397 pairs in the game's kit records the only one that swaps a dress for a top (docs/notes/dressing.md)
+    constexpr uint64_t kHospitalGown = 0x72E2F1D5DE34F073ull; // dresshospital_mr1_000_loose_mid_full
+    constexpr uint64_t kTShirtBelow = 0x8314631D587CF6C9ull;  // tshirtcrewneck_mr1_012_regular_cc_un_short_cull_00
+    return own == kHospitalGown && layered == kTShirtBelow ? own : layered;
+}
+
 std::vector<uint8_t> properties_with_layered_model(const uint8_t* part, uint64_t model, uint64_t at, ReadKitMemory read)
 {
     LayeredModel layered;

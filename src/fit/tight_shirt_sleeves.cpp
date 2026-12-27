@@ -30,6 +30,16 @@ constexpr int kArms[] = {164, 204};
 constexpr int kElbow = 8, kUpperArm = 12, kShoulder = 21;
 // The body's zones at the hips, all around: the lowest of the trunk
 constexpr int kHips[] = {40, 41, 42, 43, 46, 64, 65, 66, 74, 75, 76, 108, 109, 110};
+// A tight shirt's trunk above the hem and the body's zones it lies on (measured: the nearest skin of each point; the
+// collar is left out, it can be seen)
+struct TrunkPart {
+    int shirt;
+    std::vector<int> body;
+};
+const TrunkPart kTrunk[] = {{1, {5, 6, 7, 8, 16, 17, 18, 19, 20, 35, 36, 45}},     // chest, front
+                            {2, {35, 36, 37, 38, 39, 45, 50, 51, 53, 55, 56, 58}}, // belly, front
+                            {6, {19, 20, 21, 22, 45, 60, 61, 62, 229, 230}},       // ribs, sides
+                            {7, {51, 53, 56, 58, 62, 63, 64}}};                    // waist, sides
 
 bool hides(const HiddenZones& entry, int zone) { return entry.zones[size_t(zone) / 8] >> (zone % 8) & 1; }
 void hide(HiddenZones& entry, int zone) { entry.zones[size_t(zone) / 8] |= uint8_t(1u << (zone % 8)); }
@@ -92,6 +102,15 @@ HiddenZones tight_shirt_zones_from_body(const HiddenZones& body)
     return entry;
 }
 
+// Skin a garment takes off is covered whole, and so is the shirt lying on it: left in, its belly came through the front
+// of a buttoned uniform shirt.
+void hide_covered_trunk(HiddenZones& entry, const HiddenZones& body)
+{
+    for (const TrunkPart& part : kTrunk)
+        if (std::all_of(part.body.begin(), part.body.end(), [&](int zone) { return hides(body, zone); }))
+            hide(entry, part.shirt);
+}
+
 std::vector<HiddenZones>::iterator entry_of(std::vector<HiddenZones>& list, uint32_t layer)
 {
     return std::find_if(list.begin(), list.end(), [&](const HiddenZones& e) { return e.layer == layer; });
@@ -109,6 +128,8 @@ bool add_tight_shirt_zones(std::vector<HiddenZones>& list)
         added = tight_shirt_zones_from_body(*body);
     else
         show_only_sleeves(added, kSleeves[0]);
+    if (body != list.end())
+        hide_covered_trunk(added, *body);
     added.layer = kTightShirtLayer;
     const auto place =
         std::find_if(list.begin(), list.end(), [](const HiddenZones& e) { return e.layer > kTightShirtLayer; });

@@ -13,7 +13,8 @@ entry of their own: what they change waits under [Unreleased] for the next relea
 
 - <details><summary>Costumes are no longer on the clothing racks</summary>
   <sub><i>Animal, demon and hero costumes and their parts hung with the hoodies and bodysuits, and some were drawn
-  without a material. They come back once there is a fitting store for them. Pieces you already bought stay yours.</i></sub>
+  without a material. The clothes of ghosts from story scenes, which are partly invisible, went with them. They come
+  back once there is a fitting store for them. Pieces you already bought stay yours.</i></sub>
   </details>
 - <details><summary>Stores with their own range only sell NPC clothing that matches their style and brand</summary>
   <sub><i>For example in the preset Immersive. Eris only sells Eris designs and plain sportswear, gift shops
@@ -82,7 +83,10 @@ entry of their own: what they change waits under [Unreleased] for the next relea
     </details>
   - Fixed the key symbol of a hairstyle with variants covering the tile counter: it stands beside the last row now
   - Fixed gaps in the numbers on the tiles of a clothing rack when a store sells only what suits it
-  - Fixed wrong numbers on the tiles of a clothing rack after a purchase or a jump to its last page
+  - Fixed wrong numbers on the tiles of a clothing rack after a purchase, a jump to its last page or a visit to another
+    store
+  - Fixed worn NPC trousers missing in the preview of belts and holsters
+  - Fixed the hospital gown ending at the hips under a hoodie or jacket
   - Fixed Jason and Lucia standing at the rack without clothes in a chest guard or other motocross gear, or without
     trousers in socks, badges and other gear from the trouser racks
   - Fixed shower caps hanging with the swimsuits (now with the hats) and shoulder lights with the hats (now with the

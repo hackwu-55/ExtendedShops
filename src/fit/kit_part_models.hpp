@@ -23,6 +23,11 @@ using ReadKitMemory = bool (*)(const uint8_t* at, size_t size, void* out);
 // The model the part names for being worn under another garment, 0 when it names none
 uint64_t layered_model_of(const uint8_t* part, ReadKitMemory read);
 
+// Which model a garment of the model `own` is worn with under a jacket when its record names `layered`: that one, or its
+// own where the record is wrong. The hospital gown's names the T-shirt's (the game never puts a jacket over it): under a
+// hoodie the gown was gone from the hips down, with the trousers it had taken off (2026-12-27).
+uint64_t model_under_a_jacket(uint64_t own, uint64_t layered);
+
 // The part's own property list with `model` as its layered model, ready to be put at `at` (the list points into itself,
 // so it is good for that address only); empty when the part names no layered model. Its size does not depend on `at`.
 std::vector<uint8_t> properties_with_layered_model(const uint8_t* part, uint64_t model, uint64_t at,

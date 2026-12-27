@@ -168,10 +168,10 @@ bool is_player_confirm(const char* name)
 
 std::atomic<void (*)(bool)> g_press_told{nullptr}; // set by input_device_set_press_told
 
-void tell_press(bool moves_focus)
+void tell_press(bool tab_stays)
 {
     if (const auto told = g_press_told.load(std::memory_order_relaxed))
-        told(moves_focus);
+        told(tab_stays);
 }
 
 bool is_focus_move(const char* name)
@@ -180,9 +180,14 @@ bool is_focus_move(const char* name)
     return std::any_of(std::begin(kMoves), std::end(kMoves), [&](const char* m) { return !std::strcmp(name, m); });
 }
 
+bool leaves_the_tab(const char* name)
+{
+    return is_focus_move(name) || (is_player_confirm(name) && std::strncmp(name, "mouse", 5) != 0);
+}
+
 void note_press(const char* name)
 {
-    tell_press(is_focus_move(name));
+    tell_press(leaves_the_tab(name));
     std::lock_guard<std::mutex> g(g_trail_mutex);
     Press& p = g_trail[g_trail_n++ % 24];
     p.at = GetTickCount64();

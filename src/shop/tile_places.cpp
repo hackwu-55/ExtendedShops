@@ -182,6 +182,16 @@ void TilePlaces::note_stock(uint32_t item, bool sold, uint32_t asked_as)
         return;
     it->second = sold;
     ++stock_changes_;
+    if (!sold && in_views_.count(item))
+        forget_seen(item);
+}
+
+// A store that does not sell a game item shows no tile of it, whatever another store showed before
+void TilePlaces::forget_seen(uint32_t item)
+{
+    for (View& v : views_)
+        if (const int i = v.find(item); i >= 0 && v.state[i] == kGameSeen)
+            v.state[i] = kGameUnseen;
 }
 
 int TilePlaces::sold_in(const View& v, uint32_t entry) const

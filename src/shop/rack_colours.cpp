@@ -316,7 +316,9 @@ void put_missing_pieces_in(uint32_t coll, EntityHandle ped, std::array<uint32_t,
         const bool makes_room = std::find(out.begin(), out.end(), piece) != out.end() || piece == kit ||
                                 (top && (is_main_top(piece) || is_tank_top(piece))) ||
                                 (category && kit_category(piece) == category);
-        if (makes_room || is_npc_garment(piece) || std::find(worn.begin(), worn.end(), piece) != worn.end())
+        // The lead's own NPC trousers go back on too: under a belt tile after a trouser tile the ped stood there without
+        // (2026-12-27). Without its kit in the store a garment would only hide what is there.
+        if (makes_room || !kit_in_store_now(piece) || std::find(worn.begin(), worn.end(), piece) != worn.end())
             continue;
         insert_kit_with_tag(coll, piece, static_cast<uint32_t>(item >> 32));
         char line[120];
