@@ -517,18 +517,10 @@ void play_as_body_check_tick(const vise::Host& host, EntityHandle player, uint32
 void play_as_shop_ped_tick(const vise::Host& host, uint32_t model, bool loading);
 void met_characters_tick(EntityHandle player,
                          bool loading); // kept_styles_met.cpp: the list of characters and who is met
-// kept_styles_play_as_stance.cpp: how high the lead stands follows the factor written (copies of the lead's own
-// height factor, found by value up to three pointers from the ped, a little each tick).
-// lead_factors: the factors the copies may hold (the lead's own, the character's); `factor` goes into them.
-void stance_follow(EntityHandle ped, float factor, std::initializer_list<float> lead_factors);
-void stance_tick(bool loading);
 // kept_styles_play_as_pick.cpp: the pick of the PLAY AS page, one step per tick; its hidden ped across a hot reload.
 void play_as_pick_tick(const vise::Host& host, EntityHandle player, uint32_t model, bool loading);
 void play_as_pick_hand_over(std::vector<uint64_t>& out);
 size_t play_as_pick_take_over(const std::vector<uint64_t>& in);
-// the stance places the mod wrote (kept_styles_play_as_stance.cpp): place, then the factor's bits
-void stance_hand_over(std::vector<uint64_t>& out);
-size_t stance_take_over(const std::vector<uint64_t>& in);
 extern std::vector<uint32_t> g_put_on_anew; // taken off and put on anew by the dressing that g_verify_at looks at
 extern uint64_t g_verify_at;
 void load_backup_file();
