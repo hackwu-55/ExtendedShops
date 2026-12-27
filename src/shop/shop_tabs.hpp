@@ -68,6 +68,7 @@ constexpr uint32_t kNpcMoustacheColorTabNode = 0xE57D5A6Bu;
 constexpr uint32_t kNpcMakeupPageTabNode = 0xE57D5A71u; // + page - 12
 // NPC piercings by where they sit: kNpcPiercingTabNode holds the sets, these earrings, nose, lips, brows, other.
 constexpr uint32_t kNpcPiercingKindTabNode = 0xE57D5A78u; // + kind - 2
+constexpr uint32_t kBodyPiercingTabNode = 0xE57D5A7Du;    // the mod's own body piercings (fit/body_piercings.hpp)
 
 // Whether `key` is a tab of the mod's own in a row of tabs (the other character's tab goes behind them).
 constexpr bool is_mod_row_tab(uint32_t key)

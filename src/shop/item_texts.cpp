@@ -10,6 +10,7 @@
 #include "shop/item_texts.hpp"
 #include "shop/item_names.hpp"
 #include "shop/rack_overview.hpp"
+#include "fit/body_piercings.hpp"
 #include "fit/grill_colours.hpp"
 #include "shop/mod_actions.hpp"
 #include "shop/npc_garments.hpp"
@@ -54,6 +55,13 @@ constexpr uint32_t mix(uint32_t key)
     return h ? h : 1;
 }
 
+std::string body_piercing_name(const BodyPiercing& piercing)
+{
+    const std::string kind =
+        piercing.place == BodyPiercingPlace::Navel ? tr("Belly Button Piercing") : tr("Nipple Piercings");
+    return kind + " " + std::to_string(piercing.number);
+}
+
 // 1.1.0-dev.92 (2026-12-15): the mod's tabs of one kind of style are named after the kind.
 struct KindTabTitle {
     uint32_t tab;
@@ -84,6 +92,7 @@ constexpr KindTabTitle kKindTabTitles[] = {
     {kNpcPiercingKindTabNode + 2, tr_later("Lip Piercings")},
     {kNpcPiercingKindTabNode + 3, tr_later("Brow Piercings")},
     {kNpcPiercingKindTabNode + 4, tr_later("Other Piercings")},
+    {kBodyPiercingTabNode, tr_later("Body Piercings")},
     {kNpcHairColorTabNode, tr_later("Blonde")},
     {kNpcHairColourFamilyTabNode + 3, tr_later("Bleach Blonde")},
     {kNpcHairColourFamilyTabNode + 2, tr_later("Platinum")},
@@ -333,6 +342,11 @@ void item_texts_configure(const std::string& mod_name, const std::string& npc_ta
             if (const GrillColour* c = grill_colour_of(v.hash)) {
                 if (!later)
                     texts.push_back({mix(v.hash), c->name, {}}); // named, not numbered: no NPC style changes number
+                continue;
+            }
+            if (const BodyPiercing* const piercing = body_piercing_of(v.hash)) {
+                if (!later)
+                    texts.push_back({mix(v.hash), body_piercing_name(*piercing), {}}); // numbered on its own
                 continue;
             }
             const char* kind = style_kind_name(v.group, v.sub_page);

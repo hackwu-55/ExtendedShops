@@ -102,6 +102,7 @@ constexpr TabEntry kTabs[] = {
     {{7, "studio.lips", tr_later("Lips")}, kNpcPiercingKindTabNode + 2, nullptr},
     {{7, "studio.brow_piercings", tr_later("Brows")}, kNpcPiercingKindTabNode + 3, nullptr},
     {{7, "studio.piercings_other", tr_later("Other")}, kNpcPiercingKindTabNode + 4, nullptr},
+    {{7, "studio.body_piercings", tr_later("Body")}, kBodyPiercingTabNode, nullptr},
     {{8, "studio.grillz", tr_later("Grillz")}, kGrillzList, nullptr},
     {{9, "studio.other_character", tr_later("Other character's styles")}, 0, nullptr},
     {{10, "nails.finger", tr_later("Fingernails")}, kNpcNailsTabNode, nullptr},

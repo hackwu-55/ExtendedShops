@@ -27,10 +27,7 @@ bool is_piercing(uint32_t kit)
     return describe(kit, a) && a.group == StyleGroup::Piercings;
 }
 
-bool is_piercing_under_masks(uint32_t kit)
-{
-    return is_piercing(kit) && piercing_place(kit_category(kit)) == kPiercingSetCategory;
-}
+bool is_piercing_under_masks(uint32_t kit) { return is_piercing(kit) && place_of_kit(kit) == kPiercingSetCategory; }
 
 uint32_t worn_mask(const std::vector<uint32_t>& on)
 {

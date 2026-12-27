@@ -190,7 +190,7 @@ fn is_footwear(model: &str) -> bool {
 
 // Raised with every change of what the converter writes (the mod and the copies' names follow it). What changed
 // when is in the commits.
-const CONVERTER_BUILD: u32 = 1311;
+const CONVERTER_BUILD: u32 = 1312;
 // 1.2.2-dev.2091 (fit styles on demand, nobody waits at the start): a full run stops while the player is in a
 // shop menu or when the mod wants a style fitted while the strand pass runs, with this exit code; started again it goes
 // on where it stopped (journal, convert_running.txt). Meanwhile short runs fit the styles the player wears or looks at.
@@ -1090,13 +1090,28 @@ fn is_head_piece(name: &str) -> bool {
     })
 }
 
+/// Navel and breast piercings: small pieces on the body, not on the face. The two piercingsmulti sit on the breasts
+/// although their names are those of the face piercings.
+fn is_body_piercing(name: &str) -> bool {
+    [
+        "bodypiercing",
+        "piercingsmulti_fr1_026",
+        "piercingsmulti_mr1_026",
+    ]
+    .iter()
+    .any(|p| name.starts_with(p))
+}
+
 /// Kind of a style model by its name (as in assets/convert/convert_models.txt): hair, piercings, grillz, makeup.
 fn style_kind(name: &str) -> Option<&'static str> {
+    if is_body_piercing(name) {
+        return None; // each lead has the same ones of her or his own body, a face says nothing about their place
+    }
     for tok in name.split('_') {
         if tok.starts_with("teethaccsgrills") {
             return Some("grillz");
         }
-        if tok.starts_with("piercing") || tok.starts_with("bodypiercing") {
+        if tok.starts_with("piercing") {
             return Some("piercings");
         }
         if [
@@ -2539,7 +2554,10 @@ fn run() -> Result<()> {
                 let (bones, by) = &bodies[body];
                 let copy =
                     copies::body_copy_name(model, body).context("no lead body tag in the name")?;
-                ensure!(!is_head_piece(model), "a piece of the head (no body copy)");
+                ensure!(
+                    !is_head_piece(model) || is_body_piercing(model),
+                    "a piece of the head (no body copy)"
+                );
                 // the model, then its close-up and far models (+hi, +lo: files of their own that keep the model's name
                 // inside). Without copies of those the game draws its own +hi model close up: the garment looked
                 // unchanged on the lead however its copy was made (rounds 21 and 22, 2026-12-18)
@@ -2560,6 +2578,7 @@ fn run() -> Result<()> {
                     // the ped's root between the feet (LarpCity 2026-12-21). It keeps its skin like a rigid piece.
                     if s.is_empty()
                         && !is_jewellery(model)
+                        && !is_body_piercing(model)
                         && reskin::hangs_on_own_bones(&d, virt, bones)?
                     {
                         kind = Some(if is_footwear(model) {
@@ -2577,11 +2596,15 @@ fn run() -> Result<()> {
                         && matches!(by, reskin::Target::Same(_))
                         && !is_jewellery(model)
                         && !is_footwear(model)
+                        && !is_body_piercing(model)
                         && reskin::hangs_on_shape_bones(&d, virt, bones)?
                     {
                         kind = Some(reskin::Kind::Cloth);
                     }
                     let far = match by {
+                        reskin::Target::Other(shift) if is_body_piercing(model) => {
+                            reskin::shift_pieces(&mut d, virt, shift)?
+                        }
                         reskin::Target::Other(shift) => reskin::shift(&mut d, virt, shift)?,
                         reskin::Target::Same(_) => {
                             ensure!(

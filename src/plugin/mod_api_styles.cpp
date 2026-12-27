@@ -8,6 +8,7 @@
 #include "plugin/mod_api_styles.hpp"
 
 #include "fit/copies.hpp"
+#include "fit/body_piercings.hpp"
 #include "fit/grill_colours.hpp"
 #include "generated/virtual_hair.hpp"
 #include "generated/virtual_styles.hpp"
@@ -56,7 +57,7 @@ ModApiStyle style_of(uint32_t kit, StyleGroup group, uint8_t page)
         if (!s.same_as)
             s.same_as = hair_variant_tile(kit);
     }
-    if (grill_colour_of(kit))
+    if (grill_colour_of(kit) || body_piercing_of(kit))
         s.flags |= ES_STYLE_MOD_MADE;
     return s;
 }
