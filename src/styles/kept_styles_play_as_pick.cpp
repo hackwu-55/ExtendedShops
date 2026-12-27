@@ -11,6 +11,7 @@
 // game, no dressing, no shop menu, no developer test ped.
 #include "styles/kept_styles_internal.hpp"
 #include "game/language.hpp"
+#include "styles/play_as_crowd.hpp"
 
 #include "dev/test_peds.hpp"
 #include "game/game_call_mark.hpp"
@@ -148,6 +149,8 @@ std::string play_as_person_name(uint64_t model)
     for (const PlayAsPerson& p : play_as_people())
         if (p.model == model)
             return p.name;
+    if (const CrowdModel* c = crowd_model(model))
+        return c->label;
     return {};
 }
 

@@ -428,18 +428,25 @@ stay on, and the message names the place of the crash.
 </p>
 
 You can play as one of more than 200 story characters. Male characters are available for Jason, female characters for
-Lucia.
+Lucia. Through the search you can also play as almost anyone else in the game: people in the street, staff, gangs
+and people from missions, close to 2,000 kinds.
 
 - **Choosing a character:** open the menu page **Play as** and select a character. To change back, select Jason or
   Lucia at the top of the list. **Search** filters the list by name. On a controller, choose the first letter with
   left / right
+- **Everyone else:** type at least two letters of a name or a model name, for example `strip club` or
+  `s_f_x_pg_stripclubdancers_00`; space and underscore (the key right of the digits) work too. Or pick a group in the
+  row **Show**, for example **Gangs**, and then a letter. That also works on a controller
+- **Someone else each time:** a kind of passer-by or staff has many faces. You become one of them. Select the same row
+  again to become another one. The save keeps exactly that person
+- **Not in the list:** children, animals and shop mannequins
 - **What changes:** face, skin, brows and lashes. If **Body shape and height** is on (default), the body changes as
   well and your clothes are fitted to it
 - **What does not change:** clothes, hair, bought styles, weapons, money, save and voice. Your styles are fitted to
   the new face
 - **Only characters you have met:** if this setting is on, the list only contains characters you have already met in
   the story. A message appears when a new character is available. It is on in the preset Immersive and off in the
-  others
+  others. While it is on, people who are not story characters do not appear
 - Your choice is saved per save game, separately for Jason and Lucia
 - **Other mods:** Play as is disabled while Protagonist Swap or Modmee is loaded. The page then shows which mod is the
   reason. It works beside [Kerosene](#kerosene), but Kerosene's body sliders then have little or no effect

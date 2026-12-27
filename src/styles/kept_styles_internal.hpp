@@ -510,6 +510,10 @@ void play_as_tick(EntityHandle ped, uint32_t model, bool loading);
 // draw ("": all).
 struct BodyReading read_body(EntityHandle ped);
 std::vector<BodyControl> play_as_learnt_controls(uint32_t model); // as written to the lead
+// What was read from the ped the lead plays as (one of the crowd: no other ped has this face), and which of its eyes,
+// head, torso and legs the lead does not draw ("": all).
+struct BodyReading play_as_learnt_body(uint32_t model);
+std::string learnt_kits_not_drawn(EntityHandle lead, uint32_t model);
 bool play_as_body_is_on(uint32_t model);
 std::string character_kits_not_drawn(EntityHandle lead, uint32_t model, EntityHandle character);
 void play_as_body_check_tick(const vise::Host& host, EntityHandle player, uint32_t model, bool loading);

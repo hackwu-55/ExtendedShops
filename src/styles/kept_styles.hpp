@@ -442,12 +442,12 @@ struct PlayAsPerson {
     bool met = false;
 };
 std::vector<PlayAsPerson> play_as_people();
-// The name the list gives a character, "" when it is not listed.
+// The name the list gives a character, or one of the crowd (play_as_crowd.hpp); "" when neither knows it.
 std::string play_as_person_name(uint64_t model);
 
 // Script thread (kept_styles_play_as_pick.cpp). The PLAY AS page picked `character`: once the game runs and no
 // dressing or shop is busy, a ped of it is made that nobody sees, its look is read and the lead plays as it from the
-// next dressing on. A pick while one runs takes its place.
+// next dressing on. A pick while one runs takes its place. A crowd model picked again is another person of it.
 void play_as_pick(uint64_t character, const std::string& name);
 uint64_t play_as_picking(); // the character being picked now, 0 when none
 

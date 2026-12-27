@@ -2032,8 +2032,56 @@ msgid "Favourite shop"
 msgstr "Lieblingsshop"
 
 #: src/plugin/plugin_play_as_page.cpp
+msgid "People in the street"
+msgstr "Leute auf der Straße"
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "Staff and police"
+msgstr "Personal und Polizei"
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "Gangs"
+msgstr "Gangs"
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "People from missions"
+msgstr "Leute aus Missionen"
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "Minor story characters"
+msgstr "Nebenfiguren der Story"
+
+#: src/plugin/plugin_play_as_page.cpp
 msgid "Play as"
 msgstr "Spielen als"
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "You play as this person now. Select again to become someone else of this kind. ({model})"
+msgstr "Du spielst gerade als diese Person. Wähle noch einmal, um jemand anderes dieser Art zu werden. ({model})"
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "Changes face and skin, and the body and height if Body shape is on. Everyone of this kind has another face, you become one of them. Clothes, hair, bought styles, weapons, money and save of {lead} do not change. ({model})"
+msgstr "Ändert Gesicht und Haut und, wenn „Körperform“ an ist, auch Körper und Größe. Jede Person dieser Art hat ein anderes Gesicht, du wirst eine davon. Kleidung, Haare, gekaufte Styles, Waffen, Geld und Spielstand von {lead} bleiben gleich. ({model})"
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "getting ready ..."
+msgstr "wird vorbereitet ..."
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "More people"
+msgstr "Weitere Personen"
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "{group} · {count}"
+msgstr "{group} · {count}"
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "{count} more"
+msgstr "{count} weitere"
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "Search for more letters to see them."
+msgstr "Gib mehr Buchstaben ein, um sie zu sehen."
 
 #: src/plugin/plugin_play_as_page.cpp
 msgid "Your character"
@@ -2054,6 +2102,18 @@ msgstr "wieder du selbst"
 #: src/plugin/plugin_play_as_page.cpp
 msgid "Characters · {count} of {all} met"
 msgstr "Figuren · {count} von {all} getroffen"
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "Show"
+msgstr "Anzeigen"
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "Story characters"
+msgstr "Story-Figuren"
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "Who the list shows. With the story characters, the search also finds everyone else in the game from two letters on, by name or by model name."
+msgstr "Wen die Liste zeigt. Bei den Story-Figuren findet die Suche ab zwei Buchstaben auch alle anderen im Spiel, nach Namen oder Modellnamen."
 
 #: src/plugin/plugin_play_as_page.cpp
 msgid "Search"
@@ -2080,8 +2140,8 @@ msgid "Changes face, skin, brows and lashes to {name}'s, and the body and height
 msgstr "Ändert Gesicht, Haut, Brauen und Wimpern zu denen von {name}, mit „Körperform“ auch Körper und Größe. Kleidung, Haare, gekaufte Styles, Waffen, Geld und Spielstand von {lead} ändern sich nicht."
 
 #: src/plugin/plugin_play_as_page.cpp
-msgid "getting ready ..."
-msgstr "wird vorbereitet ..."
+msgid "No one is called \"{name}\""
+msgstr "Niemand heißt „{name}“"
 
 #: src/plugin/plugin_play_as_page.cpp
 msgid "No one you met is called \"{name}\""

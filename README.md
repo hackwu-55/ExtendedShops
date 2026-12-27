@@ -57,7 +57,7 @@ saved with your game. You can also play as one of over 200 story characters.
 **New in version 1.3**
 
 - **NPC clothing** in the clothing stores, on the racks of its kind
-- **[Play as](https://github.com/iMex6K/ExtendedShops/wiki/Features#play-as)** one of more than 200 story characters: their face and body, your clothes, styles, money and save
+- **[Play as](https://github.com/iMex6K/ExtendedShops/wiki/Features#play-as)** one of more than 200 story characters or almost anyone else in the game: their face and body, your clothes, styles, money and save
 - **A new menu** with your character in the middle, a page for what each shop sells, and keys you can change
 - **Shop tiles in a 3 x 3 grid**, and names like "Wavy Lob" instead of "NPC Hairstyle 17"
 - **Brows and lashes** of all NPCs, and two-tone grillz in 8 colour combinations

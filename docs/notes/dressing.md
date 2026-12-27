@@ -492,6 +492,18 @@ before that build.
   of named characters (`cs_vicki_hairbun_fr1_...`); a guess the game does not have (`STREAMING::IS_MODEL_IN_CDIMAGE`)
   is left out at run time (79 of 117 are in the game). Research: [met probe](../met-probe.md).
 
+## The crowd as Play-as characters (2026-12-27, from the game files, not yet proven in the game)
+
+- `tools/gen_play_as_crowd.py` lists the 1962 named human models that are not story characters of the other list, from
+  the kits of every character model. Women carry the torso kit `FA713808`, men `2DFAD671` or `0E7BA402`.
+- Children: all eight child models carry the kit `24CD4D3F`; child heads hang on `F934E9F8`, babies on `2FC91CEB`. The
+  generator leaves out whoever has one of them, or a head on a base that no known adult has. Models without a name are
+  left out as well.
+- A crowd model is not one person: its outfits name many heads (53 for the club dancers). So a pick is the model and a
+  number made from the kits and body controls read (`person_number`).
+- A kit of a person is not in every outfit of the model. After a start the mod holds the model's outfits one after the
+  other until the one that brings the person's kits is loaded, and remembers its number in `play_as.txt`.
+
 ## Clothing racks: who draws what (2026-12-22, 1.2.2-dev.4239 to dev.4251)
 
 - About 80 ms after a key the rack puts the new tile's look on its own ped with `INVENTORY::_ADD_INVENTORY_ITEM_TO_PED`;

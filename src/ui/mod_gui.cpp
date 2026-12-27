@@ -603,7 +603,7 @@ enum : unsigned {
 
 std::atomic<bool> g_typing{false}; // a typing row is being changed: Backspace erases, letters type
 
-// The letters, digits, F1 to F12, Backspace and Delete pressed since the last call; every key is read each call so
+// The letters, digits, space, minus, F1 to F12, Backspace and Delete pressed since the last call; every key is read each call so
 // that a key held from before typing began is no press
 std::vector<int> pressed_keys()
 {
@@ -619,6 +619,8 @@ std::vector<int> pressed_keys()
                                    {int('0'), int('9')},
                                    {VK_F1, VK_F12},
                                    {VK_BACK, VK_BACK},
+                                   {VK_SPACE, VK_SPACE},
+                                   {VK_OEM_MINUS, VK_OEM_MINUS},
                                    {VK_DELETE, VK_DELETE}})
         for (int vk = from; vk <= to; ++vk)
             if (pressed(vk))
@@ -683,7 +685,8 @@ unsigned read_buttons(bool* any_pad)
             b |= kLeft;
         if (down(VK_RIGHT))
             b |= kRight;
-        if (down(VK_RETURN) || down(VK_SPACE))
+        // the space key types a space there
+        if (down(VK_RETURN) || (down(VK_SPACE) && !g_typing.load()))
             b |= kA;
         // Backspace erases in a search row being changed instead of ending it
         if (down(VK_ESCAPE) || (down(VK_BACK) && !g_typing.load()))
@@ -961,6 +964,17 @@ const GuiRow* cursor_row(const State& s)
     return c >= 0 && c < static_cast<int>(s.pages[s.page].rows.size()) ? &s.pages[s.page].rows[c] : nullptr;
 }
 
+// What a key types into a search field, 0: nothing. The key right of the digits or of the full stop types "_", as in
+// the game's model names, with or without Shift.
+char typed_letter(int key)
+{
+    return key == VK_BACK             ? '\b'
+           : key == VK_SPACE          ? ' '
+           : key == VK_OEM_MINUS      ? '_'
+           : key >= '0' && key <= 'Z' ? static_cast<char>(key)
+                                      : '\0';
+}
+
 // Keys typed into a typing row being changed (a search field) go to `out`, one input per key.
 void take_typed_keys(const std::vector<int>& keys, std::vector<GuiInput>& out)
 {
@@ -977,8 +991,8 @@ void take_typed_keys(const std::vector<int>& keys, std::vector<GuiInput>& out)
     if (row_id.empty())
         return;
     for (int k : keys)
-        if (k == VK_BACK || (k >= '0' && k <= 'Z')) {
-            out.push_back({row_id, kGuiTyped, std::string(1, k == VK_BACK ? '\b' : static_cast<char>(k))});
+        if (const char typed = typed_letter(k)) {
+            out.push_back({row_id, kGuiTyped, std::string(1, typed)});
             menu_sound(MenuSound::kMove);
         }
 }
