@@ -289,6 +289,12 @@ before that build.
   arm, x 0.19). The hoodie `7666081C` (`hoodiepullover_mr1_009`, kit file only) hides all six with its hood up and leaves
   the cuffs plain: over a long-sleeved shirt, which takes the arms off, it has no forearms. Short T-shirts have
   no sleeve of band 13, so they do not change.
+- Garments without an entry for tight shirts and T-shirts (2026-12-27): mostly uniform shirts (`DF1535AD`,
+  `shirtduty_mr1_000`), T-shirts and tank tops. Got whole sleeves and the whole hem at first: a tight shirt hung out over
+  the trousers under the tucked-in ones. Now the skin they cover (layer `B4D9D470`) decides. Hem: covered with all hip
+  zones (40 to 43, 46, 64 to 66, 74 to 76, 108 to 110). Sleeves, as the records with entries have them: shoulders 185
+  and 186 bare (sleeveless) 9; arm bare up to 172 or higher 13 (79 of about 90 short-sleeved ones), to 169 15, to 167
+  17, only 166 19, covered none.
 - Collars (2026-12-27, measured in the game's files): the collar of `sweatshirtturtleneck_mr1_000` hangs whole on bones
   of its own at the lower neck (`GM_U01_C_Neck1_*`), the skin at that height (z 0.58 to 0.62) up to 79 % on `BM_Head`.
   The skin turns with the head, the collar does not, and Jason has 1.5 to 2.2 mm of room there (the head base 3.6 to 7):

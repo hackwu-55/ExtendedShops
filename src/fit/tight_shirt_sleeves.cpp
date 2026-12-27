@@ -24,9 +24,12 @@ struct Hem {
     int above, last;
 };
 constexpr Hem kHems[] = {{4, 5}, {21, 22}};
+constexpr int kHemBands[] = {3, 4, 5, 20, 21, 22};
 // The arm's zones of the body, counted from the wrist up to the shoulder, left and right
 constexpr int kArms[] = {164, 204};
-constexpr int kElbow = 8, kUpperArm = 12;
+constexpr int kElbow = 8, kUpperArm = 12, kShoulder = 21;
+// The body's zones at the hips, all around: the lowest of the trunk
+constexpr int kHips[] = {40, 41, 42, 43, 46, 64, 65, 66, 74, 75, 76, 108, 109, 110};
 
 bool hides(const HiddenZones& entry, int zone) { return entry.zones[size_t(zone) / 8] >> (zone % 8) & 1; }
 void hide(HiddenZones& entry, int zone) { entry.zones[size_t(zone) / 8] |= uint8_t(1u << (zone % 8)); }
@@ -54,6 +57,41 @@ HiddenZones tight_shirt_zones_from(const HiddenZones& t_shirt)
     return entry;
 }
 
+// The arm zone nearest to the shoulder that a garment leaves uncovered, on either side; -1: the arms are covered. The
+// wrist does not count: it lies bare under a cuff too.
+int highest_bare_arm_zone(const HiddenZones& body)
+{
+    for (int zone = kUpperArm - 1; zone >= 2; --zone)
+        if (std::any_of(std::begin(kArms), std::end(kArms), [&](int arm) { return !hides(body, arm + zone); }))
+            return zone;
+    return -1;
+}
+
+// The sleeves of a tight shirt that begin inside the garment's own, as the game's garments with an entry leave them
+// (measured, docs/notes/dressing.md "Hem and short sleeves"). 0: none, the garment covers the arms.
+int sleeves_below(const HiddenZones& body)
+{
+    const bool sleeveless = std::any_of(std::begin(kArms), std::end(kArms), [&](int arm) {
+        return !hides(body, arm + kShoulder) || !hides(body, arm + kShoulder + 1);
+    });
+    if (sleeveless)
+        return kSleeves[0];
+    const int bare = highest_bare_arm_zone(body);
+    return bare >= kElbow ? kSleevesFromUpperArm : bare >= 5 ? 15 : bare >= 3 ? 17 : bare >= 2 ? 19 : 0;
+}
+
+// What a garment without a word on shirts hides of a tight one, by the skin it covers itself: a tucked-in uniform shirt
+// covers the hips, and the tight shirt's hem hung out over the trousers.
+HiddenZones tight_shirt_zones_from_body(const HiddenZones& body)
+{
+    HiddenZones entry;
+    show_only_sleeves(entry, sleeves_below(body));
+    if (std::all_of(std::begin(kHips), std::end(kHips), [&](int zone) { return hides(body, zone); }))
+        for (const int zone : kHemBands)
+            hide(entry, zone);
+    return entry;
+}
+
 std::vector<HiddenZones>::iterator entry_of(std::vector<HiddenZones>& list, uint32_t layer)
 {
     return std::find_if(list.begin(), list.end(), [&](const HiddenZones& e) { return e.layer == layer; });
@@ -63,10 +101,12 @@ bool add_tight_shirt_zones(std::vector<HiddenZones>& list)
 {
     if (entry_of(list, kTightShirtLayer) != list.end())
         return false;
-    const auto t_shirt = entry_of(list, kTShirtLayer);
+    const auto t_shirt = entry_of(list, kTShirtLayer), body = entry_of(list, kBodyLayer);
     HiddenZones added;
     if (t_shirt != list.end() && leaves_one_pair_of_sleeves(*t_shirt))
         added = tight_shirt_zones_from(*t_shirt);
+    else if (body != list.end())
+        added = tight_shirt_zones_from_body(*body);
     else
         show_only_sleeves(added, kSleeves[0]);
     added.layer = kTightShirtLayer;

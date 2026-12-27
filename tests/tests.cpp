@@ -4514,6 +4514,44 @@ void a_tight_shirts_hem_ends_above_a_t_shirts()
     CHECK(extshops::complete_shirt_zones(kSweater, list) && list[0] == entry(kShirt, {0, 1, 9, 11, 13, 15, 17, 19}));
 }
 
+// 2026-12-27: a tight shirt hung out over the trousers under tucked-in uniform shirts, which say nothing about shirts.
+void a_garment_without_a_word_on_shirts_covers_what_it_covers_of_the_body()
+{
+    using extshops::HiddenZones;
+    constexpr uint32_t kShirt = 0x07429D18, kBody = 0xB4D9D470, kUniform = 0x752A6EBA;
+    const auto entry = [](uint32_t layer, std::vector<int> zones) {
+        HiddenZones made{layer, {}};
+        for (const int zone : zones)
+            made.zones[size_t(zone) / 8] |= uint8_t(1 << (zone % 8));
+        return made;
+    };
+    // the body with the trunk down to the hips, the shoulders and the arms from `first` up covered
+    const auto body = [&](bool hips, bool shoulders, int first) {
+        std::vector<int> zones;
+        for (int zone = 35; zone <= 110; ++zone)
+            if (hips || zone < 40)
+                zones.push_back(zone);
+        for (const int side : {0, 40}) {
+            for (int zone = first; zone <= 177; ++zone)
+                zones.push_back(zone + side);
+            for (int zone = 184; zone <= 188 && shoulders; ++zone)
+                zones.push_back(zone + side);
+        }
+        return entry(kBody, zones);
+    };
+    const auto added = [&](const HiddenZones& skin) {
+        std::vector<HiddenZones> list = {skin};
+        CHECK(extshops::complete_shirt_zones(kUniform, list) && list.size() == 2 && list[1] == skin);
+        return list[0];
+    };
+    // uniform shirt DF1535AD: short sleeves, tucked in
+    CHECK(added(body(true, true, 176)) == entry(kShirt, {3, 4, 5, 9, 11, 15, 17, 19, 20, 21, 22}));
+    CHECK(added(body(false, true, 176)) == entry(kShirt, {9, 11, 15, 17, 19})); // open at the hips
+    CHECK(added(body(true, true, 166)) == entry(kShirt, {3, 4, 5, 9, 11, 13, 15, 17, 19, 20, 21, 22})); // long sleeves
+    CHECK(added(body(false, true, 170)) == entry(kShirt, {9, 11, 13, 17, 19}));                         // to the elbow
+    CHECK(added(body(false, false, 178)) == entry(kShirt, {11, 13, 15, 17, 19}));                       // sleeveless
+}
+
 // 2026-12-27: a short-sleeved hoodie over a long-sleeved shirt stood there without forearms.
 void a_shirt_under_short_sleeves_keeps_its_own()
 {
@@ -4570,6 +4608,7 @@ int main()
     only_collars_cover_the_lower_neck();
     one_pair_of_a_tight_shirts_sleeves_shows();
     a_tight_shirts_hem_ends_above_a_t_shirts();
+    a_garment_without_a_word_on_shirts_covers_what_it_covers_of_the_body();
     a_shirt_under_short_sleeves_keeps_its_own();
     the_model_worn_under_a_jacket_is_replaced();
     a_part_without_a_model_does_not_replace_the_bases();
