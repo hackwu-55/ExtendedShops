@@ -400,6 +400,32 @@ void probe_put(float value, size_t from, size_t to)
     log("dev: stance: %.4f written to %zu of the places %zu to %zu", double(value), written, from, to);
 }
 
+// "way": the one way the search of 2026-12-27 points to, read step by step whatever lies there. In one session the
+// factor stood at +38>+8>+20>+78>+298, in another at +38>+8>+20>+358: the same block if +78 names what lies 0xC0 behind.
+void probe_way()
+{
+    constexpr size_t kWay[] = {0x38, 0x8, 0x20, 0x78};
+    PointerPath way{.root = game_ped_object(current_player_ped())};
+    for (const size_t offset : kWay) {
+        const uint8_t* const slot = way.end() + offset;
+        const uint8_t* to = nullptr;
+        if (!way.root || !readable_now(slot, sizeof to))
+            break;
+        std::memcpy(&to, slot, sizeof to);
+        if (!to)
+            break;
+        way = way.with(slot, to);
+    }
+    const float* const at = reinterpret_cast<const float*>(way.end() + 0x298);
+    float v = 0.0f;
+    const bool whole = way.count == std::size(kWay) && readable_now(at, sizeof v);
+    if (whole)
+        std::memcpy(&v, at, sizeof v);
+    const long long behind = whole ? static_cast<long long>(way.steps[3].to - way.steps[2].to) : 0;
+    log("dev: stance: way %s%s = %.6f kinds%s, last block %lld behind the one before", way_text(way).c_str(),
+        whole ? "+298" : " ends here", double(v), kinds_text(way).c_str(), behind);
+}
+
 void probe_tick()
 {
     if (g_probe.walking) {
@@ -424,6 +450,8 @@ void probe_tick()
     const std::string what = word;
     if (what == "list") {
         probe_list();
+    } else if (what == "way") {
+        probe_way();
     } else if (what == "put" && read == 4 && value > 0.5f && value < 1.5f) {
         probe_put(value, from, to);
     } else if (what == "walk") {
