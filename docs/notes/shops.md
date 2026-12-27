@@ -222,6 +222,9 @@ Part of the [modding notes](../modding-notes.md) (GTA VI 1.0.2.1, RVAs in `game_
   (`_FILL_OUTFIT_COLLECTION_ASYNC`, for tiles `..._WITH_FILTER_ASYNC`) from the tile's look and the lead's appearance (a
   copy, or the stored outfit `3DB5F65A`), which holds no clothes in the game. The mod's own kits of clothes and jewellery
   got into it; now they are kept out of both (`shop/appearance_copy.hpp`, `put_game_kits_into`, 2026-12-26 22:17:24).
+- A swimsuit comes back in the wardrobe, without the mod as well (2026-12-27, 1 of 1 with it and 1 of 1 without): swimsuit
+  on and the wardrobe closed, then in one visit a T-shirt or polo and after it a jacket. The game takes the shirt out of
+  every jacket tile's look and lays the swimsuit under it, and that look is what the lead wears afterwards.
 - An NPC shirt can poke through a jacket: the game's shirts have models of their own for under a jacket (part tags), the
   NPC shirts tried (`24890903`, `052AE6B1`, `499964A2`) have none.
 - Every real jacket, the game's or an NPC's, is of kit category `B82D0DBA`; bags, straps, armour, badges and aprons on
