@@ -618,7 +618,19 @@ msgid "{what} takes one of these: {names}"
 msgstr ""
 
 #: src/plugin/plugin_controls_page.cpp
+msgid "Next color or variant"
+msgstr ""
+
+#: src/plugin/plugin_controls_page.cpp
+msgid "Previous color or variant"
+msgstr ""
+
+#: src/plugin/plugin_controls_page.cpp
 msgid "Press one letter or F1 to F12 alone, without Ctrl, Alt or Shift"
+msgstr ""
+
+#: src/plugin/plugin_controls_page.cpp
+msgid "Color key"
 msgstr ""
 
 #: src/plugin/plugin_controls_page.cpp
@@ -626,19 +638,31 @@ msgid "The game's key"
 msgstr ""
 
 #: src/plugin/plugin_controls_page.cpp
-msgid "Next color or variant"
-msgstr ""
-
-#: src/plugin/plugin_controls_page.cpp
 msgid "Shows the next color of NPC clothing or the next variant of a hairstyle. The key the game shows under the name always works; here you can add one of your own."
 msgstr ""
 
 #: src/plugin/plugin_controls_page.cpp
-msgid "Hold the key to run through them. With Shift, or with the hold button (R3), it goes back."
+msgid "Hold the key to run through them."
 msgstr ""
 
 #: src/plugin/plugin_controls_page.cpp
 msgid "Select, then press a letter or F1 to F12 alone. Delete: only the game's key."
+msgstr ""
+
+#: src/plugin/plugin_controls_page.cpp
+msgid "Goes back to the color or variant before. Shift with the color key always works; here you can add a key of your own."
+msgstr ""
+
+#: src/plugin/plugin_controls_page.cpp
+msgid "Select, then press a letter or F1 to F12 alone. Delete: only Shift with the color key."
+msgstr ""
+
+#: src/plugin/plugin_controls_page.cpp
+msgid "Previous on the controller"
+msgstr ""
+
+#: src/plugin/plugin_controls_page.cpp
+msgid "Hold this button and press the color key to go back to the color or variant before. Select, then press R3 or L3."
 msgstr ""
 
 #: src/plugin/plugin_controls_page.cpp

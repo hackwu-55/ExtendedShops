@@ -96,7 +96,7 @@ void step_colour_or_variant(KeyStep key, int step)
 
 bool is_shift_down() { return (GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0; }
 
-// Pad thread only: when a combo of the mod or the player's own colour key was last down
+// Pad thread only: when a combo of the mod or one of the player's own colour keys was last down
 uint64_t g_own_key_at = 0;
 
 // The keys the random look and the copy check use now, for gui_hide_panel_keys: as the pad's mask, the menu's own keys
@@ -125,14 +125,14 @@ std::vector<int> panel_keys_in_use()
 void keyboard_keys(WORD pad_now)
 {
     static bool was[13] = {};
-    static HeldKey own_key, page_up, page_down;
+    static HeldKey own_key, own_back_key, page_up, page_down;
     static uint64_t held_since = 0, last_repeat = 0;
     gui_hide_combo_keys(g_random.menu_key_mod, g_random.menu_key_vk, g_random.key_mod, g_random.key_vk);
     const bool away = !game_has_focus() || gui_is_open(); // The mod's own menu window has the keys
     gui_hide_panel_keys(away ? std::vector<int>{} : panel_keys_in_use());
     if (away) {
         std::fill(std::begin(was), std::end(was), true); // no edge from keys held while away
-        for (HeldKey* key : {&own_key, &page_up, &page_down})
+        for (HeldKey* key : {&own_key, &own_back_key, &page_up, &page_down})
             key->step(true, true, 0);
         return;
     }
@@ -150,14 +150,15 @@ void keyboard_keys(WORD pad_now)
     };
     const bool toggle_combo = combo_down(g_random.key_mod, g_random.key_vk);
     const bool report_combo = combo_down(g_random.report_key_mod, g_random.report_key_vk);
-    const bool colour_key = g_random.colour_key && down(g_random.colour_key) && !down(VK_CONTROL) && !down(VK_MENU);
+    const auto own_key_down = [&](int vk) { return vk && down(vk) && !down(VK_CONTROL) && !down(VK_MENU); };
+    const bool colour_key = own_key_down(g_random.colour_key), back_key = own_key_down(g_random.colour_back_key);
     {
         static bool menu_was = true;
         const bool menu_now = combo_down(g_random.menu_key_mod, g_random.menu_key_vk);
         if (menu_now && !menu_was)
             g_menu_combo = true;
         menu_was = menu_now;
-        if (menu_now || toggle_combo || report_combo || colour_key)
+        if (menu_now || toggle_combo || report_combo || colour_key || back_key)
             g_own_key_at = GetTickCount64();
     }
     // LarpCity sends the arrow keys as the D-pad too: an arrow that also shows on the pad counts once (as the pad).
@@ -194,11 +195,12 @@ void keyboard_keys(WORD pad_now)
     // Arrow up / down on an NPC hairstyle tile with variants, where they do not move through the grid
     if (!on && hair_variant_keys() && !hair_variant_page_keys() && (edge(0) || edge(1)))
         hair_variant_pad(edge(0) ? +1 : -1);
-    // Page Down = next, as down a list. The player's own colour key; the game's comes through its control
+    // Page Down = next, as down a list. The player's own colour keys; the game's comes through its control
     // (pad_thread_main)
     step_colour_or_variant(page_down.step(down(VK_NEXT), false, t), +1);
     step_colour_or_variant(page_up.step(down(VK_PRIOR), false, t), -1);
     step_colour_or_variant(own_key.step(colour_key, false, t), is_shift_down() ? -1 : +1);
+    step_colour_or_variant(own_back_key.step(back_key, false, t), -1);
     if (on && key_binding_on(KeyBinding::PanelMove)) {
         if (edge(0) || edge(1)) {
             g_pad_events.fetch_or(edge(0) ? 8 : 16);
@@ -395,13 +397,11 @@ void pad_thread_main()
         if (o.pad_hold == 0x0020 && (now & 0x0020)) // View is the button to hold for the mod's combos
             g_own_key_at = GetTickCount64();
         keyboard_keys(now);
-        // The colour key together with the hold button (R3), or with Shift, goes back
-        const bool pad_back = o.pad_hold && (now & o.pad_hold) == o.pad_hold && !both_sticks;
         const uint64_t t = GetTickCount64();
         const KeyStep key = colour_control.step(colour_down, is_press_used_already(t, g_own_key_at), t);
-        if (key != KeyStep::None && pad_back)
+        if (key != KeyStep::None && o.pad_colour_back == o.pad_hold && colour_key_goes_back(now, o.pad_hold, false))
             combo_used = true; // the game does not get the hold button any more, as in the other combos
-        step_colour_or_variant(key, pad_back || is_shift_down() ? -1 : +1);
+        step_colour_or_variant(key, colour_key_goes_back(now, o.pad_colour_back, is_shift_down()) ? -1 : +1);
     }
     set_my_mask(0);
     gui_hide_panel_keys({});

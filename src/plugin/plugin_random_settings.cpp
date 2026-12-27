@@ -199,10 +199,18 @@ void load_random_options(const extshops::RuleSettings& s)
     g_random.colour_key = int(GetPrivateProfileIntW(L"ExtendedShops", L"colour_key", 0, g_ini.c_str()));
     if (g_random.colour_key && !is_colour_key(g_random.colour_key))
         g_random.colour_key = 0;
+    g_random.colour_back_key = int(GetPrivateProfileIntW(L"ExtendedShops", L"colour_back_key", 0, g_ini.c_str()));
+    if (g_random.colour_back_key &&
+        (!is_colour_key(g_random.colour_back_key) || g_random.colour_back_key == g_random.colour_key))
+        g_random.colour_back_key = 0;
     {
         wchar_t text[16] = {};
         GetPrivateProfileStringW(L"ExtendedShops", L"menu_pad", L"right", text, 16, g_ini.c_str());
         g_random.pad_menu = button_bits(text);
+        GetPrivateProfileStringW(L"ExtendedShops", L"colour_back_pad", L"r3", text, 16, g_ini.c_str());
+        g_random.pad_colour_back = button_bits(text);
+        if (g_random.pad_colour_back != 0x0040 && g_random.pad_colour_back != 0x0080)
+            g_random.pad_colour_back = 0x0080;
     }
     // 0.32.110 (he meant the PS5 cross = Xbox A): the 0.32.106 default x becomes a once.
     if (GetPrivateProfileIntW(L"Random", L"pad_switch_a_done", 0, g_ini.c_str()) == 0) {

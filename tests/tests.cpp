@@ -3824,6 +3824,13 @@ void a_held_colour_key_runs_and_counts_no_press_twice()
     CHECK(is_press_used_already(2000, 2000)); // the same key: a combo's, or the player's own colour key
     CHECK(is_press_used_already(2000, 1900)); // the game shows it a little later
     CHECK(!is_press_used_already(2900, 1900));
+    constexpr uint16_t kL3 = 0x0040, kR3 = 0x0080, kView = 0x0020;
+    CHECK(!colour_key_goes_back(kView, kR3, false));
+    CHECK(colour_key_goes_back(kView | kR3, kR3, false));
+    CHECK(!colour_key_goes_back(kView | kR3, kL3, false)); // another button was set
+    CHECK(colour_key_goes_back(kView | kL3, kL3, false));
+    CHECK(!colour_key_goes_back(kView | kL3 | kR3, kR3, false)); // Focus mode
+    CHECK(colour_key_goes_back(0, kR3, true));                   // Shift
 }
 
 // A garment remembered in outfit 5 of 6 is looked for in all six, also the ones before it, and again after a pause.

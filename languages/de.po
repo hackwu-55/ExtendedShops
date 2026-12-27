@@ -620,28 +620,52 @@ msgid "{what} takes one of these: {names}"
 msgstr "{what} nimmt eine davon: {names}"
 
 #: src/plugin/plugin_controls_page.cpp
+msgid "Next color or variant"
+msgstr "Nächste Farbe oder Variante"
+
+#: src/plugin/plugin_controls_page.cpp
+msgid "Previous color or variant"
+msgstr "Vorige Farbe oder Variante"
+
+#: src/plugin/plugin_controls_page.cpp
 msgid "Press one letter or F1 to F12 alone, without Ctrl, Alt or Shift"
 msgstr "Drücke einen einzelnen Buchstaben oder F1 bis F12, ohne Strg, Alt oder Umschalt"
+
+#: src/plugin/plugin_controls_page.cpp
+msgid "Color key"
+msgstr "Farbtaste"
 
 #: src/plugin/plugin_controls_page.cpp
 msgid "The game's key"
 msgstr "Taste des Spiels"
 
 #: src/plugin/plugin_controls_page.cpp
-msgid "Next color or variant"
-msgstr "Nächste Farbe oder Variante"
-
-#: src/plugin/plugin_controls_page.cpp
 msgid "Shows the next color of NPC clothing or the next variant of a hairstyle. The key the game shows under the name always works; here you can add one of your own."
 msgstr "Zeigt die nächste Farbe bei NPC-Kleidung oder die nächste Variante einer Frisur. Die Taste, die das Spiel unter dem Namen anzeigt, geht immer; hier kannst du eine eigene dazunehmen."
 
 #: src/plugin/plugin_controls_page.cpp
-msgid "Hold the key to run through them. With Shift, or with the hold button (R3), it goes back."
-msgstr "Halte die Taste gedrückt, um schnell durchzublättern. Mit Umschalt oder der Haltetaste (R3) geht es zurück."
+msgid "Hold the key to run through them."
+msgstr "Halte die Taste gedrückt, um schnell durchzublättern."
 
 #: src/plugin/plugin_controls_page.cpp
 msgid "Select, then press a letter or F1 to F12 alone. Delete: only the game's key."
 msgstr "Auswählen, dann einen einzelnen Buchstaben oder F1 bis F12 drücken. Entf: nur die Taste des Spiels."
+
+#: src/plugin/plugin_controls_page.cpp
+msgid "Goes back to the color or variant before. Shift with the color key always works; here you can add a key of your own."
+msgstr "Geht zurück zur vorigen Farbe oder Variante. Umschalt mit der Farbtaste geht immer; hier kannst du eine eigene Taste dazunehmen."
+
+#: src/plugin/plugin_controls_page.cpp
+msgid "Select, then press a letter or F1 to F12 alone. Delete: only Shift with the color key."
+msgstr "Auswählen, dann einen einzelnen Buchstaben oder F1 bis F12 drücken. Entf: nur Umschalt mit der Farbtaste."
+
+#: src/plugin/plugin_controls_page.cpp
+msgid "Previous on the controller"
+msgstr "Zurück am Controller"
+
+#: src/plugin/plugin_controls_page.cpp
+msgid "Hold this button and press the color key to go back to the color or variant before. Select, then press R3 or L3."
+msgstr "Halte diesen Knopf und drücke die Farbtaste, um zur vorigen Farbe oder Variante zurückzugehen. Auswählen, dann R3 oder L3 drücken."
 
 #: src/plugin/plugin_controls_page.cpp
 msgid ""
@@ -4345,15 +4369,3 @@ msgstr "MENÜ AUSGEBLENDET · {button} ZEIGT ES"
 #: src/ui/notify.cpp
 msgid "Press Enter or A to close"
 msgstr "Enter oder A drücken zum Schließen"
-
-#~ msgid "Fitted: it shows the next time you look at this style."
-#~ msgstr "Angepasst: Du siehst es, wenn du den Style das nächste Mal ansiehst."
-
-#~ msgid "Being fitted to {name}: it changes in a moment."
-#~ msgstr "Wird an {name} angepasst: Gleich ändert er sich."
-
-#~ msgid "Reloaded: version {version} is ready"
-#~ msgstr "Neu geladen: Version {version} ist bereit"
-
-#~ msgid "Tiles"
-#~ msgstr "Kacheln"
