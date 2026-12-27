@@ -38,12 +38,15 @@ What the game did when the mod menu put the character in its middle.
 ## Keys (2026-12-23)
 
 - Larp More Better 0.9 (2026-12-27, read from `larp_runtime.dll` 0.9.1): the runner's code is in that library, and
-  `larp.exe` imports no `GetAsyncKeyState`, so the key filter on the program's imports finds nothing (`ui.log`:
-  "GetAsyncKeyState no, GetKeyState no"). The library polls keys and raw input itself (`+0x11E020`) and puts them into the
-  reading it hands the game (`+0x130370`; Esc is bound to the pad's Menu button). While the mod's window is open the mod
-  answers the game's three questions to a reading: slot 14 key count, 15 key state, 22 gamepad state
-  (`ui/pad_press.cpp`).
-
+  `larp.exe` imports no `GetAsyncKeyState`, so a key filter on the program's imports found nothing (`ui.log`:
+  "GetAsyncKeyState no, GetKeyState no"). The library asks `GetAsyncKeyState` for every key from 8 to 0xFE
+  (`+0x4A2770`, called by `+0x1247F0`, once per poll at `+0x11E020`), makes the pad buttons and the keyboard of that
+  one list, and hands both to the game (`+0x130370`; Esc is bound to the pad's Menu button). Raw input is only the
+  mouse there. So the filter goes into the library's import where there is one (`game/module_imports.hpp`): the keys of
+  the random look panel, the mod's key combos and the Esc held to close the pause menu work as on the other runners.
+- While the mod's window is open the mod also answers the game's three questions to a reading: slot 14 key count, 15
+  key state, 22 gamepad state (`ui/pad_press.cpp`), so nothing made of the mouse arrives either. That pauses while the
+  window holds Esc for the game.
 - The pad's mask does not stop the keyboard: the runners make a pad of it themselves through `GetAsyncKeyState`. A
   panel of the mod that uses keys must hide them there too (`gui_hide_panel_keys`), or arrow up also opens the phone
   and Esc the pause menu.

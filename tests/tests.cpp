@@ -67,6 +67,7 @@
 #include "styles/kept_lists.hpp"
 #include "styles/look_backup_file.hpp"
 #include "game/own_save_blobs.hpp"
+#include "game/module_imports.hpp"
 #include "ui/pad_press.hpp"
 #include "ui/pad_reading_table.hpp"
 #include "styles/play_as_picks.hpp"
@@ -2646,9 +2647,26 @@ void an_open_window_hides_pad_and_keys_from_the_game()
     CHECK(pad().buttons == 0x40);
     extshops::pad_release();
     CHECK(pad().buttons == 0);
+    extshops::let_input_through_until(GetTickCount64() + 60000); // the Esc held to close the pause menu
+    CHECK(keys() == 1 && held() == 1 && pad().buttons == 1);
+    extshops::let_input_through_until(0);
+    CHECK(keys() == 0 && held() == 0 && pad().buttons == 0);
     extshops::hide_input_from_game(false);
     CHECK(keys() == 1 && held() == 1 && pad().buttons == 1);
     CHECK(table.key_count == one_key && table.key_state == key_held && table.gamepad_state == pad_state);
+}
+
+// The key filter goes where a module keeps the address of the function it asks for the keys.
+void the_place_of_an_imported_function_is_found()
+{
+    const HMODULE program = GetModuleHandleW(nullptr);
+    void** const place = extshops::import_place(program, "KERNEL32.dll", "VirtualProtect");
+    CHECK(place &&
+          *place == reinterpret_cast<void*>(GetProcAddress(GetModuleHandleW(L"kernel32.dll"), "VirtualProtect")));
+    CHECK(extshops::import_place(program, "kernel32.dll", "VirtualProtect") == place);
+    CHECK(!extshops::import_place(program, "kernel32.dll", "NoSuchFunction"));
+    CHECK(!extshops::import_place(program, "nosuch.dll", "VirtualProtect"));
+    CHECK(!extshops::import_place(nullptr, "kernel32.dll", "VirtualProtect"));
 }
 
 // "New Game" reads no save: nothing of the one before may go into the new story, and that save loaded again is a new
@@ -4205,6 +4223,7 @@ int main()
     a_new_story_takes_nothing_of_the_save_before();
     the_pad_reading_table_is_told_by_its_form();
     an_open_window_hides_pad_and_keys_from_the_game();
+    the_place_of_an_imported_function_is_found();
     own_save_blobs_survive_a_hot_reload();
     men_seldom_get_long_hair();
     npc_garments_cost_what_their_kind_costs();

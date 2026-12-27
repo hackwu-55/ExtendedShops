@@ -11,6 +11,7 @@
 #include "game/safe_lock.hpp"
 #include "game/game_call_mark.hpp"
 #include "game/log.hpp"
+#include "game/module_imports.hpp"
 #include "game/text.hpp"
 
 #include "ui/input_device.hpp"
@@ -743,7 +744,7 @@ void pause_look(const vise::Host& host, bool on)
 
 // 0.32.158 (arrow down showed the HUD, the character drew a weapon behind the window): the runners (Vodka,
 // LarpCity) turn the keyboard into a pad themselves through GetAsyncKeyState in their own exe, past VISE's pad mask.
-// Like vise-menu, the exe's import of GetAsyncKeyState / GetKeyState is pointed at a filter that answers "not held"
+// Like vise-menu, the runner's import of GetAsyncKeyState / GetKeyState is pointed at a filter that answers "not held"
 // while the window is open (this DLL's own calls go to user32 directly). The filter stays in place, inert, when the
 // window is closed; it is taken out at shutdown when nobody hooked over it.
 using KeyStateFn = SHORT(WINAPI*)(int);
@@ -833,44 +834,29 @@ bool patch_slot(void** slot, void* to)
     return true;
 }
 
+// Points the import of a key question at the filter; its place, nullptr when `module` does not ask it.
+void** put_filter_in(HMODULE module, const char* function, KeyStateFn filter, std::atomic<KeyStateFn>& original)
+{
+    void** const place = import_place(module, "user32.dll", function);
+    if (!place)
+        return nullptr;
+    original = reinterpret_cast<KeyStateFn>(*place);
+    return patch_slot(place, reinterpret_cast<void*>(filter)) ? place : nullptr;
+}
+
+// Larp More Better 0.9 asks for the keys in a library of its own, the runners before it in their program.
 void install_key_filter()
 {
     static bool tried = false;
     if (tried)
         return;
     tried = true;
-    auto* base = reinterpret_cast<uint8_t*>(GetModuleHandleW(nullptr));
-    if (!base)
-        return;
-    auto* dos = reinterpret_cast<IMAGE_DOS_HEADER*>(base);
-    auto* nt = reinterpret_cast<IMAGE_NT_HEADERS*>(base + dos->e_lfanew);
-    const IMAGE_DATA_DIRECTORY& dir = nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT];
-    if (!dir.VirtualAddress)
-        return;
-    for (auto* imp = reinterpret_cast<IMAGE_IMPORT_DESCRIPTOR*>(base + dir.VirtualAddress); imp->Name; ++imp) {
-        if (_stricmp(reinterpret_cast<const char*>(base + imp->Name), "user32.dll") != 0 || !imp->OriginalFirstThunk)
-            continue;
-        auto* names = reinterpret_cast<IMAGE_THUNK_DATA*>(base + imp->OriginalFirstThunk);
-        auto* slots = reinterpret_cast<IMAGE_THUNK_DATA*>(base + imp->FirstThunk);
-        for (; names->u1.AddressOfData; ++names, ++slots) {
-            if (IMAGE_SNAP_BY_ORDINAL(names->u1.Ordinal))
-                continue;
-            const char* fn = reinterpret_cast<const char*>(
-                reinterpret_cast<IMAGE_IMPORT_BY_NAME*>(base + names->u1.AddressOfData)->Name);
-            void** slot = reinterpret_cast<void**>(&slots->u1.Function);
-            if (!g_slot_async && std::strcmp(fn, "GetAsyncKeyState") == 0) {
-                g_orig_async = reinterpret_cast<KeyStateFn>(*slot);
-                if (patch_slot(slot, reinterpret_cast<void*>(&filtered_async)))
-                    g_slot_async = slot;
-            } else if (!g_slot_state && std::strcmp(fn, "GetKeyState") == 0) {
-                g_orig_state = reinterpret_cast<KeyStateFn>(*slot);
-                if (patch_slot(slot, reinterpret_cast<void*>(&filtered_state)))
-                    g_slot_state = slot;
-            }
-        }
-    }
-    log(std::string("keyboard filter for the game: GetAsyncKeyState ") + (g_slot_async ? "yes" : "no") +
-        ", GetKeyState " + (g_slot_state ? "yes" : "no"));
+    const HMODULE library = GetModuleHandleW(L"larp_runtime.dll");
+    const HMODULE runner = library ? library : GetModuleHandleW(nullptr);
+    g_slot_async = put_filter_in(runner, "GetAsyncKeyState", &filtered_async, g_orig_async);
+    g_slot_state = put_filter_in(runner, "GetKeyState", &filtered_state, g_orig_state);
+    log(std::string("keyboard filter for the game, in the runner's ") + (library ? "library" : "program") +
+        ": GetAsyncKeyState " + (g_slot_async ? "yes" : "no") + ", GetKeyState " + (g_slot_state ? "yes" : "no"));
 }
 
 void remove_key_filter()
@@ -1367,6 +1353,7 @@ void close_pause_menu_by_key(uint64_t now_ms)
         ++g_pause_esc_presses;
         g_game_esc_from = now_ms;
         g_game_esc_until = now_ms + kPauseEscHoldMs;
+        let_input_through_until(now_ms + kPauseEscHoldMs); // the filter above still answers for every other key
         g_pause_esc_next_ms = now_ms + kPauseEscEveryMs;
     }
     show_if_pause_menu_stays(now_ms);
