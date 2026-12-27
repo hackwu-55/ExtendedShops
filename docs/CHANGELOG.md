@@ -78,6 +78,7 @@ entry of their own: what they change waits under [Unreleased] for the next relea
   - Fixed Jason and Lucia standing at the rack without clothes in a chest guard or other motocross gear
   - Fixed the sleeves of a tight shirt standing out under a waistcoat, and the shirt or its hem showing through a turtleneck
   - Fixed the neck showing through the collar of a turtleneck
+  - Fixed a long-sleeved shirt losing its sleeves, and the forearms with them, under a short-sleeved hoodie
   - <details><summary>Fixed the same garments several times and wrong numbers on a rack after an update in the running game</summary>
     <sub><i>The rack's tabs and its list no longer belonged together until the game was started again.</i></sub>
     </details>
