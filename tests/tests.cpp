@@ -4705,6 +4705,17 @@ void one_pair_of_a_tight_shirts_sleeves_shows()
     CHECK(!extshops::complete_shirt_zones(0xA9E764EB, none) && !extshops::complete_shirt_zones(0, none));
 }
 
+// 2026-12-27: a hoodie over the hospital gown left nothing below the hips, the gown's record names a T-shirt for that.
+void a_gown_stays_a_gown_under_a_jacket()
+{
+    constexpr uint64_t kGown = 0x72E2F1D5DE34F073, kTee = 0x8314631D587CF6C9, kDress = 0xD3A6F89B,
+                       kOwnBelow = 0x7304A121;
+    CHECK(extshops::model_under_a_jacket(kGown, kTee) == kGown);
+    CHECK(extshops::model_under_a_jacket(kDress, kOwnBelow) == kOwnBelow);
+    CHECK(extshops::model_under_a_jacket(kDress, kTee) == kTee);
+    CHECK(extshops::model_under_a_jacket(kGown, 0) == 0); // none named
+}
+
 // 2026-12-27: walking, the end of a tight shirt's hem came through a turtleneck that hangs lower than it.
 void a_tight_shirts_hem_ends_above_a_t_shirts()
 {
@@ -4832,6 +4843,7 @@ int main()
 {
     only_collars_cover_the_lower_neck();
     one_pair_of_a_tight_shirts_sleeves_shows();
+    a_gown_stays_a_gown_under_a_jacket();
     a_tight_shirts_hem_ends_above_a_t_shirts();
     a_garment_without_a_word_on_shirts_covers_what_it_covers_of_the_body();
     a_shirt_under_short_sleeves_keeps_its_own();

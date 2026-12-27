@@ -251,6 +251,12 @@ before that build.
   the blazer `07F3FE2B` it did not, the blazer did. So a second model without a copy leaves the garment in the lead's
   shape under a jacket (also polo `050333E1`, top `7A6DEAB8`). It is fitted and replaced like the part's own model
   (`fit/kit_part_models.hpp`). Not traced: the instruction that picks it for drawing.
+- A wrong second model (2026-12-27, dev.4377): the hospital gown `dresshospital_mr1_000_loose_mid` (record `640582EB`)
+  names that of `tshirtcrewneck_mr1_012` (z down to -0.15, the gown reaches -0.44): under a hoodie it ended at the hips,
+  and it had taken the trousers off. Compared by model name, all other of the 397 pairs swap a top for a top.
+  `0x3E4D790` (kit object, out) answers the second model to the look build (`0x27906F3`) and to the drawn zones
+  (`0x27B0B57`); the mod answers the gown's own there. The function is 48 bytes long with a call at +0x0D, so the hook
+  sits on its start.
 - A part without a model only brings colours, the model comes from the base record (1303 kits have such parts in every
   slot of their base, for example shirt `1DEDADEC`). Counted as "replaces the base", they kept such garments from ever
   drawing their copies ("own 00000000" in the log, 2026-12-27).
