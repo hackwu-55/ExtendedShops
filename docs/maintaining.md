@@ -98,6 +98,8 @@ version, the README, the guide, the wiki, the mod's page, the pictures, issues a
 - What a clothing store sells with its own range is decided in `tools/gen_store_ranges.py` (the kinds of the stores and
   the labels stand at its top). After a change of the garment tables run `gen_npc_garments.py`, `gen_garment_groups.py`,
   `gen_garment_racks.py` and `gen_store_ranges.py` in this order.
+- Which NPC hairstyles and beards suit a barber is decided in `tools/gen_barber_styles.py` (rules at its top); run it
+  after a change of the hairstyle tables or lists in `docs/styles`.
 - New NPC styles go into the tables with `tools/add_store_styles.py` (it only adds; `gen_npc_styles.py` drops what other
   tools put in), then `gen_item_names.py`. A tattoo kit category no studio sells gets its name in
   `tools/tattoo_category_names.txt` first, and `gen_npc_tattoo_rows.py` picks the studio row.

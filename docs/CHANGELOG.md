@@ -17,6 +17,14 @@ entry of their own: what they change waits under [Unreleased] for the next relea
   store decided.</i></sub>
   </details>
 
+### Barber
+
+- <details><summary>Barbers with their own range can sell the NPC hairstyles and beards that match their own cuts</summary>
+  <sub><i>New setting "Barbers sell matching hair" on the menu page Shops: braids are sold at the braiding salons,
+  mullets where mullets are cut. Every hairstyle is still sold somewhere. On in the preset Immersive, also after an
+  update if you play with it. The setting is grey while "Everything in every shop" is on.</i></sub>
+  </details>
+
 ### Mod Menu
 
 - <details><summary>Added a key of your own for the next color or hairstyle variant</summary>

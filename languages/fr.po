@@ -2128,6 +2128,14 @@ msgid "On: the barber only lists NPC hairstyles made for the body you play: men'
 msgstr "Oui : le coiffeur ne propose que les coiffures de PNJ faites pour le corps joué : celles d'hommes pour Jason, de femmes pour Lucia. Non : les deux. Vous gardez les coiffures achetées. S'applique dès la prochaine visite chez le coiffeur. Activé dans le modèle Immersif."
 
 #: src/plugin/plugin_shops_page.cpp
+msgid "Barbers sell matching hair"
+msgstr "Coiffures assorties au coiffeur"
+
+#: src/plugin/plugin_shops_page.cpp
+msgid "On: each barber sells the NPC hairstyles and beards that go with its own cuts, such as braids at a braiding salon. Off: each barber sells a fixed random part. Needs \"Everything in every shop\" off. On in the preset Immersive."
+msgstr "Oui : chaque coiffeur vend les coiffures et barbes de PNJ qui vont avec ses propres coupes, par exemple des tresses dans un salon de tresses. Non : chaque coiffeur vend une part fixe tirée au hasard. Seulement si \"Tout dans chaque boutique\" est désactivé. Activé dans le modèle Immersif."
+
+#: src/plugin/plugin_shops_page.cpp
 msgid "NPC styles have prices"
 msgstr "Styles de PNJ payants"
 

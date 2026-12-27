@@ -16,6 +16,7 @@
 #include "fit/copies.hpp"
 #include "fit/face_sets.hpp"
 #include "fit/kit_templates.hpp"
+#include "shop/barber_styles.hpp"
 #include "shop/look_booking.hpp"
 #include "shop/style_copies.hpp"
 
@@ -128,7 +129,7 @@ void tell_player_map_cell(const vise::Host& host, EntityHandle ped, bool loading
             if (cell != last && g_options.developer)
                 log("dev: player at %.0f %.0f %.0f, map cell %08X", at.x, at.y, at.z, cell);
             last = cell;
-            set_player_cell(cell);
+            set_player_place(cell, barber_at(at.x, at.y));
         }
     }
 }

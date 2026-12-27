@@ -219,6 +219,12 @@ RangeCount count_range(const RuleSettings& s, const RangePart& part)
     return n;
 }
 
+bool barber_hair_has_own_range(const RuleSettings& s)
+{
+    constexpr int kBarberShop = static_cast<int>(RangeShop::Barber), kHairstyles = 0, kFacialHair = 2; // kCategories
+    return !count_range(s, {kBarberShop, kHairstyles}).is_all() || !count_range(s, {kBarberShop, kFacialHair}).is_all();
+}
+
 void set_range(RuleSettings& s, const RangePart& part, bool everywhere)
 {
     std::bitset<kOwnRangeBits> own;
