@@ -214,6 +214,12 @@ written as `<model base>__<hash>.strands` when a known part of that model covers
   `800930D2` takes off itself, so the breast designs have `1D6C8B51` instead (game test 2026-12-27: before, the second
   piercing pushed the first off). It is the garment category the game gives `B468CDA8`, made from `80D01CDE`. That kit and
   `5D33CB22` are black; the metal is in `1A342614` and `1886794A`, made from them.
+- Pieces hidden under `275822C4` count for a layer, not for a part (game test 2026-12-27): of all worn parts with the
+  same own layer (+0x40) one list is used for all. A navel and a breast piercing on `BC768C55` showed only the one put on
+  last; the pairs of `80D01CDE` / `DAECEEB7`, on `8FF4334D` like the face sets, showed the pieces 0 and 10 for every way
+  while a face set that leaves those (`08CD164A`) was worn. So the breast designs are on `036191EA`, one of the 64 layers of
+  `kit_settings.zmt` that no part of the game has or hides (counted over all kit files). Beside each layer the file
+  lists the kit categories on it (`8FF4334D`: `1B2AE76C`, `BC768C55`: `800930D2`).
 - `copies_hooks` detours the kit lookup `0x65FB0`: a check of its bytes after that sees the mod's own jump. NPC
   piercings stayed black because the step that gives them their metal was switched off by such a check (2026-12-23).
 - NPC piercing sets have templates too (2026-12-18): 25 NPC piercings draw with the palette set `D2288F45` and a
