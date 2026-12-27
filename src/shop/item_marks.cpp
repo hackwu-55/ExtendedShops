@@ -413,12 +413,13 @@ void note_bound_tile(uint32_t key)
 
 } // namespace
 
-void note_tile_places(const void* entries, uint32_t count, size_t stride, bool look_tab, uint32_t rack, bool whole)
+void note_tile_places(const void* entries, uint32_t count, size_t stride, bool look_tab, uint32_t rack, bool whole,
+                      uint32_t asked_as)
 {
     uint32_t highest = 0;
     {
         std::lock_guard<SafeMutex> g(g_places_mutex);
-        highest = g_places.note_list(entries, count, stride, look_tab, rack, whole);
+        highest = g_places.note_list(entries, count, stride, look_tab, rack, whole, asked_as);
     }
     g_bound_lines.store(400);
     bool wheels = false;
@@ -440,10 +441,10 @@ std::vector<uint32_t> tiles_beside(uint32_t item, size_t ahead)
 
 void note_tiles_bound_anew() { g_bought_ms.store(GetTickCount64(), std::memory_order_relaxed); }
 
-void note_garment_stock(uint32_t item, bool sold)
+void note_garment_stock(uint32_t item, bool sold, uint32_t asked_as)
 {
     std::lock_guard<SafeMutex> g(g_places_mutex);
-    g_places.note_stock(item, sold);
+    g_places.note_stock(item, sold, asked_as);
 }
 
 namespace {

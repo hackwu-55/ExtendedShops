@@ -189,13 +189,15 @@ void detour_source_list(NativeCallContext* c)
     // store's stock list may be asked too: the NPC garments of the store (or every store, all_styles_everywhere).
     if (const int sold = ask_racks_for_garment(c); sold >= 0) {
         c->result[0] = sold;
+        if (c->arg_count > 3)
+            note_garment_stock(arg_u32(c, 0), sold != 0, rack_asked_as(arg_u32(c, 1), arg_u32(c, 3)));
         return;
     }
     const bool game = answer(c);
     if (g_rules->on_source_list_query(arg_u32(c, 0), arg_u32(c, 1), game) != game)
         c->result[0] = 1;
     if (is_game_garment(arg_u32(c, 0)))
-        note_garment_stock(arg_u32(c, 0), answer(c));
+        note_garment_stock(arg_u32(c, 0), answer(c), 0);
 }
 
 // What GET_ITEM_SOURCE_LIST writes to its second argument (handler 0x143E9B900).

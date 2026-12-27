@@ -46,6 +46,7 @@ entry of their own: what they change waits under [Unreleased] for the next relea
     <sub><i>The mod always used V, also when the key was changed in the game's settings.</i></sub>
     </details>
   - Fixed the key symbol of a hairstyle with variants covering the tile counter: it stands beside the last row now
+  - Fixed gaps in the numbers on the tiles of a clothing rack when a store sells only what suits it
   - Fixed Jason and Lucia standing at the rack without clothes in a chest guard or other motocross gear
 
 ## [1.3.4] - 2026-12-27

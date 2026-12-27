@@ -3097,6 +3097,27 @@ void tile_places_count_per_view()
     places.note_bound(43);
     CHECK(places.place(1801) == 4);
     CHECK(places.place(1800) == 1);
+    // A store with its own range leaves garments out too, on one rack and not on another (72 listed, 15 shown).
+    std::vector<Entry> range = {{70, {}}}, range_tab, other_rack = {{4001, {}}, {4003, {}}};
+    for (uint32_t i = 4000; i < 4006; ++i)
+        range.push_back({i, {}});
+    for (uint32_t i = 4002; i < 4006; ++i)
+        range_tab.push_back({i, {}});
+    places.note_list(range.data(), uint32_t(range.size()), sizeof(Entry), false, 11, true, 11);
+    places.note_list(range_tab.data(), uint32_t(range_tab.size()), sizeof(Entry), true, 11, true, 11);
+    for (uint32_t i = 4000; i < 4006; ++i)
+        places.note_stock(i, i % 2 == 1, 11);
+    places.note_stock(4001, false, 12);
+    places.note_bound(70);
+    CHECK(places.place(4001) == 2);
+    CHECK(places.place(4003) == 3);
+    CHECK(places.place(4005) == 4);
+    CHECK((places.neighbours(4003, 2) == std::vector<uint32_t>{4005, 4001}));
+    places.note_bound(4003); // the tab opens: its first garment, 4002, is not sold here
+    CHECK(places.place(4003) == 1);
+    CHECK(places.place(4005) == 2);
+    places.note_list(other_rack.data(), uint32_t(other_rack.size()), sizeof(Entry), false, 0, true, 12);
+    CHECK(places.place(4003) == 1);
     // A rack with tabs: nothing is asked when the tab changes, the tab's first tile bound out of turn tells it.
     std::vector<Entry> whole = {{50, {}}}, casual, street;
     for (uint32_t i = 1900; i < 1940; ++i)

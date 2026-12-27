@@ -89,5 +89,7 @@ bool rack_tile_has_colours(uint32_t kit);
 bool is_look_tab(uint32_t node);
 // The same number for all tabs of one rack of a store type, "All" included; 0: not a tab of the mod's.
 uint32_t rack_of_tab(uint32_t type, uint32_t node);
+// What a store's answers for the lists of a rack are kept under: the same for all its tabs, else the node's own.
+uint32_t rack_asked_as(uint32_t type, uint32_t node);
 
 } // namespace extshops
