@@ -7,9 +7,10 @@
 #pragma once
 // ExtendedShops - which sleeves of a tight shirt show under another garment. The model a tight shirt is worn with under
 // others (its second one, fit/kit_part_models.hpp) holds six pairs of sleeves on top of each other, from whole ones to
-// cuffs, and the garment above hides all but one through its list of hidden zones. Garments the game never puts over a
-// tight shirt have no entry for its layer: all six pairs were drawn, standing out at the elbows under a waistcoat, and
-// the shirt came through a turtleneck (2026-12-27). Works on lists already read: no game needed.
+// cuffs, and the garment above hides all but one through its list of hidden zones. The game draws that model only
+// where a garment above has an entry for the shirt's layer. Garments it never puts over a tight shirt have none: the
+// shirt was drawn whole, its elbows stood out under a waistcoat, and it came through a turtleneck (2026-12-27). Works
+// on lists already read: no game needed.
 #include "fit/boot_layers.hpp"
 
 namespace extshops {
