@@ -190,7 +190,7 @@ fn is_footwear(model: &str) -> bool {
 
 // Raised with every change of what the converter writes (the mod and the copies' names follow it). What changed
 // when is in the commits.
-const CONVERTER_BUILD: u32 = 1307;
+const CONVERTER_BUILD: u32 = 1309;
 // 1.2.2-dev.2091 (fit styles on demand, nobody waits at the start): a full run stops while the player is in a
 // shop menu or when the mod wants a style fitted while the strand pass runs, with this exit code; started again it goes
 // on where it stopped (journal, convert_running.txt). Meanwhile short runs fit the styles the player wears or looks at.
@@ -2478,7 +2478,7 @@ fn run() -> Result<()> {
                 let mut made = Vec::new();
                 let mut kind = None;
                 for s in ["", "+hi", "+lo"] {
-                    let Ok((mut d, virt)) = read(&format!("{model}{s}")) else {
+                    let Ok((mut d, mut virt)) = read(&format!("{model}{s}")) else {
                         ensure!(!s.is_empty(), "no file of the model");
                         continue;
                     };
@@ -2511,7 +2511,7 @@ fn run() -> Result<()> {
                         }
                     };
                     let rep = if let Some(kind) = kind {
-                        let rep = reskin::reskin(&mut d, virt, by, bones, kind)?;
+                        let rep = reskin::reskin(&mut d, &mut virt, by, bones, kind)?;
                         // a boot on a big body was moved to it at least
                         let shifted_boot = matches!(by, reskin::Target::Other(_))
                             && kind == reskin::Kind::Footwear;

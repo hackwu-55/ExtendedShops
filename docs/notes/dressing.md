@@ -250,6 +250,17 @@ before that build.
 - A part without a model only brings colours, the model comes from the base record (1303 kits have such parts in every
   slot of their base, for example shirt `1DEDADEC`). Counted as "replaces the base", they kept such garments from ever
   drawing their copies ("own 00000000" in the log, 2026-12-27).
+- Palettes of the far models (esconvert 1309, body fit 8, measured on the models with Bailey Moore's controls,
+  2026-12-27). A model names the bones its vertices may hang on; the far ones have few places: the second model of
+  swimsuit `07A0507C` 40, its body there 94 bones, that of blazer `07F3FE2B` 83 of 144. The lightest bones were left out,
+  in each garment others: the swimsuit was up to 20 mm off at the breasts and showed through the blazer (694 mm²
+  from the front). The model now gets a longer palette at the end of the virtual block and is off by nothing. The length
+  stands at model `+0x14` (u16) and `+0x30` (u8) and at `+0x2C` (u32) of each geometry, the pointer at model `+0x28`;
+  the longest in the game's files has 199 bones. The file names its number of 64 KB pages, so it grows only within the
+  last one; without room the lightest bones still go (`bones_dropped` in the converter's line, else `bones_added`).
+  What is left (314 mm², 1.1 mm deep) is an overlap of the game's own two far models: untouched files show 265 mm²,
+  2 mm deep, with Lucia's own controls. The blazer hides zones 9, 11, 13, 15, 17 and 39 of the swimsuit's layer, this
+  swimsuit has none of them.
 - Height: the ped object holds its height factor minus one at `+0x5C` and `+0x6C`. The game does not write them
   every frame, but sets them anew a few seconds after a teleport and at a car door, from the block at ped `+0x38`,
   `+0x6C` and `+0x7C`, which it never writes. Writing all four once holds (four teleports, 150 s, rounds 12 to 14).
