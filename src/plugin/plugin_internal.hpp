@@ -239,8 +239,9 @@ struct GuiPreset {
     const char* name;
     const char* help;
     bool locked, npc, cross, prices, every, convert;
-    bool met_only; // play as only characters already met
-    bool own_body; // only the NPC hairstyles made for the body played
+    bool met_only;      // play as only characters already met
+    bool own_body;      // only the NPC hairstyles made for the body played
+    bool matching_hair; // barbers sell the NPC hair that suits them (no effect where every shop sells everything)
 };
 constexpr int kPresetCount = 3;
 constexpr int kRecommendedPreset =

@@ -87,10 +87,11 @@ struct GuiRow {
     // Pick (2026-12-19, PLAY AS: the character played now must stand out): drawn like the preset in use, a
     // grey plate with a pink edge and an ACTIVE chip in place of the value
     bool active = false;
-    bool mixed = false; // Toggle: some of what it switches is on, some off (a half switch)
-    bool half = false;  // Action: half the column wide, the next half one stands beside it
-    std::string note{}; // Toggle: a second line under the label; the row is higher then
-    int picture = -1;   // Toggle with a note: the shop's picture before the label (generated/gui_shops.hpp)
+    bool mixed = false;  // Toggle: some of what it switches is on, some off (a half switch)
+    bool locked = false; // Toggle: has nothing to decide right now: grey, the select key does nothing, its help shows
+    bool half = false;   // Action: half the column wide, the next half one stands beside it
+    std::string note{};  // Toggle: a second line under the label; the row is higher then
+    int picture = -1;    // Toggle with a note: the shop's picture before the label (generated/gui_shops.hpp)
     std::vector<std::string> keys{}; // Keys: the combo's caps, empty = off
     GuiCapture capture = GuiCapture::None;
     bool operator==(const GuiRow&) const = default;

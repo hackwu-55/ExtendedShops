@@ -1221,7 +1221,7 @@ void apply_buttons(unsigned b, uint64_t now_ms, std::vector<GuiInput>& out)
     } else if ((fire & kA) && row && row->kind == GuiKind::Keys) {
         s.capturing = true;
         menu_sound(MenuSound::kSelect);
-    } else if ((fire & kA) && row && row->kind != GuiKind::Info) {
+    } else if ((fire & kA) && row && row->kind != GuiKind::Info && !row->locked) {
         out.push_back({row->id, 0});
         menu_sound(MenuSound::kSelect);
     }

@@ -92,7 +92,8 @@ void set_wrap_panel_guard(bool on, bool fix_tile_sizes);
 void developer_log_again();
 
 // Where the player is, as a cell of the map (kept_styles tick): the shops' ranges of the mod's styles go by it.
-void set_player_cell(uint32_t cell);
+// `barber`: the barber there (shop/barber_styles.hpp), -1 = none near.
+void set_player_place(uint32_t cell, int barber);
 // Self-test: how many items a list holds for a shop at this place (0 = where the player is), and a sum over them.
 size_t styles_listed_at(uint32_t type, uint32_t node, uint32_t location, uint32_t* fingerprint);
 

@@ -34,6 +34,7 @@
 #include "ui/colour_control.hpp"
 #include "shop/item_lookup_stub.hpp"
 #include "shop/unlock_check_stub.hpp"
+#include "shop/barber_styles.hpp"
 #include "shop/hair_bodies.hpp"
 #include "shop/look_layers.hpp"
 #include "styles/piercing_places.hpp"
@@ -48,6 +49,7 @@
 #include "generated/garment_racks.hpp"
 #include "generated/npc_garments.hpp"
 #include "generated/store_ranges.hpp"
+#include "generated/barber_styles.hpp"
 #include "generated/hair_bodies.hpp"
 #include "generated/hair_duplicates.hpp"
 #include "generated/item_names.hpp"
@@ -651,7 +653,7 @@ void ini_is_written_with_defaults_and_keeps_changes()
     DeleteFileW(ini.c_str());
 }
 
-// An ini from before play_as_met_only or hair_own_body: they are on exactly when the other switches are the preset Immersive's.
+// An ini from before play_as_met_only, hair_own_body or barber_matching_hair: they are on exactly when the other switches are the preset Immersive's.
 void new_switches_follow_immersive_in_an_old_ini()
 {
     const std::wstring ini = temp_folder() + L"ExtendedShops.ini", none = temp_folder() + L"no_such_AllStyles.ini";
@@ -663,19 +665,24 @@ void new_switches_follow_immersive_in_an_old_ini()
     save_switches(ini, s);
     WritePrivateProfileStringW(L"ExtendedShops", L"play_as_met_only", nullptr, ini.c_str());
     WritePrivateProfileStringW(L"ExtendedShops", L"hair_own_body", nullptr, ini.c_str());
+    WritePrivateProfileStringW(L"ExtendedShops", L"barber_matching_hair", nullptr, ini.c_str());
     CHECK(load_settings(ini, none).play_as_met_only);
     CHECK(load_settings(ini, none).hair_own_body);
+    CHECK(load_settings(ini, none).barber_matching_hair);
     s.all_styles_everywhere = true; // Complete
     save_switches(ini, s);
     WritePrivateProfileStringW(L"ExtendedShops", L"play_as_met_only", nullptr, ini.c_str());
     WritePrivateProfileStringW(L"ExtendedShops", L"hair_own_body", nullptr, ini.c_str());
+    WritePrivateProfileStringW(L"ExtendedShops", L"barber_matching_hair", nullptr, ini.c_str());
     CHECK(!load_settings(ini, none).play_as_met_only);
     CHECK(!load_settings(ini, none).hair_own_body);
+    CHECK(!load_settings(ini, none).barber_matching_hair);
     s.all_styles_everywhere = false; // Immersive's switches, but the player turned it off: stays off
-    s.play_as_met_only = s.hair_own_body = false;
+    s.play_as_met_only = s.hair_own_body = s.barber_matching_hair = false;
     save_switches(ini, s);
     CHECK(!load_settings(ini, none).play_as_met_only);
     CHECK(!load_settings(ini, none).hair_own_body);
+    CHECK(!load_settings(ini, none).barber_matching_hair);
     WritePrivateProfileStringW(L"ExtendedShops", L"hair_own_body", nullptr, ini.c_str()); // only this one is new
     CHECK(load_settings(ini, none).hair_own_body);
     CHECK(!load_settings(ini, none).play_as_met_only);
@@ -3416,6 +3423,68 @@ void npc_hair_knows_the_body_it_is_made_for()
             CHECK(of_group.emplace(h.group, body).first->second == body);
 }
 
+// barber_matching_hair: a barber is known by its place and sells what goes with its own cuts; nothing is sold nowhere.
+void a_barber_sells_the_hair_that_suits_it()
+{
+    const auto named = [](const char* name) {
+        for (size_t i = 0; i < std::size(kBarberPlaces); ++i)
+            if (std::string(kBarberPlaces[i].name) == name)
+                return static_cast<int>(i);
+        return kNoBarber;
+    };
+    for (size_t i = 0; i < std::size(kBarberPlaces); ++i)
+        CHECK(barber_at(kBarberPlaces[i].x + 40.0f, kBarberPlaces[i].y - 40.0f) == static_cast<int>(i));
+    CHECK(barber_at(0.0f, 0.0f) == kNoBarber);
+    constexpr uint32_t kMensCornrows = 0x0D8324C1u, kMensMullet = 0x0091AC53u;
+    const int braids = named("Salão Belle"), mullets = named("Oomph!");
+    CHECK(braids != kNoBarber && mullets != kNoBarber);
+
+    CHECK(std::is_sorted(std::begin(kBarberStyles), std::end(kBarberStyles),
+                         [](const BarberStyle& a, const BarberStyle& b) { return a.kit < b.kit; }));
+    std::vector<size_t> sold(std::size(kBarberPlaces));
+    for (const BarberStyle& s : kBarberStyles) {
+        CHECK(s.barbers != 0 && s.barbers >> std::size(kBarberPlaces) == 0);
+        for (size_t i = 0; i < sold.size(); ++i)
+            sold[i] += barber_sells(s.kit, static_cast<int>(i)) == 1 ? 1 : 0;
+    }
+    for (const size_t n : sold)
+        CHECK(n > std::size(kBarberStyles) / 10 && n < std::size(kBarberStyles) / 2);
+    size_t unknown = 0;
+    for (const uint32_t kit : kVirtualHairKits)
+        unknown += barber_sells(kit, 0) < 0 ? 1 : 0;
+    CHECK(unknown <= 25); // no named 3D model: these go by the place, as without the setting
+
+    std::unordered_map<uint16_t, uint32_t> of_group; // one tile, one answer
+    for (const HairDuplicate& h : kHairDuplicates)
+        for (const BarberStyle& s : kBarberStyles)
+            if (s.kit == h.kit)
+                CHECK(of_group.emplace(h.group, s.barbers).first->second == s.barbers);
+
+    CHECK(barber_sells(kMensCornrows, braids) == 1);
+    CHECK(barber_sells(kMensCornrows, mullets) == 0);
+    CHECK(barber_sells(kMensMullet, mullets) == 1);
+    CHECK(barber_sells(kMensMullet, braids) == 0);
+    CHECK(barber_sells(kMensMullet, kNoBarber) == -1);
+    CHECK(barber_sells(0x12345678u, braids) == -1);
+}
+
+// The setting is grey in the menu exactly when every barber sells all hairstyles and beards.
+void matching_hair_needs_an_own_range()
+{
+    RuleSettings s;
+    CHECK(!barber_hair_has_own_range(s));
+    set_range(s, {.shop = static_cast<int>(RangeShop::Clothing)}, false);
+    CHECK(!barber_hair_has_own_range(s));
+    set_range(s, {.shop = static_cast<int>(RangeShop::Barber)}, false);
+    CHECK(barber_hair_has_own_range(s));
+    set_range(s, {}, true);
+    CHECK(!barber_hair_has_own_range(s));
+    read_own_range(s, "barber.moustaches");
+    CHECK(barber_hair_has_own_range(s));
+    set_range(s, {}, false);
+    CHECK(barber_hair_has_own_range(s));
+}
+
 // A look sets a control back to the lead's value: a kept body gets the character's, every other body the game's.
 void a_played_body_keeps_its_controls()
 {
@@ -4288,6 +4357,8 @@ int main()
     a_worn_top_stands_in_for_a_garment_that_is_not_ready();
     wardrobe_groups_get_a_shelf_for_the_npc_garments();
     npc_hair_knows_the_body_it_is_made_for();
+    a_barber_sells_the_hair_that_suits_it();
+    matching_hair_needs_an_own_range();
     a_played_body_keeps_its_controls();
     a_character_leaves_the_games_own_controls_alone();
     the_body_control_hook_changes_only_the_value();

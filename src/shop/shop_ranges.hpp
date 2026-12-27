@@ -62,6 +62,9 @@ void set_range(RuleSettings& s, const RangePart& part, bool everywhere);
 // Every shop sells everything of this tab. `tab` -1 (nothing the tables know): the switch for all shops.
 bool is_sold_everywhere(const RuleSettings& s, int tab);
 
+// Whether a barber has its own part of the hairstyles or beards: only then barber_matching_hair has something to decide.
+bool barber_hair_has_own_range(const RuleSettings& s);
+
 // The tab a list of a shop menu belongs to: `type` the shop type, `node` the list's node. A list the tables do not
 // name holds the game's own items and, from the mod, the other character's: that shop's tab for those. -1 = no shop
 // of the mod's styles.

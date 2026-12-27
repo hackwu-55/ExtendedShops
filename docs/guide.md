@@ -219,7 +219,7 @@ install:
 | **The other character's styles** | not in your shops | in your shops, in a tab of their own | in your shops, in a tab of their own |
 | **NPC hairstyles** | only those made for the body you play | for both bodies | for both bodies |
 | **Prices** | an NPC style costs what the game's own style it is based on costs, NPC clothing what the stores' own pieces of its kind cost | like Immersive | NPC styles and NPC clothing are free |
-| **Shop spread** | as in the original game, each shop sells its own fixed part of the styles, so other shops sell other styles | every shop sells everything | every shop sells everything |
+| **Shop spread** | as in the original game, each shop sells its own fixed part of the styles, so other shops sell other styles. Barbers sell the NPC hairstyles and beards that match their own cuts | every shop sells everything | every shop sells everything |
 | **Fitted to your body** | yes, from your game files, when you wear or look at a style | like Immersive | not fitted: no extra disk space, but more hairstyles, piercings and grillz float or sit in the wrong place |
 | **Play as** | only characters you have met | every character | every character |
 
@@ -975,6 +975,7 @@ means off. Changes to the file apply from the next game start.
 | `clothing_look_tabs` | 0 | The racks with the most NPC clothing get tabs: All (the store's own pieces, then all NPC pieces), Casual, Sport, Swim, Going Out, Work, Street and Story. The tab depends on the NPCs that wear the piece. Requires a game restart |
 | `npc_tab` | 1 | NPC hairstyles (barber: Short, Medium, Long, Dreads) and NPC nails (nail salon) get tabs of their own; `0` puts them into *Special* and the salon's own tabs |
 | `hair_own_body` | 0 (1 with Immersive) | `1`: the barbers list only the NPC hairstyles made for the body you play: men's for Jason, women's for Lucia. Applies from the next visit to a barber (Shops > Only hair for this body) |
+| `barber_matching_hair` | 0 (1 with Immersive) | `1`: each barber sells the NPC hairstyles and beards that match the cuts the game sells there: braids at the braiding salons, mullets where mullets are cut. Every hairstyle is sold at three barbers or more. `0`: each barber sells a fixed random part. Only has an effect while the barbers have their own range, the setting is grey while **Everything in every shop** is on (Shops > Barbers sell matching hair) |
 | `hair_variant_tiles` | 1 | NPC hairstyles with the same 3D model are one tile; V (controller: View) steps through its variants (in the one-row view D-pad up / down). `0`: every hairstyle a tile of its own. Needs a game restart |
 | `hair_variant_native` | 1 | With `hair_variant_tiles`: the variant tiles use the game's own variant groups, as in the tattoo studio |
 | `hair_variants_tab` | 1 | NPC hairstyles that use the 3D model of a game hairstyle go into a **Variants** tab behind the NPC tab. Needs `npc_tab` and a game restart |
@@ -1608,6 +1609,7 @@ scripts in `tools/`).
 | `unlock_check_stub.cpp` | The same for the purchase's unlock check, so clothing that other mods add through VISE can be bought beside ExtendedShops |
 | `item_texts.cpp`, `item_marks.cpp` | Names, badge and source line of the mod's items |
 | `category_fixes.cpp` | Kinds corrected by hand (`data\category_fixes.txt`, made with Sort styles, [copy-check.md](copy-check.md), and the shipped `generated/default_category_fixes.hpp` from `tools/gen_default_category_fixes.py`): which tab of a row lists an NPC style |
+| `barber_styles.cpp` | Which barber sells an NPC hairstyle or beard that matches its own cuts (`generated/barber_styles.hpp` from `tools/gen_barber_styles.py`), for the switch `barber_matching_hair` |
 | `hair_bodies.cpp` | The body each NPC hairstyle is made for (`generated/hair_bodies.hpp` from `tools/gen_hair_bodies.py`), for the switch `hair_own_body` and the random look |
 | `style_copies.cpp` | Copies left out of the shops: the proven ones (`generated/proven_copies.hpp` from `tools/gen_identical_styles.py`, [styles/proven_copies.md](styles/proven_copies.md)) and the groups marked the same in `data\copy_check.txt`; a kept copy counts as its original |
 | `list_coverage.cpp` | Developer check: which NPC styles the shop lists held this session (`reports\shop_coverage.txt`, [list-coverage.md](list-coverage.md)) |

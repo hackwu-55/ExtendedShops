@@ -2128,6 +2128,14 @@ msgid "On: the barber only lists NPC hairstyles made for the body you play: men'
 msgstr "An: Der Friseur zeigt nur NPC-Frisuren für den Körper, den du spielst: Männerfrisuren für Jason, Frauenfrisuren für Lucia. Aus: Beide werden gezeigt. Gekaufte Frisuren behältst du. Gilt ab dem nächsten Besuch beim Friseur. In der Vorlage Immersiv an."
 
 #: src/plugin/plugin_shops_page.cpp
+msgid "Barbers sell matching hair"
+msgstr "Friseure mit passenden Frisuren"
+
+#: src/plugin/plugin_shops_page.cpp
+msgid "On: each barber sells the NPC hairstyles and beards that go with its own cuts, such as braids at a braiding salon. Off: each barber sells a fixed random part. Needs \"Everything in every shop\" off. On in the preset Immersive."
+msgstr "An: Jeder Friseur verkauft die NPC-Frisuren und NPC-Bärte, die zu seinen eigenen Schnitten passen, zum Beispiel Flechtfrisuren im Flechtsalon. Aus: Jeder Friseur verkauft einen festen, zufälligen Teil. Geht nur, wenn \"Alles in jedem Shop\" aus ist. In der Vorlage Immersiv an."
+
+#: src/plugin/plugin_shops_page.cpp
 msgid "NPC styles have prices"
 msgstr "NPC-Styles kosten Geld"
 

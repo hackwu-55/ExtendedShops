@@ -17,6 +17,7 @@
 #include "generated/identical_styles.hpp"
 #include "generated/npc_tattoo_rows.hpp"
 #include "game/log.hpp"
+#include "shop/barber_styles.hpp"
 #include "shop/hair_bodies.hpp"
 #include "shop/list_coverage.hpp"
 #include "shop/look_layers.hpp"
@@ -935,21 +936,25 @@ void answer_set_entries(NativeCallContext* c)
 // in every game session. The game's own items of a list are never touched.
 constexpr uint32_t kShopSharePercent = 40;
 
-std::atomic<uint32_t> g_player_cell{0};
+struct ShopPlace {
+    uint32_t cell = 0;
+    int32_t barber = kNoBarber;
+};
+std::atomic<ShopPlace> g_player_place{};
 
 uint32_t g_test_location = 0; // self-test only: the place to answer for
 
 // The place the lists are made for. Held while lists keep being asked, so a shop does not change its range
 // because the player crosses a cell border inside it.
-uint32_t shop_location()
+ShopPlace shop_place()
 {
     static uint64_t last_ask = 0;
-    static uint32_t held = 0;
+    static ShopPlace held;
     if (g_test_location)
-        return g_test_location;
+        return {g_test_location, kNoBarber};
     const uint64_t now = GetTickCount64();
-    if (now - last_ask > 60000 || !held)
-        held = g_player_cell.load(std::memory_order_relaxed);
+    if (now - last_ask > 60000 || !held.cell)
+        held = g_player_place.load(std::memory_order_relaxed);
     last_ask = now;
     return held;
 }
@@ -963,6 +968,13 @@ bool sold_at(uint32_t item, uint32_t location)
     h *= 0xC2B2AE35u;
     h ^= h >> 16;
     return h % 100 < kShopSharePercent;
+}
+
+// Whether a shop sells a style of the mod: a barber that sells what suits it by the table, all else by the place alone.
+bool style_sold_at(uint32_t item, const ShopPlace& place)
+{
+    const int suits = barber_sells(item, place.barber);
+    return suits < 0 ? sold_at(item, place.cell) : suits == 1;
 }
 
 // One summary line per barber and place for its variant groups instead of one line per group.
@@ -993,9 +1005,12 @@ void spread_over_shops(NativeCallContext* c, uint32_t type, uint32_t node)
         uint32_t from_count = 0;
         std::vector<SetEntry> list;
     };
-    static std::map<std::pair<uint64_t, uint32_t>, Made> made;
-    const uint32_t location = shop_location();
-    Made& m = made[{(static_cast<uint64_t>(type) << 32) | node, location}];
+    static std::map<std::tuple<uint64_t, uint32_t, int32_t>, Made> made;
+    ShopPlace place = shop_place();
+    if (!g_rules->settings().barber_matching_hair || (type != kBarberJason && type != kBarberLucia))
+        place.barber = kNoBarber;
+    const uint32_t location = place.cell;
+    Made& m = made[{(static_cast<uint64_t>(type) << 32) | node, location, place.barber}];
     if (m.from != span->entries || m.from_count != span->count) {
         // The game's own items of this list: what it answers without the mod.
         uint64_t args[3] = {c->args[0], c->args[1], c->arg_count > 2 ? c->args[2] : 0};
@@ -1008,7 +1023,7 @@ void spread_over_shops(NativeCallContext* c, uint32_t type, uint32_t node)
             for (uint32_t i = 0; i < own->count; ++i)
                 own_items.insert(own->entries[i].item);
         std::vector<SetEntry> list;
-        const SetEntry* first_added = nullptr;
+        const SetEntry *first_added = nullptr, *first_known = nullptr; // known: the barber's table has it
         size_t added = 0, kept = 0;
         for (uint32_t i = 0; i < span->count; ++i) {
             const SetEntry& e = span->entries[i];
@@ -1019,7 +1034,9 @@ void spread_over_shops(NativeCallContext* c, uint32_t type, uint32_t node)
             ++added;
             if (!first_added)
                 first_added = &e;
-            if (sold_at(e.item, location)) {
+            if (!first_known && barber_sells(e.item, place.barber) >= 0)
+                first_known = &e;
+            if (style_sold_at(e.item, place)) {
                 list.push_back(e);
                 ++kept;
             }
@@ -1028,7 +1045,7 @@ void spread_over_shops(NativeCallContext* c, uint32_t type, uint32_t node)
         // into every shop. A group is sold here as a whole by its first hairstyle, then with its part of the
         // variants; a group not sold here answers no hairstyles.
         const bool group = hair_group_node(node);
-        const bool group_sold = group && added && sold_at(first_added->item, location);
+        const bool group_sold = group && added && style_sold_at((first_known ? first_known : first_added)->item, place);
         if (group && !group_sold) {
             list.erase(
                 std::remove_if(list.begin(), list.end(), [&](const SetEntry& e) { return !own_items.count(e.item); }),
@@ -1040,10 +1057,11 @@ void spread_over_shops(NativeCallContext* c, uint32_t type, uint32_t node)
         if (group && added) {
             note_group_spread(type, location, group_sold);
         } else if (g_log && added) {
-            char line[180];
+            char line[220];
             std::snprintf(line, sizeof line,
-                          "node %08X of %08X at place %08X: %zu of the mod's %zu styles are sold here", node, type,
-                          location, kept ? kept : size_t{1}, added);
+                          "node %08X of %08X at place %08X%s%s: %zu of the mod's %zu styles are sold here", node, type,
+                          location, place.barber < 0 ? "" : ", what suits ", barber_name(place.barber),
+                          kept ? kept : size_t{1}, added);
             g_log(line);
         }
         g_retired_lists.push_back(std::move(m.list)); // the game may still read the span it was given
@@ -1111,7 +1129,7 @@ void note_list_places(NativeCallContext* c)
 
 } // namespace
 
-uint32_t current_shop_place() { return shop_location(); }
+uint32_t current_shop_place() { return shop_place().cell; }
 
 // Shops and wardrobes ask for their lists before their menu's layout is read. Not every ask is a menu: after a change
 // of the inventory the game reads the wardrobe's lists in the background, so a store opened again just after a purchase
@@ -1434,6 +1452,6 @@ size_t styles_listed_at(uint32_t type, uint32_t node, uint32_t location, uint32_
     return span->entries ? span->count : 0;
 }
 
-void set_player_cell(uint32_t cell) { g_player_cell.store(cell, std::memory_order_relaxed); }
+void set_player_place(uint32_t cell, int barber) { g_player_place.store({cell, barber}, std::memory_order_relaxed); }
 
 } // namespace extshops

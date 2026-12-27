@@ -72,6 +72,11 @@ const ShopSwitch kAddSwitches[] = {
               "Lucia. Off: both are listed. Hairstyles you own are kept. Applies from the next visit to a barber. On "
               "in the preset Immersive."),
      false},
+    {"matching_hair", &RuleSettings::barber_matching_hair, tr_later("Barbers sell matching hair"),
+     tr_later("On: each barber sells the NPC hairstyles and beards that go with its own cuts, such as braids at a "
+              "braiding salon. Off: each barber sells a fixed random part. Needs \"Everything in every shop\" off. On "
+              "in the preset Immersive."),
+     false},
     {"prices", &RuleSettings::prices, tr_later("NPC styles have prices"),
      tr_later("On: NPC styles and NPC clothing cost as much as similar shop items. Off: both are free. The game's own "
               "items always keep their prices."),
@@ -162,9 +167,18 @@ GuiRow range_switch(const std::string& id, const std::string& label, const std::
     return r;
 }
 
+// A setting that has nothing to decide right now: shown grey, cannot be changed
+bool is_locked(const ShopSwitch& w)
+{
+    return w.field == &RuleSettings::barber_matching_hair && !extshops::barber_hair_has_own_range(g_rules.settings());
+}
+
 GuiRow setting_row(const ShopSwitch& w)
 {
-    return toggle_row(w.id, tr(w.label), tr(w.help), g_rules.settings().*(w.field), w.rec);
+    const bool locked = is_locked(w);
+    GuiRow r = toggle_row(w.id, tr(w.label), tr(w.help), !locked && g_rules.settings().*(w.field), w.rec);
+    r.locked = locked;
+    return r;
 }
 
 void add_strip(GuiPage& page)
@@ -427,7 +441,7 @@ void reset_shop_settings()
     set_recommended_racks(s);
     s.tile_numbers = s.play_as_body = true;
     set_games_tabs_first_choice(false);
-    s.hair_own_body = false;
+    s.hair_own_body = s.barber_matching_hair = false;
     set_grid_choice(1);
     apply_settings(s);
 }
@@ -469,6 +483,8 @@ bool shops_page_do(const extshops::GuiInput& in)
         s.clothing_colours_in_tile = !s.clothing_colours_in_tile;
         s.clothing_sort_by_cut = true;
     } else if (const ShopSwitch* w = find_switch(id)) {
+        if (is_locked(*w))
+            return true;
         s.*(w->field) = flip(s.*(w->field));
     } else {
         return false;

@@ -83,6 +83,10 @@ constexpr Switch kSwitches[] = {
     {L"hair_own_body", nullptr, &RuleSettings::hair_own_body,
      "1: the barbers list only the NPC hairstyles made for the body you play (male at Jason's, female at Lucia's).\n"
      ";    0: those of both bodies. On in the preset Immersive."},
+    {L"barber_matching_hair", nullptr, &RuleSettings::barber_matching_hair,
+     "1: a barber with its own range sells the NPC hairstyles and beards that go with the cuts the game sells there\n"
+     ";    (barber_styles). 0: a fixed random part. No effect with all_styles_everywhere=1. On in the preset "
+     "Immersive."},
     {L"hair_variants_tab", nullptr, &RuleSettings::hair_variants_tab,
      "1: NPC hairstyles that use the 3D model of a hairstyle the game sells (variants) are in a tab of their own\n"
      ";    behind the NPC tab (its title: [Texts] variants_tab); the NPC tab keeps the hairstyles only the mod\n"
@@ -255,6 +259,7 @@ bool add_missing_immersive_switch(const std::wstring& ini, const wchar_t* key)
 void bring_old_ini_up_to_date(const std::wstring& ini)
 {
     add_missing_immersive_switch(ini, L"hair_own_body");
+    add_missing_immersive_switch(ini, L"barber_matching_hair");
     if (add_missing_immersive_switch(ini, L"play_as_met_only") && has_key(ini, L"npc_brows"))
         WritePrivateProfileStringW(kSection, L"npc_brows", L"1", ini.c_str());
 }

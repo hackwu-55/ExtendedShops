@@ -162,15 +162,15 @@ const GuiPreset kPresets[] = {
      tr_later("Closer to the original game. Each shop sells its own part of the styles, only your character's styles "
               "and NPC hairstyles for your body. Play as only lists characters you have met. NPC styles are fitted to "
               "your character. Styles cost money."),
-     true, true, false, true, false, true, true, true},
+     true, true, false, true, false, true, true, true, true},
     {tr_later("Complete"),
      tr_later("Every shop sells everything, including the other character's styles. NPC styles are fitted to your "
               "character. An NPC style costs as much as the game style it is based on."),
-     true, true, true, true, true, true, false, false},
+     true, true, true, true, true, true, false, false, false},
     {tr_later("Lite"),
      tr_later("Every shop sells everything for free, including the other character's styles. NPC styles are not fitted "
               "and need no extra disk space."),
-     true, true, true, false, true, false, false, false},
+     true, true, true, false, true, false, false, false, false},
 };
 
 } // namespace
@@ -201,7 +201,8 @@ int matching_preset()
         const GuiPreset& p = kPresets[i];
         if (s.enabled && s.unlock_locked_styles == p.locked && s.npc_styles == p.npc && s.cross_character == p.cross &&
             s.prices == p.prices && (p.every ? sold.is_all() : sold.is_none()) && s.play_as_met_only == p.met_only &&
-            s.hair_own_body == p.own_body && extshops::convert_fitting_on() == p.convert)
+            s.hair_own_body == p.own_body && (p.every || s.barber_matching_hair == p.matching_hair) &&
+            extshops::convert_fitting_on() == p.convert)
             return i;
     }
     return -1;
@@ -900,6 +901,7 @@ void apply_preset(int i, bool keep_fitting = false)
     extshops::set_range(s, {}, p.every);
     s.play_as_met_only = p.met_only;
     s.hair_own_body = p.own_body;
+    s.barber_matching_hair = p.matching_hair;
     apply_settings(s);
     if (!keep_fitting)
         extshops::convert_set_fitting(p.convert);

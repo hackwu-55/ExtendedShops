@@ -225,7 +225,7 @@ Installation ist **Complete** vorgewählt:
 | **Styles der anderen Figur** | nicht in deinen Shops | in deinen Shops, in einem eigenen Tab | in deinen Shops, in einem eigenen Tab |
 | **NPC-Frisuren** | nur die für den gespielten Körper | für beide Körper | für beide Körper |
 | **Preise** | ein NPC-Style kostet so viel wie der spieleigene Style, auf dem er aufsetzt, NPC-Kleidung so viel wie die Teile ihrer Art in den Läden | wie Immersive | NPC-Styles und NPC-Kleidung sind kostenlos |
-| **Verteilung auf die Shops** | wie im Originalspiel verkauft jeder Shop einen eigenen, festen Teil der Styles; andere Shops verkaufen andere Styles | jeder Shop verkauft alles | jeder Shop verkauft alles |
+| **Verteilung auf die Shops** | wie im Originalspiel verkauft jeder Shop einen eigenen, festen Teil der Styles; andere Shops verkaufen andere Styles. Friseure verkaufen die NPC-Frisuren und NPC-Bärte, die zu ihren eigenen Schnitten passen | jeder Shop verkauft alles | jeder Shop verkauft alles |
 | **Passend für deinen Körper** | ja, aus deinen Spieldateien, sobald du einen Style trägst oder ansiehst | wie Immersive | nicht angepasst: kein zusätzlicher Speicherplatz, dafür schweben mehr Frisuren, Piercings und Grillz oder sitzen falsch |
 | **Play as** | nur Figuren, die du getroffen hast | jede Figur | jede Figur |
 
@@ -996,6 +996,7 @@ an, `0` bedeutet aus. Änderungen an der Datei gelten ab dem nächsten Spielstar
 | `clothing_look_tabs` | 0 | Die Ständer mit der meisten NPC-Kleidung bekommen Tabs: All (die Teile des Ladens, dann alle NPC-Teile), Casual, Sport, Swim, Going Out, Work, Street und Story. Der Tab richtet sich nach den NPCs, die das Teil tragen. Braucht einen Neustart des Spiels |
 | `npc_tab` | 1 | NPC-Frisuren (Friseur: Short, Medium, Long, Dreads) und NPC-Nägel (Nagelstudio) bekommen eigene Tabs; `0` packt sie unter *Special* bzw. in die Tabs des Nagelstudios |
 | `hair_own_body` | 0 (1 mit Immersive) | `1`: die Friseure führen nur die NPC-Frisuren, die für den gespielten Körper gemacht sind: Männerfrisuren bei Jason, Frauenfrisuren bei Lucia. Gilt ab dem nächsten Friseurbesuch (Shops > Only hair for this body) |
+| `barber_matching_hair` | 0 (1 mit Immersive) | `1`: jeder Friseur verkauft die NPC-Frisuren und NPC-Bärte, die zu den Schnitten passen, die das Spiel dort verkauft: Flechtfrisuren in den Flechtsalons, Vokuhilas dort, wo es Vokuhilas gibt. Jede Frisur gibt es bei mindestens drei Friseuren. `0`: jeder Friseur verkauft einen festen, zufälligen Teil. Wirkt nur, solange die Friseure ein eigenes Sortiment haben; ist **Everything in every shop** an, ist die Einstellung ausgegraut (Shops > Barbers sell matching hair) |
 | `hair_variant_tiles` | 1 | NPC-Frisuren mit demselben 3D-Modell sind eine Kachel; V (Controller: View) wechselt zwischen ihren Varianten (in der Ansicht Eine Reihe Steuerkreuz hoch / runter). `0`: jede Frisur eine eigene Kachel. Braucht einen Neustart |
 | `hair_variant_native` | 1 | Mit `hair_variant_tiles`: die Varianten-Kacheln nutzen die Varianten-Gruppen des Spiels, wie im Tattoostudio |
 | `hair_variants_tab` | 1 | NPC-Frisuren, die das 3D-Modell einer Frisur des Spiels nutzen, kommen in einen Tab **Variants** hinter dem NPC-Tab. Braucht `npc_tab` und einen Neustart |

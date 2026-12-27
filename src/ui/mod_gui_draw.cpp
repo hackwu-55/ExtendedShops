@@ -586,7 +586,7 @@ void draw_row(Canvas& c, const GuiRow& r, bool sel, int x, int y, int w, int h, 
     else if (sel)
         c.selected_bar(x, y, w, h);
     const bool quiet = r.kind == GuiKind::Info || r.kind == GuiKind::Progress;
-    const COLORREF ink = editing ? kWhite : sel ? kInk : (quiet ? kText2 : kText);
+    const COLORREF ink = editing ? kWhite : r.locked ? kLocked : sel ? kInk : (quiet ? kText2 : kText);
     const int lx = x + u * 2, right = x + w - u * 2;
     // A label and the value beside it share the row: when both do not fit, both get smaller, step by step, before
     // anything is cut (1.1.3-dev.463: "306 fitted, ..." lost its size beside a long label)
@@ -609,12 +609,12 @@ void draw_row(Canvas& c, const GuiRow& r, bool sel, int x, int y, int w, int h, 
         c.plate(lx + ls.cx + u * 7 / 10, cy - u * 3 / 10, u * 8 / 10, u * 6 / 10, kPink, u * 2 / 10);
     if (r.kind == GuiKind::Toggle) {
         const int sx = right - c.switch_width(), sy = cy - c.switch_height() / 2;
-        c.switch_at(sx, sy, r.on, sel, r.mixed);
+        c.switch_at(sx, sy, r.on, sel && !r.locked, r.mixed);
         HFONT vf = c.text_font(value_tenths, FW_NORMAL);
         const int label_end = lx + ls.cx + u * 2;
         const std::wstring v = c.fitted(vf, value_text, sx - u * 3 / 2 - label_end);
         const SIZE vs = c.measure(vf, v);
-        c.text(vf, sel ? kInk : kDim, sx - u * 3 / 2 - vs.cx, cy - vs.cy / 2, v);
+        c.text(vf, r.locked ? kLocked : sel ? kInk : kDim, sx - u * 3 / 2 - vs.cx, cy - vs.cy / 2, v);
         c.text(lf, ink, lx, cy - ls.cy / 2, c.fitted(lf, label, sx - u * 3 - vs.cx - lx));
         return;
     }
