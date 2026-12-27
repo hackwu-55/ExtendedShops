@@ -300,6 +300,7 @@ before that build.
   The mod writes that one float (`game/ped_ground_height.hpp`). Measured with GET_ENTITY_HEIGHT_ABOVE_GROUND: Bailey
   Moore (1.000) as Lucia 0.937 m before, 0.995 m after, also in a shop, after a car and after a random look (2026-12-27).
   The record's other sizes stay the lead's.
+  1.3.4-dev.4363, two game starts: written at once and still there at each later write, also for the lead standing by.
 - Until 1.3.3 copies of the factor were looked for by their value, up to three pointers from the ped. The record was
   only met where it happened to lie beside a block the walk read (for Lucia in 1 of 7 game starts), and the writes hit other
   blocks: crashes at `+0x3BF4` and `+0x5237FA4`, where the lower half of a pointer was taken for a factor (2026-12-23).
