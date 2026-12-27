@@ -43,6 +43,7 @@
 #include "ui/menu_sound.hpp"
 #include "ui/own_tones.hpp"
 #include "ui/pad_press.hpp"
+#include "ui/wine_window.hpp"
 
 #include <algorithm>
 #include <iterator>
@@ -1426,6 +1427,7 @@ void write_log_header(const vise_host_api_v1* host, const extshops::RuleSettings
     extshops::log_header({
         {"mod", std::string("ExtendedShops ") + kVersion + (g_hot_reloaded ? " (hot reload)" : "")},
         {"runner", extshops::narrow(exe)},
+        {"system", extshops::wine_version().empty() ? "Windows" : "Wine " + extshops::wine_version()},
         {"VISE ABI", std::to_string(host->abi_major) + "." + std::to_string(host->abi_minor)},
         {"game", describe_game_image()},
         {"character", "written as soon as the game says (line \"played character\")"},

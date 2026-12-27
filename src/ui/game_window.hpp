@@ -14,6 +14,9 @@
 
 namespace extshops {
 
+// The game's window (the largest visible one of this process), null when there is none.
+HWND game_window();
+
 // The client area of the game's window in screen coordinates (the largest visible window of this process); the
 // whole screen when there is none.
 RECT game_client_area();

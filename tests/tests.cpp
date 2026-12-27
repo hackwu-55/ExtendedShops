@@ -74,6 +74,7 @@
 #include "game/module_imports.hpp"
 #include "ui/pad_press.hpp"
 #include "ui/pad_reading_table.hpp"
+#include "ui/wine_window.hpp"
 #include "styles/play_as_picks.hpp"
 #include "game/game_image.hpp"
 #include "game/game_call_mark.hpp"
@@ -4259,6 +4260,29 @@ void a_part_without_a_model_does_not_replace_the_bases()
     CHECK(!extshops::every_base_model_replaced({}, base) && !extshops::every_base_model_replaced(base, {}));
 }
 
+// Issue 998: on Linux a fullscreen game covers a menu window that does not belong to it
+void the_menu_window_belongs_to_the_game_on_wine()
+{
+    const auto make = [] {
+        return CreateWindowExW(WS_EX_TOOLWINDOW, L"STATIC", L"", WS_POPUP, 0, 0, 10, 10, nullptr, nullptr, nullptr,
+                               nullptr);
+    };
+    const HWND game = make(), menu = make();
+    if (!game || !menu) { // Wine makes no window without a display
+        std::printf("no display: the menu window's owner is not checked\n");
+        return;
+    }
+    const HWND on_wine = extshops::wine_version().empty() ? nullptr : game;
+    extshops::stay_over_game_on_wine(menu, game);
+    CHECK(GetWindow(menu, GW_OWNER) == on_wine);
+    extshops::own_by_game_window(menu, game);
+    CHECK(GetWindow(menu, GW_OWNER) == game);
+    extshops::own_by_game_window(menu, nullptr); // no game window found: the owner stays
+    CHECK(GetWindow(menu, GW_OWNER) == game);
+    DestroyWindow(menu);
+    DestroyWindow(game);
+}
+
 void thigh_boots_go_over_tight_and_under_wide_trousers()
 {
     using extshops::HiddenZones;
@@ -4461,6 +4485,7 @@ int main()
     a_beard_and_a_moustache_share_one_place();
     only_the_mods_shops_get_the_grid();
     thigh_boots_go_over_tight_and_under_wide_trousers();
+    the_menu_window_belongs_to_the_game_on_wine();
     std::printf("%d checks, %d failed\n", g_checks, g_failed);
     return g_failed;
 }

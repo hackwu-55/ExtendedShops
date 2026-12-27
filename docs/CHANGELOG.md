@@ -41,6 +41,10 @@ entry of their own: what they change waits under [Unreleased] for the next relea
 
 ### Bug Fixes
 
+- **Mod menu**
+  - <details><summary>Fixed the menu opening unseen behind the game on Linux (Wine, Proton)</summary>
+    <sub><i>It took keys and buttons, but the fullscreen game covered it.</i></sub>
+    </details>
 - **Shops**
   - <details><summary>Fixed the color and variant key doing nothing when the game showed another key than V</summary>
     <sub><i>The mod always used V, also when the key was changed in the game's settings.</i></sub>

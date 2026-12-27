@@ -39,7 +39,7 @@ if [[ "$(uname -s)" == Linux ]]; then
     WINE="$(command -v wine64 || command -v wine || echo /usr/lib/wine/wine64)"
     # Wine 9 ends with "free(): invalid pointer" at its start in a shell with a very full environment: a bare one here
     # (with a UTF-8 locale, or no file name outside ASCII can be made)
-    env -i LC_ALL=C.UTF-8 PATH="$PATH" HOME="$HOME" WINEPREFIX="${WINEPREFIX:-$HOME/.wine}" WINEDEBUG=-all "$WINE" build/tests.exe
+    env -i ${DISPLAY:+DISPLAY="$DISPLAY"} LC_ALL=C.UTF-8 PATH="$PATH" HOME="$HOME" WINEPREFIX="${WINEPREFIX:-$HOME/.wine}" WINEDEBUG=-all "$WINE" build/tests.exe
 else
     build/tests.exe
 fi
