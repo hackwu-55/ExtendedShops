@@ -18,6 +18,7 @@
 #include "fit/garment_ways.hpp"
 #include "fit/kit_part_models.hpp"
 #include "fit/tied_state.hpp"
+#include "fit/tight_shirt_sleeves.hpp"
 #include "game/language.hpp"
 #include "game/language_files.hpp"
 #include "game/ped_ground_height.hpp"
@@ -4298,8 +4299,42 @@ void thigh_boots_go_over_tight_and_under_wide_trousers()
     CHECK(extshops::can_cover_boots_or_legs(0x1D4C528A) && !extshops::can_cover_boots_or_legs(0xB82D0DBA));
 }
 
+// The model of a tight shirt under others holds six pairs of sleeves (bits 9 to 19, whole ones to cuffs): the garment
+// above it has to leave one.
+void one_pair_of_a_tight_shirts_sleeves_shows()
+{
+    using extshops::HiddenZones;
+    constexpr uint32_t kShirt = 0x07429D18, kTee = 0x15793985, kWaistcoat = 0xD060AD2D, kSweater = 0xBBFA031C;
+    const auto entry = [](uint32_t layer, std::initializer_list<int> zones) {
+        HiddenZones made{layer, {}};
+        for (const int zone : zones)
+            made.zones[size_t(zone) / 8] |= uint8_t(1 << (zone % 8));
+        return made;
+    };
+    using List = std::vector<HiddenZones>;
+    // waistcoat 8EFEC780 and turtleneck E2BD0ACC say it for T-shirts only
+    List waistcoat = {entry(kTee, {11, 13, 15, 17, 19}), entry(0xB4D9D470, {40})};
+    CHECK(extshops::add_tight_shirt_zones(kWaistcoat, waistcoat));
+    CHECK((waistcoat ==
+           List{entry(kShirt, {11, 13, 15, 17, 19}), entry(kTee, {11, 13, 15, 17, 19}), entry(0xB4D9D470, {40})}));
+    CHECK(!extshops::add_tight_shirt_zones(kWaistcoat, waistcoat)); // once is enough
+    List turtleneck = {entry(0x0622B840, {1}), entry(kTee, {0, 1, 2, 9, 11, 13, 15, 17, 19, 39})};
+    CHECK(extshops::add_tight_shirt_zones(kSweater, turtleneck));
+    CHECK(turtleneck.size() == 3 && turtleneck[1] == entry(kShirt, {0, 1, 2, 9, 11, 13, 15, 17, 19, 39}));
+    // body armor C51820D3 leaves several of a T-shirt's, other tops say nothing: whole sleeves
+    List armor = {entry(kTee, {1, 2, 7, 11, 23, 39})}, nothing;
+    CHECK(extshops::add_tight_shirt_zones(0x88B89B4E, armor) && extshops::add_tight_shirt_zones(kTee, nothing));
+    CHECK(armor.size() == 2 && armor[0] == entry(kShirt, {11, 13, 15, 17, 19}));
+    CHECK((nothing == List{entry(kShirt, {11, 13, 15, 17, 19})}));
+    // what the game says itself, tight shirts and what is not worn over one stay
+    List own = {entry(kShirt, {9})}, none;
+    CHECK(!extshops::add_tight_shirt_zones(0x8DCE12C6, own) && !extshops::add_tight_shirt_zones(kShirt, none));
+    CHECK(!extshops::add_tight_shirt_zones(0xA9E764EB, none) && !extshops::add_tight_shirt_zones(0, none));
+}
+
 int main()
 {
+    one_pair_of_a_tight_shirts_sleeves_shows();
     the_model_worn_under_a_jacket_is_replaced();
     a_part_without_a_model_does_not_replace_the_bases();
     the_lead_is_dressed_as_the_loading_screen_goes();

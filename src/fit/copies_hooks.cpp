@@ -13,6 +13,7 @@
 #include "fit/kit_part_models.hpp"
 #include "fit/left_out_name.hpp"
 #include "fit/tied_state.hpp"
+#include "fit/tight_shirt_sleeves.hpp"
 #include "fit/stand_ins.hpp"
 #include "fit/body_fit.hpp"
 
@@ -391,6 +392,97 @@ bool draw_layered_model_from_copy(const CopyList& list, uint8_t* part, int rig, 
     return true;
 }
 
+// ---- the sleeves of a tight shirt under another garment (fit/tight_shirt_sleeves.hpp) -------------------------------
+std::vector<HiddenZones> hidden_zones_of(const uint8_t* part)
+{
+    uint64_t list_at = 0;
+    uint16_t count = 0;
+    std::memcpy(&list_at, part + 0x60, 8);
+    std::memcpy(&count, part + 0x68, 2);
+    if (!list_at || !count || count > 64)
+        return {};
+    std::vector<HiddenZones> list(count);
+    if (!read_record(reinterpret_cast<const uint8_t*>(list_at), list.size() * sizeof(HiddenZones), list.data()))
+        return {};
+    return list;
+}
+
+// The part's list of hidden zones with an entry for tight shirts, in memory of the mod: the game's array has no room for
+// one more, and it frees what it allocated.
+bool add_tight_shirt_zones_to_part(uint8_t* part)
+{
+    static SafeMutex mutex;
+    static std::map<std::vector<uint8_t>, uint8_t*> own_lists; // by what is in them: lasting memory, made once each
+    uint32_t own_layer = 0;
+    std::memcpy(&own_layer, part + 0x40, 4);
+    std::vector<HiddenZones> list = hidden_zones_of(part);
+    uint16_t count = 0;
+    std::memcpy(&count, part + 0x68, 2);
+    if (list.size() != count || !add_tight_shirt_zones(own_layer, list)) // a list that cannot be read stays
+        return false;
+    const auto* const bytes = reinterpret_cast<const uint8_t*>(list.data());
+    const std::vector<uint8_t> content(bytes, bytes + list.size() * sizeof(HiddenZones));
+    std::lock_guard<SafeMutex> g(mutex);
+    uint8_t*& own = own_lists[content];
+    if (!own) {
+        own = lasting_bytes(content.size());
+        if (!own)
+            return false;
+        std::memcpy(own, content.data(), content.size());
+    }
+    const uint64_t own_at = reinterpret_cast<uintptr_t>(own);
+    count = uint16_t(list.size());
+    std::memcpy(part + 0x60, &own_at, 8);
+    std::memcpy(part + 0x68, &count, 2);
+    return true;
+}
+
+uint8_t* make_record_with_tight_shirt_zones(uint32_t kit, const uint8_t* game)
+{
+    const std::vector<uint8_t> parts = parts_of_record(game);
+    std::vector<uint8_t> own_parts = parts;
+    int added = 0;
+    for (size_t at = 0; at < own_parts.size(); at += kPartSize)
+        added += add_tight_shirt_zones_to_part(own_parts.data() + at);
+    uint8_t* const own = added ? copy_game_record(game, kit) : nullptr;
+    if (!own)
+        return nullptr;
+    uint64_t parts_at = 0;
+    std::memcpy(&parts_at, own + 0x10, 8);
+    std::memcpy(reinterpret_cast<void*>(uintptr_t(parts_at)), own_parts.data(), own_parts.size());
+    char line[140];
+    std::snprintf(line, sizeof line, "copies: kit %08X: %d parts say which sleeves of a tight shirt show under them",
+                  kit, added);
+    log_write(LogLevel::Info, LogArea::Fit, nullptr, line);
+    return own;
+}
+
+// While a look is built, a garment without an entry for tight shirts is answered with a record that has one, under the
+// same name: nothing that names kits sees a difference. nullptr: the game's record stays.
+uint8_t* record_with_tight_shirt_zones(uint32_t store, uint32_t kit, const uint8_t* game)
+{
+    struct Made {
+        uint8_t seen[kRecordSize];
+        uint8_t* own;
+    };
+    static SafeMutex mutex;
+    static std::unordered_map<uint64_t, Made> made; // store and kit
+    Made now{};
+    uint32_t base = 0;
+    if (!read_record(game, kRecordSize, now.seen))
+        return nullptr;
+    std::memcpy(&base, now.seen + 4, 4);
+    if (base) // only records without a base name layers and zones
+        return nullptr;
+    std::lock_guard<SafeMutex> g(mutex);
+    const uint64_t key = uint64_t(store) << 32 | kit;
+    if (const auto it = made.find(key); it != made.end() && !std::memcmp(it->second.seen, now.seen, kRecordSize))
+        return it->second.own;
+    now.own = make_record_with_tight_shirt_zones(kit, game);
+    made[key] = now;
+    return now.own;
+}
+
 // Developer research (2026-12-18: skin under a T-shirt's collar when a jacket is worn over it on a big body): a kit
 // part lists, per layer, which zones of that layer it hides (+0x60: entries of a layer hash and 32 bytes of zone
 // bits, u16 count at +0x68). The layers named here are hidden by no garment of a body copy look.
@@ -708,6 +800,8 @@ uint8_t* make_own_record(const CopyList& list, uint32_t store, uint32_t kit, int
         own_parts.resize(size_t(count) * kPartSize);
         if (!read_record(reinterpret_cast<const uint8_t*>(parts), own_parts.size(), own_parts.data()))
             return nullptr;
+        for (size_t at = 0; at < own_parts.size(); at += kPartSize)
+            add_tight_shirt_zones_to_part(own_parts.data() + at);
         const auto model_at = [&](uint32_t i) {
             uint64_t model = 0;
             std::memcpy(&model, own_parts.data() + size_t(i) * kPartSize + 8, 8);
@@ -1392,8 +1486,10 @@ uint8_t* detour_kit_lookup(uint32_t store, uint32_t hash)
 uint8_t* answer_kit_lookup(uint32_t store, uint32_t hash)
 {
     uint8_t* found = g_orig_kit_lookup(store, hash);
-    if (found)
-        return found;
+    if (found) {
+        uint8_t* const completed = t_look ? record_with_tight_shirt_zones(store & 0xFF, hash, found) : nullptr;
+        return completed ? completed : found;
+    }
     // the mod's own grill colours (before the copies: a look of the other body asks for the own kit of one)
     found = grill_colour_record(store & 0xFF, hash, g_orig_kit_lookup);
     if (found)
@@ -1764,20 +1860,6 @@ bool is_left_out(uint32_t kit, int rig, uint32_t& instead)
 // ---- thigh-high boots and trousers (fit/boot_layers.hpp) ------------------------------------------------------------
 // The lists a part names are completed in the game's own arrays, before a kit object is made from them: their length
 // stays, so the game frees what it allocated. Every look gets it, an NPC's too, and own records share the lists.
-std::vector<HiddenZones> hidden_zones_of(const uint8_t* part)
-{
-    uint64_t list_at = 0;
-    uint16_t count = 0;
-    std::memcpy(&list_at, part + 0x60, 8);
-    std::memcpy(&count, part + 0x68, 2);
-    if (!list_at || !count || count > 64)
-        return {};
-    std::vector<HiddenZones> list(count);
-    if (!read_record(reinterpret_cast<const uint8_t*>(list_at), list.size() * sizeof(HiddenZones), list.data()))
-        return {};
-    return list;
-}
-
 bool complete_part_for_thigh_boots(const uint8_t* part)
 {
     uint32_t own_layer = 0;

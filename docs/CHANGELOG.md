@@ -48,6 +48,7 @@ entry of their own: what they change waits under [Unreleased] for the next relea
   - Fixed the key symbol of a hairstyle with variants covering the tile counter: it stands beside the last row now
   - Fixed gaps in the numbers on the tiles of a clothing rack when a store sells only what suits it
   - Fixed Jason and Lucia standing at the rack without clothes in a chest guard or other motocross gear
+  - Fixed the sleeves of a tight shirt standing out under a waistcoat, and the shirt showing through a turtleneck
 
 ## [1.3.4] - 2026-12-27
 
