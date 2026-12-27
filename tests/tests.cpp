@@ -3533,7 +3533,12 @@ void wardrobe_groups_get_a_shelf_for_the_npc_garments()
     const Node& own = *shirts.children[2];
     CHECK(shirts.children[0] == &casual && shirts.children[1] == &hawaiian);
     CHECK(own.kind == 5 && own.flags == 6 && own.child_count == 0);
-    CHECK(own.list.count == garments && is_npc_garment(own.list.items[0].item) && own.list.items[0].fields[0] == 7);
+    // Lucia's jerseys that hang beside the Hawaiian shirt come after the garments; the racks get them when they open
+    const auto pairs = other_lead_wardrobe_pairs();
+    const auto jerseys = static_cast<size_t>(
+        std::count_if(pairs.begin(), pairs.end(), [](const OtherLeadShelfPair& g) { return g.like == kHawaiian; }));
+    CHECK(own.list.count == garments + jerseys && is_npc_garment(own.list.items[0].item) &&
+          own.list.items[0].fields[0] == 7);
     CHECK(wardrobe_shelf_title(own.key) && std::string(wardrobe_shelf_title(own.key)) == "ExtendedShops");
     CHECK(!wardrobe_shelf_title(casual.key));
     CHECK(casual.list.count == 2 && hawaiian.list.count == 2 && hawaiian.list.items[1].item == kHawaiian);
