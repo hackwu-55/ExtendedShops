@@ -310,6 +310,7 @@ type Limbs = [f64; 5];
 /// The bones of the ped skeleton with the limb each one moves.
 pub struct Skeleton {
     limb: HashMap<u32, usize>,
+    shape: HashSet<u32>, // the bones a character's body shape moves
 }
 
 impl Skeleton {
@@ -352,6 +353,11 @@ impl Skeleton {
         };
         Skeleton {
             limb: names.iter().map(|(h, n)| (*h, limb_of(n))).collect(),
+            shape: names
+                .iter()
+                .filter(|(_, n)| n.starts_with("BM_"))
+                .map(|(h, _)| *h)
+                .collect(),
         }
     }
 
@@ -1303,6 +1309,23 @@ pub fn hangs_on_own_bones(d: &[u8], virt: usize, skeleton: &Skeleton) -> Result<
     }))
 }
 
+/// Whether a model is cloth that hangs on the ped's shape bones (BM_*) for the most part: swimsuits, corsets, rompers
+/// hold 74 to 86 % of their weight there, hats, glasses, rings and bracelets nothing.
+pub fn hangs_on_shape_bones(d: &[u8], virt: usize, skeleton: &Skeleton) -> Result<bool> {
+    let (mut shape, mut all) = (0u64, 0u64);
+    for m in models(d, virt)? {
+        for s in &m.streams {
+            for (j, w) in (0..s.n).flat_map(|v| s.skin(d, v)) {
+                all += u64::from(w);
+                if m.bones.get(j).is_some_and(|h| skeleton.shape.contains(h)) {
+                    shape += u64::from(w);
+                }
+            }
+        }
+    }
+    Ok(2 * shape > all)
+}
+
 /// What a garment is, as far as its skin goes.
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Kind {
@@ -1338,7 +1361,7 @@ fn share_of_body(kind: Kind, height: f64, own: f64, neck: f64) -> f64 {
 ///
 /// The far models of a garment have few palette places (a swimsuit 40, its body there 94 bones). The bones that found
 /// none were left out and their weight went to whatever else moved the vertex: up to 20 mm off at Bailey Moore's
-/// breasts, and a swimsuit came through the blazer over it, each with other bones missing (2026-12-27). So the model
+/// breasts, and in each garment other bones were missing (2026-12-27). So the model
 /// gets as many places as it needs; `virt`, the size of the virtual block, grows by them.
 pub fn reskin(
     d: &mut Vec<u8>,
@@ -1612,7 +1635,7 @@ fn quantize(w: HashMap<u32, f64>, most: usize) -> Vec<(u32, u8)> {
 mod tests {
     use super::*;
 
-    /// The swimsuit's far model has 40 places and needs 94 bones (2026-12-27).
+    /// A swimsuit's far model has 40 places and needs 94 bones (2026-12-27).
     #[test]
     fn a_palette_grows_by_the_bones_it_lacks() {
         let bones: Vec<u32> = (1..=40).collect();
@@ -1661,6 +1684,22 @@ mod tests {
         d[0x590..0x594].copy_from_slice(&[200, 55, 0, 0]);
         d[0x598..0x59C].copy_from_slice(&[0, 1, 0, 0]);
         (d, 0x500)
+    }
+
+    #[test]
+    fn cloth_on_shape_bones_is_told_from_rigid_pieces() {
+        let (mut d, virt) = small_file(); // bone 7 holds 200 of the first vertex, bone 8 the rest
+        let names = [
+            (7, "BM_L_Breast".to_string()),
+            (8, "SKEL_Spine3".to_string()),
+        ];
+        let skeleton = Skeleton::of(&HashMap::from(names));
+        d[0x594..0x598].copy_from_slice(&[200, 55, 0, 0]);
+        d[0x59C..0x5A0].copy_from_slice(&[0, 1, 0, 0]);
+        assert!(!hangs_on_own_bones(&d, virt, &skeleton).unwrap());
+        assert!(hangs_on_shape_bones(&d, virt, &skeleton).unwrap());
+        d[0x590..0x598].copy_from_slice(&[55, 200, 0, 0, 55, 200, 0, 0]);
+        assert!(!hangs_on_shape_bones(&d, virt, &skeleton).unwrap());
     }
 
     #[test]

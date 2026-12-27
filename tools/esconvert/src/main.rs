@@ -190,7 +190,7 @@ fn is_footwear(model: &str) -> bool {
 
 // Raised with every change of what the converter writes (the mod and the copies' names follow it). What changed
 // when is in the commits.
-const CONVERTER_BUILD: u32 = 1309;
+const CONVERTER_BUILD: u32 = 1310;
 // 1.2.2-dev.2091 (fit styles on demand, nobody waits at the start): a full run stops while the player is in a
 // shop menu or when the mod wants a style fitted while the strand pass runs, with this exit code; started again it goes
 // on where it stopped (journal, convert_running.txt). Meanwhile short runs fit the styles the player wears or looks at.
@@ -2499,6 +2499,19 @@ fn run() -> Result<()> {
                         } else {
                             reskin::Kind::Cloth
                         });
+                    }
+                    // A swimsuit or corset hangs on the ped's shape bones as its maker painted them, not as the body
+                    // does: on Bailey Moore it stood 1.4 mm farther out than a fitted jacket allows for and showed
+                    // through it (swimsuit 07A0507C under blazer 07F3FE2B, 2026-12-27). It takes the body's skin like
+                    // the clothes over it. On a big body it is moved with the surface and keeps its skin.
+                    if s.is_empty()
+                        && kind.is_none()
+                        && matches!(by, reskin::Target::Same(_))
+                        && !is_jewellery(model)
+                        && !is_footwear(model)
+                        && reskin::hangs_on_shape_bones(&d, virt, bones)?
+                    {
+                        kind = Some(reskin::Kind::Cloth);
                     }
                     let far = match by {
                         reskin::Target::Other(shift) => reskin::shift(&mut d, virt, shift)?,
