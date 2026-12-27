@@ -1435,8 +1435,9 @@ void pick_before_dressing_after_load(uint32_t kit)
         g_worn_garments.push_back(kit);
 }
 
-// A load that began while the dressing still waited: what the save before it wore is not this one's.
-void forget_worn_garments_of_the_load_before()
+// A load that began while the dressing still waited (what the save before it wore is not this one's), or a shop that
+// opened meanwhile (what was worn before may be off now).
+void forget_worn_garments_read_before()
 {
     g_worn_garments.clear();
     g_worn_garments_asked = false;
@@ -1444,8 +1445,13 @@ void forget_worn_garments_of_the_load_before()
 
 bool dress_once_things_are_quiet(EntityHandle ped, uint32_t model)
 {
-    if (g_state == Dress::Settling && g_waited >= kSettleSeconds && shop_menu_open())
+    if (g_state == Dress::Settling && g_waited >= kSettleSeconds && shop_menu_open()) {
         g_waited = kSettleSeconds - kAfterDressSeconds; // still in a shop: wait until it is quiet
+        // The marks read before change in it: boots changed 25 s after a load were off, the old ones on again
+        // (2026-12-27 02:53:28)
+        forget_worn_garments_read_before();
+        g_save_scan = {};
+    }
     if (g_state == Dress::Settling && g_waited >= kSettleSeconds && g_after_load && wait_for_worn_garments(ped, model))
         return false;
     if (g_state == Dress::Settling && g_waited >= kSettleSeconds) {

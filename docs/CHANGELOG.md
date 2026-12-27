@@ -120,6 +120,7 @@ Restart needed: yes
   - Fixed NPC shoes and other pieces missing from the day clothes after a night in sleepwear and a restart
   - Fixed some NPC masks not going on while an ear piercing is worn
   - Fixed an NPC top bought earlier coming back after a start in place of the shirt worn since
+  - Fixed old NPC clothing coming back when other pieces were put on right after loading a game
   - Fixed NPC hats and glasses of an older outfit on Jason's or Lucia's new clothes after switching to them
   - Fixed the wardrobe refusing to save the current outfit ("You don't own all clothes") while Lucia wears a skirt
   - Fixed moments in which Jason or Lucia could stand there without clothes

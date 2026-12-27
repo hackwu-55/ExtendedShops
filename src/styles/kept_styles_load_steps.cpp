@@ -204,7 +204,7 @@ bool settle_after_load_or_new_ped(EntityHandle ped, uint32_t model, bool loading
         }
         look_for_missing_body_after_load();
         drop_look_still_loading("a load or a new player ped");
-        forget_worn_garments_of_the_load_before();
+        forget_worn_garments_read_before();
         g_last_ped = ped;
         g_awaited_kits.clear();
         if (g_start_refresh == 0 && loading) {
