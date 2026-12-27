@@ -18,6 +18,7 @@
 #include "dev/garment_check.hpp"
 #include "dev/store_trace.hpp"
 #include "dev/test_peds.hpp"
+#include "dev/ui_research.hpp"
 #include "fit/copies.hpp"
 #include "fit/face_sets.hpp"
 #include "fit/kit_templates.hpp"
@@ -988,6 +989,7 @@ void kept_styles_tick(const vise::Host& host, double dt)
         return ped.valid() ? entity_model(host, ped) : 0;
     }();
     if (model) {
+        pause_icon_player_seen();
         note_played_lead(g_player_model.exchange(model, std::memory_order_relaxed), model);
         // 1.2.2: a model that is not a lead's (a swap mod's "Body: theirs", Menyoo "Become") is asked for its body
         g_player_body.store(is_lead_model(model) ? body_of_model(model) : npc_body(host, ped),
