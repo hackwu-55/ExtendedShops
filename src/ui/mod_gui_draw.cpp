@@ -705,8 +705,14 @@ void draw_cards(Canvas& c, const State& s, const GuiRow& r, int x, int y, int w,
         const int chip_y = ty + (ns.cy - c.measure(c.text_font(11, FW_BOLD), L"X").cy) / 2;
         if (!card.badge.empty())
             chip_x += c.chip(chip_x, chip_y, upper(wide(card.badge)), kTeal, kInk, 11) + u / 2;
-        if (card.active)
-            chip_x += c.chip(chip_x, chip_y, tr_wide("ACTIVE"), kWhite, kAccent, 11) + u / 2;
+        if (card.active) {
+            // beside the name, or in the card's corner where a long name and badge leave no room (2026-12-27)
+            const int cw = c.chip(0, 0, tr_wide("ACTIVE"), kWhite, kAccent, 11, false);
+            if (chip_x + cw <= x + w - u)
+                chip_x += c.chip(chip_x, chip_y, tr_wide("ACTIVE"), kWhite, kAccent, 11) + u / 2;
+            else
+                c.chip(x + w - u - cw, ry + u, tr_wide("ACTIVE"), kWhite, kAccent, 11);
+        }
         if (!card.warning.empty())
             c.chip(chip_x, chip_y, tr_wide("BROKEN STYLES"), kShade, kWarn, 11);
         ty += ns.cy + u / 2;
