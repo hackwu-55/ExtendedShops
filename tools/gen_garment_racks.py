@@ -142,7 +142,7 @@ def main():
         header = f.read()
     kind_names = re.findall(r'"(\w+)"', table(header, "kGarmentKindNames"))
     garments = [(int(kit, 16), kind_names[int(kind)], "fr1" if female == "true" else "mr1") for kit, kind, female in
-                re.findall(r"\{0x(\w{8})u, 0x\w{8}u, (\d+), \d+, \d+, (true|false)\}", table(header, "kNpcGarments"))]
+                re.findall(r"\{0x(\w{8})u, 0x\w{8}u, (\d+), \d+, (true|false)\}", table(header, "kNpcGarments"))]
     model_of = {int(r["kit"], 16): r["model_name"] for r in read_tsv(garments_tsv)}
     sleeve_of = {}
     for name in model_of.values():

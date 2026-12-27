@@ -9,6 +9,14 @@ entry of their own: what they change waits under [Unreleased] for the next relea
 
 ## [Unreleased]
 
+### Clothing Stores
+
+- <details><summary>Stores with their own range only sell NPC clothing that matches their style and brand</summary>
+  <sub><i>For example in the preset Immersive. Eris only sells Eris designs, gift shops sell more versions of the
+  clothes they already have, and tactical gear is sold at gun stores and thrift stores. Until now the location of the
+  store decided.</i></sub>
+  </details>
+
 ### Mod Menu
 
 - <details><summary>Added a key of your own for the next color or hairstyle variant</summary>

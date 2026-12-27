@@ -400,9 +400,9 @@ stay on, and the message names the place of the crash.
 - **Wardrobe:** bought pieces are saved with your game and are available in the wardrobe and in changing rooms. In the
   wardrobe, each group has a shelf named "ExtendedShops" for them, for example Tops > Shirts > ExtendedShops
 - **Stores:** by default every store sells all pieces for its racks. If you give the stores their own range on the
-  menu page **Shops**, each store sells about half of these pieces. The selection depends on the location of the store,
-  not on its brand or style, and it is always the same for a store. To remove NPC clothing from all stores, switch
-  **NPC clothing** off
+  menu page **Shops**, each store only sells pieces that match its style and brand. Eris only sells Eris designs,
+  gift shops sell more versions of the clothes they already have, and tactical gear is sold at gun stores and thrift
+  stores. To remove NPC clothing from all stores, switch **NPC clothing** off
 - **Prices** are within the price range of the store's own pieces of the same kind and depend on the NPCs that wear
   the piece. Clothes of wealthy NPCs cost close to the highest price, work clothes and clothes of poor NPCs cost close
   to the lowest. Colours of the same piece can have different prices. If prices are off (preset Lite), NPC clothing is
@@ -519,8 +519,8 @@ rack. Jason's and Lucia's racks only contain pieces made for their body.
 - **Store locations** are in the last table. It lists the areas in which each chain has stores.
 
 The number is the total of NPC pieces for this rack. With `all_styles_everywhere=1`, each of these stores sells all of
-them. With `all_styles_everywhere=0`, each store sells about half of them. The selection depends on the
-location of the store, not on its brand or style.
+them. With `all_styles_everywhere=0`, each store only sells the pieces that match its style and brand. Large
+stores sell about half of the matching pieces, so stores of the same style have different selections.
 
 <!-- npc-racks:start (written by tools/gen_npc_garments.py, do not edit by hand) -->
 #### Accessories and special pieces for Jason
@@ -969,7 +969,7 @@ means off. Changes to the file apply from the next game start.
 | `missing_tabs` | 1 | With `cross_character`: a shop also gets the tabs only the other character's shop has |
 | `partner_tab` | 1 | With `missing_tabs`: the other character's styles are in a separate tab (**Jason** / **Lucia**) instead of between your own styles |
 | `npc_styles` | 1 | NPC styles as extra shop items |
-| `npc_clothing` | 1 | Clothing stores sell clothing that only NPCs wear, on the racks of the same kind and only for the character whose body it fits. If a rack has its own range (`all_styles_everywhere` `0` or `own_range_tabs`), each store sells about half of the pieces for that rack, chosen by where the store is, not by its brand or style. Disabled while Leonida Outfitters (Wardrobe Studio) is loaded |
+| `npc_clothing` | 1 | Clothing stores sell clothing that only NPCs wear, on the racks of the same kind and only for the character whose body it fits. If a rack has its own range (`all_styles_everywhere` `0` or `own_range_tabs`), a store only sells pieces that match its style and brand. Disabled while Leonida Outfitters (Wardrobe Studio) is loaded |
 | `clothing_sort_by_cut` | 1 | Sorts NPC clothing on a rack so that all colors and prints of a piece are next to each other |
 | `clothing_colours_in_tile` | 1 | All colors and prints of a piece of NPC clothing share one tile. V (controller: View) or Page Up / Page Down switches between them |
 | `clothing_look_tabs` | 0 | The racks with the most NPC clothing get tabs: All (the store's own pieces, then all NPC pieces), Casual, Sport, Swim, Going Out, Work, Street and Story. The tab depends on the NPCs that wear the piece. Requires a game restart |

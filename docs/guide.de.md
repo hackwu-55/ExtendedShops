@@ -414,9 +414,10 @@ Absturzes.
   verfügbar. Im Kleiderschrank hat jede Gruppe dafür ein eigenes Fach „ExtendedShops“, zum Beispiel unter Tops >
   Shirts
 - **Läden:** Standardmäßig verkauft jeder Laden alle Teile für seine Ständer. Wenn du den Läden auf der Menüseite
-  **Shops** ein eigenes Sortiment gibst, verkauft jeder Laden etwa die Hälfte dieser Teile. Die Auswahl hängt vom
-  Standort des Ladens ab, nicht von seiner Marke oder seinem Stil, und bleibt für jeden Laden immer gleich. Um
-  NPC-Kleidung aus allen Läden zu entfernen, schalte **NPC clothing** aus
+  **Shops** ein eigenes Sortiment gibst, verkauft jeder Laden nur Teile, die zu seinem Stil und seiner Marke
+  passen. Eris verkauft nur Designs von Eris, Souvenirläden verkaufen weitere Varianten der Kleidung, die sie schon
+  haben, und taktische Ausrüstung gibt es in Waffenläden und Secondhandläden. Um NPC-Kleidung aus allen Läden zu
+  entfernen, schalte **NPC clothing** aus
 - **Preise** liegen im Preisbereich der Teile, die die Läden von derselben Art verkaufen, und richten sich nach den
   NPCs, die das Teil tragen. Kleidung reicher NPCs kostet fast so viel wie das teuerste Teil, Arbeitskleidung und
   Kleidung armer NPCs fast so wenig wie das billigste. Farben desselben Teils können verschieden viel kosten. Ohne
@@ -537,9 +538,9 @@ Jasons und Lucias Ständer enthalten nur Teile, die für ihren Körper gemacht s
 - **Standorte** stehen in der letzten Tabelle. Sie zeigt, in welchen Gegenden jede Kette Läden hat.
 
 Die Zahl ist die Gesamtzahl der NPC-Teile für diesen Ständer. Mit `all_styles_everywhere=1` verkauft jeder dieser
-Läden alle davon. Mit `all_styles_everywhere=0` verkauft jeder Laden etwa die Hälfte davon. Die Auswahl hängt
-vom Standort des Ladens ab, nicht von seiner Marke oder seinem Stil. Die Ladennamen sind die der englischen
-Spielversion.
+Läden alle davon. Mit `all_styles_everywhere=0` verkauft jeder Laden nur die Teile, die zu seinem Stil und
+seiner Marke passen. Große Läden verkaufen etwa die Hälfte der passenden Teile, damit sich Läden mit demselben Stil
+unterscheiden. Die Ladennamen sind die der englischen Spielversion.
 
 <!-- npc-racks:start (written by tools/gen_npc_garments.py, do not edit by hand) -->
 #### Accessoires und Besonderes für Jason
@@ -989,7 +990,7 @@ an, `0` bedeutet aus. Änderungen an der Datei gelten ab dem nächsten Spielstar
 | `missing_tabs` | 1 | Mit `cross_character`: ein Shop bekommt auch die Tabs, die nur der Shop der anderen Figur hat |
 | `partner_tab` | 1 | Mit `missing_tabs`: die Styles der anderen Figur stehen in einem eigenen Tab (**Jason** / **Lucia**) statt zwischen deinen eigenen Styles |
 | `npc_styles` | 1 | NPC-Styles als zusätzliche Shop-Artikel |
-| `npc_clothing` | 1 | Die Kleidungsgeschäfte verkaufen Kleidung, die nur NPCs tragen, an den Ständern derselben Art und nur für die Figur, deren Körper sie passt. Hat ein Ständer ein eigenes Sortiment (`all_styles_everywhere` `0` oder `own_range_tabs`), verkauft jeder Laden etwa die Hälfte der Teile für diesen Ständer. Welche das sind, bestimmt der Standort des Ladens, nicht seine Marke oder sein Stil. Deaktiviert, solange Leonida Outfitters (Wardrobe Studio) geladen ist |
+| `npc_clothing` | 1 | Die Kleidungsgeschäfte verkaufen Kleidung, die nur NPCs tragen, an den Ständern derselben Art und nur für die Figur, deren Körper sie passt. Hat ein Ständer ein eigenes Sortiment (`all_styles_everywhere` `0` oder `own_range_tabs`), verkauft ein Laden nur Teile, die zu seinem Stil und seiner Marke passen. Deaktiviert, solange Leonida Outfitters (Wardrobe Studio) geladen ist |
 | `clothing_sort_by_cut` | 1 | Sortiert die NPC-Kleidung an einem Ständer so, dass alle Farben und Muster eines Teils nebeneinander stehen |
 | `clothing_colours_in_tile` | 1 | Alle Farben und Muster eines Teils der NPC-Kleidung teilen sich eine Kachel. V (Controller: View) oder Bild auf / Bild ab wechselt zwischen ihnen |
 | `clothing_look_tabs` | 0 | Die Ständer mit der meisten NPC-Kleidung bekommen Tabs: All (die Teile des Ladens, dann alle NPC-Teile), Casual, Sport, Swim, Going Out, Work, Street und Story. Der Tab richtet sich nach den NPCs, die das Teil tragen. Braucht einen Neustart des Spiels |

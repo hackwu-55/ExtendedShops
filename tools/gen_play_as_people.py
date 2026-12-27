@@ -117,7 +117,7 @@ for line in read("assets/convert/convert_models.txt").splitlines():
 garments_text = read("src/generated/npc_garments.hpp")
 holders = re.findall(r'"([^"]*)"', garments_text.split("kGarmentHolders[", 1)[1].split("};", 1)[0])
 garment_votes = {}
-for holder, female in re.findall(r"\{0x\w+u, 0x\w+u, \d+, (\d+), \d+, (true|false)\}", garments_text):
+for holder, female in re.findall(r"\{0x\w+u, 0x\w+u, \d+, (\d+), (true|false)\}", garments_text):
     if int(holder) < len(holders):
         vote(garment_votes, holders[int(holder)], 1 if female == "true" else 2)
 

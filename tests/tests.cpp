@@ -47,6 +47,7 @@
 #include "generated/garment_groups.hpp"
 #include "generated/garment_racks.hpp"
 #include "generated/npc_garments.hpp"
+#include "generated/store_ranges.hpp"
 #include "generated/hair_bodies.hpp"
 #include "generated/hair_duplicates.hpp"
 #include "generated/item_names.hpp"
@@ -2778,43 +2779,30 @@ void npc_garments_cost_what_their_kind_costs()
 void npc_garments_go_to_the_stores_of_their_style()
 {
     using namespace extshops;
+    // Bargain World (thrift) sells the garment with its own range, De'Luge (swimwear) does not
+    constexpr uint32_t kThriftStore = 0x3E77BC3Bu, kSwimStore = 0x0059FB7Fu, kMaleStore = 0x9ACEB354u;
     const NpcGarment* thrift = nullptr;
+    set_garment_settings({true, false});
     for (const NpcGarment& g : kNpcGarments)
-        if (g.female && g.styles == kGarmentThrift) {
+        if (!is_left_out_of_racks(g.kit) && garment_sold_at(g.kit, kThriftStore) == 1 &&
+            garment_sold_at(g.kit, kSwimStore) == 0) {
             thrift = &g;
             break;
         }
-    const ClothingStockList *thrift_store = nullptr, *other_store = nullptr, *male_store = nullptr;
-    for (const ClothingStockList& l : kClothingStockLists) {
-        if (l.female && (l.styles & kGarmentThrift) && !thrift_store)
-            thrift_store = &l;
-        if (l.female && !(l.styles & kGarmentThrift) && l.styles && !other_store)
-            other_store = &l;
-        if (!l.female && !male_store)
-            male_store = &l;
-    }
-    CHECK(thrift && thrift_store && other_store && male_store);
-    if (!thrift || !thrift_store || !other_store || !male_store)
+    CHECK(thrift != nullptr);
+    if (!thrift)
         return;
     CHECK(is_npc_garment(thrift->kit) && garment_template(thrift->kit) == thrift->tmpl);
     CHECK(garment_sold_at(thrift->kit, 0x12345678u) == -1); // no clothing store's list: the game's answer stands
-    set_garment_settings({true, false});
-    CHECK(garment_sold_at(thrift->kit, other_store->list) == 0);
-    CHECK(garment_sold_at(thrift->kit, male_store->list) == 0);
+    CHECK(garment_sold_at(thrift->kit, kMaleStore) == 0);
     set_garment_settings({true, true});
-    CHECK(garment_sold_at(thrift->kit, other_store->list) == 1);
-    CHECK(garment_sold_at(thrift->kit, thrift_store->list) == 1);
-    CHECK(garment_sold_at(thrift->kit, male_store->list) == 0);
-    // Spread, a thrift store sells a good part of the garments that fit it, far from all of Lucia's. Garments go by
-    // their 3D model's group (a tile has all its colours or none), so the share is not exactly half.
+    CHECK(garment_sold_at(thrift->kit, kSwimStore) == 1);
+    CHECK(garment_sold_at(thrift->kit, kThriftStore) == 1);
+    CHECK(garment_sold_at(thrift->kit, kMaleStore) == 0);
+    // Own range: a big store sells many garments, far from all of Lucia's.
     set_garment_settings({true, false});
-    size_t fitting = 0, female = 0;
-    for (const NpcGarment& g : kNpcGarments) {
-        fitting += g.female && (g.styles & thrift_store->styles) ? 1 : 0;
-        female += g.female ? 1 : 0;
-    }
-    const size_t sold = garments_sold_in(thrift_store->list).size();
-    CHECK(sold > fitting / 4 && sold < female * 3 / 4);
+    const size_t sold = garments_sold_in(kThriftStore).size();
+    CHECK(sold > 1000 && sold < 10000);
     // The rack of a game garment of the same kind holds it, for its body only.
     uint32_t game_item = 0;
     for (const GameGarment& g : kGameGarments)
@@ -2828,7 +2816,7 @@ void npc_garments_go_to_the_stores_of_their_style()
     CHECK(std::find(male_rack.begin(), male_rack.end(), thrift->kit) == male_rack.end());
     set_garment_settings({false, true});
     CHECK(garments_for_rack(0x9D28EA9Cu, 0, &game_item, 1).empty());
-    CHECK(garment_sold_at(thrift->kit, thrift_store->list) == 0);
+    CHECK(garment_sold_at(thrift->kit, kThriftStore) == 0);
     const std::vector<GarmentPair>& pairs = garment_pairs();
     CHECK(std::is_sorted(pairs.begin(), pairs.end(),
                          [](const GarmentPair& a, const GarmentPair& b) { return a.key < b.key; }));
@@ -2851,7 +2839,7 @@ void npc_garments_of_one_model_go_together()
     set_garment_settings({true, false});
     size_t groups_split = 0;
     std::unordered_map<uint16_t, int> sold_of;
-    for (const ClothingStockList& l : kClothingStockLists) {
+    for (const StoreRange& l : kStoreRanges) {
         sold_of.clear();
         for (const NpcGarment& g : kNpcGarments) {
             if (g.female != l.female)
@@ -2869,6 +2857,46 @@ std::vector<uint32_t> garments_on(uint32_t type, uint32_t rack)
 {
     const uint32_t no_garment = 0;
     return extshops::garments_for_rack(type, rack, &no_garment, 1);
+}
+
+// Issue 942 (2026-12-27): with its own range a store sells what suits it, whatever its place, and the racks ask with
+// the shop type and the store's stock list.
+void a_store_with_its_own_range_sells_what_suits_it()
+{
+    using namespace extshops;
+    constexpr uint32_t kMale = 0x39C5D33Fu;
+    constexpr uint32_t kEris = 0x819710C0u, kGiftShop = 0x828A63F5u, kGunStore = 0x88215D55u;
+    set_garment_settings({true, false});
+    std::map<uint32_t, size_t> pieces;
+    size_t tactical_gifts = 0, tactical_guns = 0, place_counts = 0;
+    for (size_t i = 0; i < std::size(kNpcGarments); ++i) {
+        const NpcGarment& g = kNpcGarments[i];
+        const bool tactical = std::string(kGarmentShelfNames[shelf_of_garment(i)]).ends_with("tactical");
+        for (const uint32_t store : {kEris, kGiftShop, kGunStore}) {
+            const int sold = garment_sold_here(g.kit, kMale, 77, 0, store);
+            place_counts += sold != garment_sold_here(g.kit, kMale, 78, 0, store) ? 1 : 0;
+            pieces[store] += sold;
+            tactical_gifts += tactical && store == kGiftShop ? sold : 0;
+            tactical_guns += tactical && store == kGunStore ? sold : 0;
+        }
+    }
+    CHECK(place_counts == 0);
+    CHECK(pieces[kEris] > 100 && pieces[kEris] < 1000); // the label's own cuts alone
+    CHECK(pieces[kGiftShop] > 100 && tactical_gifts == 0);
+    CHECK(pieces[kGunStore] > 100 && tactical_guns > 0);
+    set_garment_settings({});
+}
+
+// With own ranges everywhere every NPC garment is still sold in some store.
+void own_ranges_leave_no_garment_out()
+{
+    using namespace extshops;
+    std::set<uint16_t> sold;
+    for (const StoreRange& s : kStoreRanges)
+        for (uint16_t group = 0; group < kGarmentGroupCount; ++group)
+            if (s.groups[group / 64] >> (group % 64) & 1u)
+                sold.insert(group);
+    CHECK(sold.size() == kGarmentGroupCount);
 }
 
 // 2026-12-26: the few sleeveless T-shirts of the game on Jason's tank top rack had brought all 1159 NPC T-shirts there.
@@ -2914,7 +2942,7 @@ void a_store_offers_a_garment_on_one_rack()
     set_garment_settings({true, true});
     size_t not_one = 0;
     std::set<uint16_t> sold;
-    for (const ClothingStockList& l : kClothingStockLists) {
+    for (const StoreRange& l : kStoreRanges) {
         const uint32_t type = l.female ? 0x9D28EA9Cu : 0x39C5D33Fu;
         std::map<uint16_t, int> racks_of_shelf;
         for (const StoreRack& r : kStoreRacks) {
@@ -4232,6 +4260,8 @@ int main()
     npc_garments_cost_what_their_kind_costs();
     npc_garments_go_to_the_stores_of_their_style();
     npc_garments_of_one_model_go_together();
+    a_store_with_its_own_range_sells_what_suits_it();
+    own_ranges_leave_no_garment_out();
     npc_garments_hang_with_their_like();
     a_store_offers_a_garment_on_one_rack();
     only_a_very_long_rack_is_cut_to_the_script_memory();
