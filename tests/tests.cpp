@@ -842,10 +842,11 @@ void garments_left_out_of_racks_stay_items()
 }
 
 // No store has a rack for costumes (2026-12-27: they hung with the hoodies and bodysuits): the Hero Cape, an animal
-// costume and a demon's horns are in no rack's list and stay items; the novelty mask, a mask, is offered.
+// costume and a demon's horns are in no rack's list and stay items; the novelty mask, a mask, is offered. Neither are
+// the clothes of a scene's ghosts (trousers of two of them) and a skirt of loose fringes, which dress nobody.
 void costumes_hang_on_no_rack()
 {
-    for (const uint32_t costume : {0x04BC8890u, 0x1F1302BAu, 0x19993C18u}) {
+    for (const uint32_t costume : {0x04BC8890u, 0x1F1302BAu, 0x19993C18u, 0x4DC56633u, 0x83281B06u, 0x048030BEu}) {
         CHECK(is_left_out_of_racks(costume) && is_npc_garment(costume) && garment_template(costume) != 0);
         size_t index = 0, count = 0;
         CHECK(!garment_colour_place(costume, &index, &count));

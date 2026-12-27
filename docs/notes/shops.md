@@ -247,6 +247,11 @@ Part of the [modding notes](../modding-notes.md) (GTA VI 1.0.2.1, RVAs in `game_
   After an NPC trouser tile the lead's own NPC trousers were missing under every belt and holster until the store dressed
   the ped itself (2026-12-27, dev.4377: gone whenever the tile before was trousers or overalls).
 
+- Garments of story scenes that dress nobody (2026-12-27, read from the models): the 10 `cs_ghost_*` pieces share a shader
+  no other garment has (`B8916043`): on the lead trousers `4DC56633` are invisible, `83281B06` blotchy cyan and open.
+  `cs_mister_mangrove_skirtcustom` is a ring of loose fringes. They are left out with the costumes
+  (`COSTUME_MODELS` in `tools/gen_costume_garments.py`) and stay items.
+
 ## The game's script memory (2026-12-20, 1.2.2-dev.4066)
 - One block set up at the game start: 13 MB (`mov qword [rdi], 0xD00000` at 0x29DEBDE), the first 2 MB for new
   objects, then 176 pages of 64 KB (0x5B53D90). Globals: 0xABCE178 start, 0xABCE180 page count, 0xABCE188 bytes
