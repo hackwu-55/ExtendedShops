@@ -239,8 +239,12 @@ Part of the [modding notes](../modding-notes.md) (GTA VI 1.0.2.1, RVAs in `game_
   Quickscope's tiles `020C2245` and `2CE91EB6` (2026-12-27, dev.4375). What only hangs beside clothes for want of a rack
   copies a game item of its own type now (`WORN_AS` in `tools/gen_npc_garments.py`, `kWornBeside`).
 - The menu binds a rack's tiles anew 0.3 s after a purchase started, before the item is put in, and one step left from
-  the first tile binds the whole last page at once. Neither is a tab that opens (`shop/tab_change.hpp`, 2026-12-27).
-  Putting on a piece the player owns binds them anew too, with no purchase check. Two stores can get the very same list
+  the first tile binds the whole last page at once. Neither is a tab that opens. Putting on a piece the player owns binds
+  them anew too, with no purchase check. So the open tab cannot be told from the tiles: numbers that guessed it broke in
+  dev.4259, 4375 and 4379. The menu's script says it (shared.cs func_64531B, at every list change and before the tiles):
+  it writes the shop type (`2C47B34C`), the open node (`FB84369B`) and the open tab's node (`5DF47896`, 0 without tabs)
+  into the player's blackboard with `PED::_SET_PED_BLACKBOARD_HASH`. The order is recorded for the first of the three
+  (2026-12-18, barber and studio), the other two are read from the script only. Two stores can get the very same list
   (same address and count): what one store showed is no sign for the next, its "no" is.
 
 - A piece the mod puts on in place goes into a copy of what the ped wears, and the garment of the tile before goes out.

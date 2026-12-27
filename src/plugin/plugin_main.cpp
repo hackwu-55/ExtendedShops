@@ -1497,7 +1497,6 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info)
     load_language();
     g_rules.set_logger(&log_shop);
     extshops::input_device_set_log(&log_ui);
-    extshops::input_device_set_press_told(&extshops::note_menu_press);
     extshops::set_partner_tab_titles(extshops::load_text(g_ini, L"jason_tab", "Jason"),
                                      extshops::load_text(g_ini, L"lucia_tab", "Lucia"));
     g_mod_name = extshops::load_text(g_ini, L"mod_name", "ExtendedShops");
