@@ -1616,6 +1616,9 @@ std::vector<uint32_t> g_being_fitted;   // the garments that had no copy yet whe
 int g_fitted_to = 0;                    // the body of that run
 std::vector<uint32_t> g_never_fitted;   // garments a run ended without: shown as they are from then on
 std::vector<uint32_t> g_held_until_fit; // garments whose preview was held back meanwhile
+// Those held back since the menu opened. The store keeps the looks it built ahead without them and puts such a look on
+// again whenever the player comes back to the tile: the lead stood there in its own shoes (2026-12-27).
+std::vector<uint32_t> g_looks_without;
 
 // The body a rack's garment is fitted to before the lead whose rack is open wears it: the played character's, else the
 // lead's own for a piece made for the other lead. 0: it is drawn as it is.
@@ -1684,13 +1687,19 @@ void show_preview_with_new_copies()
 {
     if (!g_being_fitted.empty() && !copies_body_fit_running())
         note_garment_run_ended();
+    static uint32_t last = 0;
     if (!shop_menu_open()) {
         g_held_until_fit.clear();
+        g_looks_without.clear();
+        last = 0;
         return;
     }
+    const uint32_t focused = focused_tile_this_tick();
+    if (focused && std::exchange(last, focused) != focused && has(g_looks_without, focused) &&
+        !has(g_held_until_fit, focused))
+        g_held_until_fit.push_back(focused);
     if (g_held_until_fit.empty())
         return;
-    const uint32_t focused = focused_tile_this_tick();
     const auto held = std::find(g_held_until_fit.begin(), g_held_until_fit.end(), focused);
     if (held == g_held_until_fit.end() || garment_waits_for_fit(focused) || !kit_in_store_now(focused))
         return;
@@ -1742,6 +1751,8 @@ void hold_garment_until_fitted(uint32_t kit)
     want_garment_fitted(kit);
     if (std::find(g_held_until_fit.begin(), g_held_until_fit.end(), kit) == g_held_until_fit.end())
         g_held_until_fit.push_back(kit);
+    if (!has(g_looks_without, kit))
+        g_looks_without.push_back(kit);
 }
 
 namespace {
