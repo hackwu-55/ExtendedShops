@@ -279,6 +279,14 @@ before that build.
   stood out under the waistcoat, and it came through the turtleneck it lies 1 to 7 mm inside of. Their entry for
   T-shirts (`15793985`) is there; in most records with both, the two are the same. `fit/tight_shirt_sleeves.hpp` adds
   the entry in what `0x4EAB7F0` answers. In dev.4371 it was added in the look build only: no effect in the game.
+- Collars (2026-12-27, measured in the game's files): the collar of `sweatshirtturtleneck_mr1_000` hangs whole on bones
+  of its own at the lower neck (`GM_U01_C_Neck1_*`), the skin at that height (z 0.58 to 0.62) up to 79 % on `BM_Head`.
+  The skin turns with the head, the collar does not, and Jason has 1.5 to 2.2 mm of room there (the head base 3.6 to 7):
+  his neck came through at the side. On a character played with his body type the garment is drawn from its body copy
+  (`copies\body`, rigs 5 and 6), whose collar takes the skin of the body, and there the neck stays covered. So the lead
+  as themselves gets that copy too (`rig_that_draws`). Which garments: those that hide the lowest neck ring of the head
+  (layer `C31870ED`, zones 124 and 129; `fit/collar_zones.hpp`): turtleneck and zip neck, the crop top
+  `tshirtcrop_fr1_002` and the scuba suit.
 - Trousers and boots (2026-12-27, read from the game's files): `kit_settings.zmt` holds the 64 layers from inner to
   outer; tight trousers `A9E764EB` (24), boots `BF1F8F5F` (25), wide trousers `64B4D967` (26). A trouser model is on the
   wide layer when its calf is wider than a boot, also one named slim (`pantsjeans_fr1_009`). The bits of a hidden zone

@@ -13,6 +13,7 @@
 #include "fit/kit_part_models.hpp"
 #include "fit/left_out_name.hpp"
 #include "fit/tied_state.hpp"
+#include "fit/collar_zones.hpp"
 #include "fit/tight_shirt_sleeves.hpp"
 #include "fit/stand_ins.hpp"
 #include "fit/body_fit.hpp"
@@ -1917,34 +1918,51 @@ void complete_kit_for_thigh_boots(uint32_t store, uint32_t kit)
     }
 }
 
-// Whether a kit is a pair of boots that reach the thigh; its records do not change while the game runs.
-bool are_thigh_high_boots(uint32_t store, uint32_t kit)
+// Whether a part of a kit or of its bases is what `is_it` looks for (its layer, its hidden zones). The records do not
+// change while the game runs: `known` keeps the answers.
+struct KnownKits {
+    SafeMutex mutex;
+    std::unordered_map<uint32_t, bool> answers;
+};
+bool has_a_part(KnownKits& known, uint32_t store, uint32_t kit,
+                bool (*is_it)(uint32_t, const std::vector<HiddenZones>&))
 {
-    static SafeMutex mutex;
-    static std::unordered_map<uint32_t, bool> known;
     {
-        std::lock_guard<SafeMutex> g(mutex);
-        if (const auto it = known.find(kit); it != known.end())
+        std::lock_guard<SafeMutex> g(known.mutex);
+        if (const auto it = known.answers.find(kit); it != known.answers.end())
             return it->second;
     }
-    bool thigh_high = false;
+    bool found = false;
     uint32_t next = kit;
-    for (int depth = 0; next && depth < 6 && !thigh_high; ++depth) {
+    for (int depth = 0; next && depth < 6 && !found; ++depth) {
         const uint8_t* const record = game_record(store, next);
         uint8_t rec[kRecordSize];
         if (!record || !read_record(record, kRecordSize, rec))
             return false; // not in the store yet: asked again
         const std::vector<uint8_t> parts = parts_of_record(record);
-        for (size_t at = 0; at < parts.size() && !thigh_high; at += kPartSize) {
+        for (size_t at = 0; at < parts.size() && !found; at += kPartSize) {
             uint32_t own_layer = 0;
             std::memcpy(&own_layer, parts.data() + at + 0x40, 4);
-            thigh_high = is_thigh_high(own_layer, hidden_zones_of(parts.data() + at));
+            found = is_it(own_layer, hidden_zones_of(parts.data() + at));
         }
         std::memcpy(&next, rec + 4, 4); // its base
     }
-    std::lock_guard<SafeMutex> g(mutex);
-    known[kit] = thigh_high;
-    return thigh_high;
+    std::lock_guard<SafeMutex> g(known.mutex);
+    known.answers[kit] = found;
+    return found;
+}
+
+bool are_thigh_high_boots(uint32_t store, uint32_t kit)
+{
+    static KnownKits known;
+    return has_a_part(known, store, kit, &is_thigh_high);
+}
+
+bool has_a_collar(uint32_t store, uint32_t kit)
+{
+    static KnownKits known;
+    return has_a_part(known, store, kit,
+                      [](uint32_t, const std::vector<HiddenZones>& list) { return covers_lower_neck(list); });
 }
 
 // The shaft thigh-high boots need over a kit (shaft_over_trousers); -1 for everything but tight trousers.
@@ -1991,13 +2009,29 @@ std::vector<uint32_t> kits_of_look(const uint8_t* look)
     return kits;
 }
 
-// The rig whose copies draw `kit` in the look being built: thigh-high boots worn with tight trousers get the shaft that
+// The kit has a copy of its own for this rig, ready to be drawn
+bool has_ready_copy(const CopyList& list, uint32_t kit, int rig)
+{
+    std::vector<uint64_t> models;
+    return kit_models(kit, models) && std::any_of(models.begin(), models.end(), [&](uint64_t m) {
+               return list.copy_rig(m, rig) == rig && list.ready_model(m, rig);
+           });
+}
+
+// The rig whose copies draw `kit` in the look being built: a collar on the lead as themselves is drawn from the copy with
+// the body's skin (rig_that_draws), and thigh-high boots worn with tight trousers get the shaft that
 // fits over them, once that copy is there. Big bodies keep their own boots.
 int copy_rig_in_look(const CopyList& list, uint32_t store, uint32_t kit)
 {
+    if (const int rig = rig_that_draws(kit, t_look_rig); rig != t_look_rig) {
+        if (has_ready_copy(list, kit, rig))
+            return rig;
+        note_kit_waiting(kit, rig);
+        return t_look_rig;
+    }
     if (base_rig(t_look_rig) != 1 || t_look_rig == 3 || !are_thigh_high_boots(store, kit))
         return t_look_rig;
-    want_boots_over_tight(kit);
+    want_copies_quietly(kit, kOverTightRig, kRigs - 1);
     int shaft = -1;
     for (const uint32_t worn : kits_of_look(t_look))
         if (shaft = shaft_over_kit(game_kit_of_own(store, worn)); shaft >= 0)
@@ -2005,19 +2039,19 @@ int copy_rig_in_look(const CopyList& list, uint32_t store, uint32_t kit)
     if (shaft < 0)
         return t_look_rig;
     const int rig = kOverTightRig + shaft;
-    std::vector<uint64_t> models;
-    if (kit_models(kit, models) && std::any_of(models.begin(), models.end(), [&](uint64_t m) {
-            return list.copy_rig(m, rig) == rig && list.ready_model(m, rig);
-        }))
+    if (has_ready_copy(list, kit, rig))
         return rig;
     note_kit_waiting(kit, rig);
     return t_look_rig;
 }
 
-// The game's kit of boots a look before drew over tight trousers; 0 for any other kit.
-uint32_t boots_of_own_over_tight(uint32_t store, uint32_t kit)
+// The game's kit of a piece a look before drew from a copy only some looks need: boots over tight trousers, a collar with
+// the body's skin; 0 for any other kit.
+uint32_t kit_drawn_from_special_copy(uint32_t store, uint32_t kit, int look_rig)
 {
-    for (int rig = kOverTightRig; rig < kRigs; ++rig)
+    if (const uint32_t collar = kit ^ kOwnKitBits[body_skin_rig(look_rig)]; has_a_collar(store, collar))
+        return collar;
+    for (int rig = kOverTightRig; look_rig == 1 && rig < kRigs; ++rig)
         if (are_thigh_high_boots(store, kit ^ kOwnKitBits[rig]))
             return kit ^ kOwnKitBits[rig];
     return 0;
@@ -2040,10 +2074,10 @@ uint64_t detour_fill_kit_object(uint32_t store, uint32_t kit, uint32_t part, uin
     // stayed on the next character's feet (self-test 2026-12-22).
     if (t_look && t_look_rig > 0 && (t_look_rig > 2 || g_has_aliases.load(std::memory_order_relaxed)))
         kit = game_kit_of_own(store & 0xFF, kit);
-    // boots a look before drew over tight trousers: which shaft they need is asked anew
-    else if (t_look && t_look_rig == 1)
-        if (const uint32_t boots = boots_of_own_over_tight(store & 0xFF, kit))
-            kit = boots;
+    // which shaft boots need, and whether the collar's copy is there, is asked anew
+    else if (t_look && t_look_rig > 0)
+        if (const uint32_t game = kit_drawn_from_special_copy(store & 0xFF, kit, t_look_rig))
+            kit = game;
     complete_kit_for_thigh_boots(store & 0xFF, kit);
     if (t_look && part == kKitRefTag && is_npc_garment(kit))
         if (const uint32_t way = own_way_of_npc_garment(store & 0xFF, kit))
@@ -2291,6 +2325,15 @@ uint8_t* model_data_of(uint64_t model)
     return game_fn(g_orig_model_data, kModelDataRva)(model, 0);
 }
 
+int rig_that_draws(uint32_t kit, int rig)
+{
+    if ((rig != 1 && rig != 2) || !has_a_collar(0, kit))
+        return rig;
+    const int skinned = body_skin_rig(rig);
+    want_copies_quietly(kit, skinned, skinned);
+    return skinned;
+}
+
 void note_kit_waiting(uint32_t kit, int rig)
 {
     std::lock_guard<SafeMutex> g(g_waiting_mutex);
@@ -2476,7 +2519,13 @@ bool copies_is_own_kit_of(uint32_t kit, uint32_t game_kit)
     return false;
 }
 
-bool copies_is_own_kit_for(uint32_t kit, uint32_t game_kit, int rig) { return kit == own_kit_hash(game_kit, rig); }
+bool copies_is_own_kit_for(uint32_t kit, uint32_t game_kit, int rig)
+{
+    for (int made_for = 1; made_for < kRigs; ++made_for)
+        if (base_rig(made_for) == rig && kit == own_kit_hash(game_kit, made_for))
+            return true;
+    return false;
+}
 
 uint32_t copies_game_kit_of(uint32_t kit)
 {

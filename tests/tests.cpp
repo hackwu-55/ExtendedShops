@@ -19,6 +19,7 @@
 #include "fit/kit_part_models.hpp"
 #include "fit/tied_state.hpp"
 #include "fit/tight_shirt_sleeves.hpp"
+#include "fit/collar_zones.hpp"
 #include "game/language.hpp"
 #include "game/language_files.hpp"
 #include "game/ped_ground_height.hpp"
@@ -4456,8 +4457,28 @@ void one_pair_of_a_tight_shirts_sleeves_shows()
     CHECK(!extshops::add_tight_shirt_zones(0xA9E764EB, none) && !extshops::add_tight_shirt_zones(0, none));
 }
 
+// 2026-12-27: Jason's skin came through the side of a turtleneck's collar.
+void only_collars_cover_the_lower_neck()
+{
+    using extshops::covers_lower_neck;
+    using extshops::HiddenZones;
+    constexpr uint32_t kHead = 0xC31870ED;
+    const auto entry = [](uint32_t layer, std::initializer_list<int> zones) {
+        HiddenZones made{layer, {}};
+        for (const int zone : zones)
+            made.zones[size_t(zone) / 8] |= uint8_t(1 << (zone % 8));
+        return made;
+    };
+    CHECK(covers_lower_neck({entry(0x07429D18, {9}), entry(kHead, {123, 124, 128, 129})})); // turtleneck E2BD0ACC
+    CHECK(covers_lower_neck({entry(kHead, {124, 129})}));                                   // crop top 3CBC0CAA
+    CHECK(!covers_lower_neck({entry(kHead, {122, 123, 127, 128})}));                        // neck gaiter DBD6459C
+    CHECK(!covers_lower_neck({entry(kHead, {110, 112, 113})}));                             // a hood
+    CHECK(!covers_lower_neck({entry(0x15793985, {124, 129})}) && !covers_lower_neck({}));   // zones of another layer
+}
+
 int main()
 {
+    only_collars_cover_the_lower_neck();
     one_pair_of_a_tight_shirts_sleeves_shows();
     the_model_worn_under_a_jacket_is_replaced();
     a_part_without_a_model_does_not_replace_the_bases();

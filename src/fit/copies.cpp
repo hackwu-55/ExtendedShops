@@ -528,6 +528,7 @@ void give_copies_their_model_data(const CopyList& l, uint32_t kit, int rig)
     std::vector<uint64_t> models;
     if (!kit || !kit_models(kit, models))
         return;
+    rig = rig_that_draws(kit, rig);
     for (uint64_t model : models)
         for (uint32_t at : copies_drawn_for(l, model, rig))
             if (l.model_state[at].state.load() == CopyState::Ready)
@@ -549,6 +550,7 @@ std::unordered_map<uint64_t, uint64_t> g_kits_asked_ms; // kit << 8 | rig -> whe
 // The model copies a kit draws for a body (listed, not registered yet or without all their strand parts)
 std::vector<uint32_t> waiting_models_of(const CopyList& l, uint32_t kit, int rig)
 {
+    rig = rig_that_draws(kit, rig);
     std::vector<uint32_t> out;
     std::vector<uint64_t> models;
     if (!kit || !kit_models(kit, models))
@@ -585,8 +587,9 @@ void note_preview_prepared(const CopyList& l, uint32_t kit, int rig)
     bool finished = false;
     if (!kit || !kit_models(kit, models, &finished))
         return; // not in the kit store yet
+    const int drawn_by = rig_that_draws(kit, rig);
     for (uint64_t model : models) {
-        const int from = l.copy_rig(model, rig);
+        const int from = l.copy_rig(model, drawn_by);
         if (!from)
             continue;
         const uint32_t at = l.model_of_original[from].find(model)->second;
@@ -608,6 +611,7 @@ void note_needed_models(const CopyList& l, uint32_t kit, int rig, uint64_t now)
     std::vector<uint64_t> models;
     if (!kit || !kit_models(kit, models))
         return;
+    rig = rig_that_draws(kit, rig);
     for (uint64_t m : models)
         for (uint32_t copy : copies_drawn_for(l, m, rig)) {
             uint64_t& at = g_needed[{m, l.models[copy].rig}];
@@ -682,10 +686,11 @@ bool queue_kit(const CopyList& l, const ExpectedKit& e)
     std::vector<uint64_t> models;
     if (!kit_models(e.kit, models))
         return false;
+    const int rig = rig_that_draws(e.kit, e.rig);
     bool all_loaded = true;
     std::vector<uint32_t> wanted;
     for (uint64_t model : models) {
-        const int from = l.copy_rig(model, e.rig);
+        const int from = l.copy_rig(model, rig);
         if (!from)
             continue;
         const uint32_t at = l.model_of_original[from].find(model)->second;
@@ -976,7 +981,8 @@ void copies_want_kits(const std::vector<uint32_t>& kits, int rig, bool worn)
         if (models.empty())
             continue;
         queue_models(models);
-        if (worn && g_worn_waiting.size() < 64)
+        // a collar stays on: its next look draws the copy. Taken off to be put on again it would leave the chest bare.
+        if (worn && rig_that_draws(kit, rig) == rig && g_worn_waiting.size() < 64)
             g_worn_waiting.push_back({kit, std::move(models)});
     }
 }

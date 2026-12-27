@@ -72,6 +72,10 @@ entry of their own: what they change waits under [Unreleased] for the next relea
   - Fixed gaps in the numbers on the tiles of a clothing rack when a store sells only what suits it
   - Fixed Jason and Lucia standing at the rack without clothes in a chest guard or other motocross gear
   - Fixed the sleeves of a tight shirt standing out under a waistcoat, and the shirt showing through a turtleneck
+  - Fixed the neck showing through the collar of a turtleneck
+  - <details><summary>Fixed the same garments several times and wrong numbers on a rack after an update in the running game</summary>
+    <sub><i>The rack's tabs and its list no longer belonged together until the game was started again.</i></sub>
+    </details>
 - **Play as**
   - <details><summary>Fixed the character you already play as being selectable again</summary>
     <sub><i>The menu then loaded the same look once more. Its row still shows ACTIVE, selecting it does nothing.</i></sub>
