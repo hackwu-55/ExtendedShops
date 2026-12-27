@@ -1044,6 +1044,7 @@ void a_body_piercing_is_one_way_of_the_games_kit()
     CHECK(at_offset<uint32_t>(part, 0) == PiercingStore::kPlain);
     CHECK(at_offset<uint64_t>(part, 8) == 0xC93869B5D0BF640Cull);
     CHECK(at_offset<uint64_t>(part, 0x10) == piercing->materials[0]);
+    CHECK(at_offset<uint32_t>(part, 0x40) == piercing->layer);
     // Nothing points into the store: the template goes with the NPC outfit that brought it
     const auto* const hides = at_offset<const uint8_t*>(part, 0x60);
     CHECK(hides != store.hides[1] && hides[4] == 0x11 && at_offset<uint16_t>(part, 0x68) == 1);
@@ -1062,16 +1063,21 @@ void a_body_piercing_is_one_way_of_the_games_kit()
     CHECK(body_piercing_record(0, kSecondNavel, look_up_piercing) == nullptr);
 }
 
-// The game wears one kit of these categories at a time: in one category the second piercing pushed the first off
-void a_navel_and_a_breast_piercing_have_categories_of_their_own()
+// The game wears one kit of these categories at a time: in one category the second piercing pushed the first off. And it
+// hides the same pieces for all parts on a layer: on one layer only one of the two was drawn.
+void a_navel_and_a_breast_piercing_have_a_category_and_a_layer_of_their_own()
 {
-    uint32_t category[2] = {};
+    constexpr uint32_t kFaceSetLayer = 0x8FF4334Du;
+    uint32_t category[2] = {}, layer[2] = {};
     for (const BodyPiercing& p : kBodyPiercings) {
         uint32_t& of_place = category[p.place == BodyPiercingPlace::Breasts];
         CHECK(p.category && (!of_place || of_place == p.category));
         of_place = p.category;
+        uint32_t& layer_of_place = layer[p.place == BodyPiercingPlace::Breasts];
+        CHECK(p.layer && p.layer != kFaceSetLayer && (!layer_of_place || layer_of_place == p.layer));
+        layer_of_place = p.layer;
     }
-    CHECK(category[0] != category[1]);
+    CHECK(category[0] != category[1] && layer[0] != layer[1]);
 }
 
 void body_piercings_are_styles_with_an_outfit_to_load()
@@ -4959,7 +4965,7 @@ int main()
     a_stand_in_colour_holds_no_npc_style();
     a_hairstyle_has_its_own_tied_state();
     a_body_piercing_is_one_way_of_the_games_kit();
-    a_navel_and_a_breast_piercing_have_categories_of_their_own();
+    a_navel_and_a_breast_piercing_have_a_category_and_a_layer_of_their_own();
     body_piercings_are_styles_with_an_outfit_to_load();
     piercings_on_the_breasts_are_no_face_piercings();
     npc_garments_follow_the_range_of_their_rack();
