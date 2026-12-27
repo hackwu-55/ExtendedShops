@@ -40,6 +40,13 @@ entry of their own: what they change waits under [Unreleased] for the next relea
   update if you play with it. The setting is grey while "Everything in every shop" is on.</i></sub>
   </details>
 
+### Tattoo Studio
+
+- <details><summary>Added belly button and nipple piercings, 15 for each lead</summary>
+  <sub><i>New tab Body Piercings: 5 for the belly button and 10 pairs for the nipples, until now only worn by NPCs. You
+  can wear one of each. Two of the pairs were sold as face piercings before; if you bought one, you keep it.</i></sub>
+  </details>
+
 ### Languages
 
 - <details><summary>The names of NPC styles and NPC clothing can be translated, German is complete</summary>

@@ -854,6 +854,55 @@ fn unit_normal(a: &V3, b: &V3, c: &V3) -> V3 {
     [n[0] / len, n[1] / len, n[2] / len]
 }
 
+/// The rotation (its rows) that turns direction `a` into direction `b` the short way (Rodrigues).
+fn turn_between(a: &V3, b: &V3) -> [V3; 3] {
+    let unit = |v: &V3| {
+        let len = dot(v, v).sqrt().max(1e-12);
+        v.map(|x| x / len)
+    };
+    let (a, b) = (unit(a), unit(b));
+    let axis = [
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0],
+    ];
+    let cos = dot(&a, &b).max(-0.99);
+    let k = 1.0 / (1.0 + cos);
+    let [x, y, z] = axis;
+    [
+        [cos + x * x * k, x * y * k - z, x * z * k + y],
+        [x * y * k + z, cos + y * y * k, y * z * k - x],
+        [x * z * k - y, y * z * k + x, cos + z * z * k],
+    ]
+}
+
+/// Vertices of a body piercing within this distance of each other sit at the same place of the body.
+const SAME_PLACE_WITHIN: f64 = 0.010;
+
+/// The vertices grouped by place: whoever has a neighbour near enough belongs to that neighbour's place.
+fn places_of(at: &[V3]) -> Vec<Vec<usize>> {
+    let mut left: Vec<usize> = (0..at.len()).collect();
+    let mut places = Vec::new();
+    while let Some(first) = left.pop() {
+        let mut place = vec![first];
+        let mut next = 0;
+        while next < place.len() {
+            let from = at[place[next]];
+            next += 1;
+            left.retain(|&i| {
+                let off = sub(&at[i], &from);
+                let near = dot(&off, &off) < SAME_PLACE_WITHIN * SAME_PLACE_WITHIN;
+                if near {
+                    place.push(i);
+                }
+                !near
+            });
+        }
+        places.push(place);
+    }
+    places
+}
+
 /// The shares of a triangle's corners at its point nearest to `p` (Ericson, Real-Time Collision Detection 5.1.5).
 fn nearest_on_triangle(p: &V3, a: &V3, b: &V3, c: &V3) -> V3 {
     let (ab, ac, ap) = (sub(b, a), sub(c, a), sub(p, a));
@@ -1199,6 +1248,51 @@ impl Shift {
         moves
     }
 
+    /// The moves of a model of small rigid pieces that lie on or in the skin: vertices near each other are one place
+    /// (a navel, a nipple), which keeps its shape and size and turns with the skin under it.
+    fn moves_of_pieces(&self, at: &[V3]) -> Vec<V3> {
+        let mut moves = vec![[0.0; 3]; at.len()];
+        for place in places_of(at) {
+            let points: Vec<V3> = place.iter().map(|&i| at[i]).collect();
+            for (&i, to) in place.iter().zip(self.placed_as_one(&points)) {
+                moves[i] = sub(&to, &at[i]);
+            }
+        }
+        moves
+    }
+
+    /// The points on the big body, their shape unchanged.
+    fn placed_as_one(&self, points: &[V3]) -> Vec<V3> {
+        let (mut old_up, mut new_up) = ([0.0; 3], [0.0; 3]);
+        let (mut middle, mut new_middle) = ([0.0; 3], [0.0; 3]);
+        let share = 1.0 / points.len() as f64;
+        for p in points {
+            let Some(bound) = self.from_surface.bind(&self.from, p) else {
+                return points.to_vec();
+            };
+            let corners = self.from.triangles[bound.triangle];
+            let [a, b, c] = corners.map(|v| self.from.points[v]);
+            let [x, y, z] = corners.map(|v| along(&self.from.points[v], &self.by[v], 1.0));
+            let normal = unit_normal(&x, &y, &z);
+            let mut foot = bound.foot;
+            for (k, v) in corners.iter().enumerate() {
+                foot = along(&foot, &self.by[*v], bound.shares[k]);
+            }
+            old_up = along(&old_up, &unit_normal(&a, &b, &c), share);
+            new_up = along(&new_up, &normal, share);
+            middle = along(&middle, p, share);
+            new_middle = along(&new_middle, &along(&foot, &normal, bound.height), share);
+        }
+        let turn = turn_between(&old_up, &new_up);
+        points
+            .iter()
+            .map(|p| {
+                let off = sub(p, &middle);
+                [0, 1, 2].map(|k| new_middle[k] + dot(&turn[k], &off))
+            })
+            .collect()
+    }
+
     /// The move of a vertex with the piece of the lead's body it is bound to.
     fn with_surface(&self, p: &V3, bound: &Bound) -> V3 {
         let corners = self.from.triangles[bound.triangle];
@@ -1227,6 +1321,13 @@ impl Shift {
 /// Moves every vertex of the model with the body under it (Shift). Returns the farthest move in metres.
 pub fn shift(d: &mut [u8], virt: usize, by: &Shift) -> Result<f64> {
     move_vertices(d, virt, |at| by.moves(at))
+}
+
+/// Moves a body piercing with the body under it, each piece of metal as one: `shift` moves every vertex to the place of
+/// the skin next to it, which made the rings a third to a half bigger on the big male body (issue 747). Returns the
+/// farthest move in metres.
+pub fn shift_pieces(d: &mut [u8], virt: usize, by: &Shift) -> Result<f64> {
+    move_vertices(d, virt, |at| by.moves_of_pieces(at))
 }
 
 /// Moves the vertices of all models of the file: `moves_of` gives the move of each place. The packed positions get a new
@@ -1800,6 +1901,30 @@ mod tests {
             }
         }
         b
+    }
+
+    #[test]
+    fn a_piercing_keeps_its_size_and_turns_with_the_skin() {
+        let turn = turn_between(&[0.0, 0.0, 2.0], &[0.0, 1.0, 1.0]);
+        let up = [0, 1, 2].map(|k| dot(&turn[k], &[0.0, 0.0, 1.0]));
+        let half = 0.5f64.sqrt();
+        assert!((up[0]).abs() < 1e-9 && (up[1] - half).abs() < 1e-9 && (up[2] - half).abs() < 1e-9);
+        for row in &turn {
+            assert!((dot(row, row) - 1.0).abs() < 1e-9);
+        }
+        // a ring at the left, one at the right, a chain of vertices each near the next at the belly
+        let at = [
+            [-0.08, 0.0, 0.0],
+            [0.08, 0.0, 0.0],
+            [-0.075, 0.0, 0.0],
+            [0.0, 0.0, -0.3],
+            [0.0, 0.0, -0.308],
+            [0.0, 0.0, -0.316],
+        ];
+        let mut places = places_of(&at);
+        places.iter_mut().for_each(|p| p.sort());
+        places.sort();
+        assert_eq!(places, [vec![0, 2], vec![1], vec![3, 4, 5]]);
     }
 
     #[test]

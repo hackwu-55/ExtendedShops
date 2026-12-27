@@ -8,7 +8,7 @@
 #include "fit/convert.hpp"
 #include "fit/copies.hpp"
 #include "fit/face_sets.hpp"
-#include "fit/grill_colours.hpp"
+#include "fit/own_kits.hpp"
 #include "fit/stand_ins.hpp"
 #include "dev/start_watch.hpp"
 #include "game/game_call_mark.hpp"
@@ -143,8 +143,8 @@ void build_index_into(std::unordered_map<uint32_t, uintptr_t>& g_index)
 }
 uintptr_t kit_record(uint32_t kit)
 {
-    // the mod's own grill colours are not in the store: their record (the way to their game grill's parts)
-    if (const uint8_t* own = grill_colour_record_made(0, kit))
+    // the mod's own kits are not in the store: their record (the way to the parts they draw)
+    if (const uint8_t* own = own_kit_record_made(0, kit))
         return reinterpret_cast<uintptr_t>(own);
     if (kit_probe_ok())
         return probe_kit_record(kit);
@@ -537,7 +537,7 @@ std::vector<uint32_t> body_fit_tick(EntityHandle ped, uint32_t model, double dt)
     take_new_converted_lines();
     std::lock_guard<std::mutex> l(g_mx);
     const int rig = !g_on ? 0 : body_of(lead_of_model(model));
-    grill_colours_set_played_body(body_of(lead_of_model(model)));
+    own_kits_set_played_body(body_of(lead_of_model(model)));
     if (rig != g_rig) {
         undo_all();
         g_fit_before.clear(); // another body: everything worn is dressed again

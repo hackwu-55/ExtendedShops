@@ -9,7 +9,8 @@
 #include "shop/native_hooks_internal.hpp"
 #include "game/language.hpp"
 #include "fit/copies.hpp"
-#include "fit/grill_colours.hpp"
+#include "fit/body_piercings.hpp"
+#include "fit/own_kits.hpp"
 
 #include "game/game_call_mark.hpp"
 #include "game/script_heap.hpp"
@@ -266,6 +267,13 @@ uint32_t usual_pose_item(uint32_t category, const std::vector<SetEntry>& merged,
     return fallback;
 }
 
+// The game tattoo whose camera and pose a body piercing borrows: Stars on the stomach, Eagle in the middle of the chest
+// (generated/tattoo_poses.hpp: the positions of the kit categories tattoostomach and tattoochestctr).
+constexpr uint32_t body_piercing_pose_item(BodyPiercingPlace place)
+{
+    return place == BodyPiercingPlace::Navel ? 0x27CFCA85u : 0x1D0AC77Cu;
+}
+
 // The order NPC styles join a list: as kVirtualStyleKits has them, or with compare_identical the styles of each
 // group of identical kit data first, group after group, so a group stands together. Read once (needs a restart).
 const std::vector<size_t>& npc_style_order()
@@ -360,8 +368,8 @@ size_t add_npc_styles(std::vector<SetEntry>& merged, std::unordered_set<uint32_t
         const uint32_t kit = kVirtualStyleKits[i].hash;
         if (is_reset_item(kit))
             continue; // only in the mod's own menu entry
-        if (is_hidden_grill_colour(kit))
-            continue; // a palette test colour: developer=1 only
+        if (is_own_kit_of_other_body(kit))
+            continue; // made for the other lead
         if (is_left_out_copy(kit))
             continue; // the style it copies is listed (shop/style_copies.hpp)
         if (is_own_toenail_kit(kit))
@@ -409,6 +417,8 @@ size_t add_npc_styles(std::vector<SetEntry>& merged, std::unordered_set<uint32_t
                 pose = face_pose_item(studio);
             else if (kVirtualStyleKits[i].group == StyleGroup::Tattoos && cat)
                 pose = usual_pose_item(cat, merged, own, more_models, pose);
+            else if (const BodyPiercing* const piercing = body_piercing_of(kit))
+                pose = body_piercing_pose_item(piercing->place);
             set_pose_stand_in(studio, kit, pose);
         }
         SetEntry e = *model;
@@ -441,6 +451,8 @@ bool is_head_neck_node(uint32_t studio, uint32_t node)
     constexpr uint32_t kBackRow = 0x12D4399Au;
     // 0.32.154 (17:13): and the Piercings row (its zone leaves and the NPC piercing tab).
     constexpr uint32_t kPiercingRow = 0x9AB9D8BEu, kNpcPiercingTab = 0xE57D5A4Eu;
+    if (node == kBodyPiercingTabNode)
+        return false; // belly and chest
     if (node == kHeadNeckNode || node == kNpcTattooTabNode + 0 || node == kBackRow || node == kNpcTattooTabNode + 2 ||
         node == kPiercingRow || node == kNpcPiercingTab)
         return true;

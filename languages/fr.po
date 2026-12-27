@@ -2743,6 +2743,10 @@ msgstr "Lèvres"
 msgid "Brows"
 msgstr "Sourcils"
 
+#: src/shop/category_fixes.cpp src/shop/shop_ranges.cpp
+msgid "Body"
+msgstr ""
+
 #: src/shop/category_fixes.cpp
 msgid "Above the ears"
 msgstr "Au-dessus des oreilles"
@@ -2837,6 +2841,10 @@ msgid "In the eyebrow"
 msgstr "À l'arcade sourcilière"
 
 #: src/shop/category_fixes.cpp
+msgid "On the belly or the chest"
+msgstr ""
+
+#: src/shop/category_fixes.cpp
 msgid "Red"
 msgstr "Roux"
 
@@ -2892,6 +2900,18 @@ msgstr "Couleurs de barbe"
 #: src/shop/item_names.cpp
 msgid "{wearer} {item}"
 msgstr ""
+
+#: src/shop/item_texts.cpp
+#, fuzzy
+#| msgid "Brow Piercings"
+msgid "Belly Button Piercing"
+msgstr "Piercings à l'arcade"
+
+#: src/shop/item_texts.cpp
+#, fuzzy
+#| msgid "Lip Piercings"
+msgid "Nipple Piercings"
+msgstr "Piercings aux lèvres"
 
 #. item name: item
 #: src/shop/item_texts.cpp src/shop/shop_ranges.cpp
@@ -2962,6 +2982,12 @@ msgstr "Piercings à l'arcade"
 #: src/shop/item_texts.cpp
 msgid "Other Piercings"
 msgstr "Autres piercings"
+
+#: src/shop/item_texts.cpp
+#, fuzzy
+#| msgid "Brow Piercings"
+msgid "Body Piercings"
+msgstr "Piercings à l'arcade"
 
 #: src/shop/item_texts.cpp
 msgid "Other Colors"

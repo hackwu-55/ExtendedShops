@@ -17,6 +17,7 @@
 #include "fit/boot_layers.hpp"
 #include "fit/garment_ways.hpp"
 #include "fit/kit_part_models.hpp"
+#include "fit/body_piercings.hpp"
 #include "fit/tied_state.hpp"
 #include "fit/tight_shirt_sleeves.hpp"
 #include "fit/collar_zones.hpp"
@@ -47,6 +48,7 @@
 #include "shop/saved_outfits.hpp"
 #include "styles/wheel_press.hpp"
 #include "shop/garment_prices.hpp"
+#include "generated/npc_kit_models.hpp"
 #include "generated/garment_prices.hpp"
 #include "generated/garment_groups.hpp"
 #include "generated/garment_racks.hpp"
@@ -963,6 +965,122 @@ void a_hairstyle_has_its_own_tied_state()
     CHECK(tied_state_record(0, tied, look_up_hair) == record); // made once
     HairStore::set_part(store.parts[1], HairStore::kTied, 0x31158DBDB3436EDEu);
     CHECK(tied_state_record(0, tied, look_up_hair) != record); // the store holds another one now
+}
+
+// The game's template of the body piercings: a part per way, each with the list of the pieces it hides
+struct PiercingStore {
+    static constexpr uint32_t kTemplate = 0x41B72B4Du, kPlain = 0x44E21C90u, kNavel = 0x04AD5512u;
+    static constexpr uint32_t kBodyLayer = 0x275822C4u;
+    uint8_t record[0x58]{};
+    uint8_t parts[2][184]{};
+    uint8_t hides[2][36]{};
+    uint8_t property[24]{};
+    uint32_t property_value = 0x3AA5D196u;
+
+    template <typename T>
+    static void put(uint8_t* at, T value)
+    {
+        std::memcpy(at, &value, sizeof value);
+    }
+    PiercingStore()
+    {
+        const uint32_t ways[] = {kPlain, kNavel};
+        for (int i = 0; i < 2; ++i) {
+            put(hides[i], kBodyLayer);
+            hides[i][4] = uint8_t(0x10 + i);
+            put(parts[i], ways[i]);
+            put(parts[i] + 8, 0xC93869B5D0BF640Cull);
+            put(parts[i] + 0x10, 0xD2288F458AC8C7E2ull); // the material that draws nothing
+            put<const uint8_t*>(parts[i] + 0x60, hides[i]);
+            put<uint16_t>(parts[i] + 0x68, 1);
+        }
+        put(property, 0x2D497CDBu);
+        put(property + 8, 1u);
+        put<const uint32_t*>(property + 0x10, &property_value);
+        put(record, kTemplate);
+        put(record + 8, 2u);
+        put(record + 0xC, 2u);
+        put<const uint8_t*>(record + 0x10, parts[0]);
+        put(record + 0x18, 0x800930D2u);
+        put<const uint8_t*>(record + 0x30, property);
+        put<uint16_t>(record + 0x38, 1);
+        put(record + 0x54, 7u);
+    }
+};
+PiercingStore* g_piercing_store = nullptr;
+
+uint8_t* look_up_piercing(uint32_t, uint32_t kit)
+{
+    return g_piercing_store && kit == PiercingStore::kTemplate ? g_piercing_store->record : nullptr;
+}
+
+template <typename T>
+T at_offset(const uint8_t* from, size_t offset)
+{
+    T value{};
+    std::memcpy(&value, from + offset, sizeof value);
+    return value;
+}
+
+// A shop names no way of wearing, so each design of the game's body piercings is a kit of its own with one plain part
+void a_body_piercing_is_one_way_of_the_games_kit()
+{
+    PiercingStore store;
+    g_piercing_store = &store;
+    constexpr uint32_t kSecondNavel = 0xE57D6802u;
+    const BodyPiercing* const piercing = body_piercing_of(kSecondNavel);
+    CHECK(piercing && piercing->way == PiercingStore::kNavel && piercing->place == BodyPiercingPlace::Navel);
+    CHECK(body_piercing_record(0, PiercingStore::kTemplate, look_up_piercing) == nullptr);
+    const uint8_t* const record = body_piercing_record(0, kSecondNavel, look_up_piercing);
+    CHECK(record != nullptr);
+    if (!piercing || !record)
+        return;
+    CHECK(at_offset<uint32_t>(record, 0) == kSecondNavel);
+    CHECK(at_offset<uint32_t>(record, 8) == 1 && at_offset<uint32_t>(record, 0xC) == 1);
+    CHECK(at_offset<uint32_t>(record, 0x18) == 0x800930D2u);
+    CHECK(at_offset<uint32_t>(record, 0x54) == 0); // set on templates, which no ped wears
+    const auto* const part = at_offset<const uint8_t*>(record, 0x10);
+    CHECK(at_offset<uint32_t>(part, 0) == PiercingStore::kPlain);
+    CHECK(at_offset<uint64_t>(part, 8) == 0xC93869B5D0BF640Cull);
+    CHECK(at_offset<uint64_t>(part, 0x10) == piercing->materials[0]);
+    // Nothing points into the store: the template goes with the NPC outfit that brought it
+    const auto* const hides = at_offset<const uint8_t*>(part, 0x60);
+    CHECK(hides != store.hides[1] && hides[4] == 0x11 && at_offset<uint16_t>(part, 0x68) == 1);
+    const auto* const property = at_offset<const uint8_t*>(record, 0x30);
+    CHECK(property != store.property && at_offset<uint32_t>(property, 0) == 0x2D497CDBu);
+    const auto* const value = at_offset<const uint32_t*>(property, 0x10);
+    CHECK(value != &store.property_value && *value == store.property_value);
+    CHECK(body_piercing_record(0, kSecondNavel, look_up_piercing) == record); // made once
+    CHECK(body_piercing_record_made(0, kSecondNavel) == record);
+    store.hides[1][5] = 1;
+    CHECK(body_piercing_record(0, kSecondNavel, look_up_piercing) != record); // the store holds another one now
+    // Without its list the part would show every piece of the model at once
+    PiercingStore::put<uint16_t>(store.parts[1] + 0x68, 0);
+    CHECK(body_piercing_record(0, kSecondNavel, look_up_piercing) == nullptr);
+    g_piercing_store = nullptr;
+    CHECK(body_piercing_record(0, kSecondNavel, look_up_piercing) == nullptr);
+}
+
+void body_piercings_are_styles_with_an_outfit_to_load()
+{
+    int designs[3][2] = {};
+    for (const BodyPiercing& p : kBodyPiercings) {
+        CHECK(is_virtual_item(p.kit));
+        CHECK(std::count(std::begin(kNpcModelKits), std::end(kNpcModelKits), p.kit) == 1);
+        CHECK(p.number == ++designs[p.body][int(p.place)]);
+    }
+    for (const int body : {1, 2})
+        CHECK(designs[body][int(BodyPiercingPlace::Navel)] == 5 &&
+              designs[body][int(BodyPiercingPlace::Breasts)] == 10);
+}
+
+// 80D01CDE and DAECEEB7 were sold as face piercings and sit on the breasts
+void piercings_on_the_breasts_are_no_face_piercings()
+{
+    CHECK(original_of_copy(0x80D01CDEu) == 0xE57D6812u);
+    CHECK(original_of_copy(0xDAECEEB7u) == 0xE57D6830u);
+    CHECK(is_left_out_copy(0x80D01CDEu) && !is_left_out_copy(0xE57D6812u));
+    CHECK(copies_of_original(0xE57D6812u) == std::vector<uint32_t>{0x80D01CDEu});
 }
 
 // A garment whose way in the stores has only the material nobody set is drawn in one that has a colour (issue 865).
@@ -4660,6 +4778,9 @@ int main()
     a_stand_in_colour_holds_no_npc_style();
     a_hairstyle_has_its_own_tied_state();
     other_leads_garments_hang_at_the_right_racks();
+    a_body_piercing_is_one_way_of_the_games_kit();
+    body_piercings_are_styles_with_an_outfit_to_load();
+    piercings_on_the_breasts_are_no_face_piercings();
     npc_garments_follow_the_range_of_their_rack();
     npc_clothing_off_leaves_nobody_bare();
     every_garment_has_a_sort();

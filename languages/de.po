@@ -2739,6 +2739,10 @@ msgstr "Lippen"
 msgid "Brows"
 msgstr "Brauen"
 
+#: src/shop/category_fixes.cpp src/shop/shop_ranges.cpp
+msgid "Body"
+msgstr "Körper"
+
 #: src/shop/category_fixes.cpp
 msgid "Above the ears"
 msgstr "Über den Ohren"
@@ -2833,6 +2837,10 @@ msgid "In the eyebrow"
 msgstr "In der Augenbraue"
 
 #: src/shop/category_fixes.cpp
+msgid "On the belly or the chest"
+msgstr "Am Bauch oder an der Brust"
+
+#: src/shop/category_fixes.cpp
 msgid "Red"
 msgstr "Rot"
 
@@ -2888,6 +2896,14 @@ msgstr "Bartfarben"
 #: src/shop/item_names.cpp
 msgid "{wearer} {item}"
 msgstr "{item} ({wearer})"
+
+#: src/shop/item_texts.cpp
+msgid "Belly Button Piercing"
+msgstr "Bauchnabelpiercing"
+
+#: src/shop/item_texts.cpp
+msgid "Nipple Piercings"
+msgstr "Brustpiercings"
 
 #. item name: item
 #: src/shop/item_texts.cpp src/shop/shop_ranges.cpp
@@ -2958,6 +2974,10 @@ msgstr "Brauenpiercings"
 #: src/shop/item_texts.cpp
 msgid "Other Piercings"
 msgstr "Andere Piercings"
+
+#: src/shop/item_texts.cpp
+msgid "Body Piercings"
+msgstr "Körperpiercings"
 
 #: src/shop/item_texts.cpp
 msgid "Other Colors"

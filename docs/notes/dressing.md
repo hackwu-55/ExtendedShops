@@ -233,6 +233,10 @@ before that build.
   cloth spans a fold: under Bailey's breasts jackets broke into a ledge and their pockets stood off (game, 2026-12-26).
   esconvert 1306 (body fit 5) gives cloth that hangs free the skin of the body around it. Bodies `fo1` / `mo1`
   (another mesh, up to 12 cm apart) get no copies yet.
+- Body piercings sit right on Lucia's, Jason's and the big female body as they are (under 1 mm off, measured on the
+  models). On the big male body they lay 2 to 4 cm inside; moved vertex by vertex they came out a third to a half too
+  big. esconvert 1312 (body fit 10) moves each navel or nipple as one piece, turned with the skin (`shift_pieces`). They
+  are out of the head fit: it put Jason's about 1 cm into Lucia's breast, and each lead has the same designs.
 - What a garment does not take from the body (esconvert 1307, body fit 6, checked on the models, 2026-12-26). The skin
   of another limb: in the pose garments are made in, a jacket's side panel is nearer to the arm than to the ribs, and
   one row of its vertices went with the arm; now the garment's own bones tell which limb a vertex belongs to. The head:

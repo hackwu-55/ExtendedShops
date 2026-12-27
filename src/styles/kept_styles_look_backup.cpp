@@ -8,7 +8,7 @@
 #include "styles/kept_styles_internal.hpp"
 #include "game/language.hpp"
 
-#include "fit/grill_colours.hpp"
+#include "fit/own_kits.hpp"
 #include "game/mod_files.hpp"
 #include "game/saved_state.hpp"
 #include "shop/npc_garments.hpp"
@@ -26,8 +26,8 @@ bool random_style_usable(uint32_t kit)
 {
     if (is_left_out_copy(kit))
         return false; // its look is in the pool once, as the style it copies
-    if (is_hidden_grill_colour(kit))
-        return false; // a palette test colour: developer=1 only
+    if (is_own_kit_of_other_body(kit))
+        return false; // made for the other lead
     return kit_in_store_now(kit) || (npc_tiles_always() && npc_kit_has_model(kit));
 }
 
