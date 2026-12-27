@@ -251,6 +251,12 @@ before that build.
   the blazer `07F3FE2B` it did not, the blazer did. So a second model without a copy leaves the garment in the lead's
   shape under a jacket (also polo `050333E1`, top `7A6DEAB8`). It is fitted and replaced like the part's own model
   (`fit/kit_part_models.hpp`). Not traced: the instruction that picks it for drawing.
+- A wrong second model (2026-12-27, dev.4377): the hospital gown `dresshospital_mr1_000_loose_mid` (record `640582EB`)
+  names that of `tshirtcrewneck_mr1_012` (z down to -0.15, the gown reaches -0.44): under a hoodie it ended at the hips,
+  and it had taken the trousers off. Compared by model name, all other of the 397 pairs swap a top for a top.
+  `0x3E4D790` (kit object, out) answers the second model to the look build (`0x27906F3`) and to the drawn zones
+  (`0x27B0B57`); the mod answers the gown's own there. The function is 48 bytes long with a call at +0x0D, so the hook
+  sits on its start.
 - A part without a model only brings colours, the model comes from the base record (1303 kits have such parts in every
   slot of their base, for example shirt `1DEDADEC`). Counted as "replaces the base", they kept such garments from ever
   drawing their copies ("own 00000000" in the log, 2026-12-27).
@@ -293,6 +299,17 @@ before that build.
   arm, x 0.19). The hoodie `7666081C` (`hoodiepullover_mr1_009`, kit file only) hides all six with its hood up and leaves
   the cuffs plain: over a long-sleeved shirt, which takes the arms off, it has no forearms. Short T-shirts have
   no sleeve of band 13, so they do not change.
+- Garments without an entry for tight shirts and T-shirts (2026-12-27): mostly uniform shirts (`DF1535AD`,
+  `shirtduty_mr1_000`), T-shirts and tank tops. Got whole sleeves and the whole hem at first: a tight shirt hung out over
+  the trousers under the tucked-in ones. Now the skin they cover (layer `B4D9D470`) decides. Hem: covered with all hip
+  zones (40 to 43, 46, 64 to 66, 74 to 76, 108 to 110). Sleeves, as the records with entries have them: shoulders 185
+  and 186 bare (sleeveless) 9; arm bare up to 172 or higher 13 (79 of about 90 short-sleeved ones), to 169 15, to 167
+  17, only 166 19, covered none.
+  Trunk (dev.4377: the hem was gone, the belly came through the front of buttoned shirts): a part goes where all the skin
+  it lies on is covered. Nearest zones measured between `basetopssports_mr1_006_..._cull_00` and the nude trunk
+  (`hand_mr1_000_nude_cull`): chest 1, belly 2, ribs 6, waist 7. Of the game's 283 records with both lists at most 5 a part
+  are covered there and leave the shirt in. A shirt open over the belly (`67E18CA0`) keeps 1 and 2: the tight shirt has to
+  show in the opening, and what comes through beside it cannot be told apart by zones.
 - Collars (2026-12-27, measured in the game's files): the collar of `sweatshirtturtleneck_mr1_000` hangs whole on bones
   of its own at the lower neck (`GM_U01_C_Neck1_*`), the skin at that height (z 0.58 to 0.62) up to 79 % on `BM_Head`.
   The skin turns with the head, the collar does not, and Jason has 1.5 to 2.2 mm of room there (the head base 3.6 to 7):

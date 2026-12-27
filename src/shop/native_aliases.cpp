@@ -1789,6 +1789,7 @@ std::string costliest_item_natives()
         // The check inside a purchase's transaction names the bare inventory (C0000002 / C0000003; the menu's own
         // checks at highlighting carry 1 or 2 in the high half): the purchase black box is written (developer).
         if (is_purchase_check(c)) {
+            note_tiles_bound_anew();
             wide_trace_purchase_started("purchase started (presses: " + input_device_recent(5000) + ")");
             if (g_dev_log)
                 trace_item_natives(20000); // what the purchase changes (research, developer)
@@ -1902,6 +1903,7 @@ std::string costliest_item_natives()
     // 2026-12-26 16:54).
     if (I == g_remove_outfit_item && c->arg_count >= 2 && c->args && c->result && !is_own_code(caller)) {
         note_own_kits_taken(low(c->args[0]), low(c->args[1]), call_again_for_own_kits(I, c, 1, OwnKitCall::Every));
+        on_kit_taken_out_of_look(low(c->args[1]));
         // A T-shirt rack hides the jacket; the mod put it back on the preview, and the purchase went without it
         // (2026-12-26 17:35).
         // Not only while a rack is open: the first tile's look is made before the rack asks for its garment.

@@ -204,9 +204,6 @@ bool is_game_hairstyle(uint32_t item);   // a hairstyle the game's barbers sell 
 bool brings_a_hairstyle(uint32_t item);  // an item that is no hair and brings a hairstyle, seen in a shop's look
 std::vector<uint32_t> game_hairstyles(); // all of them
 uint64_t slot_of(uint32_t kit);
-// The place on the body of a tattoo or piercing: its kit category, but for piercings that shut each other out or do not
-// (styles/piercing_places.hpp). 0: not known.
-uint32_t place_of_kit(uint32_t kit);
 bool takes_same_place(uint32_t kit, uint32_t other); // the same slot, or two tattoos the game never draws together
 
 // While a random look is on, the file keeps the look before it (0.32.22): what the random look gave never reaches

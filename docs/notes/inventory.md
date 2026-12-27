@@ -69,6 +69,9 @@ item list holds pointers only, no item key; the item being bought is the one las
   The game keeps tattoos on through the character's stored look: two game tattoos, only one marked, both were back
   after a load (2026-12-15 13:08). NPC tattoos are not put back by the game because their kits leave the kit store
   during the loading screen; the mod puts them on once at the load.
+  Piercings share slot `5F8D7725`: of a face set and a body piercing on Lucia only one had the mark, by turns (2026-12-27).
+  The studio reads "Applied" off the ped, so UNEQUIP works on one without the mark too, but then no purchase is applied:
+  only the script's `_REMOVE_OUTFIT_COLLECTION_ITEM(look, kit)` tells (`on_kit_taken_out_of_look`).
 - `INVENTORY_GET_CHILDREN_IN_SLOT_COUNT(inventory, parent*, slot)` / `_INVENTORY_GET_CHILDREN_IN_SLOT_ITEM(inventory,
   parent*, slot, index, out)`: 64-byte record, +0 the instance, +0x10 the item, +0x14 the parent, +0x24 the slot,
   +0x28 equipped (1/0).

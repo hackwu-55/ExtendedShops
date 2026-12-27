@@ -71,6 +71,7 @@
 #include "shop/look_booking.hpp"
 #include "shop/style_copies.hpp"
 #include "shop/shop_tabs.hpp"
+#include "shop/tab_change.hpp"
 #include "shop/tile_places.hpp"
 #include "shop/virtual_items.hpp"
 #include "styles/hair_length_odds.hpp"
@@ -843,10 +844,11 @@ void garments_left_out_of_racks_stay_items()
 }
 
 // No store has a rack for costumes (2026-12-27: they hung with the hoodies and bodysuits): the Hero Cape, an animal
-// costume and a demon's horns are in no rack's list and stay items; the novelty mask, a mask, is offered.
+// costume and a demon's horns are in no rack's list and stay items; the novelty mask, a mask, is offered. Neither are
+// the clothes of a scene's ghosts (trousers of two of them) and a skirt of loose fringes, which dress nobody.
 void costumes_hang_on_no_rack()
 {
-    for (const uint32_t costume : {0x04BC8890u, 0x1F1302BAu, 0x19993C18u}) {
+    for (const uint32_t costume : {0x04BC8890u, 0x1F1302BAu, 0x19993C18u, 0x4DC56633u, 0x83281B06u, 0x048030BEu}) {
         CHECK(is_left_out_of_racks(costume) && is_npc_garment(costume) && garment_template(costume) != 0);
         size_t index = 0, count = 0;
         CHECK(!garment_colour_place(costume, &index, &count));
@@ -1061,6 +1063,18 @@ void a_body_piercing_is_one_way_of_the_games_kit()
     CHECK(body_piercing_record(0, kSecondNavel, look_up_piercing) == nullptr);
 }
 
+// The game wears one kit of these categories at a time: in one category the second piercing pushed the first off
+void a_navel_and_a_breast_piercing_have_categories_of_their_own()
+{
+    uint32_t category[2] = {};
+    for (const BodyPiercing& p : kBodyPiercings) {
+        uint32_t& of_place = category[p.place == BodyPiercingPlace::Breasts];
+        CHECK(p.category && (!of_place || of_place == p.category));
+        of_place = p.category;
+    }
+    CHECK(category[0] != category[1]);
+}
+
 void body_piercings_are_styles_with_an_outfit_to_load()
 {
     int designs[3][2] = {};
@@ -1188,7 +1202,7 @@ void npc_garments_follow_the_range_of_their_rack()
 void npc_clothing_off_leaves_nobody_bare()
 {
     const auto starts = [](uint16_t kind, const char* p) {
-        return std::strncmp(kGarmentKindNames[kind], p, std::strlen(p)) == 0;
+        return kind < std::size(kGarmentKindNames) && std::strncmp(kGarmentKindNames[kind], p, std::strlen(p)) == 0;
     };
     const auto npc = [&](const char* kind) {
         for (const NpcGarment& g : kNpcGarments)
@@ -1206,7 +1220,7 @@ void npc_clothing_off_leaves_nobody_bare()
     const uint32_t npc_shirt = npc("shirtcasual"), npc_jeans = npc("pantsjeans"), npc_dress = npc("dress"),
                    npc_hat = npc("hat"), npc_jacket = npc("jacket");
     const uint32_t shirt = game("shirtcasual"), tee = game("tshirtcrewneck"), jeans = game("pantsjeans"),
-                   shorts = game("shorts"), tank = game("tanktop"), jacket = game("jacket");
+                   shorts = game("shortscargo"), tank = game("tanktop"), jacket = game("jacket");
     CHECK(npc_shirt && npc_jeans && npc_dress && npc_hat && npc_jacket);
     CHECK(shirt && tee && jeans && shorts && tank && jacket);
 
@@ -1258,6 +1272,24 @@ void npc_clothing_off_leaves_nobody_bare()
     CHECK(p.off == Kits{bomber} && p.put_on.empty()); // no shirt over the bikini
     p = plan_garments_off({npc_shirt, npc_bikini, npc_jeans}, {tee}, sort_bit(GarmentSort::Tops));
     CHECK(p.off == Kits{npc_shirt} && p.put_on == Kits{tee});
+}
+
+// Socks hang at the sports shorts and badges at the work trousers, but nobody is dressed by them: Jason got socks for
+// the NPC trousers taken off, and a tile with socks took his trousers off (2026-12-27).
+void what_hangs_beside_clothes_dresses_nobody()
+{
+    constexpr uint32_t kGameSocks = 0x00663C84u, kNpcSocks = 0x020C2245u, kNpcShorts = 0x05F644C0u,
+                       kGameShorts = 0xF06DC5BFu, kNpcArmour = 0x078920DDu, kGameArmour = 0x03FC7FC1u;
+    CHECK(garment_regions(kGameSocks) == 0 && garment_regions(kNpcSocks) == 0);
+    CHECK(garment_regions(kNpcShorts) != 0 && garment_regions(kGameShorts) != 0);
+    CHECK(!garments_share_a_place(kNpcSocks, kGameShorts) && garments_share_a_place(kNpcSocks, kGameSocks));
+    CHECK(garments_share_a_place(kNpcArmour, kGameArmour));
+    CHECK(garment_template(kNpcSocks) == kGameSocks); // the store takes out what lies in the copied item's place
+    CHECK(garment_sort(kNpcSocks) == GarmentSort::Underwear);
+    GarmentsOffPlan p = plan_garments_off({kNpcShorts}, {kGameSocks, kGameShorts});
+    CHECK(p.off == std::vector<uint32_t>{kNpcShorts} && p.put_on == std::vector<uint32_t>{kGameShorts});
+    p = plan_garments_off({kNpcShorts}, {kGameSocks});
+    CHECK(p.put_on.empty() && p.stay == std::vector<uint32_t>{kNpcShorts});
 }
 
 // The menu takes NPC clothing off by sort: a garment without one would stay on even with "all"
@@ -3407,6 +3439,81 @@ void tile_places_count_per_view()
     CHECK(places.place(1939) == 41);
 }
 
+// Tiles 7 to 13 of a rack read 1 2 1 1 2 3 4 after a purchase, tiles 19 to 35 1 1 2 3 ... after one step left from the
+// first tile (2026-12-27): each look's first garment bound out of turn counted as its tab opening.
+void a_tab_opens_only_after_a_key_that_can_open_it()
+{
+    using extshops::TabChange;
+    TabChange t;
+    CHECK(t.possible(100000)); // nothing pressed yet
+    t.note_staying(100000);
+    CHECK(!t.possible(100120));
+    CHECK(t.possible(103000)); // long ago: a key nobody told of can have come since
+    t.note_staying(110000);
+    t.note_other(110200); // Q, E, LB, RB, a click
+    CHECK(t.possible(110250));
+    t.note_bought(120000);
+    CHECK(!t.possible(120290));
+    CHECK(t.possible(124000));
+
+    struct Entry {
+        uint32_t item;
+        uint8_t rest[20];
+    };
+    extshops::TilePlaces places([](uint32_t item) { return item >= 1000; }, nullptr);
+    std::vector<Entry> all = {{1, {}}, {2, {}}, {3, {}}}, looks[3];
+    for (uint32_t i = 1000; i < 1009; ++i) {
+        all.push_back({i, {}});
+        looks[(i - 1000) / 3].push_back({i, {}});
+    }
+    places.note_list(all.data(), uint32_t(all.size()), sizeof(Entry), false, 5);
+    for (const auto& look : looks)
+        places.note_list(look.data(), uint32_t(look.size()), sizeof(Entry), true, 5);
+    for (uint32_t i = 1; i <= 3; ++i)
+        places.note_bound(i);
+    t.note_staying(130000); // left from the first tile: the last page
+    for (uint32_t i = 1003; i < 1009; ++i) {
+        places.note_bound(i, !t.possible(130100));
+        CHECK(places.place(i) == i - 1000 + 4);
+    }
+    t.note_other(131000); // the second look's tab opens
+    places.note_bound(1003, !t.possible(131050));
+    CHECK(places.place(1003) == 1);
+}
+
+// Five caps the store before had shown still counted in the next one, which got the same list (2026-12-27): its first
+// garment read 1 instead of 4, its last 60 of 55.
+void a_store_does_not_count_the_tiles_of_the_one_before()
+{
+    struct Entry {
+        uint32_t item;
+        uint8_t rest[20];
+    };
+    extshops::TilePlaces places([](uint32_t item) { return item >= 1000; }, nullptr);
+    std::vector<Entry> all, look;
+    for (uint32_t i = 1; i <= 8; ++i)
+        all.push_back({i, {}});
+    for (uint32_t i = 1000; i < 1004; ++i) {
+        all.push_back({i, {}});
+        look.push_back({i, {}});
+    }
+    const auto open_in_store = [&](uint32_t first_sold, uint32_t last_sold) {
+        places.note_list(all.data(), uint32_t(all.size()), sizeof(Entry), false, 5);
+        places.note_list(look.data(), uint32_t(look.size()), sizeof(Entry), true, 5);
+        for (uint32_t i = 1; i <= 8; ++i)
+            places.note_stock(i, i >= first_sold && i <= last_sold);
+        for (uint32_t i = first_sold; i <= last_sold; ++i)
+            places.note_bound(i);
+    };
+    open_in_store(4, 8);
+    places.note_bound(1000);
+    CHECK(places.place(1000) == 6);
+    open_in_store(1, 3);
+    places.note_bound(1000);
+    CHECK(places.place(1000) == 4);
+    CHECK(places.place(1003) == 7);
+}
+
 void store_looks_name_the_pieces_of_a_tile()
 {
     const uint64_t worn = 0x44E21C90ull << 32;
@@ -4658,6 +4765,17 @@ void one_pair_of_a_tight_shirts_sleeves_shows()
     CHECK(!extshops::complete_shirt_zones(0xA9E764EB, none) && !extshops::complete_shirt_zones(0, none));
 }
 
+// 2026-12-27: a hoodie over the hospital gown left nothing below the hips, the gown's record names a T-shirt for that.
+void a_gown_stays_a_gown_under_a_jacket()
+{
+    constexpr uint64_t kGown = 0x72E2F1D5DE34F073, kTee = 0x8314631D587CF6C9, kDress = 0xD3A6F89B,
+                       kOwnBelow = 0x7304A121;
+    CHECK(extshops::model_under_a_jacket(kGown, kTee) == kGown);
+    CHECK(extshops::model_under_a_jacket(kDress, kOwnBelow) == kOwnBelow);
+    CHECK(extshops::model_under_a_jacket(kDress, kTee) == kTee);
+    CHECK(extshops::model_under_a_jacket(kGown, 0) == 0); // none named
+}
+
 // 2026-12-27: walking, the end of a tight shirt's hem came through a turtleneck that hangs lower than it.
 void a_tight_shirts_hem_ends_above_a_t_shirts()
 {
@@ -4678,6 +4796,56 @@ void a_tight_shirts_hem_ends_above_a_t_shirts()
     // a short top leaves more of the hem: the tight shirt hangs out too
     list = {entry(kTee, {0, 1, 9, 11, 13, 15, 17, 19})};
     CHECK(extshops::complete_shirt_zones(kSweater, list) && list[0] == entry(kShirt, {0, 1, 9, 11, 13, 15, 17, 19}));
+}
+
+// 2026-12-27: a tight shirt hung out over the trousers under tucked-in uniform shirts, which say nothing about shirts.
+void a_garment_without_a_word_on_shirts_covers_what_it_covers_of_the_body()
+{
+    using extshops::HiddenZones;
+    constexpr uint32_t kShirt = 0x07429D18, kBody = 0xB4D9D470, kUniform = 0x752A6EBA;
+    const auto entry = [](uint32_t layer, std::vector<int> zones) {
+        HiddenZones made{layer, {}};
+        for (const int zone : zones)
+            made.zones[size_t(zone) / 8] |= uint8_t(1 << (zone % 8));
+        return made;
+    };
+    // the body with the trunk down to the hips, the shoulders and the arms from `first` up covered
+    const auto body = [&](bool hips, bool shoulders, int first) {
+        std::vector<int> zones;
+        for (int zone = 35; zone <= 110; ++zone)
+            if (hips || zone < 40)
+                zones.push_back(zone);
+        for (const int side : {0, 40}) {
+            for (int zone = first; zone <= 177; ++zone)
+                zones.push_back(zone + side);
+            for (int zone = 184; zone <= 188 && shoulders; ++zone)
+                zones.push_back(zone + side);
+        }
+        return entry(kBody, zones);
+    };
+    const auto added = [&](const HiddenZones& skin) {
+        std::vector<HiddenZones> list = {skin};
+        CHECK(extshops::complete_shirt_zones(kUniform, list) && list.size() == 2 && list[1] == skin);
+        return list[0];
+    };
+    // uniform shirt DF1535AD: short sleeves, tucked in
+    CHECK(added(body(true, true, 176)) == entry(kShirt, {2, 3, 4, 5, 7, 9, 11, 15, 17, 19, 20, 21, 22}));
+    CHECK(added(body(false, true, 176)) == entry(kShirt, {9, 11, 15, 17, 19})); // open at the hips
+    CHECK(added(body(true, true, 166)) ==
+          entry(kShirt, {2, 3, 4, 5, 7, 9, 11, 13, 15, 17, 19, 20, 21, 22}));     // long sleeves
+    CHECK(added(body(false, true, 170)) == entry(kShirt, {9, 11, 13, 17, 19}));   // to the elbow
+    CHECK(added(body(false, false, 178)) == entry(kShirt, {11, 13, 15, 17, 19})); // sleeveless
+    // Buttoned up to the collar nothing of the trunk is left to come through its front; open over the belly it shows
+    HiddenZones closed = body(true, true, 176);
+    for (int zone = 1; zone < 35; ++zone)
+        closed.zones[size_t(zone) / 8] |= uint8_t(1 << (zone % 8));
+    for (const int zone : {229, 230})
+        closed.zones[size_t(zone) / 8] |= uint8_t(1 << (zone % 8));
+    CHECK(added(closed) == entry(kShirt, {1, 2, 3, 4, 5, 6, 7, 9, 11, 15, 17, 19, 20, 21, 22}));
+    HiddenZones open = closed;
+    for (const int zone : {16, 17, 18, 35, 36, 37, 38, 50, 55}) // uniform shirt 67E18CA0
+        open.zones[size_t(zone) / 8] &= uint8_t(~(1 << (zone % 8)));
+    CHECK(added(open) == entry(kShirt, {3, 4, 5, 6, 7, 9, 11, 15, 17, 19, 20, 21, 22}));
 }
 
 // 2026-12-27: a short-sleeved hoodie over a long-sleeved shirt stood there without forearms.
@@ -4735,7 +4903,9 @@ int main()
 {
     only_collars_cover_the_lower_neck();
     one_pair_of_a_tight_shirts_sleeves_shows();
+    a_gown_stays_a_gown_under_a_jacket();
     a_tight_shirts_hem_ends_above_a_t_shirts();
+    a_garment_without_a_word_on_shirts_covers_what_it_covers_of_the_body();
     a_shirt_under_short_sleeves_keeps_its_own();
     the_model_worn_under_a_jacket_is_replaced();
     a_part_without_a_model_does_not_replace_the_bases();
@@ -4784,11 +4954,13 @@ int main()
     a_hairstyle_has_its_own_tied_state();
     other_leads_garments_hang_at_the_right_racks();
     a_body_piercing_is_one_way_of_the_games_kit();
+    a_navel_and_a_breast_piercing_have_categories_of_their_own();
     body_piercings_are_styles_with_an_outfit_to_load();
     piercings_on_the_breasts_are_no_face_piercings();
     npc_garments_follow_the_range_of_their_rack();
     npc_clothing_off_leaves_nobody_bare();
     every_garment_has_a_sort();
+    what_hangs_beside_clothes_dresses_nobody();
     play_as_candidates_carry_their_model_hash();
     piercing_sets_and_lobe_piercings_share_a_place();
     a_full_chest_tattoo_excludes_the_halves();
@@ -4810,6 +4982,8 @@ int main()
     release_answer_names_the_setup_and_its_hash();
     update_test_source_reads_only_its_folder();
     tile_places_count_per_view();
+    a_tab_opens_only_after_a_key_that_can_open_it();
+    a_store_does_not_count_the_tiles_of_the_one_before();
     markdown_reads_like_github();
     sha256_matches_the_known_values();
     model_hash_matches_the_games_names();

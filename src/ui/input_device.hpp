@@ -26,6 +26,9 @@ bool game_is_foreground();
 std::string input_device_recent(unsigned ms);
 // Read the presses (called every 4 ms from the random look pad thread).
 void input_device_press_tick();
+// Told of every press the trail sees, any thread: one that leaves the open tab as it is (an arrow or the left stick,
+// also while held, and the confirm and wear keys), or anything else. A click can hit a tab.
+void input_device_set_press_told(void (*told)(bool tab_stays));
 void input_device_set_log(void (*log)(const std::string&)); // Focus changes
 // Keys from VISE's game-window callback (register_key, ABI 1.4; only the keys the game window
 // really gets, needs VISE's DX12 overlay). While it delivers, Enter and Space are not taken from the polling.
