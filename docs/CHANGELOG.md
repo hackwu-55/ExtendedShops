@@ -22,6 +22,7 @@ entry of their own: what they change waits under [Unreleased] for the next relea
   - <details><summary>Fixed the color and variant key doing nothing when the game showed another key than V</summary>
     <sub><i>The mod always used V, also when the key was changed in the game's settings.</i></sub>
     </details>
+  - Fixed the key symbol of a hairstyle with variants covering the tile counter
 
 ## [1.3.4] - 2026-12-27
 

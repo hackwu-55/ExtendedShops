@@ -304,8 +304,10 @@ Part of the [modding notes](../modding-notes.md) (GTA VI 1.0.2.1, RVAs in `game_
   does not (2026-12-26: `STYL-W07` at every pick). For a player with a pad the press therefore goes into what the game
   reads of the pad: `IGameInputReading::GetGamepadState`, slot 22 of the runner's method table (`larp_runtime.dll`
   0.9.1: table `+0x18A90B8`, one match), changed only while the button is held (`ui/pad_press.cpp`).
-- The key symbol in the name covered the number of the tile counter: the menu seems to measure the line without the
-  symbol (read from one picture, not from code). No-break spaces behind it make the room.
+- The key symbol in the name covered the number of the tile counter: the counter stands at the right edge of its box
+  (`GRD_Description_And_Counter_Container`, narrowed for the grid), not behind the text, so no spaces in the text move
+  it (2026-12-27; the same place at a rack with a short line and at the barber with a long one). The box is wide
+  enough for the longest name now.
 
 - The shop knows only the tile: the purchase books the tile's own hairstyle and dresses the player in it. The look is no
   help (the variant put into it right before `_ADD_INVENTORY_ITEM_TO_PED` did not show, dev.4267): the call's 4th

@@ -172,10 +172,6 @@ constexpr size_t kOwnKeyRoom = 8;                  // "F12 / "
 std::atomic<bool> g_garment_keys_shown{true};
 SafeMutex g_key_lines_mutex; // one writer of the texts at a time
 const std::string kBeforeKeys = "  \xC2\xB7  ";
-// Behind the key symbol in a hairstyle's name: the menu leaves a symbol out when it measures the line and drew it over
-// the tile counter ("16 / 91", 2026-12-22). No-break spaces, about as wide as the symbol.
-const std::string kSymbolRoom =
-    "\xC2\xA0\xC2\xA0\xC2\xA0\xC2\xA0\xC2\xA0\xC2\xA0\xC2\xA0\xC2\xA0\xC2\xA0\xC2\xA0\xC2\xA0";
 
 std::string colour_keys_text() { return (g_own_colour_key.empty() ? "" : g_own_colour_key + " / ") + g_colour_keys; }
 
@@ -186,7 +182,7 @@ void write_keys(std::string& words, const KeyLine& line)
     *at = 0;
     if (line.garment && !g_garment_keys_shown)
         return;
-    const std::string keys = kBeforeKeys + colour_keys_text() + (line.garment ? "" : kSymbolRoom);
+    const std::string keys = kBeforeKeys + colour_keys_text();
     if (line.head + keys.size() > words.size())
         return;
     std::memcpy(at + 1, keys.c_str() + 1, keys.size()); // with its end
@@ -199,7 +195,7 @@ void make_room_for_keys()
     const size_t room = kBeforeKeys.size() + kOwnKeyRoom + g_colour_keys.size();
     for (OwnText& t : g_texts)
         if (const auto line = g_key_lines.find(t.label); line != g_key_lines.end()) {
-            t.words.resize(line->second.head + room + (line->second.garment ? 0 : kSymbolRoom.size()));
+            t.words.resize(line->second.head + room);
             write_keys(t.words, line->second);
         }
 }
@@ -396,7 +392,7 @@ void item_texts_configure(const std::string& mod_name, const std::string& npc_ta
         it->words.assign(kVariantNameBytes, ' '); // capacity for every variant's name, never reallocated
         it->words[0] = 0;
         hair_variants_set_name_buffer(v.tile, it->words.data(), kVariantNameBytes, v.base, variant_word,
-                                      kBeforeKeys + colour_keys_text() + kSymbolRoom);
+                                      kBeforeKeys + colour_keys_text());
     }
     g_ready = true;
 }
@@ -446,7 +442,7 @@ void item_texts_set_own_colour_key(const std::string& name)
     if (name.size() + 3 > kOwnKeyRoom || std::exchange(g_own_colour_key, name) == name || !g_ready.load())
         return;
     write_all_keys(false);
-    hair_variants_set_keys(kBeforeKeys + colour_keys_text() + kSymbolRoom);
+    hair_variants_set_keys(kBeforeKeys + colour_keys_text());
 }
 
 void item_texts_set_vtable(const void* plain_text_vtable) { g_vtable = plain_text_vtable; }
