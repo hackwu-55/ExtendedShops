@@ -9,6 +9,7 @@
 #include "game/game_call_mark.hpp"
 #include "game/game_image.hpp"
 #include "game/log.hpp"
+#include "game/safe_lock.hpp"
 #include "ui/pad_reading_table.hpp"
 
 #include <atomic>
@@ -26,19 +27,52 @@ struct GamepadState {
 constexpr uint32_t kUp = 0x40, kDown = 0x80, kLeft = 0x100, kRight = 0x200;
 
 using GetGamepadState = bool (*)(void*, GamepadState*);
+using GetKeyCount = uint32_t (*)(void*);
+using GetKeyState = uint32_t (*)(void*, uint32_t, void*); // room for so many keys, the keys held; returns how many
 
-uintptr_t* g_place = nullptr; // the function's place in the runner's table
-std::atomic<GetGamepadState> g_orig_get_gamepad_state{nullptr};
+uintptr_t* g_table = nullptr; // the runner's method table of a reading
+SafeMutex g_change;           // the presses come from the script thread, the hiding also from the window's
 std::atomic<uint32_t> g_held{0};
+std::atomic<bool> g_hidden{false};
+std::atomic<uintptr_t> g_orig_get_gamepad_state{0}, g_orig_get_key_count{0}, g_orig_get_key_state{0};
 
 bool detour_get_gamepad_state(void* reading, GamepadState* state)
 {
     const GameCallMark mark("ui", "pad reading");
-    const bool answered = g_orig_get_gamepad_state.load()(reading, state);
-    if (const uint32_t held = g_held.load(); answered && state && held)
+    const bool answered = reinterpret_cast<GetGamepadState>(g_orig_get_gamepad_state.load())(reading, state);
+    if (!answered || !state)
+        return answered;
+    if (g_hidden.load())
+        *state = GamepadState{};
+    if (const uint32_t held = g_held.load())
         state->buttons = (state->buttons & ~(kUp | kDown | kLeft | kRight)) | held;
     return answered;
 }
+
+uint32_t detour_get_key_count(void* reading)
+{
+    const GameCallMark mark("ui", "key reading");
+    return g_hidden.load() ? 0 : reinterpret_cast<GetKeyCount>(g_orig_get_key_count.load())(reading);
+}
+
+uint32_t detour_get_key_state(void* reading, uint32_t room, void* keys)
+{
+    const GameCallMark mark("ui", "key reading");
+    return g_hidden.load() ? 0 : reinterpret_cast<GetKeyState>(g_orig_get_key_state.load())(reading, room, keys);
+}
+
+// One question of the game to the runner that the mod can answer itself
+struct Place {
+    size_t index;
+    uintptr_t detour;
+    std::atomic<uintptr_t>& original;
+};
+const Place kPadPlace{kReadingGamepadState, reinterpret_cast<uintptr_t>(&detour_get_gamepad_state),
+                      g_orig_get_gamepad_state};
+const Place kKeyPlaces[] = {
+    {kReadingKeyCount, reinterpret_cast<uintptr_t>(&detour_get_key_count), g_orig_get_key_count},
+    {kReadingKeyState, reinterpret_cast<uintptr_t>(&detour_get_key_state), g_orig_get_key_state},
+};
 
 struct Section {
     uintptr_t from, to;
@@ -84,34 +118,48 @@ uintptr_t* reading_table_in(HMODULE module)
     return found;
 }
 
-// Looked for once, at the first press: the runner's own library first (Larp More Better 0.9), then the program.
-bool find_place()
+// Looked for once, at the first use: the runner's own library first (Larp More Better 0.9), then the program.
+bool find_table()
 {
     static bool looked = false;
     if (looked)
-        return g_place != nullptr;
+        return g_table != nullptr;
     looked = true;
-    uintptr_t* table = reading_table_in(GetModuleHandleW(L"larp_runtime.dll"));
-    if (!table)
-        table = reading_table_in(GetModuleHandleW(nullptr));
-    g_place = table ? table + kReadingGamepadState : nullptr;
-    log_text<LogArea::Ui>(g_place ? "menu hops: pressed on the pad the runner hands the game"
-                                  : "menu hops: the runner's pad reading was not found, arrow keys are sent instead");
-    return g_place != nullptr;
+    g_table = reading_table_in(GetModuleHandleW(L"larp_runtime.dll"));
+    if (!g_table)
+        g_table = reading_table_in(GetModuleHandleW(nullptr));
+    log_text<LogArea::Ui>(g_table ? "what the game reads of pad and keyboard: found in the runner"
+                                  : "what the game reads of pad and keyboard: not found in the runner, arrow keys are "
+                                    "sent for menu hops and only VISE and the key filter hide input from the game");
+    return g_table != nullptr;
 }
 
-bool change_place(uintptr_t before, uintptr_t now)
+bool change_entry(size_t index, uintptr_t before, uintptr_t now)
 {
+    uintptr_t* const entry = g_table + index;
     DWORD old = 0;
-    if (!VirtualProtect(g_place, sizeof *g_place, PAGE_READWRITE, &old))
+    if (!VirtualProtect(entry, sizeof *entry, PAGE_READWRITE, &old))
         return false;
-    const bool changed = InterlockedCompareExchange64(reinterpret_cast<LONG64*>(g_place), static_cast<LONG64>(now),
+    const bool changed = InterlockedCompareExchange64(reinterpret_cast<LONG64*>(entry), static_cast<LONG64>(now),
                                                       static_cast<LONG64>(before)) == static_cast<LONG64>(before);
-    VirtualProtect(g_place, sizeof *g_place, old, &old);
+    VirtualProtect(entry, sizeof *entry, old, &old);
     return changed;
 }
 
-uintptr_t detour_address() { return reinterpret_cast<uintptr_t>(&detour_get_gamepad_state); }
+bool put_in(const Place& p)
+{
+    const uintptr_t now = g_table[p.index];
+    if (now == p.detour)
+        return true;
+    p.original = now;
+    return change_entry(p.index, now, p.detour);
+}
+
+void take_out(const Place& p)
+{
+    if (g_table && g_table[p.index] == p.detour)
+        change_entry(p.index, p.detour, p.original.load());
+}
 
 uint32_t button_of(WORD vk)
 {
@@ -120,27 +168,42 @@ uint32_t button_of(WORD vk)
 
 } // namespace
 
+// The mod's answers are in the table only while they are needed: nothing of it is left there for the rest of the game.
 bool pad_press(WORD vk)
 {
     const uint32_t button = button_of(vk);
-    if (!button || !find_place())
+    const std::lock_guard<SafeMutex> lock(g_change);
+    if (!button || !find_table() || !put_in(kPadPlace))
         return false;
-    // In the table only while a button is held: nothing of the mod is left there for the rest of the game.
-    if (*g_place != detour_address()) {
-        const uintptr_t original = *g_place;
-        g_orig_get_gamepad_state = reinterpret_cast<GetGamepadState>(original);
-        if (!change_place(original, detour_address()))
-            return false;
-    }
     g_held = button;
     return true;
 }
 
 void pad_release()
 {
-    if (!g_held.exchange(0))
+    const std::lock_guard<SafeMutex> lock(g_change);
+    if (g_held.exchange(0) && !g_hidden.load())
+        take_out(kPadPlace);
+}
+
+void hide_input_from_game(bool hide)
+{
+    if (g_hidden.load() == hide)
         return;
-    change_place(detour_address(), reinterpret_cast<uintptr_t>(g_orig_get_gamepad_state.load()));
+    const std::lock_guard<SafeMutex> lock(g_change);
+    if (hide && !find_table())
+        return;
+    g_hidden = hide;
+    if (hide) {
+        put_in(kPadPlace);
+        for (const Place& p : kKeyPlaces)
+            put_in(p);
+        return;
+    }
+    for (const Place& p : kKeyPlaces)
+        take_out(p);
+    if (!g_held.load())
+        take_out(kPadPlace);
 }
 
 } // namespace extshops

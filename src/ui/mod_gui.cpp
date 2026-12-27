@@ -17,6 +17,7 @@
 #include "ui/game_window.hpp"
 #include "ui/markdown.hpp"
 #include "ui/menu_sound.hpp"
+#include "ui/pad_press.hpp"
 
 #include <windows.h>
 
@@ -747,6 +748,11 @@ void pause_look(const vise::Host& host, bool on)
 // window is closed; it is taken out at shutdown when nobody hooked over it.
 using KeyStateFn = SHORT(WINAPI*)(int);
 std::atomic<bool> g_key_filter{false};
+void hide_keys_from_game(bool hide)
+{
+    g_key_filter = hide;
+    hide_input_from_game(hide);
+}
 std::atomic<KeyStateFn> g_orig_async{nullptr}, g_orig_state{nullptr};
 void** g_slot_async = nullptr;
 void** g_slot_state = nullptr;
@@ -869,7 +875,7 @@ void install_key_filter()
 
 void remove_key_filter()
 {
-    g_key_filter = false;
+    hide_keys_from_game(false);
     if (g_slot_async && *g_slot_async == reinterpret_cast<void*>(&filtered_async))
         patch_slot(g_slot_async, reinterpret_cast<void*>(g_orig_async.load()));
     if (g_slot_state && *g_slot_state == reinterpret_cast<void*>(&filtered_state))
@@ -1397,14 +1403,14 @@ void drive_while_tick_stands()
         }
         if (read_buttons(nullptr) == 0 || now_ms - g_closed_still_at > 1000) {
             set_mask(0);
-            g_key_filter = false;
+            hide_keys_from_game(false);
             g_open_flag = false;
         }
         return;
     }
     g_closed_while_still = false;
     install_key_filter();
-    g_key_filter = true;
+    hide_keys_from_game(true);
     set_mask(0xFFFF);
     close_pause_menu_by_key(now_ms);
     apply_buttons(read_buttons(nullptr), now_ms, g_pending_inputs);
@@ -1693,7 +1699,7 @@ bool hold_for_notice(const vise::Host& host)
     if (!g_notice_up.load())
         return false;
     install_key_filter();
-    g_key_filter = true;
+    hide_keys_from_game(true);
     set_mask(0xFFFF);
     block_controls(host);
     const unsigned b = read_buttons(nullptr);
@@ -1791,7 +1797,7 @@ std::vector<GuiInput> gui_tick(const vise::Host& host, double dt, bool vise_menu
                 if (b == 0)
                     g_after_close = 0.0;
                 set_mask(0);
-                g_key_filter = false;
+                hide_keys_from_game(false);
             }
         }
         return out;
@@ -1799,7 +1805,7 @@ std::vector<GuiInput> gui_tick(const vise::Host& host, double dt, bool vise_menu
 
     // open: the game gets no pad button, no key and no gameplay control
     install_key_filter();
-    g_key_filter = true;
+    hide_keys_from_game(true);
     set_mask(0xFFFF);
     block_controls(host);
     bool pad_used = false;

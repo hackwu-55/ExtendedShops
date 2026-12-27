@@ -18,4 +18,10 @@ namespace extshops {
 bool pad_press(WORD vk);
 void pad_release(); // the game reads the pad as it is again; also at the unload
 
+// The game gets no pad and no key from the runner while `hide` is on (the mod's window is open): in what it reads, so it
+// does not matter how the runner came by them (2026-12-27: Larp More Better 0.9 reads the keyboard past the key filter
+// of ui/mod_gui.cpp, Esc in the mod menu opened the pause menu behind it). Any thread; nothing where the runner's
+// reading was not found.
+void hide_input_from_game(bool hide);
+
 } // namespace extshops
