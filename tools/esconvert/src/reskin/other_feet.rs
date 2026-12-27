@@ -37,7 +37,7 @@ const SIDE_ROOM: f64 = 0.002;
 const SLICE: f64 = 0.01;
 const MOST_WIDER: f64 = 0.008;
 
-fn smooth(t: f64) -> f64 {
+pub(super) fn smooth(t: f64) -> f64 {
     let t = t.clamp(0.0, 1.0);
     t * t * (3.0 - 2.0 * t)
 }

@@ -1891,6 +1891,36 @@ uint32_t own_way_of_npc_garment(uint32_t store, uint32_t kit)
     return way;
 }
 
+// The way a garment of the other lead is drawn in. The game books all clothes the plain way; at its own racks it wears a
+// piece in the way that has its model, which may not be the plain one: the Rook 5 High (104F0B36) has its model in three
+// ways only and is the template's white shoe in the others, so Jason had another shoe on after the next piece of
+// clothing or a load (2026-12-27).
+uint32_t way_of_other_leads_garment(uint32_t store, uint32_t kit, uint32_t asked)
+{
+    static SafeMutex mutex;
+    static std::unordered_map<uint64_t, uint32_t> known;
+    const uint64_t key = (uint64_t(asked) << 32) | kit;
+    {
+        std::lock_guard<SafeMutex> g(mutex);
+        if (const auto it = known.find(key); it != known.end())
+            return it->second;
+    }
+    std::vector<KitParts> records;
+    if (!read_kit_chain(store, kit, records))
+        return asked; // not in the store yet: asked again
+    const uint32_t way = way_with_colour(records, asked);
+    if (way != asked) {
+        char line[160];
+        std::snprintf(line, sizeof line,
+                      "copies: garment %08X of the other lead has no colour in the way %08X, drawn in the way %08X",
+                      kit, asked, way);
+        log_write(LogLevel::Info, LogArea::Fit, nullptr, line);
+    }
+    std::lock_guard<SafeMutex> g(mutex);
+    known[key] = way;
+    return way;
+}
+
 // ---- kits left out of looks while they are fitted ------------------------------------------------------------------
 // Such a kit is asked for by a name no store holds: the game leaves its parts out, as it does with a kit that is not
 // loaded yet, and the look's list keeps the kit's own name (the worn marks are booked by it). A hairstyle or beard gets
@@ -2131,6 +2161,8 @@ uint64_t detour_fill_kit_object(uint32_t store, uint32_t kit, uint32_t part, uin
             kit_part = way;
     if (t_look && part != kKitRefTag && is_npc_garment(kit))
         kit_part = way_with_a_part(store & 0xFF, kit, part);
+    if (t_look && t_look_rig > 0 && is_made_for_other_lead(kit, base_rig(t_look_rig)))
+        kit_part = way_of_other_leads_garment(store & 0xFF, kit, part);
     if (uint32_t instead = 0; t_look && t_look_rig > 0 && is_left_out(kit, t_look_rig, instead)) {
         if (!instead)
             return g_orig_fill_kit_object(store, left_out_name(kit), kit_part, kit_object);

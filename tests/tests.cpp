@@ -1143,6 +1143,35 @@ void garments_without_colour_are_drawn_in_another_way()
     CHECK(way_with_colour({colour, base}, kPlain) == kPlain);
 }
 
+// Lucia's Rook 5 High (104F0B36) on Jason: a piece without parts, its cut with the model in three ways, and the
+// template with another shoe in every way. Booked the plain way it is still the piece that was bought (issue 406).
+void a_shoe_booked_the_plain_way_keeps_its_model()
+{
+    using namespace copies_parts;
+    constexpr uint32_t kPlain = 0x44E21C90u, kRack = 0x1E2F0834u;
+    constexpr uint64_t kShoe = 0x672D48A32B2817E6u, kTemplate = 0xC463F5D4F6DFCCE2u;
+    KitParts colour, cut, base;
+    for (const uint32_t way : {kRack, 0xC90F7944u, 0x3D26F8C9u}) {
+        WornPart made;
+        made.way = way;
+        made.model = kShoe;
+        made.material = {0x2E67967223889F9Du, 0x3B978DE47BF8601Fu, 0x248238BDBAE1FF8Cu};
+        cut.parts.push_back(made);
+    }
+    for (const uint32_t way : {kPlain, 0x209251C0u, kRack, 0x6FA34840u, 0xC90F7944u, 0x3D26F8C9u}) {
+        WornPart made;
+        made.way = way;
+        made.model = kTemplate;
+        made.hides = 10;
+        made.material = {0xD2288F458AC8C7E2u, 0x13B3A5B916AC7F30u, 0x8DC90D4805245ED9u};
+        base.parts.push_back(made);
+    }
+    const std::vector<KitParts> records = {colour, cut, base};
+    CHECK(worn_in_way(all_parts(records), kPlain).model == kTemplate);
+    CHECK(worn_in_way(all_parts(records), way_with_colour(records, kPlain)).model == kShoe);
+    CHECK(way_with_colour(records, kRack) == kRack);
+}
+
 void other_leads_garments_hang_at_the_right_racks()
 {
     constexpr uint32_t kFemale = 0x9D28EA9Cu, kMale = 0x39C5D33Fu;
@@ -5027,6 +5056,7 @@ int main()
     npc_garments_take_the_category_of_their_kind();
     a_piece_of_a_whole_outfit_undresses_nobody();
     garments_without_colour_are_drawn_in_another_way();
+    a_shoe_booked_the_plain_way_keeps_its_model();
     a_stand_in_colour_holds_no_npc_style();
     a_hairstyle_has_its_own_tied_state();
     other_leads_garments_hang_at_the_right_racks();
