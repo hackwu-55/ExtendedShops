@@ -273,12 +273,20 @@ before that build.
   trousers: 32 ankle, 31, 30, 29 to above the knee, 9 thigh up to the hip. The base records `C2335420`, `9DD6AC53`,
   `2722DCC4`, `03D5648A` and the boiler suits `38D1BD54`, `5EDEC370` hide the shaft at the knee but not above it, all
   other wide trousers hide all of it. The only thigh-high boots record `40A95AA4` (`bootslong`) hides nothing of tight
-  trousers, knee-high ones hide their legs. `fit/boot_layers.hpp` completes the wide trousers in the game's own lists.
-  Tight ones were tried (zones 29 to 32 hidden by the boots) and taken out: above the knee they cannot be hidden under
-  the shaft (their zone 9 reaches the hip), and there the leggings `pantsleggings_fr1_006` stand out of the shaft by
-  about 1 mm at half their vertices, up to 5 mm.
-  Seen in the game (2026-12-27): the leggings `5131828A` in patches, the jeans `2FE9ADF3` over most of the back. Those
-  jeans name the shaft as hidden from the inner layer and left no hole, so that seems to have no effect.
+  trousers, knee-high ones hide their legs. `fit/boot_layers.hpp` completes both in the game's own lists.
+- Thigh-high boots over tight trousers (2026-12-27): hiding zones 29 to 32 of the trousers helps below the knee only;
+  above it their zone 9 reaches the hip and cannot be hidden, and the game's own data does nothing there. In the game
+  the leggings `5131828A` came through in patches, the jeans `2FE9ADF3` over most of the back. Two causes: leggings
+  stand 1 to 6 mm out of the shaft, and jeans hang above the knee on trouser bones of their own (`23FB1B57`,
+  `106A656F`, `EAE1A925`, `84120770`) while the shaft hangs on body bones (`36E4DFBE`, `EC8FCB15`, `C8C48A54`), so they
+  move apart in every pose, whatever they do at rest. So esconvert (1311 on, `reskin/shaft.rs`) makes copies of the
+  boots whose shaft is wider than the trousers by 3.5 mm and takes their bones above the knee. One for each of three
+  groups of trousers (`reskin/tight_trousers.txt`: skin, slim, loose; bodies `ov1` to `ov3`, rigs 7 to 9), the look
+  being built decides which one is drawn (`copy_rig_in_look`). Measured at rest: nothing of the skin and slim groups is
+  left outside in the close models (3 to 68 % before), below 1 % of the loose group (at most 25 mm wider). Not for the
+  big bodies, and a character of the lead's own body type gets the shaft of the lead. After a change of the list run
+  `tools/gen_tight_trousers.py`.
+- The track pants `F8F66460` and thigh-high or knee-high boots take each other off; that is the game's own doing.
 - Height: the ped object holds its height factor minus one at `+0x5C` and `+0x6C`. The game does not write them
   every frame, but sets them anew a few seconds after a teleport and at a car door, from the block at ped `+0x38`,
   `+0x6C` and `+0x7C`, which it never writes. Writing all four once holds (four teleports, 150 s, rounds 12 to 14).

@@ -63,12 +63,17 @@ fn build_mark(letters: [char; 5]) -> String {
     format!("{}{}", letters[(b % 5) as usize], 1 + b / 5 % 8)
 }
 
+/// The digit that changes with the converter's build where the letter names something else.
+fn over_mark() -> u32 {
+    1 + crate::CONVERTER_BUILD % 9
+}
+
 /// The letters for copies made for the big bodies, and for the lead's own body type in a character's shape.
 const BIG: [char; 5] = ['y', 'z', 'w', 'v', 'u'];
 const SHAPED: [char; 5] = ['q', 'j', 'g', 'h', 'd'];
 
 /// The name of a garment's copy for a lead playing a character (`body` "fb1" / "mb1": the big female / male body, "fr1" /
-/// "mr1": the lead's own body type in the character's shape): the body tag becomes `_fy1_` / `_my1_` and the like (same length, no game file uses them). None when the
+/// "mr1": the lead's own body type in the character's shape; "ov1" to "ov3": boots over tight trousers): the body tag becomes `_fy1_` / `_my1_` and the like (same length, no game file uses them). None when the
 /// name has no lead body tag.
 pub fn body_copy_name(stem: &str, body: &str) -> Option<String> {
     let (at, _) = body_tag(stem)?;
@@ -79,6 +84,10 @@ pub fn body_copy_name(stem: &str, body: &str) -> Option<String> {
         "mb1" => format!("m{}", build_mark(BIG)),
         "fr1" => format!("f{}", build_mark(SHAPED)),
         "mr1" => format!("m{}", build_mark(SHAPED)),
+        // boots over tight trousers (reskin/shaft.rs), one letter a group
+        "ov1" => format!("fk{}", over_mark()),
+        "ov2" => format!("fm{}", over_mark()),
+        "ov3" => format!("fp{}", over_mark()),
         _ => return None,
     };
     let mut s = stem.to_string();

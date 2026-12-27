@@ -35,7 +35,7 @@ constexpr const char* kProgressKey = "body_clothes";
 
 struct BodyRun {
     HANDLE process = nullptr;
-    int body = 0;
+    int body = 0; // kOverTightRig: boots over tight trousers, all widths
     size_t asked = 0;
     std::string name; // the character, for the notices
 };
@@ -55,7 +55,8 @@ std::atomic<bool> g_fit_ended{false};
 // The copies of an older fit: their files go, the list starts anew.
 void drop_old_fit()
 {
-    for (const char* body : {"fb1", "mb1", "fr1", "mr1"}) {
+    for (int rig = 3; rig < kRigs; ++rig) {
+        const char* const body = kBodyTags[rig];
         const std::wstring dir = wide(body_dir() + "copies\\" + body + "\\");
         WIN32_FIND_DATAW found{};
         const HANDLE search = FindFirstFileW((dir + L"*.zdd").c_str(), &found);
@@ -182,18 +183,22 @@ void take_run_lines(DWORD code)
     }
     // a run that was cut off told nothing about some models: they are asked for again at the next event. What the
     // list held before stays tried (dev.2073 test: forgotten, every run asked for all models again, without end).
-    std::erase_if(g_tried, [&](const std::pair<uint64_t, int>& t) { return t.second == g_run.body; });
+    std::erase_if(g_tried, [&](const std::pair<uint64_t, int>& t) {
+        return t.second == g_run.body || (g_run.body == kOverTightRig && t.second > g_run.body);
+    });
     note_tried(before);
     note_tried(added);
     note_tried(none);
     copies_add_lines(added);
-    overlay_busy_clear(kProgressKey);
+    const bool for_character = is_character_rig(g_run.body); // the boots are made quietly
+    if (for_character)
+        overlay_busy_clear(kProgressKey);
     if (code != 0)
         log_warn(LogArea::Convert, "CONV-W06", "fitting the lead's clothes to another body stopped with an error",
                  {{"code", std::to_string(code)}, {"fitted", std::to_string(added.size())}});
     copies_log(std::to_string(added.size()) + " of " + std::to_string(g_run.asked) + " garment models fitted to the " +
                body_word(g_run.body) + " body, " + std::to_string(none.size()) + " get no copy");
-    if (!added.empty()) {
+    if (!added.empty() && for_character) {
         overlay_show(tr("Clothes fitted for {name}", {{"name", g_run.name}}),
                      added.size() == 1 ? tr("1 piece")
                                        : tr("{count} pieces", {{"count", std::to_string(added.size())}}),
@@ -202,10 +207,74 @@ void take_run_lines(DWORD code)
     }
 }
 
+// Starts esconvert for these models, each for a body, and the zone map of the body `zones` ("" for none)
+bool start_run(const std::vector<std::pair<uint64_t, int>>& models, const std::string& zones)
+{
+    CreateDirectoryW(wide(body_dir()).c_str(), nullptr);
+    const std::string list = body_dir() + "reskin_list.txt";
+    FILE* f = _wfopen(wide(list).c_str(), L"w");
+    if (!f)
+        return false;
+    // every part model asked for: esconvert leaves out what has no lead body tag or belongs to the head, names those
+    // in noneb lines and says why in convert_errors.txt
+    if (!zones.empty())
+        fprintf(f, "zones %s\n", zones.c_str());
+    for (const auto& [model, body] : models)
+        fprintf(f, "%016llX %s\n", static_cast<unsigned long long>(model), body_name(body));
+    fclose(f);
+    g_run.process = convert_start_into(wide(body_dir()), L"--reskin-list \"" + wide(list) + L"\"");
+    if (!g_run.process)
+        return false;
+    g_run.asked = models.size();
+    g_tried.insert(models.begin(), models.end());
+    return true;
+}
+
+std::atomic<uint32_t> g_boots_wanted{0}; // thigh-high boots seen in a look
+
+// The copies of thigh-high boots that fit over tight trousers, asked for once a session unless they are listed
+void start_boots_run()
+{
+    const uint32_t boots = g_boots_wanted.load(std::memory_order_relaxed);
+    if (!boots || g_run.process || !list_now())
+        return;
+    static uint64_t next_try = 0;
+    if (GetTickCount64() < next_try)
+        return;
+    next_try = GetTickCount64() + 5000; // another run may be going
+    std::vector<uint64_t> models;
+    std::vector<std::pair<uint64_t, int>> wanted;
+    if (!kit_models(boots, models))
+        return; // not in the kit store at the moment
+    for (uint64_t m : models)
+        for (int rig = kOverTightRig; rig < kRigs; ++rig)
+            if (!g_tried.count({m, rig}))
+                wanted.emplace_back(m, rig);
+    if (!wanted.empty() && !start_run(wanted, {}))
+        return;
+    if (g_run.process) {
+        g_run.body = kOverTightRig;
+        copies_log("thigh-high boots are fitted over tight trousers");
+    }
+    uint32_t seen = boots;
+    g_boots_wanted.compare_exchange_strong(seen, 0);
+}
+
 } // namespace
+
+void want_boots_over_tight(uint32_t boots)
+{
+    // each kit once: its models do not change
+    static SafeMutex mutex;
+    static std::set<uint32_t> asked;
+    std::lock_guard<SafeMutex> g(mutex);
+    if (!g_boots_wanted.load(std::memory_order_relaxed) && asked.insert(boots).second)
+        g_boots_wanted.store(boots, std::memory_order_relaxed);
+}
 
 void body_copies_tick()
 {
+    start_boots_run();
     if (!g_run.process || WaitForSingleObject(g_run.process, 0) != WAIT_OBJECT_0)
         return;
     DWORD code = 1;
@@ -224,9 +293,10 @@ std::vector<std::string> body_copy_lines()
             set_body_zone_map(line);
     // High heels ("_hh_" in the game's file name) keep the lead's model: fitted to the big body's flat foot the feet
     // stood bare and flat with a scrap of the shoe behind the heel, unfitted they sit right (Lucia's courts on Raina,
-    // self-test 2026-12-22)
+    // self-test 2026-12-22). Those fitted over tight trousers keep their foot.
     std::erase_if(lines, [](const std::string& line) {
-        return line.compare(0, 6, "copyb ") || line.find("_hh_") != std::string::npos;
+        return line.compare(0, 6, "copyb ") ||
+               (line.find("_hh_") != std::string::npos && line.find("copies\\ov") == std::string::npos);
     });
     return lines;
 }
@@ -304,27 +374,13 @@ bool copies_fit_kits_for_body(const std::vector<uint32_t>& kits, int body, const
     const bool want_zones = !zones_asked[body] && !copies_body_zones_known(body);
     if (wanted.empty() && !want_zones)
         return false; // all fitted (or tried) already
-    CreateDirectoryW(wide(body_dir()).c_str(), nullptr);
-    const std::string list = body_dir() + "reskin_list.txt";
-    FILE* f = _wfopen(wide(list).c_str(), L"w");
-    if (!f)
-        return false;
-    // every part model asked for: esconvert leaves out what has no lead body tag or belongs to the head, names those
-    // in noneb lines and says why in convert_errors.txt
-    if (want_zones)
-        fprintf(f, "zones %s\n", word);
+    std::vector<std::pair<uint64_t, int>> models;
     for (uint64_t m : wanted)
-        fprintf(f, "%016llX %s\n", static_cast<unsigned long long>(m), word);
-    fclose(f);
-    const std::wstring extra = L"--reskin-list \"" + wide(list) + L"\"";
-    g_run.process = convert_start_into(wide(body_dir()), extra);
-    if (!g_run.process)
+        models.emplace_back(m, body);
+    if (!start_run(models, want_zones ? word : ""))
         return false; // another run is going: asked again at the next event
-    for (uint64_t m : wanted)
-        g_tried.insert({m, body});
     zones_asked[body] = zones_asked[body] || want_zones;
     g_run.body = body;
-    g_run.asked = wanted.size();
     g_run.name = name;
     copies_log("fitting " + std::to_string(wanted.size()) + " garment models to the " + body_word(body) + " body");
     overlay_busy(kProgressKey, tr("Fitting clothes for {name}", {{"name", name}}), tr("You can keep playing"));

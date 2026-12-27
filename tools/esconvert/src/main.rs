@@ -190,7 +190,7 @@ fn is_footwear(model: &str) -> bool {
 
 // Raised with every change of what the converter writes (the mod and the copies' names follow it). What changed
 // when is in the commits.
-const CONVERTER_BUILD: u32 = 1310;
+const CONVERTER_BUILD: u32 = 1311;
 // 1.2.2-dev.2091 (fit styles on demand, nobody waits at the start): a full run stops while the player is in a
 // shop menu or when the mod wants a style fitted while the strand pass runs, with this exit code; started again it goes
 // on where it stopped (journal, convert_running.txt). Meanwhile short runs fit the styles the player wears or looks at.
@@ -1400,6 +1400,60 @@ fn kit_record_blocks(b: &[u8]) -> Vec<(usize, usize)> {
     out
 }
 
+fn over_trousers_group(body: &str) -> Option<&'static str> {
+    match body {
+        "ov1" => Some("skin"),
+        "ov2" => Some("slim"),
+        "ov3" => Some("loose"),
+        _ => None,
+    }
+}
+
+/// The copies of thigh-high boots whose shaft fits over a group of tight trousers (reskin/shaft.rs), as lines of
+/// reskin.txt: the model, its close-up and far models, each measured against the trousers' of the same kind.
+fn boots_over_trousers(
+    model: &str,
+    body: &str,
+    group: &str,
+    read: &dyn Fn(&str) -> Result<(Vec<u8>, usize)>,
+    out: &Path,
+) -> Result<Vec<String>> {
+    ensure!(is_footwear(model), "no footwear");
+    let copy = copies::body_copy_name(model, body).context("no lead body tag in the name")?;
+    let mut made = Vec::new();
+    for s in ["", "+hi", "+lo"] {
+        let Ok((mut d, mut virt)) = read(&format!("{model}{s}")) else {
+            ensure!(!s.is_empty(), "no file of the model");
+            continue;
+        };
+        let mut trousers = Vec::new();
+        for name in reskin::shaft::trousers_of(group) {
+            let file = read(&format!("{name}{s}")).or_else(|_| read(name));
+            match file.and_then(|(t, tv)| reskin::Body::read(&[(&t, tv)], None)) {
+                Ok(t) => trousers.push(t),
+                Err(e) => eprintln!("{name}{s}: not read ({e:#})"),
+            }
+        }
+        let (far, rep) = reskin::shaft::fit_over(&mut d, &mut virt, &trousers)?;
+        let (names, _) = copies::patch_name(&mut d, model, &copy);
+        ensure!(names > 0, "the model's own name was not found in its file");
+        let path = out.join("copies").join(body).join(format!("{copy}{s}.zdd"));
+        std::fs::create_dir_all(path.parent().unwrap())?;
+        write_whole(&path, &rsc8(virt, d.len() - virt), &d)?;
+        eprintln!(
+            "{model}{s} -> {copy}{s}: over {} {group} trousers, moved up to {:.1} mm, {rep:?}",
+            trousers.len(),
+            far * 1000.0
+        );
+        made.push(format!(
+            "copyb {:016X} {:016X} {body} copies\\{body}\\{copy}{s}.zdd",
+            name64(&format!("{model}{s}")),
+            name64(&format!("{copy}{s}"))
+        ));
+    }
+    Ok(made)
+}
+
 fn open_converter_window() -> Result<()> {
     let here = std::env::current_exe()?;
     let dir = here.parent().context("no folder")?;
@@ -2395,6 +2449,20 @@ fn run() -> Result<()> {
                 given.to_lowercase()
             };
             let model = model.as_str();
+            if let Some(group) = over_trousers_group(body) {
+                match boots_over_trousers(model, body, group, &read, &out) {
+                    Ok(made) => {
+                        garments += 1;
+                        lines.extend(made);
+                    }
+                    Err(e) => {
+                        failed += 1;
+                        eprintln!("{model} over {group} trousers: {e:#}");
+                        lines.push(format!("noneb {:016X} {body}", name64(model)));
+                    }
+                }
+                continue;
+            }
             if !bodies.contains_key(body) {
                 let made = (|| -> Result<(reskin::Skeleton, reskin::Target)> {
                     let (k, kv) = read(if body.starts_with('f') {

@@ -54,7 +54,7 @@ void log_line(const std::string& text)
 }
 
 // "copy <original> <copy> <rig> <path>", "copyt 88 <original> <copy> <rig> <path>" (a strand part) or
-// "copyb <original> <copy> fb1|mb1|fr1|mr1 <path>"
+// "copyb <original> <copy> fb1|mb1|fr1|mr1|ov1|ov2|ov3 <path>"
 bool parse_copy_line(const char* line, CopyEntry& c, uint32_t& type)
 {
     ListLine l(line);
@@ -508,6 +508,19 @@ bool register_next_file_of(const CopyList& l, uint32_t model)
     return false;
 }
 
+// The copies of `model` that looks of `rig` may draw: its own and, for the female body, those of boots over tight trousers
+// (which of them, the trousers of the look decide).
+std::vector<uint32_t> copies_drawn_for(const CopyList& l, uint64_t model, int rig)
+{
+    std::vector<uint32_t> out;
+    if (const int from = l.copy_rig(model, rig))
+        out.push_back(l.model_of_original[from].find(model)->second);
+    for (int over = kOverTightRig; rig == 1 && over < kRigs; ++over)
+        if (const auto it = l.model_of_original[over].find(model); it != l.model_of_original[over].end())
+            out.push_back(it->second);
+    return out;
+}
+
 // A copy registered while its original's model data was not loaded has none of its own (its strands would be the
 // other body's): made as soon as the original's is there, before the next preview of the kit.
 void give_copies_their_model_data(const CopyList& l, uint32_t kit, int rig)
@@ -515,14 +528,10 @@ void give_copies_their_model_data(const CopyList& l, uint32_t kit, int rig)
     std::vector<uint64_t> models;
     if (!kit || !kit_models(kit, models))
         return;
-    for (uint64_t model : models) {
-        const int from = l.copy_rig(model, rig);
-        if (!from)
-            continue;
-        const uint32_t at = l.model_of_original[from].find(model)->second;
-        if (l.model_state[at].state.load() == CopyState::Ready)
-            give_model_data(l, at);
-    }
+    for (uint64_t model : models)
+        for (uint32_t at : copies_drawn_for(l, model, rig))
+            if (l.model_state[at].state.load() == CopyState::Ready)
+                give_model_data(l, at);
 }
 
 // ---- what is wanted -----------------------------------------------------------------------------------------------
@@ -544,14 +553,10 @@ std::vector<uint32_t> waiting_models_of(const CopyList& l, uint32_t kit, int rig
     std::vector<uint64_t> models;
     if (!kit || !kit_models(kit, models))
         return out;
-    for (uint64_t m : models) {
-        const int from = l.copy_rig(m, rig);
-        if (!from)
-            continue;
-        const auto it = l.model_of_original[from].find(m);
-        if (l.model_state[it->second].state.load() == CopyState::NotYet || lacks_listed_strands(l, it->second))
-            out.push_back(it->second);
-    }
+    for (uint64_t m : models)
+        for (uint32_t at : copies_drawn_for(l, m, rig))
+            if (l.model_state[at].state.load() == CopyState::NotYet || lacks_listed_strands(l, at))
+                out.push_back(at);
     return out;
 }
 
@@ -604,8 +609,8 @@ void note_needed_models(const CopyList& l, uint32_t kit, int rig, uint64_t now)
     if (!kit || !kit_models(kit, models))
         return;
     for (uint64_t m : models)
-        if (const int from = l.copy_rig(m, rig)) {
-            uint64_t& at = g_needed[{m, from}];
+        for (uint32_t copy : copies_drawn_for(l, m, rig)) {
+            uint64_t& at = g_needed[{m, l.models[copy].rig}];
             g_needed_dirty = g_needed_dirty || !at;
             at = now;
         }

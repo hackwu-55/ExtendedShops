@@ -19,6 +19,8 @@ use crate::Res;
 use anyhow::{ensure, Context, Result};
 use std::collections::{HashMap, HashSet};
 
+pub mod shaft;
+
 type V3 = [f64; 3];
 
 /// One vertex stream of a model: where its positions, weights and indices are.
@@ -1220,9 +1222,18 @@ impl Shift {
     }
 }
 
-/// Moves every vertex of the model with the body under it (Shift). The packed positions get a new box (offset and
-/// step of each vertex buffer) that holds the moved ones. Returns the farthest move in metres.
+/// Moves every vertex of the model with the body under it (Shift). Returns the farthest move in metres.
 pub fn shift(d: &mut [u8], virt: usize, by: &Shift) -> Result<f64> {
+    move_vertices(d, virt, |at| by.moves(at))
+}
+
+/// Moves the vertices of all models of the file: `moves_of` gives the move of each place. The packed positions get a new
+/// box (offset and step of each vertex buffer) that holds the moved ones. Returns the farthest move in metres.
+fn move_vertices(
+    d: &mut [u8],
+    virt: usize,
+    moves_of: impl Fn(&[V3]) -> Vec<V3>,
+) -> Result<f64> {
     let mut done: HashSet<usize> = HashSet::new();
     let mut farthest = 0.0f64;
     let all = models(d, virt)?;
@@ -1235,7 +1246,7 @@ pub fn shift(d: &mut [u8], virt: usize, by: &Shift) -> Result<f64> {
         .iter()
         .flat_map(|s| (0..s.n).map(|v| s.position(d, v)))
         .collect();
-    let moves = by.moves(&at);
+    let moves = moves_of(&at);
     let mut first = 0;
     {
         for s in streams {
@@ -1373,10 +1384,7 @@ pub fn reskin(
     let mut rep = Report::default();
     let list = models(d, *virt)?;
     let mut own_total = 0.0;
-    // the file names how many pages its blocks have (block map at +8): it grows within its last one
-    let room = virt.next_multiple_of(VIRTUAL_PAGE) - *virt;
-    let mut added = 0;
-    let mut made = Vec::with_capacity(list.len());
+    let mut skins_of_models = Vec::with_capacity(list.len());
     let body = target.body();
     let free = match target {
         Target::Same(_) => FREE_OVER_HIDDEN,
@@ -1387,8 +1395,7 @@ pub fn reskin(
     for m in &list {
         let limbs = field.limbs_of(d, m, body, skeleton);
         // new skin per vertex, by bone hash
-        let mut new_skins: Vec<Vec<Vec<(u32, u8)>>> = Vec::new();
-        let mut used: HashSet<u32> = HashSet::new();
+        let mut new_skins: ModelSkins = Vec::new();
         for (s, limbs) in m.streams.iter().zip(&limbs) {
             let mut skins = Vec::with_capacity(s.n);
             for (v, limbs) in limbs.iter().enumerate() {
@@ -1424,12 +1431,43 @@ pub fn reskin(
                         *taken.entry(*h).or_default() += w * keeps;
                     }
                 }
-                let q = quantize(taken, 4 * s.pairs.len());
-                used.extend(q.iter().map(|x| x.0));
-                skins.push(q);
+                skins.push(quantize(taken, 4 * s.pairs.len()));
             }
             new_skins.push(skins);
         }
+        skins_of_models.push(new_skins);
+    }
+    put_skins(d, virt, skins_of_models, &mut rep)?;
+    rep.own_share_before = if rep.vertices > 0 {
+        own_total / rep.vertices as f64
+    } else {
+        0.0
+    };
+    Ok(rep)
+}
+
+/// The skin of every vertex of a model by bone hash, stream by stream.
+type ModelSkins = Vec<Vec<Vec<(u32, u8)>>>;
+
+/// Writes new skins for all models of the file (in the order of `models`), with the palettes they need.
+fn put_skins(
+    d: &mut Vec<u8>,
+    virt: &mut usize,
+    skins_of_models: Vec<ModelSkins>,
+    rep: &mut Report,
+) -> Result<()> {
+    let list = models(d, *virt)?;
+    // the file names how many pages its blocks have (block map at +8): it grows within its last one
+    let room = virt.next_multiple_of(VIRTUAL_PAGE) - *virt;
+    let mut added = 0;
+    let mut made = Vec::with_capacity(list.len());
+    for (m, mut new_skins) in list.iter().zip(skins_of_models) {
+        let mut used: HashSet<u32> = new_skins
+            .iter()
+            .flatten()
+            .flatten()
+            .map(|(h, _)| *h)
+            .collect();
         let grown = palette_size(4 * used.len());
         let most = if used.len() <= m.bones.len() {
             m.bones.len()
@@ -1442,7 +1480,7 @@ pub fn reskin(
             // (a watch on the big body lay on the floor between the feet, 16 bones dropped, LarpCity 2026-12-21): it
             // takes the skin of the nearest vertex that kept one
             for (s, skins) in m.streams.iter().zip(new_skins.iter_mut()) {
-                give_bare_vertices_nearest_skin(d, s, skins, &mut rep);
+                give_bare_vertices_nearest_skin(d, s, skins, rep);
             }
             m.bones.len()
         };
@@ -1481,12 +1519,7 @@ pub fn reskin(
             }
         }
     }
-    rep.own_share_before = if rep.vertices > 0 {
-        own_total / rep.vertices as f64
-    } else {
-        0.0
-    };
-    Ok(rep)
+    Ok(())
 }
 
 /// The size of a virtual page of a resource file.

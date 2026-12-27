@@ -124,8 +124,8 @@ Restart needed: yes
     </details>
 - **Clothing Stores**
   - Fixed worn NPC clothing showing up only after the loading screen
-  - <details><summary>Fixed thigh-high NPC boots coming through wide trousers</summary>
-    <sub><i>The trousers cover the whole boot now. Tight trousers can still show through the boots.</i></sub>
+  - <details><summary>Fixed thigh-high NPC boots coming through trousers</summary>
+    <sub><i>They are worn over tight trousers and under wide ones.</i></sub>
     </details>
   - Fixed the preview at racks showing a jacket the store had hidden, which was then not worn after the purchase
   - <details><summary>Fixed a mask coming back at every change of clothes after it was taken off or pulled down</summary>
