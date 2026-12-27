@@ -273,7 +273,8 @@ Der Mod ergänzt die Shop-Menüs des Spiels um eigene Tabs und Kacheln mit seine
   die Haare zurück, damit Gesicht, Hals und Ohren sichtbar sind: eine lange Frisur als eigener Dutt oder Zopf, jede
   andere als Kurzhaarfrisur
 - **Frisuren-Varianten auf einer Kachel:** Frisuren mit demselben 3D-Modell teilen sich eine Kachel. V (Controller:
-  View) wechselt zwischen den Varianten. Ist **Shop tiles** auf eine Reihe gestellt, geht das mit Steuerkreuz hoch /
+  View) wechselt zwischen den Varianten, gedrückt gehalten läuft es schnell durch. Mit Umschalt (Controller: R3) geht
+  es zurück. Ist **Shop tiles** auf eine Reihe gestellt, geht das mit Steuerkreuz hoch /
   runter
 
 ### NPC-Styles
@@ -407,7 +408,8 @@ Absturzes.
   den Ständern bei der Kleidung des Ladens von derselben Art. [Wo du NPC-Kleidung findest](#npc-kleidung-staender)
   zeigt jeden Ständer und seine Läden
 - **Farben:** Alle Farben eines Teils teilen sich eine Kachel. Ein Farbrad in der Ecke der Kachel bedeutet, dass es
-  weitere Farben gibt. Mit <kbd>V</kbd> (Controller: View) wechselst du zwischen ihnen. Die Zeile unter dem Namen
+  weitere Farben gibt. Mit <kbd>V</kbd> (Controller: View) wechselst du zwischen ihnen, gedrückt gehalten läuft
+  es schnell durch. <kbd>Umschalt</kbd> + <kbd>V</kbd> (Controller: <kbd>R3</kbd> + View) geht zurück. Die Zeile unter dem Namen
   nennt die aktuelle Farbe und die Taste. Hast du die Taste in den Spieleinstellungen umgelegt, gilt sie auch für den
   Mod. Auf der Menüseite **Controls** kannst du eine eigene Taste hinzufügen
 - **Kleiderschrank:** Gekaufte Teile werden mit dem Spielstand gespeichert und sind im Kleiderschrank und in Umkleiden
@@ -992,7 +994,7 @@ an, `0` bedeutet aus. Änderungen an der Datei gelten ab dem nächsten Spielstar
 | `npc_styles` | 1 | NPC-Styles als zusätzliche Shop-Artikel |
 | `npc_clothing` | 1 | Die Kleidungsgeschäfte verkaufen Kleidung, die nur NPCs tragen, an den Ständern derselben Art und nur für die Figur, deren Körper sie passt. Hat ein Ständer ein eigenes Sortiment (`all_styles_everywhere` `0` oder `own_range_tabs`), verkauft ein Laden nur Teile, die zu seinem Stil und seiner Marke passen. Deaktiviert, solange Leonida Outfitters (Wardrobe Studio) geladen ist |
 | `clothing_sort_by_cut` | 1 | Sortiert die NPC-Kleidung an einem Ständer so, dass alle Farben und Muster eines Teils nebeneinander stehen |
-| `clothing_colours_in_tile` | 1 | Alle Farben und Muster eines Teils der NPC-Kleidung teilen sich eine Kachel. V (Controller: View) oder Bild auf / Bild ab wechselt zwischen ihnen |
+| `clothing_colours_in_tile` | 1 | Alle Farben und Muster eines Teils der NPC-Kleidung teilen sich eine Kachel. V (Controller: View) oder Bild ab zeigt die nächste, Umschalt + V (Controller: R3 + View) oder Bild auf die vorige; gedrückt gehalten läuft es schnell durch |
 | `clothing_look_tabs` | 0 | Die Ständer mit der meisten NPC-Kleidung bekommen Tabs: All (die Teile des Ladens, dann alle NPC-Teile), Casual, Sport, Swim, Going Out, Work, Street und Story. Der Tab richtet sich nach den NPCs, die das Teil tragen. Braucht einen Neustart des Spiels |
 | `npc_tab` | 1 | NPC-Frisuren (Friseur: Short, Medium, Long, Dreads) und NPC-Nägel (Nagelstudio) bekommen eigene Tabs; `0` packt sie unter *Special* bzw. in die Tabs des Nagelstudios |
 | `hair_own_body` | 0 (1 mit Immersive) | `1`: die Friseure führen nur die NPC-Frisuren, die für den gespielten Körper gemacht sind: Männerfrisuren bei Jason, Frauenfrisuren bei Lucia. Gilt ab dem nächsten Friseurbesuch (Shops > Only hair for this body) |

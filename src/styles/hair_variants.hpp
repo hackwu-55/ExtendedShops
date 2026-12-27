@@ -61,8 +61,8 @@ void hair_variants_tick(const vise::Host& host);
 bool hair_variant_step_running(); // a variant is being put on the preview (script thread)
 // Read by the pad thread (kept_styles.cpp): an NPC hairstyle tile with variants has the focus.
 bool hair_variant_keys();
-bool hair_variant_page_keys();   // the variants step with V / View (and Page Up / Down), not up / down
-void hair_variant_pad(int step); // +1 up (next), -1 down (previous)
+bool hair_variant_page_keys(); // the variants step with V / View (and Page Up / Down), not up / down
+void hair_variant_pad(int step, bool repeat = false); // +1 next, -1 previous; repeat: from a held key
 // Right + left in the shop menu, the shop previews the tile again. `menu_known_open`: the caller knows the menu is
 // open although nothing was previewed for a while (a hot reload, 1.0.48). False when another hop still runs.
 // `gap_ms`: between the two keys and after the second (a rack shows a written colour at once: 1.2.2-dev.4062 felt

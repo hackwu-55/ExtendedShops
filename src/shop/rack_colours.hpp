@@ -24,7 +24,8 @@
 
 namespace extshops {
 
-void rack_colour_key(int step);              // any thread: +1 next colour, -1 the one before
+// Any thread: +1 next colour, -1 the one before. `repeat`: from a held key (ui/colour_control.hpp).
+void rack_colour_key(int step, bool repeat = false);
 void rack_colours_tick(const vise::Host& h); // script thread, every tick
 // The focused rack tile's garment `kit` (whose preview was held back until its kit came) is put on the preview ped by
 // the mod, in place of the garment the last preview left there; the focus stays. False while another one is being put

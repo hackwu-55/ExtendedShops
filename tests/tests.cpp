@@ -3794,15 +3794,32 @@ void the_ground_height_is_the_peds_own()
     CHECK(!ground_height_in(nullptr, base, sizeof image));
 }
 
-void the_colour_control_counts_no_press_twice()
+void a_held_colour_key_runs_and_counts_no_press_twice()
 {
-    ColourControl control;
-    CHECK(!control.pressed(true)); // held since the start
-    CHECK(!control.pressed(false));
-    CHECK(control.pressed(true));
-    CHECK(!control.pressed(true)); // still held
-    CHECK(!control.pressed(false));
-    CHECK(control.pressed(true));
+    HeldKey key;
+    CHECK(key.step(true, false, 1000) == KeyStep::None); // held since the start
+    CHECK(key.step(true, false, 9000) == KeyStep::None);
+    CHECK(key.step(false, false, 9001) == KeyStep::None);
+    CHECK(key.step(true, false, 10000) == KeyStep::Press);
+    CHECK(key.step(true, false, 10399) == KeyStep::None); // still held: a short press is one step
+    CHECK(key.step(true, false, 10400) == KeyStep::Repeat);
+    CHECK(key.step(true, false, 10519) == KeyStep::None);
+    CHECK(key.step(true, false, 10520) == KeyStep::Repeat);
+    CHECK(key.step(false, false, 10900) == KeyStep::None);
+    CHECK(key.step(true, false, 10901) == KeyStep::Press);
+    CHECK(key.step(false, false, 10950) == KeyStep::None);
+    CHECK(key.step(true, true, 11000) == KeyStep::None);  // part of a combo
+    CHECK(key.step(true, false, 19000) == KeyStep::None); // and it stays that until it is let go
+    CHECK(key.step(false, false, 19001) == KeyStep::None);
+    CHECK(key.step(true, false, 19002) == KeyStep::Press);
+    std::atomic<int> waiting{0};
+    queue_key_step(waiting, +1, false);
+    queue_key_step(waiting, +1, false);
+    queue_key_step(waiting, +1, true);
+    CHECK(waiting == 2); // a held key does not pile up steps
+    waiting = 0;
+    queue_key_step(waiting, -1, true);
+    CHECK(waiting == -1);
     CHECK(!is_press_used_already(1000, 0));   // no key of the mod was down yet
     CHECK(is_press_used_already(2000, 2000)); // the same key: a combo's, or the player's own colour key
     CHECK(is_press_used_already(2000, 1900)); // the game shows it a little later
@@ -4373,7 +4390,7 @@ int main()
     the_ground_height_is_the_peds_own();
     other_mods_are_told_by_their_modules();
     wardrobe_studio_is_told_by_its_mark();
-    the_colour_control_counts_no_press_twice();
+    a_held_colour_key_runs_and_counts_no_press_twice();
     the_looks_of_a_wheel_press_are_told_by_their_order();
     a_saved_outfit_is_checked_without_the_mods_kits();
     only_the_check_of_the_worn_outfit_begins_one();

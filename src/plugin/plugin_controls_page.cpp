@@ -317,6 +317,7 @@ GuiRow colour_key_row()
         kColourId, tr("Next color or variant"),
         tr("Shows the next color of NPC clothing or the next variant of a hairstyle. The key the game shows "
            "under the name always works; here you can add one of your own.") +
+            " " + tr("Hold the key to run through them. With Shift, or with the hold button (R3), it goes back.") +
             " " + tr("Select, then press a letter or F1 to F12 alone. Delete: only the game's key."),
         GuiCapture::Keyboard, g_random.colour_key ? std::vector{colour_key_text()} : games, games);
 }
