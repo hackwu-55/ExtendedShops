@@ -186,8 +186,9 @@ Part of the [modding notes](../modding-notes.md) (GTA VI 1.0.2.1, RVAs in `game_
   `stock_items.tsv`; 116 of 117 racks compared, the other one is only in the stock list). A model's name says its
   sleeves (`tshirtcrewneck_mr1_014_disheveled_cc_un_non_full`: none; `short`, `long`, `mid`, `roll`, `cap`), and the game
   hangs a cut by its look, not by its type: sleeveless T-shirts with the tank tops. `tools/gen_garment_racks.py` makes
-  the racks of the NPC garments from that. Not seen in the game yet: that the "store rules" argument below is the store's
-  stock list (`clothing racks: store ... asks` in the shop log tells); if not, a piece can hang on several racks.
+  the racks of the NPC garments from that. The "store rules" argument below is the store's stock list
+  (Slinger, both leads, shop log of 2026-12-27), so a store is known at its racks: `generated/store_ranges.hpp` names
+  what it sells with its own range (issue 942).
 - What a store leaves out: it keeps an entry only when `IS_SOURCE_LIST_ITEM(item, shop type, store rules, node, 0)`
   says yes. The source list pairs each item with the key of the rack it hangs on, so the node must be the rack. Asked
   for the mod's first tab ("All", `E58xxxxF`) the game said no to every garment of the store; the detour puts the rack

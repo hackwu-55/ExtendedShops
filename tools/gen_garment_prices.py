@@ -84,7 +84,7 @@ def main():
     text = read("npc_garments.hpp")
     game = [(int(a, 16), int(b)) for a, b in re.findall(r"^    \{0x(\w{8})u, (\d+)\},$", text, re.M)]
     npc = [(int(k, 16), int(kind)) for k, kind in
-           re.findall(r"^    \{0x(\w{8})u, 0x\w{8}u, (\d+), \d+, \d+, (?:true|false)\},$", text, re.M)]
+           re.findall(r"^    \{0x(\w{8})u, 0x\w{8}u, (\d+), \d+, (?:true|false)\},$", text, re.M)]
     group_of = {int(a, 16): int(b) for a, b in re.findall(r"\{0x(\w{8})u, (\d+)", read("garment_groups.hpp"))}
 
     sold, any_priced = defaultdict(list), defaultdict(list)

@@ -95,6 +95,9 @@ version, the README, the guide, the wiki, the mod's page, the pictures, issues a
 - The guide's tables of NPC clothing racks (between the `npc-racks` marks, both languages) are written by
   `tools/gen_npc_garments.py` when it gets the `docs` folder as its last argument: run it so (after `tools/gen_garment_racks.py`), never edit them by hand.
   The stores' English names there are in `tools/store_names.tsv`.
+- What a clothing store sells with its own range is decided in `tools/gen_store_ranges.py` (the kinds of the stores and
+  the labels stand at its top). After a change of the garment tables run `gen_npc_garments.py`, `gen_garment_groups.py`,
+  `gen_garment_racks.py` and `gen_store_ranges.py` in this order.
 - New NPC styles go into the tables with `tools/add_store_styles.py` (it only adds; `gen_npc_styles.py` drops what other
   tools put in), then `gen_item_names.py`. A tattoo kit category no studio sells gets its name in
   `tools/tattoo_category_names.txt` first, and `gen_npc_tattoo_rows.py` picks the studio row.
