@@ -1335,7 +1335,7 @@ the plugins that come with VISE. A mod that is not listed here is usually fine t
 
 <a name="protagonist-swap"></a>
 
-<img src="images/readme/section-protagonist-swap.jpg?v=6" alt="Protagonist Swap" width="100%">
+<img src="images/readme/section-protagonist-swap.jpg?v=7" alt="Protagonist Swap" width="100%">
 
 You can use **Protagonist Swap** together with ExtendedShops. This needs the settings below. [Play as](#play-as), the
 character selection of ExtendedShops, is disabled while Protagonist Swap is loaded, because both mods give Jason and
