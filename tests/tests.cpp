@@ -20,7 +20,7 @@
 #include "fit/tied_state.hpp"
 #include "game/language.hpp"
 #include "game/language_files.hpp"
-#include "game/pointer_path.hpp"
+#include "game/ped_ground_height.hpp"
 #include "plugin/config.hpp"
 #include "plugin/folder_migration.hpp"
 #include "plugin/hot_reload.hpp"
@@ -347,10 +347,6 @@ void body_of_a_character_is_compared()
     later.controls[149].value -= 0.2f;
     keep_what_stays_off(d, compare_bodies(later, character));
     CHECK(d.off.size() == 1 && d.off[0].hash == 190 && d.left.size() == 1);
-
-    const float marked = marked_height(-0.055f);
-    CHECK(std::fabs(marked + 0.055f) < 0.0007f && marked != -0.055f);
-    CHECK(std::fabs(marked_height(marked) - marked) < 1e-6f); // read back from the file it stays
 
     BodyReading tall = lead; // the lead's own height
     tall.height = 1.0f;
@@ -3653,27 +3649,30 @@ void a_face_read_too_early_is_not_used()
     fs::remove_all(faces);
 }
 
-// A place in the game's memory is written only while the pointers it was found by still lead to it
-void a_pointer_path_ends_with_its_block()
+// The height a lead stands at is written into its own capsule record, never into the one all peds of a model share
+void the_ground_height_is_the_peds_own()
 {
-    static uint8_t ped[64], look[64], part[64], other[64];
-    const auto put = [](uint8_t* slot, const uint8_t* to) { std::memcpy(slot, &to, sizeof to); };
-    put(ped + 8, look);
-    put(look + 16, part);
-    const PointerPath way = PointerPath{.root = ped}.with(ped + 8, look).with(look + 16, part);
-    CHECK(way.count == 2);
-    CHECK(way.followed(ped).end() == part);
-    CHECK(way.followed(other).end() == nullptr); // another ped, whose pointer there is none
-    CHECK(way.followed(nullptr).end() == nullptr);
-    put(look + 16, other); // the block was made anew
-    CHECK(way.followed(ped).end() == other);
-    CHECK(way.followed(ped).steps[1].slot == look + 16);
-    put(look + 16, part);
-    put(ped + 8, nullptr); // the look was taken down
-    CHECK(way.followed(ped).end() == nullptr);
-    CHECK(PointerPath{}.followed(nullptr).end() == nullptr);
-    CHECK(is_upper_half_of_pointer(1) && is_upper_half_of_pointer(0x7FFB));
-    CHECK(!is_upper_half_of_pointer(0) && !is_upper_half_of_pointer(0x3F800000u)); // a float beside it
+    static uint8_t component[0x930], record[0x110], image[16];
+    const auto base = reinterpret_cast<uintptr_t>(image);
+    const auto put = [](uint8_t* at, auto value) { std::memcpy(at, &value, sizeof value); };
+    put(component + 0x928, static_cast<const uint8_t*>(record));
+    put(record, base + 8); // a class of the game
+    put(record + 0x28, 0.942f);
+    component[0x236] = 0x08;
+    float* const place = ground_height_in(component, base, sizeof image);
+    CHECK(place == reinterpret_cast<float*>(record + 0x28) && *place == 0.942f);
+    component[0x236] = 0xF7; // the model's record
+    CHECK(!ground_height_in(component, base, sizeof image));
+    component[0x236] = 0xFF;
+    put(record + 0x28, 183.9f); // no height
+    CHECK(!ground_height_in(component, base, sizeof image));
+    put(record + 0x28, 1.027f);
+    CHECK(ground_height_in(component, base, sizeof image));
+    put(record, base + sizeof image); // not the game's
+    CHECK(!ground_height_in(component, base, sizeof image));
+    put(component + 0x928, static_cast<const uint8_t*>(nullptr)); // its physics were taken down
+    CHECK(!ground_height_in(component, base, sizeof image));
+    CHECK(!ground_height_in(nullptr, base, sizeof image));
 }
 
 void the_native_view_key_counts_no_press_twice()
@@ -4249,7 +4248,7 @@ int main()
     the_item_lookup_hook_leaves_the_first_bytes();
     the_unlock_check_hook_leaves_the_first_bytes();
     a_face_read_too_early_is_not_used();
-    a_pointer_path_ends_with_its_block();
+    the_ground_height_is_the_peds_own();
     other_mods_are_told_by_their_modules();
     wardrobe_studio_is_told_by_its_mark();
     the_native_view_key_counts_no_press_twice();

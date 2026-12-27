@@ -28,6 +28,7 @@
 #include "game/game_image.hpp"
 #include "game/mod_files.hpp"
 #include "game/other_mods.hpp"
+#include "game/ped_ground_height.hpp"
 #include "game/save_data.hpp"
 #include "styles/body_compare.hpp"
 #include "game/saved_state.hpp"
@@ -257,7 +258,7 @@ void read()
             entry->character = character;
             entry->fit_body = fit_body;
             entry->has_size = has_size != 0;
-            entry->size = marked_height(size);
+            entry->size = size;
             entry->own_size = own_size;
             entry->name.assign(rest + used, std::strcspn(rest + used, "\r\n"));
             if (!leaving)
@@ -401,7 +402,13 @@ void write_size(EntityHandle ped, float size, const Played& p)
     for (float* at : size_places(ped))
         written += write_game_memory(at, &size, 4) ? 1 : 0;
     log("play as: height factor %.3f written to %zu places of the lead", size + 1.0f, written);
-    stance_follow(ped, 1.0f + size, {1.0f + p.own_size, 1.0f + p.size});
+    float* const ground = ped_ground_height(ped);
+    const float height = 1.0f + size, before = ground ? *ground : 0.0f;
+    if (ground && write_game_memory(ground, &height, sizeof height))
+        log("play as: stands %.3f m above the ground (was %.3f)", height, before);
+    else
+        warn(LogArea::Styles, "STYL-W32", "play as: the height above the ground was not found: %.3f for %s not written",
+             height, p.name.c_str());
 }
 
 // The lead's own controls, and every control only the character set back at nothing: a body of the character has
@@ -1047,7 +1054,6 @@ bool play_as_keep(EntityHandle lead, uint32_t model, EntityHandle character, uin
     ped_body_controls(character, p.controls);
     leave_out_controls_the_game_moves(p.controls);
     p.has_size = read_size(character, p.size);
-    p.size = marked_height(p.size);
     for (uint32_t k : p.face)
         if (place_of(k) == kHeadCategory)
             face_sets_teach_name(k, p.name);
@@ -1173,7 +1179,7 @@ uint64_t play_as_character(uint32_t model)
 
 // The first moment after a load the lead stands in the world: its height and stance follow the character at once, so
 // it is not seen floating until the look is dressed some seconds later (2026-12-19). The dressing writes them
-// again; the stance places are then found already.
+// again.
 void write_height_at_spawn(EntityHandle ped, uint32_t model, bool loading)
 {
     static bool owed = true;
@@ -1210,7 +1216,7 @@ namespace {
 // longer turns or lifts its arm for the jewellery (1.3.3-rc13, the camera showed the floor).
 EntityHandle g_shop_ped_with_body{};
 
-// The ped's own four height places, without a line; the stance places follow at settle_look.
+// The ped's own four height places, without a line; the height above the ground follows at settle_look.
 size_t write_height_quietly(EntityHandle ped, const Played& p)
 {
     if (!p.has_size || (ped.valid() && ped == g_shop_ped_with_body))
@@ -1380,7 +1386,7 @@ void settle_companion()
 {
     if (!g_companion_settle_at || GetTickCount64() < g_companion_settle_at)
         return;
-    // once more some seconds later: right after a load not all blocks of a ped that hold its stance are made yet
+    // once more some seconds later: right after a load the ped may still get its physics
     g_companion_settle_at = std::exchange(g_companion_settles_again, false) ? GetTickCount64() + 6000 : 0;
     const Played* p = played(g_companion_model);
     if (!p || p->leaving || !g_options.play_as_body || p->pairs.empty() || !p->has_size ||
@@ -1390,11 +1396,11 @@ void settle_companion()
     write_size(g_companion, p->size, *p);
 }
 
-// Blocks that hold the stance are made anew while the lead stands by (2 to 18 places were found from one write to the
-// next), with the lead's own height in them, by game code no hook of the mod reaches (a workaround, it can go once that
-// code is found): Lucia, own 0.942, played as someone of 1.029, stood with bent knees beside
-// Jason (2026-12-22 21:41). The ped's middle tells: it is as high above the ground as the stance says. Looked at now
-// and then, written only when it stands at the lead's own height, a few times for one look.
+// Up to 1.3.3 the lead standing by often kept its own height, because the place it stands by was looked for and missed:
+// Lucia, own 0.942, played as someone of 1.029, stood with bent knees beside Jason (2026-12-22 21:41). The place is
+// known now (game/ped_ground_height.cpp), so this check should find nothing any more; a workaround until logs show
+// that, then it goes. The ped's middle tells: written only when it stands at the lead's own height, a few times for one
+// look.
 void correct_companion_stance(const vise::Host& host)
 {
     constexpr uint64_t kLookEveryMs = 4000;
@@ -1676,7 +1682,6 @@ void play_as_tick(EntityHandle ped, uint32_t model, bool loading)
             }
         }
     }
-    stance_tick(loading);
     write_height_at_spawn(ped, model, loading);
     copies_set_player_ped(ped.lo, ped.hi, model);
     if (loading && ped.valid() && is_lead_model(model))

@@ -292,35 +292,19 @@ before that build.
   `+0x6C` and `+0x7C`, which it never writes. Writing all four once holds (four teleports, 150 s, rounds 12 to 14).
   The model data's factor (ped `+0x20` -> `+0x1CC`) is not what a ped's height comes from. At twice the height the
   lead sinks into the ground to the knees: only factors of real characters are used.
-- Stance (2026-12-19): the ped's origin stands 1 m times the lead's own factor above the ground (1.027 m for
-  Jason) in every stance, whatever the four fields hold, so a smaller factor lets the lead float on tiptoe (Cal 0.945:
-  feet 0.170 m above the ground against 0.100) and a bigger one sinks in. Not what sets it: putting the lead down in
-  place; scaling any float of the ped's own 0x100 bytes (the next 0x100 are another entity's) and of the blocks one and
-  two pointers away; the model data's factor (ped `+0x20` -> `+0x1CC`), not even over a save load. Two copies of the
-  lead's own factor three pointers away, ped `+0x38` -> `+0x8` -> `+0x158` -> `+0x298` and `+0x20` -> `+0x358`, brought
-  Cal's feet down to 0.097 and 0.091 m while written (dev.3443, found by a walk for 1.027); with them at Cal's factor
-  the feet stand 0.086 m and the origin 0.945 m above the ground from the lead's first step (dev.3445). That way
-  through the blocks differs from one game start to the next (dev.3592: one pointer led nowhere, the other to a 0), so
-  play as finds the copies by value (`kept_styles_play_as_stance.cpp`): every float up to three pointers from the ped
-  that holds exactly a factor of the lead (its own or the character's), walked a little each tick, kept and checked by
-  value before each write. Writing many places three pointers away and putting old values back crashed the game
-  (blocks freed and used again): nothing is put back by address. Since 2026-12-23 a place is written only while the
-  pointers it was found by still lead to it (`game/pointer_path.hpp`): until then every place ever written got the new
-  factor by its address while it held the old one. As Vicki (factor 1.0, a common value) 44 old addresses were written
-  at each random look. The game stopped at `+0x3BF4` (its free, no allocator owns the pointer) taking down a part of
-  the ped's look (`+0xDC5B30`, the array pointer at `+0x98`): the pointer was `13F800000`, its lower half exactly 1.0f.
-  The write itself was not caught in the act.
-  The walk goes by distance since 2026-12-23: depth first, a block met at the end of a long way was not read further
-  though a shorter way led there too, so the places found changed from walk to walk (6 to 11). A second walk runs 4 s
-  after each write.
-  In 1.2.2-dev.4288 Cal still floated: the ped's origin stayed at the lead's 1.027 m, and of 12 places found only 2 were
-  still there at the end of the walk. A place is kept as its way (which pointer of which block) since then and followed
-  anew before each write. The factor written is a marked one, never round (`marked_height`), and only that and the lead's
-  own are looked for: values such as 0.95 stand in blocks that are not the ped's. After 17 characters in a row the game
-  crashed at `+0x5237FA4`, 0.6 s after a write, on the entry `1_3F7126E9` of a pointer list: 0x3F7126E9 is 0.942, the
-  factor just written. The game's heap lies around 0x13F000000, so the lower half of a pointer there reads as a number
-  near 1 and was taken for a factor (the crash at `+0x3BF4` with `13F800000` is the same). Dwords with an upper half
-  beside them are left alone since (`is_half_a_pointer`). `stance.request` ([docs/stance-probe.md](../stance-probe.md)) lists and writes places by hand.
+- Stance: the ped's origin stands 1 m times the lead's own factor above the ground (1.027 m for Jason, 0.942 m for
+  Lucia) whatever the four fields hold, so a smaller character floated on tiptoe and a taller one bent its knees.
+  When a ped gets its physics (`0xDD18C0`), the game copies the model's capsule record and scales the copy by ped
+  `+0x5C` plus one (`0xDD2000`, copy and scale `0xECA820`), and does not ask the factor again. The way: ped `+0x9C` id ->
+  `0x4E63D10(id)` physics component -> `+0x928` record (`+0x236` bit 3: it is the ped's own copy) -> `+0x28` height.
+  The mod writes that one float (`game/ped_ground_height.hpp`). Measured with GET_ENTITY_HEIGHT_ABOVE_GROUND: Bailey
+  Moore (1.000) as Lucia 0.937 m before, 0.995 m after, also in a shop, after a car and after a random look (2026-12-27).
+  The record's other sizes stay the lead's.
+  1.3.4-dev.4363, two game starts: written at once and still there at each later write, also for the lead standing by.
+- Until 1.3.3 copies of the factor were looked for by their value, up to three pointers from the ped. The record was
+  only met where it happened to lie beside a block the walk read (for Lucia in 1 of 7 game starts), and the writes hit other
+  blocks: crashes at `+0x3BF4` and `+0x5237FA4`, where the lower half of a pointer was taken for a factor (2026-12-23).
+  Never look for a place by its value: find the code that writes it.
 - A shop's own copy of the lead stands and sits at the lead's own height too, so it keeps the lead's height factor and
   gets only the body controls. With the character's factor Lucia (0.942) as Bailey Moore (1.000) had her toes in the
   carpet and Jason as Arlo Williams (0.945) floated (2026-12-26). Freezing and raising it (1.3.3-rc12, rc13) took the poses away:
@@ -530,8 +514,7 @@ before that build.
   (`is_moved_by_the_game`).
 - The control table is built anew by `0x54F9A40` (only caller `0x2BA9DA0`): it saves the values into the body's map
   (`+0xA8`) first and takes them from there, so it does not reset anything.
-- The lead standing by gets its character's controls, height and stance too, each ped with its own places (`g_stances`,
-  1.2.2-dev.4273).
+- The lead standing by gets its character's controls, height and stance too (1.2.2-dev.4273).
 - A bare template (`640582EB`) is dropped before the ped is dressed: the look names it, the ped has no top. So the call
   that builds the look names the garment made from it (`garment_to_name`); swapping the kit object is too late.
 - 270 NPC tops name no ways at all, so they are worn plain, and their plain way hides the body's neck and chest zones
