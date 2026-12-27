@@ -9,6 +9,7 @@
 #include "fit/copies.hpp"
 #include "fit/garment_ways.hpp"
 #include "fit/grill_colours.hpp"
+#include "fit/kit_part_models.hpp"
 #include "fit/left_out_name.hpp"
 #include "fit/tied_state.hpp"
 #include "fit/stand_ins.hpp"
@@ -73,7 +74,7 @@ constexpr uint8_t kLookBuildCode[] = {0x41, 0x56, 0x56, 0x57, 0x53, 0x48, 0x83, 
 constexpr uint32_t kFillKitObjectRva = 0x3E4AB30;
 constexpr uint8_t kFillKitObjectCode[] = {0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x55, 0x53};
 
-constexpr size_t kRecordSize = 0x58, kPartSize = 184; // a kit record and one of its parts (model at part +8)
+constexpr size_t kRecordSize = 0x58, kPartSize = kKitPartSize; // a kit record and one of its parts (model at part +8)
 // An own kit's hash is the game kit's hash with these bits flipped, per body: whatever copy of the mod runs (a hot
 // reload) finds the game kit again from it without a list.
 constexpr uint32_t kOwnKitBits[kRigs] = {0,           0x9E3779B9u, 0x7F4A7C15u, 0x2545F491u,
@@ -312,34 +313,83 @@ uint8_t* copy_game_record(const uint8_t* game, uint32_t own_name)
 uint8_t* own_record_locked(const CopyList& list, uint32_t store, uint32_t kit, int rig, int depth, bool* waiting);
 const uint8_t* game_record(uint32_t store, uint32_t kit);
 
-// Every part slot (part +0) of the base kit's record is one this record's own parts fill: the game draws none of the
-// base's parts then. Lucia's courts (61A3B7F3, base 6FD1581B with flat slippers in the same three slots) stood on
-// Raina's big body as bare flat feet with a scrap of the heel behind them once that base had an own record of its
-// copies (self-test 2026-12-22). Such a base stays the game's record.
-bool base_parts_all_replaced(uint32_t store, uint32_t base, const std::vector<uint8_t>& own_parts)
+// The parts of a record of the game, empty when they cannot be read
+std::vector<uint8_t> parts_of_record(const uint8_t* game)
 {
-    const uint8_t* const game = own_parts.empty() ? nullptr : game_record(store, base);
     uint8_t rec[kRecordSize];
     if (!game || !read_record(game, kRecordSize, rec))
-        return false;
+        return {};
     uint32_t count = 0;
-    uint64_t parts = 0;
+    uint64_t at = 0;
     std::memcpy(&count, rec + 8, 4);
-    std::memcpy(&parts, rec + 0x10, 8);
-    if (!count || count > 32 || !parts)
+    std::memcpy(&at, rec + 0x10, 8);
+    if (!count || count > 32 || !at)
+        return {};
+    std::vector<uint8_t> parts(size_t(count) * kPartSize);
+    if (!read_record(reinterpret_cast<const uint8_t*>(at), parts.size(), parts.data()))
+        return {};
+    return parts;
+}
+
+// The game draws none of the base's models (every_base_model_replaced). Lucia's courts (61A3B7F3, base 6FD1581B with
+// flat slippers in the same three slots) stood on Raina's big body as bare flat feet with a scrap of the heel behind
+// them once that base had an own record of its copies (self-test 2026-12-22). Such a base stays the game's record. A
+// part of ours without properties then takes the base's along: the game would read its layered model there.
+bool base_stays_the_games(uint32_t store, uint32_t base, std::vector<uint8_t>& own_parts)
+{
+    const std::vector<uint8_t> base_parts = own_parts.empty() ? std::vector<uint8_t>{} : //
+                                                parts_of_record(game_record(store, base));
+    if (!every_base_model_replaced(own_parts, base_parts))
         return false;
-    for (uint32_t i = 0; i < count; ++i) {
-        uint32_t slot = 0;
-        if (!read_record(reinterpret_cast<const uint8_t*>(parts + size_t(i) * kPartSize), 4, &slot))
-            return false;
-        bool filled = false;
-        for (size_t at = 0; at + kPartSize <= own_parts.size() && !filled; at += kPartSize)
-            filled = !std::memcmp(own_parts.data() + at, &slot, 4);
-        if (!filled)
-            return false;
-    }
+    for (size_t own = 0; own < own_parts.size(); own += kPartSize)
+        for (size_t at = 0; at < base_parts.size() && has_no_properties(own_parts.data() + own); at += kPartSize)
+            if (!std::memcmp(own_parts.data() + own, base_parts.data() + at, 4))
+                take_part_properties(own_parts.data() + own, base_parts.data() + at);
     return true;
 }
+
+// The model a part is worn with under a jacket (fit/kit_part_models.hpp), drawn from its copy like the part's own model.
+// g_own_mutex held.
+bool draw_layered_model_from_copy(const CopyList& list, uint8_t* part, int rig, bool& waiting)
+{
+    static std::map<std::vector<uint8_t>, uint8_t*> own_lists; // by what is in them: lasting memory, made once each
+    const uint64_t model = layered_model_of(part, &read_record);
+    if (!model)
+        return false;
+    if (!list.copy_rig(model, rig)) {
+        if (rig > 2)
+            g_body_copy_missing.store(true, std::memory_order_relaxed);
+        return false;
+    }
+    const CopyEntry* const copy = list.ready_model(model, rig);
+    if (!copy) {
+        waiting = true;
+        return false;
+    }
+    const std::vector<uint8_t> content = properties_with_layered_model(part, copy->copy, 0, &read_record);
+    if (content.empty())
+        return false;
+    uint8_t*& own = own_lists[content];
+    if (!own) {
+        own = lasting_bytes(content.size());
+        if (!own)
+            return false;
+        const uint64_t at = reinterpret_cast<uintptr_t>(own);
+        const std::vector<uint8_t> placed = properties_with_layered_model(part, copy->copy, at, &read_record);
+        if (placed.size() != content.size())
+            return false;
+        std::memcpy(own, placed.data(), placed.size());
+        if (log_wants(LogLevel::Debug, LogArea::Fit)) {
+            char line[160];
+            std::snprintf(line, sizeof line, "dev: copies: under a jacket %016llX is drawn as %016llX (body %d)",
+                          static_cast<unsigned long long>(model), static_cast<unsigned long long>(copy->copy), rig);
+            log_write(LogLevel::Debug, LogArea::Fit, nullptr, line);
+        }
+    }
+    set_part_properties(part, reinterpret_cast<uintptr_t>(own));
+    return true;
+}
+
 // Developer research (2026-12-18: skin under a T-shirt's collar when a jacket is worn over it on a big body): a kit
 // part lists, per layer, which zones of that layer it hides (+0x60: entries of a layer hash and 32 bytes of zone
 // bits, u16 count at +0x68). The layers named here are hidden by no garment of a body copy look.
@@ -719,8 +769,12 @@ uint8_t* make_own_record(const CopyList& list, uint32_t store, uint32_t kit, int
         }
     }
     bool base_waiting = false;
-    if (base && base != kit && depth < 4 && !base_parts_all_replaced(store, base, own_parts) &&
-        own_record_locked(list, store, base, rig, depth + 1, &base_waiting)) {
+    const bool has_base = base && base != kit && depth < 4;
+    const bool base_is_games = has_base && base_stays_the_games(store, base, own_parts);
+    for (size_t at = 0; at < own_parts.size(); at += kPartSize)
+        if (draw_layered_model_from_copy(list, own_parts.data() + at, rig, waiting))
+            drawn = true;
+    if (has_base && !base_is_games && own_record_locked(list, store, base, rig, depth + 1, &base_waiting)) {
         const uint32_t own_base = own_kit_hash(base, rig);
         std::memcpy(rec + 4, &own_base, 4);
         drawn = true;
@@ -2005,10 +2059,14 @@ bool kit_models(uint32_t kit, std::vector<uint64_t>& models, bool* whole)
         std::memcpy(&count, r + 8, 4);
         std::memcpy(&parts, r + 0x10, 8);
         for (uint32_t i = 0; parts && i < count && i < 32; ++i) {
+            uint8_t part[kPartSize];
+            if (!read_record(reinterpret_cast<const uint8_t*>(parts + size_t(i) * kPartSize), kPartSize, part))
+                continue;
             uint64_t model = 0;
-            if (read_record(reinterpret_cast<const uint8_t*>(parts + size_t(i) * kPartSize + 8), 8, &model) && model &&
-                std::find(models.begin(), models.end(), model) == models.end())
-                models.push_back(model);
+            std::memcpy(&model, part + 8, 8);
+            for (const uint64_t m : {model, layered_model_of(part, &read_record)})
+                if (m && std::find(models.begin(), models.end(), m) == models.end())
+                    models.push_back(m);
         }
         const bool has_base = base && base != kit;
         if (whole && !has_base)
