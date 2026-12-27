@@ -69,7 +69,7 @@ const Combo kCombos[] = {
               "reported_styles.txt.")},
 };
 constexpr const char* kHoldId = "combo_hold";
-constexpr const char* kColourId = "colour_key";
+constexpr const char* kColourBackPadId = "colour_back_pad";
 constexpr const char* kPanelKeysPage = tr_later("Panel keys");
 
 std::string key_name(int vk)
@@ -295,31 +295,103 @@ void take_pad_combo(const Combo& c, uint16_t bit)
     set_pad_combo(c, bit);
 }
 
+// The player's own keys for the colours of a tile, beside the game's: on to the next, back to the one before
+struct ColourKey {
+    const char* id; // of its row and in the ini
+    const char* what;
+    int Options::*key;
+};
+const ColourKey kNextColour{"colour_key", tr_later("Next color or variant"), &Options::colour_key};
+const ColourKey kPreviousColour{"colour_back_key", tr_later("Previous color or variant"), &Options::colour_back_key};
+
+void set_colour_key(const ColourKey& c, int vk)
+{
+    g_random.*(c.key) = vk;
+    ini_write(L"ExtendedShops", extshops::wide(c.id).c_str(), std::to_wstring(vk));
+}
+
 // Delete (vk 0) leaves only the game's key
-void take_colour_key(int mod, int vk)
+void take_colour_key(const ColourKey& c, const ColourKey& other, int mod, int vk)
 {
     if (vk && (mod >= 0 || !is_combo_key(vk))) {
         refuse(tr("Press one letter or F1 to F12 alone, without Ctrl, Alt or Shift"));
         return;
     }
-    if (const ShopKey* used = shop_key(vk)) {
-        refuse(tr("{keys} is taken already: {what}", {{"keys", key_name(vk)}, {"what", tr(used->what)}}));
+    const ShopKey* used = shop_key(vk);
+    if (used || (vk && vk == g_random.*(other.key))) {
+        refuse(tr("{keys} is taken already: {what}",
+                  {{"keys", key_name(vk)}, {"what", tr(used ? used->what : other.what)}}));
         return;
     }
-    g_random.colour_key = vk;
-    ini_write(L"ExtendedShops", L"colour_key", std::to_wstring(vk));
+    set_colour_key(c, vk);
 }
 
-GuiRow colour_key_row()
+const PadButton& colour_back_button()
 {
-    const std::vector<std::string> games{tr("The game's key")};
-    return keys_row(
-        kColourId, tr("Next color or variant"),
-        tr("Shows the next color of NPC clothing or the next variant of a hairstyle. The key the game shows "
-           "under the name always works; here you can add one of your own.") +
-            " " + tr("Hold the key to run through them. With Shift, or with the hold button (R3), it goes back.") +
-            " " + tr("Select, then press a letter or F1 to F12 alone. Delete: only the game's key."),
-        GuiCapture::Keyboard, g_random.colour_key ? std::vector{colour_key_text()} : games, games);
+    return g_random.pad_colour_back == kHoldButtons[1].bit ? kHoldButtons[1] : kHoldButtons[0];
+}
+
+void set_colour_back_button(const PadButton& b)
+{
+    g_random.pad_colour_back = b.bit;
+    ini_write(L"ExtendedShops", L"colour_back_pad", b.ini);
+}
+
+// R3 or L3; View / Share is the game's colour button itself
+void take_colour_back_button(int bit)
+{
+    for (const PadButton* b : {&kHoldButtons[0], &kHoldButtons[1]})
+        if (b->bit == bit) {
+            set_colour_back_button(*b);
+            return;
+        }
+    refuse(tr("{what} takes one of these: {names}", {{"what", tr(kPreviousColour.what)}, {"names", "R3, L3"}}));
+}
+
+std::vector<std::string> colour_key_caps(const ColourKey& c, const std::vector<std::string>& without)
+{
+    return g_random.*(c.key) ? std::vector{key_name(g_random.*(c.key))} : without;
+}
+
+void add_colour_key_rows(GuiPage& page)
+{
+    const std::string color_key = tr("Color key");
+    const std::vector<std::string> games{tr("The game's key")}, with_shift{tr("Shift"), color_key};
+    page.rows.push_back(
+        keys_row(kNextColour.id, tr(kNextColour.what),
+                 tr("Shows the next color of NPC clothing or the next variant of a hairstyle. The key the game shows "
+                    "under the name always works; here you can add one of your own.") +
+                     " " + tr("Hold the key to run through them.") + " " +
+                     tr("Select, then press a letter or F1 to F12 alone. Delete: only the game's key."),
+                 GuiCapture::Keyboard, colour_key_caps(kNextColour, games), games));
+    page.rows.push_back(
+        keys_row(kPreviousColour.id, tr(kPreviousColour.what),
+                 tr("Goes back to the color or variant before. Shift with the color key always works; here you can "
+                    "add a key of your own.") +
+                     " " + tr("Hold the key to run through them.") + " " +
+                     tr("Select, then press a letter or F1 to F12 alone. Delete: only Shift with the color key."),
+                 GuiCapture::Keyboard, colour_key_caps(kPreviousColour, with_shift), with_shift));
+    page.rows.push_back(keys_row(kColourBackPadId, tr("Previous on the controller"),
+                                 tr("Hold this button and press the color key to go back to the color or variant "
+                                    "before. Select, then press R3 or L3."),
+                                 GuiCapture::PadHold, {colour_back_button().name, color_key},
+                                 {kHoldButtons[0].name, color_key}));
+}
+
+bool take_colour_keys(const extshops::GuiInput& in)
+{
+    if (in.id == kNextColour.id)
+        take_colour_key(kNextColour, kPreviousColour, in.mods, in.key);
+    else if (in.id == kPreviousColour.id)
+        take_colour_key(kPreviousColour, kNextColour, in.mods, in.key);
+    else if (in.id == kColourBackPadId)
+        take_colour_back_button(in.key);
+    else
+        return false;
+    const auto name = [](int vk) { return vk ? key_name(vk) : std::string("the game's"); };
+    log_line("menu window: " + in.id + ": next " + name(g_random.colour_key) + ", back " +
+             name(g_random.colour_back_key) + " / " + colour_back_button().name);
+    return true;
 }
 
 // A combo pressed on a row of this page; false when the row is another page's
@@ -334,10 +406,8 @@ bool take_combo(const extshops::GuiInput& in)
         use_combos();
         return true;
     }
-    if (in.id == kColourId) {
-        take_colour_key(in.mods, in.key);
+    if (take_colour_keys(in)) {
         use_combos();
-        log_line("menu window: colour_key: " + (g_random.colour_key ? colour_key_text() : "the game's"));
         return true;
     }
     for (const Combo& c : kCombos) {
@@ -416,7 +486,7 @@ GuiPage controls_page()
                      {tr(hold_button().name), tr(pad_button(c.rec_pad)->name)}));
     page.right_from = static_cast<int>(page.rows.size());
     page.rows.push_back(section_row(tr("In the shops")));
-    page.rows.push_back(colour_key_row());
+    add_colour_key_rows(page);
     for (const KeySwitch& k : kShopKeySwitches)
         page.rows.push_back(key_switch_row(k));
     page.rows.push_back(section_row(tr("More")));
@@ -460,6 +530,9 @@ void reset_controls()
         set_key_combo(c, c.rec_mod, c.rec_vk);
         set_pad_combo(c, c.rec_pad);
     }
+    set_colour_key(kNextColour, 0);
+    set_colour_key(kPreviousColour, 0);
+    set_colour_back_button(kHoldButtons[0]);
     g_random.keys_off = 0;
     write_keys_off();
     use_combos();

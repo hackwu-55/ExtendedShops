@@ -620,28 +620,52 @@ msgid "{what} takes one of these: {names}"
 msgstr "{what} accepte l'un de ces choix : {names}"
 
 #: src/plugin/plugin_controls_page.cpp
+msgid "Next color or variant"
+msgstr "Couleur ou variante suivante"
+
+#: src/plugin/plugin_controls_page.cpp
+msgid "Previous color or variant"
+msgstr "Couleur ou variante précédente"
+
+#: src/plugin/plugin_controls_page.cpp
 msgid "Press one letter or F1 to F12 alone, without Ctrl, Alt or Shift"
 msgstr "Appuyez sur une seule lettre ou sur F1 à F12, sans Ctrl, Alt ni Maj"
+
+#: src/plugin/plugin_controls_page.cpp
+msgid "Color key"
+msgstr "Touche couleur"
 
 #: src/plugin/plugin_controls_page.cpp
 msgid "The game's key"
 msgstr "Touche du jeu"
 
 #: src/plugin/plugin_controls_page.cpp
-msgid "Next color or variant"
-msgstr "Couleur ou variante suivante"
-
-#: src/plugin/plugin_controls_page.cpp
 msgid "Shows the next color of NPC clothing or the next variant of a hairstyle. The key the game shows under the name always works; here you can add one of your own."
 msgstr "Affiche la couleur suivante d'un vêtement de PNJ ou la variante suivante d'une coiffure. La touche que le jeu affiche sous le nom fonctionne toujours ; vous pouvez en ajouter une ici."
 
 #: src/plugin/plugin_controls_page.cpp
-msgid "Hold the key to run through them. With Shift, or with the hold button (R3), it goes back."
-msgstr "Maintenez la touche pour les faire défiler. Avec Maj ou le bouton à maintenir (R3), on revient en arrière."
+msgid "Hold the key to run through them."
+msgstr "Maintenez la touche pour les faire défiler."
 
 #: src/plugin/plugin_controls_page.cpp
 msgid "Select, then press a letter or F1 to F12 alone. Delete: only the game's key."
 msgstr "Sélectionnez, puis appuyez sur une seule lettre ou sur F1 à F12. Suppr : seulement la touche du jeu."
+
+#: src/plugin/plugin_controls_page.cpp
+msgid "Goes back to the color or variant before. Shift with the color key always works; here you can add a key of your own."
+msgstr "Revient à la couleur ou à la variante précédente. Maj avec la touche couleur fonctionne toujours ; vous pouvez ajouter ici votre propre touche."
+
+#: src/plugin/plugin_controls_page.cpp
+msgid "Select, then press a letter or F1 to F12 alone. Delete: only Shift with the color key."
+msgstr "Sélectionnez, puis appuyez sur une seule lettre ou sur F1 à F12. Suppr : seulement Maj avec la touche couleur."
+
+#: src/plugin/plugin_controls_page.cpp
+msgid "Previous on the controller"
+msgstr "Précédente à la manette"
+
+#: src/plugin/plugin_controls_page.cpp
+msgid "Hold this button and press the color key to go back to the color or variant before. Select, then press R3 or L3."
+msgstr "Maintenez ce bouton et appuyez sur la touche couleur pour revenir à la couleur ou à la variante précédente. Sélectionnez, puis appuyez sur R3 ou L3."
 
 #: src/plugin/plugin_controls_page.cpp
 msgid ""
@@ -4345,15 +4369,3 @@ msgstr "MENU MASQUÉ · {button} POUR L'AFFICHER"
 #: src/ui/notify.cpp
 msgid "Press Enter or A to close"
 msgstr "Entrée ou A pour fermer"
-
-#~ msgid "Fitted: it shows the next time you look at this style."
-#~ msgstr "Ajusté : il s'affichera la prochaine fois que vous regarderez ce style."
-
-#~ msgid "Being fitted to {name}: it changes in a moment."
-#~ msgstr "Ajustement pour {name} en cours : il change dans un instant."
-
-#~ msgid "Reloaded: version {version} is ready"
-#~ msgstr "Rechargé : la version {version} est prête"
-
-#~ msgid "Tiles"
-#~ msgstr "Tuiles"

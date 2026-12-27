@@ -60,4 +60,12 @@ inline bool is_press_used_already(uint64_t now_ms, uint64_t used_at_ms)
     return used_at_ms && now_ms - used_at_ms <= kGameLateMs;
 }
 
+// Whether the colour key goes back: with Shift, or with the button set for it held (0 none). Both sticks down are the
+// game's Focus mode, not a stick held for the mod.
+inline bool colour_key_goes_back(uint16_t pad_now, uint16_t back_button, bool shift)
+{
+    constexpr uint16_t kSticks = 0x0040 | 0x0080;
+    return shift || ((pad_now & kSticks) != kSticks && (pad_now & back_button) != 0);
+}
+
 } // namespace extshops
