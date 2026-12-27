@@ -1789,6 +1789,7 @@ std::string costliest_item_natives()
         // The check inside a purchase's transaction names the bare inventory (C0000002 / C0000003; the menu's own
         // checks at highlighting carry 1 or 2 in the high half): the purchase black box is written (developer).
         if (is_purchase_check(c)) {
+            note_tiles_bound_anew();
             wide_trace_purchase_started("purchase started (presses: " + input_device_recent(5000) + ")");
             if (g_dev_log)
                 trace_item_natives(20000); // what the purchase changes (research, developer)

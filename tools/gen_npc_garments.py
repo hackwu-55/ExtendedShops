@@ -79,18 +79,32 @@ PLACES = [
     (("Headphones", "Kopfhörer"), ("headphones",), ("bandanaheadband", "wrapbandana", "hatbeanie", "hatbucket")),
     (("Hair bands and wigs", "Haarbänder und Perücken"), ("hairacc", "wigs"),
      ("bandanaheadband", "hatbeanie", "hatbucket")),
-    (("Helmets, head lamps, helmet cameras, sports lights", "Helme, Stirnlampen, Helmkameras, Sportlichter"),
-     ("helmet", "camerahelmet", "fittedheadlamp", "lightssports"), ("hatcaparmy", "hatbucket")),
+    (("Helmets, head lamps, helmet cameras", "Helme, Stirnlampen, Helmkameras"),
+     ("helmet", "camerahelmet", "fittedheadlamp"), ("hatcaparmy", "hatbucket")),
+    # Worn on a strap at the shoulder, not on the head (2026-12-27)
+    (("Shoulder lights", "Schulterlampen"), ("lightssports",), ("jacketbomber",)),
     (("Goggles", "Schutz-, Sport- und Taucherbrillen"), ("goggles",),
      ("shadessafety", "shadesnovelty", "specssafety", "shadesround")),
     (("Square glasses", "Eckige Brillen"), ("specssquare",), ("specssquare", "specsrectangle")),
-    (("Towels and shower caps", "Handtücher und Duschhauben"), ("towel", "fittedshowercap"),
-     ("shortsboard", "swimsuitsport", "shortsswim")),
+    (("Shower caps", "Duschhauben"), ("fittedshowercap",), ("hatbucket", "hatbeanie")),
+    (("Towels", "Handtücher"), ("towel",), ("shortsboard", "swimsuitsport", "shortsswim")),
     (COSTUMES,
      ("costume", "capehero", "sc"), ("fullbodybodysuit", "dresscocktail", "hoodiezip", "hoodiepullover")),
     (("Nipple tape", "Nippel-Tape"), ("tapepasties",), ("brabalcony", "brastrapless", "undiesswimming")),
     (("Swimsuits", "Badeanzüge"), ("swimsuit",), ("swimsuitsport", "shortsswim")),
 ]
+
+# What such a piece is worn as: the game type whose item it copies, instead of the first garment of its rack. A store
+# takes out of a tile's look what lies in the item's own place, so socks copied from sports shorts left Jason without
+# trousers at Quickscope, and he got socks for the NPC trousers taken off (2026-12-27). Only on racks of what dresses
+# somebody by itself: beside jackets and bracelets nobody stands there bare.
+WORN_AS = [
+    (("sockssports",), "sockssports"),
+    (("towelshower",), "towelshower"),
+    (("towelneck", "beltattachment", "holsters", "badge", "patch", "pins", "tagname", "armorarm", "armorleg",
+      "armorloadout", "gunstraps", "medicaldressing", "slingsmedical"), "armortorsomilitary"),
+]
+DRESSING_RACKS = ("pants", "shorts", "skirt", "shirt", "tshirt", "swimsuit", "basebottoms")
 
 FAMILIES = [("hat", ("hatcapcasual", "hat")), ("shades", ("shades",)), ("specs", ("specs", "shades")),
             ("watch", ("watch", "bracelet")), ("gilet", ("jacketbomber", "jacket")),
@@ -202,6 +216,17 @@ def place_of(kind):
     for place in PLACES:
         if kind.startswith(place[1]):
             return place
+    return None
+
+
+def worn_as(kind, rack, rig, items):
+    """The game type a piece on this rack is worn as when it is not the rack's, None = the rack's.
+    items: (type, rig) of every game garment."""
+    if not rack.startswith(DRESSING_RACKS):
+        return None
+    for starts, own in WORN_AS:
+        if kind_of_story_type(kind).startswith(starts) and (own, rig) in items:
+            return own
     return None
 
 
@@ -502,6 +527,12 @@ def main():
 
     stores_of = stores_by_type(stock, stores)
 
+    own_types = {own for _starts, own in WORN_AS}
+    own_templates = {}
+    for item, tr in sorted(game_kind.items()):
+        if tr[0] in own_types and tr not in sold_set:
+            own_templates.setdefault(tr, item)
+
     kinds = sorted({t for (t, _r) in sold_types})
     kind_id = {k: i for i, k in enumerate(kinds)}
 
@@ -527,7 +558,8 @@ def main():
         if not target:
             left_out["no clothing" if is_left_out_type(kind_of_story_type(kind)) else "no rack of its kind"] += 1
             continue
-        by_kit[kit] = {"kind": target, "rig": rig, "tmpl": templates[(target, rig)],
+        own = worn_as(kind, target, rig, own_templates)
+        by_kit[kit] = {"kind": target, "rig": rig, "tmpl": own_templates[(own, rig)] if own else templates[(target, rig)],
                        "place": place_of(kind_of_story_type(kind)) if target != kind_of_story_type(kind) else None}
         holders_of[kit] = names
 
@@ -570,6 +602,14 @@ def main():
             t2 = rack_kind(t, _rig, sold_set, stores_of)
             kid = kind_id[t2] if t2 else 0xFFFF
             w(f"    {{0x{item:08X}u, {kid}}},\n")
+        w("};\n\n")
+        own_items = sorted(item for item, tr in game_kind.items() if tr in own_templates)
+        w("// Game garments no store sells that hang beside clothes and dress nobody, sorted by item. What copies one is\n")
+        w("// worn as its type, not as its rack's kind (WORN_AS in the tool).\n")
+        w("struct WornBeside {\n    uint32_t item;\n    const char* type;\n};\n")
+        w(f"inline constexpr WornBeside kWornBeside[{len(own_items)}] = {{\n")
+        for item in own_items:
+            w(f'    {{0x{item:08X}u, "{game_kind[item][0]}"}},\n')
         w("};\n\n")
         w("// NPC garments, sorted by kit. tmpl: the game garment whose records it copies; holder: index into\n")
         w("// kGarmentHolders of the model whose outfit brings the kit (0xFFFF: in the game's kit store anyway).\n")

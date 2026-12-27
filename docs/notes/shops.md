@@ -233,6 +233,14 @@ Part of the [modding notes](../modding-notes.md) (GTA VI 1.0.2.1, RVAs in `game_
 - Every real jacket, the game's or an NPC's, is of kit category `B82D0DBA`; bags, straps, armour, badges and aprons on
   the jacket racks are of others (`jacket_rack_places.hpp`, `is_jacket`).
 
+- A store takes out of a tile's look what lies in the place of the tile's item (its item category: tops `E1452659`,
+  shorts `192CC69E`, socks `EB0A5F65`, body armour `1D2C5001`, towels `857A36BB`). An NPC garment has the place of the
+  item it copies: socks copied from sports shorts took the shorts off, so Jason stood there without trousers at
+  Quickscope's tiles `020C2245` and `2CE91EB6` (2026-12-27, dev.4375). What only hangs beside clothes for want of a rack
+  copies a game item of its own type now (`WORN_AS` in `tools/gen_npc_garments.py`, `kWornBeside`).
+- The menu binds a rack's tiles anew 0.3 s after a purchase started, before the item is put in, and one step left from
+  the first tile binds the whole last page at once. Neither is a tab that opens (`shop/tab_change.hpp`, 2026-12-27).
+
 ## The game's script memory (2026-12-20, 1.2.2-dev.4066)
 - One block set up at the game start: 13 MB (`mov qword [rdi], 0xD00000` at 0x29DEBDE), the first 2 MB for new
   objects, then 176 pages of 64 KB (0x5B53D90). Globals: 0xABCE178 start, 0xABCE180 page count, 0xABCE188 bytes

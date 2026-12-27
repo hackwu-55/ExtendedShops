@@ -112,12 +112,29 @@ uint16_t kind_of_game_item(uint32_t item)
     return it != std::end(kGameGarments) && it->item == item ? it->kind : 0xFFFF;
 }
 
+// The kinds of kWornBeside are counted on behind the racks' kinds: one number a type
+uint16_t worn_beside_kind(const char* type)
+{
+    const auto* const first = std::find_if(std::begin(kWornBeside), std::end(kWornBeside),
+                                           [&](const WornBeside& w) { return !std::strcmp(w.type, type); });
+    return static_cast<uint16_t>(std::size(kGarmentKindNames) + static_cast<size_t>(first - std::begin(kWornBeside)));
+}
+
+const char* kind_name(uint16_t kind)
+{
+    constexpr size_t kRackKinds = std::size(kGarmentKindNames);
+    if (kind < kRackKinds)
+        return kGarmentKindNames[kind];
+    return kind < kRackKinds + std::size(kWornBeside) ? kWornBeside[kind - kRackKinds].type : nullptr;
+}
+
 bool kind_starts_with(uint16_t kind, std::initializer_list<const char*> prefixes)
 {
-    if (kind >= std::size(kGarmentKindNames))
+    const char* const name = kind_name(kind);
+    if (!name)
         return false;
     for (const char* p : prefixes)
-        if (std::strncmp(kGarmentKindNames[kind], p, std::strlen(p)) == 0)
+        if (std::strncmp(name, p, std::strlen(p)) == 0)
             return true;
     return false;
 }
@@ -508,10 +525,17 @@ namespace {
 // The parts of the body a garment covers. Underwear and jackets cover them too, but do not dress anyone alone.
 enum BodyRegion : uint8_t { kUpperBody = 1, kLowerBody = 2, kFeet = 4 };
 
+// What a garment is worn as: its rack's kind, but what only hangs beside clothes for want of a rack of its own (socks at
+// the sports shorts, badges at the work trousers) the kind of the game item it copies.
 uint16_t garment_kind(uint32_t kit)
 {
     const NpcGarment* g = find_garment(kit);
-    return g ? g->kind : kind_of_game_item(kit);
+    const uint16_t kind = g ? g->kind : kind_of_game_item(kit);
+    if (!g && kind_starts_with(kind, {"jacket"}))
+        return kind; // the game's body armour goes by jacket_rack_places.hpp like an NPC's on that rack
+    const auto* const beside = std::find_if(std::begin(kWornBeside), std::end(kWornBeside),
+                                            [&](const WornBeside& w) { return w.item == (g ? g->tmpl : kit); });
+    return beside == std::end(kWornBeside) ? kind : worn_beside_kind(beside->type);
 }
 
 uint8_t dressed_regions(uint16_t kind)
@@ -543,7 +567,7 @@ uint8_t half_dressed_regions(uint16_t kind)
         return kUpperBody | kLowerBody;
     if (kind_starts_with(kind, {"bra", "basetops", "jacket", "gilet"}) && !kind_starts_with(kind, {"bracelet"}))
         return kUpperBody;
-    return kind_starts_with(kind, {"undies", "basebottoms"}) ? kLowerBody : 0;
+    return kind_starts_with(kind, {"undies", "basebottoms", "towelshower"}) ? kLowerBody : 0;
 }
 
 // A game garment that dresses a region by itself. No jacket (open over nothing), no crop or tank top: the dressing
@@ -631,7 +655,8 @@ GarmentSort garment_sort(uint32_t kit)
         {"base", GarmentSort::Underwear},    {"swimsuit", GarmentSort::Underwear}, {"hat", GarmentSort::Headwear},
         {"bandana", GarmentSort::Headwear},  {"shades", GarmentSort::Glasses},     {"specs", GarmentSort::Glasses},
         {"necklace", GarmentSort::Jewelry},  {"rings", GarmentSort::Jewelry},      {"watch", GarmentSort::Jewelry},
-        {"piercings", GarmentSort::Jewelry},
+        {"piercings", GarmentSort::Jewelry}, {"socks", GarmentSort::Underwear},    {"towel", GarmentSort::Underwear},
+        {"armor", GarmentSort::Bags},
     };
     if (no_jacket_category(kit))
         return GarmentSort::Bags;

@@ -17,6 +17,7 @@
 #include "shop/mod_picture.hpp"
 #include "shop/npc_garments.hpp"
 #include "shop/rack_overview.hpp"
+#include "shop/tab_change.hpp"
 #include "shop/tile_numbers.hpp"
 #include "shop/tile_places.hpp"
 #include "shop/virtual_items.hpp"
@@ -385,13 +386,8 @@ void (*g_tile_log)(const std::string&) = nullptr;
 std::atomic<int> g_bound_lines{0};
 
 // Whether a tile bound now cannot be a tab opening: see tile_places.hpp.
-std::atomic<uint64_t> g_bought_ms{0};
-bool tab_stays(uint32_t key)
-{
-    constexpr uint64_t kBoundAnewWithinMs = 3000;
-    const uint64_t bought = g_bought_ms.load(std::memory_order_relaxed);
-    return focus_just_moved_to(key) || (bought && GetTickCount64() - bought < kBoundAnewWithinMs);
-}
+TabChange g_tab_change;
+bool tab_stays(uint32_t key) { return focus_just_moved_to(key) || !g_tab_change.possible(GetTickCount64()); }
 
 void note_bound_tile(uint32_t key)
 {
@@ -439,7 +435,16 @@ std::vector<uint32_t> tiles_beside(uint32_t item, size_t ahead)
     return g_places.neighbours(item, ahead);
 }
 
-void note_tiles_bound_anew() { g_bought_ms.store(GetTickCount64(), std::memory_order_relaxed); }
+void note_tiles_bound_anew() { g_tab_change.note_bought(GetTickCount64()); }
+
+void note_menu_press(bool moves_focus)
+{
+    const uint64_t now = GetTickCount64();
+    if (moves_focus)
+        g_tab_change.note_move(now);
+    else
+        g_tab_change.note_other(now);
+}
 
 void note_garment_stock(uint32_t item, bool sold, uint32_t asked_as)
 {

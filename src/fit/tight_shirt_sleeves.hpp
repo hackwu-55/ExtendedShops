@@ -18,7 +18,7 @@ namespace extshops {
 
 // Completes the list of a part of `own_layer`. Tight shirts: where they have no entry, the garment's own zones of a
 // T-shirt, which the game's garments with both entries mostly repeat (without the end of the hem, which only a T-shirt
-// is long enough for); whole sleeves where it names none. Shirts under short sleeves: sleeves from the upper arm where
+// is long enough for); where it names none, by the skin the garment covers; whole sleeves where it names no skin either. Shirts under short sleeves: sleeves from the upper arm where
 // the list leaves none that long. False: nothing to change.
 bool complete_shirt_zones(uint32_t own_layer, std::vector<HiddenZones>& list);
 
