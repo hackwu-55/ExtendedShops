@@ -137,6 +137,8 @@ Part of the [modding notes](../modding-notes.md) (GTA VI 1.0.2.1, RVAs in `game_
   FRONTEND_UP / DOWN / LEFT = arrows, FRONTEND_PAUSE = Esc; unknown names draw nothing. No action shows Page Up / Down
   or the mouse wheel. At a rack C, V, Ctrl, left click do nothing, right click closes, the wheel moves a row. The
   colour line names V (View on a pad, one key that cycles) that way; `[Developer] colour_keys` replaces them (read at the start and at a hot reload).
+  The step listens to that control (`ui/colour_control.hpp`), not to V: a player who had moved the control saw "M" and M
+  did nothing (2026-12-26). `[ExtendedShops] colour_key` adds a key of the player's own, named before the symbol.
 
 - The female store tree (`9D28EA9C`) is one root `44C6B5A1` with 254 racks as its children: the racks are the tabs of
   a row whose header the rack menu does not show. A rack opens straight at its node, and the menu asks

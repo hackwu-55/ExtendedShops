@@ -31,7 +31,7 @@
 #include "plugin/update_test_source.hpp"
 #include "ui/markdown.hpp"
 #include "../tools/installer/vise_place.hpp"
-#include "ui/native_view_key.hpp"
+#include "ui/colour_control.hpp"
 #include "shop/item_lookup_stub.hpp"
 #include "shop/unlock_check_stub.hpp"
 #include "shop/hair_bodies.hpp"
@@ -3675,21 +3675,19 @@ void the_ground_height_is_the_peds_own()
     CHECK(!ground_height_in(nullptr, base, sizeof image));
 }
 
-void the_native_view_key_counts_no_press_twice()
+void the_colour_control_counts_no_press_twice()
 {
-    NativeViewKey pad;
-    CHECK(!pad.pressed(true, false, 1000, 0)); // held since the start
-    CHECK(!pad.pressed(false, false, 1010, 0));
-    CHECK(pad.pressed(true, false, 1020, 0));
-    CHECK(!pad.pressed(true, false, 1030, 0)); // still held
-    CHECK(!pad.pressed(false, false, 1040, 0));
-    CHECK(!pad.pressed(true, false, 2000, 1900)); // the keyboard's V
-    CHECK(!pad.pressed(true, false, 2900, 1900)); // the same press, later
-    CHECK(!pad.pressed(false, false, 3000, 1900));
-    CHECK(!pad.pressed(true, true, 4000, 0));  // a pad on XInput is read elsewhere
-    CHECK(!pad.pressed(true, false, 4010, 0)); // it went away with the button held
-    CHECK(!pad.pressed(false, false, 4020, 0));
-    CHECK(pad.pressed(true, false, 4030, 0));
+    ColourControl control;
+    CHECK(!control.pressed(true)); // held since the start
+    CHECK(!control.pressed(false));
+    CHECK(control.pressed(true));
+    CHECK(!control.pressed(true)); // still held
+    CHECK(!control.pressed(false));
+    CHECK(control.pressed(true));
+    CHECK(!is_press_used_already(1000, 0));   // no key of the mod was down yet
+    CHECK(is_press_used_already(2000, 2000)); // the same key: a combo's, or the player's own colour key
+    CHECK(is_press_used_already(2000, 1900)); // the game shows it a little later
+    CHECK(!is_press_used_already(2900, 1900));
 }
 
 // A garment remembered in outfit 5 of 6 is looked for in all six, also the ones before it, and again after a pause.
@@ -4251,7 +4249,7 @@ int main()
     the_ground_height_is_the_peds_own();
     other_mods_are_told_by_their_modules();
     wardrobe_studio_is_told_by_its_mark();
-    the_native_view_key_counts_no_press_twice();
+    the_colour_control_counts_no_press_twice();
     the_looks_of_a_wheel_press_are_told_by_their_order();
     a_saved_outfit_is_checked_without_the_mods_kits();
     only_the_check_of_the_worn_outfit_begins_one();

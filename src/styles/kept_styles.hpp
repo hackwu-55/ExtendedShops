@@ -157,6 +157,7 @@ struct RandomLookOptions {
     uint16_t pad_menu = 0x0008; // D-pad right
     int report_key_mod = 0;     // Ctrl + Shift + C in a shop: report a wrong style (as key_mod, 5 off)
     int report_key_vk = 'C';
+    int colour_key = 0;    // the player's own key for the next colour / variant beside the game's (0 none)
     uint32_t keys_off = 0; // KeyBinding bits switched off on the Controls tab
     bool pad_messages = true;
     bool panel = true;           // a panel with the settings and buttons while random mode is on

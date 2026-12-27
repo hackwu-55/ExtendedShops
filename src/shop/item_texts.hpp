@@ -38,6 +38,9 @@ void item_texts_configure(const std::string& mod_name, const std::string& npc_ta
 // Developer research ([Developer] colour_keys): what the colour line names as its keys, to try the game's own key
 // symbols in a text. Before item_texts_configure; empty keeps the symbol of V.
 void item_texts_set_colour_keys(const std::string& keys);
+// The player's own key for the next colour ("K", "F5"; empty = none), named before the game's symbol. Any time, on the
+// script thread: the texts change in place.
+void item_texts_set_own_colour_key(const std::string& name);
 // Whether the colour lines name the keys: the racks step through a cut's colours, the wardrobe shows what is owned.
 void item_texts_show_colour_keys(bool show);
 // One more text of the mod's own, any time after item_texts_configure (a label that is there already keeps its

@@ -251,6 +251,16 @@ void hair_variants_set_name_buffer(uint32_t tile, char* buffer, size_t size, con
     write_name(*g);
 }
 
+void hair_variants_set_keys(const std::string& keys)
+{
+    if (!g_page_keys)
+        return;
+    for (Group* g : g_groups) {
+        g->keys = keys;
+        write_name(*g);
+    }
+}
+
 bool hair_variant_keys()
 {
     if (!g_on || g_native || !g_focus.load(std::memory_order_relaxed) || !key_binding_on(KeyBinding::HairVariant))
