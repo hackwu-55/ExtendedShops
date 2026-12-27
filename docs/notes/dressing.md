@@ -276,6 +276,8 @@ before that build.
   trousers, knee-high ones hide their legs. `fit/boot_layers.hpp` completes both in the game's own lists. What
   stays: above the knee tight trousers cannot be hidden under the shaft (their zone 9 reaches the hip), and there the
   leggings `pantsleggings_fr1_006` stand out of the shaft by about 1 mm at half their vertices, up to 5 mm.
+  Seen in the game (2026-12-27): the leggings `5131828A` in patches, the jeans `2FE9ADF3` over most of the back. Those
+  jeans name the shaft as hidden from the inner layer and left no hole, so that seems to have no effect.
 - Height: the ped object holds its height factor minus one at `+0x5C` and `+0x6C`. The game does not write them
   every frame, but sets them anew a few seconds after a teleport and at a car door, from the block at ped `+0x38`,
   `+0x6C` and `+0x7C`, which it never writes. Writing all four once holds (four teleports, 150 s, rounds 12 to 14).
