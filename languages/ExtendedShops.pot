@@ -2711,6 +2711,10 @@ msgstr ""
 msgid "Brows"
 msgstr ""
 
+#: src/shop/category_fixes.cpp src/shop/shop_ranges.cpp
+msgid "Body"
+msgstr ""
+
 #: src/shop/category_fixes.cpp
 msgid "Above the ears"
 msgstr ""
@@ -2805,6 +2809,10 @@ msgid "In the eyebrow"
 msgstr ""
 
 #: src/shop/category_fixes.cpp
+msgid "On the belly or the chest"
+msgstr ""
+
+#: src/shop/category_fixes.cpp
 msgid "Red"
 msgstr ""
 
@@ -2859,6 +2867,14 @@ msgstr ""
 
 #: src/shop/item_names.cpp
 msgid "{wearer} {item}"
+msgstr ""
+
+#: src/shop/item_texts.cpp
+msgid "Belly Button Piercing"
+msgstr ""
+
+#: src/shop/item_texts.cpp
+msgid "Nipple Piercings"
 msgstr ""
 
 #. item name: item
@@ -2929,6 +2945,10 @@ msgstr ""
 
 #: src/shop/item_texts.cpp
 msgid "Other Piercings"
+msgstr ""
+
+#: src/shop/item_texts.cpp
+msgid "Body Piercings"
 msgstr ""
 
 #: src/shop/item_texts.cpp

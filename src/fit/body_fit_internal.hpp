@@ -9,7 +9,6 @@
 #pragma once
 
 #include "fit/body_fit.hpp"
-#include "fit/grill_colours.hpp"
 #include "game/log.hpp"
 #include "game/mod_files.hpp"
 #include "game/played_body.hpp"

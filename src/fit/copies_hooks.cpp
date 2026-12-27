@@ -9,7 +9,9 @@
 #include "fit/copies.hpp"
 #include "fit/boot_layers.hpp"
 #include "fit/garment_ways.hpp"
+#include "fit/body_piercings.hpp"
 #include "fit/grill_colours.hpp"
+#include "fit/own_kits.hpp"
 #include "fit/kit_part_models.hpp"
 #include "fit/left_out_name.hpp"
 #include "fit/tied_state.hpp"
@@ -917,16 +919,13 @@ uint8_t* make_own_record(const CopyList& list, uint32_t store, uint32_t kit, int
     return at;
 }
 
-// The game's record of a kit, or one of the mod's own: a grill colour (fit/grill_colours.hpp), a hairstyle tied back
-// (fit/tied_state.hpp)
+// The game's record of a kit, or one of the mod's own (fit/own_kits.hpp)
 const uint8_t* game_record(uint32_t store, uint32_t kit)
 {
     const KitLookup lookup = game_fn(g_orig_kit_lookup, kKitLookupRva);
     if (const uint8_t* const found = lookup(store, kit))
         return found;
-    if (const uint8_t* const colour = grill_colour_record(store, kit, lookup))
-        return colour;
-    return tied_state_record(store, kit, lookup);
+    return own_kit_record(store, kit, lookup);
 }
 
 // g_own_mutex held. `waiting`: the kit has copies that are not registered yet.
@@ -1496,11 +1495,8 @@ uint8_t* answer_kit_lookup(uint32_t store, uint32_t hash)
     uint8_t* found = g_orig_kit_lookup(store, hash);
     if (found)
         return found;
-    // the mod's own grill colours (before the copies: a look of the other body asks for the own kit of one)
-    found = grill_colour_record(store & 0xFF, hash, g_orig_kit_lookup);
-    if (found)
-        return found;
-    if ((found = tied_state_record(store & 0xFF, hash, g_orig_kit_lookup)) != nullptr)
+    // the mod's own kits (before the copies: a look of the other body asks for the own kit of one)
+    if ((found = own_kit_record(store & 0xFF, hash, g_orig_kit_lookup)) != nullptr)
         return found;
     const CopyList* list = list_now(); // nullptr: converted styles are off, own kits looks still name are plain
     store &= 0xFF;
@@ -2357,6 +2353,8 @@ bool kit_models(uint32_t kit, std::vector<uint64_t>& models, bool* whole)
     const KitLookup lookup = game_fn(g_orig_kit_lookup, kKitLookupRva);
     if (const uint32_t hairstyle = hairstyle_of_tied_state(0, kit, lookup))
         kit = hairstyle; // fitted and registered with the hairstyle it belongs to
+    else if (const BodyPiercing* const piercing = body_piercing_of(kit))
+        kit = piercing->source;
     const uint8_t* rec = lookup(0, kit);
     if (!rec)
         return false;

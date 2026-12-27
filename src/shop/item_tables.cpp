@@ -12,6 +12,7 @@
 #include "shop/item_tables.hpp"
 #include "shop/item_texts.hpp"
 #include "shop/look_layers.hpp"
+#include "fit/body_piercings.hpp"
 #include "fit/grill_colours.hpp"
 
 #include "generated/appearance_items.hpp"
@@ -1500,6 +1501,8 @@ bool give_npc_piercing_its_material(uint32_t kit)
     using KitLookup = uint8_t* (*)(uint32_t store, uint32_t kit);
     const uint32_t material = g_piercing_material.load(std::memory_order_acquire);
     const uintptr_t image_base = g_piercing_image.load(std::memory_order_relaxed);
+    if (body_piercing_of(kit)) // has the metal of the game's body piercings
+        return false;
     if (!material || !kit_store_code_matches(image_base))
         return false;
     GameCallMark mark("shop", "kit record of a previewed piercing");
