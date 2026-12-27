@@ -9,20 +9,6 @@ entry of their own: what they change waits under [Unreleased] for the next relea
 
 ## [Unreleased]
 
-### Mod Menu
-
-- <details><summary>The camera stays in place on the page Shops</summary>
-  <sub><i>The shop tabs moved to the top edge, above the character's head.</i></sub>
-  </details>
-- The menu stays open until a Play as change is finished
-
-### Bug Fixes
-
-- **Mod Menu**
-  - <details><summary>Fixed blurred menu and messages on high resolutions</summary>
-    <sub><i>On some runners Windows enlarged them when the display scale was above 100 %.</i></sub>
-    </details>
-
 ## [1.3.3] - 2026-12-27
 
 ### Highlights
@@ -52,6 +38,13 @@ Restart needed: yes
   place, and each piece hangs on one rack per store. Tactical pants, tactical shoes, robes and overalls moved to
   racks that suit them better.</i></sub>
   </details>
+
+### Mod Menu
+
+- <details><summary>The camera stays in place on the page Shops</summary>
+  <sub><i>The shop tabs moved to the top edge, above the character's head.</i></sub>
+  </details>
+- The menu stays open until a Play as change is finished
 
 ### Updates and Setup
 
@@ -118,6 +111,9 @@ Restart needed: yes
   - Fixed fitted NPC piercings going into the save under a name the wardrobe does not know
   - Fixed Jason or Lucia losing clothes in the preview after a style was taken off or fitted during the visit
 - **Mod Menu**
+  - <details><summary>Fixed blurred menu and messages on high resolutions</summary>
+    <sub><i>On some runners Windows enlarged them when the display scale was above 100 %.</i></sub>
+    </details>
   - Fixed the pause menu staying open under the mod menu in Larp More Better
   - <details><summary>Fixed the mod missing from the pause menu when other mods take all rows there</summary>
     <sub><i>There is room for four. If they are taken, ExtendedShops is found under "VISE Plugins".</i></sub>
