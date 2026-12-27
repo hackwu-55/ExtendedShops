@@ -2892,10 +2892,14 @@ void a_store_with_its_own_range_sells_what_suits_it()
     constexpr uint32_t kEris = 0x819710C0u, kGiftShop = 0x828A63F5u, kGunStore = 0x88215D55u;
     set_garment_settings({true, false});
     std::map<uint32_t, size_t> pieces;
-    size_t tactical_gifts = 0, tactical_guns = 0, place_counts = 0;
+    size_t tactical_gifts = 0, tactical_guns = 0, place_counts = 0, armor_at_label = 0, jerseys_at_label = 0;
     for (size_t i = 0; i < std::size(kNpcGarments); ++i) {
         const NpcGarment& g = kNpcGarments[i];
-        const bool tactical = std::string(kGarmentShelfNames[shelf_of_garment(i)]).ends_with("tactical");
+        const std::string shelf = kGarmentShelfNames[shelf_of_garment(i)];
+        const bool tactical = shelf.ends_with("tactical");
+        const int at_label = garment_sold_here(g.kit, kMale, 77, 0, kEris);
+        armor_at_label += shelf.find("armor") != std::string::npos ? at_label : 0;
+        jerseys_at_label += shelf.find("tanktopsports") != std::string::npos ? at_label : 0;
         for (const uint32_t store : {kEris, kGiftShop, kGunStore}) {
             const int sold = garment_sold_here(g.kit, kMale, 77, 0, store);
             place_counts += sold != garment_sold_here(g.kit, kMale, 78, 0, store) ? 1 : 0;
@@ -2905,7 +2909,8 @@ void a_store_with_its_own_range_sells_what_suits_it()
         }
     }
     CHECK(place_counts == 0);
-    CHECK(pieces[kEris] > 100 && pieces[kEris] < 1000); // the label's own cuts alone
+    CHECK(pieces[kEris] > 100 && pieces[kEris] < 1000); // the label's own cuts and sportswear without a label
+    CHECK(armor_at_label == 0 && jerseys_at_label > 0);
     CHECK(pieces[kGiftShop] > 100 && tactical_gifts == 0);
     CHECK(pieces[kGunStore] > 100 && tactical_guns > 0);
     set_garment_settings({});

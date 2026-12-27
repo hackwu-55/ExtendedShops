@@ -17,7 +17,7 @@ what the game sells there and from the NPCs that wear the garment:
   3. A store sells the garments of its kinds. Unless it only sells one label (BRAND alone), it also sells the cuts the
      game itself sells there, in the colours of the NPCs; uniforms never come along that way.
   4. LABELS: a cut whose game pieces mostly carry the label's name is that label's. Only stores that sell the label and
-     thrift stores have it, and the label's own store has nothing else.
+     thrift stores have it. The label's own store, a sports store, adds only sportswear without a label.
   5. A store with many fitting garments sells SHARE percent of them, so the stores of one kind differ.
   6. A garment left without a store goes to the thrift stores with a rack for it, else to the clothing stores, else to
      every store with one: with own ranges everything can still be bought somewhere.
@@ -58,6 +58,8 @@ OWN_CUTS_ONLY = re.compile(r"Slinger|Drip Drops")
 # Labels with cuts of their own, and the store that sells only them.
 LABELS = {"Eris": re.compile(r"Eris\b")}
 LABEL_SHARE = 0.6
+# Worn by athletes and riders, but no sportswear
+NO_SPORTSWEAR = re.compile(r"armor|bandanapirate")
 
 GEAR_TYPES = re.compile(r"armor(torso|arm|leg|loadout)(law|military|swat|base)|gunstraps|holsters|pinsmilitary|"
                         r"beltattachment(military|police)|goggles(tactical|tech)|\w*tactical$")
@@ -133,7 +135,8 @@ class Store:
 
     def suits(self, group):
         if self.only_label:
-            return group.label == self.only_label
+            sportswear = group.kinds & SPORT and not group.kinds & GEAR and not NO_SPORTSWEAR.match(group.cut[0])
+            return group.label == self.only_label or bool(sportswear and not group.label)
         if group.label:
             return group.label in self.labels or bool(self.kinds & group.kinds & THRIFT)
         own_cut = group.cut in self.cuts and group.kinds not in (THRIFT, GEAR)
@@ -198,7 +201,7 @@ def ranges_of(stores, groups):
     ranges = {}
     for s in stores:
         fits = [i for i, g in enumerate(groups) if s.has_rack_for(g) and s.suits(g)]
-        if len(fits) >= MANY_GROUPS:
+        if len(fits) >= MANY_GROUPS and not s.only_label:
             fits = [i for i in fits if mix(groups[i].first_kit, s.list) % 100 < SHARE]
         ranges[s.list] = set(fits)
     sold = set().union(*ranges.values())
