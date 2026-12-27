@@ -4827,7 +4827,7 @@ void a_tight_shirts_hem_ends_above_a_t_shirts()
 void a_garment_without_a_word_on_shirts_covers_what_it_covers_of_the_body()
 {
     using extshops::HiddenZones;
-    constexpr uint32_t kShirt = 0x07429D18, kBody = 0xB4D9D470, kUniform = 0x752A6EBA;
+    constexpr uint32_t kShirt = 0x07429D18, kTee = 0x15793985, kBody = 0xB4D9D470, kUniform = 0x752A6EBA;
     const auto entry = [](uint32_t layer, std::vector<int> zones) {
         HiddenZones made{layer, {}};
         for (const int zone : zones)
@@ -4849,8 +4849,11 @@ void a_garment_without_a_word_on_shirts_covers_what_it_covers_of_the_body()
         return entry(kBody, zones);
     };
     const auto added = [&](const HiddenZones& skin) {
-        std::vector<HiddenZones> list = {skin};
-        CHECK(extshops::complete_shirt_zones(kUniform, list) && list.size() == 2 && list[1] == skin);
+        std::vector<HiddenZones> list = {skin}, tee = {skin};
+        CHECK(extshops::complete_shirt_zones(kUniform, list) && list.size() == 3 && list[2] == skin);
+        // a T-shirt 7E208713 came through all six uniform shirts: the same zones as a tight shirt, in its own layer
+        CHECK(list[1].layer == kTee && list[1].zones == list[0].zones);
+        CHECK(extshops::complete_shirt_zones(kTee, tee) && tee.size() == 2); // no T-shirt over another one
         return list[0];
     };
     // uniform shirt DF1535AD: short sleeves, tucked in
@@ -4894,13 +4897,14 @@ void a_shirt_under_short_sleeves_keeps_its_own()
     CHECK(extshops::complete_shirt_zones(kHoodie, plain) && plain == right);
     CHECK(!extshops::complete_shirt_zones(kHoodie, plain)); // once is enough
     // long enough already; long sleeves (skin left at the wrist only); no sleeves at all; not worn over a shirt
-    List whole = {entry(kShirt, {11, 13, 15, 17, 19}), short_sleeves};
+    List whole = {entry(kShirt, {11, 13, 15, 17, 19}), entry(kTee, {11, 13, 15, 17, 19}), short_sleeves};
     CHECK(!extshops::complete_shirt_zones(kHoodie, whole));
-    List long_sleeves = {entry(kShirt, {9, 11, 13, 15, 17, 19}),
+    List long_sleeves = {entry(kShirt, {9, 11, 13, 15, 17, 19}), entry(kTee, {9, 11, 13, 15, 17, 19}),
                          entry(kBody, {167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177,
                                        207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217})};
     CHECK(!extshops::complete_shirt_zones(kHoodie, long_sleeves));
-    List no_sleeves = {entry(kShirt, {9, 11, 13, 15, 17, 19}), entry(kBody, {40})};
+    List no_sleeves = {entry(kShirt, {9, 11, 13, 15, 17, 19}), entry(kTee, {9, 11, 13, 15, 17, 19}),
+                       entry(kBody, {40})};
     CHECK(!extshops::complete_shirt_zones(kHoodie, no_sleeves));
     CHECK(!extshops::complete_shirt_zones(0xA9E764EB, hood_up = {entry(kTee, {9, 11, 13, 15, 17, 19}), short_sleeves}));
 }
