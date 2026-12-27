@@ -11,6 +11,7 @@
 
 #include "dev/dev_triggers.hpp"
 #include "game/thread_stop.hpp"
+#include "ui/colour_control.hpp"
 
 namespace extshops {
 
@@ -80,18 +81,21 @@ bool game_has_focus()
     return w && GetWindowThreadProcessId(w, &pid) && pid == GetCurrentProcessId();
 }
 
-// The colour key of a clothing rack's tile on the pad: View (the button the colour line's symbol names there) steps
-// to the next colour, round and round (2026-12-20: one key that cycles), and to the next variant of a barber's
-// tile in the grid. It still reaches the game; only a tile with colours or variants takes the step.
-void rack_colour_pad(WORD pressed, uint16_t hold)
+// The colour key: the next colour of a clothing rack's tile, round and round (2026-12-20: one key that cycles), or the
+// next variant of a barber's tile in the grid. The key still reaches the game; only a tile with colours or variants
+// takes the step.
+void step_colour_or_variant()
 {
-    if (g_random_on.load(std::memory_order_relaxed) || !(pressed & 0x0020) || hold == 0x0020)
+    if (g_random_on.load(std::memory_order_relaxed))
         return;
     if (hair_variant_page_keys() && hair_variant_keys())
-        hair_variant_pad(+1); // a barber's tile with variants in the grid: the same key (2026-12-20)
+        hair_variant_pad(+1);
     else
         rack_colour_key(+1);
 }
+
+// Pad thread only: when a combo of the mod or the player's own colour key was last down
+uint64_t g_own_key_at = 0;
 
 // The keys the random look and the copy check use now, for gui_hide_panel_keys: as the pad's mask, the menu's own keys
 // only while the panel shows
@@ -140,12 +144,17 @@ void keyboard_keys(WORD pad_now)
         return mods && vk > 0 && down(vk);
     };
     const bool toggle_combo = combo_down(g_random.key_mod, g_random.key_vk);
+    const bool report_combo = combo_down(g_random.report_key_mod, g_random.report_key_vk);
+    const bool colour_key =
+        g_random.colour_key && down(g_random.colour_key) && !down(VK_CONTROL) && !down(VK_SHIFT) && !down(VK_MENU);
     {
         static bool menu_was = true;
         const bool menu_now = combo_down(g_random.menu_key_mod, g_random.menu_key_vk);
         if (menu_now && !menu_was)
             g_menu_combo = true;
         menu_was = menu_now;
+        if (menu_now || toggle_combo || report_combo || colour_key)
+            g_own_key_at = GetTickCount64();
     }
     // LarpCity sends the arrow keys as the D-pad too: an arrow that also shows on the pad counts once (as the pad).
     // Up / down also step hair variants with the random look off, so the panel's move switch is checked there.
@@ -165,14 +174,13 @@ void keyboard_keys(WORD pad_now)
                           down(VK_NEXT) && g_copy_check.load(std::memory_order_relaxed),
                           down(VK_PRIOR),
                           down(VK_NEXT),
-                          down('V') && !down(VK_CONTROL) && !down(VK_SHIFT) && !down(VK_MENU)};
+                          colour_key};
     // Report the style looked at in a shop as wrong (the converter fits it first and repairs it)
     {
         static bool rwas = true;
-        const bool r = combo_down(g_random.report_key_mod, g_random.report_key_vk);
-        if (r && !rwas && !g_random_on.load(std::memory_order_relaxed) && shop_menu_open())
+        if (report_combo && !rwas && !g_random_on.load(std::memory_order_relaxed) && shop_menu_open())
             g_report_style = true;
-        rwas = r;
+        rwas = report_combo;
     }
     const bool on = g_random_on.load(std::memory_order_relaxed);
     const bool menu = on && g_random.panel && !g_panel_hidden.load(std::memory_order_relaxed);
@@ -188,12 +196,8 @@ void keyboard_keys(WORD pad_now)
         hair_variant_pad(edge(up) ? +1 : -1);
     else if (!on && (edge(13) || edge(14)))
         rack_colour_key(edge(14) ? +1 : -1); // a clothing rack's tile with colours: Page Down = next, as down a list
-    // V too, one key that cycles (2026-12-20: shown with the game's own key symbol, which Page Up / Down have none
-    // of; V does nothing at a rack): the colour line names it as the game action that lies on it.
-    if (!on && edge(15) && hair_variant_page_keys() && hair_variant_keys())
-        hair_variant_pad(+1); // the barber's variants in the grid take the same key (2026-12-20)
-    else if (!on && edge(15))
-        rack_colour_key(+1);
+    if (edge(15)) // the player's own colour key; the game's comes through its control (pad_thread_main)
+        step_colour_or_variant();
     if (on && key_binding_on(KeyBinding::PanelMove)) {
         if (edge(0) || edge(1)) {
             g_pad_events.fetch_or(edge(0) ? 8 : 16);
@@ -231,7 +235,7 @@ void pad_thread_main()
     while (!g_pad_stop.load(std::memory_order_relaxed)) {
         Sleep(8); // 125 checks a second: a press lasts 30 ms or more (audit item 12, was 4 ms)
         input_device_press_tick();
-        const bool native_view = input_device_take_native_view(); // taken each time: none is kept for later
+        const bool colour_press = input_device_take_colour_press(); // taken each time: none is kept for later
         const RandomLookOptions o = g_random;
         PadState st{};
         const WORD now = o.pad_hold && g_raw_state && g_raw_state(0, &st) == 0 ? st.buttons : 0;
@@ -369,7 +373,6 @@ void pad_thread_main()
                 held_since = last_repeat = GetTickCount64();
             }
         }
-        rack_colour_pad(native_view && o.pad_hold ? static_cast<WORD>(0x0020) : pressed, o.pad_hold);
         // A button hidden from the game stays hidden until it is let go (the closing press itself)
         if (now & 0x0080)
             l3_alone = false;
@@ -386,7 +389,11 @@ void pad_thread_main()
             still_held &= static_cast<uint16_t>(~kSticks);
         }
         set_my_mask(static_cast<uint16_t>(want | still_held));
+        if (o.pad_hold == 0x0020 && (now & 0x0020)) // View is the button to hold for the mod's combos
+            g_own_key_at = GetTickCount64();
         keyboard_keys(now);
+        if (colour_press && !is_press_used_already(GetTickCount64(), g_own_key_at))
+            step_colour_or_variant();
     }
     set_my_mask(0);
     gui_hide_panel_keys({});

@@ -53,6 +53,8 @@ uint32_t hair_variant_on_insert(uint32_t kit);
 // follows the count with `page_keys` (the game's key symbol markup for the step key).
 void hair_variants_set_name_buffer(uint32_t tile, char* buffer, size_t size, const std::string& base,
                                    const std::string& word, const std::string& keys);
+// Another `keys` for every tile, written into the names in place (script thread).
+void hair_variants_set_keys(const std::string& keys);
 
 // Script tick: the step keys, the variant put on the preview.
 void hair_variants_tick(const vise::Host& host);

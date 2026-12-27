@@ -408,7 +408,8 @@ Absturzes.
   zeigt jeden Ständer und seine Läden
 - **Farben:** Alle Farben eines Teils teilen sich eine Kachel. Ein Farbrad in der Ecke der Kachel bedeutet, dass es
   weitere Farben gibt. Mit <kbd>V</kbd> (Controller: View) wechselst du zwischen ihnen. Die Zeile unter dem Namen
-  nennt die aktuelle Farbe
+  nennt die aktuelle Farbe und die Taste. Hast du die Taste in den Spieleinstellungen umgelegt, gilt sie auch für den
+  Mod. Auf der Menüseite **Controls** kannst du eine eigene Taste hinzufügen
 - **Kleiderschrank:** Gekaufte Teile werden mit dem Spielstand gespeichert und sind im Kleiderschrank und in Umkleiden
   verfügbar. Im Kleiderschrank hat jede Gruppe dafür ein eigenes Fach „ExtendedShops“, zum Beispiel unter Tops >
   Shirts
@@ -936,7 +937,7 @@ für einen Screenshot aus.
 | **Play as** | Als andere Figur der Story spielen: links die Liste mit Suche, rechts was sich ändert und was bleibt (siehe [Play as](#play-as)) |
 | **Shops** | Was die Shops verkaufen. **Everything in every shop** ist ein Schalter für alles, darunter einer für jede Art Shop. LB / RB (oder Tab) öffnet eine einzelne Art (Friseur, Tattoostudio, Nagelstudio, Kleidung): links ihre Kategorien, rechts die Tabs der Kategorie als Kacheln, rosa = jeder Shop verkauft alles davon, grau = jeder Shop hat sein eigenes Sortiment. Auch hier: gesperrte Styles, NPC-Styles, Styles der anderen Figur, Preise, Raster und Nummern der Kacheln, NPC-Kleidung und das Aussehen der Ständer |
 | **Settings** | Der Hauptschalter des Mods, wie viele Meldungen er zeigt und wo, Updates (melden, laden, aus), Sprache, Tastensymbole, Töne und Dunkelheit dieses Menüs, **Reset everything on every page** |
-| **Controls** | Die Kombinationen, die dieses Menü und den Zufalls-Look öffnen oder einen falschen Style im Shop melden: Zeile auswählen und die neuen Tasten drücken. Schalter für die Tasten in den Shops und, hinter einer Zeile, für die im Panel des Zufalls-Looks |
+| **Controls** | Die Kombinationen, die dieses Menü und den Zufalls-Look öffnen oder einen falschen Style im Shop melden: Zeile auswählen und die neuen Tasten drücken. Schalter für die Tasten in den Shops und, hinter einer Zeile, für die im Panel des Zufalls-Looks. **Next color or variant** nimmt eine eigene Taste, einen Buchstaben oder F1 bis F12 |
 | **Fit NPC styles** | Links: der Schalter Fit NPC styles und "When to fit" (On demand oder All in advance). Rechts: der Fortschritt, alle neu anpassen (bei All in advance) und die angepassten Dateien löschen |
 | **Styles** | Links: alle Styles des Mods oder eine Art abnehmen, ohne Shop. Rechts: NPC-Styles in die richtigen Tabs sortieren, gleich aussehende Styles finden, die Sortierung exportieren (siehe [Styles sortieren helfen](#sortieren-helfen)), den Zufalls-Look starten |
 | **Help** | **Report a problem on GitHub** (Logs als Zip, öffnet das Fehlerformular), **Repair invisible character**, die Anleitung, die Website; Version, Probleme dieser Sitzung, die Installationsprüfung, was gerade läuft; die neuesten Log-Zeilen, die Log-Dateien, Logs leeren; Mod-Info, Panel mit getragenen Styles, **Open the mod folder** |
@@ -1039,6 +1040,7 @@ an, `0` bedeutet aus. Änderungen an der Datei gelten ab dem nächsten Spielstar
 | Schlüssel | Standard | Bedeutung |
 |---|:---:|---|
 | `menu_key_mod`, `menu_key_vk` | 3, 77 | Die Tastenkombination, die das Menü des Mods überall im Spiel öffnet: die gehaltenen Tasten (0 Strg + Umschalt, 1 Strg + Alt, 2 Umschalt + Alt, 3 Strg, 4 Alt, 5 aus) und die gedrückte Taste (77 = M; ein Buchstabe oder F1 bis F12) |
+| `colour_key` | 0 | Eine eigene Taste für die nächste Farbe bei NPC-Kleidung oder die nächste Variante einer Frisur, zusätzlich zur Taste des Spiels (V): 0 keine, 65 bis 90 = A bis Z, 112 bis 123 = F1 bis F12. E, F, Q, R und T haben in den Shops eine Aufgabe und werden nicht angenommen |
 | `menu_pad` | right | Der Controller-Knopf, der das Menü des Mods öffnet, während `[Random] pad_hold` (R3) gehalten wird: `right`, `left`, `up`, `y`, `x` oder `none` |
 | `notifications` | 2 | Wie viele Meldungen der Mod zeigt: 0 keine, 1 nur Probleme, 2 Probleme und Aktionen. Die Meldung, dass angepasste Styles aus sind, erscheint immer in einem Fenster mit OK-Knopf |
 | `shop_notices` | 1 | Meldungen erscheinen im eigenen kleinen Fenster des Mods; `0`: in der Hinweisbox des Spiels |

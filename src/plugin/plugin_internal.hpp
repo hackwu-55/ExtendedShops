@@ -116,6 +116,8 @@ extshops::GuiPage random_panel_keys_page();
 bool controls_page_do(const extshops::GuiInput& in);
 void reset_controls();
 std::string random_key_text(); // "Ctrl + R", "" when off
+std::string colour_key_text(); // the player's own colour key, "" for the game's alone
+bool is_colour_key(int vk);    // a key the player may give the next colour: none a shop or the mod uses there
 std::string random_pad_text();
 std::string menu_combo_text(); // "Ctrl + M", the controller's combo when the keyboard's is off
 // The state and the logs on the Help page (plugin_log_pages.cpp): its rows, and what they do (true = handled)

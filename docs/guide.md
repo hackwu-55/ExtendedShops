@@ -395,7 +395,8 @@ stay on, and the message names the place of the crash.
   stores
 - **Colours:** all colours of a piece share one tile. A color wheel in the corner of the tile means that more colours
   are available. Press <kbd>V</kbd> (controller: View) to switch between them. The line under the name shows the
-  current colour
+  current colour and the key. If you gave the key another place in the game's settings, the mod uses that one. On the
+  menu page **Controls** you can add a key of your own
 - **Wardrobe:** bought pieces are saved with your game and are available in the wardrobe and in changing rooms. In the
   wardrobe, each group has a shelf named "ExtendedShops" for them, for example Tops > Shirts > ExtendedShops
 - **Stores:** by default every store sells all pieces for its racks. If you give the stores their own range on the
@@ -916,7 +917,7 @@ the menu for a screenshot.
 | **Play as** | Play as another character of the story: the list with a search on the left, what changes and what stays on the right (see [Play as](#play-as)) |
 | **Shops** | What the shops sell. **Everything in every shop** is one switch for all; below it one for each kind of shop. LB / RB (or Tab) opens a single kind (barber, tattoo studio, nail salon, clothing): its categories on the left, the tabs of the category as tiles on the right, pink = every shop sells all of it, grey = each shop has its own range. Also here: locked styles, NPC styles, the other character's styles, prices, tile grid and numbers, NPC clothing and the look of the racks |
 | **Settings** | The mod's main switch, how many messages it shows and where, updates (tell me, download, off), this menu's language, button symbols, sounds and shade, **Reset everything on every page** |
-| **Controls** | The combos that open this menu and Random look or report a wrong style in a shop: select a line and press the new keys. Switches for the keys in the shops and, behind a line, for those inside the Random look panel |
+| **Controls** | The combos that open this menu and Random look or report a wrong style in a shop: select a line and press the new keys. Switches for the keys in the shops and, behind a line, for those inside the Random look panel. **Next color or variant** takes a key of your own, a letter or F1 to F12 |
 | **Fit NPC styles** | Left: the switch Fit NPC styles and "When to fit" (On demand or All in advance). Right: the progress, fit all again (with All in advance) and delete the fitted files |
 | **Styles** | Left: take off all styles of the mod, or one kind, without a shop. Right: put NPC styles into the right tabs, find styles that look the same, export your sorting (see [Help sort the styles](#help-sorting)), start Random look |
 | **Help** | **Report a problem on GitHub** (logs as a zip, opens the bug report form), **Repair invisible character**, the guide, the website; version, problems of this session, the install check, what runs right now; the newest log lines, the log files, clearing them; mod info, worn styles panel, **Open the mod folder** |
@@ -1018,6 +1019,7 @@ means off. Changes to the file apply from the next game start.
 | Key | Default | Meaning |
 |---|:---:|---|
 | `menu_key_mod`, `menu_key_vk` | 3, 77 | The keyboard combo that opens the mod menu anywhere in the game: the keys to hold (0 Ctrl + Shift, 1 Ctrl + Alt, 2 Shift + Alt, 3 Ctrl, 4 Alt, 5 off) and the key to press (77 = M; a letter or F1 to F12) |
+| `colour_key` | 0 | A key of your own for the next color of NPC clothing or the next variant of a hairstyle, in addition to the game's key (V): 0 none, 65 to 90 = A to Z, 112 to 123 = F1 to F12. E, F, Q, R and T have a use in the shops and are not taken |
 | `menu_pad` | right | The controller button that opens the mod menu while `[Random] pad_hold` (R3) is held: `right`, `left`, `up`, `y`, `x` or `none` |
 | `notifications` | 2 | How many messages the mod shows: 0 none, 1 problems only, 2 problems and actions. The message that fitted styles are off is always shown in a window with an OK button |
 | `shop_notices` | 1 | Messages show in the mod's own small window; `0`: the game's hint box |

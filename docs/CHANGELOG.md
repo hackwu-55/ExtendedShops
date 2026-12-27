@@ -9,6 +9,20 @@ entry of their own: what they change waits under [Unreleased] for the next relea
 
 ## [Unreleased]
 
+### Mod Menu
+
+- <details><summary>Added a key of your own for the next color or hairstyle variant</summary>
+  <sub><i>Page Controls, "Next color or variant": a letter or F1 to F12. The line under the name shows your key beside
+  the game's.</i></sub>
+  </details>
+
+### Bug Fixes
+
+- **Shops**
+  - <details><summary>Fixed the color and variant key doing nothing when the game showed another key than V</summary>
+    <sub><i>The mod always used V, also when the key was changed in the game's settings.</i></sub>
+    </details>
+
 ## [1.3.4] - 2026-12-27
 
 ### Highlights

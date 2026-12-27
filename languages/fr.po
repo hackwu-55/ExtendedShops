@@ -604,6 +604,10 @@ msgid "{count} of {all} keys on"
 msgstr "{count} touches actives sur {all}"
 
 #: src/plugin/plugin_controls_page.cpp
+msgid "a key of the shop menu"
+msgstr "une touche du menu du magasin"
+
+#: src/plugin/plugin_controls_page.cpp
 msgid "Hold Ctrl, Alt or Shift + Ctrl / Alt and press a letter or F1 to F12"
 msgstr "Maintenez Ctrl, Alt ou Maj + Ctrl / Alt et appuyez sur une lettre ou F1 à F12"
 
@@ -614,6 +618,26 @@ msgstr "{keys} est déjà pris : {what}"
 #: src/plugin/plugin_controls_page.cpp
 msgid "{what} takes one of these: {names}"
 msgstr "{what} accepte l'un de ces choix : {names}"
+
+#: src/plugin/plugin_controls_page.cpp
+msgid "Press one letter or F1 to F12 alone, without Ctrl, Alt or Shift"
+msgstr "Appuyez sur une seule lettre ou sur F1 à F12, sans Ctrl, Alt ni Maj"
+
+#: src/plugin/plugin_controls_page.cpp
+msgid "The game's key"
+msgstr "Touche du jeu"
+
+#: src/plugin/plugin_controls_page.cpp
+msgid "Next color or variant"
+msgstr "Couleur ou variante suivante"
+
+#: src/plugin/plugin_controls_page.cpp
+msgid "Shows the next color of NPC clothing or the next variant of a hairstyle. The key the game shows under the name always works; here you can add one of your own."
+msgstr "Affiche la couleur suivante d'un vêtement de PNJ ou la variante suivante d'une coiffure. La touche que le jeu affiche sous le nom fonctionne toujours ; vous pouvez en ajouter une ici."
+
+#: src/plugin/plugin_controls_page.cpp
+msgid "Select, then press a letter or F1 to F12 alone. Delete: only the game's key."
+msgstr "Sélectionnez, puis appuyez sur une seule lettre ou sur F1 à F12. Suppr : seulement la touche du jeu."
 
 #: src/plugin/plugin_controls_page.cpp
 msgid ""

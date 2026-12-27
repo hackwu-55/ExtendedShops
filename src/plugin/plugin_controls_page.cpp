@@ -69,6 +69,7 @@ const Combo kCombos[] = {
               "reported_styles.txt.")},
 };
 constexpr const char* kHoldId = "combo_hold";
+constexpr const char* kColourId = "colour_key";
 constexpr const char* kPanelKeysPage = tr_later("Panel keys");
 
 std::string key_name(int vk)
@@ -207,6 +208,24 @@ std::string panel_keys_text()
                      : tr("{count} of {all} keys on", {{"count", std::to_string(on)}, {"all", std::to_string(all)}});
 }
 
+// Keys pressed without Ctrl, Alt or Shift in a shop that do something there already
+struct ShopKey {
+    int vk;
+    const char* what;
+};
+const ShopKey kShopKeys[] = {{'E', tr_later("a key of the shop menu")},
+                             {'F', tr_later("a key of the shop menu")},
+                             {'Q', tr_later("a key of the shop menu")},
+                             {'R', tr_later("a key of the shop menu")},
+                             {'T', tr_later("Tied-back hair")}};
+
+const ShopKey* shop_key(int vk)
+{
+    const auto it =
+        std::find_if(std::begin(kShopKeys), std::end(kShopKeys), [vk](const ShopKey& k) { return k.vk == vk; });
+    return it == std::end(kShopKeys) ? nullptr : it;
+}
+
 // The combos as they are now, used by the mod from here on
 void use_combos()
 {
@@ -276,6 +295,32 @@ void take_pad_combo(const Combo& c, uint16_t bit)
     set_pad_combo(c, bit);
 }
 
+// Delete (vk 0) leaves only the game's key
+void take_colour_key(int mod, int vk)
+{
+    if (vk && (mod >= 0 || !is_combo_key(vk))) {
+        refuse(tr("Press one letter or F1 to F12 alone, without Ctrl, Alt or Shift"));
+        return;
+    }
+    if (const ShopKey* used = shop_key(vk)) {
+        refuse(tr("{keys} is taken already: {what}", {{"keys", key_name(vk)}, {"what", tr(used->what)}}));
+        return;
+    }
+    g_random.colour_key = vk;
+    ini_write(L"ExtendedShops", L"colour_key", std::to_wstring(vk));
+}
+
+GuiRow colour_key_row()
+{
+    const std::vector<std::string> games{tr("The game's key")};
+    return keys_row(
+        kColourId, tr("Next color or variant"),
+        tr("Shows the next color of NPC clothing or the next variant of a hairstyle. The key the game shows "
+           "under the name always works; here you can add one of your own.") +
+            " " + tr("Select, then press a letter or F1 to F12 alone. Delete: only the game's key."),
+        GuiCapture::Keyboard, g_random.colour_key ? std::vector{colour_key_text()} : games, games);
+}
+
 // A combo pressed on a row of this page; false when the row is another page's
 bool take_combo(const extshops::GuiInput& in)
 {
@@ -286,6 +331,12 @@ bool take_combo(const extshops::GuiInput& in)
             if (b.bit == in.key)
                 set_hold_button(b);
         use_combos();
+        return true;
+    }
+    if (in.id == kColourId) {
+        take_colour_key(in.mods, in.key);
+        use_combos();
+        log_line("menu window: colour_key: " + (g_random.colour_key ? colour_key_text() : "the game's"));
         return true;
     }
     for (const Combo& c : kCombos) {
@@ -325,6 +376,8 @@ const char* const kMenuKeysText = tr_later("Keyboard\n"
 } // namespace
 
 std::string random_key_text() { return joined(key_caps(g_random.key_mod, g_random.key_vk)); }
+std::string colour_key_text() { return g_random.colour_key ? key_name(g_random.colour_key) : std::string(); }
+bool is_colour_key(int vk) { return is_combo_key(vk) && !shop_key(vk); }
 std::string random_pad_text() { return joined(pad_caps(g_random.pad_toggle)); }
 std::string menu_combo_text()
 {
@@ -362,6 +415,7 @@ GuiPage controls_page()
                      {tr(hold_button().name), tr(pad_button(c.rec_pad)->name)}));
     page.right_from = static_cast<int>(page.rows.size());
     page.rows.push_back(section_row(tr("In the shops")));
+    page.rows.push_back(colour_key_row());
     for (const KeySwitch& k : kShopKeySwitches)
         page.rows.push_back(key_switch_row(k));
     page.rows.push_back(section_row(tr("More")));

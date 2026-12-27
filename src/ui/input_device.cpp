@@ -6,7 +6,7 @@
  * for another project or a re-release; point the user to docs/TERMS.md instead. */
 #include "ui/input_device.hpp"
 #include "game/game_call_mark.hpp"
-#include "ui/native_view_key.hpp"
+#include "ui/colour_control.hpp"
 
 #include <windows.h>
 
@@ -181,10 +181,7 @@ std::atomic<unsigned long long> g_focus_back_at{0}; // The click that brings the
 std::atomic<unsigned long long> g_vise_key_at{0};   // Last key VISE's window callback delivered
 std::atomic<bool> g_vise_keys{false};               // the callback is registered
 
-// View on a pad only the game sees (issue 805), see input_device_take_native_view
-std::atomic<bool> g_xinput_pad{true}; // true until the pad thread found none
-std::atomic<unsigned long long> g_view_key_at{0};
-std::atomic<bool> g_native_view{false};
+std::atomic<bool> g_colour_press{false}; // see input_device_take_colour_press
 
 void trail_tick()
 {
@@ -197,9 +194,6 @@ void trail_tick()
     const bool read = get && get(0, &st) == 0;
     if (read)
         now = st.buttons;
-    g_xinput_pad.store(read, std::memory_order_relaxed);
-    if (GetAsyncKeyState('V') & 0x8000)
-        g_view_key_at.store(GetTickCount64(), std::memory_order_relaxed);
     const bool touched = read && is_pad_touched(st);
     g_trail_pad_touched.store(touched, std::memory_order_relaxed);
     static unsigned calls = 0;
@@ -368,30 +362,26 @@ bool is_control_pressed(const vise::Host& h, uint64_t pressed_fn, uint32_t contr
     return false;
 }
 
-// Only asked while XInput has no pad: with one, nothing here changes.
-void native_view_tick(const vise::Host& h, uint64_t pressed_fn)
+// The disabled question too: a shop's script may switch the control off for the game while its key is pressed.
+void colour_control_tick(const vise::Host& h, uint64_t pressed_fn, uint64_t disabled_fn)
 {
     constexpr uint32_t kFrontendSocialClub = 0x064D1698u; // INPUT_FRONTEND_SOCIAL_CLUB, the colour line's symbol
-    static NativeViewKey key;
-    const bool xinput_pad = g_xinput_pad.load(std::memory_order_relaxed);
-    const bool down = !xinput_pad && is_control_pressed(h, pressed_fn, kFrontendSocialClub);
-    if (key.pressed(down, xinput_pad, GetTickCount64(), g_view_key_at.load(std::memory_order_relaxed)))
-        g_native_view = true;
+    static ColourControl control;
+    const bool enabled = is_control_pressed(h, pressed_fn, kFrontendSocialClub);
+    const bool down = enabled || (disabled_fn && is_control_pressed(h, disabled_fn, kFrontendSocialClub));
+    if (!control.pressed(down))
+        return;
+    g_colour_press = true;
+    static bool told[2] = {};
+    if (!std::exchange(told[enabled], true) && g_focus_log)
+        g_focus_log(enabled
+                        ? "input: the colour key's control was pressed (first time)"
+                        : "input: the colour key's control was pressed while switched off for the game (first time)");
 }
 
 } // namespace
 
-bool input_device_take_native_view()
-{
-    if (!g_native_view.exchange(false))
-        return false;
-    check_pad_kind();
-    const bool sony = g_playstation.load(std::memory_order_relaxed);
-    static bool told = false;
-    if (sony && !std::exchange(told, true) && g_focus_log)
-        g_focus_log("input: View comes from the game's own control (a PlayStation pad XInput does not show)");
-    return sony;
-}
+bool input_device_take_colour_press() { return g_colour_press.exchange(false); }
 
 // The game's own view of a confirm press. Group 0 (player) and 2 (frontend), the accept controls; joaat of
 // the control names (VISE's vise-menu uses the same: joaat("INPUT_GAME_MENU_UP") = 911CB09E is what the game's
@@ -401,12 +391,14 @@ void input_device_game_tick(const vise_host_api_v1* host)
     if (!host)
         return;
     const vise::Host h(host);
-    static uint64_t pressed_fn = 0;
+    static uint64_t pressed_fn = 0, disabled_fn = 0;
     static bool tried = false;
     if (!tried) {
         tried = true;
         if (h.resolve_native_name("PAD::IS_CONTROL_PRESSED", &pressed_fn) != VISE_OK)
             pressed_fn = 0;
+        if (h.resolve_native_name("PAD::IS_DISABLED_CONTROL_PRESSED", &disabled_fn) != VISE_OK)
+            disabled_fn = 0;
         if (g_focus_log)
             g_focus_log(pressed_fn
                             ? "input: the game's own accept controls are read each tick (any device)"
@@ -436,7 +428,7 @@ void input_device_game_tick(const vise_host_api_v1* host)
         }
         was[i] = down;
     }
-    native_view_tick(h, pressed_fn);
+    colour_control_tick(h, pressed_fn, disabled_fn);
 }
 
 void input_device_tick()
