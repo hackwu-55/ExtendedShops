@@ -81,7 +81,7 @@ struct GuiRow {
     int card = 0;               // Cards: picked at first (the window keeps its own pick afterwards)
     bool focus = false;         // Info: the cursor stops on it although there is nothing to change (its help shows)
     bool headline = false;      // Text: one large line in the accent colour ("Update available!")
-    // Choice (dev.2592, 2026-12-19: a search field): while it is changed, typed letters and digits come as
+    // Choice (dev.2592, 2026-12-19: a search field): while it is changed, typed letters, digits, space and "_" come as
     // {id, kGuiTyped, "K"} and Backspace as {id, kGuiTyped, "\b"}; left / right still change it, A / B / Enter end it
     bool typing = false;
     // Pick (2026-12-19, PLAY AS: the character played now must stand out): drawn like the preset in use, a
@@ -153,7 +153,7 @@ constexpr const char* kGuiReset = "__reset";
 struct GuiInput {
     std::string id;
     int dir = 0;        // 0 select (A / Enter), -1 left, +1 right, kGuiTyped a typed key (in `text`)
-    std::string text{}; // kGuiTyped: the letter or digit (capital), "\b" for Backspace
+    std::string text{}; // kGuiTyped: the letter (capital), digit, space or "_", "\b" for Backspace
     // kGuiKeys: the virtual key or the pad button pressed (0 = switch the combo off) and, on the keyboard, the keys held
     // with it as [Random] key_mod (-1 = none or a set the mod has no combo for)
     int key = 0;

@@ -9,6 +9,7 @@
 // waits for the look, makes a new hidden ped of the character and compares body controls, height, and the head, eyes,
 // torso and legs drawn. One line each in dev\play_as_body.txt; at the end the lead plays as before.
 #include "styles/kept_styles_internal.hpp"
+#include "styles/play_as_crowd.hpp"
 
 #include "dev/dev_triggers.hpp"
 #include "dev/test_peds.hpp"
@@ -65,7 +66,8 @@ void write_line(const std::string& line, bool first = false)
     log("dev: body check: %s", line.c_str());
 }
 
-// "all", "some N" (N spread over the list) or 64-bit model hashes; empty: no request.
+// "all", "some N" (N spread over the list), "crowd N" (N spread over the crowd) or 64-bit model hashes; empty: no
+// request.
 std::vector<std::string> take_request()
 {
     std::vector<std::string> words;
@@ -91,8 +93,14 @@ std::vector<PlayAsPerson> people_asked_for(const std::vector<std::string>& words
             of_the_leads_body.push_back(p);
     if (words[0] == "all")
         return of_the_leads_body;
+    if (words[0] == "crowd") {
+        of_the_leads_body.clear();
+        for (const CrowdModel& c : kPlayAsCrowd)
+            if (c.female == is_lucia_model(model))
+                of_the_leads_body.push_back({c.model, c.label, c.female, true});
+    }
     std::vector<PlayAsPerson> asked;
-    if (words[0] == "some") {
+    if (words[0] == "some" || words[0] == "crowd") {
         const size_t wanted = words.size() > 1 ? std::strtoul(words[1].c_str(), nullptr, 10) : 20;
         const size_t count = std::min(std::max<size_t>(wanted, 1), of_the_leads_body.size());
         for (size_t i = 0; i < count; ++i)
@@ -208,6 +216,18 @@ void reading_step(const vise::Host& host, EntityHandle player, uint64_t now)
         tell_result(host, now);
 }
 
+// One of the crowd: every new ped of its model is someone else, so the lead is compared with what was read at the pick.
+void check_against_what_was_read(const vise::Host& host, EntityHandle player, uint64_t now)
+{
+    BodyCheck& c = g_check;
+    c.lead = read_body(player);
+    c.theirs = play_as_learnt_body(c.model);
+    c.difference = compare_bodies(c.lead, c.theirs);
+    c.against_one = c.difference.off.size();
+    c.kits = learnt_kits_not_drawn(player, c.model);
+    tell_result(host, now);
+}
+
 void start(uint32_t model, uint64_t now)
 {
     const std::vector<std::string> words = take_request();
@@ -265,6 +285,10 @@ void play_as_body_check_tick(const vise::Host& host, EntityHandle player, uint32
             next_person(host, "NOT READ", "the character's look did not go on within a minute", now);
         } else if (now - c.busy_at >= kCalmMs) {
             remove_test_peds(host); // only forgets finished entries
+            if (crowd_model(c.people[c.next].model)) {
+                check_against_what_was_read(host, player, now);
+                return;
+            }
             c.step = Step::Spawning;
             c.since = now;
         }

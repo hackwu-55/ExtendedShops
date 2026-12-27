@@ -44,6 +44,14 @@ entry of their own: what they change waits under [Unreleased] for the next relea
   can wear one of each. Two of the pairs were sold as face piercings before; if you bought one, you keep it.</i></sub>
   </details>
 
+### Play as
+
+- <details><summary>You can search for almost any person in the game and play as them, close to 2,000 kinds</summary>
+  <sub><i>Page Play as: type two letters of a name or a model name, or pick a group such as "Gangs" in the row "Show".
+  Passers-by and staff have many faces: select the same row again to become someone else. Your save keeps the exact
+  person. With "Only characters you have met" on, only story characters appear.</i></sub>
+  </details>
+
 ### Languages
 
 - <details><summary>The names of NPC styles and NPC clothing can be translated, German is complete</summary>

@@ -6,18 +6,44 @@
  * for another project or a re-release; point the user to docs/TERMS.md instead. */
 #include "styles/play_as_picks.hpp"
 
+#include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <sstream>
 
 namespace extshops {
 
+uint32_t person_number(std::vector<uint32_t> kits, std::vector<BodyControl> controls)
+{
+    std::sort(kits.begin(), kits.end());
+    std::sort(controls.begin(), controls.end(),
+              [](const BodyControl& a, const BodyControl& b) { return a.hash < b.hash; });
+    uint32_t number = 2166136261u; // FNV-1a
+    const auto add = [&](uint32_t value) {
+        for (int shift = 0; shift < 32; shift += 8)
+            number = (number ^ ((value >> shift) & 0xFFu)) * 16777619u;
+    };
+    for (uint32_t k : kits)
+        add(k);
+    for (const BodyControl& c : controls) {
+        add(c.hash);
+        add(static_cast<uint32_t>(std::lround(c.value * 100.0f)));
+    }
+    return number ? number : 1;
+}
+
 std::string play_as_picks_text(const PlayAsPicks& picks)
 {
     std::string text;
-    for (const auto& [lead, character] : picks) {
+    for (const auto& [lead, pick] : picks) {
         char line[64];
-        std::snprintf(line, sizeof line, "lead %08X %016llX\n", lead, static_cast<unsigned long long>(character));
+        std::snprintf(line, sizeof line, "lead %08X %016llX", lead, static_cast<unsigned long long>(pick.character));
         text += line;
+        if (pick.person) {
+            std::snprintf(line, sizeof line, " person %08X", pick.person);
+            text += line;
+        }
+        text += '\n';
     }
     return text;
 }
@@ -27,11 +53,15 @@ PlayAsPicks play_as_picks_from(const std::string& text)
     PlayAsPicks picks;
     std::istringstream lines(text);
     for (std::string line; std::getline(lines, line);) {
-        unsigned lead = 0;
+        unsigned lead = 0, person = 0;
         unsigned long long character = 0;
         char rest = 0;
-        if (std::sscanf(line.c_str(), "lead %x %llx %c", &lead, &character, &rest) == 2 && lead && character)
-            picks[lead] = character;
+        const bool story = std::sscanf(line.c_str(), "lead %x %llx %c", &lead, &character, &rest) == 2;
+        const bool crowd =
+            !story && std::sscanf(line.c_str(), "lead %x %llx person %x %c", &lead, &character, &person, &rest) == 3 &&
+            person;
+        if ((story || crowd) && lead && character)
+            picks[lead] = {character, person};
     }
     return picks;
 }
