@@ -63,7 +63,8 @@ works inside. The [README](../README.md) is the short version. The
 |---|---|---|
 | **Larp More Better** | Yes, 0.9.1 with VISE 1.1.0 | Version 0.9 loads mods from the folder with `larp.exe`, earlier versions from `bin`. Run the setup again after you update from an earlier version. The row in the pause menu needs VISE 1.1.0 or newer |
 | **LarpCity** | Yes, v1.4-rc.1, last with ExtendedShops 1.3.0 | Mods are in the `bin` folder. The mod stands still while the pause menu is open, so its menu can open a moment later when you choose it there |
-| **Vodka** | No longer, last 0.7.6 with ExtendedShops 1.3.2 | Mods are beside `vodka.exe`. Forks of Vodka are untested |
+| **Vodka Continued** | Yes, 1.1.2 with VISE 1.1.0 and ExtendedShops 1.3.4 | It continues the discontinued Vodka. Mods are in the folder with `vodka-continued.exe` |
+| **Vodka** | No longer, last 0.7.6 with ExtendedShops 1.3.2 | Mods are beside `vodka.exe`. Other forks of Vodka are untested |
 | **Anachronic** and others based on **Hustler** | No | They need ExtendedShops 1.3.3 and VISE 1.0.0 or newer |
 | **Coroq**, **Kelvaroq** | No | VISE is a script hook in a folder of its own there. Unpack the VISE-Kelvaroq download and add its `vise_kelvaroq_hook.dll` on the runner's Mods tab, then pick that folder in the setup. The setup does not install or update VISE there |
 | **PengVIn** (Linux) | No | The [port for PengVIn](https://git.gtahub.st/pengvin-community/pengvin-community-mods) is made by its community. Please report problems with it there |

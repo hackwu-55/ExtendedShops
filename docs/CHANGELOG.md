@@ -46,6 +46,10 @@ entry of their own: what they change waits under [Unreleased] for the next relea
   the game's.</i></sub>
   </details>
 
+### Updates and Setup
+
+- The Setup shows Vodka Continued as tested
+
 ### Bug Fixes
 
 - **General**

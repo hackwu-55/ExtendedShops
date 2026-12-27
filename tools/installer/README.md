@@ -11,7 +11,7 @@ each with a line about a feature (click for the next one, the mouse on it holds 
 2. **Folder**: runner folders found on this PC, with a tick box each (more than one can be ticked), plus
    "Add folder" for any other folder and "Search again". Rows are compact (name, Tested/Untested, installed version,
    VISE); **Show details** (top right above the list) adds where the saves are and the whole path (Set or Change save folder is in every row). Each row shows the runner, its path, its VISE version
-   (or "No VISE" / "needs 0.9.8"), the installed ExtendedShops version, "Tested" (Larp More Better, LarpCity, Vodka: `tested = yes`
+   (or "No VISE" / "needs 0.9.8"), the installed ExtendedShops version, "Tested" (Larp More Better, LarpCity, Vodka, Vodka Continued: `tested = yes`
    in runners.ini) or "Untested" (other larp forks), "No saves found" and whether the runner is running.
    When a ticked folder lacks VISE 0.9.8+, a tick box (on by default) installs it too. A VISE older than the newest
    on GitHub shows "<newest> is out" next to its version.

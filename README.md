@@ -18,7 +18,7 @@
   <a href="docs/TERMS.md"><img src="https://img.shields.io/badge/license-PolyForm%20Strict%201.0.0-8a5cff?style=for-the-badge" alt="License: PolyForm Strict 1.0.0, source available"></a>
   <br>
   <img src="https://img.shields.io/badge/GTA%20VI-1.0.2.1-1f1f2e?style=for-the-badge" alt="GTA VI 1.0.2.1">
-  <img src="https://img.shields.io/badge/tested%20on-Larp%20More%20Better%20%7C%20LarpCity-1f1f2e?style=for-the-badge" alt="Tested on Larp More Better and LarpCity">
+  <img src="https://img.shields.io/badge/tested%20on-Larp%20More%20Better%20%7C%20LarpCity%20%7C%20Vodka%20Continued-1f1f2e?style=for-the-badge" alt="Tested on Larp More Better, LarpCity and Vodka Continued">
   <a href="https://github.com/letilav0/VISE"><img src="https://img.shields.io/badge/VISE-0.9.8%2B-1f1f2e?style=for-the-badge" alt="VISE 0.9.8 or newer"></a>
 </p>
 
@@ -84,7 +84,7 @@ The full list is in the [changelog](docs/CHANGELOG.md).
 | You need | |
 |---|---|
 | **Game** | GTA VI build 1.0.2.1. The mod does not work on other builds. Single player only |
-| **Runner** | A larp-based runner. Tested on Larp More Better 0.9.1 and LarpCity v1.4-rc.1, others are untested. [What to know about each runner](https://github.com/iMex6K/ExtendedShops/wiki/Installation#runners) |
+| **Runner** | A larp-based runner. Tested on Larp More Better 0.9.1, LarpCity v1.4-rc.1 and Vodka Continued 1.1.2, others are untested. [What to know about each runner](https://github.com/iMex6K/ExtendedShops/wiki/Installation#runners) |
 | **VISE** | 0.9.8 or newer (1.1.0 for the pause menu row on Larp More Better 0.9); the setup can install it |
 | **Other mod loaders** | Only VISE is tested. ViceHook (Kerosene) and others are used at your own risk and can cause bugs |
 
