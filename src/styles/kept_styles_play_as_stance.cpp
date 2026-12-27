@@ -346,6 +346,25 @@ std::string way_text(const PointerPath& path)
     return text;
 }
 
+// What each block of the way is: the offset of its first pointer in the game's image (a class of the game has its table
+// of functions there), "-" for a block that starts with something else.
+std::string kinds_text(const PointerPath& way)
+{
+    const uintptr_t image = find_game_image();
+    const uintptr_t size = image ? image_size_at(image) : 0;
+    std::string text;
+    for (size_t i = 0; i < way.count; ++i) {
+        uintptr_t first = 0;
+        if (readable_now(way.steps[i].to, sizeof first))
+            std::memcpy(&first, way.steps[i].to, sizeof first);
+        char part[24] = " -";
+        if (first >= image && first - image < size)
+            std::snprintf(part, sizeof part, " %llX", static_cast<unsigned long long>(first - image));
+        text += part;
+    }
+    return text;
+}
+
 float* probe_place(const Place& place)
 {
     const uint8_t* const block = place.in.path.followed(game_ped_object(g_probe.ped)).end();
@@ -365,9 +384,10 @@ void probe_list()
         const float* const at = probe_place(place);
         if (at)
             std::memcpy(&v, at, sizeof v);
-        log("dev: stance: place %zu = %.4f at %s+%llX%s", i, double(v), way_text(place.in.path).c_str(),
+        const PointerPath way = place.in.path.followed(game_ped_object(g_probe.ped));
+        log("dev: stance: place %zu = %.4f at %s+%llX%s kinds%s", i, double(v), way_text(place.in.path).c_str(),
             static_cast<unsigned long long>(reinterpret_cast<const uint8_t*>(place.at) - place.in.block),
-            at ? "" : " (its way has ended)");
+            at ? "" : " (its way has ended)", kinds_text(way).c_str());
     }
 }
 
