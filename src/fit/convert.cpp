@@ -21,6 +21,7 @@
 #include "fit/body_fit.hpp"
 #include "fit/copies.hpp"
 #include "fit/face_sets.hpp"
+#include "fit/strand_list.hpp"
 #include "styles/kept_styles.hpp"
 #include "ui/notify.hpp"
 #include "ui/overlay_toast.hpp"
@@ -30,6 +31,7 @@
 #include <algorithm>
 #include <atomic>
 #include <cstdio>
+#include <iterator>
 #include <mutex>
 #include <set>
 #include <unordered_map>
@@ -70,11 +72,18 @@ bool g_want_unserved = false; // wanted lines were written and no run has read t
 long long g_prio_served = 0;  // bytes of convert_priority.txt a finished run of this session has fitted
 SafeMutex g_want_mutex;
 std::vector<uint64_t> g_wanted; // models wanted on demand, not written yet (g_want_mutex)
+std::vector<uint64_t> g_first;  // the open tile's models, asked for before: they go to the front (g_want_mutex)
+std::vector<uint64_t> g_open_tile_models; // those of the last tile looked at (g_want_mutex)
+std::atomic<uint64_t> g_got_on_ms{0};     // when the converter last had one more model done
 // 1.2.2: models wanted for another mod's face the played lead wears (fit/face_sets.cpp), with the face they were asked
 // for this session (g_want_mutex)
 std::vector<uint64_t> g_face_wanted;
 std::set<std::pair<uint32_t, uint64_t>> g_face_asked;
-std::unordered_set<uint64_t> g_asked; // models written to convert_priority.txt this session (g_want_mutex)
+// models written to convert_priority.txt this session -> when (GetTickCount64, g_want_mutex)
+std::unordered_map<uint64_t, uint64_t> g_asked;
+// the strand parts named with them; a model asked for before the game had its data is asked for again with its parts
+std::unordered_set<uint64_t> g_parts_asked;
+std::atomic<uint64_t> g_served_ms{0};                   // the converter went through every model asked for up to then
 std::unordered_map<uint64_t, int> g_model_kind_of_hash; // listed model -> kind (filled at the configure)
 std::atomic<bool> g_game_known{false};                  // g_game is set (read by convert_want_kit on any thread)
 long long g_resume_prio_from = 0; // the next full run goes on in this session: the lines it need not read again
@@ -448,6 +457,9 @@ void convert_configure(const std::wstring& dir, const std::wstring& ini, uintptr
         }
         fclose(f);
     }
+    // Without the list no style counts as made for the other body: no tile says so and no run ever starts
+    if (g_model_body.empty())
+        log_error(LogArea::Convert, "CONV-E04", "convert_models.txt is missing or empty: no style can be fitted");
     if (!g_game_mutex)
         g_game_mutex = CreateMutexW(nullptr, FALSE, kGameMutex);
     DeleteFileW((g_dir + kHoldFile).c_str()); // left by a crash in a shop: a run must not stop for it
@@ -766,22 +778,10 @@ bool esconvert_running_elsewhere()
     }
     return false;
 }
-// The lines of converted.txt that body_fit does not have yet (end of a run: no reload of the whole list,
-// so worn styles are not all taken off and on again)
-// `with_copies`: the per-character copies too (they came with the end of the run, not through convert_live.txt)
-static void merge_converted_list(bool with_copies = false)
-{
-    FILE* f = _wfopen((g_dir + L"converted.txt").c_str(), L"r");
-    if (!f)
-        return;
-    std::vector<std::string> lines;
-    char line[512];
-    while (fgets(line, sizeof line, f))
-        if (!strncmp(line, "replace", 7) || (with_copies && !strncmp(line, "copy", 4)))
-            lines.emplace_back(line);
-    fclose(f);
-    body_fit_add_lines_later(std::move(lines), false);
-}
+// The end of a run: every line of converted.txt goes to body_fit, which leaves out what it has already (no reload of
+// the whole list, so worn styles are not all taken off and on again). A run of one style writes convert_live.txt and
+// removes it within 0.1 s, so live_tail may never have seen its copies (2026-12-26: a bought beard stayed off).
+static void merge_converted_list() { body_fit_add_lines_later(converted_list_lines(g_dir), false); }
 // Parts become fitted one by one while esconvert runs (convert_live.txt, complete lines only)
 static void live_tail()
 {
@@ -862,7 +862,25 @@ static void convert_priority_models_soon()
     }
 }
 
-bool convert_want_kit(uint32_t kit)
+bool convert_can_fit(uint32_t kit)
+{
+    if (!body_fit_on() || !g_game_known.load())
+        return false;
+    const std::vector<uint64_t> models = body_fit_kit_models(kit);
+    return std::any_of(models.begin(), models.end(), [](uint64_t m) {
+        const auto k = g_model_kind_of_hash.find(m);
+        return k != g_model_kind_of_hash.end() && g_want[k->second];
+    });
+}
+
+static bool has_parts_not_asked(uint64_t model)
+{
+    const std::vector<uint64_t> parts = copies_strand_parts(model); // before the lock: it asks the game
+    std::lock_guard<SafeMutex> g(g_want_mutex);
+    return std::any_of(parts.begin(), parts.end(), [](uint64_t part) { return !g_parts_asked.count(part); });
+}
+
+bool convert_want_kit(uint32_t kit, bool looked_at)
 {
     if (!body_fit_on() || !g_game_known.load())
         return false;
@@ -870,15 +888,32 @@ bool convert_want_kit(uint32_t kit)
     // fitted to the lead's own face, not yet to the face another mod gave the lead (1.2.2: as needed for faces too)
     const std::vector<uint64_t> face_models = models.empty() ? body_fit_unfitted_face_models(kit) : models;
     const uint32_t face = models.empty() && !face_models.empty() ? face_sets_worn_head() : 0;
+    std::unordered_set<uint64_t> with_new_parts;
+    std::copy_if(models.begin(), models.end(), std::inserter(with_new_parts, with_new_parts.end()),
+                 has_parts_not_asked);
     bool any = false;
     std::lock_guard<SafeMutex> g(g_want_mutex);
+    const bool newly_open = looked_at && !models.empty() && models != g_open_tile_models;
+    if (newly_open)
+        g_open_tile_models = models;
     for (uint64_t m : models) {
         const auto k = g_model_kind_of_hash.find(m);
         if (k == g_model_kind_of_hash.end() || !g_want[k->second])
             continue;
         any = true;
-        if (!g_asked.count(m) && std::find(g_wanted.begin(), g_wanted.end(), m) == g_wanted.end())
-            g_wanted.push_back(m);
+        if (const auto asked = g_asked.find(m); asked != g_asked.end() && !with_new_parts.count(m)) {
+            // a whole page of tiles can be before it (2026-12-26: the open tile waited 45 s)
+            if (newly_open && asked->second > g_served_ms.load())
+                g_first.push_back(m);
+            continue;
+        }
+        // the converter takes the last line first
+        const auto at = std::find(g_wanted.begin(), g_wanted.end(), m);
+        if (at != g_wanted.end() && !looked_at)
+            continue;
+        if (at != g_wanted.end())
+            g_wanted.erase(at);
+        g_wanted.insert(looked_at ? g_wanted.end() : g_wanted.begin(), m);
     }
     if (face)
         for (uint64_t m : face_models) {
@@ -890,6 +925,23 @@ bool convert_want_kit(uint32_t kit)
                 g_face_wanted.push_back(m);
         }
     return any;
+}
+
+bool convert_kit_is_awaited(uint32_t kit)
+{
+    const std::vector<uint64_t> models = body_fit_unfitted_models(kit);
+    const uint32_t face = models.empty() ? face_sets_worn_head() : 0;
+    const std::vector<uint64_t> face_models = face ? body_fit_unfitted_face_models(kit) : std::vector<uint64_t>{};
+    const uint64_t served = g_served_ms.load();
+    std::lock_guard<SafeMutex> g(g_want_mutex);
+    return std::any_of(models.begin(), models.end(),
+                       [&](uint64_t m) {
+                           const auto asked = g_asked.find(m);
+                           return (asked != g_asked.end() && asked->second > served) ||
+                                  std::find(g_wanted.begin(), g_wanted.end(), m) != g_wanted.end();
+                       }) ||
+           std::any_of(face_models.begin(), face_models.end(),
+                       [&](uint64_t m) { return g_face_asked.count({face, m}) != 0; });
 }
 
 // The player is in a shop menu: convert_hold.txt is written every 2 s (esconvert takes an older one for a crash's
@@ -914,28 +966,43 @@ static void keep_hold_file()
 }
 
 // The models wanted since the last tick go to convert_priority.txt (kit 0: fitted the normal way) and a run reads them
+uint64_t convert_got_on_ms() { return g_got_on_ms.load(); }
 static void write_wanted_models()
 {
-    std::vector<uint64_t> wanted, for_face;
+    std::vector<uint64_t> wanted, for_face, first;
     {
         std::lock_guard<SafeMutex> g(g_want_mutex);
         wanted.swap(g_wanted);
         for_face.swap(g_face_wanted);
+        first.swap(g_first);
         for (uint64_t m : wanted)
-            g_asked.insert(m);
+            g_asked[m] = GetTickCount64();
     }
     if (!for_face.empty())
         face_sets_fit_on_demand(for_face);
-    if (wanted.empty()) {
+    std::vector<std::string> lines;
+    for (uint64_t m : wanted) {
+        const std::vector<uint64_t> parts = copies_strand_parts(m);
+        lines.push_back(priority_line(m, 0, parts));
+        std::lock_guard<SafeMutex> g(g_want_mutex);
+        g_parts_asked.insert(parts.begin(), parts.end());
+    }
+    if (!g_proc)
+        first.clear(); // no queue to change
+    if (wanted.empty() && first.empty()) {
         if (g_want_unserved && !g_proc && !esconvert_running_elsewhere())
             convert_priority_models_soon(); // no run could start when they were written (another esconvert ran)
         return;
     }
     if (FILE* f = _wfopen((g_dir + L"convert_priority.txt").c_str(), L"a")) {
-        for (uint64_t m : wanted)
-            fprintf(f, "%016llX %08X\n", static_cast<unsigned long long>(m), 0u);
+        for (const std::string& line : lines)
+            fputs(line.c_str(), f);
+        for (uint64_t m : first)
+            fprintf(f, "%016llX %08X first\n", static_cast<unsigned long long>(m), 0u);
         fclose(f);
     }
+    if (wanted.empty())
+        return;
     log("on demand: " + std::to_string(wanted.size()) + " models of styles worn or looked at are fitted next");
     const bool had_run = g_proc != nullptr;
     g_want_unserved = true;
@@ -965,7 +1032,7 @@ static void convert_missing_files_again()
         return;
     if (FILE* f = _wfopen((g_dir + L"convert_priority.txt").c_str(), L"a")) {
         for (uint64_t m : models)
-            fprintf(f, "%016llX %08X\n", (unsigned long long)m, 0u);
+            fputs(priority_line(m, 0, copies_strand_parts(m)).c_str(), f);
         fclose(f);
     }
     log(std::to_string(models.size()) + " models whose converted file was missing or empty are converted again");
@@ -1018,7 +1085,7 @@ static void report_style()
     }
     if (FILE* f = _wfopen((g_dir + L"convert_priority.txt").c_str(), L"a")) {
         for (uint64_t m : models)
-            fprintf(f, "%016llX %08X\n", (unsigned long long)m, kits[0]);
+            fputs(priority_line(m, kits[0], copies_strand_parts(m)).c_str(), f);
         fclose(f);
     }
     if (FILE* f = _wfopen((g_dir + L"reported_styles.txt").c_str(), L"a")) {
@@ -1242,9 +1309,34 @@ static bool restart_stuck_run(bool have, const ConvertProgress& p)
     return true;
 }
 
+// Styles are waited for at an open shop tile: what they need goes to the converter at once and its lines come in as they
+// are written, not at the next full second (2026-12-26: up to 3 s of every wait were the mod's own).
+static void serve_shop_tiles(double dt)
+{
+    static double since = 0.0;
+    if ((since += dt) < 0.1 || !g_holding)
+        return;
+    since = 0.0;
+    write_wanted_models();
+    if (!g_proc || !g_only)
+        return;
+    ConvertProgress p;
+    const uint64_t now = GetTickCount64();
+    const bool have = read_convert_progress(g_dir, p);
+    const bool idle = have && p.state == "waiting";
+    static unsigned done = 0;
+    if (have && std::exchange(done, p.done) != p.done)
+        g_got_on_ms = now;
+    live_tail(); // after the look at the progress: what the converter was done with then is in
+    constexpr uint64_t kReadsWithinMs = 2000; // it looks at the list every 150 ms while it waits
+    if (idle && now > kReadsWithinMs)
+        g_served_ms = now - kReadsWithinMs;
+}
+
 void convert_tick(double dt)
 {
     g_since_start += dt;
+    serve_shop_tiles(dt);
     if ((g_poll += dt) < 1.0)
         return;
     g_poll = 0.0;
@@ -1366,6 +1458,12 @@ void convert_tick(double dt)
             start_priority_run();
         return;
     }
+    if (code == 0 && read_convert_progress(g_dir, p) && p.list_read) {
+        // what it read is fitted, also what came while it ran; done once more it held up every style asked for next
+        // (2026-12-26: 47 models a second time)
+        g_prio_served = static_cast<long long>(p.list_read);
+        g_prio_pending = file_bytes(g_dir + L"convert_priority.txt") > g_prio_served;
+    }
     if (code == 0 && !g_prio_pending) {
         if (const std::string tidy = compact_priority_list(g_dir); !tidy.empty())
             log(tidy);
@@ -1377,7 +1475,9 @@ void convert_tick(double dt)
         const bool copies_run = std::exchange(g_copies_run, false);
         if (copies_run && code == 0)
             ini_set(L"close_up_copies", L"done");
-        merge_converted_list(copies_run);
+        merge_converted_list();
+        if (!g_prio_pending)
+            g_served_ms = GetTickCount64(); // also after an error: nothing fits them any more
         if (was_report)
             overlay_show(tr("Reported style fitted"), tr("It takes the new shape in a moment"), 5.0f, kProgressKey,
                          OverlayTone::Done);

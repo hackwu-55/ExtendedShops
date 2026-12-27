@@ -22,6 +22,7 @@
 #include "game/frontend_sound.hpp"
 #include "game/mod_files.hpp"
 #include "game/other_mods.hpp"
+#include "game/own_save_writer.hpp"
 #include "game/play_stats.hpp"
 #include "game/process_end.hpp"
 #include "plugin/folder_migration.hpp"
@@ -41,6 +42,7 @@
 #include "ui/folder_pick.hpp"
 #include "ui/menu_sound.hpp"
 #include "ui/own_tones.hpp"
+#include "ui/pad_press.hpp"
 
 #include <algorithm>
 #include <iterator>
@@ -48,7 +50,7 @@
 namespace es_plugin {
 
 // The version. The release workflow and the installer read it from this line.
-constexpr const char* kVersion = "1.3.2";
+constexpr const char* kVersion = "1.3.3";
 
 std::string g_mod_name = "ExtendedShops", g_removed_text;
 
@@ -732,6 +734,7 @@ void VISE_CALL on_tick(void*, double dt)
 {
     const extshops::RuleSettings& s = g_rules.settings();
     extshops::log_tick(dt);
+    extshops::install_hooks_of_the_first_tick();
     extshops::start_watch_tick();
     extshops::hook_times_tick(dt, &log_dev); // before the timer below: this tick is in the next second's line
     const extshops::HookTimer timer(extshops::Timed::Tick);
@@ -905,8 +908,8 @@ std::string barber_hair_tile_text()
     return extshops::load_text(g_ini, L"remove_tile", kText);
 }
 
-// [ExtendedShops] shop_grid: the style shops' tiles as a grid of 3 columns that scrolls down, or 0 for the game's one
-// row. Five columns lost Up/Down across pages and after a category switch (the game's wrap panel makes only about 17
+// [ExtendedShops] shop_grid: the tiles of the shops the mod fills (shop/shop_menu_kind.hpp) as a grid of 3 columns,
+// or 0 for the game's one row. Five columns lost Up/Down across pages and after a category switch (the game's wrap panel makes only about 17
 // tiles), so any other number is the 3-column grid (12-20); [Developer] tile_grid_width can still try 1200.
 // Read at the start: the menu's layout is changed for the whole session.
 int shop_grid_columns()
@@ -1391,6 +1394,25 @@ bool is_new_install_ini(const std::wstring& ini)
     return true;
 }
 
+// VISE looked for the game's image before it loaded the mod: its address saves the mod's own search.
+void take_game_image_from_vise(const vise::Host& h)
+{
+    vise_target_image_info_v1 image{};
+    if (h.target_image(&image) == VISE_OK && image.build.data)
+        extshops::use_game_image_of_vise(image.base_address, {image.build.data, image.build.len});
+}
+
+std::string describe_game_image()
+{
+    if (!g_image_base)
+        return "NOT 1.0.2.1: the mod stays off";
+    const uint32_t size = extshops::image_size_at(g_image_base);
+    std::string text = "1.0.2.1 (the build the mod is made for)";
+    if (size > extshops::kImageSize1021)
+        text += ", " + std::to_string(size - extshops::kImageSize1021) + " bytes of the runner's own behind it";
+    return text;
+}
+
 // The session's header in ExtendedShops.log: what a bug report needs to know first.
 void write_log_header(const vise_host_api_v1* host, const extshops::RuleSettings& s)
 {
@@ -1405,7 +1427,7 @@ void write_log_header(const vise_host_api_v1* host, const extshops::RuleSettings
         {"mod", std::string("ExtendedShops ") + kVersion + (g_hot_reloaded ? " (hot reload)" : "")},
         {"runner", extshops::narrow(exe)},
         {"VISE ABI", std::to_string(host->abi_major) + "." + std::to_string(host->abi_minor)},
-        {"game", g_image_base ? "1.0.2.1 (the build the mod is made for)" : "NOT 1.0.2.1: the mod stays off"},
+        {"game", describe_game_image()},
         {"character", "written as soon as the game says (line \"played character\")"},
         {"log", std::string("level ") + extshops::log_level_name(ls.level) + (s.developer ? ", developer=1" : "") +
                     "; areas in plugins\\ExtendedShops\\logs, codes in docs/logging.md"},
@@ -1445,6 +1467,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info)
     if (!host || host->abi_major != VISE_ABI_MAJOR || host->abi_minor < 1)
         return VISE_ERR_ABI_MISMATCH;
     g_host = host;
+    take_game_image_from_vise(h);
 
     g_dir = plugin_directory();
     CreateDirectoryW(g_dir.c_str(), nullptr);
@@ -1543,6 +1566,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info)
     configure_menu_sounds(s);
     start_update_check();
     start_install_check();
+    extshops::own_save_writer_start(g_image_base);
     const extshops::HookReport r = extshops::install_hooks(g_image_base, g_rules, &log_shop);
     extshops::start_watch_begin();
     extshops::wide_trace_arm_focus(g_dir);
@@ -1588,6 +1612,8 @@ VISE_PLUGIN_SHUTDOWN(const vise_host_api_v1* host)
     hand_over_to_next_copy(); // after the tick is gone: nothing changes the state any more
     extshops::play_stats_save();
     extshops::kept_styles_shutdown();
+    extshops::own_save_writer_stop();
+    extshops::pad_release();
     extshops::npc_outfits_shutdown(); // the next copy gives the held outfits back (hot reload)
     extshops::convert_shutdown();
     extshops::stop_own_tones();

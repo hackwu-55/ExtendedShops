@@ -23,7 +23,8 @@ RECT game_client_area();
 bool grab_screen_area(const RECT& area, std::vector<uint8_t>& bgra);
 
 // While it lives, this thread's window sizes and screen reads are in the screen's own pixels, not scaled by the
-// Windows display scale; for a picture of the window cut out by where the game projects a point (0..1 each way).
+// Windows display scale. The threads of the mod's own windows hold one for their whole life: a window made meanwhile is
+// shown pixel by pixel, never stretched by Windows.
 class ScreenPixelScope {
 public:
     ScreenPixelScope();
@@ -38,7 +39,8 @@ private:
 // The game window's dots per inch (96 = 100 % display scale; 0 when Windows cannot say).
 unsigned game_window_dpi();
 
-// A key the mod presses for the player (the tile hops). The game samples keys per frame, so the key is held and
+// An arrow the mod presses for the player (the tile hops): the D-pad's for a player with a pad (ui/pad_press.hpp), else
+// the key. The game samples keys per frame, so the key is held and
 // released 40 ms later: call release_tick() every tick. Nothing is pressed while another program is in front.
 class SentKey {
 public:
@@ -46,7 +48,10 @@ public:
     void release_tick();
 
 private:
+    void release();
+
     WORD down_ = 0;
+    bool on_pad_ = false;
     uint64_t down_at_ = 0;
 };
 

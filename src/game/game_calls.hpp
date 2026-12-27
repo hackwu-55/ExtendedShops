@@ -148,7 +148,8 @@ bool inventory_guid_under(uint32_t inventory, const uint64_t (&parent)[2], uint3
 bool inventory_guid_and_parent(uint32_t inventory, uint32_t item, uint32_t slot, uint64_t (&guid)[2],
                                uint64_t (&parent)[2]);
 // PED::_REMOVE_OUTFIT_KIT_FROM_PED(ped, kit): the game's own "take this kit off the ped". Applying a look
-// (apply_outfit_request) only puts kits on; a kit the look lacks stays on the ped.
+// (apply_outfit_request) can leave hair on that the look lacks, so hair is taken off with this. Everything else goes:
+// clothes, make-up and piercings the look lacks were gone from the studio's ped (2026-12-26, 14:30:27.006).
 bool remove_kit_from_ped(EntityHandle ped, uint32_t kit);
 // The kits (and loose parts) the ped wears right now, read from the ped's own lists. False: ped not found.
 bool ped_worn_kits(EntityHandle ped, std::vector<uint32_t>& kits, std::vector<uint32_t>& parts);
@@ -196,9 +197,10 @@ const uint8_t* game_ped_object(EntityHandle ped);
 // names the game's kit again through this function (set by fit/body_fit; 0 = not a copy).
 void set_worn_kit_original(uint32_t (*original_of)(uint32_t));
 // The other way: the own kits that stand for a game kit in looks (one per body: female, male, and the leads playing as
-// a big-body character), so that taking the game's kit off a ped or out of a look also takes its copy (set by
+// a character), so that taking the game's kit off a ped or out of a look also takes its copy (set by
 // fit/body_fit). Returns how many it wrote.
-constexpr int kMostOwnKits = 4;
+constexpr int kMostOwnKits =
+    10; // one per body, three for boots over tight trousers, and the name of a style left out while it is fitted (fit/left_out_name.hpp)
 void set_own_kits_of(int (*own_kits_of)(uint32_t kit, uint32_t (&own)[kMostOwnKits]));
 // The peds the game's scanner of this ped knows (what PED::GET_PED_NEARBY_PEDS lists, up to 24). False: none read.
 bool nearby_peds(EntityHandle ped, std::vector<EntityHandle>& out);

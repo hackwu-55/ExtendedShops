@@ -23,15 +23,30 @@ What the game did when the mod menu put the character in its middle.
 - Not measured yet: how far they run on although the controls are blocked and `TASK_TURN_PED_TO_FACE_COORD` was given
   (`mod menu stage: the character ran on N m` in `styles.log`).
 
-## Head below the page's tabs (2026-12-23)
+## Head below the page's tabs (2026-12-23, answered another way 2026-12-27)
 
-- The page Shops has its tabs across the picture down to 28.5 % of the height; a tall character's head stood behind
-  them. The camera now looks higher on such a page, so that the top of the head (`SKEL_Head` 34C53E77 + 0.24 m) comes
-  right below the tabs (`styles/stage_aim.hpp`), and glides there and back when the page changes.
-- Not measured yet: whether 0.24 m is enough for high hair (`mod menu stage: the head reaches N m` in `styles.log`).
+- The tabs of the page Shops stood across the picture at 24 to 28.5 % of the height, over the character's face. The
+  camera looked higher on that page to bring the head below them, so the character sank by about a fifth of the
+  picture when the page opened; that was not wanted.
+- Now the tabs run along the top edge (2.6 to 7.4 %), above the head, and the camera is the same on every page.
+
+## Sharp on a scaled screen (2026-12-27)
+
+- A runner that does not tell Windows it knows the display scale gets its windows stretched: at 4K and 175 % the
+  menu was drawn at 2194 x 1234 and enlarged. The threads of the mod's windows now hold a `ScreenPixelScope`.
 
 ## Keys (2026-12-23)
 
+- Larp More Better 0.9 (2026-12-27, read from `larp_runtime.dll` 0.9.1): the runner's code is in that library, and
+  `larp.exe` imports no `GetAsyncKeyState`, so a key filter on the program's imports found nothing (`ui.log`:
+  "GetAsyncKeyState no, GetKeyState no"). The library asks `GetAsyncKeyState` for every key from 8 to 0xFE
+  (`+0x4A2770`, called by `+0x1247F0`, once per poll at `+0x11E020`), makes the pad buttons and the keyboard of that
+  one list, and hands both to the game (`+0x130370`; Esc is bound to the pad's Menu button). Raw input is only the
+  mouse there. So the filter goes into the library's import where there is one (`game/module_imports.hpp`): the keys of
+  the random look panel, the mod's key combos and the Esc held to close the pause menu work as on the other runners.
+- While the mod's window is open the mod also answers the game's three questions to a reading: slot 14 key count, 15
+  key state, 22 gamepad state (`ui/pad_press.cpp`), so nothing made of the mouse arrives either. That pauses while the
+  window holds Esc for the game.
 - The pad's mask does not stop the keyboard: the runners make a pad of it themselves through `GetAsyncKeyState`. A
   panel of the mod that uses keys must hide them there too (`gui_hide_panel_keys`), or arrow up also opens the phone
   and Esc the pause menu.

@@ -63,11 +63,12 @@ struct State {
     int bar_cursor = 0;             // the page the cursor is on in the bar; Select opens it (dev.3092, hover != active)
     bool see_through = false;       // the middle shows the game (not when opened over the pause menu)
     bool hidden = false;            // hidden for a screenshot, the camera stays on the character (dev.2781)
-    bool opening = false; // hidden while the pause menu under it closes: a loading ring in the middle (2026-12-19)
-    int spin = 0;         // the ring's step
-    std::string busy;     // gui_set_busy: the line under a loading ring in the middle, "" none
-    int shade = 1;        // how dark the sides are: 0 light, 1 normal, 2 dark (Settings > Menu shade)
-    uint64_t serial = 0;  // + 1 on every change the window must draw
+    bool opening = false;    // hidden while the pause menu under it closes: a loading ring in the middle (2026-12-19)
+    int spin = 0;            // the ring's step
+    std::string busy;        // gui_set_busy: the line under a loading ring in the middle, "" none
+    uint64_t busy_since = 0; // GetTickCount64 when it came
+    int shade = 1;           // how dark the sides are: 0 light, 1 normal, 2 dark (Settings > Menu shade)
+    uint64_t serial = 0;     // + 1 on every change the window must draw
 };
 
 bool selectable(const GuiRow& r);
@@ -116,7 +117,5 @@ void release_drawing(Drawing& d);
 int tip_index();
 // Where the middle of a page's free part lies on a W x H window, as a share of its width (0.5 = the screen's middle)
 double middle_centre_share(int W, int H);
-// Where a page's own strip of tabs ends, as a share of the window's height
-double strip_end_share(int W, int H);
 
 } // namespace extshops::mod_gui_parts

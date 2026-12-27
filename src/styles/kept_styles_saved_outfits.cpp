@@ -26,7 +26,6 @@
 namespace extshops::kept_styles_parts {
 namespace {
 
-constexpr const char* kSaveName = "ExtendedShops.outfits";
 constexpr size_t kMostInSave = 4096; // VISE's limit for one blob
 constexpr uint64_t kNoSave = ~0ull;
 constexpr uint64_t kFirstLookMs = 3000;    // after the loading screen
@@ -241,6 +240,9 @@ void give_back_to(WaitingOutfit& w)
     log("%s's saved outfit %08X: put back%s (the game answered %d), %zu of %zu entries now, still missing:%s",
         name_of(w.character), w.slot, keys_of(come).c_str(), taken ? 1 : 0, known->entries.size() - w.entries.size(),
         known->entries.size(), keys_of(w.entries).c_str());
+    if (w.tries == kMostTries && !w.entries.empty())
+        warn(LogArea::Styles, "STYL-W27", "%s's saved outfit %08X: the game did not take%s in %d tries, left out",
+             name_of(w.character), w.slot, keys_of(w.entries).c_str(), kMostTries);
 }
 
 // NPC clothing comes with an NPC's outfit: a few of them at a time, one piece of each.
@@ -286,7 +288,7 @@ void take_record_of_save(const SaveData& data)
 
 void follow_loaded_save(bool loading)
 {
-    const SaveData data = save_data_read(kSaveName);
+    const SaveData data = save_data_read(kSavedOutfits);
     if (data.state == SaveDataState::Missing || data.state == SaveDataState::Busy || data.generation == g_followed)
         return;
     const bool same_save = g_hot_reload && g_followed == kNoSave && !loading;
@@ -313,7 +315,7 @@ void put_record_into_save()
     const std::string text = outfits_text(g_record, kMostInSave, &left_out);
     if (text == g_in_save)
         return;
-    const bool taken = save_data_write(kSaveName, g_followed, text);
+    const bool taken = save_data_write(kSavedOutfits, g_followed, text);
     if (taken)
         g_in_save = text;
     static bool told = false;

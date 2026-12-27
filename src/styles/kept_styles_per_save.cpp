@@ -14,8 +14,7 @@
 namespace extshops::kept_styles_parts {
 namespace {
 
-constexpr const char* kSaveName = "ExtendedShops.styles"; // the name of the mod's blob in the story saves
-constexpr size_t kMostInSave = 4096;                      // VISE's limit for one blob
+constexpr size_t kMostInSave = 4096; // VISE's limit for one blob
 constexpr uint64_t kNoSave = ~0ull;
 
 uint64_t g_followed = kNoSave; // VISE's count of loaded saves the lists belong to
@@ -44,7 +43,11 @@ std::string text_for_save()
         text = save_lists_text(lists);
     }
     if (text.size() > kMostInSave) {
-        lists.worn_look.clear(); // the styles count more
+        lists.look_before.clear();
+        text = save_lists_text(lists);
+    }
+    if (text.size() > kMostInSave) {
+        shorten_worn_looks(lists); // the styles count more
         text = save_lists_text(lists);
         static bool told = false;
         if (!std::exchange(told, true))
@@ -59,7 +62,7 @@ void put_lists_into_save()
     const std::string text = text_for_save();
     if (text == g_in_save)
         return;
-    const bool taken = save_data_write(kSaveName, g_followed, text);
+    const bool taken = save_data_write(kSavedStyles, g_followed, text);
     if (taken)
         g_in_save = text;
     static bool told = false;
@@ -73,7 +76,8 @@ void take_lists_of_loaded_save(const SaveData& data)
     // The loading screen's own step may come after this one and would put the lists before the random look back.
     random_look_end_at_loading();
     KeptLists save;
-    const bool own = data.state == SaveDataState::Present && save_lists_from(data.payload, save);
+    // A new story begins with an empty list: the one of all saves is what the stories before wore.
+    const bool own = data.new_story || (data.state == SaveDataState::Present && save_lists_from(data.payload, save));
     size_t kept = 0, elsewhere = 0;
     {
         std::lock_guard<SafeMutex> g(g_mutex);
@@ -90,18 +94,19 @@ void take_lists_of_loaded_save(const SaveData& data)
     if (own)
         backup_takes_lists_of_save();
     if (g_loading_now.load(std::memory_order_relaxed))
-        hide_game_beard_kits_for_the_load(); // again: this save's leads can own other styles
+        hide_game_item_kits_for_the_load(); // again: this save's leads can own other styles
     worn_look_brought_by_save(own);
     log("save %llu loaded: %s, %zu kept styles, %zu more only in other saves",
         static_cast<unsigned long long>(data.generation),
-        own ? "it has its own list of what the leads wear"
-            : "it has no list of its own yet, the one of all saves counts",
+        data.new_story ? "a new story, the leads wear nothing of the mod yet"
+        : own          ? "it has its own list of what the leads wear"
+                       : "it has no list of its own yet, the one of all saves counts",
         kept, elsewhere);
 }
 
 void follow_loaded_save(bool loading)
 {
-    const SaveData data = save_data_read(kSaveName);
+    const SaveData data = save_data_read(kSavedStyles);
     if (data.state == SaveDataState::Missing || data.state == SaveDataState::Busy || data.generation == g_followed)
         return;
     // A copy of the mod that takes over in the running game: KeptStyles.txt is as the copy before left it, a

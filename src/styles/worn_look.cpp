@@ -78,6 +78,59 @@ Garments worn_look_after_wardrobe(const Garments& record, const Garments& unmark
     return out;
 }
 
+Garments worn_look_after_wheel(const Garments& record, const Garments& on,
+                               const std::function<bool(uint32_t)>& in_store)
+{
+    Garments out = record;
+    std::erase_if(out, [&](uint32_t kit) { return is_wheel_garment(kit) && !has(on, kit) && in_store(kit); });
+    for (uint32_t kit : on)
+        if (is_wheel_garment(kit) && !has(out, kit) && belongs_into_worn_look(kit))
+            out = worn_look_after_pick(out, kit);
+    return out;
+}
+
+namespace {
+// Not the shoes: flip-flops stay on in sleepwear
+bool dresses_the_body(uint32_t kit)
+{
+    constexpr uint8_t kUpperAndLowerBody = 3;
+    return (garment_regions(kit) & kUpperAndLowerBody) != 0;
+}
+
+// Whether `now` holds something of `look` that dresses the body.
+bool shares_clothes(const Garments& look, const Garments& now)
+{
+    return std::any_of(look.begin(), look.end(), [&](uint32_t kit) { return dresses_the_body(kit) && has(now, kit); });
+}
+} // namespace
+
+bool is_whole_other_look(const Garments& before, const Garments& now)
+{
+    return std::any_of(before.begin(), before.end(), dresses_the_body) &&
+           std::any_of(now.begin(), now.end(), dresses_the_body) && !shares_clothes(before, now);
+}
+
+Garments look_before_after_change(const Garments& before, const Garments& record, const Garments& now)
+{
+    if (is_whole_other_look(record, now) && std::any_of(record.begin(), record.end(), is_npc_garment))
+        return record;
+    return shares_clothes(before, now) ? Garments{} : before;
+}
+
+bool wears_look_before(const Garments& before, const Garments& record, const Garments& on)
+{
+    return shares_clothes(before, on) && !shares_clothes(record, on);
+}
+
+bool game_dressed_anew(const Garments& record, const Garments& on, const std::function<bool(uint32_t)>& marked)
+{
+    Garments clothes; // the game's own
+    std::copy_if(record.begin(), record.end(), std::back_inserter(clothes),
+                 [](uint32_t kit) { return is_game_garment(kit) && dresses_the_body(kit); });
+    return is_whole_other_look(clothes, on) && !shares_clothes(record, on) &&
+           std::none_of(clothes.begin(), clothes.end(), marked);
+}
+
 Garments stand_ins_of(const Garments& going_on, const Garments& still_missing, const Garments& on,
                       const Garments& record)
 {
@@ -133,6 +186,31 @@ Garments kept_for_decency(const Garments& off, const Garments& stays)
     return out;
 }
 
+Garments kept_so_nobody_is_naked(const Garments& on, const Garments& off, const Garments& coming, bool woman)
+{
+    constexpr uint8_t kUpperBody = 1, kLowerBody = 2;
+    const uint8_t covered = woman ? kUpperBody | kLowerBody : kLowerBody;
+    uint8_t after = 0;
+    for (uint32_t kit : coming)
+        after |= garment_decent_regions(kit);
+    for (uint32_t kit : on)
+        if (!has(off, kit))
+            after |= garment_decent_regions(kit);
+    Garments out;
+    for (uint32_t kit : on)
+        if (has(off, kit) && !has(coming, kit) && (garment_decent_regions(kit) & covered & ~after))
+            out.push_back(kit);
+    return out;
+}
+
+namespace {
+// An undershirt or tank top gives way to a top of its own; a jacket goes over it.
+bool covers_undershirt(uint32_t top, uint32_t kit)
+{
+    return !is_jacket(kit) && (garment_regions(top) & garment_half_regions(kit)) != 0;
+}
+} // namespace
+
 Garments garments_to_put_back(const Garments& marked, const Garments& record,
                               const std::function<bool(uint32_t)>& owned)
 {
@@ -142,10 +220,19 @@ Garments garments_to_put_back(const Garments& marked, const Garments& record,
             out.push_back(kit);
     Garments others;
     for (uint32_t kit : marked)
-        if (!has(out, kit) &&
-            std::none_of(out.begin(), out.end(), [&](uint32_t piece) { return garments_share_a_place(kit, piece); }))
+        if (!has(out, kit) && std::none_of(record.begin(), record.end(), [&](uint32_t piece) {
+                return has(out, piece) ? garments_share_a_place(piece, kit) || covers_undershirt(piece, kit)
+                                       : !is_npc_garment(piece) && covers_undershirt(piece, kit);
+            }))
             others.push_back(kit);
     out.insert(out.begin(), others.begin(), others.end());
+    return out;
+}
+
+Garments without_masks_but(const Garments& garments, uint32_t picked)
+{
+    Garments out = garments;
+    std::erase_if(out, [&](uint32_t kit) { return is_mask(kit) && kit != picked; });
     return out;
 }
 

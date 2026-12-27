@@ -7,7 +7,9 @@
 #include "ui/game_window.hpp"
 
 #include "ui/input_device.hpp"
+#include "ui/pad_press.hpp"
 
+#include <cstdlib>
 #include <utility>
 
 namespace extshops {
@@ -55,6 +57,21 @@ Fn user32_function(const char* name)
     return reinterpret_cast<Fn>(reinterpret_cast<void*>(GetProcAddress(GetModuleHandleW(L"user32.dll"), name)));
 }
 
+// The window of a runner that does not know the display scale is given in whole small pixels, turned back into the
+// screen's own: 3840 x 2160 at 175 % comes as 3839 x 2159, and a line of the game stayed open beside the mod's window
+// (2026-12-27). An edge that close to the screen's is the screen's.
+RECT reach_screen_edges(RECT area, HMONITOR monitor)
+{
+    constexpr long kRounding = 2;
+    MONITORINFO info{};
+    info.cbSize = sizeof info;
+    if (!GetMonitorInfoW(monitor, &info))
+        return area;
+    const auto reach = [](long edge, long screen) { return std::abs(edge - screen) <= kRounding ? screen : edge; };
+    const RECT& s = info.rcMonitor;
+    return {reach(area.left, s.left), reach(area.top, s.top), reach(area.right, s.right), reach(area.bottom, s.bottom)};
+}
+
 } // namespace
 
 ScreenPixelScope::ScreenPixelScope()
@@ -88,6 +105,7 @@ RECT game_client_area()
     if (game.first) {
         GetClientRect(game.first, &area);
         MapWindowPoints(game.first, nullptr, reinterpret_cast<POINT*>(&area), 2);
+        area = reach_screen_edges(area, MonitorFromWindow(game.first, MONITOR_DEFAULTTONEAREST));
     }
     return area;
 }
@@ -133,9 +151,10 @@ bool grab_screen_area(const RECT& area, std::vector<uint8_t>& bgra)
 
 void SentKey::send(WORD vk)
 {
-    if (down_)
-        key_event(down_, true);
-    key_event(vk, false);
+    release();
+    on_pad_ = last_input_device() == InputDevice::Controller && game_is_foreground() && pad_press(vk);
+    if (!on_pad_)
+        key_event(vk, false);
     input_device_ignore_keys(400); // 0.32.138 (16:07: panel always showed the keyboard keys)
     down_ = vk;
     down_at_ = GetTickCount64();
@@ -143,10 +162,19 @@ void SentKey::send(WORD vk)
 
 void SentKey::release_tick()
 {
-    if (down_ && GetTickCount64() - down_at_ >= 40) {
+    if (GetTickCount64() - down_at_ >= 40)
+        release();
+}
+
+void SentKey::release()
+{
+    if (!down_)
+        return;
+    if (on_pad_)
+        pad_release();
+    else
         key_event(down_, true);
-        down_ = 0;
-    }
+    down_ = 0;
 }
 
 } // namespace extshops

@@ -1,0 +1,35 @@
+# Trousers the game tucks into boots (kit layer A9E764EB, Lucia's body): the shaft of thigh-high boots is fitted over
+# them in three widths. skin: they hang on the body's bones; slim and loose: on trouser bones of their own. With a + they
+# are worn with that shaft and not measured for it: torn cloth, or so wide that the shaft would be a bucket for all.
+# tools/gen_tight_trousers.py makes src/generated/tight_trousers.hpp from this list.
+skin basebottomssports_fr1_002_compression_mw_long_full
+skin pantsjeans_fr1_019_slim_mw_long_full
+skin pantsleggings_fr1_001_slim_mw_mid_full
+skin pantsleggings_fr1_002_compression_hw_long_full
+skin pantsleggings_fr1_004_slim_mw_high_full
+skin pantsleggings_fr1_006_slim_hw_mid_full
+skin pantsleggings_fr1_008_compression_hw_long_full
+skin player_story000_00_basebottomssports_fr1_001_compression_hw_long_full
+skin+ pantsjeans_fr1_020_disheveled_hw_mid_full
+slim pantschinos_fr1_002_slim_mw_long_full
+slim pantscropped_fr1_001_slim_hw_mid_full
+slim pantsjeans_fr1_000_slim_mw_long_full
+slim pantsjeans_fr1_001_slim_lw_long_full
+slim pantsjeans_fr1_004_slim_hw_mid_full
+slim pantsjeans_fr1_025_slim_hw_mid_full
+slim pantsjeans_fr1_028_slim_mw_mid_full
+slim pantsleggings_fr1_005_slim_mw_long_full
+slim pantstrack_fr1_004_slim_mw_long_full
+slim player_story000_00_pantsjeans_fr1_001_slim_hw_long_full
+loose pantscropped_fr1_002_regular_mw_mid_full
+loose pantscropped_fr1_008_regular_mw_high_full
+loose pantsdress_fr1_000_slim_mw_long_full
+loose pantsdress_fr1_005_regular_hw_long_full
+loose pantsjeans_fr1_034_regular_hw_mid_full
+loose pantstactical_fr1_002_regular_mw_long_full
+loose pantstrack_fr1_002_regular_mw_long_full
+loose pantstrack_fr1_002_regular_mw_mid_full
+loose pantstrack_fr1_008_loose_mw_mid_full
+loose pantstrack_fr1_011_regular_hw_long_full
+loose+ pantscargo_fr1_013_regular_mw_mid_full
+loose+ pantscropped_fr1_013_loose_mw_high_full

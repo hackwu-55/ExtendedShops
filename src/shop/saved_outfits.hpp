@@ -11,6 +11,13 @@
 // save makes that final. An entry that is no item is passed over. The mod gives NPC kits item records, so a kit the
 // game used to pass over (the leads' own brows, the kit inside a game beard, a kit another mod put on) emptied the
 // outfit (issue 829, 2026-12-24). In this one check the mod's kits are no items, as without the mod.
+//
+// The same check runs over the outfit worn now before the wardrobe offers to save it: a kit of the mod in it, such as
+// what the game puts on under a skirt, locked "Current Outfit" with "You don't own all clothes" (issue 913, 2026-12-26).
+// The shared script lists the worn outfit in many more places, and there the next question can be the wardrobe tile's
+// about a garment that is worn: answered as no item, its script stopped the game (issue 968, 2026-12-26). The check
+// (func_6BA60D) is the one place that asks which outfit is worn (_GET_ACTIVE_PERSCHAR_OUTFIT_HASH) right inside the ask
+// for its handle, and that is how it is told.
 #pragma once
 
 #include "game/game_calls.hpp"
@@ -23,8 +30,12 @@ namespace extshops {
 constexpr NativeSite kSavedOutfitHandleSite{"PERSCHAR::_GET_HANDLE_OF_PERSCHAR_OUTFIT", 0x0E21C2761D0FB0EBull,
                                             0x03E85A00u};
 constexpr NativeSite kOutfitElementsSite{"MISC::_GET_ELEMENTS_OF_OUTFIT", 0x279EBA5C6B88DD2Full, 0x03E85370u};
+constexpr NativeSite kActiveOutfitSite{"PERSCHAR::_GET_ACTIVE_PERSCHAR_OUTFIT_HASH", 0x191BF9A5317725A0ull,
+                                       0x03E848E0u};
+extern Handler g_orig_active_outfit;
 extern Handler g_orig_saved_outfit_handle;
 extern Handler g_orig_outfit_elements;
+void detour_active_outfit(NativeCallContext* c);
 void detour_saved_outfit_handle(NativeCallContext* c);
 void detour_outfit_elements(NativeCallContext* c);
 
@@ -33,6 +44,11 @@ constexpr uint32_t kSavedOutfitSlots[] = {0x563E915A, 0x6D89BEDC, 0x880274E1, 0x
                                           0xB8A05664, 0xCA6379EA, 0xE251A9C6, 0xFD375F91, 0xFEFD631D};
 // Whether `slot` is one of the places the wardrobe keeps the player's saved outfits in.
 bool is_saved_outfit_slot(uint32_t slot);
+// A script on this thread was told that `character` wears `outfit`.
+void note_worn_outfit_asked(uint32_t character, uint32_t outfit);
+// The next ask for an outfit's handle on this thread: true when it is for the outfit just noted, so that the check of
+// the worn outfit follows. Any item native in between and any other handle end the note.
+bool begins_worn_outfit_check(uint32_t character, uint32_t outfit);
 // The entries (key, tag in the high half) of the array object _GET_ELEMENTS_OF_OUTFIT hands out. False: not readable.
 bool entries_of_list(const void* list, std::vector<uint64_t>& entries);
 // While one lives the mod itself lists or fills saved outfits on this thread: no check of the wardrobe's, no preview
@@ -50,8 +66,9 @@ struct ListedOutfit {
 };
 std::vector<ListedOutfit> take_listed_outfits();
 // A saved outfit was listed on this thread and its check may follow: `list` is the array object the game
-// handed the script (`count` gets its length). Returns how many entries are the mod's kits, -1 when it cannot be read.
-int saved_outfit_listed(const void* list, uint32_t* count = nullptr);
+// handed the script (`count` gets its length); `saved` is false for the outfit worn now, whose garments are not
+// remembered as those of a saved one. Returns how many entries are the mod's kits, -1 when it cannot be read.
+int saved_outfit_listed(const void* list, uint32_t* count = nullptr, bool saved = true);
 // The next item native on this thread: true when it is the check asking whether one of those entries is an item, once
 // per entry. Listing an outfit is not enough, the wardrobe also lists it to compare it with what is worn: only when the
 // very next item native asks about the first entry has the check begun. Else an owned NPC shirt that is also in a saved

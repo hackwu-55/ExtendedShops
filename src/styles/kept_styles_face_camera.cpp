@@ -139,7 +139,7 @@ void face_cam_off(const vise::Host& host, bool blend)
 {
     // 0.32.205 (leaving the random look with a changed camera left the view stuck there): no blend any more
     // (destroying the camera while the game still blended away from it left the view on it), the camera is made
-    // inactive first, and the switch-off is sent again a second later.
+    // inactive first, and the switch-off is sent again a second later (a workaround: the game reports no end of its blend).
     (void)blend;
     drop_script_cam(host, g_face_cam, kFaceCamMark);
     g_face_cam = 0;

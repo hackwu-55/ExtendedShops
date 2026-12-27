@@ -42,7 +42,8 @@ constexpr double kCheckEvery = 0.5; // how often the worn kits are read
 constexpr double kStableFor = 2.0;  // a changed look must stay this long before it is drawn
 constexpr double kReadyWait = 8.0;  // longest wait for the preset's assets
 // dev.157: the game can refuse a portrait for good (-> 0, the other character standing by far away); after this many
-// refusals of the same look it counts as drawn, so the mod stops asking (and logging) twice a second.
+// refusals of the same look it counts as drawn, so the mod stops asking (and logging) twice a second. The game gives no
+// reason and no event for a refusal: a workaround for as long as that is so.
 constexpr int kMaxRefusals = 3;
 
 bool g_on = true;

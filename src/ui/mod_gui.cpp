@@ -7,15 +7,18 @@
 #include "ui/mod_gui.hpp"
 #include "ui/mod_gui_internal.hpp"
 #include "game/thread_stop.hpp"
+#include "game/vise_game_ui.hpp"
 #include "game/safe_lock.hpp"
 #include "game/game_call_mark.hpp"
 #include "game/log.hpp"
+#include "game/module_imports.hpp"
 #include "game/text.hpp"
 
 #include "ui/input_device.hpp"
 #include "ui/game_window.hpp"
 #include "ui/markdown.hpp"
 #include "ui/menu_sound.hpp"
+#include "ui/pad_press.hpp"
 
 #include <windows.h>
 
@@ -495,6 +498,9 @@ LRESULT CALLBACK window_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
 
 DWORD WINAPI ui_thread(void*)
 {
+    // On a runner that knows nothing of the Windows display scale the window was drawn in a small size and stretched by
+    // Windows, so it was blurred (2026-12-27: 2194 x 1234 on a 4K screen at 175 %)
+    const ScreenPixelScope real_pixels;
     HINSTANCE instance = GetModuleHandleW(nullptr);
     WNDCLASSW wc{};
     wc.lpfnWndProc = window_proc;
@@ -738,11 +744,16 @@ void pause_look(const vise::Host& host, bool on)
 
 // 0.32.158 (arrow down showed the HUD, the character drew a weapon behind the window): the runners (Vodka,
 // LarpCity) turn the keyboard into a pad themselves through GetAsyncKeyState in their own exe, past VISE's pad mask.
-// Like vise-menu, the exe's import of GetAsyncKeyState / GetKeyState is pointed at a filter that answers "not held"
+// Like vise-menu, the runner's import of GetAsyncKeyState / GetKeyState is pointed at a filter that answers "not held"
 // while the window is open (this DLL's own calls go to user32 directly). The filter stays in place, inert, when the
 // window is closed; it is taken out at shutdown when nobody hooked over it.
 using KeyStateFn = SHORT(WINAPI*)(int);
 std::atomic<bool> g_key_filter{false};
+void hide_keys_from_game(bool hide)
+{
+    g_key_filter = hide;
+    hide_input_from_game(hide);
+}
 std::atomic<KeyStateFn> g_orig_async{nullptr}, g_orig_state{nullptr};
 void** g_slot_async = nullptr;
 void** g_slot_state = nullptr;
@@ -823,49 +834,34 @@ bool patch_slot(void** slot, void* to)
     return true;
 }
 
+// Points the import of a key question at the filter; its place, nullptr when `module` does not ask it.
+void** put_filter_in(HMODULE module, const char* function, KeyStateFn filter, std::atomic<KeyStateFn>& original)
+{
+    void** const place = import_place(module, "user32.dll", function);
+    if (!place)
+        return nullptr;
+    original = reinterpret_cast<KeyStateFn>(*place);
+    return patch_slot(place, reinterpret_cast<void*>(filter)) ? place : nullptr;
+}
+
+// Larp More Better 0.9 asks for the keys in a library of its own, the runners before it in their program.
 void install_key_filter()
 {
     static bool tried = false;
     if (tried)
         return;
     tried = true;
-    auto* base = reinterpret_cast<uint8_t*>(GetModuleHandleW(nullptr));
-    if (!base)
-        return;
-    auto* dos = reinterpret_cast<IMAGE_DOS_HEADER*>(base);
-    auto* nt = reinterpret_cast<IMAGE_NT_HEADERS*>(base + dos->e_lfanew);
-    const IMAGE_DATA_DIRECTORY& dir = nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT];
-    if (!dir.VirtualAddress)
-        return;
-    for (auto* imp = reinterpret_cast<IMAGE_IMPORT_DESCRIPTOR*>(base + dir.VirtualAddress); imp->Name; ++imp) {
-        if (_stricmp(reinterpret_cast<const char*>(base + imp->Name), "user32.dll") != 0 || !imp->OriginalFirstThunk)
-            continue;
-        auto* names = reinterpret_cast<IMAGE_THUNK_DATA*>(base + imp->OriginalFirstThunk);
-        auto* slots = reinterpret_cast<IMAGE_THUNK_DATA*>(base + imp->FirstThunk);
-        for (; names->u1.AddressOfData; ++names, ++slots) {
-            if (IMAGE_SNAP_BY_ORDINAL(names->u1.Ordinal))
-                continue;
-            const char* fn = reinterpret_cast<const char*>(
-                reinterpret_cast<IMAGE_IMPORT_BY_NAME*>(base + names->u1.AddressOfData)->Name);
-            void** slot = reinterpret_cast<void**>(&slots->u1.Function);
-            if (!g_slot_async && std::strcmp(fn, "GetAsyncKeyState") == 0) {
-                g_orig_async = reinterpret_cast<KeyStateFn>(*slot);
-                if (patch_slot(slot, reinterpret_cast<void*>(&filtered_async)))
-                    g_slot_async = slot;
-            } else if (!g_slot_state && std::strcmp(fn, "GetKeyState") == 0) {
-                g_orig_state = reinterpret_cast<KeyStateFn>(*slot);
-                if (patch_slot(slot, reinterpret_cast<void*>(&filtered_state)))
-                    g_slot_state = slot;
-            }
-        }
-    }
-    log(std::string("keyboard filter for the game: GetAsyncKeyState ") + (g_slot_async ? "yes" : "no") +
-        ", GetKeyState " + (g_slot_state ? "yes" : "no"));
+    const HMODULE library = GetModuleHandleW(L"larp_runtime.dll");
+    const HMODULE runner = library ? library : GetModuleHandleW(nullptr);
+    g_slot_async = put_filter_in(runner, "GetAsyncKeyState", &filtered_async, g_orig_async);
+    g_slot_state = put_filter_in(runner, "GetKeyState", &filtered_state, g_orig_state);
+    log(std::string("keyboard filter for the game, in the runner's ") + (library ? "library" : "program") +
+        ": GetAsyncKeyState " + (g_slot_async ? "yes" : "no") + ", GetKeyState " + (g_slot_state ? "yes" : "no"));
 }
 
 void remove_key_filter()
 {
-    g_key_filter = false;
+    hide_keys_from_game(false);
     if (g_slot_async && *g_slot_async == reinterpret_cast<void*>(&filtered_async))
         patch_slot(g_slot_async, reinterpret_cast<void*>(g_orig_async.load()));
     if (g_slot_state && *g_slot_state == reinterpret_cast<void*>(&filtered_state))
@@ -1056,6 +1052,14 @@ void info_buttons(State& s, unsigned fire, std::vector<GuiInput>& out)
     }
 }
 
+// While the character's look changes the menu stays as it is (2026-12-27: closed in the middle of a Play as change). For
+// a limited time: the change's end is seen on the mod's tick, which can stand still.
+bool menu_held(const State& s, uint64_t now_ms)
+{
+    constexpr uint64_t kMostMs = 25000;
+    return !s.busy.empty() && now_ms - s.busy_since < kMostMs;
+}
+
 // The pad and keys turned into moves in the window; what the plugin must do (rows chosen, values changed) goes to `out`.
 void apply_buttons(unsigned b, uint64_t now_ms, std::vector<GuiInput>& out)
 {
@@ -1082,6 +1086,8 @@ void apply_buttons(unsigned b, uint64_t now_ms, std::vector<GuiInput>& out)
         return;
     std::lock_guard<std::mutex> lock(g_mutex);
     State& s = g_state;
+    if (menu_held(s, now_ms))
+        return;
     if (s.notes_open) {
         // the changelog: scroll, open the release page on GitHub, or close it (back to the menu)
         const int most = g_notes_most.load();
@@ -1312,12 +1318,13 @@ void show_if_pause_menu_stays(uint64_t now_ms)
         g_state.opening = false;
         ++g_state.serial;
         poke();
-        log("the pause menu is still there after all Esc presses: the window shows over it");
+        log("the pause menu is still there: the window shows over it");
     }
 }
 
 // Opened over the pause menu while the tick stands still: the pause menu gets its commands back (they are swallowed
-// for 400 ms more), then Esc is held for the game for 120 ms, which closes it. dev.3095 (2026-12-19, CNF ui.log
+// for 400 ms more), then VISE closes it. Larp More Better reads the keyboard from the window's messages, so Esc held in
+// the key filter never got there (2026-12-26). Only where VISE cannot (before 0.9.8), Esc is held for the game for 120 ms, which closes it. dev.3095 (2026-12-19, CNF ui.log
 // 11:12: one Esc went by while the game hitched): as long as the tick still stands 650 ms after a press, Esc is held
 // again, at most kPauseEscPresses times. A tick that runs means the pause menu is gone, so no press can open it anew.
 // The window stays hidden until the pause menu is gone (gui_left_pause_menu), at most kPauseShowAfterMs.
@@ -1333,7 +1340,11 @@ void close_pause_menu_by_key(uint64_t now_ms)
         if (void (*then)() = g_on_closed_while_still.load())
             then(); // the pause row lets the pause menu have its commands again
         g_pause_esc_next_ms = now_ms + kPauseEscFirstMs;
-        log("opened over the pause menu while the mod's tick stands still: Esc held for the game to close it");
+        const bool closed = vise_close_pause_menu();
+        if (closed)
+            g_pause_esc_presses = kPauseEscPresses; // a press now would open the pause menu anew
+        log(std::string("opened over the pause menu while the mod's tick stands still: ") +
+            (closed ? "VISE closes the pause menu" : "Esc held for the game to close it"));
     }
     if (g_pause_esc_presses < kPauseEscPresses && now_ms >= g_pause_esc_next_ms.load()) {
         if (g_pause_esc_presses > 0)
@@ -1342,6 +1353,7 @@ void close_pause_menu_by_key(uint64_t now_ms)
         ++g_pause_esc_presses;
         g_game_esc_from = now_ms;
         g_game_esc_until = now_ms + kPauseEscHoldMs;
+        let_input_through_until(now_ms + kPauseEscHoldMs); // the filter above still answers for every other key
         g_pause_esc_next_ms = now_ms + kPauseEscEveryMs;
     }
     show_if_pause_menu_stays(now_ms);
@@ -1378,14 +1390,14 @@ void drive_while_tick_stands()
         }
         if (read_buttons(nullptr) == 0 || now_ms - g_closed_still_at > 1000) {
             set_mask(0);
-            g_key_filter = false;
+            hide_keys_from_game(false);
             g_open_flag = false;
         }
         return;
     }
     g_closed_while_still = false;
     install_key_filter();
-    g_key_filter = true;
+    hide_keys_from_game(true);
     set_mask(0xFFFF);
     close_pause_menu_by_key(now_ms);
     apply_buttons(read_buttons(nullptr), now_ms, g_pending_inputs);
@@ -1462,19 +1474,9 @@ bool gui_shows_game_middle()
 }
 double gui_middle_share()
 {
+    const ScreenPixelScope real_pixels;
     const RECT r = game_client_area();
     return mod_gui_parts::middle_centre_share(r.right - r.left, r.bottom - r.top);
-}
-double gui_covered_top_share()
-{
-    {
-        std::lock_guard<std::mutex> lock(g_mutex);
-        const bool page = g_state.page >= 0 && g_state.page < static_cast<int>(g_state.pages.size());
-        if (!page || g_state.pages[g_state.page].strip.empty())
-            return 0.0;
-    }
-    const RECT r = game_client_area();
-    return mod_gui_parts::strip_end_share(r.right - r.left, r.bottom - r.top);
 }
 GuiStageInput gui_stage_input()
 {
@@ -1517,11 +1519,13 @@ void gui_set_busy(const std::string& text)
     if (g_state.busy == text)
         return;
     g_state.busy = text;
+    g_state.busy_since = GetTickCount64();
     ++g_state.serial;
     poke();
 }
 double gui_aspect()
 {
+    const ScreenPixelScope real_pixels;
     const RECT r = game_client_area();
     return r.bottom > r.top ? double(r.right - r.left) / (r.bottom - r.top) : 16.0 / 9.0;
 }
@@ -1682,7 +1686,7 @@ bool hold_for_notice(const vise::Host& host)
     if (!g_notice_up.load())
         return false;
     install_key_filter();
-    g_key_filter = true;
+    hide_keys_from_game(true);
     set_mask(0xFFFF);
     block_controls(host);
     const unsigned b = read_buttons(nullptr);
@@ -1780,7 +1784,7 @@ std::vector<GuiInput> gui_tick(const vise::Host& host, double dt, bool vise_menu
                 if (b == 0)
                     g_after_close = 0.0;
                 set_mask(0);
-                g_key_filter = false;
+                hide_keys_from_game(false);
             }
         }
         return out;
@@ -1788,7 +1792,7 @@ std::vector<GuiInput> gui_tick(const vise::Host& host, double dt, bool vise_menu
 
     // open: the game gets no pad button, no key and no gameplay control
     install_key_filter();
-    g_key_filter = true;
+    hide_keys_from_game(true);
     set_mask(0xFFFF);
     block_controls(host);
     bool pad_used = false;

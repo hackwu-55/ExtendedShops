@@ -124,7 +124,8 @@ bool move_node_to_end(uintptr_t image_base, uint32_t shop_type, uint32_t key);
 // same key at the same place, behind the shop's own. Lucia's barber gets Facial Hair Style, Facial Hair Color and
 // Shaves this way, Jason's Makeup. Their items are the other character's (GET_ITEM_SET_ENTRIES hook). Script thread.
 // Returns how many nodes were added (0 when they are there already), -1 while the catalog is not loaded.
-// `added_keys` gets the keys of the added nodes.
+// `added_keys` gets the keys of the added nodes, `left_out_keys` those of another mod's nodes, which stay where that
+// mod put them.
 //
 // With `partner_tabs`, a row of tabs both shops have (Hairstyle, Hair Color, a tattoo zone, Piercings ...) is not
 // filled up tab by tab: it gets ONE tab (behind the mod's last) for every item only the other character's row has. The tab's
@@ -147,7 +148,8 @@ struct PartnerTabs {
     std::unordered_set<uint64_t> covered; // shop type << 32 | node: the row and the nodes below it
 };
 int share_missing_tabs(uintptr_t image_base, uint32_t shop_type, uint32_t other_type,
-                       std::vector<uint32_t>* added_keys = nullptr, PartnerTabs* partner_tabs = nullptr);
+                       std::vector<uint32_t>* added_keys = nullptr, PartnerTabs* partner_tabs = nullptr,
+                       std::vector<uint32_t>* left_out_keys = nullptr);
 
 // For the log: the shop's tree down to the tabs, "key(child count, item count)" per node.
 std::string describe_shop_tree(uintptr_t image_base, uint32_t shop_type);

@@ -11,6 +11,7 @@
 #include "shop/tile_numbers.hpp"
 
 #include "game/mod_files.hpp"
+#include "game/save_data.hpp"
 #include "game/saved_state.hpp"
 #include "game/game_call_mark.hpp"
 #include "dev/dev_triggers.hpp"
@@ -24,6 +25,7 @@
 #include "shop/saved_outfits.hpp"
 #include "shop/style_copies.hpp"
 #include "styles/piercing_places.hpp"
+#include "styles/tattoo_places.hpp"
 
 namespace extshops {
 
@@ -175,8 +177,9 @@ std::map<uint32_t, std::vector<uint32_t>> g_off;
 // one worn again (an older save, or the player put it on in a shop) wears it. Buying one again takes it and its slot
 // off this list. Guarded by g_mutex.
 std::map<uint32_t, std::vector<uint32_t>> g_other_mod_slots;
-std::map<uint32_t, uint32_t> g_worn_garment;
+std::map<uint32_t, uint32_t> g_only_piece_known;
 std::map<uint32_t, std::vector<uint32_t>> g_worn_look;
+std::map<uint32_t, std::vector<uint32_t>> g_look_before;
 WornWays g_worn_ways;
 
 // ped model -> the kits of the game's own hairstyle the character wore last (seen on the ped outside the shops), so
@@ -201,10 +204,6 @@ std::atomic<uint32_t> g_player_model{0};
 std::atomic<int> g_player_body{kNoBody};
 
 std::atomic<uint64_t> g_player_lo{0}, g_player_hi{0}; // player ped handle, for the dressing observer
-
-// When the player's look last changed by an event the mod follows (its own dressing, the game's scripts dressing the
-// player): the face check after a look runs only for a while after one, never on a timer of its own.
-uint64_t g_look_event_ms = 0;
 
 bool g_dirty = false;
 
@@ -281,6 +280,16 @@ uint64_t slot_of(uint32_t kit)
     return (2ull << 40) | (uint64_t(a.group) << 8) | place_page(a);
 }
 
+bool takes_same_place(uint32_t kit, uint32_t other)
+{
+    const uint64_t slot = slot_of(kit);
+    if (slot && slot_of(other) == slot)
+        return true;
+    AppearanceItem a{}, b{};
+    return describe(kit, a) && describe(other, b) && a.group == StyleGroup::Tattoos && b.group == StyleGroup::Tattoos &&
+           tattoos_exclude_each_other(kit_category(kit), kit_category(other));
+}
+
 std::unordered_set<uint32_t> g_rolled; // every NPC style a random look gave this session (never put back)
 
 std::map<uint32_t, std::vector<uint32_t>> g_dropped_free; // "free" kits dropped at load: taken off the ped at a restore
@@ -306,8 +315,9 @@ KeptLists kept_lists_now_locked()
     lists.own_face = g_own_face;
     lists.other_mod_slots = g_other_mod_slots;
     lists.facial_colours = g_facial_colours;
-    lists.worn_garment = g_worn_garment;
+    lists.only_piece_known = g_only_piece_known;
     lists.worn_look = g_worn_look;
+    lists.look_before = g_look_before;
     lists.worn_ways = g_worn_ways;
     lists.elsewhere = g_kept_elsewhere;
     return lists;
@@ -367,8 +377,9 @@ void kept_styles_parts::use_kept_lists_locked(KeptLists lists)
     g_character_look = std::move(lists.character_look);
     g_own_face = std::move(lists.own_face);
     g_other_mod_slots = std::move(lists.other_mod_slots);
-    g_worn_garment = std::move(lists.worn_garment);
+    g_only_piece_known = std::move(lists.only_piece_known);
     g_worn_look = std::move(lists.worn_look);
+    g_look_before = std::move(lists.look_before);
     g_worn_ways = std::move(lists.worn_ways);
     g_facial_colours = std::move(lists.facial_colours);
 }
@@ -417,7 +428,7 @@ int g_mark_pass = 0;
 
 bool g_mark_only = false; // the mark comes after the mod's own dressing, not a purchase: nothing is used up
 
-WearMark g_wear_mark; // a bought NPC piercing or grill, or a game beard, still to be marked worn (guarded by g_mutex)
+WearMark g_wear_mark; // an NPC garment still to be marked worn (guarded by g_mutex)
 
 std::vector<uint32_t> g_use_up; // NPC styles a purchase replaced (guarded by g_mutex)
 
@@ -435,7 +446,7 @@ void kept_styles_note_garment_bought(uint32_t kit)
     std::lock_guard<SafeMutex> g(g_mutex);
     if (g_wear_mark.kit == kit && g_wear_mark.model == model)
         return; // the purchase looks it up more than once
-    g_wear_mark = {kit, model, GetTickCount64() + 1000, 0, true, false, {}};
+    g_wear_mark = {kit, model, GetTickCount64() + 1000, 0, false, {}};
 }
 
 void note_bought(uint32_t model, uint32_t kit, bool rolled)
@@ -497,9 +508,6 @@ void note_bought(uint32_t model, uint32_t kit, bool rolled)
                                   }),
                    kits.end());
     }
-    if (AppearanceItem a{};
-        npc && !rolled && describe_layer(kit, a) && (a.group == StyleGroup::Piercings || a.group == StyleGroup::Grills))
-        g_wear_mark = {kit, model, GetTickCount64() + 1000, 0, false, false, {}};
     // dev.90: a purchase's replaced NPC styles leave this save's inventory as a replaced game tattoo does (count 0,
     // take_off_replaced_styles); they leave the kept list now so no dressing puts them back meanwhile, and come back
     // onto it once used up, for the saves that still hold them.
@@ -514,7 +522,7 @@ void note_bought(uint32_t model, uint32_t kit, bool rolled)
     if (slot)
         kits.erase(
             std::remove_if(kits.begin(), kits.end(),
-                           [&](uint32_t k) { return k != kit && slot_of(k) == slot && replaced_by_purchase(k); }),
+                           [&](uint32_t k) { return k != kit && takes_same_place(kit, k) && replaced_by_purchase(k); }),
             kits.end());
     // A game hairstyle has no slot of the mod's (not in the appearance table), yet it takes the hair slot like any
     // other: the kept NPC hairstyle goes, or the next dressing would put it back over the one just bought.
@@ -852,10 +860,11 @@ std::vector<uint32_t> kits_the_leads_need()
     for (const auto& [model, kept] : g_kept)
         if (is_lead_model(model))
             kits.insert(kits.end(), kept.begin(), kept.end());
-    for (const auto& [model, garment] : g_worn_garment)
+    for (const auto& [model, garment] : g_only_piece_known)
         kits.push_back(garment);
-    for (const auto& [model, look] : g_worn_look)
-        std::copy_if(look.begin(), look.end(), std::back_inserter(kits), is_npc_garment);
+    for (const auto* looks : {&g_worn_look, &g_look_before})
+        for (const auto& [model, look] : *looks)
+            std::copy_if(look.begin(), look.end(), std::back_inserter(kits), is_npc_garment);
     const std::vector<uint32_t> saved = garments_of_saved_outfits();
     kits.insert(kits.end(), saved.begin(), saved.end());
     for (const auto& [model, hair] : g_own_hair)
@@ -879,6 +888,7 @@ void kept_styles_tick(const vise::Host& host, double dt)
         garment_check_tick(current_player_ped(), g_player_model.load() == kJasonModel, dt);
     skin_probe_tick(current_player_ped(), g_player_model.load(), g_in_loading);
     look_as_probe_tick(host, current_player_ped(), g_player_model.load(), g_in_loading);
+    save_data_tick(g_in_loading);
     tick_step("play as");
     note_shops_new_ped(host);
     note_whose_rack_is_open(host);
@@ -911,7 +921,7 @@ void kept_styles_tick(const vise::Host& host, double dt)
     tick_step("look");
     if (g_state != Dress::Loading)
         shop_ped_off_check();
-    renew_own_face_after_remove(current_player_ped());
+    swap_used_up_makeup_for_own_face(current_player_ped());
     tied_hair_beside_tick();
     // In the studio every tick, also while a look of the mod loads; elsewhere in the look round below.
     const bool tied_hair_now = tied_hair_every_tick();
@@ -944,13 +954,14 @@ void kept_styles_tick(const vise::Host& host, double dt)
     body_fit_note_tick_running();
     tick_step("worn garments");
     garment_scans_tick();
+    hold_garments_of_the_wheel();
     tick_step("mod API");
     mod_api_tick();
     tick_step("copies");
     copies_tick();
     tick_step("kit templates");
     make_template_kits_wearable();
-    watch_grill_tile(current_player_ped());
+    watch_worn_style_tile(current_player_ped());
     if (g_since_watch < 0.5)
         return;
     g_since_watch = 0.0;
@@ -961,7 +972,7 @@ void kept_styles_tick(const vise::Host& host, double dt)
     }
 
     // A loading screen or a new player ped means a save was loaded (or the game started): dress again once the
-    // game has dressed the player from the inventory and things have been quiet for a few seconds.
+    // game has dressed the player from the inventory (styles/load_settle.hpp).
     const EntityHandle ped = [&] {
         SlowPart t("player ped");
         return player_ped(host);
@@ -1013,7 +1024,7 @@ void kept_styles_tick(const vise::Host& host, double dt)
     tick_step("look: settle, timers"); // dev.105: the round after "position" cost 12-18 ms, split to find where
     // Also while a loading screen is up: the NPC outfits that brought the kits are given back there.
     hold_kits(kits_the_leads_need());
-    if (settle_after_load_or_new_ped(ped, loading))
+    if (settle_after_load_or_new_ped(ped, model, loading))
         return;
     dress_after_look_swap(ped, model, loading);
     // Before the steps that can end the tick: the studio's first Head & Neck tile waited ~1 s for the tied hair
@@ -1025,7 +1036,7 @@ void kept_styles_tick(const vise::Host& host, double dt)
         tied_hair_tick(ped, model);
     }
     check_garments_off(ped, model);
-    if (run_dressing_timers(ped, model))
+    if (dress_for_awaited_kits(ped, model))
         return;
     if (tidy_old_makeup_and_nails(model))
         return;
@@ -1044,7 +1055,7 @@ void kept_styles_tick(const vise::Host& host, double dt)
         return;
     if (show_remove_tile_look(host, ped, model))
         return;
-    if (put_back_what_a_remove_preview_took(host, ped, model))
+    if (put_back_what_a_remove_preview_took(ped, model))
         return;
     tick_step("look: refit");
     if (refit_worn_styles(ped, model, dt))
@@ -1054,8 +1065,6 @@ void kept_styles_tick(const vise::Host& host, double dt)
     tick_step("look: copies of both characters' styles");
     tell_copies_both_characters_styles(model);
     tick_step("look: face");
-    if (!g_in_loading)
-        base_face_tick(ped, model);
     if (!g_in_loading)
         face_sets_tick(ped, model, play_as_face(model));
     tick_step("look: NPC dressing, developer tests");
@@ -1075,7 +1084,7 @@ void kept_styles_tick(const vise::Host& host, double dt)
     remember_own_hairstyle(ped, model);
     remember_own_face(ped, model);
     mark_bought_makeup_or_nails_worn(ped, model);
-    mark_bought_piercing_or_grill_worn(model);
+    mark_picked_garment_worn(model);
     tick_step("look: stored look, companion");
     store_look_refused_before();
     if (g_store_due && GetTickCount64() >= g_store_due && g_state == Dress::Idle && !shop_menu_open()) {
@@ -1091,6 +1100,8 @@ void kept_styles_tick(const vise::Host& host, double dt)
     tick_step("look: worn garments");
     load_garments_of_saved_outfits();
     if (worn_look_tick(ped, model))
+        return;
+    if (put_picked_garments_on(ped, model))
         return;
     dev_log_what_player_wears(ped);
     watch_removal(ped);

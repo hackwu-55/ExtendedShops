@@ -7,8 +7,12 @@
 // The game's lookups for per-character copies, and the swap of kits while a look is built (fit/copies.hpp).
 #include "fit/copies_internal.hpp"
 #include "fit/copies.hpp"
+#include "fit/boot_layers.hpp"
 #include "fit/garment_ways.hpp"
 #include "fit/grill_colours.hpp"
+#include "fit/kit_part_models.hpp"
+#include "fit/left_out_name.hpp"
+#include "fit/tied_state.hpp"
 #include "fit/stand_ins.hpp"
 #include "fit/body_fit.hpp"
 
@@ -19,8 +23,10 @@
 #include "game/played_body.hpp"
 #include "game/log.hpp"
 #include "game/safe_lock.hpp"
+#include "shop/virtual_items.hpp"
 #include "shop/native_hooks.hpp"
 #include "shop/npc_garments.hpp"
+#include "styles/kept_styles.hpp"
 
 #include <map>
 #include <windows.h>
@@ -31,6 +37,7 @@
 #include <cstdio>
 #include <cstring>
 #include <mutex>
+#include <set>
 #include <string>
 #include <tuple>
 #include <utility>
@@ -42,8 +49,12 @@ namespace {
 
 // The asset registry: lookup 0x257FE90 (groups, table, hash) -> 32 B value {drawable, lo, hi, u32, u32}; the table
 // at [0x9DC62C8]. A copy is not in it: answered with the original's value and the copy's names (dev.205, dev.222).
-constexpr uint32_t kAssetLookupRva = 0x257FE90;
-constexpr uint8_t kAssetLookupCode[] = {0x48, 0x89, 0xD0, 0x89, 0xCA, 0x4C, 0x89, 0xC1, 0x49, 0x89, 0xC0, 0xE9};
+// Its 16 bytes only put the arguments into another order and jump to the search behind them, which nothing else calls
+// (looked for in the whole code, 2026-12-26). The hook sits on the search: Modmee compares the first 14 bytes of the
+// lookup and imports no characters once they are changed.
+constexpr uint32_t kAssetSearchRva = 0x257FEA0;
+constexpr uint8_t kAssetSearchCode[] = {0x56, 0x57, 0x48, 0x85, 0xC9, 0x74, 0x71, 0x41, 0xB9,
+                                        0xFF, 0xFF, 0xFF, 0xFF, 0x85, 0xD2, 0x74, 0x73};
 constexpr uint32_t kAssetTableRva = 0x9DC62C8;
 // The model data map 0x694620 (hash, flags) -> object; +0x10 the list of a hair model's strand parts (0x278C190).
 constexpr uint32_t kModelDataRva = 0x694620;
@@ -64,12 +75,13 @@ constexpr uint8_t kLookBuildCode[] = {0x41, 0x56, 0x56, 0x57, 0x53, 0x48, 0x83, 
 constexpr uint32_t kFillKitObjectRva = 0x3E4AB30;
 constexpr uint8_t kFillKitObjectCode[] = {0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x55, 0x53};
 
-constexpr size_t kRecordSize = 0x58, kPartSize = 184; // a kit record and one of its parts (model at part +8)
+constexpr size_t kRecordSize = 0x58, kPartSize = kKitPartSize; // a kit record and one of its parts (model at part +8)
 // An own kit's hash is the game kit's hash with these bits flipped, per body: whatever copy of the mod runs (a hot
 // reload) finds the game kit again from it without a list.
-constexpr uint32_t kOwnKitBits[kRigs] = {0, 0x9E3779B9u, 0x7F4A7C15u, 0x2545F491u, 0x6C8E9CF5u};
+constexpr uint32_t kOwnKitBits[kRigs] = {0,           0x9E3779B9u, 0x7F4A7C15u, 0x2545F491u, 0x6C8E9CF5u,
+                                         0x5BD1E995u, 0x1B873593u, 0x38B34AE5u, 0x4CF5AD43u, 0x52DCE729u};
 
-using AssetLookup = uint64_t* (*)(uint32_t, void*, uint64_t);
+using AssetSearch = uint64_t* (*)(uint64_t, uint32_t, void*); // hash, groups, table
 using ModelData = uint8_t* (*)(uint64_t, uint32_t);
 struct StrandLodList {
     uint64_t* items;
@@ -80,7 +92,7 @@ using KitLookup = uint8_t* (*)(uint32_t, uint32_t);
 using LookBuild = void (*)(void*);
 using FillKitObject = uint64_t (*)(uint32_t, uint32_t, uint32_t, uint8_t*);
 
-AssetLookup g_orig_asset_lookup = nullptr;
+AssetSearch g_orig_asset_search = nullptr;
 ModelData g_orig_model_data = nullptr;
 StrandLods g_orig_strand_lods = nullptr;
 KitLookup g_orig_kit_lookup = nullptr;
@@ -102,7 +114,7 @@ Fn game_fn(Fn hooked, uint32_t rva)
     return hooked ? hooked : reinterpret_cast<Fn>(g_base + rva);
 }
 
-// The lead plays as a character of the big body type (copies_set_lead_body): a look whose kit list holds the marker
+// The lead plays as a character whose body its clothes are fitted to (copies_set_lead_body): a look whose kit list holds the marker
 // kit (the character's head, worn only by the lead then) is built for that body's rig. Nothing links a look to its ped
 // (round 18, 2026-12-18: no pointer either way within a hop), but the lead's look lists 40 of the 42 kits it wears.
 // Both leads can play as a character at once (Lucia as Raina, Jason as Cal): each has its own marker, body and
@@ -302,34 +314,83 @@ uint8_t* copy_game_record(const uint8_t* game, uint32_t own_name)
 uint8_t* own_record_locked(const CopyList& list, uint32_t store, uint32_t kit, int rig, int depth, bool* waiting);
 const uint8_t* game_record(uint32_t store, uint32_t kit);
 
-// Every part slot (part +0) of the base kit's record is one this record's own parts fill: the game draws none of the
-// base's parts then. Lucia's courts (61A3B7F3, base 6FD1581B with flat slippers in the same three slots) stood on
-// Raina's big body as bare flat feet with a scrap of the heel behind them once that base had an own record of its
-// copies (self-test 2026-12-22). Such a base stays the game's record.
-bool base_parts_all_replaced(uint32_t store, uint32_t base, const std::vector<uint8_t>& own_parts)
+// The parts of a record of the game, empty when they cannot be read
+std::vector<uint8_t> parts_of_record(const uint8_t* game)
 {
-    const uint8_t* const game = own_parts.empty() ? nullptr : game_record(store, base);
     uint8_t rec[kRecordSize];
     if (!game || !read_record(game, kRecordSize, rec))
-        return false;
+        return {};
     uint32_t count = 0;
-    uint64_t parts = 0;
+    uint64_t at = 0;
     std::memcpy(&count, rec + 8, 4);
-    std::memcpy(&parts, rec + 0x10, 8);
-    if (!count || count > 32 || !parts)
+    std::memcpy(&at, rec + 0x10, 8);
+    if (!count || count > 32 || !at)
+        return {};
+    std::vector<uint8_t> parts(size_t(count) * kPartSize);
+    if (!read_record(reinterpret_cast<const uint8_t*>(at), parts.size(), parts.data()))
+        return {};
+    return parts;
+}
+
+// The game draws none of the base's models (every_base_model_replaced). Lucia's courts (61A3B7F3, base 6FD1581B with
+// flat slippers in the same three slots) stood on Raina's big body as bare flat feet with a scrap of the heel behind
+// them once that base had an own record of its copies (self-test 2026-12-22). Such a base stays the game's record. A
+// part of ours without properties then takes the base's along: the game would read its layered model there.
+bool base_stays_the_games(uint32_t store, uint32_t base, std::vector<uint8_t>& own_parts)
+{
+    const std::vector<uint8_t> base_parts = own_parts.empty() ? std::vector<uint8_t>{} : //
+                                                parts_of_record(game_record(store, base));
+    if (!every_base_model_replaced(own_parts, base_parts))
         return false;
-    for (uint32_t i = 0; i < count; ++i) {
-        uint32_t slot = 0;
-        if (!read_record(reinterpret_cast<const uint8_t*>(parts + size_t(i) * kPartSize), 4, &slot))
-            return false;
-        bool filled = false;
-        for (size_t at = 0; at + kPartSize <= own_parts.size() && !filled; at += kPartSize)
-            filled = !std::memcmp(own_parts.data() + at, &slot, 4);
-        if (!filled)
-            return false;
-    }
+    for (size_t own = 0; own < own_parts.size(); own += kPartSize)
+        for (size_t at = 0; at < base_parts.size() && has_no_properties(own_parts.data() + own); at += kPartSize)
+            if (!std::memcmp(own_parts.data() + own, base_parts.data() + at, 4))
+                take_part_properties(own_parts.data() + own, base_parts.data() + at);
     return true;
 }
+
+// The model a part is worn with under a jacket (fit/kit_part_models.hpp), drawn from its copy like the part's own model.
+// g_own_mutex held.
+bool draw_layered_model_from_copy(const CopyList& list, uint8_t* part, int rig, bool& waiting)
+{
+    static std::map<std::vector<uint8_t>, uint8_t*> own_lists; // by what is in them: lasting memory, made once each
+    const uint64_t model = layered_model_of(part, &read_record);
+    if (!model)
+        return false;
+    if (!list.copy_rig(model, rig)) {
+        if (is_character_rig(rig))
+            g_body_copy_missing.store(true, std::memory_order_relaxed);
+        return false;
+    }
+    const CopyEntry* const copy = list.ready_model(model, rig);
+    if (!copy) {
+        waiting = true;
+        return false;
+    }
+    const std::vector<uint8_t> content = properties_with_layered_model(part, copy->copy, 0, &read_record);
+    if (content.empty())
+        return false;
+    uint8_t*& own = own_lists[content];
+    if (!own) {
+        own = lasting_bytes(content.size());
+        if (!own)
+            return false;
+        const uint64_t at = reinterpret_cast<uintptr_t>(own);
+        const std::vector<uint8_t> placed = properties_with_layered_model(part, copy->copy, at, &read_record);
+        if (placed.size() != content.size())
+            return false;
+        std::memcpy(own, placed.data(), placed.size());
+        if (log_wants(LogLevel::Debug, LogArea::Fit)) {
+            char line[160];
+            std::snprintf(line, sizeof line, "dev: copies: under a jacket %016llX is drawn as %016llX (body %d)",
+                          static_cast<unsigned long long>(model), static_cast<unsigned long long>(copy->copy), rig);
+            log_write(LogLevel::Debug, LogArea::Fit, nullptr, line);
+        }
+    }
+    set_part_properties(part, reinterpret_cast<uintptr_t>(own));
+    return true;
+}
+
 // Developer research (2026-12-18: skin under a T-shirt's collar when a jacket is worn over it on a big body): a kit
 // part lists, per layer, which zones of that layer it hides (+0x60: entries of a layer hash and 32 bytes of zone
 // bits, u16 count at +0x68). The layers named here are hidden by no garment of a body copy look.
@@ -524,7 +585,7 @@ std::string zones_text(const uint8_t* bits)
 // true when the part now points at own lists.
 bool hide_big_body_zones_in_part(uint8_t* part, int rig, bool lead_made)
 {
-    if (rig <= 2 || rig >= kRigs)
+    if (!is_character_rig(rig))
         return false;
     bool any_extra = false;
     for (const auto& w : g_extra_body_zones)
@@ -662,7 +723,7 @@ uint8_t* make_own_record(const CopyList& list, uint32_t store, uint32_t kit, int
             const uint64_t model = model_at(i);
             const bool has_copy = list.copy_rig(model, rig) != 0;
             // a garment of the lead not fitted to the big body yet (bought or put on since): drawn as it is for now
-            if (!has_copy && rig > 2)
+            if (!has_copy && is_character_rig(rig))
                 g_body_copy_missing.store(true, std::memory_order_relaxed);
             uint64_t drawn_model = stand_in_model(model, base_rig(rig), has_copy, other_body);
             if (!drawn_model && has_copy) {
@@ -681,19 +742,19 @@ uint8_t* make_own_record(const CopyList& list, uint32_t store, uint32_t kit, int
                     std::memcpy(part + 0x10, set, sizeof set);
                 drawn = true;
             }
-            if (rig > 2 && model && model == g_swap_from.load(std::memory_order_relaxed)) {
+            if (is_character_rig(rig) && model && model == g_swap_from.load(std::memory_order_relaxed)) {
                 const uint64_t to = g_swap_to.load(std::memory_order_relaxed);
                 std::memcpy(own_parts.data() + size_t(i) * kPartSize + 8, &to, 8);
                 drawn = true;
             }
-            if (rig > 2 && show_layers_in_part(own_parts.data() + size_t(i) * kPartSize))
+            if (is_character_rig(rig) && show_layers_in_part(own_parts.data() + size_t(i) * kPartSize))
                 drawn = true;
-            if (rig > 2 && show_layers_in_levels(own_parts.data() + size_t(i) * kPartSize))
+            if (is_character_rig(rig) && show_layers_in_levels(own_parts.data() + size_t(i) * kPartSize))
                 drawn = true;
             if (hide_big_body_zones_in_part(own_parts.data() + size_t(i) * kPartSize, rig, has_copy))
                 drawn = true;
             // developer research: the part's lists per layer at +0x78 and +0x50 left empty
-            if (rig > 2 && g_empty_lists.load(std::memory_order_relaxed)) {
+            if (is_character_rig(rig) && g_empty_lists.load(std::memory_order_relaxed)) {
                 uint8_t* const part = own_parts.data() + size_t(i) * kPartSize;
                 const int which = g_empty_lists.load(std::memory_order_relaxed);
                 if (which & 1)
@@ -709,8 +770,12 @@ uint8_t* make_own_record(const CopyList& list, uint32_t store, uint32_t kit, int
         }
     }
     bool base_waiting = false;
-    if (base && base != kit && depth < 4 && !base_parts_all_replaced(store, base, own_parts) &&
-        own_record_locked(list, store, base, rig, depth + 1, &base_waiting)) {
+    const bool has_base = base && base != kit && depth < 4;
+    const bool base_is_games = has_base && base_stays_the_games(store, base, own_parts);
+    for (size_t at = 0; at < own_parts.size(); at += kPartSize)
+        if (draw_layered_model_from_copy(list, own_parts.data() + at, rig, waiting))
+            drawn = true;
+    if (has_base && !base_is_games && own_record_locked(list, store, base, rig, depth + 1, &base_waiting)) {
         const uint32_t own_base = own_kit_hash(base, rig);
         std::memcpy(rec + 4, &own_base, 4);
         drawn = true;
@@ -750,13 +815,16 @@ uint8_t* make_own_record(const CopyList& list, uint32_t store, uint32_t kit, int
     return at;
 }
 
-// The game's record of a kit, or the record of one of the mod's own grill colours (fit/grill_colours.hpp)
+// The game's record of a kit, or one of the mod's own: a grill colour (fit/grill_colours.hpp), a hairstyle tied back
+// (fit/tied_state.hpp)
 const uint8_t* game_record(uint32_t store, uint32_t kit)
 {
     const KitLookup lookup = game_fn(g_orig_kit_lookup, kKitLookupRva);
     if (const uint8_t* const found = lookup(store, kit))
         return found;
-    return grill_colour_record(store, kit, lookup);
+    if (const uint8_t* const colour = grill_colour_record(store, kit, lookup))
+        return colour;
+    return tied_state_record(store, kit, lookup);
 }
 
 // g_own_mutex held. `waiting`: the kit has copies that are not registered yet.
@@ -807,11 +875,12 @@ uint8_t* own_record_locked(const CopyList& list, uint32_t store, uint32_t kit, i
     // mod after a hot reload names the own kit an earlier copy made): the game's record under the own kit's name, so
     // the garment stays on, drawn as the game holds it until the copies are registered and the look is built anew.
     // Without it the lookup of the own kit found nothing and the garment was gone (2026-12-19).
-    if (!own && !drawn_as && rig > 2 && still_waiting && (own = lasting_bytes(kRecordSize)) != nullptr) {
+    if (!own && !drawn_as && is_character_rig(rig) && still_waiting && (own = lasting_bytes(kRecordSize)) != nullptr) {
         std::memcpy(own, game, kRecordSize);
         const uint32_t own_name = own_kit_hash(kit, rig);
         std::memcpy(own, &own_name, 4);
-        g_body_copy_waited.store(true, std::memory_order_relaxed);
+        if (is_character_rig(rig))
+            g_body_copy_waited.store(true, std::memory_order_relaxed);
     }
     OwnKit& e = g_own[key];
     e.game = game;
@@ -959,7 +1028,7 @@ uint32_t own_kit_for(const CopyList& list, uint32_t store, uint32_t kit, int rig
     if (waiting) {
         note_kit_waiting(kit, rig);
         // a look of the big body drew the game's own garment: play as builds it anew once the copy is registered
-        if (rig > 2)
+        if (is_character_rig(rig))
             g_body_copy_waited.store(true, std::memory_order_relaxed);
     }
     if (tell_kit_outcome(kit, rig, made, waiting))
@@ -1078,10 +1147,10 @@ void tell_body_model_asked(uint64_t original, const char* what)
 }
 
 // ---- detours ------------------------------------------------------------------------------------------------------
-uint64_t* detour_asset_lookup(uint32_t groups, void* table, uint64_t hash)
+uint64_t* detour_asset_search(uint64_t hash, uint32_t groups, void* table)
 {
     GameCallMark mark("fit", "copies: asset lookup");
-    uint64_t* const found = g_orig_asset_lookup(groups, table, hash);
+    uint64_t* const found = g_orig_asset_search(hash, groups, table);
     if (found) {
         tell_body_model_asked(hash, "the game's model");
         return found;
@@ -1124,7 +1193,8 @@ uint8_t* detour_model_data(uint64_t hash, uint32_t flags)
     return g_orig_model_data(hash, flags);
 }
 
-// A copy's LODs are the original's LODs, each replaced by its own copy where that is ready. Learned here, inside the
+// A copy's LODs are the original's LODs, each replaced by its own copy where that is ready, by the copy itself where
+// none is listed. Learned here, inside the
 // game's own call (the mod asking for an original's LODs from its tick ended in the game's int3, CNF 12-17); kept
 // once every LOD that has a copy is ready, until then made anew at each ask while the tick registers the missing ones.
 bool answer_copy_lods(const CopyList& list, uint32_t idx, StrandLodList* out)
@@ -1149,7 +1219,11 @@ bool answer_copy_lods(const CopyList& list, uint32_t idx, StrandLodList* out)
     bool all_ready = true;
     for (uint32_t i = 0; i < n; ++i) {
         const auto it = list.strand_of_original[c.rig].find(lods[i]);
-        if (it == list.strand_of_original[c.rig].end() || it->second == idx)
+        if (it == list.strand_of_original[c.rig].end()) {
+            lods[i] = c.copy; // a LOD under a name the converter does not know: the whole part has the right shape
+            continue;
+        }
+        if (it->second == idx)
             continue;
         const CopyState state = list.strand_state[it->second].state.load(std::memory_order_acquire);
         if (state == CopyState::Ready)
@@ -1324,6 +1398,8 @@ uint8_t* answer_kit_lookup(uint32_t store, uint32_t hash)
     found = grill_colour_record(store & 0xFF, hash, g_orig_kit_lookup);
     if (found)
         return found;
+    if ((found = tied_state_record(store & 0xFF, hash, g_orig_kit_lookup)) != nullptr)
+        return found;
     const CopyList* list = list_now(); // nullptr: converted styles are off, own kits looks still name are plain
     store &= 0xFF;
     for (int rig = 1; rig < kRigs; ++rig) {
@@ -1358,14 +1434,14 @@ uint8_t* answer_kit_lookup(uint32_t store, uint32_t hash)
 }
 
 // The last looks built (developer research for "play as another character": which look is the lead's,
-// dev/ped_fields find_look_links). A word each: look address with the body in the low 2 bits (looks are aligned).
+// dev/ped_fields find_look_links). A word each: look address with the body in the low 3 bits (looks are aligned).
 constexpr size_t kRecentLooks = 32;
 std::atomic<uint64_t> g_recent_looks[kRecentLooks];
 std::atomic<uint32_t> g_recent_next{0};
 
 void note_recent_look(uint8_t* look)
 {
-    const uint64_t word = reinterpret_cast<uint64_t>(look) | uint64_t(rig_of_look(look) & 3);
+    const uint64_t word = reinterpret_cast<uint64_t>(look) | uint64_t(rig_of_look(look) & 7);
     for (const auto& seen : g_recent_looks)
         if (seen.load(std::memory_order_relaxed) == word)
             return;
@@ -1664,6 +1740,189 @@ uint32_t own_way_of_npc_garment(uint32_t store, uint32_t kit)
     return way;
 }
 
+// ---- kits left out of looks while they are fitted ------------------------------------------------------------------
+// Such a kit is asked for by a name no store holds: the game leaves its parts out, as it does with a kit that is not
+// loaded yet, and the look's list keeps the kit's own name (the worn marks are booked by it). A hairstyle or beard gets
+// the one worn drawn in its place: Jason was bald at every tile that waited (2026-12-26).
+SafeMutex g_left_out_mutex;
+std::map<std::pair<uint32_t, int>, uint32_t> g_left_out; // kit, rig -> the kit drawn in its place, 0: none
+std::atomic<bool> g_any_left_out{false};
+
+// Whether the kit is left out of looks of this body; `instead` gets the kit drawn in its place, 0 for none.
+bool is_left_out(uint32_t kit, int rig, uint32_t& instead)
+{
+    if (!g_any_left_out.load(std::memory_order_relaxed))
+        return false;
+    std::lock_guard<SafeMutex> g(g_left_out_mutex);
+    const auto it = g_left_out.find({kit, base_rig(rig)});
+    if (it == g_left_out.end())
+        return false;
+    instead = g_left_out.count({it->second, base_rig(rig)}) ? 0 : it->second;
+    return true;
+}
+
+// ---- thigh-high boots and trousers (fit/boot_layers.hpp) ------------------------------------------------------------
+// The lists a part names are completed in the game's own arrays, before a kit object is made from them: their length
+// stays, so the game frees what it allocated. Every look gets it, an NPC's too, and own records share the lists.
+std::vector<HiddenZones> hidden_zones_of(const uint8_t* part)
+{
+    uint64_t list_at = 0;
+    uint16_t count = 0;
+    std::memcpy(&list_at, part + 0x60, 8);
+    std::memcpy(&count, part + 0x68, 2);
+    if (!list_at || !count || count > 64)
+        return {};
+    std::vector<HiddenZones> list(count);
+    if (!read_record(reinterpret_cast<const uint8_t*>(list_at), list.size() * sizeof(HiddenZones), list.data()))
+        return {};
+    return list;
+}
+
+bool complete_part_for_thigh_boots(const uint8_t* part)
+{
+    uint32_t own_layer = 0;
+    uint64_t list_at = 0;
+    std::memcpy(&own_layer, part + 0x40, 4);
+    std::memcpy(&list_at, part + 0x60, 8);
+    std::vector<HiddenZones> list = hidden_zones_of(part);
+    if (!own_layer || !complete_for_thigh_boots(own_layer, list))
+        return false;
+    return write_game_memory(reinterpret_cast<void*>(uintptr_t(list_at)), list.data(),
+                             list.size() * sizeof(HiddenZones));
+}
+
+void complete_kit_for_thigh_boots(uint32_t store, uint32_t kit)
+{
+    for (int depth = 0; kit && depth < 6; ++depth) {
+        const uint8_t* const record = game_record(store, kit);
+        uint8_t rec[kRecordSize];
+        uint32_t category = 0;
+        if (!record || !read_record(record, kRecordSize, rec))
+            return;
+        std::memcpy(&category, rec + 0x18, 4);
+        if (!can_cover_boots_or_legs(category))
+            return;
+        const std::vector<uint8_t> parts = parts_of_record(record);
+        int completed = 0;
+        for (size_t at = 0; at < parts.size(); at += kPartSize)
+            completed += complete_part_for_thigh_boots(parts.data() + at);
+        if (completed) {
+            char line[140];
+            std::snprintf(line, sizeof line,
+                          "copies: kit %08X: the hidden zones of %d parts completed for thigh-high boots", kit,
+                          completed);
+            log_write(LogLevel::Info, LogArea::Fit, nullptr, line);
+        }
+        std::memcpy(&kit, rec + 4, 4); // its base
+    }
+}
+
+// Whether a kit is a pair of boots that reach the thigh; its records do not change while the game runs.
+bool are_thigh_high_boots(uint32_t store, uint32_t kit)
+{
+    static SafeMutex mutex;
+    static std::unordered_map<uint32_t, bool> known;
+    {
+        std::lock_guard<SafeMutex> g(mutex);
+        if (const auto it = known.find(kit); it != known.end())
+            return it->second;
+    }
+    bool thigh_high = false;
+    uint32_t next = kit;
+    for (int depth = 0; next && depth < 6 && !thigh_high; ++depth) {
+        const uint8_t* const record = game_record(store, next);
+        uint8_t rec[kRecordSize];
+        if (!record || !read_record(record, kRecordSize, rec))
+            return false; // not in the store yet: asked again
+        const std::vector<uint8_t> parts = parts_of_record(record);
+        for (size_t at = 0; at < parts.size() && !thigh_high; at += kPartSize) {
+            uint32_t own_layer = 0;
+            std::memcpy(&own_layer, parts.data() + at + 0x40, 4);
+            thigh_high = is_thigh_high(own_layer, hidden_zones_of(parts.data() + at));
+        }
+        std::memcpy(&next, rec + 4, 4); // its base
+    }
+    std::lock_guard<SafeMutex> g(mutex);
+    known[kit] = thigh_high;
+    return thigh_high;
+}
+
+// The shaft thigh-high boots need over a kit (shaft_over_trousers); -1 for everything but tight trousers.
+int shaft_over_kit(uint32_t kit)
+{
+    static SafeMutex mutex;
+    static std::unordered_map<uint32_t, int> known;
+    {
+        std::lock_guard<SafeMutex> g(mutex);
+        if (const auto it = known.find(kit); it != known.end())
+            return it->second;
+    }
+    std::vector<uint64_t> models; // the kit's own before its base's
+    bool whole = false;
+    if (!kit_models(kit, models, &whole) || !whole)
+        return -1; // not in the store yet: asked again
+    int shaft = -1;
+    for (size_t i = 0; i < models.size() && shaft < 0; ++i)
+        shaft = shaft_over_trousers(models[i]);
+    std::lock_guard<SafeMutex> g(mutex);
+    known[kit] = shaft;
+    return shaft;
+}
+
+// The kits a look is built from: its items, where it has some (the list can still hold the look before).
+std::vector<uint32_t> kits_of_look(const uint8_t* look)
+{
+    std::vector<uint32_t> kits;
+    const uint32_t items = *reinterpret_cast<const uint32_t*>(look + 0x350);
+    for (uint32_t i = 0; i < items && items <= 16 * 16; ++i) {
+        const uint8_t* const block = *reinterpret_cast<uint8_t* const*>(look + 0x358 + size_t(i >> 4) * 8);
+        if (!block || !readable_remembered(block, 0x80))
+            break;
+        const uint8_t* const entry = block + size_t(i & 15) * 8;
+        if (entry[0] == 4)
+            kits.push_back(*reinterpret_cast<const uint32_t*>(entry + 4));
+    }
+    const uint32_t count = *reinterpret_cast<const uint32_t*>(look + 0x18C);
+    const uint8_t* const list = *reinterpret_cast<uint8_t* const*>(look + 0x190);
+    if (!kits.empty() || !list || !count || count > 256 || !readable_remembered(list, size_t(count) * 24))
+        return kits;
+    for (uint32_t i = 0; i < count; ++i)
+        kits.push_back(*reinterpret_cast<const uint32_t*>(list + size_t(i) * 24));
+    return kits;
+}
+
+// The rig whose copies draw `kit` in the look being built: thigh-high boots worn with tight trousers get the shaft that
+// fits over them, once that copy is there. Big bodies keep their own boots.
+int copy_rig_in_look(const CopyList& list, uint32_t store, uint32_t kit)
+{
+    if (base_rig(t_look_rig) != 1 || t_look_rig == 3 || !are_thigh_high_boots(store, kit))
+        return t_look_rig;
+    want_boots_over_tight(kit);
+    int shaft = -1;
+    for (const uint32_t worn : kits_of_look(t_look))
+        if (shaft = shaft_over_kit(game_kit_of_own(store, worn)); shaft >= 0)
+            break;
+    if (shaft < 0)
+        return t_look_rig;
+    const int rig = kOverTightRig + shaft;
+    std::vector<uint64_t> models;
+    if (kit_models(kit, models) && std::any_of(models.begin(), models.end(), [&](uint64_t m) {
+            return list.copy_rig(m, rig) == rig && list.ready_model(m, rig);
+        }))
+        return rig;
+    note_kit_waiting(kit, rig);
+    return t_look_rig;
+}
+
+// The game's kit of boots a look before drew over tight trousers; 0 for any other kit.
+uint32_t boots_of_own_over_tight(uint32_t store, uint32_t kit)
+{
+    for (int rig = kOverTightRig; rig < kRigs; ++rig)
+        if (are_thigh_high_boots(store, kit ^ kOwnKitBits[rig]))
+            return kit ^ kOwnKitBits[rig];
+    return 0;
+}
+
 uint64_t detour_fill_kit_object(uint32_t store, uint32_t kit, uint32_t part, uint8_t* kit_object)
 {
     GameCallMark mark("fit", "copies: fill kit object");
@@ -1681,18 +1940,28 @@ uint64_t detour_fill_kit_object(uint32_t store, uint32_t kit, uint32_t part, uin
     // stayed on the next character's feet (self-test 2026-12-22).
     if (t_look && t_look_rig > 0 && (t_look_rig > 2 || g_has_aliases.load(std::memory_order_relaxed)))
         kit = game_kit_of_own(store & 0xFF, kit);
+    // boots a look before drew over tight trousers: which shaft they need is asked anew
+    else if (t_look && t_look_rig == 1)
+        if (const uint32_t boots = boots_of_own_over_tight(store & 0xFF, kit))
+            kit = boots;
+    complete_kit_for_thigh_boots(store & 0xFF, kit);
     if (t_look && part == kKitRefTag && is_npc_garment(kit))
         if (const uint32_t way = own_way_of_npc_garment(store & 0xFF, kit))
             kit_part = way;
     if (t_look && part != kKitRefTag && is_npc_garment(kit))
         kit_part = way_with_a_part(store & 0xFF, kit, part);
+    if (uint32_t instead = 0; t_look && t_look_rig > 0 && is_left_out(kit, t_look_rig, instead)) {
+        if (!instead)
+            return g_orig_fill_kit_object(store, left_out_name(kit), kit_part, kit_object);
+        kit = instead; // named in the built look as an own kit is (below); the tile's collection keeps its style
+    }
     // on the way back from a character the lead's kits are drawn as the game holds them again
     bool drawn = false;
     const bool plain = lead_alias_of(kit, &drawn) && !drawn;
     if (t_look && !plain)
         if (const CopyList* list = list_now())
             if (t_look_rig > 0)
-                own = own_kit_for(*list, store & 0xFF, kit, t_look_rig);
+                own = own_kit_for(*list, store & 0xFF, kit, copy_rig_in_look(*list, store & 0xFF, kit));
     if (g_lead_body.load(std::memory_order_relaxed) && log_wants(LogLevel::Debug, LogArea::Fit)) {
         // developer research: every kit object asked for while the lead plays as a big body, each said twice after
         // each change of the body (g_look_round)
@@ -1750,17 +2019,15 @@ constexpr NativeSite kCopyToStoredSite{"MISC::_COPY_OUTFIT_COLLECTION_TO_PERSCHA
                                        0x03E83650u};
 Handler g_orig_copy_to_stored = nullptr;
 
-// The game's kit an own kit of playing as a character stands for, 0 for any other kit. Per-character copies of the
-// mod's styles (the two leads' bodies) stay as they are: their game kit is an NPC style, which leaves the save without
-// the mod anyway.
-uint32_t game_kit_for_save(uint32_t kit)
+// The game's kit an own kit of playing as a character stands for, 0 for any other kit.
+uint32_t game_kit_of_character(uint32_t kit)
 {
     const uint32_t game = copies_game_kit_of(kit);
     if (!game || game == kit)
         return 0;
     if (lead_alias_of(game))
         return game;
-    for (int rig = 3; rig < kRigs; ++rig)
+    for (int rig = 3; is_character_rig(rig); ++rig)
         if (kit == own_kit_hash(game, rig))
             return game;
     return 0;
@@ -1802,10 +2069,13 @@ void note_stored_kit_entry(EntityHandle player, uint32_t kit)
 // `character`: whose stored outfit the collection goes into. Only the played lead's: the player's ped is the other
 // lead's at a switch of characters, and its kits went into this lead's stored outfit as the game's kits (LarpCity
 // self-test 2026-12-21: Jason came out of a switch with the face Lucia played as, her brows and her top).
-std::vector<std::pair<uint32_t, uint32_t>> put_game_kits_into(uint32_t coll, uint32_t character)
+// Clothes and jewellery stay out of the stored appearance, as with the game's own kits. The game's answer to a removal
+// does not tell: it is a yes for a kit the collection never held, and each jacket worn while playing as a character went
+// into the appearance and from there back on the lead at the next purchase (2026-12-26 22:17:24).
+std::vector<std::pair<uint32_t, uint32_t>> put_game_kits_into(uint32_t coll, uint32_t character, uint32_t outfit)
 {
     std::vector<std::pair<uint32_t, uint32_t>> swapped;
-    if (!coll || (!g_has_aliases.load(std::memory_order_relaxed) && !g_lead_body.load(std::memory_order_relaxed)))
+    if (!coll)
         return swapped;
     if (const Lead lead = lead_of_character(character);
         lead != Lead::None && lead != lead_of_model(g_player_model.load(std::memory_order_relaxed))) {
@@ -1826,7 +2096,11 @@ std::vector<std::pair<uint32_t, uint32_t>> put_game_kits_into(uint32_t coll, uin
         return swapped;
     int refused = 0;
     for (uint32_t kit : kits)
-        if (const uint32_t game = game_kit_for_save(kit); game && remove_collection_item(coll, kit)) {
+        // The fitted copies of bought styles too: under its own name the piercing 08CD164A was no item in the worn outfit
+        // for the wardrobe's check (2026-12-26 16:05:01, 77876A5F)
+        if (const uint32_t game = copies_game_kit_of(kit);
+            game && game != kit && !(outfit == kAppearanceOutfit && is_put_on_over_appearance(game)) &&
+            remove_collection_item(coll, kit)) {
             note_stored_kit_entry(player, kit);
             const uint32_t tag = own_kit_tag(kit);
             if (insert_kit_with_tag(coll, game, tag))
@@ -1841,9 +2115,8 @@ std::vector<std::pair<uint32_t, uint32_t>> put_game_kits_into(uint32_t coll, uin
         return swapped;
     char line[200];
     std::snprintf(line, sizeof line,
-                  "copies: stored outfit from collection %08X: %zu own kits of playing as a character stored as the "
-                  "game's kits%s",
-                  coll, swapped.size(), refused ? " (some the collection did not take back)" : "");
+                  "copies: stored outfit from collection %08X: %zu own kits stored as the game's kits%s", coll,
+                  swapped.size(), refused ? " (some the collection did not take back)" : "");
     copies_log(line);
     return swapped;
 }
@@ -1870,7 +2143,8 @@ void detour_copy_to_stored(NativeCallContext* c)
                       static_cast<unsigned long long>(c->args[2]));
         copies_log(line);
     }
-    const auto swapped = put_game_kits_into(coll, character);
+    const uint32_t outfit = c->arg_count >= 3 ? static_cast<uint32_t>(c->args[2]) : 0;
+    const auto swapped = put_game_kits_into(coll, character, outfit);
     g_orig_copy_to_stored(c);
     put_own_kits_back(coll, swapped);
 }
@@ -1908,7 +2182,7 @@ uint64_t* asset_value_of(uint64_t model)
         !read_record(reinterpret_cast<const uint8_t*>(registry + 8), 8, &table) || !table)
         return nullptr;
     GameCallMark mark("fit", "copies: asset value of an original");
-    return game_fn(g_orig_asset_lookup, kAssetLookupRva)(groups, table, model);
+    return game_fn(g_orig_asset_search, kAssetSearchRva)(model, groups, table);
 }
 
 uint8_t* model_data_of(uint64_t model)
@@ -1939,6 +2213,8 @@ bool kit_models(uint32_t kit, std::vector<uint64_t>& models, bool* whole)
         *whole = false;
     GameCallMark mark("fit", "copies: kit models");
     const KitLookup lookup = game_fn(g_orig_kit_lookup, kKitLookupRva);
+    if (const uint32_t hairstyle = hairstyle_of_tied_state(0, kit, lookup))
+        kit = hairstyle; // fitted and registered with the hairstyle it belongs to
     const uint8_t* rec = lookup(0, kit);
     if (!rec)
         return false;
@@ -1952,10 +2228,14 @@ bool kit_models(uint32_t kit, std::vector<uint64_t>& models, bool* whole)
         std::memcpy(&count, r + 8, 4);
         std::memcpy(&parts, r + 0x10, 8);
         for (uint32_t i = 0; parts && i < count && i < 32; ++i) {
+            uint8_t part[kPartSize];
+            if (!read_record(reinterpret_cast<const uint8_t*>(parts + size_t(i) * kPartSize), kPartSize, part))
+                continue;
             uint64_t model = 0;
-            if (read_record(reinterpret_cast<const uint8_t*>(parts + size_t(i) * kPartSize + 8), 8, &model) && model &&
-                std::find(models.begin(), models.end(), model) == models.end())
-                models.push_back(model);
+            std::memcpy(&model, part + 8, 8);
+            for (const uint64_t m : {model, layered_model_of(part, &read_record)})
+                if (m && std::find(models.begin(), models.end(), m) == models.end())
+                    models.push_back(m);
         }
         const bool has_base = base && base != kit;
         if (whole && !has_base)
@@ -2023,8 +2303,8 @@ using namespace copies_parts;
 HookTally copies_hook(uintptr_t image_base, std::string& details)
 {
     HookTally placed;
-    placed.add(hook_code(image_base, kAssetLookupRva, kAssetLookupCode, sizeof kAssetLookupCode, &detour_asset_lookup,
-                         &g_orig_asset_lookup, "copies: asset registry lookup", details));
+    placed.add(hook_code(image_base, kAssetSearchRva, kAssetSearchCode, sizeof kAssetSearchCode, &detour_asset_search,
+                         &g_orig_asset_search, "copies: asset registry lookup", details));
     placed.add(hook_code(image_base, kModelDataRva, kModelDataCode, sizeof kModelDataCode, &detour_model_data,
                          &g_orig_model_data, "copies: model data", details));
     placed.add(hook_code(image_base, kStrandLodsRva, kStrandLodsCode, sizeof kStrandLodsCode, &detour_strand_lods,
@@ -2041,6 +2321,16 @@ HookTally copies_hook(uintptr_t image_base, std::string& details)
     return placed;
 }
 
+void copies_leave_out(uint32_t kit, int rig, bool on, uint32_t instead)
+{
+    std::lock_guard<SafeMutex> g(g_left_out_mutex);
+    if (on)
+        g_left_out[{kit, rig}] = instead;
+    else
+        g_left_out.erase({kit, rig});
+    g_any_left_out.store(!g_left_out.empty(), std::memory_order_relaxed);
+}
+
 int copies_own_kits_of(uint32_t kit, uint32_t (&own)[kMostOwnKits])
 {
     // Only the own kits this copy of the mod made (a map lookup): looks of a copy before a hot reload are built anew
@@ -2050,10 +2340,24 @@ int copies_own_kits_of(uint32_t kit, uint32_t (&own)[kMostOwnKits])
     for (int rig = 1; rig < kRigs && n < kMostOwnKits; ++rig)
         if (const auto it = g_own_names.find(own_kit_hash(kit, rig)); it != g_own_names.end() && it->second == kit)
             own[n++] = it->first;
+    if (n < kMostOwnKits && is_virtual_item(kit))
+        own[n++] = left_out_name(kit); // it stands in a look or on a ped until the style is put on fitted
     return n;
 }
 
-bool copies_kit_draws_character(uint32_t kit) { return copies_parts::game_kit_for_save(kit) != 0; }
+uint32_t copies_tied_state_of(uint32_t hairstyle)
+{
+    if (!g_base || !has_tied_state(0, hairstyle, game_fn(g_orig_kit_lookup, kKitLookupRva)))
+        return 0;
+    return tied_state_name(hairstyle);
+}
+
+uint32_t copies_hairstyle_of_tied_state(uint32_t kit)
+{
+    return g_base ? hairstyle_of_tied_state(0, kit, game_fn(g_orig_kit_lookup, kKitLookupRva)) : 0;
+}
+
+bool copies_kit_draws_character(uint32_t kit) { return copies_parts::game_kit_of_character(kit) != 0; }
 
 uint32_t copies_made_kit_original(uint32_t kit)
 {
@@ -2062,10 +2366,24 @@ uint32_t copies_made_kit_original(uint32_t kit)
     return it != g_own_names.end() ? it->second : 0;
 }
 
+bool copies_is_own_kit_of(uint32_t kit, uint32_t game_kit)
+{
+    for (int rig = 1; rig < kRigs; ++rig)
+        if (kit == own_kit_hash(game_kit, rig))
+            return true;
+    return false;
+}
+
+bool copies_is_own_kit_for(uint32_t kit, uint32_t game_kit, int rig) { return kit == own_kit_hash(game_kit, rig); }
+
 uint32_t copies_game_kit_of(uint32_t kit)
 {
     if (const uint32_t game = copies_made_kit_original(kit))
         return game;
+    // Read as a kit of its own, it was a worn piece the store does not hold: the lead was not dressed any more and a
+    // character picked in Play as never showed (2026-12-26).
+    if (const uint32_t style = style_left_out_as(kit))
+        return style;
     // made by the copy of the mod before a hot reload: the game's kit is in the store and has copies or stand-ins for
     // the body. With converted styles off (no list) the lead's kits that drew a character are still read back.
     const CopyList* list = list_now();
@@ -2292,7 +2610,7 @@ bool copies_parts::set_body_zone_map(const std::string& line)
     int used = 0;
     if (std::sscanf(line.c_str(), "zones %7s %n", body, &used) != 1 || !used)
         return false;
-    const int rig = !std::strcmp(body, "fb1") ? 3 : !std::strcmp(body, "mb1") ? 4 : 0;
+    const int rig = body_of_tag(body);
     if (!rig)
         return false;
     BodyZoneMap map;
@@ -2357,7 +2675,7 @@ std::vector<std::pair<uintptr_t, int>> copies_recent_looks()
     std::vector<std::pair<uintptr_t, int>> out;
     for (const auto& seen : copies_parts::g_recent_looks)
         if (const uint64_t word = seen.load(std::memory_order_relaxed))
-            out.push_back({uintptr_t(word & ~uint64_t(3)), int(word & 3)});
+            out.push_back({uintptr_t(word & ~uint64_t(7)), int(word & 7)});
     return out;
 }
 

@@ -35,6 +35,10 @@ void copies_load_list(const std::wstring& file);
 void copies_add_lines(const std::vector<std::string>& lines);
 // A converted file listed for `rig` that has a copy (the shop's "fitted" notice, body_fit).
 bool copies_has_copy(uint64_t model, uint32_t type, int rig);
+// The strand parts the game's model data lists for a hair model; empty while that data is not loaded. Any thread.
+std::vector<uint64_t> copies_strand_parts(uint64_t model);
+// Those of a model with a copy for `rig` that have none themselves: they would be drawn in the other lead's shape.
+std::vector<uint64_t> copies_unfitted_strands(uint64_t model, int rig);
 // The copy of `model` for `rig` comes from the set of a face another mod gave the lead (fit/face_sets.hpp)
 bool copies_copy_is_from_face_set(uint64_t model, int rig);
 // Styles the characters wear or keep (game thread): their copies are registered by copies_tick.
@@ -48,12 +52,20 @@ void copies_expect_preview(uint32_t kit, int rig);
 // Game start, while the save is read (body_fit_early_hook): the copies of the styles of the last session
 // (needed_models.txt, written from what copies_want_kits was asked for).
 void copies_early();
+// A kit being fitted to the body of `rig` right now: looks of that body built meanwhile leave it out, as if the kit were
+// not in the store yet; their lists keep naming it. `instead`: the kit drawn in its place meanwhile, 0 for none. False
+// ends that for the looks built from now on. Any thread.
+void copies_leave_out(uint32_t kit, int rig, bool on, uint32_t instead = 0);
 // Every frame (game thread): registers wanted copies for about a millisecond.
 void copies_tick();
 // Worn kits whose copies became ready since they were put on: dressed again to show them (once each).
 std::vector<uint32_t> copies_take_ready();
 // An own kit of the mod -> the game's kit it stands for; 0 for any other kit. Any thread.
 uint32_t copies_game_kit_of(uint32_t kit);
+// Whether `kit` would be the name of an own kit made for `game_kit`. Asks nothing and waits for no lock: any thread.
+bool copies_is_own_kit_of(uint32_t kit, uint32_t game_kit);
+// The same for the own kit made for the body of one lead (1 Lucia, 2 Jason).
+bool copies_is_own_kit_for(uint32_t kit, uint32_t game_kit, int rig);
 // Whether an own kit draws a character a lead plays as (its face, its body, a garment on a big body). In a worn look it
 // must keep its name: under the game's name the lead's own body showed at each tile (2026-12-19 and 12-22).
 bool copies_kit_draws_character(uint32_t kit);
@@ -62,8 +74,13 @@ bool copies_kit_draws_character(uint32_t kit);
 uint32_t copies_made_kit_original(uint32_t kit);
 // A game kit -> the own kits of the mod that stand for it in looks (one per body). Any thread.
 int copies_own_kits_of(uint32_t kit, uint32_t (&own)[kMostOwnKits]);
-// The lead plays as a character of the big body type: a look that lists `marker_kit` (the character's head kit, which
-// only the lead wears then) draws the lead's garments from their copies for `body` (3 fb1 for Lucia, 4 mb1 for Jason,
+// The hairstyle in its own tied-back state, a kit of the mod's own (fit/tied_state.hpp); 0 when it has none or is not in
+// the kit store. Any thread.
+uint32_t copies_tied_state_of(uint32_t hairstyle);
+// The hairstyle such a kit stands for; 0 for any other kit. Any thread.
+uint32_t copies_hairstyle_of_tied_state(uint32_t kit);
+// The lead plays as a character: a look that lists `marker_kit` (the character's head kit, which
+// only the lead wears then) draws the lead's garments from their copies for `body` (copies_fit_body_of_kit,
 // see reskin.txt); body 0 ends it. Each lead (`lead_rig` 1 Lucia, 2 Jason) has its own. Any thread.
 void copies_set_lead_body(int lead_rig, uint32_t marker_kit, int body);
 // The lead plays as a character: every look that asks for the first kit of a pair (a face or body kit of the lead)
@@ -88,7 +105,7 @@ void copies_swap_part_model(uint64_t from, uint64_t to);
 // Developer research: body zones (0-255) every garment of a body copy look that hides some of the body hides too;
 // empty = the game's lists. Any thread.
 void copies_hide_body_zones(const std::vector<int>& zones);
-// The lead plays as a character of the big body type `body` (3, 4): its garments without a copy for that body yet are
+// The lead plays as a character with body `body` (copies_fit_body_of_kit): its garments without a copy for that body yet are
 // fitted to it in the background (esconvert, a busy notice with the character's `name`); the copies join the list
 // when the run ends. Game thread. False: nothing to fit, or another run is going (ask again at the next event).
 bool copies_fit_clothes_for_body(EntityHandle lead, int body, const std::string& name);
@@ -110,15 +127,15 @@ size_t copies_ask_clothes_anew(uint32_t coll, int lead_rig, uint64_t ped_lo, uin
 // Developer research (2026-12-22: a big body's feet stand bare and flat in heels after some dressings): the player's
 // body and clothes as drawn now, the name, the ped's list entry and the state of the copies. Goes once answered.
 void copies_tell_worn_kits();
-// A body kit of the big body type (its torso model is the big female or male body's): 3 fb1, 4 mb1, else 0.
-int copies_big_body_of_kit(uint32_t kit);
+// The body a character's torso kit draws, which the lead's clothes are fitted to: 3 fb1 and 4 mb1 (the big bodies),
+// 5 fr1 and 6 mr1 (the lead's own body type, shaped by the character's body controls); 0 for any other kit.
+int copies_fit_body_of_kit(uint32_t kit);
 // True once after a run of copies_fit_clothes_for_body ended with new copies: the lead's look is to be built anew, so
 // that it draws them. Any thread.
 bool copies_take_body_fit_ended();
 // The map of the lead's body zones onto big body `body` (3 fb1, 4 mb1) is known: else the next fit run asks for it.
 bool copies_body_zones_known(int body);
 // The same flag for a shop that is open when the run ends: its preview is shown again. Any thread.
-bool copies_take_body_fit_ended_in_shop();
 // A run of copies_fit_*_for_body is going. Game thread.
 bool copies_body_fit_running();
 // The kit is in the kit store and the model data of one of its part models is loaded: it can be drawn. A kit record

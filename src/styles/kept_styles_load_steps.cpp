@@ -16,6 +16,7 @@
 #include "fit/copies.hpp"
 #include "fit/face_sets.hpp"
 #include "fit/kit_templates.hpp"
+#include "shop/look_booking.hpp"
 #include "shop/style_copies.hpp"
 
 namespace extshops {
@@ -97,7 +98,7 @@ void note_loading_change(bool loading)
         forget_styles_left_off();
         forget_shop_looks("a save is loading");
         g_grill_check_since = 0;
-        hide_game_beard_kits_for_the_load();
+        hide_game_item_kits_for_the_load();
     }
     if (!loading && was_loading) {
         g_last_kit_ms.store(0, std::memory_order_relaxed); // nothing previewed during the load counts
@@ -132,19 +133,80 @@ void tell_player_map_cell(const vise::Host& host, EntityHandle ped, bool loading
     }
 }
 
-bool settle_after_load_or_new_ped(EntityHandle ped, bool loading)
+namespace {
+
+// The bought styles the save has on the lead whose kits are in by now and which the game's look lacks
+std::vector<uint32_t> styles_the_load_left_off(EntityHandle ped, uint32_t model)
 {
-    if (loading || !ped.valid() || !(ped == g_last_ped)) {
+    std::vector<uint32_t> on, parts, missing;
+    const uint32_t inv = inventory_calls_ready() ? inventory_of_model(model) : 0;
+    if (!inv || !ped_worn_kits(ped, on, parts))
+        return missing;
+    for (const uint32_t kit : kept_styles_of_model(model))
+        if (std::find(on.begin(), on.end(), kit) == on.end() && kit_in_store_now(kit) &&
+            inventory_item_count(inv, kit) > 0 && inventory_item_worn(inv, kit))
+            missing.push_back(kit);
+    return missing;
+}
+
+// The mod's look for the lead behind the loading screen while the game loads it
+struct LookBehindScreen {
+    uint32_t coll = 0;
+    EntityHandle ped{};
+    uint32_t game_looks = 0; // put on by the game before it
+};
+LookBehindScreen g_behind_screen;
+
+// Its models can take longer than a look round; each round of the loading screen would give it up else. Not once the game
+// has put on another look.
+bool look_behind_screen_still_loads(EntityHandle ped)
+{
+    return g_state == Dress::Loading && g_coll && g_coll == g_behind_screen.coll && ped == g_behind_screen.ped &&
+           looks_put_on_the_player() == g_behind_screen.game_looks;
+}
+
+// So bought hair and clothes are there when the picture opens. The dressing after the load comes all the same, for what
+// has no kit until then.
+void dress_behind_loading_screen(EntityHandle ped, uint32_t model, bool loading)
+{
+    static DressedBehindScreen game;
+    if (!game.step(loading, looks_put_on_the_player()) || !ped.valid() || !is_lead_model(model))
+        return;
+    const std::vector<uint32_t> styles = styles_the_load_left_off(ped, model),
+                                garments = garments_the_load_left_off(ped, model);
+    std::vector<uint32_t> missing = styles;
+    std::copy_if(garments.begin(), garments.end(), std::back_inserter(missing), kit_in_store_now);
+    const uint32_t character = play_as_kit_to_draw_now(model);
+    if (character)
+        missing.push_back(character);
+    if (!game.not_tried_yet(missing))
+        return;
+    if (character)
+        log("behind the loading screen: the character played as is drawn");
+    log("behind the loading screen: the game has dressed the lead, bought styles it left off:%s; NPC garments:%s",
+        keys_text(styles).c_str(), keys_text(garments).c_str());
+    put_garments_on_with_dressing(ped, model, garments);
+    start_dressing(ped, model, true);
+    g_behind_screen = {g_state == Dress::Loading ? g_coll : 0, ped, looks_put_on_the_player()};
+}
+
+} // namespace
+
+bool settle_after_load_or_new_ped(EntityHandle ped, uint32_t model, bool loading)
+{
+    static LoadSettle settle;
+    if (double waited = 0.0; settle.step(loading, !ped.valid() || !(ped == g_last_ped), waited)) {
+        if (loading && look_behind_screen_still_loads(ped))
+            return true;
         if (loading) {
             drop_garment_mark_before_load();
             worn_look_load_begins();
         }
         look_for_missing_body_after_load();
         drop_look_still_loading("a load or a new player ped");
-        forget_worn_garments_of_the_load_before();
+        forget_worn_garments_read_before();
         g_last_ped = ped;
-        g_retry_at = 0.0;
-        g_refresh_at = 0.0;
+        g_awaited_kits.clear();
         if (g_start_refresh == 0 && loading) {
             g_start_refresh = 1; // the first loading screen of the session
             g_start_wait = 0.0;
@@ -154,8 +216,8 @@ bool settle_after_load_or_new_ped(EntityHandle ped, bool loading)
         if (g_options.redress_after_load) {
             g_after_load = true;
             g_state = Dress::Settling;
-            g_waited = 0.0;
-            g_retries_left = kMaxRetries;
+            g_waited = waited;
+            dress_behind_loading_screen(ped, model, loading);
         }
         return true;
     }
@@ -214,30 +276,23 @@ void dress_after_look_swap(EntityHandle ped, uint32_t model, bool loading)
     g_after_load = true;
     g_state = Dress::Settling;
     g_waited = 0.0;
-    g_retries_left = kMaxRetries;
 }
 
-bool run_dressing_timers(EntityHandle ped, uint32_t model)
+// A kept style whose kit the last dressing did not find (face tattoos come with their NPCs) goes on once it is there.
+bool dress_for_awaited_kits(EntityHandle ped, uint32_t model)
 {
-    if (g_retry_at > 0.0) {
-        g_retry_at -= 0.5;
-        if (g_retry_at <= 0.0) {
-            g_retry_at = 0.0;
-            start_dressing(ped, model);
-            return true;
-        }
-    }
     // Never over an open shop: at a rack the lead's look is the shop's, so a dressing there builds its tiles anew, and a
-    // purchase pressed in that moment never started (2026-12-23 21:15:30, 16 s after a load).
-    if (g_refresh_at > 0.0 && !shop_menu_open() && !shop_menu_open_for_guard() && !rack_kit_asked_for()) {
-        g_refresh_at -= 0.5;
-        if (g_refresh_at <= 0.0) {
-            g_refresh_at = 0.0;
-            start_dressing(ped, model, true);
-            return true;
-        }
-    }
-    return false;
+    // purchase pressed in that moment never started (2026-12-23 21:15:30).
+    if (g_awaited_kits.empty() || g_state != Dress::Idle || shop_menu_open() || shop_menu_open_for_guard() ||
+        rack_kit_asked_for())
+        return false;
+    const auto come = std::find_if(g_awaited_kits.begin(), g_awaited_kits.end(), kit_in_store_now);
+    if (come == g_awaited_kits.end())
+        return false;
+    log("the kit of %08X has come: the kept styles are put on again", *come);
+    g_awaited_kits.clear(); // the dressing notes what is still missing
+    start_dressing(ped, model);
+    return true;
 }
 
 // Once per session, a while after the first load and outside shops: NPC make-ups and nails the character owns
@@ -366,7 +421,7 @@ bool refresh_look_after_game_start(const vise::Host& host, EntityHandle ped, uin
                     theirs.size(), g_companion_model);
             }
             if (!kits.empty())
-                g_retry_at = 1.5;
+                start_dressing(ped, model);
             return true;
         }
     }
@@ -434,6 +489,10 @@ bool refit_worn_styles(EntityHandle ped, uint32_t model, double dt)
     for (uint32_t kit : copies_take_ready())
         if (std::find(due.begin(), due.end(), kit) == due.end())
             due.push_back(kit);
+    // bought pieces that stayed off until they were fitted
+    for (uint32_t kit : take_pieces_fitted_now(model))
+        if (std::find(due.begin(), due.end(), kit) == due.end())
+            due.push_back(kit);
     tick_step("look: refit: dress again, park");
     drop_styles_of_the_other_lead(due, ped, model);
     if (!due.empty() && g_state == Dress::Idle && !shop_menu_open() && ms_since_last_preview() >= 6000) {
@@ -497,28 +556,6 @@ bool put_own_hair_on_bare_head(EntityHandle ped, uint32_t model)
         where, own.size(), own[0]);
     keep_own_hair_in_the_save(model, own);
     g_put_on_extra.insert(g_put_on_extra.end(), own.begin(), own.end());
-    start_dressing(ped, model, true);
-    return true;
-}
-
-// The look the mod loads is a copy of the ped: a kit the game had not streamed in yet when it was copied is not in
-// it, and the load takes it off. At a game start the hairstyle went that way (dev.57, 2026-12-15 08:25:08) and the
-// head stayed bare until never_leave_head_bare put the own hairstyle on 15 s later. The hairstyle worn before the
-// load goes on again right away.
-bool put_back_hair_lost_in_load(EntityHandle ped, uint32_t model)
-{
-    std::vector<uint32_t> before = std::move(g_hair_before_load);
-    g_hair_before_load.clear();
-    std::vector<uint32_t> on, parts;
-    if (before.empty() || shop_menu_open() || g_random_on.load() || !ped_worn_kits(ped, on, parts) ||
-        std::any_of(on.begin(), on.end(), is_hair_kit))
-        return false;
-    std::erase_if(before, [](uint32_t k) { return !kit_in_store_now(k); });
-    if (before.empty())
-        return false;
-    log("dressing: the hairstyle %08X the player wore went missing in the look the mod loaded: put on again",
-        before[0]);
-    g_put_on_extra.insert(g_put_on_extra.end(), before.begin(), before.end());
     start_dressing(ped, model, true);
     return true;
 }

@@ -7,12 +7,15 @@
 // ExtendedShops - NPC clothing on the clothing store racks (see npc_garments.hpp).
 #include "shop/npc_garments.hpp"
 
+#include "game/log.hpp"
 #include "game/other_mods.hpp"
 #include "game/safe_lock.hpp"
+#include "generated/garment_categories.hpp"
 #include "generated/garment_copies.hpp"
 #include "generated/garment_groups.hpp"
 #include "generated/jacket_rack_places.hpp"
 #include "generated/npc_garments.hpp"
+#include "shop/garment_racks.hpp"
 #include "shop/shop_ranges.hpp"
 #include "shop/virtual_items.hpp"
 
@@ -114,6 +117,7 @@ constexpr uint32_t kGarmentsWithoutModels[] = {
     0x58DCFB15u, 0xB6776EF6u,              // the "invisible" shorts, the same
     0x640582EBu,                           // hospital gown, a template: loaded but never drawn, 2026-12-22
     0x9B98DC25u, 0x43D76491u, 0xCD122B19u, // the game refuses the only outfit that brings their kits, 2026-12-22
+    0x761EC031u,                           // Lucia's Nudist Crop Top 3: its look never loads, 2026-12-25
 };
 
 } // namespace
@@ -165,18 +169,53 @@ const ClothingStockList* find_stock_list(uint32_t list)
     return it != std::end(kClothingStockLists) && it->list == list ? &*it : nullptr;
 }
 
-// Garments per kind and body, in table order: the racks ask often, each rack once per list it is given.
+// Garments the racks offer, in table order, by a number each has (its shelf, its kind and body).
+template <typename NumberOf>
+std::vector<std::vector<uint32_t>> garments_by(NumberOf number_of)
+{
+    std::vector<std::vector<uint32_t>> v;
+    for (const NpcGarment& g : kNpcGarments) {
+        if (is_left_out_of_racks(g.kit))
+            continue;
+        const size_t number = number_of(g);
+        if (number >= v.size())
+            v.resize(number + 1);
+        v[number].push_back(g.kit);
+    }
+    return v;
+}
+
+const std::vector<uint32_t>& garments_numbered(const std::vector<std::vector<uint32_t>>& lists, size_t number)
+{
+    static const std::vector<uint32_t> none;
+    return number < lists.size() ? lists[number] : none;
+}
+
+size_t place_in_table(const NpcGarment& g) { return static_cast<size_t>(&g - std::begin(kNpcGarments)); }
+
+const std::vector<uint32_t>& garments_of_shelf(uint16_t shelf)
+{
+    static const auto lists = garments_by([](const NpcGarment& g) { return shelf_of_garment(place_in_table(g)); });
+    return garments_numbered(lists, shelf);
+}
+
 const std::vector<uint32_t>& garments_of_kind(uint16_t kind, bool female)
 {
-    static const auto index = [] {
-        std::vector<std::vector<uint32_t>> v(std::size(kGarmentKindNames) * 2);
-        for (const NpcGarment& g : kNpcGarments)
-            if (g.kind < std::size(kGarmentKindNames) && !is_left_out_of_racks(g.kit))
-                v[g.kind * 2 + (g.female ? 1 : 0)].push_back(g.kit);
-        return v;
-    }();
-    static const std::vector<uint32_t> none;
-    return kind < std::size(kGarmentKindNames) ? index[kind * 2 + (female ? 1 : 0)] : none;
+    static const auto lists = garments_by([](const NpcGarment& g) { return g.kind * 2u + (g.female ? 1u : 0u); });
+    return garments_numbered(lists, kind * 2u + (female ? 1u : 0u));
+}
+
+// The kind most of a rack's game items have, 0xFFFF: none is a garment
+uint16_t kind_of_most(const uint32_t* items, size_t count)
+{
+    std::unordered_map<uint16_t, size_t> counts;
+    uint16_t most = 0xFFFF;
+    for (size_t i = 0; i < count; ++i) {
+        const uint16_t kind = kind_of_game_item(items[i]);
+        if (kind != 0xFFFF && ++counts[kind] > (most == 0xFFFF ? 0 : counts[most]))
+            most = kind;
+    }
+    return most;
 }
 
 bool every_store_sells(const NpcGarment& g)
@@ -209,6 +248,32 @@ void set_garment_settings(const GarmentSettings& s)
 
 bool npc_clothing_on() { return g_on.load(std::memory_order_relaxed) && !wardrobe_studio_loaded(); }
 
+// With Wardrobe Studio loaded garment after garment was named to the game right after the start, and each had its outfit
+// held for the session: 1181 in 25 s, then the game stopped (issue 908, 2026-12-25). Beside that mod the stores sell no
+// NPC clothing, and nobody picks that many pieces in a moment.
+bool is_garment_of_the_players(uint32_t kit)
+{
+    constexpr size_t kMostAtOnce = 10;
+    constexpr uint64_t kAtOnceMs = 3000;
+    if (!npc_clothing_on())
+        return false;
+    static SafeMutex mutex;
+    static std::unordered_map<uint32_t, uint64_t> lately; // garment -> when
+    const uint64_t now = GetTickCount64();
+    std::lock_guard<SafeMutex> g(mutex);
+    std::erase_if(lately, [&](const auto& e) { return now - e.second > kAtOnceMs; });
+    if (lately.size() < kMostAtOnce || lately.count(kit)) {
+        lately[kit] = now;
+        return true;
+    }
+    for (auto& e : lately)
+        e.second = now; // for as long as they keep coming
+    static bool told = false;
+    if (!std::exchange(told, true))
+        log_info(LogArea::Shop, "many NPC garments are named at once, by another mod: their outfits are not held");
+    return false;
+}
+
 bool wardrobe_studio_loaded() { return other_mod_loaded(OtherMod::WardrobeStudio); }
 
 int npc_garment_body(uint32_t key)
@@ -232,6 +297,16 @@ uint32_t garment_template(uint32_t key)
 {
     const NpcGarment* g = find_garment(key);
     return g ? g->tmpl : 0;
+}
+
+uint32_t garment_category_of_kind(uint32_t key)
+{
+    const NpcGarment* g = find_garment(key);
+    if (!g)
+        return 0;
+    const auto* const at = std::find_if(std::begin(kKindGarmentCategories), std::end(kKindGarmentCategories),
+                                        [&](const KindGarmentCategory& k) { return k.kind == g->kind; });
+    return at != std::end(kKindGarmentCategories) ? at->category : 0;
 }
 
 const std::vector<GarmentPair>& garment_pairs()
@@ -286,20 +361,16 @@ bool is_wardrobe_type(uint32_t type) { return type == kWardrobeJason || type == 
 
 std::array<uint32_t, 2> wardrobe_types() { return {kWardrobeJason, kWardrobeLucia}; }
 
-std::vector<uint32_t> garments_for_rack(uint32_t type, const uint32_t* items, size_t count)
+std::vector<uint32_t> garments_for_rack(uint32_t type, uint32_t rack, const uint32_t* items, size_t count)
 {
-    std::vector<uint32_t> out;
     if (!npc_clothing_on() || !is_clothing_shop_type(type) || !items)
-        return out;
+        return {};
     const bool female = type == kClothingFemale;
-    std::vector<uint16_t> kinds;
-    for (size_t i = 0; i < count; ++i) {
-        const uint16_t k = kind_of_game_item(items[i]);
-        if (k != 0xFFFF && std::find(kinds.begin(), kinds.end(), k) == kinds.end())
-            kinds.push_back(k);
-    }
-    for (uint16_t k : kinds) {
-        const std::vector<uint32_t>& g = garments_of_kind(k, female);
+    if (!is_known_rack(female, rack))
+        return garments_of_kind(kind_of_most(items, count), female);
+    std::vector<uint32_t> out;
+    for (uint16_t shelf : shelves_of_rack(female, rack)) {
+        const std::vector<uint32_t>& g = garments_of_shelf(shelf);
         out.insert(out.end(), g.begin(), g.end());
     }
     return out;
@@ -328,12 +399,15 @@ int garment_sold_at(uint32_t kit, uint32_t list)
     return mix(roll, list) % 100 < kSpreadShare ? 1 : 0;
 }
 
-int garment_sold_here(uint32_t kit, uint32_t list, uint32_t place)
+int garment_sold_here(uint32_t kit, uint32_t list, uint32_t place, uint32_t rack, uint32_t store)
 {
     if (!is_clothing_shop_type(list))
         return garment_sold_at(kit, list);
     const NpcGarment* g = find_garment(kit);
     if (!g || !npc_clothing_on() || g->female != (list == kClothingFemale))
+        return 0;
+    if (is_known_rack(g->female, rack) && is_known_store(store) &&
+        !is_best_rack_of_store(g->female, store, rack, shelf_of_garment(place_in_table(*g))))
         return 0;
     if (every_store_sells(*g))
         return 1;
@@ -492,6 +566,11 @@ uint8_t dressed_regions(uint16_t kind)
 bool is_footwear(uint32_t kit) { return dressed_regions(garment_kind(kit)) == kFeet; }
 
 bool is_mask(uint32_t kit) { return kind_starts_with(garment_kind(kit), {"mask", "wrap"}); }
+
+bool is_wheel_garment(uint32_t kit)
+{
+    return kind_starts_with(garment_kind(kit), {"mask", "wrap", "hat", "bandana", "shades", "specs"});
+}
 
 namespace {
 uint8_t half_dressed_regions(uint16_t kind)

@@ -82,10 +82,13 @@ file patched (4-aligned; `hairbuzzcut_fx1` key at 0x6C0). Strand files stay as t
 copy's hash. What the game asks of a copy, each answered by a hook in `src/fit/copies_hooks.cpp`:
 
 - Asset registry, lookup 0x257FE90 (groups, table, hash), table at `[0x9DC62C8]`: value `{drawable, lo, hi, word}`.
+  Its 16 bytes only change the order of the arguments and jump to the search 0x257FEA0 (hash, groups, table), which
+  nothing else calls. The hook sits on the search, because Modmee compares the first 14 bytes of the lookup.
   The copy gets the original's value with the copy's own names (dev.205, dev.222).
 - Model data 0x694620 (hash, flags): object 0x40 bytes, +0x10 the list of a hair model's strand parts (u32 header,
   count `(hdr >> 3) + (hdr & 7)`, then qword hashes; 0x110 bytes copied). The copy's list names the copied strands.
-- Strand LODs 0x2BD1980 (out `{pointer, count}`, strand hash): three LOD hashes (dev.231).
+- Strand LODs 0x2BD1980 (out `{pointer, count}`, strand hash): three LOD hashes (dev.231). A LOD without a copy of its
+  own is answered with the copy of the whole part.
 - Files: `RegisterStreamingFile` 0x258E220 for the model (raw entry via the RawStreamer 0x7BC7FC0 vtable +0x2A8);
   strands are refused there and go into store 88 with AddSlot (GetModule 0x55AEC90, vt+0xE0), SetObjectHandle
   0x5561790 and SetResourceFlag 0x55AEC40. A store is a pool of a fixed size: size +0x44, used +0x48, first free
@@ -223,6 +226,67 @@ before that build.
   `hand_mb1_000_nude_cull`. A garment made for the lead's body does not follow such a body: esconvert
   `--reskin-list` writes copies (`fit/copies_body.cpp`), drawn only in looks that hold the character's torso kit.
   A part model without a copy is drawn as the game has it.
+- Characters of the lead's own body type (`hand_fr1_000_nude_cull` / `hand_mr1_000_nude_cull`) have the lead's mesh and
+  differ by their body controls. The game's denim jacket (`A1EB6D94`) hangs wholly on garment bones around the trunk
+  and kept Lucia's shape on Bailey Moore (2026-12-26). esconvert 1305 makes copies for them too (`fr1`, `mr1`): the
+  garment stays in place and only takes the body's skin. By the nearest point of the body alone that skin jumps where
+  cloth spans a fold: under Bailey's breasts jackets broke into a ledge and their pockets stood off (game, 2026-12-26).
+  esconvert 1306 (body fit 5) gives cloth that hangs free the skin of the body around it. Bodies `fo1` / `mo1`
+  (another mesh, up to 12 cm apart) get no copies yet.
+- What a garment does not take from the body (esconvert 1307, body fit 6, checked on the models, 2026-12-26). The skin
+  of another limb: in the pose garments are made in, a jacket's side panel is nearer to the arm than to the ribs, and
+  one row of its vertices went with the arm; now the garment's own bones tell which limb a vertex belongs to. The head:
+  glasses hang on `PH_Glasses`, which sits right on each character's face; hung on the neck they cut into the cheeks.
+  The foot of footwear: it has bones of its own (`4B4EF47E`, heel `FA2D9FCE`) that follow the shoe's heel, while the
+  nude body stands flat; the shafts hang on the body's bones already.
+- A garment worn under others can name a second model: property `46E1A048` of the kit part (list at part `+0x30`, 16-byte
+  entries of name and value pointer, u16 count at `+0x38`; the value is a vtable and the model's hash). 744 parts have
+  one, jackets have none. The look build (`0x2790680` through `0x3E4D790`) loads it beside the part's model, and
+  `0x27B0490` takes its hidden zones from part `+0x88`. Both read the list from the first record of the chain that has
+  properties. Measured 2026-12-27 with marked copies as Bailey Moore: the dress `D3A6F89B` alone showed the mark, under
+  the blazer `07F3FE2B` it did not, the blazer did. So a second model without a copy leaves the garment in the lead's
+  shape under a jacket (also polo `050333E1`, top `7A6DEAB8`). It is fitted and replaced like the part's own model
+  (`fit/kit_part_models.hpp`). Not traced: the instruction that picks it for drawing.
+- A part without a model only brings colours, the model comes from the base record (1303 kits have such parts in every
+  slot of their base, for example shirt `1DEDADEC`). Counted as "replaces the base", they kept such garments from ever
+  drawing their copies ("own 00000000" in the log, 2026-12-27).
+- Palettes of the far models (esconvert 1309, body fit 8, measured on the models with Bailey Moore's controls,
+  2026-12-27). A model names the bones its vertices may hang on; the far ones have few places: the second model of
+  `swimsuithalter_fr1_004` 40, its body there 94 bones, that of blazer `07F3FE2B` 83 of 144. The lightest bones were
+  left out, in each garment others, up to 20 mm off at the breasts. The model now gets a longer palette at the end of
+  the virtual block and is off by nothing. The length stands at model `+0x14` (u16) and `+0x30` (u8) and at `+0x2C`
+  (u32) of each geometry, the pointer at model `+0x28`; the longest in the game's files has 199 bones. The file names
+  its number of 64 KB pages, so it grows only within the last one; without room the lightest bones still go
+  (`bones_dropped` in the converter's line, else `bones_added`).
+- Tight cloth without garment bones (esconvert 1310, body fit 9, 2026-12-27): swimsuits, corsets and rompers hang on the
+  ped's shape bones alone, and the converter left them out as "follows its shape as it is". They follow it as painted
+  by hand, not as the body does. NPC swimsuit `07A0507C` (`swimsuitsport_fr1_000`, found by the model's hash in
+  `dev/model_probe.txt`) showed through the fitted blazer `07F3FE2B` on both breasts of Bailey Moore; computed from the
+  close-up models with the controls of the game it is the same two spots: 877 mm² and 2.7 mm deep, with the swimsuit
+  fitted too 435 mm² and 1.3 mm. That rest is in the game's files: untouched and in the shape they are made in, this
+  swimsuit stands 1.2 mm out of this blazer there (327 mm²); `swimsuitsport_fr1_004` stays 3.8 mm inside it. The spots
+  lie in the swimsuit's zone 2 (front middle), which the blazer does not hide (it hides 10 and 40).
+- Trousers and boots (2026-12-27, read from the game's files): `kit_settings.zmt` holds the 64 layers from inner to
+  outer; tight trousers `A9E764EB` (24), boots `BF1F8F5F` (25), wide trousers `64B4D967` (26). A trouser model is on the
+  wide layer when its calf is wider than a boot, also one named slim (`pantsjeans_fr1_009`). The bits of a hidden zone
+  set are one lower than the zone byte of the vertices (slot 26). Boots: vertices 1 foot, 10 calf, 9, 8 knee, 7, 6 thigh;
+  trousers: 32 ankle, 31, 30, 29 to above the knee, 9 thigh up to the hip. The base records `C2335420`, `9DD6AC53`,
+  `2722DCC4`, `03D5648A` and the boiler suits `38D1BD54`, `5EDEC370` hide the shaft at the knee but not above it, all
+  other wide trousers hide all of it. The only thigh-high boots record `40A95AA4` (`bootslong`) hides nothing of tight
+  trousers, knee-high ones hide their legs. `fit/boot_layers.hpp` completes both in the game's own lists.
+- Thigh-high boots over tight trousers (2026-12-27): hiding zones 29 to 32 of the trousers helps below the knee only;
+  above it their zone 9 reaches the hip and cannot be hidden, and the game's own data does nothing there. In the game
+  the leggings `5131828A` came through in patches, the jeans `2FE9ADF3` over most of the back. Two causes: leggings
+  stand 1 to 6 mm out of the shaft, and jeans hang above the knee on trouser bones of their own (`23FB1B57`,
+  `106A656F`, `EAE1A925`, `84120770`) while the shaft hangs on body bones (`36E4DFBE`, `EC8FCB15`, `C8C48A54`), so they
+  move apart in every pose, whatever they do at rest. So esconvert (1311 on, `reskin/shaft.rs`) makes copies of the
+  boots whose shaft is wider than the trousers by 3.5 mm and takes their bones above the knee. One for each of three
+  groups of trousers (`reskin/tight_trousers.txt`: skin, slim, loose; bodies `ov1` to `ov3`, rigs 7 to 9), the look
+  being built decides which one is drawn (`copy_rig_in_look`). Measured at rest: nothing of the skin and slim groups is
+  left outside in the close models (3 to 68 % before), below 1 % of the loose group (at most 25 mm wider). Not for the
+  big bodies, and a character of the lead's own body type gets the shaft of the lead. After a change of the list run
+  `tools/gen_tight_trousers.py`.
+- The track pants `F8F66460` and thigh-high or knee-high boots take each other off; that is the game's own doing.
 - Height: the ped object holds its height factor minus one at `+0x5C` and `+0x6C`. The game does not write them
   every frame, but sets them anew a few seconds after a teleport and at a car door, from the block at ped `+0x38`,
   `+0x6C` and `+0x7C`, which it never writes. Writing all four once holds (four teleports, 150 s, rounds 12 to 14).
@@ -257,6 +321,10 @@ before that build.
   factor just written. The game's heap lies around 0x13F000000, so the lower half of a pointer there reads as a number
   near 1 and was taken for a factor (the crash at `+0x3BF4` with `13F800000` is the same). Dwords with an upper half
   beside them are left alone since (`is_half_a_pointer`). `stance.request` ([docs/stance-probe.md](../stance-probe.md)) lists and writes places by hand.
+- A shop's own copy of the lead stands and sits at the lead's own height too, so it keeps the lead's height factor and
+  gets only the body controls. With the character's factor Lucia (0.942) as Bailey Moore (1.000) had her toes in the
+  carpet and Jason as Arlo Williams (0.945) floated (2026-12-26). Freezing and raising it (1.3.3-rc12, rc13) took the poses away:
+  it stood sideways, did not lift the arm, and the camera on bracelets and rings showed the floor.
 - A kit record is 0x58 bytes, a part 184: `+0` variant tag (`44E21C90` "base" = worn alone, other tags are picked
   by the game from the other garments worn: a T-shirt's model for under a jacket), `+8` model, `+0x40` its layer,
   `+0x60` the zones of other layers it hides, `+0x78` items per detail level. Byte dumps in logs show layer hashes
@@ -294,11 +362,10 @@ before that build.
   look (35 of them are set back, measured 2026-12-22, below).
 - A shop shows its previews on a ped of its own with the lead's model (a clothes shop too; the other lead standing by
   has another model and is left alone). Its looks draw the character's kits through the aliases, but its body
-  controls and height are the model's own: the preview showed Jason's or Lucia's body (2026-12-19). The character's
-  controls and the ped's own four height places are written once to each new shop ped, as soon as its control table
-  is made (the stance places stay the lead's; `play_as_shop_ped_tick`, log line "written to the shop's ped").
-  A ped sitting in the nail salon gets the lead's own height back once the feet are shown: its middle stays at the
-  lead's own height, so a taller character's feet were 9 cm in the floor (2026-12-22, `shop_ped_sits_at_own_height`).
+  controls are the model's own: the preview showed Jason's or Lucia's body (2026-12-19). The character's controls are
+  written once to each new shop ped, as soon as its control table is made (`play_as_shop_ped_tick`, log line "written to
+  the shop's ped"). Its height stays the lead's: its middle stays there, so a taller character's feet were 9 cm in the
+  nail salon's floor (2026-12-22).
   Writes every tick while a shop showed previews (dev.4014) are gone again: the game does not set them back.
 - What looked like a reset was not one: a probe (dev.4016) never saw the controls of the studio's ped set back. The flash came from
   the copy hook above: the studio copies its ped's look for every tile, the mod copies the player's look for each of
@@ -317,12 +384,22 @@ before that build.
   the body is written once at `settle_look`, never held every tick (2026-12-19: nothing works against the game
   on a timer).
 - What the leads wear is kept per save (2026-12-23): the bought styles worn, taken off or given to another mod, the
-  beard and moustache colour and the garment bought last in VISE's save data (`ExtendedShops.styles`,
+  beard and moustache colour and the clothes worn (`styles/worn_look.hpp`) in VISE's save data (`ExtendedShops.styles`,
   `styles/kept_styles_per_save.cpp`; form in `styles/kept_lists.cpp`). The inventory only tells what a save owns: with
   one list for all saves, loading an older save and going back put styles on that the newer save owns but had
   replaced, and its worn shirt was forgotten. A save without that data uses the list of all saves
   (`data\KeptStyles.txt`), as before. VISE reads a name only at loads that begin after it was first asked for: after
   the update to this version a fresh game start is needed. Not checked in the game yet.
+- Where VISE does not see the game's saves the mod reads and writes its blobs itself (`game/own_save_writer.cpp`,
+  2026-12-26). Larp More Better 0.9.1 with VISE 1.0.1: the game's save functions (`+0x55DF32C` to `+0x55DFC04`) are
+  untouched and ask `QueryApiImpl` (kept at `+0x6E04EB0`) for the save object, whose method table still led into the
+  runner alone: VISE had wrapped another object. The names in the save are VISE's, so either side reads what the other
+  wrote.
+- "New Game" of the pause menu reads no save. Its script (`17CA1D94`) calls `MISC::_START_NEW_STORY_MODE` (no arguments,
+  handler `+0x3CD9150`, sets `mode=Story000` and `newgame` and starts the launch chain); nothing else calls it, the
+  start screen goes on with `_CONTINUE_STORY_MODE`. The mod notes the call and drops the blobs of the save before once
+  the loading screen is there (`save_data_tick`), through VISE's `save_data_reset` where VISE does the saving. Read from
+  the scripts and the game's code.
 - Who a lead plays as is kept per save (2026-12-19, 1.2.2-dev.2361): the character's model per lead in VISE's save
   data (`ExtendedShops.play_as`, one line `lead <model> <character>`), the rest per character in `data\play_as.txt`.
   The save's stored outfit is a copy of the ped's look (`_COPY_PED_OUTFIT_TO_COLLECTION`, then
@@ -490,7 +567,8 @@ before that build.
   (`0B9482A1`, dev.4254). Now they come from the view the menu binds tiles of (`tile_places.hpp`), without the tiles the
   store does not stock, for the game's own racks too.
 - The kits of `9B98DC25`, `43D76491` and `CD122B19` never come: the game refuses the only outfit that has them.
-  `761EC031` has its kit and its look never reads loaded; not seen whether it draws, so it stays on sale.
+  `761EC031` has its kit and its look never loads; it draws nothing (2026-12-25) and is out of the racks
+  (`kGarmentsWithoutModels`).
 - A look a shop asked for that never loads keeps the next saved game behind its loading screen for good: tattoo
   `8FD8C03B`, looked at once, two loads out of two (2026-12-25). Of 6,096 styles it is the only one; it is left out
   (`kStylesThatNeverLoad`).
@@ -504,3 +582,59 @@ before that build.
   took it off; the next dressing puts it back and drops the entry.
 - All rigged long nails are made for the female body. Up to 1.2.1 a pair bought for Lucia while Jason was played was
   booked for Jason; `take_nails_off_jason` clears what is left of it (issue 878, not seen in a log).
+- A piece with a model for the other lead's body hangs in the air on this one (an earring at Jason's throat, issue 890).
+  `kept_styles_unfitted.cpp`: a worn piece without a fitted copy or stand-in comes off at the next dressing where the
+  lead neither owns nor keeps it, also out of the stored outfit. A bought one waits off the lead and goes on once its copy
+  is made; with fitting switched off it stays as the player has it. Hair is left alone, nobody goes bald. Not in shops,
+  during a random look or in another mod's look.
+- No dressing of the mod leaves the lower body bare, nor Lucia's upper body: what covers it stays on where nothing that
+  goes on with its kit in the store covers the place (`kept_so_nobody_is_naked`). It adds nothing, so nothing of it is
+  saved.
+- A full chest tattoo (`69DABB8B`) and one on the left or right half (`16AF092E`, `68A2BD50`) shut each other out: with
+  both kept, each dressing left one off and the next put it on again (`9FA83A7A`, `331D78D3`, 2026-12-25). The newer one
+  is worn, a purchase takes the other out (`styles/tattoo_places.hpp`). Seen left off as well, partner not proven: full
+  back `0D1F1B4D`, right leg sleeve `012A53DE` with lower right leg `509345D4`.
+- Of a mask over the ears and an ear piercing the one put into a look first is left off. After a load the mask went in
+  before the kept piercings and never came on; it goes in last now.
+
+## Reading a look instead of trying it
+
+`remove_collection_item` tells whether a look holds a kit, but putting the kit back loses its way of wearing (the tag in
+the entry's high half). For a mask that is the difference between on the face and pulled down: 1.3.2 tried the last mask
+this way in every look of the game and brought it back at each change of clothes (issue 907, 2026-12-26). What a look
+holds is read with `entries_of_look`; an entry goes back in as it was with `insert_collection_entry`.
+
+Two make-ups of the game can share kits (`84AC4B78` with `EA0CE93C` and `84529DC9`). One taken off long ago is not on
+because the other brings its kits, and those kits stay when it is taken off (`off_styles_worn`,
+`kits_of_worn_game_items`); taken off, the game dropped the worn mark of the make-up that is on.
+
+## The item wheel (2026-12-26, 1.3.3-dev.4324)
+
+- Putting a mask, hat or glasses on there: `_FORCE_APPLY_OUTFIT_FROM_COLLECTION_TO_PED` with a look that names the item,
+  `_ADD_INVENTORY_ITEM_TO_PED`, a second look filled with what is worn (it names nothing), the second native again, all
+  within 0.2 s. Taking it off: one `_ADD_INVENTORY_ITEM_TO_PED`, no look that names it.
+- Taking off: 0.06 to 0.25 s before that `_ADD_INVENTORY_ITEM_TO_PED` the game works an inventory transaction off that
+  puts nothing in ("purchase applied, but the game's put-in record was not seen"). The two
+  `_ADD_INVENTORY_ITEM_TO_PED` right after a load have none, so the pair tells a take-off from the game's own dressing.
+- The first look holds the picked item and nothing else (recorder, 2026-12-26 06:26:58.691). Under VISE 0.9 the mod took
+  the game's looks for another mod's and put all kept styles into it: with an ear piercing among them the Scuba Hood
+  `2C561AB7` stayed off, wherever the mask stood in the look (1.3.3-dev.4325 to 4328). The
+  looks of a press are left alone now (`is_look_of_the_wheel`).
+- A press in the first 15 s after a load comes before the mod's dressing, which put the old mask or glasses of the save
+  on over it. The pick goes into the save's look now.
+- A garment whose kit is not in the kit store is left off without a word, and its worn mark goes. So the outfits of the
+  NPC masks, hats and glasses the leads own are held from the load on (`kept_styles_picked_garments.cpp`).
+- The game dresses the lead behind the loading screen: in six loads on 2026-12-26 its last look went on 1.5 to 33 s before
+  the player was there, none after it. The save's look is booked about 0.2 s before the kits of the NPC styles are in, so
+  a bought hairstyle is left out, and NPC clothes, whose kits leave the store at the load and are back 1 to 7 s later. The
+  mod puts them on behind the screen, once the game has put its looks on and as soon as the kits are in, and dresses the
+  lead again as the screen goes, for what is still missing (`styles/load_settle.hpp`).
+- Sleeping and loading take masks off, the game's own too. So the mask of a save is not put back after a load
+  (`without_masks_but`): the mod had it on for 8 s then (2026-12-26). One pressed since the load stays.
+
+## The night in sleepwear (2026-12-26)
+
+The save made after putting sleepwear on in the wardrobe holds the sleepwear as the look, but the game dresses the lead in
+the day clothes again, at getting up and at a load. NPC clothing among them has no kit at the load and is left off:
+Jason stood there barefoot. `KeptLists::look_before` holds the last look with NPC clothing that was replaced whole; when
+the lead stands in it after a load, it is the look put back. Whether sleepwear is on stays the game's business.

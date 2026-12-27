@@ -10,9 +10,11 @@
 // beard off or changes it asks here for these parts; nothing looks for them at any other time.
 #include "styles/kept_styles_internal.hpp"
 
+#include "shop/look_booking.hpp"
 #include "shop/style_copies.hpp"
 
 #include <algorithm>
+#include <map>
 
 namespace extshops {
 using namespace kept_styles_parts;
@@ -111,10 +113,51 @@ void take_beard_parts_off(EntityHandle ped, uint32_t model, const std::vector<ui
     g_dressing = was;
 }
 
-// Not one a lead has bought as the NPC style it is as well: that one is an item of its own.
-void hide_game_beard_kits_for_the_load()
+// The owned beard whose hair is on the lead: a kept NPC beard, else the game beard with the most kits on. 0 where one of
+// the owned beards has its mark, or none is on.
+uint32_t owned_beard_on_without_mark(uint32_t model, uint32_t inventory, const std::vector<uint32_t>& on)
 {
-    std::vector<uint32_t> kits = npc_styles_in_game_beards();
+    const auto is_on = [&](uint32_t kit) { return std::find(on.begin(), on.end(), kit) != on.end(); };
+    std::vector<uint32_t> kept;
+    {
+        std::lock_guard<SafeMutex> g(g_mutex);
+        if (const auto it = g_kept.find(model); it != g_kept.end())
+            kept = it->second;
+    }
+    uint32_t found = 0;
+    size_t most = 0;
+    for (uint32_t kit : kept) {
+        AppearanceItem a{};
+        if (!is_virtual_item(kit) || is_reset_item(kit) || !describe(kit, a) || a.group != StyleGroup::FacialHair ||
+            place_page(a) != kBeardPage || !inventory_item_count(inventory, kit))
+            continue;
+        if (inventory_item_worn(inventory, kit))
+            return 0;
+        if (is_on(kit)) {
+            found = kit;
+            most = SIZE_MAX;
+        }
+    }
+    for (const ShopItemKind& kind : kShopItemKinds) {
+        if (kind.kind != PriceKind::FacialHair || !is_game_beard(kind.item) ||
+            !inventory_item_count(inventory, kind.item))
+            continue;
+        if (inventory_item_worn(inventory, kind.item))
+            return 0;
+        std::vector<uint32_t> kits = kits_of_item(kind.item);
+        std::erase(kits, kind.item);
+        if (kits.size() > most && std::all_of(kits.begin(), kits.end(), is_on)) {
+            found = kind.item;
+            most = kits.size();
+        }
+    }
+    return found;
+}
+
+// Not one a lead has bought as the NPC style it is as well: that one is an item of its own.
+void hide_game_item_kits_for_the_load()
+{
+    std::vector<uint32_t> kits = npc_styles_in_game_items();
     {
         std::lock_guard<SafeMutex> g(g_mutex);
         std::erase_if(kits, [](uint32_t kit) {

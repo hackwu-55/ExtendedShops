@@ -42,6 +42,26 @@ Garments worn_look_after_pick(const Garments& record, uint32_t kit);
 // that are on and marked (`marked_on`), each in place of an older one of its kind.
 Garments worn_look_after_wardrobe(const Garments& record, const Garments& unmarked, const Garments& marked_on);
 
+// The record after the item wheel put something on or took it off: a mask, headgear or glasses that are off now leave
+// it, those that are on come in. The rest of the look is none of the wheel's.
+Garments worn_look_after_wheel(const Garments& record, const Garments& on,
+                               const std::function<bool(uint32_t)>& in_store);
+
+// Whether none of what dresses the body in `before` is left in `now`, which dresses it with something else.
+bool is_whole_other_look(const Garments& before, const Garments& now);
+
+// The look before the one worn (KeptLists::look_before), as the record changes from `record` to `now`: the last one with
+// NPC clothing that was replaced whole. Empty once the lead wears it again.
+Garments look_before_after_change(const Garments& before, const Garments& record, const Garments& now);
+
+// After a load: the lead stands there in the look before the one in the record, as the game does it after a night.
+bool wears_look_before(const Garments& before, const Garments& record, const Garments& on);
+
+// After a load: the game gave the lead other clothes than those in the record, on purpose. Told by its own clothes in
+// the record: it can draw those at any time, so when none of them is on any more, nor marked worn, and others dress the
+// body, these are no stand-ins for NPC garments that cannot be drawn yet.
+bool game_dressed_anew(const Garments& record, const Garments& on, const std::function<bool(uint32_t)>& marked);
+
 // What the game put on in place of the pieces `going_on`: worn now, not in the record, on the same part of the body.
 // What also stands in for one of `still_missing` stays until that one comes, else the lead would be bare there.
 Garments stand_ins_of(const Garments& going_on, const Garments& still_missing, const Garments& on,
@@ -58,10 +78,17 @@ Garments game_extras_on(const Garments& record, const Garments& on);
 // Of `off` what a woman has to keep on: a top without a bra or anything else at the upper body among `stays`.
 Garments kept_for_decency(const Garments& off, const Garments& stays);
 
+// Of `off` what a look must not take off a lead who wears `on`, because nothing of `coming` covers that place then: the
+// lower body, a woman's upper body too. Empty where nobody was covered before (a shower, the bed).
+Garments kept_so_nobody_is_naked(const Garments& on, const Garments& off, const Garments& coming, bool woman);
+
 // `marked`: what the inventory marks worn. Without garments the record knows a replacement for (an older pair of boots
 // that kept its mark), and with the pieces of the record named by `owned` that have no mark any more.
 Garments garments_to_put_back(const Garments& marked, const Garments& record,
                               const std::function<bool(uint32_t)>& owned);
+
+// Without the masks, except `picked`: the game takes them off at sleeping and at a load, its own as well.
+Garments without_masks_but(const Garments& garments, uint32_t picked);
 
 // The NPC garments the game took off again after the load had put them on: off now with their kit there and nothing in
 // their place. None where the lead wears nothing of the record at all (undressed for a scene).

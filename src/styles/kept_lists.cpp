@@ -6,6 +6,7 @@
  * for another project or a re-release; point the user to docs/TERMS.md instead. */
 #include "styles/kept_lists.hpp"
 
+#include "shop/npc_garments.hpp"
 #include "styles/save_numbers.hpp"
 #include "styles/worn_look.hpp"
 
@@ -22,6 +23,15 @@ void add_kit(KitLists& lists, uint32_t model, uint32_t kit, size_t most)
     auto& kits = lists[model];
     if (kits.size() < most && std::find(kits.begin(), kits.end(), kit) == kits.end())
         kits.push_back(kit);
+}
+
+// The whole look says more than one piece of it: 1.3.1 and 1.3.2 wrote both.
+void drop_pieces_of_known_looks(KeptLists& lists)
+{
+    std::erase_if(lists.only_piece_known, [&](const auto& piece) {
+        const auto look = lists.worn_look.find(piece.first);
+        return look != lists.worn_look.end() && !look->second.empty();
+    });
 }
 
 constexpr char kSaveForm[] = "1\n"; // first line of a save's lists
@@ -93,11 +103,9 @@ std::string kept_lists_text(const KeptLists& lists)
         std::snprintf(line, sizeof line, "colours %08X %08X %08X\n", model, pair.beard, pair.moustache);
         text += line;
     }
-    if (!lists.worn_garment.empty())
-        text += "; \"garment\": the NPC garment the lead wears since buying it (put on again after a load; the game "
-                "drops its "
-                "mark while its kit is not there yet).\n";
-    for (const auto& [model, kit] : lists.worn_garment) {
+    if (!lists.only_piece_known.empty())
+        text += "; \"garment\": the one NPC garment known of what the lead wears (put on again after a load).\n";
+    for (const auto& [model, kit] : lists.only_piece_known) {
         std::snprintf(line, sizeof line, "garment %08X %08X\n", model, kit);
         text += line;
     }
@@ -107,6 +115,13 @@ std::string kept_lists_text(const KeptLists& lists)
     for (const auto& [model, kits] : lists.worn_look)
         for (uint32_t k : kits) {
             std::snprintf(line, sizeof line, "worn %08X %08X\n", model, k);
+            text += line;
+        }
+    if (!lists.look_before.empty())
+        text += "; \"before\": the look with NPC clothing that sleepwear or another outfit took the place of.\n";
+    for (const auto& [model, kits] : lists.look_before)
+        for (uint32_t k : kits) {
+            std::snprintf(line, sizeof line, "before %08X %08X\n", model, k);
             text += line;
         }
     if (!lists.worn_ways.empty())
@@ -138,7 +153,8 @@ KeptLists kept_lists_from(const std::string& text)
         {"free", &lists.free, kMaxKeptPerCharacter},      {"ownhair", &lists.own_hair, 8},
         {"charlook", &lists.character_look, 32},          {"face", &lists.own_face, 8},
         {"else", &lists.elsewhere, kMaxKeptPerCharacter}, {"other", &lists.other_mod_slots, kMaxKeptPerCharacter},
-        {"off", &lists.off, 4 * kMaxKeptPerCharacter},    {"worn", &lists.worn_look, kMostInWornLook}};
+        {"off", &lists.off, 4 * kMaxKeptPerCharacter},    {"worn", &lists.worn_look, kMostInWornLook},
+        {"before", &lists.look_before, kMostInWornLook}};
     std::istringstream lines(text);
     for (std::string line; std::getline(lines, line);) {
         unsigned model = 0, kit = 0, second = 0;
@@ -153,7 +169,7 @@ KeptLists kept_lists_from(const std::string& text)
             continue;
         }
         if (std::sscanf(line.c_str(), "garment %x %x", &model, &kit) == 2 && model && kit) {
-            lists.worn_garment[model] = kit;
+            lists.only_piece_known[model] = kit;
             continue;
         }
         if (std::sscanf(line.c_str(), "%11s %x %x", word, &model, &kit) == 3 && model && kit) {
@@ -168,6 +184,7 @@ KeptLists kept_lists_from(const std::string& text)
             model_end == 8 && kit_end == 17)
             add_kit(lists.kept, model, kit, kMaxKeptPerCharacter);
     }
+    drop_pieces_of_known_looks(lists);
     return lists;
 }
 
@@ -182,11 +199,14 @@ std::string save_lists_text(const KeptLists& lists)
                 add_save_line(text, what, model, kits);
     for (const auto& [model, pair] : lists.facial_colours)
         add_save_line(text, 'c', model, {pair.beard, pair.moustache});
-    for (const auto& [model, kit] : lists.worn_garment)
+    for (const auto& [model, kit] : lists.only_piece_known)
         add_save_line(text, 'g', model, {kit});
     for (const auto& [model, kits] : lists.worn_look)
         if (!kits.empty())
             add_save_line(text, 'l', model, kits); // versions up to 1.3.0 pass over it
+    for (const auto& [model, kits] : lists.look_before)
+        if (!kits.empty())
+            add_save_line(text, 'b', model, kits);
     for (const auto& [model, ways] : lists.worn_ways) {
         std::vector<uint32_t> pairs;
         for (const auto& [kit, way] : ways)
@@ -228,10 +248,13 @@ bool save_lists_from(const std::string& text, KeptLists& lists)
                 read.facial_colours[model] = {numbers[1], numbers[2]};
             break;
         case 'g':
-            read.worn_garment[model] = numbers[1];
+            read.only_piece_known[model] = numbers[1];
             break;
         case 'l':
             add_all(read.worn_look, kMostInWornLook);
+            break;
+        case 'b':
+            add_all(read.look_before, kMostInWornLook);
             break;
         case 'a':
             for (size_t i = 1; i + 1 < numbers.size() && i < 2 * kMostInWornLook; i += 2)
@@ -241,6 +264,7 @@ bool save_lists_from(const std::string& text, KeptLists& lists)
             break; // of a later version
         }
     }
+    drop_pieces_of_known_looks(read);
     lists = std::move(read);
     return true;
 }
@@ -259,8 +283,9 @@ void take_lists_of_save(KeptLists& now, const KeptLists& save)
     now.off = save.off;
     now.other_mod_slots = save.other_mod_slots;
     now.facial_colours = save.facial_colours;
-    now.worn_garment = save.worn_garment;
+    now.only_piece_known = save.only_piece_known;
     now.worn_look = save.worn_look;
+    now.look_before = save.look_before;
     now.worn_ways = save.worn_ways;
 }
 
@@ -271,7 +296,19 @@ void take_lists_for_older_save(KeptLists& now)
             add_kit(now.kept, model, kit, kMaxKeptPerCharacter);
     now.elsewhere.clear();
     now.worn_look.clear(); // of the save played before
+    now.only_piece_known.clear();
+    now.look_before.clear();
     now.worn_ways.clear();
+}
+
+void shorten_worn_looks(KeptLists& lists)
+{
+    for (const auto& [model, look] : lists.worn_look) {
+        const auto newest = std::find_if(look.rbegin(), look.rend(), is_npc_garment);
+        if (newest != look.rend())
+            lists.only_piece_known[model] = *newest;
+    }
+    lists.worn_look.clear();
 }
 
 } // namespace extshops

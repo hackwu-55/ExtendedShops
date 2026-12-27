@@ -32,7 +32,8 @@ SafeMutex g_event_mutex;
 std::string g_event_what; // the call that changed the look last (guarded by g_event_mutex)
 std::string g_event_by;   // who made it: "game", another mod's file name, "the mod"
 std::atomic<uint64_t> g_event_ms{0};
-std::atomic<uint32_t> g_events{0}; // events since the last check
+std::atomic<uint32_t> g_events{0};     // events since the last check
+std::atomic<uint32_t> g_game_looks{0}; // looks others than the mod put on the player, since the start
 
 // Script thread only: what the last check saw.
 bool g_known = false;            // a check has run since the last loading screen / character switch
@@ -172,7 +173,7 @@ void put_back_where_slot_is_empty(EntityHandle ped, uint32_t model, const std::v
                  " go on again where its look left the slot empty, " + std::to_string(filled.size()) +
                  " stay off (its own style in their slot)",
              {{"by", by}, {"back", back.empty() ? "-" : styles_text(back)}});
-    if (!filled.empty())
+    if (!filled.empty() && !is_game_through_vise(by.c_str())) // a look of the game's own takes no slot for good
         give_slots_to_other_mod(model, filled, by);
     if (!back.empty())
         g_redress_asked = true;
@@ -339,6 +340,8 @@ void note_player_look_event(const char* what, const char* by)
                   {{"by", by ? by : "game"}});
 }
 
+uint32_t kept_styles_parts::looks_put_on_the_player() { return g_game_looks.load(std::memory_order_relaxed); }
+
 void on_player_look_call(const char* native, const uint64_t* args, int count, const char* by)
 {
     if (g_dressing.load(std::memory_order_relaxed) || !args)
@@ -350,6 +353,8 @@ void on_player_look_call(const char* native, const uint64_t* args, int count, co
     for (int i = 0; i + 1 < count; ++i)
         if (args[i] == lo && args[i + 1] == hi) {
             note_player_look_event(native, by);
+            g_game_looks.fetch_add(1, std::memory_order_relaxed);
+            kept_styles_parts::note_picked_look(native, static_cast<uint32_t>(args[0]));
             return;
         }
 }
@@ -376,6 +381,10 @@ void before_other_mod_look(const uint64_t* args, int count, const char* by)
     if (args[2] != g_player_lo.load(std::memory_order_relaxed) ||
         args[3] != g_player_hi.load(std::memory_order_relaxed))
         return;
+    // The item wheel's look holds the one piece picked and leaves the rest of the lead as it is. With the kept styles
+    // in it a mask over the ears stayed off beside a piercing (2026-12-26).
+    if (is_game_through_vise(by) && kept_styles_parts::is_look_of_the_wheel())
+        return;
     const uint32_t coll = static_cast<uint32_t>(args[0]);
     const uint32_t model = g_player_model.load(std::memory_order_relaxed);
     if (!coll || !model)
@@ -384,12 +393,9 @@ void before_other_mod_look(const uint64_t* args, int count, const char* by)
     kept_styles_parts::filter_by_save(model, kits, false);
     const std::vector<uint32_t> chosen = chosen_items_of(coll);
     const std::vector<uint32_t> own_hair = own_hair_to_put_back(model);
-    const bool mask_in = kept_styles_parts::look_holds_a_mask(coll, chosen);
     size_t in = 0, filled = 0, failed = 0;
     std::string in_list;
     for (uint32_t kit : kits) {
-        if (mask_in && kept_styles_parts::is_piercing_under_masks(kit)) // put in after the mask it would keep it off
-            continue;
         // Taking a style out tells whether the look holds it already (then it goes straight back in)
         if (remove_collection_item(coll, kit)) {
             insert_kit(coll, kit);
@@ -413,6 +419,7 @@ void before_other_mod_look(const uint64_t* args, int count, const char* by)
         std::snprintf(k, sizeof k, " %08X", kit);
         in_list += k;
     }
+    kept_styles_parts::put_mask_in_last(coll, model);
     char look[12];
     std::snprintf(look, sizeof look, "%08X", coll);
     if (in || failed)
@@ -489,9 +496,11 @@ void explain_lost_styles(const vise::Host& host, EntityHandle ped, uint32_t mode
         tell_back(back, cause, clock);
     if (!lost.empty())
         tell_lost(lost, kept.size(), cause, clock);
-    if (!lost.empty() && by != "game" && by != "the mod")
+    const bool by_vise = is_game_through_vise(by.c_str());
+    const bool by_rack = (by == "game" || by_vise) && at_a_rack();
+    if (!lost.empty() && by != "game" && by != "the mod" && !by_rack)
         put_back_where_slot_is_empty(ped, model, lost, by);
-    if (by == "game" && at_a_rack())
+    if (by_rack)
         for (uint32_t kit : lost)
             if (!holds(g_lost_at_rack, kit))
                 g_lost_at_rack.push_back(kit);

@@ -35,7 +35,7 @@ constexpr uint64_t kRenewEveryMs = 250; // the camera is switched on again at mo
 
 int32_t g_toenail_cam = 0;
 std::atomic<uint32_t> g_focused_tile_now{0}; // the tile the menu's focus was on at the last tick
-std::atomic<uint64_t> g_focus_moved_ms{0};   // when it got there
+std::atomic<uint64_t> g_focus_moved_ms{0};   // when it got there, or left the last tile
 std::atomic<int32_t> g_held_cam{0};          // the camera the game may not end (read by the hook on the game's threads)
 EntityHandle g_cam_ped{};                    // the ped the camera looks at
 thread_local bool t_own_call = false;
@@ -84,8 +84,7 @@ bool is_npc_toenail(uint32_t key)
     return i != SIZE_MAX && kVirtualStyleKits[i].group == StyleGroup::Nails && kVirtualStyleKits[i].sub_page == 19;
 }
 
-} // namespace
-
+// The world position of a ped's bone by its index; false when it cannot be read
 bool bone_position(const vise::Host& host, EntityHandle ped, int32_t index, vise::Vec3& out)
 {
     static const uint64_t world = native_of(host, "ENTITY::GET_WORLD_POSITION_OF_ENTITY_BONE");
@@ -99,8 +98,6 @@ bool bone_position(const vise::Host& host, EntityHandle ped, int32_t index, vise
     out = c.return_vec3();
     return out.x != 0.0f || out.y != 0.0f || out.z != 0.0f;
 }
-
-namespace {
 
 // Bones by name (joaat, as the models name them: SKEL_Head = 34C53E77), else by the classic bone tags.
 int32_t foot_bone(const vise::Host& host, EntityHandle ped, bool left)
@@ -201,10 +198,6 @@ void lift_salon_ped_to_the_player(const vise::Host& host, EntityHandle ped, Enti
     float pelvis_over_feet = 0.0f;
     const bool sits = is_sitting(host, ped, pelvis_over_feet);
     const bool other_lead = entity_model(host, ped) != entity_model(host, player);
-    if (sits && tries == 0 && shop_ped_sits_at_own_height(host, ped)) {
-        tries = 1; // the line below then tells where its feet are now
-        return;
-    }
     if (sits || other_lead) {
         log("toenail camera: the salon's ped is left where it is (%s, pelvis %.2f m above the feet, feet %.3f m above "
             "the ground)",
@@ -384,6 +377,13 @@ void keep_showing(const vise::Host& host)
 } // namespace
 
 uint32_t focused_tile_this_tick() { return g_focused_tile_now.load(std::memory_order_relaxed); }
+
+bool shop_tile_focused()
+{
+    constexpr uint64_t kBetweenTilesMs = 500; // the menu names none for a moment while its focus moves
+    const uint64_t moved = g_focus_moved_ms.load(std::memory_order_relaxed);
+    return focused_tile_this_tick() || (moved && GetTickCount64() - moved < kBetweenTilesMs);
+}
 
 bool focus_just_moved_to(uint32_t tile)
 {

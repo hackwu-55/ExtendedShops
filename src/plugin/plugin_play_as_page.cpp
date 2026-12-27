@@ -89,6 +89,7 @@ std::string own_name(extshops::Lead lead) { return lead == extshops::Lead::Jason
 // menu the game stands still, so there the menu still closes first.
 std::string g_changing_to;     // the name the look is changing to, "" when none
 uint64_t g_changing_since = 0; // when it was asked
+uint64_t g_no_pick_since = 0;  // since when no pick runs although the look is not changed yet, 0 = one runs
 constexpr uint64_t kChangeGiveUpMs = 20000;
 void change_look_in_menu(void (*change)(), const std::string& to)
 {
@@ -98,6 +99,7 @@ void change_look_in_menu(void (*change)(), const std::string& to)
     }
     g_changing_to = to;
     g_changing_since = GetTickCount64();
+    g_no_pick_since = 0;
     change();
     extshops::gui_set_busy(tr("Play as") + "\n" + to);
 }
@@ -241,19 +243,38 @@ extshops::GuiPage play_as_page()
     return page;
 }
 
+// A pick that was refused or gave up: none runs any more and the look is still another (the menu takes no buttons while
+// the ring turns, so it must not wait the whole time for that)
+static bool pick_came_to_nothing(uint64_t now)
+{
+    constexpr uint64_t kSettleMs = 1500; // the new look is noted a moment after the pick
+    if (extshops::play_as_picking() || g_changing_to == own_name(played_lead())) {
+        g_no_pick_since = 0;
+        return false;
+    }
+    if (!g_no_pick_since)
+        g_no_pick_since = now;
+    return now - g_no_pick_since >= kSettleMs;
+}
+
 // Plugin thread, every frame: the loading ring stays while a pick runs or the change back is not through yet
 void play_as_page_tick()
 {
     if (g_changing_to.empty())
         return;
     const extshops::Lead lead = played_lead();
-    const std::string playing = extshops::play_as_name(extshops::model_of(lead));
+    const uint32_t model = extshops::model_of(lead);
+    const std::string playing = extshops::play_as_name(model);
+    // On the way back the name is gone at once, the look follows seconds later (2026-12-27: the menu closed before)
+    const bool is_itself = playing.empty() && !extshops::play_as_on_way_back(model);
     const bool through =
-        !extshops::play_as_picking() && (g_changing_to == own_name(lead) ? playing.empty() : playing == g_changing_to);
-    if (!through && GetTickCount64() - g_changing_since < kChangeGiveUpMs)
+        !extshops::play_as_picking() && (g_changing_to == own_name(lead) ? is_itself : playing == g_changing_to);
+    const uint64_t now = GetTickCount64(), took = now - g_changing_since;
+    if (!through && took < kChangeGiveUpMs && !pick_came_to_nothing(now))
         return;
     if (!through)
-        log_line("menu window: play as: the look did not change to " + g_changing_to + " within 20 s");
+        log_line("menu window: play as: the look did not change to " + g_changing_to + " (" + std::to_string(took) +
+                 " ms)");
     g_changing_to.clear();
     extshops::gui_set_busy("");
 }

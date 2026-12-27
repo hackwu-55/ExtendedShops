@@ -738,6 +738,11 @@ bool needs_fitted_copy(uint64_t model, int rig)
     return convert_body_needing_copy(model) == rig && !copies_has_copy(model, 4, rig) &&
            !stand_in_model(model, rig, false, true);
 }
+// The model is fitted, but strand parts of it are not
+bool lacks_strand_parts(uint64_t model, int rig)
+{
+    return convert_body_needing_copy(model) == rig && !copies_unfitted_strands(model, rig).empty();
+}
 } // namespace
 
 KitFit body_fit_kit_fit(uint32_t kit)
@@ -750,12 +755,24 @@ KitFit body_fit_kit_fit(uint32_t kit)
         return KitFit::Unknown;
     const int face = face_sets_worn_state(rig);
     for (uint64_t m : models) {
-        if (needs_fitted_copy(m, rig))
+        if (needs_fitted_copy(m, rig) || lacks_strand_parts(m, rig))
             return KitFit::NotForBody;
         if (face && copies_has_copy(m, 4, rig) && !copies_copy_is_from_face_set(m, rig))
             return KitFit::NotForFace;
     }
     return KitFit::Fits;
+}
+
+bool body_fit_kit_unfitted_for(uint32_t kit, int rig)
+{
+    const std::vector<uint64_t> models = body_fit_kit_models(kit);
+    return std::any_of(models.begin(), models.end(), [rig](uint64_t m) { return needs_fitted_copy(m, rig); });
+}
+
+bool body_fit_kit_made_for_other_body(uint32_t kit, int rig)
+{
+    const std::vector<uint64_t> models = body_fit_kit_models(kit);
+    return std::any_of(models.begin(), models.end(), [rig](uint64_t m) { return convert_body_needing_copy(m) == rig; });
 }
 
 std::vector<uint64_t> body_fit_unfitted_models(uint32_t kit)
@@ -766,7 +783,7 @@ std::vector<uint64_t> body_fit_unfitted_models(uint32_t kit)
     if (!rig || face_sets_worn_state(rig) == 2)
         return out;
     for (uint64_t m : body_fit_kit_models(kit))
-        if (needs_fitted_copy(m, rig))
+        if (needs_fitted_copy(m, rig) || lacks_strand_parts(m, rig))
             out.push_back(m);
     return out;
 }
@@ -780,7 +797,8 @@ std::vector<uint64_t> body_fit_unfitted_face_models(uint32_t kit)
     // 12-19 (Cal at the barber): a style not fitted to the body yet goes straight to the face's set too; a run of
     // the normal set first kept the face's run waiting while short runs followed one another in the shop
     for (uint64_t m : body_fit_kit_models(kit))
-        if (needs_fitted_copy(m, rig) || (copies_has_copy(m, 4, rig) && !copies_copy_is_from_face_set(m, rig)))
+        if (needs_fitted_copy(m, rig) || lacks_strand_parts(m, rig) ||
+            (copies_has_copy(m, 4, rig) && !copies_copy_is_from_face_set(m, rig)))
             out.push_back(m);
     return out;
 }

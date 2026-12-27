@@ -13,21 +13,46 @@
 #include <cstdint>
 #include <memory>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <vector>
 
 namespace extshops::copies_parts {
 
 // The body a look is built for (look object +0xB0, dev.240): Lucia and female NPCs, Jason and male NPCs. Rig numbers
-// as in converted.txt: 1 female, 2 male. 3 and 4 are the lead (female, male) playing as a character of the big body
-// type (fb1, mb1; "copyb" lines of reskin.txt): their look draws the lead's garments from body copies first and
-// everything else as rig 1 or 2 does.
+// as in converted.txt: 1 female, 2 male. 3 to 6 are a lead playing as a character ("copyb" lines of reskin.txt), odd
+// female, even male: 3 and 4 of the big body type (fb1, mb1), 5 and 6 of the lead's own body type in another shape (fr1,
+// mr1). Their look draws the lead's garments from body copies first and everything else as rig 1 or 2 does.
 constexpr uint64_t kFemaleLookKey = 0x3639210EAB791B13ull, kMaleLookKey = 0xAE1C116888BE974Aull;
-constexpr int kRigs = 5; // index 0 unused
-constexpr int base_rig(int rig) { return rig > 2 ? rig - 2 : rig; }
+// 7 to 9 are no bodies: the thigh-high boots of the female body with a shaft that fits over tight trousers, one for each
+// width (fit/boot_layers.hpp, reskin/shaft.rs).
+constexpr int kOverTightRig = 7;
+constexpr int kRigs = kOverTightRig + 3; // index 0 unused
+constexpr bool is_character_rig(int rig) { return rig > 2 && rig < kOverTightRig; }
+constexpr int base_rig(int rig) { return rig >= kOverTightRig ? 1 : rig > 2 ? 2 - rig % 2 : rig; }
+static_assert(base_rig(5) == 1 && base_rig(6) == 2 && base_rig(kOverTightRig + 1) == 1);
 constexpr const char* body_word(int rig)
 {
-    return rig == 1 ? "female" : rig == 2 ? "male" : rig == 3 ? "big female" : "big male";
+    constexpr const char* kWords[kRigs] = {"",
+                                           "female",
+                                           "male",
+                                           "big female",
+                                           "big male",
+                                           "shaped female",
+                                           "shaped male",
+                                           "tight-trousered",
+                                           "slim-trousered",
+                                           "loose-trousered"};
+    return kWords[rig > 0 && rig < kRigs ? rig : 0];
+}
+// The body a "copyb" line and esconvert's --reskin-list name: rig 3 to 9, 0 for no such word
+constexpr const char* kBodyTags[kRigs] = {"", "", "", "fb1", "mb1", "fr1", "mr1", "ov1", "ov2", "ov3"};
+constexpr int body_of_tag(std::string_view tag)
+{
+    for (int rig = 3; rig < kRigs; ++rig)
+        if (tag == kBodyTags[rig])
+            return rig;
+    return 0;
 }
 
 enum class CopyState : uint8_t { NotYet, Ready, Failed };
@@ -78,6 +103,8 @@ void body_copies_tick();                    // a run that ended: its copies are 
 // each zone of the big body; the lead's garments hide the big body by it (copies_hooks.cpp). False: not such a line.
 bool set_body_zone_map(const std::string& line);
 bool body_zone_map_known(int rig); // rig 3 / 4
+void want_boots_over_tight(
+    uint32_t boots); // a look wears these thigh-high boots: their wider shaft is made. Any thread
 extern uintptr_t g_base;
 extern std::atomic<uint32_t> g_ready_generation; // counts copies that became ready (own kits are made anew)
 
@@ -99,7 +126,7 @@ bool tell_kit_outcome(uint32_t kit, int rig, bool own_kit_made, bool waiting);
 // A kit seen in a look of `rig` whose copies are not registered yet: the tick registers them (NPCs).
 void note_kit_waiting(uint32_t kit, int rig);
 std::vector<std::pair<uint32_t, int>> take_kits_waiting();
-// The part models of a kit in the game's kit store (its base kits' too); false when it is not there. Any thread.
+// The part models of a kit in the game's kit store (its base kits' and those worn under a jacket too); false when it is not there. Any thread.
 // `whole`: whether every base of the kit was there too (one not loaded yet brings its models later)
 bool kit_models(uint32_t kit, std::vector<uint64_t>& models, bool* whole = nullptr);
 std::string hook_counts_text(); // "own kits 12, swapped 340 (female 300, male 40), ..." for the log

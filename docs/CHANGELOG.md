@@ -9,6 +9,169 @@ entry of their own: what they change waits under [Unreleased] for the next relea
 
 ## [Unreleased]
 
+## [1.3.3] - 2026-12-27
+
+### Highlights
+
+- Fixed bought styles and NPC clothing that got lost or came back wrong after sleeping, loading or shopping
+- Fixed hairstyles with strands in the face or floating at the temples
+- Fixed masks, hats and glasses that came back after they were taken off
+- The tattoo studio ties back Jason's or Lucia's own hairstyle
+- The mod starts on Larp More Better 0.9, Anachronic and other runners based on Hustler
+- On Larp More Better 0.9 update VISE to 1.1.0 as well (the Setup does it): it brings the pause menu row
+  "ExtendedShops" back
+- Needs VISE 0.9.8 or newer
+
+Restart needed: yes
+
+### Barber and Tattoo Studio
+
+- <details><summary>The tattoo studio ties back Jason's or Lucia's own hairstyle</summary>
+  <sub><i>84 long hairstyles have a bun or a ponytail of their own, the others still turn into a short hairstyle while
+  you look at head tattoos and piercings.</i></sub>
+  </details>
+
+### Clothing Stores
+
+- <details><summary>NPC clothing hangs on the matching racks</summary>
+  <sub><i>T-shirts no longer hang with the tank tops or crop tops, sleeveless and long-sleeved ones have their own
+  place, and each piece hangs on one rack per store. Tactical pants, tactical shoes, robes and overalls moved to
+  racks that suit them better.</i></sub>
+  </details>
+
+### Mod Menu
+
+- <details><summary>The camera stays in place on the page Shops</summary>
+  <sub><i>The shop tabs moved to the top edge, above the character's head.</i></sub>
+  </details>
+- The menu stays open until a Play as change is finished
+
+### Updates and Setup
+
+- <details><summary>Needs VISE 0.9.8 or newer</summary>
+  <sub><i>The Setup installs or updates it. With an older VISE the mod still starts but asks at every start to
+  update.</i></sub>
+  </details>
+- <details><summary>The Setup supports Coroq and Kelvaroq</summary>
+  <sub><i>It puts the mod into the folder of the VISE script hook and leaves VISE itself alone there. Before, it could
+  install a VISE these runners do not load.</i></sub>
+  </details>
+- <details><summary>The install check reports a missing <code>convert_models.txt</code></summary>
+  <sub><i>Without this file no style is fitted to Jason or Lucia. The check called it optional.</i></sub>
+  </details>
+- The Setup knows 19 more runners by name, among them CoinTosser, LarpSandwich, Hustler and VIBox
+
+### Bug Fixes
+
+- **Shops**
+  - <details><summary>Fixed the 3 x 3 grid showing up in shops the mod does not change, such as the car mod shop</summary>
+    <sub><i>Up and Down moved between the tiles there instead of changing the paint type. Only barbers, tattoo studios,
+    nail salons and clothing stores have the grid now, every other shop looks and plays like in the game.</i></sub>
+    </details>
+- **Barber and Tattoo Studio**
+  - Fixed the tied-back hair of the tattoo studio going on in the wardrobe and staying on
+  - <details><summary>Fixed Jason or Lucia wearing pieces made for the other one, such as an earring at the throat</summary>
+    <sub><i>A piece that is not fitted to the body comes off. If you bought it, it goes on as soon as it is
+    fitted.</i></sub>
+    </details>
+  - <details><summary>Fixed chest tattoos that kept coming off</summary>
+    <sub><i>The game never shows a full chest tattoo together with one on the left or right side of the chest. The one
+    bought last is worn now.</i></sub>
+    </details>
+  - Fixed five of the game's make-ups showing Lucia's eyebrows and lashes on Jason
+  - Fixed worn beards, piercings and grills shown as not worn after a purchase, sleeping or loading
+  - Fixed worn NPC piercings that could not be taken off with Unequip in the tattoo studio
+  - Fixed NPC eyebrows and make-up being on again after the visit when taken off right after buying them
+  - Fixed a bought hairstyle being gone after lying down to sleep and loading
+  - Fixed bought styles showing up only seconds after a save was loaded
+  - <details><summary>Fixed the game's make-ups coming off only in part</summary>
+    <sub><i>Their eyebrows and lashes stayed on, or the make-up was shown as not worn. If you bought such a make-up
+    before, buy it once more or take it off with Remove Mod Make-up.</i></sub>
+    </details>
+  - Fixed a worn make-up shown as not worn when an older one with the same parts had been taken off before
+  - Fixed some 300 NPC styles, mostly tattoos, that only showed up after minutes
+  - Fixed the own hair and beard flashing up at each tile in the tattoo studio while the hair is tied back
+  - <details><summary>Fixed the preview in the tattoo studio losing the bought piercing and the eyebrows after a purchase</summary>
+    <sub><i>Lucia or Jason also stood there in their own clothes when the piercings or head tattoos were opened.</i></sub>
+    </details>
+  - Fixed a bald head in the tattoo studio's previews after its head tattoos or piercings had been open
+  - <details><summary>Fixed the tattoo camera not changing, or only after a second, on Larp More Better</summary>
+    <sub><i>With the runner's keyboard and mouse switched off the mod could not refresh the view. It works with the pad
+    now.</i></sub>
+    </details>
+  - Fixed two tattoo cameras of the torso showing the same view
+  - Fixed "New Game" taking over bought styles and Play as of the save played before
+  - Fixed bought styles made for the other character sometimes staying off until the next game start
+  - <details><summary>Fixed styles made for the other character being shown wrong until the tile was looked at again</summary>
+    <sub><i>A style that is still being fitted to Jason or Lucia is left off, with "Fitting this style to Jason...", and
+    appears by itself once it is ready. Until then the current hairstyle or beard stays on. The open tile is fitted
+    first, then the next ones.</i></sub>
+    </details>
+  - Fixed newly fitted hairstyles with strands in the middle of the face, on the cheeks or floating at the temples
+  - Fixed fitted NPC piercings going into the save under a name the wardrobe does not know
+  - Fixed Jason or Lucia losing clothes in the preview after a style was taken off or fitted during the visit
+- **Mod Menu**
+  - <details><summary>Fixed blurred menu and messages on high resolutions</summary>
+    <sub><i>On some runners Windows enlarged them when the display scale was above 100 %.</i></sub>
+    </details>
+  - Fixed the pause menu staying open under the mod menu in Larp More Better
+  - <details><summary>Fixed keys of the mod also reaching the game in Larp More Better 0.9</summary>
+    <sub><i>Esc in the mod menu opened the pause menu too, and so did Esc in the random look panel. The arrow keys there
+    and the key that opens the mod menu are kept from the game as well.</i></sub>
+    </details>
+  - <details><summary>Fixed the mod missing from the pause menu when other mods take all rows there</summary>
+    <sub><i>There is room for four. If they are taken, ExtendedShops is found under "VISE Plugins".</i></sub>
+    </details>
+- **Clothing Stores**
+  - Fixed worn NPC clothing showing up only after the loading screen
+  - <details><summary>Fixed thigh-high NPC boots coming through trousers</summary>
+    <sub><i>They are worn over tight trousers and under wide ones.</i></sub>
+    </details>
+  - Fixed the preview at racks showing a jacket the store had hidden, which was then not worn after the purchase
+  - <details><summary>Fixed a mask coming back at every change of clothes after it was taken off or pulled down</summary>
+    <sub><i>Since 1.3.2 a mask worn once, also one from a mission, went on again with every hat, pair of glasses or
+    outfit.</i></sub>
+    </details>
+  - Fixed NPC masks, hats and glasses that did not stay on when picked in the item wheel soon after a start
+  - Fixed glasses, hats and masks taken off in the item wheel being on again after loading a game
+  - Fixed NPC shoes and other pieces missing from the day clothes after a night in sleepwear and a restart
+  - Fixed some NPC masks not going on while an ear piercing is worn
+  - Fixed an NPC top bought earlier coming back after a start in place of the shirt worn since
+  - Fixed old NPC clothing coming back when other pieces were put on right after loading a game
+  - Fixed NPC hats and glasses of an older outfit on Jason's or Lucia's new clothes after switching to them
+  - Fixed the wardrobe refusing to save the current outfit ("You don't own all clothes") while Lucia wears a skirt
+  - Fixed moments in which Jason or Lucia could stand there without clothes
+  - Removed Nudist Crop Top 3, which was never visible
+  - Fixed NPC swimsuits staying on under a T-shirt or dress and showing through it
+- **Play as**
+  - Fixed the lead standing at a clothing rack without a top while a piece is being fitted: the worn one stays on
+  - Fixed "Show/Hide" at clothing racks (hide a jacket, wear shorts under a swimsuit) having no effect, and a hidden
+    jacket being on again after a purchase
+  - Fixed taller characters standing in the floor and smaller ones floating in the previews of shops and the wardrobe
+  - <details><summary>Fixed clothes keeping Jason's or Lucia's shape on most characters, such as a jacket at the hips</summary>
+    <sub><i>Clothes were only fitted to characters with a big body. Now they are fitted to the others too, the first
+    time a piece is worn or looked at in a store.</i></sub>
+    </details>
+  - Fixed dresses, polo shirts, tops and swimsuits coming through a jacket worn over them
+- **Other Mods**
+  - Fixed a crash shortly after the start with Wardrobe Studio installed
+  - <details><summary>Fixed Lucia's barber showing Jason's tabs of Leonida Outfitters, such as a second "Nails"</summary>
+    <sub><i>The same went for Lucia's tabs at Jason's barber. Tabs of another mod now stay with the character that mod
+    made them for.</i></sub>
+    </details>
+  - <details><summary>Fixed the mod switching itself off on Anachronic and other runners based on Hustler</summary>
+    <sub><i>The log said "game image 1.0.2.1 not found" although the game was the right version. These runners need
+    VISE 1.0.0 or newer.</i></sub>
+    </details>
+  - <details><summary>Fixed the mod switching itself off on Larp More Better 0.9</summary>
+    <sub><i>This version loads mods from the folder of the new larp.exe, no longer from <code>bin</code>. Run the Setup
+    once more, it finds the new folder. The pause menu row "ExtendedShops" needs VISE 1.1.0
+    there. The menu also opens with Ctrl + M or R3 + D-pad right.</i></sub>
+    <br><sub><i>VISE 1.0.1 does not notice there when the game saves or loads. With it the mod keeps its part of each
+    save (styles worn, wardrobe outfits, Play as) by itself.</i></sub>
+    </details>
+  - Fixed imported characters of Modmee being blocked
+
 ## [1.3.2] - 2026-12-25
 
 ### Highlights
@@ -848,7 +1011,8 @@ The first public release.
 - **Feels like the original:** bought styles follow the game's own flow (buy, tick, save, remove) and stay in your save.
 - **Off again any time:** "Remove Mod Styles" tiles in the shops, and a setup program with an uninstaller.
 
-[Unreleased]: https://github.com/iMex6K/ExtendedShops/compare/v1.3.2...HEAD
+[Unreleased]: https://github.com/iMex6K/ExtendedShops/compare/v1.3.3...HEAD
+[1.3.3]: https://github.com/iMex6K/ExtendedShops/compare/v1.3.2...v1.3.3
 [1.3.2]: https://github.com/iMex6K/ExtendedShops/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/iMex6K/ExtendedShops/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/iMex6K/ExtendedShops/compare/v1.2.1...v1.3.0

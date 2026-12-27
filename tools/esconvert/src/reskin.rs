@@ -9,13 +9,17 @@
 //! garment bones instead (GM_*, not in the ped skeleton: a T-shirt 90 %), so on a bigger body the body grows through
 //! them (holes). Here such vertices take the weights of the body under them: the inverse-distance blend of the four
 //! nearest vertices of the target rig's nude body, in the share the garment's own bones had. The bones that come in
-//! take the palette places of garment bones no vertex uses any more, so the file keeps its size and layout.
+//! take the palette places of garment bones no vertex uses any more; where these are too few, the model gets a longer
+//! palette at the end of the file's virtual block.
 //! Before that the garment is moved with the body's surface from the lead's body to the big one (Shift): the two
-//! bodies are different meshes, and that difference is what came through the clothes.
+//! bodies are different meshes, and that difference is what came through the clothes. A character of the lead's own body
+//! type has the same mesh and differs by its controls only: there the garment stays in place and only takes the skin.
 
 use crate::Res;
 use anyhow::{ensure, Context, Result};
 use std::collections::{HashMap, HashSet};
+
+pub mod shaft;
 
 type V3 = [f64; 3];
 
@@ -49,6 +53,8 @@ enum Wide {
 
 /// A model: its bone palette (hashes, at `palette`) and its streams.
 struct Model {
+    at: usize,
+    geometries: Vec<usize>,
     palette: usize,
     bones: Vec<u32>,
     streams: Vec<Stream>,
@@ -80,12 +86,17 @@ fn models(d: &[u8], virt: usize) -> Result<Vec<Model>> {
                     .collect::<Result<Vec<_>>>()?;
                 let gp = r.q(m, 8)?;
                 let mut streams = Vec::new();
+                let mut geometries = Vec::new();
                 for gi in 0..r.u16(m, 0x10)? as usize {
-                    if let Ok(s) = stream(&r, r.q(gp, 8 * gi)?) {
+                    let g = r.q(gp, 8 * gi)?;
+                    geometries.push(r.at(g)?);
+                    if let Ok(s) = stream(&r, g) {
                         streams.push(s);
                     }
                 }
                 out.push(Model {
+                    at: r.at(m)?,
+                    geometries,
                     palette,
                     bones,
                     streams,
@@ -294,6 +305,86 @@ impl Stream {
     }
 }
 
+/// How much of each limb something belongs to: trunk (with neck and head), left arm, right arm, left leg, right leg;
+/// together 1.
+type Limbs = [f64; 5];
+
+/// The bones of the ped skeleton with the limb each one moves.
+pub struct Skeleton {
+    limb: HashMap<u32, usize>,
+    shape: HashSet<u32>, // the bones a character's body shape moves
+}
+
+impl Skeleton {
+    pub fn of(names: &HashMap<u32, String>) -> Skeleton {
+        const ARM: [&str; 11] = [
+            "Deltoid",
+            "UpperArm",
+            "Arm_Twist",
+            "Bicep",
+            "Tricep",
+            "Elbow",
+            "Forearm",
+            "Brachio",
+            "Wrist",
+            "Hand",
+            "Finger",
+        ];
+        const LEG: [&str; 11] = [
+            "Thigh",
+            "Hamstring",
+            "Quadriceps",
+            "Knee",
+            "Calf",
+            "Ankle",
+            "Metatarsal",
+            "Foot",
+            "Toe",
+            "Sole",
+            "Heel",
+        ];
+        let limb_of = |name: &str| {
+            let right = usize::from(name.contains("_R_"));
+            if ARM.iter().any(|k| name.contains(k)) {
+                1 + right
+            } else if LEG.iter().any(|k| name.contains(k)) {
+                3 + right
+            } else {
+                0
+            }
+        };
+        Skeleton {
+            limb: names.iter().map(|(h, n)| (*h, limb_of(n))).collect(),
+            shape: names
+                .iter()
+                .filter(|(_, n)| n.starts_with("BM_"))
+                .map(|(h, _)| *h)
+                .collect(),
+        }
+    }
+
+    fn contains(&self, bone: &u32) -> bool {
+        self.limb.contains_key(bone)
+    }
+
+    fn limbs(&self, skin: &[(u32, f64)]) -> Limbs {
+        let mut l = [0.0; 5];
+        for (h, w) in skin {
+            l[self.limb.get(h).copied().unwrap_or(0)] += w;
+        }
+        evened(l).unwrap_or([1.0, 0.0, 0.0, 0.0, 0.0])
+    }
+}
+
+fn evened(l: Limbs) -> Option<Limbs> {
+    let sum: f64 = l.iter().sum();
+    (sum > 0.0).then(|| l.map(|x| x / sum))
+}
+
+fn in_common(a: &Limbs, b: &Limbs) -> f64 {
+    a.iter().zip(b).map(|(x, y)| x.min(*y)).sum()
+}
+
 /// The nude body of a rig: its vertices with their weights by bone hash, and a grid to find the nearest ones.
 pub struct Body {
     points: Vec<V3>,
@@ -439,22 +530,29 @@ impl Body {
     /// The skin a garment's vertex takes at a point: near the body that of the surface right under it (the blend of
     /// the nearest triangle's corners), so that it moves as that piece of skin does; the blend of the nearest
     /// vertices alone was up to a tenth of the weight off at the collarbones, and a big character's skin came through
-    /// a T-shirt there (round 24, 2026-12-18). Where the cloth hangs free the nearest vertices count.
-    fn skin_at(&self, surface: &Surface, p: &V3) -> HashMap<u32, f64> {
+    /// a T-shirt there (round 24, 2026-12-18). Where the cloth hangs free the body around counts (Spread).
+    fn skin_at(&self, field: &Field, p: &V3, limbs: &Limbs) -> HashMap<u32, f64> {
         let mut acc: HashMap<u32, f64> = HashMap::new();
-        let bound = surface.bind(self, p);
-        let far = bound.as_ref().map_or(1.0, |b| {
-            ((b.height.abs() - FREE_FROM) / (FREE_AT - FREE_FROM)).clamp(0.0, 1.0)
-        });
-        if let Some(b) = bound.filter(|_| far < 1.0) {
-            for (&v, share) in self.triangles[b.triangle].iter().zip(b.shares) {
-                for (h, x) in &self.weights[v] {
-                    *acc.entry(*h).or_default() += x * share * (1.0 - far);
+        let mut far = 1.0;
+        if let Some(b) = field.surface.bind(self, p) {
+            let (from, at) = field.free;
+            let free = ((b.height.abs() - from) / (at - from)).clamp(0.0, 1.0);
+            let common = in_common(limbs, &field.limbs[b.triangle]);
+            far =
+                free.max(1.0 - ((common - OTHER_LIMB) / (SAME_LIMB - OTHER_LIMB)).clamp(0.0, 1.0));
+            if far < 1.0 {
+                for (&v, share) in self.triangles[b.triangle].iter().zip(b.shares) {
+                    for (h, x) in &self.weights[v] {
+                        *acc.entry(*h).or_default() += x * share * (1.0 - far);
+                    }
                 }
             }
         }
         if far > 0.0 {
-            for (h, x) in self.weights_at(p) {
+            for (h, x) in field
+                .around(self, p, limbs)
+                .unwrap_or_else(|| self.weights_at(p))
+            {
                 *acc.entry(h).or_default() += x * far;
             }
         }
@@ -478,6 +576,224 @@ impl Body {
         acc.into_iter().collect()
     }
 }
+
+/// A piece of the body's surface about `PATCH` wide that faces one way.
+#[derive(Default)]
+struct Patch {
+    middle: V3,
+    out: V3,
+    area: f64,
+    skin: Vec<(u32, f64)>,
+    limbs: Limbs,
+}
+
+/// The body around a point as cloth that hangs free of it follows it: every piece counts by its size and less the
+/// farther it is. The nearest point alone jumps where the cloth spans a fold: a jacket's front hung on the breast down
+/// to one row of vertices and on the ribs from the next on, and with a character's bigger breasts it broke into a
+/// ledge there, its pockets up to 13 mm off the cloth under them (2026-12-26). This changes evenly with the place, so
+/// layers that lie on each other move as one.
+struct Spread {
+    patches: Vec<Patch>,
+    grid: Grid,
+}
+
+const PATCH: f64 = 0.015;
+/// The distance up to which a piece counts whole: that of the nearest one, at least this.
+const LEAST_WIDTH: f64 = 0.025;
+/// Pieces count up to this many times that distance, and no more than `MOST_REACH` past it.
+const REACH: f64 = 3.0;
+const MOST_REACH: f64 = 0.10;
+
+impl Spread {
+    fn of(body: &Body, skeleton: &Skeleton) -> Spread {
+        type Place = ([i32; 3], [bool; 3]);
+        let mut places: HashMap<Place, usize> = HashMap::new();
+        let mut patches: Vec<Patch> = Vec::new();
+        for t in &body.triangles {
+            let [a, b, c] = t.map(|v| &body.points[v]);
+            let (u, v) = (sub(b, a), sub(c, a));
+            let area = (dot(&u, &u) * dot(&v, &v) - dot(&u, &v).powi(2))
+                .max(0.0)
+                .sqrt()
+                / 2.0;
+            let out = unit_normal(a, b, c);
+            let middle = [0, 1, 2].map(|k| (a[k] + b[k] + c[k]) / 3.0);
+            let place = (
+                middle.map(|x| (x / PATCH).floor() as i32),
+                out.map(|x| x < 0.0),
+            );
+            let at = *places.entry(place).or_insert_with(|| {
+                patches.push(Patch::default());
+                patches.len() - 1
+            });
+            let patch = &mut patches[at];
+            patch.area += area;
+            patch.middle = along(&patch.middle, &middle, area);
+            patch.out = along(&patch.out, &out, area);
+            for &v in t {
+                for (h, x) in &body.weights[v] {
+                    match patch.skin.iter_mut().find(|s| s.0 == *h) {
+                        Some(s) => s.1 += x * area / 3.0,
+                        None => patch.skin.push((*h, x * area / 3.0)),
+                    }
+                }
+            }
+        }
+        patches.retain(|p| p.area > 0.0);
+        let mut grid = Grid::new();
+        for (i, p) in patches.iter_mut().enumerate() {
+            p.middle = p.middle.map(|x| x / p.area);
+            p.limbs = skeleton.limbs(&p.skin);
+            let long = dot(&p.out, &p.out).sqrt().max(1e-12);
+            p.out = p.out.map(|x| x / long);
+            grid.entry(cell(&p.middle)).or_default().push(i as u32);
+        }
+        Spread { patches, grid }
+    }
+
+    /// The skin at a point `height` from the body, whose nearest piece faces `out`. A piece that faces the other way
+    /// is another limb (the arm beside the trunk, the other thigh) and does not count.
+    fn skin_at(&self, p: &V3, height: f64, out: &V3, limb: usize) -> Option<Vec<(u32, f64)>> {
+        let whole = height.max(LEAST_WIDTH);
+        let reach = (REACH * whole).min(whole + MOST_REACH);
+        let least = (whole / reach).powi(3);
+        let (lo, hi) = (cell(&p.map(|x| x - reach)), cell(&p.map(|x| x + reach)));
+        let mut acc: HashMap<u32, f64> = HashMap::new();
+        let mut sum = 0.0;
+        for x in lo.0..=hi.0 {
+            for y in lo.1..=hi.1 {
+                for z in lo.2..=hi.2 {
+                    for &i in self.grid.get(&(x, y, z)).into_iter().flatten() {
+                        let patch = &self.patches[i as usize];
+                        let off = sub(p, &patch.middle);
+                        let near = (whole / dot(&off, &off).sqrt().max(whole)).powi(3) - least;
+                        let share =
+                            near * patch.limbs[limb] * (dot(out, &patch.out) + 0.5).clamp(0.0, 1.0);
+                        if share <= 0.0 {
+                            continue;
+                        }
+                        sum += share * patch.area;
+                        for (h, w) in &patch.skin {
+                            *acc.entry(*h).or_default() += w * share;
+                        }
+                    }
+                }
+            }
+        }
+        (sum > 0.0).then(|| acc.into_iter().map(|(h, w)| (h, w / sum)).collect())
+    }
+}
+
+/// The skin a body gives to cloth: its surface close to it, the body around farther away; `free`: from which distance
+/// on the cloth counts as hanging free, and from which on wholly.
+struct Field {
+    surface: Surface,
+    spread: Spread,
+    limbs: Vec<Limbs>, // per triangle of the body
+    free: (f64, f64),
+}
+
+impl Field {
+    fn of(body: &Body, skeleton: &Skeleton, free: (f64, f64)) -> Field {
+        let limbs = body
+            .triangles
+            .iter()
+            .map(|t| {
+                let skin: Vec<(u32, f64)> =
+                    t.iter().flat_map(|&v| body.weights[v].clone()).collect();
+                skeleton.limbs(&skin)
+            })
+            .collect();
+        Field {
+            surface: Surface::of(body),
+            spread: Spread::of(body, skeleton),
+            limbs,
+            free,
+        }
+    }
+
+    /// The skin of the body around a point: that of each limb the cloth hangs on, in the share it does.
+    fn around(&self, body: &Body, p: &V3, limbs: &Limbs) -> Option<Vec<(u32, f64)>> {
+        let mut acc: HashMap<u32, f64> = HashMap::new();
+        let mut sum = 0.0;
+        for (limb, share) in limbs.iter().enumerate().filter(|(_, s)| **s > 0.02) {
+            let of_limb = |t: usize| self.limbs[t][limb] >= 0.5;
+            let Some(b) = [24, 400, 4000]
+                .into_iter()
+                .find_map(|most| self.surface.bind_among(body, p, most, of_limb))
+            else {
+                continue;
+            };
+            let [i, j, k] = body.triangles[b.triangle].map(|v| &body.points[v]);
+            let out = unit_normal(i, j, k);
+            let Some(skin) = self.spread.skin_at(p, b.height.abs(), &out, limb) else {
+                continue;
+            };
+            sum += share;
+            for (h, x) in skin {
+                *acc.entry(h).or_default() += x * share;
+            }
+        }
+        (sum > 0.0).then(|| acc.into_iter().map(|(h, x)| (h, x / sum)).collect())
+    }
+
+    /// The limb each vertex of a model hangs on, by the garment's own skin. In the pose garments are made in the arms
+    /// are close to the trunk: a jacket's side panel under the armpit is nearer to the arm, took the arm's skin in
+    /// one row of vertices and the trunk's in the next, and was torn towards the arm (2026-12-26). A bone of the
+    /// garment's own has no name that tells its limb, but most of the vertices it carries are clearly at one.
+    fn limbs_of(&self, d: &[u8], m: &Model, body: &Body, skeleton: &Skeleton) -> Vec<Vec<Limbs>> {
+        let mut own: HashMap<u32, Limbs> = HashMap::new();
+        for s in &m.streams {
+            for v in 0..s.n {
+                let Some(b) = self.surface.bind(body, &s.position(d, v)) else {
+                    continue;
+                };
+                for (j, w) in s.skin(d, v) {
+                    let Some(h) = m.bones.get(j).filter(|h| !skeleton.contains(h)) else {
+                        continue;
+                    };
+                    let of = own.entry(*h).or_default();
+                    for (sum, x) in of.iter_mut().zip(self.limbs[b.triangle]) {
+                        *sum += x * w as f64;
+                    }
+                }
+            }
+        }
+        // squared: a bone at one limb with a few vertices near another is that limb's
+        for of in own.values_mut() {
+            *of = evened(of.map(|x| x * x)).unwrap_or_default();
+        }
+        let limbs_at = |s: &Stream, v: usize| {
+            let mut l = [0.0; 5];
+            for (j, w) in s.skin(d, v) {
+                let Some(h) = m.bones.get(j) else { continue };
+                match (skeleton.limb.get(h), own.get(h)) {
+                    (Some(&limb), _) => l[limb] += w as f64,
+                    (None, Some(of)) => {
+                        for (sum, x) in l.iter_mut().zip(of) {
+                            *sum += x * w as f64;
+                        }
+                    }
+                    _ => {}
+                }
+            }
+            evened(l).unwrap_or([0.2; 5])
+        };
+        m.streams
+            .iter()
+            .map(|s| (0..s.n).map(|v| limbs_at(s, v)).collect())
+            .collect()
+    }
+}
+
+/// A piece of the body with this much of its limbs in common with the cloth or less is another limb's, from the second
+/// on it is the cloth's own.
+const OTHER_LIMB: f64 = 0.2;
+const SAME_LIMB: f64 = 0.5;
+
+/// The lead's own body is hidden under the clothes, so cloth close to it need not follow each fold. A big body is
+/// drawn whole: cloth keeps to its surface up to `FREE_FROM`, else the skin comes through.
+const FREE_OVER_HIDDEN: (f64, f64) = (0.002, 0.012);
 
 /// How the body's surface moves from the lead's body to the big body of its kind (the two are different meshes of
 /// the same layout: 2 mm in the middle, over 10 mm for a tenth of the surface, 3 cm at most on the female body, 5 cm
@@ -602,8 +918,22 @@ impl Surface {
 
     /// The nearest point of the surface among the triangles with the nearest middles.
     fn bind(&self, body: &Body, p: &V3) -> Option<Bound> {
+        self.bind_among(body, p, 24, |_| true)
+    }
+
+    /// The same among the triangles that count, of the `most` nearest ones.
+    fn bind_among(
+        &self,
+        body: &Body,
+        p: &V3,
+        most: usize,
+        counts: impl Fn(usize) -> bool,
+    ) -> Option<Bound> {
         let mut best: Option<Bound> = None;
-        for (_, t) in nearest_in(&self.grid, &self.middles, p, 24) {
+        for (_, t) in nearest_in(&self.grid, &self.middles, p, most) {
+            if !counts(t) {
+                continue;
+            }
             let [a, b, c] = body.triangles[t].map(|v| &body.points[v]);
             let shares = nearest_on_triangle(p, a, b, c);
             let foot = [0, 1, 2].map(|k| shares[0] * a[k] + shares[1] * b[k] + shares[2] * c[k]);
@@ -691,6 +1021,24 @@ fn height_of_depth(depth: f64) -> f64 {
     let d = depth.max(DEEP);
     let fall = |d: f64| 1.0 - (d / DEPTH_FALL).exp();
     LIFT - (LIFT - LEAST_CLEARANCE) * fall(d) / fall(DEEP)
+}
+
+/// The body garments are fitted to.
+pub enum Target {
+    /// The lead's own body type: the same mesh, shaped by the played character's body controls alone.
+    Same(Body),
+    /// Another mesh, which the garments are moved to first.
+    Other(Box<Shift>),
+}
+
+impl Target {
+    /// The body whose skin the garments take.
+    pub fn body(&self) -> &Body {
+        match self {
+            Target::Same(body) => body,
+            Target::Other(shift) => shift.target(),
+        }
+    }
 }
 
 impl Shift {
@@ -874,9 +1222,18 @@ impl Shift {
     }
 }
 
-/// Moves every vertex of the model with the body under it (Shift). The packed positions get a new box (offset and
-/// step of each vertex buffer) that holds the moved ones. Returns the farthest move in metres.
+/// Moves every vertex of the model with the body under it (Shift). Returns the farthest move in metres.
 pub fn shift(d: &mut [u8], virt: usize, by: &Shift) -> Result<f64> {
+    move_vertices(d, virt, |at| by.moves(at))
+}
+
+/// Moves the vertices of all models of the file: `moves_of` gives the move of each place. The packed positions get a new
+/// box (offset and step of each vertex buffer) that holds the moved ones. Returns the farthest move in metres.
+fn move_vertices(
+    d: &mut [u8],
+    virt: usize,
+    moves_of: impl Fn(&[V3]) -> Vec<V3>,
+) -> Result<f64> {
     let mut done: HashSet<usize> = HashSet::new();
     let mut farthest = 0.0f64;
     let all = models(d, virt)?;
@@ -889,7 +1246,7 @@ pub fn shift(d: &mut [u8], virt: usize, by: &Shift) -> Result<f64> {
         .iter()
         .flat_map(|s| (0..s.n).map(|v| s.position(d, v)))
         .collect();
-    let moves = by.moves(&at);
+    let moves = moves_of(&at);
     let mut first = 0;
     {
         for s in streams {
@@ -944,13 +1301,14 @@ pub struct Report {
     pub moved: usize,          // vertices that took body weights
     pub own_share_before: f64, // weight on garment-own bones, all vertices
     pub models_skipped: usize, // palette too small for the bones needed (model left as it was)
-    pub bones_dropped: usize,  // light bones left out so the rest fit the palette
+    pub bones_added: usize,    // palette places added for the bones needed
+    pub bones_dropped: usize,  // light bones left out where no place could be added
     pub bare_vertices: usize, // vertices left with no bone by that, given their nearest vertex's skin
 }
 
 /// Whether a model has weight on bones outside the ped skeleton somewhere: cloth has (its own garment bones);
 /// a bikini, jewellery, hats, teeth and brows hang on the ped's bones alone.
-pub fn hangs_on_own_bones(d: &[u8], virt: usize, skeleton: &HashSet<u32>) -> Result<bool> {
+pub fn hangs_on_own_bones(d: &[u8], virt: usize, skeleton: &Skeleton) -> Result<bool> {
     Ok(models(d, virt)?.iter().any(|m| {
         m.streams.iter().any(|s| {
             (0..s.n).any(|v| {
@@ -962,122 +1320,198 @@ pub fn hangs_on_own_bones(d: &[u8], virt: usize, skeleton: &HashSet<u32>) -> Res
     }))
 }
 
-/// Rewrites the weights of a garment so it follows the body's shape bones: every vertex takes the skin of the body
-/// under it. `skeleton` = bone hashes of the ped skeleton (bones not in it are the garment's own).
-pub fn reskin(d: &mut [u8], virt: usize, body: &Body, skeleton: &HashSet<u32>) -> Result<Report> {
-    let mut rep = Report::default();
-    let list = models(d, virt)?;
-    let mut own_total = 0.0;
-    let surface = Surface::of(body);
-    for m in &list {
-        // new skin per vertex, by bone hash
-        let mut new_skins: Vec<Vec<Vec<(u32, u8)>>> = Vec::new();
-        let mut used: HashSet<u32> = HashSet::new();
+/// Whether a model is cloth that hangs on the ped's shape bones (BM_*) for the most part: swimsuits, corsets, rompers
+/// hold 74 to 86 % of their weight there, hats, glasses, rings and bracelets nothing.
+pub fn hangs_on_shape_bones(d: &[u8], virt: usize, skeleton: &Skeleton) -> Result<bool> {
+    let (mut shape, mut all) = (0u64, 0u64);
+    for m in models(d, virt)? {
         for s in &m.streams {
-            let mut skins = Vec::with_capacity(s.n);
-            for v in 0..s.n {
-                let old = s.skin(d, v);
-                let mut own = 0.0;
-                let mut kept: HashMap<u32, f64> = HashMap::new();
-                for (j, w) in &old {
-                    let h = m.bones.get(*j).copied().unwrap_or(0);
-                    let w = *w as f64 / 255.0;
-                    if skeleton.contains(&h) {
-                        *kept.entry(h).or_default() += w;
-                    } else {
-                        own += w;
-                    }
+            for (j, w) in (0..s.n).flat_map(|v| s.skin(d, v)) {
+                all += u64::from(w);
+                if m.bones.get(j).is_some_and(|h| skeleton.shape.contains(h)) {
+                    shape += u64::from(w);
                 }
+            }
+        }
+    }
+    Ok(2 * shape > all)
+}
+
+/// What a garment is, as far as its skin goes.
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Kind {
+    Cloth,
+    Footwear,
+}
+
+/// Footwear keeps its own bones below `ANKLE` and takes the body's skin for them wholly from `SHAFT` on (metres, in
+/// the pose garments are made in; the body's ankle bone is at -0.86, the middle of the calf at -0.73).
+const ANKLE: f64 = -0.83;
+const SHAFT: f64 = -0.74;
+/// The height over the body's highest vertex (the neck) from which on nothing takes its skin.
+const HEAD_ABOVE_NECK: f64 = 0.03;
+
+/// How much of a vertex's skin the body gives; `own`: the share its garment's own bones hold.
+fn share_of_body(kind: Kind, height: f64, own: f64, neck: f64) -> f64 {
+    // the body ends at the neck: glasses were hung on it instead of on the ped's bone for glasses, which places them on
+    // each character's face, and cut into the cheeks (2026-12-26)
+    let below_head = 1.0 - ((height - neck) / HEAD_ABOVE_NECK).clamp(0.0, 1.0);
+    match kind {
+        // cloth takes the body's skin as a whole: arm and hip bones of the garment's own skin do not grow with a bigger
+        // body either (round 21, 2026-12-18: with only the garment bones moved the holes at shoulders and hips stayed)
+        Kind::Cloth => below_head,
+        // the shaft hangs on the body's bones already. The foot has bones of its own that follow the shoe's heel, while
+        // the nude body stands flat: its nearest skin is that of another part of the foot (high heels were pulled out of
+        // shape, 2026-12-26)
+        Kind::Footwear => own * ((height - ANKLE) / (SHAFT - ANKLE)).clamp(0.0, 1.0),
+    }
+}
+
+/// Rewrites the weights of a garment so it follows the body's shape bones: every vertex takes the skin of the body
+/// under it as far as it lies over the body (`share_of_body`). `skeleton`: the bones of the ped (others are the garment's own).
+///
+/// The far models of a garment have few palette places (a swimsuit 40, its body there 94 bones). The bones that found
+/// none were left out and their weight went to whatever else moved the vertex: up to 20 mm off at Bailey Moore's
+/// breasts, and in each garment other bones were missing (2026-12-27). So the model
+/// gets as many places as it needs; `virt`, the size of the virtual block, grows by them.
+pub fn reskin(
+    d: &mut Vec<u8>,
+    virt: &mut usize,
+    target: &Target,
+    skeleton: &Skeleton,
+    kind: Kind,
+) -> Result<Report> {
+    let mut rep = Report::default();
+    let list = models(d, *virt)?;
+    let mut own_total = 0.0;
+    let mut skins_of_models = Vec::with_capacity(list.len());
+    let body = target.body();
+    let free = match target {
+        Target::Same(_) => FREE_OVER_HIDDEN,
+        Target::Other(_) => (FREE_FROM, FREE_AT),
+    };
+    let field = Field::of(body, skeleton, free);
+    let neck = body.points.iter().map(|p| p[2]).fold(f64::MIN, f64::max);
+    for m in &list {
+        let limbs = field.limbs_of(d, m, body, skeleton);
+        // new skin per vertex, by bone hash
+        let mut new_skins: ModelSkins = Vec::new();
+        for (s, limbs) in m.streams.iter().zip(&limbs) {
+            let mut skins = Vec::with_capacity(s.n);
+            for (v, limbs) in limbs.iter().enumerate() {
+                let p = s.position(d, v);
+                let old: Vec<(u32, f64)> = s
+                    .skin(d, v)
+                    .into_iter()
+                    .map(|(j, w)| (m.bones.get(j).copied().unwrap_or(0), w as f64 / 255.0))
+                    .collect();
+                let own: f64 = old
+                    .iter()
+                    .filter(|(h, _)| !skeleton.contains(h))
+                    .map(|(_, w)| w)
+                    .sum();
                 own_total += own;
                 rep.vertices += 1;
-                // the whole vertex takes the skin of the body under it: arm and hip bones of the garment's own skin
-                // do not grow with a bigger body either (round 21, 2026-12-18: with only the garment bones moved the
-                // holes at shoulders and hips stayed)
-                {
-                    kept = body.skin_at(&surface, &s.position(d, v));
+                let share = share_of_body(kind, p[2], own, neck);
+                let mut taken: HashMap<u32, f64> = HashMap::new();
+                if share > 0.0 {
+                    for (h, w) in body.skin_at(&field, &p, limbs) {
+                        taken.insert(h, w * share);
+                    }
                     rep.moved += 1;
                 }
-                let q = quantize(kept, 4 * s.pairs.len());
-                used.extend(q.iter().map(|x| x.0));
-                skins.push(q);
+                // what it keeps: of footwear only bones of its own give way
+                for (h, w) in &old {
+                    let keeps = match kind {
+                        Kind::Footwear if skeleton.contains(h) => 1.0,
+                        Kind::Footwear => 1.0 - share / own,
+                        Kind::Cloth => 1.0 - share,
+                    };
+                    if keeps > 0.0 {
+                        *taken.entry(*h).or_default() += w * keeps;
+                    }
+                }
+                skins.push(quantize(taken, 4 * s.pairs.len()));
             }
             new_skins.push(skins);
         }
-        // more bones than palette places: the lightest bones of the model go (their weight to the others)
-        let mut total: HashMap<u32, f64> = HashMap::new();
-        for skins in &new_skins {
-            for skin in skins {
-                for (h, w) in skin {
-                    *total.entry(*h).or_default() += *w as f64;
-                }
-            }
-        }
-        while used.len() > m.bones.len() {
-            let Some((&h, _)) = total
-                .iter()
-                .filter(|(h, _)| used.contains(h))
-                .min_by(|a, b| a.1.total_cmp(b.1).then(a.0.cmp(b.0)))
-            else {
-                break;
-            };
-            used.remove(&h);
-            total.remove(&h);
-            rep.bones_dropped += 1;
-            for skins in &mut new_skins {
-                for skin in skins.iter_mut() {
-                    if skin.iter().any(|x| x.0 == h) {
-                        let most = skin.len();
-                        *skin = quantize(
-                            skin.iter()
-                                .filter(|x| x.0 != h)
-                                .map(|x| (x.0, x.1 as f64))
-                                .collect(),
-                            most,
-                        );
-                    }
-                }
-            }
-        }
-        // a vertex whose every bone went with the lightest ones has no skin left and is drawn at the ped's root (a
-        // watch on the big body lay on the floor between the feet, 16 bones dropped, LarpCity 2026-12-21): it takes
-        // the skin of the nearest vertex that kept one
-        for (s, skins) in m.streams.iter().zip(new_skins.iter_mut()) {
-            give_bare_vertices_nearest_skin(d, s, skins, &mut rep);
-        }
-        // palette: bones already in it stay in place; new ones take places no vertex uses any more
-        let mut places: HashMap<u32, usize> = m
-            .bones
+        skins_of_models.push(new_skins);
+    }
+    put_skins(d, virt, skins_of_models, &mut rep)?;
+    rep.own_share_before = if rep.vertices > 0 {
+        own_total / rep.vertices as f64
+    } else {
+        0.0
+    };
+    Ok(rep)
+}
+
+/// The skin of every vertex of a model by bone hash, stream by stream.
+type ModelSkins = Vec<Vec<Vec<(u32, u8)>>>;
+
+/// Writes new skins for all models of the file (in the order of `models`), with the palettes they need.
+fn put_skins(
+    d: &mut Vec<u8>,
+    virt: &mut usize,
+    skins_of_models: Vec<ModelSkins>,
+    rep: &mut Report,
+) -> Result<()> {
+    let list = models(d, *virt)?;
+    // the file names how many pages its blocks have (block map at +8): it grows within its last one
+    let room = virt.next_multiple_of(VIRTUAL_PAGE) - *virt;
+    let mut added = 0;
+    let mut made = Vec::with_capacity(list.len());
+    for (m, mut new_skins) in list.iter().zip(skins_of_models) {
+        let mut used: HashSet<u32> = new_skins
             .iter()
-            .enumerate()
-            .filter(|(_, h)| used.contains(h))
-            .map(|(j, h)| (*h, j))
+            .flatten()
+            .flatten()
+            .map(|(h, _)| *h)
             .collect();
-        let mut free: Vec<usize> = (0..m.bones.len())
-            .filter(|j| !used.contains(&m.bones[*j]))
-            .collect();
-        free.reverse();
-        let mut fits = true;
-        for h in &used {
-            if places.contains_key(h) {
-                continue;
+        let grown = palette_size(4 * used.len());
+        let most = if used.len() <= m.bones.len() {
+            m.bones.len()
+        } else if used.len() <= MOST_BONES && added + grown <= room && m.counts_agree(d) {
+            added += grown;
+            used.len()
+        } else {
+            rep.bones_dropped += drop_lightest_bones(&mut new_skins, &mut used, m.bones.len());
+            // a vertex whose every bone went with the lightest ones has no skin left and is drawn at the ped's root
+            // (a watch on the big body lay on the floor between the feet, 16 bones dropped, LarpCity 2026-12-21): it
+            // takes the skin of the nearest vertex that kept one
+            for (s, skins) in m.streams.iter().zip(new_skins.iter_mut()) {
+                give_bare_vertices_nearest_skin(d, s, skins, rep);
             }
-            match free.pop() {
-                Some(j) => {
-                    places.insert(*h, j);
-                }
-                None => {
-                    fits = false;
-                    break;
-                }
-            }
-        }
-        if !fits {
+            m.bones.len()
+        };
+        let palette = palette_with(&m.bones, &used, most);
+        if palette.is_none() {
             rep.models_skipped += 1;
+        }
+        rep.bones_added += most - m.bones.len();
+        made.push(palette.map(|p| (p, new_skins)));
+    }
+    // the longer palettes go behind the virtual block; pointers count from the start of their block and stay right
+    let mut free_at = *virt;
+    d.splice(*virt..*virt, std::iter::repeat_n(0, added));
+    *virt += added;
+    for (m, made) in models(d, *virt)?.iter().zip(made) {
+        let Some((palette, new_skins)) = made else {
             continue;
+        };
+        let at = if palette.len() > m.bones.len() {
+            let at = free_at;
+            free_at += palette_size(4 * palette.len());
+            m.name_palette(d, at, palette.len());
+            at
+        } else {
+            m.palette
+        };
+        for (j, h) in palette.iter().enumerate() {
+            d[at + 4 * j..at + 4 * j + 4].copy_from_slice(&h.to_le_bytes());
         }
-        for (h, j) in &places {
-            d[m.palette + 4 * j..m.palette + 4 * j + 4].copy_from_slice(&h.to_le_bytes());
-        }
+        let places: HashMap<u32, usize> =
+            palette.iter().enumerate().map(|(j, h)| (*h, j)).collect();
         for (s, skins) in m.streams.iter().zip(new_skins) {
             for (v, skin) in skins.into_iter().enumerate() {
                 let placed: Vec<(usize, u8)> = skin.iter().map(|(h, w)| (places[h], *w)).collect();
@@ -1085,12 +1519,103 @@ pub fn reskin(d: &mut [u8], virt: usize, body: &Body, skeleton: &HashSet<u32>) -
             }
         }
     }
-    rep.own_share_before = if rep.vertices > 0 {
-        own_total / rep.vertices as f64
-    } else {
-        0.0
-    };
-    Ok(rep)
+    Ok(())
+}
+
+/// The size of a virtual page of a resource file.
+const VIRTUAL_PAGE: usize = 0x1_0000;
+/// The longest palette a model of the game has (the nude torso).
+const MOST_BONES: usize = 199;
+
+/// Blocks and what lies in them start at multiples of 16.
+fn palette_size(bytes: usize) -> usize {
+    bytes.next_multiple_of(16)
+}
+
+impl Model {
+    /// The places that say how long the palette is: u16 at +0x14 and u8 at +0x30 of the model, u32 at +0x2C of each
+    /// geometry. False: one says something else, the format is not the one known here.
+    fn counts_agree(&self, d: &[u8]) -> bool {
+        let n = self.bones.len();
+        let u32_at = |a: usize| {
+            d.get(a..a + 4)
+                .map(|b| u32::from_le_bytes(b.try_into().unwrap()))
+        };
+        d.get(self.at + 0x30).is_some_and(|x| *x as usize == n)
+            && self
+                .geometries
+                .iter()
+                .all(|g| u32_at(g + 0x2C) == Some(n as u32))
+    }
+
+    /// Makes the model use the palette of `n` bones at `at` in the virtual block.
+    fn name_palette(&self, d: &mut [u8], at: usize, n: usize) {
+        d[self.at + 0x28..self.at + 0x30].copy_from_slice(&(0x5000_0000 | at as u64).to_le_bytes());
+        d[self.at + 0x14..self.at + 0x16].copy_from_slice(&(n as u16).to_le_bytes());
+        d[self.at + 0x30] = n as u8;
+        for g in &self.geometries {
+            d[g + 0x2C..g + 0x30].copy_from_slice(&(n as u32).to_le_bytes());
+        }
+    }
+}
+
+/// The palette with every used bone: those already in it stay in place, new ones take the places no vertex uses any
+/// more, then further ones up to `most`. None: too few places.
+fn palette_with(bones: &[u32], used: &HashSet<u32>, most: usize) -> Option<Vec<u32>> {
+    let mut palette = bones.to_vec();
+    let mut new: Vec<u32> = used
+        .iter()
+        .copied()
+        .filter(|h| !bones.contains(h))
+        .collect();
+    new.sort_unstable();
+    let mut new = new.into_iter();
+    for place in palette.iter_mut().filter(|h| !used.contains(h)) {
+        let Some(h) = new.next() else { break };
+        *place = h;
+    }
+    palette.extend(new);
+    palette.resize(palette.len().max(most), 0);
+    (palette.len() == most).then_some(palette)
+}
+
+/// Leaves out the bones that hold the least weight of the model until `most` are left; their weight goes to the others
+/// of the vertex. Returns how many went.
+fn drop_lightest_bones(
+    new_skins: &mut [Vec<Vec<(u32, u8)>>],
+    used: &mut HashSet<u32>,
+    most: usize,
+) -> usize {
+    let mut total: HashMap<u32, f64> = HashMap::new();
+    for (h, w) in new_skins.iter().flatten().flatten() {
+        *total.entry(*h).or_default() += *w as f64;
+    }
+    let mut dropped = 0;
+    while used.len() > most {
+        let Some((&h, _)) = total
+            .iter()
+            .filter(|(h, _)| used.contains(h))
+            .min_by(|a, b| a.1.total_cmp(b.1).then(a.0.cmp(b.0)))
+        else {
+            break;
+        };
+        used.remove(&h);
+        total.remove(&h);
+        dropped += 1;
+        for skin in new_skins.iter_mut().flatten() {
+            if skin.iter().any(|x| x.0 == h) {
+                let places = skin.len();
+                *skin = quantize(
+                    skin.iter()
+                        .filter(|x| x.0 != h)
+                        .map(|x| (x.0, x.1 as f64))
+                        .collect(),
+                    places,
+                );
+            }
+        }
+    }
+    dropped
 }
 
 fn give_bare_vertices_nearest_skin(
@@ -1143,6 +1668,92 @@ fn quantize(w: HashMap<u32, f64>, most: usize) -> Vec<(u32, u8)> {
 mod tests {
     use super::*;
 
+    /// A swimsuit's far model has 40 places and needs 94 bones (2026-12-27).
+    #[test]
+    fn a_palette_grows_by_the_bones_it_lacks() {
+        let bones: Vec<u32> = (1..=40).collect();
+        let used: HashSet<u32> = (31..=124).collect();
+        let palette = palette_with(&bones, &used, 94).unwrap();
+        assert_eq!(palette.len(), 94);
+        assert_eq!(palette[30..40], bones[30..40]); // stays in place
+        assert_eq!(palette.iter().copied().collect::<HashSet<_>>(), used);
+        assert!(palette_with(&bones, &used, 93).is_none());
+        // enough places: the size stays, a place that is left over keeps its bone
+        let few: HashSet<u32> = [1, 2, 200].into();
+        let palette = palette_with(&bones, &few, 40).unwrap();
+        assert_eq!((palette.len(), palette[2], palette[3]), (40, 200, 4));
+    }
+
+    /// A file of one model with one geometry of two vertices.
+    fn small_file() -> (Vec<u8>, usize) {
+        let mut d = vec![0u8; 0x600];
+        let mut put = |at: usize, b: &[u8]| d[at..at + b.len()].copy_from_slice(b);
+        let p = |at: u64| (0x5000_0000 | at).to_le_bytes();
+        put(0x30, &p(0x40)); // drawables
+        put(0x38, &1u16.to_le_bytes());
+        put(0x40, &p(0x50));
+        put(0x50 + 0x50, &p(0xC0)); // its first detail level
+        put(0xC0, &p(0xD0));
+        put(0xC8, &1u16.to_le_bytes());
+        put(0xD0, &p(0x100)); // the model
+        put(0x100 + 0x08, &p(0x140));
+        put(0x100 + 0x10, &1u16.to_le_bytes());
+        put(0x100 + 0x14, &2u16.to_le_bytes());
+        put(0x100 + 0x28, &p(0x150)); // its palette
+        put(0x100 + 0x30, &[2]);
+        put(0x140, &p(0x160)); // the geometry
+        put(0x150, &7u32.to_le_bytes());
+        put(0x154, &8u32.to_le_bytes());
+        put(0x160 + 0x08, &p(0x200));
+        put(0x160 + 0x2C, &2u32.to_le_bytes());
+        put(0x200 + 0x18, &0x6000_0000u64.to_le_bytes()); // vertex data
+        put(0x200 + 0x40, &p(0x2F0)); // its layout: positions, weights, places
+        put(0x2F0, &0x80u32.to_le_bytes());
+        put(0x2F0 + 4 * 16, &0x90u32.to_le_bytes());
+        put(0x2F0 + 4 * 20, &0x98u32.to_le_bytes());
+        put(0x2F0 + 0xD0, &[8]);
+        put(0x2F0 + 0xD0 + 16, &[4]);
+        put(0x2F0 + 0xD0 + 20, &[4]);
+        d[0x590..0x594].copy_from_slice(&[200, 55, 0, 0]);
+        d[0x598..0x59C].copy_from_slice(&[0, 1, 0, 0]);
+        (d, 0x500)
+    }
+
+    #[test]
+    fn cloth_on_shape_bones_is_told_from_rigid_pieces() {
+        let (mut d, virt) = small_file(); // bone 7 holds 200 of the first vertex, bone 8 the rest
+        let names = [
+            (7, "BM_L_Breast".to_string()),
+            (8, "SKEL_Spine3".to_string()),
+        ];
+        let skeleton = Skeleton::of(&HashMap::from(names));
+        d[0x594..0x598].copy_from_slice(&[200, 55, 0, 0]);
+        d[0x59C..0x5A0].copy_from_slice(&[0, 1, 0, 0]);
+        assert!(!hangs_on_own_bones(&d, virt, &skeleton).unwrap());
+        assert!(hangs_on_shape_bones(&d, virt, &skeleton).unwrap());
+        d[0x590..0x598].copy_from_slice(&[55, 200, 0, 0, 55, 200, 0, 0]);
+        assert!(!hangs_on_shape_bones(&d, virt, &skeleton).unwrap());
+    }
+
+    #[test]
+    fn a_longer_palette_is_named_wherever_the_file_counts_it() {
+        let (mut d, mut virt) = small_file();
+        let list = models(&d, virt).unwrap();
+        assert_eq!(list[0].bones, [7, 8]);
+        assert_eq!(list[0].streams[0].skin(&d, 0), [(0, 200), (1, 55)]);
+        assert!(list[0].counts_agree(&d));
+        d.splice(virt..virt, [0u8; 16]);
+        virt += 16;
+        list[0].name_palette(&mut d, 0x500, 3);
+        d[0x500..0x504].copy_from_slice(&9u32.to_le_bytes());
+        let list = models(&d, virt).unwrap();
+        assert_eq!(list[0].bones, [9, 0, 0]);
+        assert!(list[0].counts_agree(&d));
+        assert_eq!(list[0].streams[0].skin(&d, 0), [(0, 200), (1, 55)]); // the vertices moved along
+        d[list[0].geometries[0] + 0x2C] = 2;
+        assert!(!list[0].counts_agree(&d));
+    }
+
     #[test]
     fn layers_under_the_surface_keep_their_order_and_stay_apart() {
         assert!((height_of_depth(0.0) - LIFT).abs() < 1e-9);
@@ -1156,5 +1767,82 @@ mod tests {
         }
         // an inner garment 3 mm under the surface and an outer one 1 mm under it
         assert!(height_of_depth(-0.001) - height_of_depth(-0.003) > 0.0004);
+    }
+
+    /// A body of two level strips along y that face down -z: bone 1 at z 0 for x < 0, bone 2 set back 20 mm beside it.
+    fn step_body() -> Body {
+        let mut b = Body {
+            points: Vec::new(),
+            weights: Vec::new(),
+            keys: Vec::new(),
+            zones: Vec::new(),
+            triangles: Vec::new(),
+            grid: HashMap::new(),
+        };
+        for (bone, x0, z) in [(1u32, -0.10, 0.0), (2, 0.0, 0.020)] {
+            for i in 0..10 {
+                for j in 0..20 {
+                    let (x, y) = (x0 + 0.01 * i as f64, -0.10 + 0.01 * j as f64);
+                    let at = b.points.len();
+                    for (dx, dy) in [(0.0, 0.0), (0.01, 0.0), (0.0, 0.01), (0.01, 0.01)] {
+                        let p = [x + dx, y + dy, z];
+                        b.grid
+                            .entry(cell(&p))
+                            .or_default()
+                            .push(b.points.len() as u32);
+                        b.points.push(p);
+                        b.weights.push(vec![(bone, 1.0)]);
+                    }
+                    b.triangles.push([at, at + 2, at + 1]);
+                    b.triangles.push([at + 1, at + 2, at + 3]);
+                }
+            }
+        }
+        b
+    }
+
+    #[test]
+    fn cloth_over_a_step_of_the_body_changes_its_skin_evenly() {
+        let body = step_body();
+        let field = Field::of(&body, &Skeleton::of(&HashMap::new()), FREE_OVER_HIDDEN);
+        let share = |x: f64| {
+            let skin = body.skin_at(&field, &[x, 0.0, -0.012], &[1.0, 0.0, 0.0, 0.0, 0.0]);
+            skin.get(&1).copied().unwrap_or(0.0)
+        };
+        assert!(share(-0.08) > 0.95 && share(0.08) < 0.05);
+        for mm in -60..60 {
+            let (a, b) = (share(mm as f64 / 1000.0), share((mm + 1) as f64 / 1000.0));
+            assert!((a - b).abs() < 0.06, "{mm} mm: {a:.2} then {b:.2}");
+        }
+    }
+    #[test]
+    fn a_heeled_foot_and_what_sits_on_the_head_keep_their_skin() {
+        let share = |kind, height, own| share_of_body(kind, height, own, 0.52);
+        assert_eq!(share(Kind::Cloth, 0.30, 0.0), 1.0);
+        assert_eq!(share(Kind::Cloth, 0.57, 1.0), 0.0);
+        assert_eq!(share(Kind::Footwear, -1.0, 1.0), 0.0);
+        assert_eq!(share(Kind::Footwear, -0.6, 0.0), 0.0);
+        assert_eq!(share(Kind::Footwear, -0.6, 0.4), 0.4);
+    }
+
+    /// Cloth beside another limb: the body's strips are the trunk (1) and, 20 mm nearer to the cloth, an arm (2).
+    #[test]
+    fn cloth_of_the_trunk_does_not_take_the_skin_of_the_arm_beside_it() {
+        let body = step_body();
+        let names = HashMap::from([
+            (1, "BM_L_UpperArm".to_string()),
+            (2, "BM_Spine5".to_string()),
+        ]);
+        let field = Field::of(&body, &Skeleton::of(&names), FREE_OVER_HIDDEN);
+        for (limbs, bone) in [
+            ([1.0, 0.0, 0.0, 0.0, 0.0], 2),
+            ([0.0, 1.0, 0.0, 0.0, 0.0], 1),
+        ] {
+            for mm in -20..20 {
+                let p = [mm as f64 / 1000.0, 0.0, -0.001];
+                let skin = body.skin_at(&field, &p, &limbs);
+                assert!(skin.get(&bone).is_some_and(|w| *w > 0.99), "{mm} mm");
+            }
+        }
     }
 }

@@ -11,7 +11,7 @@ works inside. The [README](../README.md) is the short version. The
 <details open>
 <summary><b>Contents</b></summary>
 
-- [Installation](#installation): [Requirements](#requirements) · [Install](#install) · [Updating](#updating) · [Uninstalling](#uninstalling)
+- [Installation](#installation): [Requirements](#requirements) · [Runners](#runners) · [Install](#install) · [Updating](#updating) · [Uninstalling](#uninstalling)
 - [Your choice](#your-choice): the four presets
 - [Features](#features): [In the shops](#in-the-shops) · [NPC styles](#npc-styles) · [Fitted to your body](#fitted-to-your-body) · [NPC clothing](#npc-clothing) · [Play as](#play-as) · [Random look](#random-look) · [Removing the mod's styles](#removing-the-mods-styles-again)
 - [Where to find NPC clothing](#npc-clothing-racks)
@@ -19,7 +19,7 @@ works inside. The [README](../README.md) is the short version. The
 - [Settings](#settings): [The mod's menu](#the-mods-menu) · [Switches](#switches) · [Texts](#texts) · [Logo and symbol](#logo-and-symbol) · [Files](#files) · [Logs](#logs)
 - [Help sort the styles](#help-sorting): [Sort styles](#sort-styles-into-the-right-tabs) · [Find copies](#find-styles-that-look-the-same) · [Send in your sorting](#send-in-your-sorting)
 - [Translate the mod](#translate): [Make a translation](#make-a-translation) · [What to watch for](#what-to-watch-for) · [Send it in](#send-in-your-translation)
-- [Other mods](#other-mods): [Protagonist Swap](#protagonist-swap) · [Modmee](#modmee) · [Kerosene](#kerosene) · [Wardrobe Studio](#wardrobe-studio)
+- [Other mods](#other-mods): [Protagonist Swap](#protagonist-swap) · [Modmee](#modmee) · [Kerosene](#kerosene) · [Leonida Outfitters](#wardrobe-studio)
 - [Troubleshooting](#troubleshooting): [The mod doesn't start](#the-mod-doesnt-start) · [Shops and styles](#shops-and-styles) · [Your character](#your-character) · [Get a save back](#get-a-save-back)
 - [Known issues](#known-issues)
 - [Found a bug?](#found-a-bug)
@@ -51,17 +51,31 @@ works inside. The [README](../README.md) is the short version. The
 | | |
 |---|---|
 | **Game** | GTA VI, Xbox Series build **1.0.2.1**. On other builds the mod does not work: it compares the game's code before every change and leaves it unchanged if it does not match. Single player only |
-| **Runner** | A larp-based runner: LarpCity (tested with v1.4-rc.1) or [Vodka](https://github.com/Viztay/vodka-Copia) (tested with 0.7.6). The setup also finds other larp forks and marks them as untested |
-| **[VISE](https://github.com/letilav0/VISE)** | **0.9.7** or newer. With an older VISE the mod still loads and asks you to update VISE at every game start. The setup program installs or updates VISE for you |
+| **Runner** | A larp-based runner, best Larp More Better. See [Runners](#runners) for what was tested and what to know about each |
+| **[VISE](https://github.com/letilav0/VISE)** | **0.9.8** or newer. On Larp More Better 0.9 use **1.1.0** or newer, an older one has no pause menu row there. With a VISE older than 0.9.8 the mod still loads and asks you to update it at every game start. The setup program installs or updates VISE for you |
 | **Other mod loaders** | The mod is tested only with VISE. Other loaders such as ViceHook (used by Kerosene) are untested. Using them together with ExtendedShops is at your own risk and can cause bugs, for example with the controller |
 | **Optional** | `vise-menu.asi` (comes with VISE): its <kbd>F4</kbd> menu has an entry that opens the mod's menu |
 | **Disk space** | Fitted copies of NPC styles are saved to disk. With **On demand** (default) these are only the styles you wear or look at. **All in advance** saves every style and needs much more space |
 
+### Runners
+
+| Runner | Tested | What to know |
+|---|---|---|
+| **Larp More Better** | Yes, 0.9.1 with VISE 1.1.0 | Version 0.9 loads mods from the folder with `larp.exe`, earlier versions from `bin`. Run the setup again after you update from an earlier version. The row in the pause menu needs VISE 1.1.0 or newer |
+| **LarpCity** | Yes, v1.4-rc.1, last with ExtendedShops 1.3.0 | Mods are in the `bin` folder. The mod stands still while the pause menu is open, so its menu can open a moment later when you choose it there |
+| **Vodka** | No longer, last 0.7.6 with ExtendedShops 1.3.2 | Mods are beside `vodka.exe`. Forks of Vodka are untested |
+| **Anachronic** and others based on **Hustler** | No | They need ExtendedShops 1.3.3 and VISE 1.0.0 or newer |
+| **Coroq**, **Kelvaroq** | No | VISE is a script hook in a folder of its own there. Unpack the VISE-Kelvaroq download and add its `vise_kelvaroq_hook.dll` on the runner's Mods tab, then pick that folder in the setup. The setup does not install or update VISE there |
+| **PengVIn** (Linux) | No | The [port for PengVIn](https://git.gtahub.st/pengvin-community/pengvin-community-mods) is made by its community. Please report problems with it there |
+| **Other larp forks** | No | They should work. The setup knows many of them by name and marks them as untested. For any other, use **Add folder** |
+
+If something does not work on an untested runner, please [report it](#found-a-bug) with the runner's name and version.
+
 ### Install
 
 1. Download `ExtendedShops-Setup-<version>.exe` from the [latest release](https://github.com/iMex6K/ExtendedShops/releases/latest) and start it.
-2. Pick your runner. The setup searches the usual folders. To add another folder, press **Add folder**. On Vodka, pick
-   the folder with `vodka.exe`.
+2. Pick your runner. The setup searches the usual folders. To add another folder, press **Add folder** and pick
+   the folder with the runner's program.
 3. Check the overview. It lists the other mods in the folder, whether they work with ExtendedShops, and anything that
    prevents the installation: the game is still running, write access is missing, there is too little disk space or
    VISE is too old.
@@ -94,8 +108,8 @@ the Runner folders page, add the runner or a folder to search, save, and press *
 
 1. Download the latest [release](https://github.com/iMex6K/ExtendedShops/releases/latest) (or build it yourself,
    see [Building](#building)).
-2. Copy the contents of the `bin` folder into your runner's `bin` folder, the folder with `vise.ini` (on Vodka the
-   folder with `vodka.exe`, where VISE goes too):
+2. Copy the contents of the zip's `bin` folder into the folder with `vise.ini`. On Larp More Better 0.9 this is the
+   folder with `larp.exe`, on most other runners the `bin` folder. All paths in this guide start from that folder.
 
    ```
    bin\plugins\ExtendedShops.asi                 the mod, loaded by VISE
@@ -113,7 +127,7 @@ the Runner folders page, add the runner or a folder to search, save, and press *
 </details>
 
 **First start:** the mod asks how you want to play (see [Your choice](#your-choice)) and writes its settings into
-`bin\plugins\ExtendedShops\ExtendedShops.ini`. Then visit a barber, hair salon, nail salon, tattoo studio or clothing
+`plugins\ExtendedShops\ExtendedShops.ini`. Then visit a barber, hair salon, nail salon, tattoo studio or clothing
 store. NPC styles load when the shop shows them, so a new tab can take a few seconds to fill.
 
 > [!TIP]
@@ -157,7 +171,7 @@ store. NPC styles load when the shop shows them, so a new tab can take a few sec
 **With the setup:** run it again. It keeps your settings, offers to update itself first and asks before it puts an older
 version over a newer one.
 
-**By hand:** close the game and copy the release's `bin` folder over the old files.
+**By hand:** close the game and copy the contents of the release's `bin` folder over the old files.
 
 > [!IMPORTANT]
 > New styles and new menu entries always need a game restart, because the game's item tables can only be extended once per
@@ -173,7 +187,7 @@ is not updated. Leave the shop and enter it again.
 
 Version numbers follow [Semantic Versioning](https://semver.org), `MAJOR.MINOR.PATCH`: the last number goes up for
 fixes, the middle one for new features, the first one for changes that are not compatible with earlier versions. A
-test build carries the number of the coming release and a build number, such as `1.1.0-dev.51`, and counts as older
+test build carries the number of the coming release and a build number, such as `1.4.0-dev.5`, and counts as older
 than that release. The update check and the setup only offer releases, never test builds.
 
 </details>
@@ -185,10 +199,10 @@ than that release. The update check and the setup only offer releases, never tes
    piece cannot be replaced, the mod shows a message. Then save the game. Without the mod, the game cannot show NPC
    styles and clothes that are still in a save.
 2. Close the game and run **Uninstall ExtendedShops** (in Windows under *Installed apps*, or
-   `bin\plugins\ExtendedShops\Uninstall ExtendedShops.exe`). It backs up your saves first. Your settings and fitted
+   `plugins\ExtendedShops\Uninstall ExtendedShops.exe`). It backs up your saves first. Your settings and fitted
    styles are kept unless you choose to delete them. If you installed the mod by hand, delete
-   `bin\plugins\ExtendedShops.asi`, the folder `bin\plugins\ExtendedShops\`,
-   `bin\scripts\ExtendedShops_pause_icon.luau` and the folder `bin\scripts\ExtendedShops\`.
+   `plugins\ExtendedShops.asi`, the folder `plugins\ExtendedShops\`,
+   `scripts\ExtendedShops_pause_icon.luau` and the folder `scripts\ExtendedShops\`.
 
 <a name="your-choice"></a>
 
@@ -248,7 +262,7 @@ The mod adds its styles and clothes to the shop menus of the game, as additional
 - **Camera:** previews of NPC styles use the same camera and pose as the game's styles of that kind. For NPC tattoos
   you can choose another camera with <kbd>Page Up</kbd> / <kbd>Page Down</kbd> (D-pad up / down on a controller). The
   mod saves your choice. In the Head & Neck previews, <kbd>T</kbd> (<kbd>L3</kbd>) ties the hair back so that the
-  face, neck and ears are visible
+  face, neck and ears are visible: a long hairstyle as a bun or ponytail of its own, any other as a short hairstyle
 - **Hairstyle variants on one tile:** hairstyles with the same 3D model share one tile. Press V (controller: View) to
   switch between the variants. If **Shop tiles** is set to One row, use D-pad up / down
 
@@ -326,7 +340,7 @@ The menu page **Fit NPC styles** has one switch, **Fit NPC styles**, and one cho
 
 | When to fit | What happens |
 |---|---|
-| **On demand** (default, recommended) | A style is fitted when you wear it or look at it in a shop. This takes a few seconds. The tile shows "Being fitted to Jason" (or Lucia) until the style is ready |
+| **On demand** (default, recommended) | A style is fitted when you wear it or look at it in a shop. This takes a few seconds. Until then the shop shows "Fitting this style to Jason..." (or Lucia) and leaves the style off, then it appears by itself |
 | **All in advance** | Every style is fitted once in the background. Fitting pauses while you are in a shop and continues after a game restart. It runs again after an update that improves the fitting |
 
 - **Faces from other mods:** if another mod gives Jason or Lucia a new face, the styles are fitted to that face too
@@ -392,8 +406,8 @@ stay on, and the message names the place of the crash.
   free
 - **Taking it off:** put on another piece. **Remove all styles of the mod** in the mod's menu takes off all NPC
   clothing and replaces it with clothes of the game that you own. You keep the NPC pieces you bought
-- **Wardrobe Studio:** NPC clothing is disabled while Wardrobe Studio is loaded. Pieces you already bought [can be
-  lost from your save](#other-mods)
+- **Leonida Outfitters** (formerly Wardrobe Studio): NPC clothing is disabled while it is loaded. Pieces you already
+  bought [can be lost from your save](#other-mods)
 - **Display errors:** not every piece has been checked in the game. If a piece looks wrong, please [report
   it](#found-a-bug). Collect several pieces with their names in one report
 
@@ -510,51 +524,51 @@ selection differs between stores. 247 and most gift shops and gun stores then se
 
 | What | Hangs on this rack | NPC pieces | Stores with this rack |
 |---|---|---:|---|
-| Anklets | Chain bracelets | 4 | Dr Froogal; This / That (all 4 stores) |
-| Army caps | Army caps | 45 | Chuck's Tackle & Shot; Gellhorn Outfitters; Iron & Oak; Phil's Ammu-Nation; Quickscope; Vice City Firearms |
-| Aviator sunglasses | Aviator sunglasses | 164 | Bargain World; De'Luge Swimwear; Nola (all 5 stores); Suburban; The Wonder Whale |
+| Anklets | Chain bracelets | 4 | Aline's Thrift Store; Bargain World; Coquina Box; De'Luge Swimwear; Dock Ring Souvenirs; Dollar Domain; Dr Froogal; Hamlet Thrift; Island Gifts; Knick Knack Paddle Shack; MID (all 3 stores); Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Sunshine Sally's; This / That (all 4 stores); Vice Style |
+| Army caps | Army caps | 45 | A&L Surf Mart; Aline's Thrift Store; Alpha Sports (all 6 stores); Bargain World; Beach Please; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; Coastal Souvenirs; De'Luge Swimwear; Dr Froogal; Drip Drops; Endzone (all 4 stores); Flip Flop House; Gellhorn Outfitters; Gifts A GoGo; Hamlet Thrift; Iron & Oak; Island Dreams; Key Lento Kahuna; Larry's Lagoon; Leroy's; Little Cuba Souvenir Store; Lost Mines Souvenirs; MID (all 3 stores); Nifty Threads Island Wear; Phil's Ammu-Nation; Podium Sports (all 6 stores); Poppers Convenience; Prestige Firearms; Quickscope; Sarena's Bargain Store; Slinger (all 6 stores); Stock 305; Suburban; Telegraphe; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Trotman's; Urban Legendz; Vice City Firearms; Vice Vinyl; Washed Ashore Souvenirs; Waves; Xero store (Ambrosia) |
+| Aviator sunglasses | Aviator sunglasses | 164 | 247 (all 11 stores); A&L Surf Mart; Bargain World; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; De'Luge Swimwear; Dr Froogal; Ferruccio Tucci (all 5 stores); Flip Flop House; Gellhorn Outfitters; Hamlet Thrift; Iron & Oak; MID (all 3 stores); Nifty Threads Island Wear; Nola (all 5 stores); Prestige Firearms; Sarena's Bargain Store; Stock 305; Suburban; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Vice City Firearms; Xero store (Belville) |
 | Bags, backpacks, fanny packs, belt buckles, suspenders | Track jackets (sports stores) | 115 | Endzone (all 4 stores) |
 | Balaclavas | Balaclavas | 74 | Aline's Thrift Store; Quickscope; Stock 305; Suburban |
-| Bandanas | Bandanas | 77 | Stock 305; Suburban |
-| Bangles | Bangles | 77 | Coquina Box; Dock Ring Souvenirs; Dollar Domain; Hamlet Thrift; Island Gifts; Knick Knack Paddle Shack; Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Sunshine Sally's; The Wonder Whale; Vice Style |
-| Baseball caps | Baseball caps | 1527 | Aline's Thrift Store; Alpha Sports (all 6 stores); Bargain World; Beach Please; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; Coastal Souvenirs; Dirt Merchants; Dr Froogal; Drip Drops; Endzone (all 4 stores); Eris; Flip Flop House; Gellhorn Outfitters; Gifts A GoGo; Hamlet Thrift; Iron & Oak; Island Dreams; Key Lento Kahuna; King Gator Adventure Golf; Larry's Lagoon; Leroy's; Little Cuba Souvenir Store; Lost Mines Souvenirs; MID (all 3 stores); Nifty Threads Island Wear; Phil's Ammu-Nation; Podium Sports (all 6 stores); Poppers Convenience; Prestige Firearms; Quickscope; Sarena's Bargain Store; Slinger (all 6 stores); Stock 305; Telegraphe; The Rusty Anchor; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Trotman's; Urban Legendz; Vice City Firearms; Vice Vinyl; Washed Ashore Souvenirs; Waves; Xero store (Ambrosia); Yard sale (Key Lento); Yard sale (Port Gellhorn) |
-| Beaded bracelets | Beaded bracelets | 25 | Aline's Thrift Store; Coquina Box; Dock Ring Souvenirs; Dollar Domain; Island Gifts; Knick Knack Paddle Shack; Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Sunshine Sally's; The Wonder Whale; Vice Style |
-| Beanies | Beanies | 162 | Alpha Convenience Store (Gellhorn); Bargain World; Dr Froogal; MID (all 3 stores); Suburban |
-| Bucket hats | Bucket hats | 138 | A&L Surf Mart; Bargain World; De'Luge Swimwear; Dr Froogal; The Wonder Whale; Urban Legendz |
-| Casual watches | Casual watches | 216 | Aline's Thrift Store; Bargain World; Hamlet Thrift; MID (all 3 stores); Nola (all 5 stores) |
-| Cat-eye sunglasses | Cat-eye sunglasses | 17 | This / That (all 4 stores) |
-| Chain bracelets | Chain bracelets | 71 | Dr Froogal; This / That (all 4 stores) |
-| Chain necklaces | Chain necklaces | 129 | De'Luge Swimwear; This / That (all 4 stores) |
-| Costumes (animal, demon, hero) and their parts | Zip hoodies | 51 | Aline's Thrift Store; Alpha Sports (all 6 stores) |
+| Bandanas | Bandanas | 77 | Aline's Thrift Store; Quickscope; Stock 305; Suburban |
+| Bangles | Bangles | 77 | Aline's Thrift Store; Bargain World; Coquina Box; De'Luge Swimwear; Dock Ring Souvenirs; Dollar Domain; Hamlet Thrift; Island Gifts; Knick Knack Paddle Shack; MID (all 3 stores); Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Sunshine Sally's; The Wonder Whale; This / That (all 4 stores); Vice Style |
+| Baseball caps | Baseball caps | 1527 | A&L Surf Mart; Aline's Thrift Store; Alpha Sports (all 6 stores); Bargain World; Beach Please; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; Coastal Souvenirs; De'Luge Swimwear; Dirt Merchants; Dr Froogal; Drip Drops; Endzone (all 4 stores); Eris; Flip Flop House; Gellhorn Outfitters; Gifts A GoGo; Hamlet Thrift; Iron & Oak; Island Dreams; Key Lento Kahuna; King Gator Adventure Golf; Larry's Lagoon; Leroy's; Little Cuba Souvenir Store; Lost Mines Souvenirs; MID (all 3 stores); Nifty Threads Island Wear; Phil's Ammu-Nation; Podium Sports (all 6 stores); Poppers Convenience; Prestige Firearms; Quickscope; Sarena's Bargain Store; Slinger (all 6 stores); Stock 305; Suburban; Telegraphe; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Trotman's; Urban Legendz; Vice City Firearms; Vice Vinyl; Washed Ashore Souvenirs; Waves; Xero store (Ambrosia); Yard sale (Key Lento); Yard sale (Port Gellhorn) |
+| Beaded bracelets | Beaded bracelets | 25 | Aline's Thrift Store; Bargain World; Coquina Box; De'Luge Swimwear; Dock Ring Souvenirs; Dollar Domain; Hamlet Thrift; Island Gifts; Knick Knack Paddle Shack; MID (all 3 stores); Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Sunshine Sally's; The Wonder Whale; This / That (all 4 stores); Vice Style |
+| Beanies | Beanies | 162 | A&L Surf Mart; Alpha Convenience Store (Gellhorn); Bargain World; Beach Please; Billie's Key Lento Gift Shop; Coastal Souvenirs; Dr Froogal; Drip Drops; Gifts A GoGo; Iron & Oak; Key Lento Kahuna; Larry's Lagoon; Leroy's; Little Cuba Souvenir Store; Lost Mines Souvenirs; MID (all 3 stores); Poppers Convenience; Prestige Firearms; Quickscope; Sarena's Bargain Store; Stock 305; Suburban; Telegraphe; Thrillbilly Mud Club; Trotman's; Urban Legendz; Vice City Firearms; Washed Ashore Souvenirs; Waves; Xero store (Ambrosia) |
+| Bucket hats | Bucket hats | 138 | A&L Surf Mart; Bargain World; Beach Please; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; Coastal Souvenirs; De'Luge Swimwear; Dr Froogal; Drip Drops; Eris; Gellhorn Outfitters; Gifts A GoGo; Iron & Oak; Key Lento Kahuna; Larry's Lagoon; Leroy's; Little Cuba Souvenir Store; Lost Mines Souvenirs; Poppers Convenience; Prestige Firearms; Quickscope; Sarena's Bargain Store; Stock 305; Suburban; Telegraphe; The Wonder Whale; Thrillbilly Mud Club; Trotman's; Urban Legendz; Vice City Firearms; Washed Ashore Souvenirs; Waves; Xero store (Ambrosia) |
+| Casual watches | Casual watches | 216 | Aline's Thrift Store; Bargain World; Ferruccio Tucci (all 5 stores); Hamlet Thrift; MID (all 3 stores); Nola (all 5 stores) |
+| Cat-eye sunglasses | Cat-eye sunglasses | 17 | 247 (all 11 stores); A&L Surf Mart; Bargain World; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; De'Luge Swimwear; Ferruccio Tucci (all 5 stores); Flip Flop House; Gellhorn Outfitters; Hamlet Thrift; Iron & Oak; MID (all 3 stores); Nola (all 5 stores); Prestige Firearms; Sarena's Bargain Store; Stock 305; Suburban; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Vice City Firearms; Xero store (Belville) |
+| Chain bracelets | Chain bracelets | 71 | Aline's Thrift Store; Bargain World; Coquina Box; De'Luge Swimwear; Dock Ring Souvenirs; Dollar Domain; Dr Froogal; Hamlet Thrift; Island Gifts; Knick Knack Paddle Shack; MID (all 3 stores); Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Sunshine Sally's; This / That (all 4 stores); Vice Style |
+| Chain necklaces | Chain necklaces | 129 | Aline's Thrift Store; Bargain World; Coquina Box; De'Luge Swimwear; Dock Ring Souvenirs; Dollar Domain; Hamlet Thrift; Island Gifts; Knick Knack Paddle Shack; MID (all 3 stores); Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Sunshine Sally's; This / That (all 4 stores); Vice Style |
+| Costumes (animal, demon, hero) and their parts | Zip hoodies | 51 | Aline's Thrift Store; Alpha Sports (all 6 stores); Drip Drops; Stock 305; Suburban; The Wonder Whale; Urban Legendz |
 | Cowboy hats | Cowboy hats | 59 | Yard sale (Port Gellhorn) |
-| Dress watches | Dress watches | 37 | Ferruccio Tucci (all 5 stores); Nola (all 5 stores) |
+| Dress watches | Dress watches | 37 | Ferruccio Tucci (all 5 stores); Hamlet Thrift; MID (all 3 stores); Nola (all 5 stores) |
 | Fedoras | Fedoras | 75 | Billie's Key Lento Gift Shop; Little Cuba Souvenir Store |
-| Gloves | Beaded bracelets | 142 | Aline's Thrift Store; Coquina Box; Dock Ring Souvenirs; Dollar Domain; Island Gifts; Knick Knack Paddle Shack; Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Sunshine Sally's; The Wonder Whale; Vice Style |
-| Goggles | Round sunglasses | 40 | Bargain World; Ferruccio Tucci (all 5 stores); MID (all 3 stores); The Wonder Whale; Vice City Firearms; Yard sale (Key Lento) |
-| Headbands | Headbands | 151 | Eris |
-| Headphones | Beanies | 41 | Alpha Convenience Store (Gellhorn); Bargain World; Dr Froogal; MID (all 3 stores); Suburban |
-| Helmets, head lamps, helmet cameras, sports lights | Army caps | 153 | Chuck's Tackle & Shot; Gellhorn Outfitters; Iron & Oak; Phil's Ammu-Nation; Quickscope; Vice City Firearms |
-| Holsters, badges, name tags, patches, tool belts, SWAT and protective gear, bandages | Work pants | 218 | Hamlet Thrift; Iron & Oak; Suburban |
+| Gloves | Beaded bracelets | 142 | Aline's Thrift Store; Bargain World; Coquina Box; De'Luge Swimwear; Dock Ring Souvenirs; Dollar Domain; Hamlet Thrift; Island Gifts; Knick Knack Paddle Shack; MID (all 3 stores); Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Sunshine Sally's; The Wonder Whale; This / That (all 4 stores); Vice Style |
+| Goggles | Round sunglasses | 40 | 247 (all 11 stores); A&L Surf Mart; Bargain World; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; De'Luge Swimwear; Dr Froogal; Ferruccio Tucci (all 5 stores); Flip Flop House; Gellhorn Outfitters; Hamlet Thrift; Iron & Oak; Island Dreams; MID (all 3 stores); Nifty Threads Island Wear; Nola (all 5 stores); Prestige Firearms; Sarena's Bargain Store; Stock 305; Suburban; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Vice City Firearms; Xero store (Belville); Yard sale (Key Lento) |
+| Headbands | Headbands | 151 | Eris; The Wonder Whale |
+| Headphones | Beanies | 41 | A&L Surf Mart; Alpha Convenience Store (Gellhorn); Bargain World; Beach Please; Billie's Key Lento Gift Shop; Coastal Souvenirs; Dr Froogal; Drip Drops; Gifts A GoGo; Iron & Oak; Key Lento Kahuna; Larry's Lagoon; Leroy's; Little Cuba Souvenir Store; Lost Mines Souvenirs; MID (all 3 stores); Poppers Convenience; Prestige Firearms; Quickscope; Sarena's Bargain Store; Stock 305; Suburban; Telegraphe; Thrillbilly Mud Club; Trotman's; Urban Legendz; Vice City Firearms; Washed Ashore Souvenirs; Waves; Xero store (Ambrosia) |
+| Helmets, head lamps, helmet cameras, sports lights | Army caps | 153 | A&L Surf Mart; Aline's Thrift Store; Alpha Sports (all 6 stores); Bargain World; Beach Please; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; Coastal Souvenirs; De'Luge Swimwear; Dr Froogal; Drip Drops; Endzone (all 4 stores); Flip Flop House; Gellhorn Outfitters; Gifts A GoGo; Hamlet Thrift; Iron & Oak; Island Dreams; Key Lento Kahuna; Larry's Lagoon; Leroy's; Little Cuba Souvenir Store; Lost Mines Souvenirs; MID (all 3 stores); Nifty Threads Island Wear; Phil's Ammu-Nation; Podium Sports (all 6 stores); Poppers Convenience; Prestige Firearms; Quickscope; Sarena's Bargain Store; Slinger (all 6 stores); Stock 305; Suburban; Telegraphe; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Trotman's; Urban Legendz; Vice City Firearms; Vice Vinyl; Washed Ashore Souvenirs; Waves; Xero store (Ambrosia) |
+| Holsters, badges, name tags, patches, tool belts, SWAT and protective gear, bandages | Work pants | 218 | De'Luge Swimwear; Hamlet Thrift; Iron & Oak; MID (all 3 stores); Nola (all 5 stores); Phil's Ammu-Nation; Suburban |
 | Neck gaiters | Neck gaiters | 45 | Chuck's Tackle & Shot |
-| Nipple tape | Swim briefs and bikini bottoms | 2 | De'Luge Swimwear |
-| Novelty sunglasses | Novelty sunglasses | 17 | Billie's Key Lento Gift Shop |
-| Pendants | Pendants | 117 | MID (all 3 stores) |
-| Rectangle glasses | Rectangle glasses | 199 | Stock 305 |
-| Rectangle sunglasses | Rectangle sunglasses | 53 | Bargain World; Dr Froogal; Ferruccio Tucci (all 5 stores); Hamlet Thrift; Prestige Firearms |
-| Round sunglasses | Round sunglasses | 56 | Bargain World; Ferruccio Tucci (all 5 stores); MID (all 3 stores); The Wonder Whale; Vice City Firearms; Yard sale (Key Lento) |
-| Safety glasses | Safety glasses | 36 | Thrillbilly Mud Club |
-| Safety sunglasses | Safety sunglasses | 17 | Stock 305 |
-| Signet rings | Signet rings | 156 | Bargain World |
-| Socks | Sports shorts | 72 | Aline's Thrift Store; Alpha Sports (all 6 stores); Endzone (all 4 stores); Eris; Hamlet Thrift; MID (all 3 stores); Stock 305; Suburban |
-| Sports and tactical masks | Sports and tactical masks | 140 | Bargain World; Suburban |
-| Square glasses | Square glasses | 96 | This / That (all 4 stores) |
-| Square sunglasses | Square sunglasses | 252 | 247 (all 11 stores); A&L Surf Mart; Aline's Thrift Store; Bargain World; De'Luge Swimwear; Dr Froogal; Flip Flop House; MID (all 3 stores); Nifty Threads Island Wear; Nola (all 5 stores); Sarena's Bargain Store; Xero store (Belville) |
-| Swimsuits | Swim shorts | 12 | Bargain World; Billie's Key Lento Gift Shop; De'Luge Swimwear; Island Dreams; Key Lento Kahuna; Larry's Lagoon; Lost Mines Souvenirs; MID (all 3 stores); Nola (all 5 stores); The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Waves |
-| Ties, bow ties, cravats | Suit jackets | 76 | Ferruccio Tucci (all 5 stores); Nola (all 5 stores) |
-| Towels and shower caps | Swim shorts | 20 | Bargain World; Billie's Key Lento Gift Shop; De'Luge Swimwear; Island Dreams; Key Lento Kahuna; Larry's Lagoon; Lost Mines Souvenirs; MID (all 3 stores); Nola (all 5 stores); The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Waves |
-| Woven bracelets | Woven bracelets | 25 | Hamlet Thrift |
-| Wrap sunglasses | Wrap sunglasses | 457 | Bargain World; Chuck's Tackle & Shot; Flip Flop House; Gellhorn Outfitters; Hamlet Thrift; Iron & Oak; Island Dreams; Stock 305; Suburban |
-| Wristbands | Wristbands | 13 | Aline's Thrift Store |
+| Nipple tape | Swim briefs and bikini bottoms | 2 | Billie's Key Lento Gift Shop; De'Luge Swimwear; Key Lento Kahuna; Larry's Lagoon; Lost Mines Souvenirs; MID (all 3 stores); The Wonder Whale; This / That (all 4 stores); Waves |
+| Novelty sunglasses | Novelty sunglasses | 17 | 247 (all 11 stores); A&L Surf Mart; Bargain World; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; De'Luge Swimwear; Ferruccio Tucci (all 5 stores); Flip Flop House; Gellhorn Outfitters; Hamlet Thrift; Iron & Oak; MID (all 3 stores); Nola (all 5 stores); Prestige Firearms; Sarena's Bargain Store; Stock 305; Suburban; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Vice City Firearms; Xero store (Belville) |
+| Pendants | Pendants | 117 | Aline's Thrift Store; Bargain World; Coquina Box; De'Luge Swimwear; Dock Ring Souvenirs; Dollar Domain; Hamlet Thrift; Island Gifts; Knick Knack Paddle Shack; MID (all 3 stores); Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Sunshine Sally's; This / That (all 4 stores); Vice Style |
+| Rectangle glasses | Rectangle glasses | 199 | 247 (all 11 stores); A&L Surf Mart; Bargain World; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; De'Luge Swimwear; Ferruccio Tucci (all 5 stores); Flip Flop House; Gellhorn Outfitters; Hamlet Thrift; Iron & Oak; MID (all 3 stores); Nola (all 5 stores); Prestige Firearms; Sarena's Bargain Store; Stock 305; Suburban; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Vice City Firearms; Xero store (Belville) |
+| Rectangle sunglasses | Rectangle sunglasses | 53 | 247 (all 11 stores); A&L Surf Mart; Bargain World; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; De'Luge Swimwear; Dr Froogal; Ferruccio Tucci (all 5 stores); Flip Flop House; Gellhorn Outfitters; Hamlet Thrift; Iron & Oak; MID (all 3 stores); Nifty Threads Island Wear; Nola (all 5 stores); Prestige Firearms; Sarena's Bargain Store; Stock 305; Suburban; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Vice City Firearms; Xero store (Belville) |
+| Round sunglasses | Round sunglasses | 56 | 247 (all 11 stores); A&L Surf Mart; Bargain World; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; De'Luge Swimwear; Dr Froogal; Ferruccio Tucci (all 5 stores); Flip Flop House; Gellhorn Outfitters; Hamlet Thrift; Iron & Oak; Island Dreams; MID (all 3 stores); Nifty Threads Island Wear; Nola (all 5 stores); Prestige Firearms; Sarena's Bargain Store; Stock 305; Suburban; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Vice City Firearms; Xero store (Belville); Yard sale (Key Lento) |
+| Safety glasses | Safety glasses | 36 | 247 (all 11 stores); A&L Surf Mart; Bargain World; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; De'Luge Swimwear; Ferruccio Tucci (all 5 stores); Flip Flop House; Gellhorn Outfitters; Hamlet Thrift; Iron & Oak; MID (all 3 stores); Nola (all 5 stores); Prestige Firearms; Sarena's Bargain Store; Stock 305; Suburban; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Vice City Firearms; Xero store (Belville) |
+| Safety sunglasses | Safety sunglasses | 17 | 247 (all 11 stores); A&L Surf Mart; Bargain World; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; De'Luge Swimwear; Ferruccio Tucci (all 5 stores); Flip Flop House; Gellhorn Outfitters; Hamlet Thrift; Iron & Oak; MID (all 3 stores); Nola (all 5 stores); Prestige Firearms; Sarena's Bargain Store; Stock 305; Suburban; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Vice City Firearms; Xero store (Belville) |
+| Signet rings | Signet rings | 156 | Aline's Thrift Store; Bargain World; Coquina Box; De'Luge Swimwear; Dock Ring Souvenirs; Dollar Domain; Hamlet Thrift; Island Gifts; Knick Knack Paddle Shack; MID (all 3 stores); Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Sunshine Sally's; This / That (all 4 stores); Vice Style |
+| Socks | Sports shorts | 72 | Aline's Thrift Store; Alpha Sports (all 6 stores); Bargain World; Chuck's Tackle & Shot; De'Luge Swimwear; Endzone (all 4 stores); Eris; Gellhorn Outfitters; Hamlet Thrift; MID (all 3 stores); Nola (all 5 stores); Phil's Ammu-Nation; Quickscope; Stock 305; Suburban; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Vice City Firearms |
+| Sports and tactical masks | Sports and tactical masks | 140 | Aline's Thrift Store; Bargain World; Quickscope; Stock 305; Suburban |
+| Square glasses | Square glasses | 96 | 247 (all 11 stores); A&L Surf Mart; Bargain World; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; De'Luge Swimwear; Ferruccio Tucci (all 5 stores); Flip Flop House; Gellhorn Outfitters; Hamlet Thrift; Iron & Oak; MID (all 3 stores); Nola (all 5 stores); Prestige Firearms; Sarena's Bargain Store; Stock 305; Suburban; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Vice City Firearms; Xero store (Belville) |
+| Square sunglasses | Square sunglasses | 252 | 247 (all 11 stores); A&L Surf Mart; Aline's Thrift Store; Bargain World; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; De'Luge Swimwear; Dr Froogal; Ferruccio Tucci (all 5 stores); Flip Flop House; Gellhorn Outfitters; Hamlet Thrift; Iron & Oak; Island Dreams; MID (all 3 stores); Nifty Threads Island Wear; Nola (all 5 stores); Prestige Firearms; Sarena's Bargain Store; Stock 305; Suburban; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Vice City Firearms; Xero store (Belville) |
+| Swimsuits | Swim shorts | 12 | Billie's Key Lento Gift Shop; De'Luge Swimwear; Key Lento Kahuna; Larry's Lagoon; Lost Mines Souvenirs; MID (all 3 stores); The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Waves |
+| Ties, bow ties, cravats | Suit jackets | 76 | Ferruccio Tucci (all 5 stores); MID (all 3 stores); Nifty Threads Island Wear; Nola (all 5 stores); Stock 305; Suburban |
+| Towels and shower caps | Swim shorts | 20 | Billie's Key Lento Gift Shop; De'Luge Swimwear; Key Lento Kahuna; Larry's Lagoon; Lost Mines Souvenirs; MID (all 3 stores); The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Waves |
+| Woven bracelets | Woven bracelets | 25 | Aline's Thrift Store; Bargain World; Coquina Box; De'Luge Swimwear; Dock Ring Souvenirs; Dollar Domain; Hamlet Thrift; Island Gifts; Knick Knack Paddle Shack; MID (all 3 stores); Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Sunshine Sally's; This / That (all 4 stores); Vice Style |
+| Wrap sunglasses | Wrap sunglasses | 457 | 247 (all 11 stores); A&L Surf Mart; Bargain World; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; De'Luge Swimwear; Dr Froogal; Ferruccio Tucci (all 5 stores); Flip Flop House; Gellhorn Outfitters; Hamlet Thrift; Iron & Oak; Island Dreams; MID (all 3 stores); Nola (all 5 stores); Prestige Firearms; Sarena's Bargain Store; Stock 305; Suburban; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Vice City Firearms; Xero store (Belville) |
+| Wristbands | Wristbands | 13 | Aline's Thrift Store; Bargain World; Coquina Box; De'Luge Swimwear; Dock Ring Souvenirs; Dollar Domain; Hamlet Thrift; Island Gifts; Knick Knack Paddle Shack; MID (all 3 stores); Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Sunshine Sally's; This / That (all 4 stores); Vice Style |
 
 #### Clothing for Jason
 
@@ -562,144 +576,145 @@ selection differs between stores. 247 and most gift shops and gun stores then se
 
 | Hangs on this rack | NPC pieces | Stores with this rack |
 |---|---:|---|
-| Baseball jackets | 12 | Aline's Thrift Store; Endzone (all 4 stores); Suburban |
+| Baseball jackets | 12 | Aline's Thrift Store; Endzone (all 4 stores); Hamlet Thrift; MID (all 3 stores); Nifty Threads Island Wear; Nola (all 5 stores); Stock 305; Suburban |
 | Blazers | 28 | This / That (all 4 stores) |
 | Blousons | 14 | Dr Froogal |
-| Bomber jackets | 143 | Eris; Nifty Threads Island Wear; Stock 305; Suburban; This / That (all 4 stores) |
-| Chore jackets | 10 | Hamlet Thrift; MID (all 3 stores) |
+| Bomber jackets | 143 | Eris; MID (all 3 stores); Nifty Threads Island Wear; Nola (all 5 stores); Stock 305; Suburban; This / That (all 4 stores) |
+| Chore jackets | 10 | Aline's Thrift Store; Bargain World; Hamlet Thrift; MID (all 3 stores); Slinger (all 6 stores) |
 | Coach jackets | 22 | Endzone (all 4 stores) |
-| Denim jackets | 62 | Aline's Thrift Store; Bargain World; Dr Froogal; Hamlet Thrift; Slinger (all 6 stores); Stock 305 |
+| Denim jackets | 62 | Aline's Thrift Store; Bargain World; Dr Froogal; Hamlet Thrift; MID (all 3 stores); Nifty Threads Island Wear; Nola (all 5 stores); Slinger (all 6 stores); Stock 305; Suburban |
 | Gilets | 82 | Suburban |
-| Harrington jackets | 11 | Bargain World; MID (all 3 stores) |
+| Harrington jackets | 11 | MID (all 3 stores); Nifty Threads Island Wear; Nola (all 5 stores); Stock 305; Suburban |
 | Hoodies | 131 | Aline's Thrift Store; Alpha Sports (all 6 stores); Drip Drops; MID (all 3 stores); Stock 305; Suburban; The Wonder Whale; Urban Legendz |
-| Leather racer jackets | 19 | Dr Froogal |
-| Shirt jackets | 10 | This / That (all 4 stores) |
-| Suit jackets<br><sub>also Ties, bow ties, cravats</sub> | 188 | Ferruccio Tucci (all 5 stores); Nola (all 5 stores) |
-| Track jackets | 37 | Aline's Thrift Store; Eris |
+| Leather racer jackets | 9 | Dr Froogal |
+| Shirt jackets | 20 | This / That (all 4 stores) |
+| Suit jackets<br><sub>also Ties, bow ties, cravats</sub> | 188 | Ferruccio Tucci (all 5 stores); MID (all 3 stores); Nifty Threads Island Wear; Nola (all 5 stores); Stock 305; Suburban |
+| Track jackets | 37 | Aline's Thrift Store; Eris; Hamlet Thrift |
 | Track jackets (sports stores)<br><sub>also Bags, backpacks, fanny packs, belt buckles, suspenders</sub> | 115 | Endzone (all 4 stores) |
-| Zip hoodies<br><sub>also Costumes (animal, demon, hero) and their parts</sub> | 106 | Aline's Thrift Store; Alpha Sports (all 6 stores) |
+| Zip hoodies<br><sub>also Costumes (animal, demon, hero) and their parts</sub> | 106 | Aline's Thrift Store; Alpha Sports (all 6 stores); Drip Drops; Stock 305; Suburban; The Wonder Whale; Urban Legendz |
 
 **Shirts and tops**
 
 | Hangs on this rack | NPC pieces | Stores with this rack |
 |---|---:|---|
-| Basketball jerseys | 81 | Aline's Thrift Store; Endzone (all 4 stores); Eris |
+| Basketball jerseys | 81 | Aline's Thrift Store; Alpha Sports (all 6 stores); Endzone (all 4 stores); Eris |
 | Casual shirts | 444 | Aline's Thrift Store; Alpha Convenience Store (Gellhorn); Bargain World; De'Luge Swimwear; Dr Froogal; Ferruccio Tucci (all 5 stores); Hamlet Thrift; Little Cuba Souvenir Store; MID (all 3 stores); Nifty Threads Island Wear; Nola (all 5 stores); Phil's Ammu-Nation; Slinger (all 6 stores); Suburban; This / That (all 4 stores); Yard sale (Port Gellhorn) |
-| Cuban shirts | 282 | Aline's Thrift Store; Bargain World; Nola (all 5 stores) |
+| Cuban shirts | 282 | Aline's Thrift Store; Bargain World; Ferruccio Tucci (all 5 stores); MID (all 3 stores); Nifty Threads Island Wear; Nola (all 5 stores) |
 | Dress shirts | 252 | Ferruccio Tucci (all 5 stores); Nifty Threads Island Wear; Nola (all 5 stores); This / That (all 4 stores) |
-| Duty shirts | 87 | Hamlet Thrift |
+| Duty shirts | 87 | Alpha Convenience Store (Gellhorn); De'Luge Swimwear; Hamlet Thrift; Suburban |
 | Henley shirts | 27 | This / That (all 4 stores) |
-| Polo shirts | 300 | Ferruccio Tucci (all 5 stores); MID (all 3 stores); Nifty Threads Island Wear; Nola (all 5 stores); Suburban; This / That (all 4 stores) |
-| Sports base tops | 36 | Eris; Nifty Threads Island Wear |
-| Sports jerseys | 66 | Aline's Thrift Store; Endzone (all 4 stores); Eris; MID (all 3 stores) |
-| Sweatshirts | 44 | Aline's Thrift Store; Alpha Sports (all 6 stores); Bargain World; Billie's Key Lento Gift Shop; Drip Drops; Eris; Key Lento Kahuna; Larry's Lagoon; Lost Mines Souvenirs; Nifty Threads Island Wear; Slinger (all 6 stores); Stock 305; The Wonder Whale; Urban Legendz; Vice Vinyl; Waves |
-| T-shirts | 1159 | 247 (Bayside, Downtown, Millport, Washington Beach); Ajax Gym; Aline's Thrift Store; Alpha Convenience Store (Gellhorn); Alpha Sports (all 6 stores); Bargain World; Beach Please; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; Coastal Auto Care; Coastal Souvenirs; Coquina Box; De'Luge Swimwear; Delgado & Sons; Dirt Merchants; Dock Ring Souvenirs; Dollar Domain; Dr Froogal; Drip Drops; Dynamix Fitness; Endzone (all 4 stores); Eris; Ferruccio Tucci (all 5 stores); Frontier Adventure Golf; Gellhorn Outfitters; Gifts A GoGo; Hamlet Thrift; Hollow Earth Stall; Iron & Oak; Island Dreams; Island Gifts; Key Lento Kahuna; Knick Knack Paddle Shack; Larry's Lagoon; Leroy's; Little Cuba Souvenir Store; Lost Mines Souvenirs; MID (all 3 stores); Nifty Threads Island Wear; Nola (all 5 stores); Phil's Ammu-Nation; Poppers Convenience; Prestige Firearms; Quickscope; Sarena's Bargain Store; Sea Swell Gifts; Slinger (all 6 stores); Souvenir Shop; Starboard Souvenirs; Stock 305; Suburban; Sunshine Sally's; Telegraphe; The Rusty Anchor; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Trotman's; Urban Legendz; Venus Fitness; Vice City Firearms; Vice Style; Vice Vinyl; Washed Ashore Souvenirs; Waves; Xero store (Ambrosia); Xero store (Belville); XYZ Market; Yard sale (Key Lento); Zenith |
-| Tactical shirts | 22 | Hamlet Thrift; Iron & Oak |
-| Tank tops | 265 | 247 (Emerald Springs, Hamlet, Key Lento, Ocean Beach, Port Gellhorn, West Kalaga, West Vice-Dale County); A&L Surf Mart; Alpha Sports (all 6 stores); Beach Please; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; Coastal Auto Care; Coastal Souvenirs; De'Luge Swimwear; Dirt Merchants; Dr Froogal; Eris; Ferruccio Tucci (all 5 stores); Gellhorn Outfitters; Gifts A GoGo; Hamlet Thrift; Island Dreams; Key Lento Kahuna; Larry's Lagoon; Leroy's; Little Cuba Souvenir Store; Lost Mines Souvenirs; Nifty Threads Island Wear; Nola (all 5 stores); Phil's Ammu-Nation; Prestige Firearms; Quickscope; Rico's Convenience Store; Sarena's Bargain Store; Slinger (all 6 stores); Suburban; Telegraphe; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Vice City Firearms; Washed Ashore Souvenirs; Waves; Xero store (Belville) |
-| V-neck sweatshirts | 19 | This / That (all 4 stores) |
-| Zip-neck sweatshirts | 2 | Alpha Sports (all 6 stores); Suburban; This / That (all 4 stores) |
+| Long-sleeve tops | 153 | 247 (Bayside, Downtown, Millport, Washington Beach); Ajax Gym; Aline's Thrift Store; Alpha Convenience Store (Gellhorn); Alpha Sports (all 6 stores); Bargain World; Beach Please; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; Coastal Auto Care; Coastal Souvenirs; Coquina Box; De'Luge Swimwear; Delgado & Sons; Dirt Merchants; Dock Ring Souvenirs; Dollar Domain; Dr Froogal; Drip Drops; Endzone (all 4 stores); Eris; Ferruccio Tucci (all 5 stores); Frontier Adventure Golf; Gellhorn Outfitters; Gifts A GoGo; Hamlet Thrift; Hollow Earth Stall; Iron & Oak; Island Dreams; Island Gifts; Key Lento Kahuna; Knick Knack Paddle Shack; Larry's Lagoon; Leroy's; Little Cuba Souvenir Store; Lost Mines Souvenirs; MID (all 3 stores); Nifty Threads Island Wear; Nola (all 5 stores); Phil's Ammu-Nation; Poppers Convenience; Prestige Firearms; Quickscope; Sarena's Bargain Store; Sea Swell Gifts; Slinger (all 6 stores); Souvenir Shop; Starboard Souvenirs; Stock 305; Suburban; Sunshine Sally's; Telegraphe; The Rusty Anchor; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Trotman's; Urban Legendz; Venus Fitness; Vice City Firearms; Vice Style; Vice Vinyl; Washed Ashore Souvenirs; Waves; Xero store (Ambrosia); Xero store (Belville); XYZ Market; Yard sale (Key Lento); Zenith |
+| Polo shirts | 300 | Ferruccio Tucci (all 5 stores); MID (all 3 stores); Nifty Threads Island Wear; This / That (all 4 stores) |
+| Sports base tops | 14 | Eris |
+| Sports jerseys | 66 | Aline's Thrift Store; Endzone (all 4 stores); Eris; MID (all 3 stores); Nifty Threads Island Wear |
+| Sweatshirts | 44 | Aline's Thrift Store; Alpha Sports (all 6 stores); Bargain World; Billie's Key Lento Gift Shop; Drip Drops; Eris; Key Lento Kahuna; Larry's Lagoon; Lost Mines Souvenirs; MID (all 3 stores); Nifty Threads Island Wear; Slinger (all 6 stores); Stock 305; Suburban; The Wonder Whale; This / That (all 4 stores); Urban Legendz; Vice Vinyl; Waves |
+| T-shirts | 856 | 247 (Bayside, Downtown, Millport, Washington Beach); Ajax Gym; Aline's Thrift Store; Alpha Convenience Store (Gellhorn); Alpha Sports (all 6 stores); Bargain World; Beach Please; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; Coastal Auto Care; Coastal Souvenirs; Coquina Box; De'Luge Swimwear; Delgado & Sons; Dirt Merchants; Dock Ring Souvenirs; Dollar Domain; Dr Froogal; Drip Drops; Endzone (all 4 stores); Eris; Ferruccio Tucci (all 5 stores); Frontier Adventure Golf; Gellhorn Outfitters; Gifts A GoGo; Hamlet Thrift; Hollow Earth Stall; Iron & Oak; Island Dreams; Island Gifts; Key Lento Kahuna; Knick Knack Paddle Shack; Larry's Lagoon; Leroy's; Little Cuba Souvenir Store; Lost Mines Souvenirs; MID (all 3 stores); Nifty Threads Island Wear; Nola (all 5 stores); Phil's Ammu-Nation; Poppers Convenience; Prestige Firearms; Quickscope; Sarena's Bargain Store; Sea Swell Gifts; Slinger (all 6 stores); Souvenir Shop; Starboard Souvenirs; Stock 305; Suburban; Sunshine Sally's; Telegraphe; The Rusty Anchor; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Trotman's; Urban Legendz; Venus Fitness; Vice City Firearms; Vice Style; Vice Vinyl; Washed Ashore Souvenirs; Waves; Xero store (Ambrosia); Xero store (Belville); XYZ Market; Yard sale (Key Lento); Zenith |
+| Tactical shirts | 22 | Alpha Convenience Store (Gellhorn); De'Luge Swimwear; Hamlet Thrift; Iron & Oak; Suburban |
+| Tank tops | 437 | 247 (Emerald Springs, Hamlet, Key Lento, Ocean Beach, Port Gellhorn, West Kalaga, West Vice-Dale County); A&L Surf Mart; Ajax Gym; Alpha Sports (all 6 stores); Beach Please; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; Coastal Auto Care; Coastal Souvenirs; De'Luge Swimwear; Dirt Merchants; Dr Froogal; Dynamix Fitness; Endzone (all 4 stores); Eris; Gellhorn Outfitters; Gifts A GoGo; Hamlet Thrift; Island Dreams; Key Lento Kahuna; Larry's Lagoon; Leroy's; Little Cuba Souvenir Store; Lost Mines Souvenirs; MID (all 3 stores); Nifty Threads Island Wear; Phil's Ammu-Nation; Prestige Firearms; Quickscope; Rico's Convenience Store; Sarena's Bargain Store; Slinger (all 6 stores); Stock 305; Suburban; Telegraphe; The Rusty Anchor; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Venus Fitness; Vice City Firearms; Washed Ashore Souvenirs; Waves; Xero store (Belville); Zenith |
+| V-neck sweatshirts | 19 | Alpha Sports (all 6 stores); Billie's Key Lento Gift Shop; Key Lento Kahuna; Larry's Lagoon; Lost Mines Souvenirs; Slinger (all 6 stores); Stock 305; Suburban; The Wonder Whale; This / That (all 4 stores); Vice Vinyl; Waves |
+| Zip-neck sweatshirts | 2 | Alpha Sports (all 6 stores); Billie's Key Lento Gift Shop; Key Lento Kahuna; Larry's Lagoon; Lost Mines Souvenirs; Slinger (all 6 stores); Stock 305; Suburban; The Wonder Whale; This / That (all 4 stores); Vice Vinyl; Waves |
 
 **Pants, shorts and skirts**
 
 | Hangs on this rack | NPC pieces | Stores with this rack |
 |---|---:|---|
-| Board shorts | 56 | Bargain World |
-| Cargo pants | 274 | Dr Froogal; MID (all 3 stores); Nifty Threads Island Wear; Phil's Ammu-Nation; Suburban |
-| Cargo shorts | 156 | Bargain World; Chuck's Tackle & Shot; Gellhorn Outfitters; MID (all 3 stores); Nifty Threads Island Wear; Phil's Ammu-Nation; Quickscope; Suburban; The Wonder Whale; Vice City Firearms |
-| Chino shorts | 85 | De'Luge Swimwear; Nola (all 5 stores); This / That (all 4 stores) |
-| Chinos | 137 | De'Luge Swimwear; Nola (all 5 stores); This / That (all 4 stores) |
-| Denim shorts | 99 | Dr Froogal; Hamlet Thrift; MID (all 3 stores); Nifty Threads Island Wear; Slinger (all 6 stores) |
-| Jeans | 487 | Aline's Thrift Store; Bargain World; Dr Froogal; Hamlet Thrift; MID (all 3 stores); Nifty Threads Island Wear; Slinger (all 6 stores); Stock 305; This / That (all 4 stores) |
+| Board shorts | 56 | Aline's Thrift Store; Alpha Sports (all 6 stores); Bargain World; Chuck's Tackle & Shot; De'Luge Swimwear; Endzone (all 4 stores); Gellhorn Outfitters; Nola (all 5 stores); Phil's Ammu-Nation; Quickscope; Stock 305; Suburban; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Vice City Firearms |
+| Cargo pants | 278 | De'Luge Swimwear; Dr Froogal; Iron & Oak; MID (all 3 stores); Nifty Threads Island Wear; Nola (all 5 stores); Phil's Ammu-Nation; Suburban |
+| Cargo shorts | 156 | Aline's Thrift Store; Alpha Sports (all 6 stores); Bargain World; Chuck's Tackle & Shot; De'Luge Swimwear; Endzone (all 4 stores); Gellhorn Outfitters; Hamlet Thrift; MID (all 3 stores); Nifty Threads Island Wear; Nola (all 5 stores); Phil's Ammu-Nation; Quickscope; Slinger (all 6 stores); Stock 305; Suburban; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Vice City Firearms |
+| Chino shorts | 85 | Aline's Thrift Store; Alpha Sports (all 6 stores); Bargain World; Chuck's Tackle & Shot; De'Luge Swimwear; Endzone (all 4 stores); Gellhorn Outfitters; Nola (all 5 stores); Phil's Ammu-Nation; Quickscope; Stock 305; Suburban; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Vice City Firearms |
+| Chinos | 137 | De'Luge Swimwear; Iron & Oak; MID (all 3 stores); Nola (all 5 stores); Phil's Ammu-Nation; Suburban; This / That (all 4 stores) |
+| Denim shorts | 99 | Dr Froogal; Hamlet Thrift; MID (all 3 stores); Nifty Threads Island Wear; Slinger (all 6 stores); Suburban |
+| Jeans | 518 | Aline's Thrift Store; Bargain World; Dr Froogal; Hamlet Thrift; MID (all 3 stores); Nifty Threads Island Wear; Slinger (all 6 stores); Stock 305; Suburban; This / That (all 4 stores) |
 | Leggings (base layer) | 5 | Eris |
-| Sports shorts<br><sub>also Socks</sub> | 220 | Aline's Thrift Store; Alpha Sports (all 6 stores); Endzone (all 4 stores); Eris; Hamlet Thrift; MID (all 3 stores); Stock 305; Suburban |
-| Sports shorts (few) | 2 | Suburban |
-| Suit pants | 206 | Ferruccio Tucci (all 5 stores); Nola (all 5 stores); This / That (all 4 stores) |
-| Swim shorts<br><sub>also Swimsuits; Towels and shower caps</sub> | 406 | Bargain World; Billie's Key Lento Gift Shop; De'Luge Swimwear; Island Dreams; Key Lento Kahuna; Larry's Lagoon; Lost Mines Souvenirs; MID (all 3 stores); Nola (all 5 stores); The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Waves |
-| Tactical shorts | 7 | Nifty Threads Island Wear |
-| Track pants | 284 | Aline's Thrift Store; Alpha Sports (all 6 stores); Drip Drops; Endzone (all 4 stores); Eris; Suburban; This / That (all 4 stores); Urban Legendz |
-| Track shorts | 54 | Alpha Sports (all 6 stores); Eris |
-| Work pants<br><sub>also Holsters, badges, name tags, patches, tool belts, SWAT and protective gear, bandages</sub> | 284 | Hamlet Thrift; Iron & Oak; Suburban |
-| Work shorts | 38 | Thrillbilly Mud Club |
+| Sports shorts<br><sub>also Socks</sub> | 240 | Aline's Thrift Store; Alpha Sports (all 6 stores); Bargain World; Chuck's Tackle & Shot; De'Luge Swimwear; Endzone (all 4 stores); Eris; Gellhorn Outfitters; Hamlet Thrift; MID (all 3 stores); Nola (all 5 stores); Phil's Ammu-Nation; Quickscope; Stock 305; Suburban; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Vice City Firearms |
+| Sports shorts (few) | 2 | Aline's Thrift Store; Alpha Sports (all 6 stores); Bargain World; Chuck's Tackle & Shot; De'Luge Swimwear; Endzone (all 4 stores); Gellhorn Outfitters; Nola (all 5 stores); Phil's Ammu-Nation; Quickscope; Stock 305; Suburban; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Vice City Firearms |
+| Suit pants | 206 | De'Luge Swimwear; Ferruccio Tucci (all 5 stores); Iron & Oak; MID (all 3 stores); Nola (all 5 stores); Phil's Ammu-Nation; Suburban; This / That (all 4 stores) |
+| Swim shorts<br><sub>also Swimsuits; Towels and shower caps</sub> | 417 | Billie's Key Lento Gift Shop; De'Luge Swimwear; Key Lento Kahuna; Larry's Lagoon; Lost Mines Souvenirs; MID (all 3 stores); The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Waves |
+| Tactical shorts | 7 | MID (all 3 stores); Nifty Threads Island Wear |
+| Track pants | 195 | Aline's Thrift Store; Alpha Sports (all 6 stores); Drip Drops; Endzone (all 4 stores); Eris; Suburban; This / That (all 4 stores); Urban Legendz |
+| Track shorts | 54 | Aline's Thrift Store; Alpha Sports (all 6 stores); Bargain World; Chuck's Tackle & Shot; De'Luge Swimwear; Endzone (all 4 stores); Eris; Gellhorn Outfitters; Nola (all 5 stores); Phil's Ammu-Nation; Quickscope; Stock 305; Suburban; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Vice City Firearms |
+| Work pants<br><sub>also Holsters, badges, name tags, patches, tool belts, SWAT and protective gear, bandages</sub> | 307 | De'Luge Swimwear; Hamlet Thrift; Iron & Oak; MID (all 3 stores); Nola (all 5 stores); Phil's Ammu-Nation; Suburban |
+| Work shorts | 38 | Aline's Thrift Store; Alpha Sports (all 6 stores); Bargain World; Chuck's Tackle & Shot; De'Luge Swimwear; Endzone (all 4 stores); Gellhorn Outfitters; Nola (all 5 stores); Phil's Ammu-Nation; Quickscope; Stock 305; Suburban; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Vice City Firearms |
 
 **Underwear and swimwear**
 
 | Hangs on this rack | NPC pieces | Stores with this rack |
 |---|---:|---|
-| Swim briefs and bikini bottoms<br><sub>also Nipple tape</sub> | 169 | De'Luge Swimwear |
+| Swim briefs and bikini bottoms<br><sub>also Nipple tape</sub> | 169 | Billie's Key Lento Gift Shop; De'Luge Swimwear; Key Lento Kahuna; Larry's Lagoon; Lost Mines Souvenirs; MID (all 3 stores); The Wonder Whale; This / That (all 4 stores); Waves |
 
 **Shoes**
 
 | Hangs on this rack | NPC pieces | Stores with this rack |
 |---|---:|---|
-| Brogues | 314 | Callus (all 5 stores); Ferruccio Tucci (all 5 stores) |
-| Canvas shoes | 106 | Aline's Thrift Store; Bargain World; Dr Froogal; Flip Flop House; MID (all 3 stores); Nifty Threads Island Wear |
+| Brogues | 107 | Callus (all 5 stores); Ferruccio Tucci (all 5 stores) |
+| Canvas shoes | 106 | Aline's Thrift Store; Bargain World; Callus (all 5 stores); Dr Froogal; Ferruccio Tucci (all 5 stores); Flip Flop House; MID (all 3 stores); Nifty Threads Island Wear; Nola (all 5 stores); Podium Sports (all 6 stores); This / That (all 4 stores); WHS (all 5 stores) |
 | Chelsea boots | 100 | Ferruccio Tucci (all 5 stores) |
 | Clogs and espadrilles | 58 | Flip Flop House; WHS (all 5 stores) |
-| Flip-flops | 186 | A&L Surf Mart; Aline's Thrift Store; Billie's Key Lento Gift Shop; Callus (all 5 stores); Coquina Box; De'Luge Swimwear; Delgado & Sons; Dock Ring Souvenirs; Dollar Domain; Eris; Flip Flop House; Island Gifts; Key Lento Kahuna; Knick Knack Paddle Shack; Larry's Lagoon; Lost Mines Souvenirs; Nifty Threads Island Wear; Podium Sports (all 6 stores); Rico's Convenience Store; Sarena's Bargain Store; Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Suburban; Sunshine Sally's; The Wonder Whale; Vice Style; Waves; WHS (all 5 stores); XYZ Market |
-| Loafers | 180 | Ferruccio Tucci (all 5 stores); Nola (all 5 stores); This / That (all 4 stores) |
-| Logger boots | 59 | Dr Froogal; Stock 305; This / That (all 4 stores); WHS (all 5 stores) |
+| Flip-flops | 186 | A&L Surf Mart; Aline's Thrift Store; Billie's Key Lento Gift Shop; Callus (all 5 stores); Coquina Box; De'Luge Swimwear; Delgado & Sons; Dock Ring Souvenirs; Dollar Domain; Eris; Flip Flop House; Island Gifts; Key Lento Kahuna; Knick Knack Paddle Shack; Larry's Lagoon; Lost Mines Souvenirs; Nifty Threads Island Wear; Podium Sports (all 6 stores); Rico's Convenience Store; Sarena's Bargain Store; Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Suburban; Sunshine Sally's; The Wonder Whale; This / That (all 4 stores); Vice Style; Waves; WHS (all 5 stores); XYZ Market |
+| Loafers | 180 | Callus (all 5 stores); Ferruccio Tucci (all 5 stores); MID (all 3 stores); Nola (all 5 stores); This / That (all 4 stores) |
+| Logger boots | 59 | Callus (all 5 stores); Dr Froogal; Hamlet Thrift; Iron & Oak; Nifty Threads Island Wear; Stock 305; This / That (all 4 stores); WHS (all 5 stores) |
 | Moccasins | 18 | Flip Flop House; WHS (all 5 stores) |
-| Sandals | 91 | De'Luge Swimwear; Nola (all 5 stores); This / That (all 4 stores) |
+| Sandals | 91 | Callus (all 5 stores); De'Luge Swimwear; Nola (all 5 stores); This / That (all 4 stores) |
 | Sneakers | 563 | Aline's Thrift Store; Alpha Sports (all 6 stores); Bargain World; Callus (all 5 stores); Dr Froogal; Endzone (all 4 stores); Eris; Flip Flop House; Hamlet Thrift; MID (all 3 stores); Nifty Threads Island Wear; Nola (all 5 stores); Podium Sports (all 6 stores); Slinger (all 6 stores); Stock 305; Suburban; This / That (all 4 stores); WHS (all 5 stores); Yard sale (Key Lento); Yard sale (Port Gellhorn) |
-| Tactical boots | 137 | Iron & Oak |
-| Work boots | 32 | Callus (all 5 stores); Hamlet Thrift; Nifty Threads Island Wear; WHS (all 5 stores) |
+| Tactical boots | 344 | Callus (all 5 stores); Hamlet Thrift; Iron & Oak; Nifty Threads Island Wear; Stock 305; This / That (all 4 stores); WHS (all 5 stores) |
+| Work boots | 32 | Callus (all 5 stores); Hamlet Thrift; Iron & Oak; Nifty Threads Island Wear; Stock 305; This / That (all 4 stores); WHS (all 5 stores) |
 
 #### Accessories and special pieces for Lucia
 
 | What | Hangs on this rack | NPC pieces | Stores with this rack |
 |---|---|---:|---|
-| Anklets | Chain bracelets | 15 | Dr Froogal; Nola (all 5 stores); Stock 305 |
-| Army caps | Army caps | 20 | Bargain World; Chuck's Tackle & Shot; Gellhorn Outfitters; Iron & Oak; Phil's Ammu-Nation; Quickscope; Vice City Firearms |
-| Aviator sunglasses | Aviator sunglasses | 140 | Bargain World; Nola (all 5 stores); The Wonder Whale |
-| Bags, backpacks, fanny packs, belt buckles, suspenders | Track jackets | 117 | Aline's Thrift Store; Alpha Sports (all 6 stores); Endzone (all 4 stores); Eris; MID (all 3 stores); Suburban |
+| Anklets | Chain bracelets | 15 | Aline's Thrift Store; Bargain World; Coquina Box; De'Luge Swimwear; Dock Ring Souvenirs; Dollar Domain; Dr Froogal; Ferruccio Tucci (all 5 stores); Hamlet Thrift; Island Gifts; Knick Knack Paddle Shack; MID (all 3 stores); Nola (all 5 stores); Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Stock 305; Sunshine Sally's; This / That (all 4 stores); Vice Style |
+| Army caps | Army caps | 20 | A&L Surf Mart; Aline's Thrift Store; Alpha Sports (all 6 stores); Bargain World; Beach Please; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; Coastal Souvenirs; De'Luge Swimwear; Dr Froogal; Drip Drops; Endzone (all 4 stores); Flip Flop House; Gellhorn Outfitters; Gifts A GoGo; Hamlet Thrift; Iron & Oak; Island Dreams; Key Lento Kahuna; Larry's Lagoon; Leroy's; Little Cuba Souvenir Store; Lost Mines Souvenirs; MID (all 3 stores); Nifty Threads Island Wear; Phil's Ammu-Nation; Podium Sports (all 6 stores); Poppers Convenience; Prestige Firearms; Quickscope; Sarena's Bargain Store; Slinger (all 6 stores); Stock 305; Suburban; Telegraphe; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Trotman's; Urban Legendz; Vice City Firearms; Vice Vinyl; Washed Ashore Souvenirs; Waves; Xero store (Ambrosia) |
+| Aviator sunglasses | Aviator sunglasses | 60 | 247 (all 11 stores); A&L Surf Mart; Bargain World; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; De'Luge Swimwear; Dr Froogal; Ferruccio Tucci (all 5 stores); Flip Flop House; Gellhorn Outfitters; Hamlet Thrift; Iron & Oak; MID (all 3 stores); Nifty Threads Island Wear; Nola (all 5 stores); Prestige Firearms; Sarena's Bargain Store; Stock 305; Suburban; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Vice City Firearms; Xero store (Belville) |
+| Bags, backpacks, fanny packs, belt buckles, suspenders | Track jackets | 117 | Aline's Thrift Store; Alpha Sports (all 6 stores); Endzone (all 4 stores); Eris; Ferruccio Tucci (all 5 stores); MID (all 3 stores); Nifty Threads Island Wear; Nola (all 5 stores); Stock 305; Suburban |
 | Balaclavas | Balaclavas | 14 | Aline's Thrift Store; Quickscope; Stock 305; Suburban |
-| Bandanas | Bandanas | 44 | Stock 305; Suburban |
-| Bangles | Bangles | 150 | Bargain World; Coquina Box; Dock Ring Souvenirs; Dollar Domain; Ferruccio Tucci (all 5 stores); Hamlet Thrift; Island Gifts; Knick Knack Paddle Shack; Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Stock 305; Sunshine Sally's; The Wonder Whale; Vice Style |
-| Baseball caps | Baseball caps | 669 | Aline's Thrift Store; Alpha Sports (all 6 stores); Bargain World; Beach Please; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; Coastal Souvenirs; Dirt Merchants; Dr Froogal; Drip Drops; Endzone (all 4 stores); Eris; Flip Flop House; Gellhorn Outfitters; Gifts A GoGo; Hamlet Thrift; Iron & Oak; Island Dreams; Key Lento Kahuna; King Gator Adventure Golf; Larry's Lagoon; Leroy's; Little Cuba Souvenir Store; Lost Mines Souvenirs; MID (all 3 stores); Nifty Threads Island Wear; Phil's Ammu-Nation; Podium Sports (all 6 stores); Poppers Convenience; Prestige Firearms; Quickscope; Sarena's Bargain Store; Slinger (all 6 stores); Telegraphe; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Trotman's; Urban Legendz; Vice City Firearms; Vice Vinyl; Washed Ashore Souvenirs; Waves; Xero store (Ambrosia); Yard sale (Port Gellhorn) |
-| Bead necklaces | Bead necklaces | 109 | De'Luge Swimwear; The Wonder Whale |
-| Beaded bracelets | Beaded bracelets | 46 | Aline's Thrift Store; Coquina Box; Dock Ring Souvenirs; Dollar Domain; Island Gifts; Knick Knack Paddle Shack; Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Sunshine Sally's; The Wonder Whale; Vice Style |
-| Beanies | Beanies | 43 | Suburban |
-| Body chains | Beaded necklaces | 4 | MID (all 3 stores) |
-| Bucket hats | Bucket hats | 91 | A&L Surf Mart; Bargain World; De'Luge Swimwear; Dr Froogal; Stock 305; Suburban; The Wonder Whale; Urban Legendz |
-| Casual watches | Casual watches | 144 | Aline's Thrift Store; Hamlet Thrift; MID (all 3 stores) |
-| Cat-eye sunglasses | Cat-eye sunglasses | 238 | Ferruccio Tucci (all 5 stores); Flip Flop House; MID (all 3 stores) |
-| Chain bracelets | Chain bracelets | 97 | Dr Froogal; Nola (all 5 stores); Stock 305 |
-| Chain necklaces | Chain necklaces | 68 | De'Luge Swimwear; Stock 305 |
-| Costumes (animal, demon, hero) and their parts | Bodysuits | 13 | Eris; Ferruccio Tucci (all 5 stores) |
+| Bandanas | Bandanas | 44 | Aline's Thrift Store; Quickscope; Stock 305; Suburban |
+| Bangles | Bangles | 150 | Aline's Thrift Store; Bargain World; Coquina Box; De'Luge Swimwear; Dock Ring Souvenirs; Dollar Domain; Ferruccio Tucci (all 5 stores); Hamlet Thrift; Island Gifts; Knick Knack Paddle Shack; MID (all 3 stores); Nola (all 5 stores); Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Stock 305; Sunshine Sally's; The Wonder Whale; This / That (all 4 stores); Vice Style |
+| Baseball caps | Baseball caps | 669 | A&L Surf Mart; Aline's Thrift Store; Alpha Sports (all 6 stores); Bargain World; Beach Please; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; Coastal Souvenirs; De'Luge Swimwear; Dirt Merchants; Dr Froogal; Drip Drops; Endzone (all 4 stores); Eris; Flip Flop House; Gellhorn Outfitters; Gifts A GoGo; Hamlet Thrift; Iron & Oak; Island Dreams; Key Lento Kahuna; King Gator Adventure Golf; Larry's Lagoon; Leroy's; Little Cuba Souvenir Store; Lost Mines Souvenirs; MID (all 3 stores); Nifty Threads Island Wear; Phil's Ammu-Nation; Podium Sports (all 6 stores); Poppers Convenience; Prestige Firearms; Quickscope; Sarena's Bargain Store; Slinger (all 6 stores); Stock 305; Suburban; Telegraphe; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Trotman's; Urban Legendz; Vice City Firearms; Vice Vinyl; Washed Ashore Souvenirs; Waves; Xero store (Ambrosia); Yard sale (Port Gellhorn) |
+| Bead necklaces | Bead necklaces | 109 | Aline's Thrift Store; Bargain World; Coquina Box; De'Luge Swimwear; Dock Ring Souvenirs; Dollar Domain; Ferruccio Tucci (all 5 stores); Hamlet Thrift; Island Gifts; Knick Knack Paddle Shack; MID (all 3 stores); Nola (all 5 stores); Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Stock 305; Sunshine Sally's; The Wonder Whale; This / That (all 4 stores); Vice Style |
+| Beaded bracelets | Beaded bracelets | 46 | Aline's Thrift Store; Bargain World; Coquina Box; De'Luge Swimwear; Dock Ring Souvenirs; Dollar Domain; Ferruccio Tucci (all 5 stores); Hamlet Thrift; Island Gifts; Knick Knack Paddle Shack; MID (all 3 stores); Nola (all 5 stores); Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Stock 305; Sunshine Sally's; The Wonder Whale; This / That (all 4 stores); Vice Style |
+| Beanies | Beanies | 43 | A&L Surf Mart; Bargain World; Beach Please; Billie's Key Lento Gift Shop; Coastal Souvenirs; Dr Froogal; Drip Drops; Gifts A GoGo; Iron & Oak; Key Lento Kahuna; Larry's Lagoon; Leroy's; Little Cuba Souvenir Store; Lost Mines Souvenirs; Poppers Convenience; Prestige Firearms; Quickscope; Sarena's Bargain Store; Stock 305; Suburban; Telegraphe; Thrillbilly Mud Club; Trotman's; Urban Legendz; Vice City Firearms; Washed Ashore Souvenirs; Waves; Xero store (Ambrosia) |
+| Body chains | Beaded necklaces | 4 | Aline's Thrift Store; Bargain World; Coquina Box; De'Luge Swimwear; Dock Ring Souvenirs; Dollar Domain; Ferruccio Tucci (all 5 stores); Hamlet Thrift; Island Gifts; Knick Knack Paddle Shack; MID (all 3 stores); Nola (all 5 stores); Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Stock 305; Sunshine Sally's; This / That (all 4 stores); Vice Style |
+| Bucket hats | Bucket hats | 91 | A&L Surf Mart; Bargain World; Beach Please; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; Coastal Souvenirs; De'Luge Swimwear; Dr Froogal; Drip Drops; Eris; Gellhorn Outfitters; Gifts A GoGo; Iron & Oak; Key Lento Kahuna; Larry's Lagoon; Leroy's; Little Cuba Souvenir Store; Lost Mines Souvenirs; Poppers Convenience; Prestige Firearms; Quickscope; Sarena's Bargain Store; Stock 305; Suburban; Telegraphe; The Wonder Whale; Thrillbilly Mud Club; Trotman's; Urban Legendz; Vice City Firearms; Washed Ashore Souvenirs; Waves; Xero store (Ambrosia) |
+| Casual watches | Casual watches | 144 | Aline's Thrift Store; Ferruccio Tucci (all 5 stores); Hamlet Thrift; MID (all 3 stores) |
+| Cat-eye sunglasses | Cat-eye sunglasses | 318 | 247 (all 11 stores); A&L Surf Mart; Bargain World; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; De'Luge Swimwear; Ferruccio Tucci (all 5 stores); Flip Flop House; Gellhorn Outfitters; Hamlet Thrift; Iron & Oak; MID (all 3 stores); Nola (all 5 stores); Prestige Firearms; Sarena's Bargain Store; Stock 305; Suburban; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Vice City Firearms; Xero store (Belville) |
+| Chain bracelets | Chain bracelets | 97 | Aline's Thrift Store; Bargain World; Coquina Box; De'Luge Swimwear; Dock Ring Souvenirs; Dollar Domain; Dr Froogal; Ferruccio Tucci (all 5 stores); Hamlet Thrift; Island Gifts; Knick Knack Paddle Shack; MID (all 3 stores); Nola (all 5 stores); Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Stock 305; Sunshine Sally's; This / That (all 4 stores); Vice Style |
+| Chain necklaces | Chain necklaces | 68 | Aline's Thrift Store; Bargain World; Coquina Box; De'Luge Swimwear; Dock Ring Souvenirs; Dollar Domain; Ferruccio Tucci (all 5 stores); Hamlet Thrift; Island Gifts; Knick Knack Paddle Shack; MID (all 3 stores); Nola (all 5 stores); Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Stock 305; Sunshine Sally's; This / That (all 4 stores); Vice Style |
+| Costumes (animal, demon, hero) and their parts | Bodysuits | 13 | Alpha Sports (all 6 stores); Eris; Ferruccio Tucci (all 5 stores); Nola (all 5 stores); Suburban |
 | Cowboy hats | Cowboy hats | 10 | Yard sale (Port Gellhorn) |
-| Dress watches | Dress watches | 6 | Ferruccio Tucci (all 5 stores) |
+| Dress watches | Dress watches | 6 | Ferruccio Tucci (all 5 stores); Hamlet Thrift; MID (all 3 stores) |
 | Fedoras | Fedoras | 23 | Billie's Key Lento Gift Shop; Little Cuba Souvenir Store |
-| Gloves | Beaded bracelets | 121 | Aline's Thrift Store; Coquina Box; Dock Ring Souvenirs; Dollar Domain; Island Gifts; Knick Knack Paddle Shack; Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Sunshine Sally's; The Wonder Whale; Vice Style |
-| Goggles | Round sunglasses | 19 | Bargain World; De'Luge Swimwear; Nifty Threads Island Wear; Nola (all 5 stores); The Wonder Whale; Vice City Firearms; Yard sale (Key Lento) |
-| Hair bands and wigs | Bucket hats | 19 | A&L Surf Mart; Bargain World; De'Luge Swimwear; Dr Froogal; Stock 305; Suburban; The Wonder Whale; Urban Legendz |
-| Headbands | Headbands | 87 | Eris |
-| Headphones | Bucket hats | 29 | A&L Surf Mart; Bargain World; De'Luge Swimwear; Dr Froogal; Stock 305; Suburban; The Wonder Whale; Urban Legendz |
-| Headscarves | Headscarves | 55 | Aline's Thrift Store; De'Luge Swimwear |
-| Helmets, head lamps, helmet cameras, sports lights | Army caps | 110 | Bargain World; Chuck's Tackle & Shot; Gellhorn Outfitters; Iron & Oak; Phil's Ammu-Nation; Quickscope; Vice City Firearms |
-| Holsters, badges, name tags, patches, tool belts, SWAT and protective gear, bandages | Bomber jackets | 95 | Aline's Thrift Store; Endzone (all 4 stores); Eris; Stock 305 |
-| Hoop earrings | Hoop earrings | 4 | MID (all 3 stores); Stock 305; This / That (all 4 stores) |
+| Gloves | Beaded bracelets | 121 | Aline's Thrift Store; Bargain World; Coquina Box; De'Luge Swimwear; Dock Ring Souvenirs; Dollar Domain; Ferruccio Tucci (all 5 stores); Hamlet Thrift; Island Gifts; Knick Knack Paddle Shack; MID (all 3 stores); Nola (all 5 stores); Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Stock 305; Sunshine Sally's; The Wonder Whale; This / That (all 4 stores); Vice Style |
+| Goggles | Round sunglasses | 19 | 247 (all 11 stores); A&L Surf Mart; Bargain World; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; De'Luge Swimwear; Dr Froogal; Ferruccio Tucci (all 5 stores); Flip Flop House; Gellhorn Outfitters; Hamlet Thrift; Iron & Oak; Island Dreams; MID (all 3 stores); Nifty Threads Island Wear; Nola (all 5 stores); Prestige Firearms; Sarena's Bargain Store; Stock 305; Suburban; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Vice City Firearms; Xero store (Belville); Yard sale (Key Lento) |
+| Hair bands and wigs | Bucket hats | 19 | A&L Surf Mart; Bargain World; Beach Please; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; Coastal Souvenirs; De'Luge Swimwear; Dr Froogal; Drip Drops; Eris; Gellhorn Outfitters; Gifts A GoGo; Iron & Oak; Key Lento Kahuna; Larry's Lagoon; Leroy's; Little Cuba Souvenir Store; Lost Mines Souvenirs; Poppers Convenience; Prestige Firearms; Quickscope; Sarena's Bargain Store; Stock 305; Suburban; Telegraphe; The Wonder Whale; Thrillbilly Mud Club; Trotman's; Urban Legendz; Vice City Firearms; Washed Ashore Souvenirs; Waves; Xero store (Ambrosia) |
+| Headbands | Headbands | 87 | Eris; The Wonder Whale |
+| Headphones | Bucket hats | 29 | A&L Surf Mart; Bargain World; Beach Please; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; Coastal Souvenirs; De'Luge Swimwear; Dr Froogal; Drip Drops; Eris; Gellhorn Outfitters; Gifts A GoGo; Iron & Oak; Key Lento Kahuna; Larry's Lagoon; Leroy's; Little Cuba Souvenir Store; Lost Mines Souvenirs; Poppers Convenience; Prestige Firearms; Quickscope; Sarena's Bargain Store; Stock 305; Suburban; Telegraphe; The Wonder Whale; Thrillbilly Mud Club; Trotman's; Urban Legendz; Vice City Firearms; Washed Ashore Souvenirs; Waves; Xero store (Ambrosia) |
+| Headscarves | Headscarves | 55 | Aline's Thrift Store; Chuck's Tackle & Shot; De'Luge Swimwear; Gellhorn Outfitters |
+| Helmets, head lamps, helmet cameras, sports lights | Army caps | 110 | A&L Surf Mart; Aline's Thrift Store; Alpha Sports (all 6 stores); Bargain World; Beach Please; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; Coastal Souvenirs; De'Luge Swimwear; Dr Froogal; Drip Drops; Endzone (all 4 stores); Flip Flop House; Gellhorn Outfitters; Gifts A GoGo; Hamlet Thrift; Iron & Oak; Island Dreams; Key Lento Kahuna; Larry's Lagoon; Leroy's; Little Cuba Souvenir Store; Lost Mines Souvenirs; MID (all 3 stores); Nifty Threads Island Wear; Phil's Ammu-Nation; Podium Sports (all 6 stores); Poppers Convenience; Prestige Firearms; Quickscope; Sarena's Bargain Store; Slinger (all 6 stores); Stock 305; Suburban; Telegraphe; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Trotman's; Urban Legendz; Vice City Firearms; Vice Vinyl; Washed Ashore Souvenirs; Waves; Xero store (Ambrosia) |
+| Holsters, badges, name tags, patches, tool belts, SWAT and protective gear, bandages | Bomber jackets | 95 | Aline's Thrift Store; Endzone (all 4 stores); Eris; Ferruccio Tucci (all 5 stores); Nifty Threads Island Wear; Nola (all 5 stores); Stock 305; Suburban |
+| Hoop earrings | Hoop earrings | 4 | Aline's Thrift Store; Bargain World; Coquina Box; De'Luge Swimwear; Dock Ring Souvenirs; Dollar Domain; Ferruccio Tucci (all 5 stores); Hamlet Thrift; Island Gifts; Knick Knack Paddle Shack; MID (all 3 stores); Nola (all 5 stores); Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Stock 305; Sunshine Sally's; This / That (all 4 stores); Vice Style |
 | Neck gaiters | Neck gaiters | 33 | Chuck's Tackle & Shot |
-| Nipple tape | Balcony bras | 9 | Ferruccio Tucci (all 5 stores); MID (all 3 stores) |
-| Novelty sunglasses | Novelty sunglasses | 6 | Billie's Key Lento Gift Shop |
-| Pendants | Pendants | 216 | Bargain World |
-| Rectangle glasses | Rectangle glasses | 208 | Stock 305; Suburban; This / That (all 4 stores) |
-| Rectangle sunglasses | Rectangle sunglasses | 78 | Bargain World; Dr Froogal; Hamlet Thrift; MID (all 3 stores); Prestige Firearms |
-| Rings | Rings | 167 | Bargain World |
-| Round sunglasses | Round sunglasses | 70 | Bargain World; De'Luge Swimwear; Nifty Threads Island Wear; Nola (all 5 stores); The Wonder Whale; Vice City Firearms; Yard sale (Key Lento) |
-| Safety glasses | Safety glasses | 17 | Thrillbilly Mud Club |
-| Socks | Sports leggings and base shorts | 16 | Aline's Thrift Store; Alpha Sports (all 6 stores); Eris |
-| Sports and tactical masks | Sports and tactical masks | 71 | Bargain World; Suburban |
-| Square glasses | Rectangle glasses | 66 | Stock 305; Suburban; This / That (all 4 stores) |
-| Square sunglasses | Square sunglasses | 215 | 247 (all 11 stores); A&L Surf Mart; Bargain World; Dr Froogal; Ferruccio Tucci (all 5 stores); Flip Flop House; Sarena's Bargain Store; Stock 305; Xero store (Belville) |
-| Suit jackets | Blazers | 23 | Ferruccio Tucci (all 5 stores); Nola (all 5 stores); This / That (all 4 stores) |
-| Sun hats | Sun hats | 17 | De'Luge Swimwear |
-| Swimsuits | Sports swimsuits | 19 | Alpha Sports (all 6 stores); Billie's Key Lento Gift Shop; Eris; Island Dreams; Key Lento Kahuna; Larry's Lagoon; Lost Mines Souvenirs; Suburban; The Wonder Whale; This / That (all 4 stores); Waves |
-| Ties, bow ties, cravats | Blazers | 31 | Ferruccio Tucci (all 5 stores); Nola (all 5 stores); This / That (all 4 stores) |
-| Towels and shower caps | Sports swimsuits | 8 | Alpha Sports (all 6 stores); Billie's Key Lento Gift Shop; Eris; Island Dreams; Key Lento Kahuna; Larry's Lagoon; Lost Mines Souvenirs; Suburban; The Wonder Whale; This / That (all 4 stores); Waves |
-| Visors | Visors | 181 | Bargain World; Dr Froogal; Endzone (all 4 stores); Flip Flop House |
-| Woven bracelets | Woven bracelets | 29 | Hamlet Thrift |
-| Wrap sunglasses | Wrap sunglasses | 203 | Aline's Thrift Store; Bargain World; Chuck's Tackle & Shot; De'Luge Swimwear; Flip Flop House; Gellhorn Outfitters; Hamlet Thrift; Iron & Oak; Island Dreams; MID (all 3 stores); Nola (all 5 stores); Stock 305; Suburban; This / That (all 4 stores) |
-| Wristbands | Wristbands | 53 | Aline's Thrift Store |
+| Nipple tape | Balcony bras | 9 | Ferruccio Tucci (all 5 stores) |
+| Novelty sunglasses | Novelty sunglasses | 6 | 247 (all 11 stores); A&L Surf Mart; Bargain World; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; De'Luge Swimwear; Ferruccio Tucci (all 5 stores); Flip Flop House; Gellhorn Outfitters; Hamlet Thrift; Iron & Oak; MID (all 3 stores); Nola (all 5 stores); Prestige Firearms; Sarena's Bargain Store; Stock 305; Suburban; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Vice City Firearms; Xero store (Belville) |
+| Pendants | Pendants | 216 | Aline's Thrift Store; Bargain World; Coquina Box; De'Luge Swimwear; Dock Ring Souvenirs; Dollar Domain; Ferruccio Tucci (all 5 stores); Hamlet Thrift; Island Gifts; Knick Knack Paddle Shack; MID (all 3 stores); Nola (all 5 stores); Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Stock 305; Sunshine Sally's; This / That (all 4 stores); Vice Style |
+| Rectangle glasses | Rectangle glasses | 208 | 247 (all 11 stores); A&L Surf Mart; Bargain World; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; De'Luge Swimwear; Ferruccio Tucci (all 5 stores); Flip Flop House; Gellhorn Outfitters; Hamlet Thrift; Iron & Oak; MID (all 3 stores); Nola (all 5 stores); Prestige Firearms; Sarena's Bargain Store; Stock 305; Suburban; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Vice City Firearms; Xero store (Belville) |
+| Rectangle sunglasses | Rectangle sunglasses | 78 | 247 (all 11 stores); A&L Surf Mart; Bargain World; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; De'Luge Swimwear; Dr Froogal; Ferruccio Tucci (all 5 stores); Flip Flop House; Gellhorn Outfitters; Hamlet Thrift; Iron & Oak; MID (all 3 stores); Nifty Threads Island Wear; Nola (all 5 stores); Prestige Firearms; Sarena's Bargain Store; Stock 305; Suburban; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Vice City Firearms; Xero store (Belville) |
+| Rings | Rings | 167 | Aline's Thrift Store; Bargain World; Coquina Box; De'Luge Swimwear; Dock Ring Souvenirs; Dollar Domain; Ferruccio Tucci (all 5 stores); Hamlet Thrift; Island Gifts; Knick Knack Paddle Shack; MID (all 3 stores); Nola (all 5 stores); Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Stock 305; Sunshine Sally's; This / That (all 4 stores); Vice Style |
+| Round sunglasses | Round sunglasses | 70 | 247 (all 11 stores); A&L Surf Mart; Bargain World; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; De'Luge Swimwear; Dr Froogal; Ferruccio Tucci (all 5 stores); Flip Flop House; Gellhorn Outfitters; Hamlet Thrift; Iron & Oak; Island Dreams; MID (all 3 stores); Nifty Threads Island Wear; Nola (all 5 stores); Prestige Firearms; Sarena's Bargain Store; Stock 305; Suburban; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Vice City Firearms; Xero store (Belville); Yard sale (Key Lento) |
+| Safety glasses | Safety glasses | 17 | 247 (all 11 stores); A&L Surf Mart; Bargain World; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; De'Luge Swimwear; Ferruccio Tucci (all 5 stores); Flip Flop House; Gellhorn Outfitters; Hamlet Thrift; Iron & Oak; MID (all 3 stores); Nola (all 5 stores); Prestige Firearms; Sarena's Bargain Store; Stock 305; Suburban; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Vice City Firearms; Xero store (Belville) |
+| Socks | Sports leggings and base shorts | 16 | Alpha Sports (all 6 stores); Eris; Ferruccio Tucci (all 5 stores) |
+| Sports and tactical masks | Sports and tactical masks | 71 | Aline's Thrift Store; Bargain World; Quickscope; Stock 305; Suburban |
+| Square glasses | Rectangle glasses | 66 | 247 (all 11 stores); A&L Surf Mart; Bargain World; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; De'Luge Swimwear; Ferruccio Tucci (all 5 stores); Flip Flop House; Gellhorn Outfitters; Hamlet Thrift; Iron & Oak; MID (all 3 stores); Nola (all 5 stores); Prestige Firearms; Sarena's Bargain Store; Stock 305; Suburban; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Vice City Firearms; Xero store (Belville) |
+| Square sunglasses | Square sunglasses | 215 | 247 (all 11 stores); A&L Surf Mart; Bargain World; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; De'Luge Swimwear; Dr Froogal; Ferruccio Tucci (all 5 stores); Flip Flop House; Gellhorn Outfitters; Hamlet Thrift; Iron & Oak; Island Dreams; MID (all 3 stores); Nifty Threads Island Wear; Nola (all 5 stores); Prestige Firearms; Sarena's Bargain Store; Stock 305; Suburban; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Vice City Firearms; Xero store (Belville) |
+| Suit jackets | Blazers | 23 | Ferruccio Tucci (all 5 stores); Nifty Threads Island Wear; Nola (all 5 stores); Stock 305; Suburban; This / That (all 4 stores) |
+| Sun hats | Sun hats | 17 | Chuck's Tackle & Shot; De'Luge Swimwear; Gellhorn Outfitters |
+| Swimsuits | Sports swimsuits | 19 | Alpha Sports (all 6 stores); Billie's Key Lento Gift Shop; De'Luge Swimwear; Eris; Ferruccio Tucci (all 5 stores); Island Dreams; Key Lento Kahuna; Larry's Lagoon; Lost Mines Souvenirs; Nola (all 5 stores); Suburban; The Rusty Anchor; The Wonder Whale; This / That (all 4 stores); Venus Fitness; Waves |
+| Ties, bow ties, cravats | Blazers | 31 | Ferruccio Tucci (all 5 stores); Nifty Threads Island Wear; Nola (all 5 stores); Stock 305; Suburban; This / That (all 4 stores) |
+| Towels and shower caps | Sports swimsuits | 8 | Alpha Sports (all 6 stores); Billie's Key Lento Gift Shop; De'Luge Swimwear; Eris; Ferruccio Tucci (all 5 stores); Island Dreams; Key Lento Kahuna; Larry's Lagoon; Lost Mines Souvenirs; Nola (all 5 stores); Suburban; The Rusty Anchor; The Wonder Whale; This / That (all 4 stores); Venus Fitness; Waves |
+| Visors | Visors | 181 | A&L Surf Mart; Bargain World; Beach Please; Billie's Key Lento Gift Shop; Coastal Souvenirs; Dr Froogal; Drip Drops; Endzone (all 4 stores); Flip Flop House; Gifts A GoGo; Iron & Oak; Key Lento Kahuna; Larry's Lagoon; Leroy's; Little Cuba Souvenir Store; Lost Mines Souvenirs; Poppers Convenience; Prestige Firearms; Quickscope; Sarena's Bargain Store; Stock 305; Suburban; Telegraphe; Thrillbilly Mud Club; Trotman's; Urban Legendz; Vice City Firearms; Washed Ashore Souvenirs; Waves; Xero store (Ambrosia) |
+| Woven bracelets | Woven bracelets | 29 | Aline's Thrift Store; Bargain World; Coquina Box; De'Luge Swimwear; Dock Ring Souvenirs; Dollar Domain; Ferruccio Tucci (all 5 stores); Hamlet Thrift; Island Gifts; Knick Knack Paddle Shack; MID (all 3 stores); Nola (all 5 stores); Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Stock 305; Sunshine Sally's; This / That (all 4 stores); Vice Style |
+| Wrap sunglasses | Wrap sunglasses | 203 | 247 (all 11 stores); A&L Surf Mart; Aline's Thrift Store; Bargain World; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; De'Luge Swimwear; Dr Froogal; Ferruccio Tucci (all 5 stores); Flip Flop House; Gellhorn Outfitters; Hamlet Thrift; Iron & Oak; Island Dreams; MID (all 3 stores); Nola (all 5 stores); Prestige Firearms; Sarena's Bargain Store; Stock 305; Suburban; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Vice City Firearms; Xero store (Belville) |
+| Wristbands | Wristbands | 53 | Aline's Thrift Store; Bargain World; Coquina Box; De'Luge Swimwear; Dock Ring Souvenirs; Dollar Domain; Ferruccio Tucci (all 5 stores); Hamlet Thrift; Island Gifts; Knick Knack Paddle Shack; MID (all 3 stores); Nola (all 5 stores); Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Stock 305; Sunshine Sally's; This / That (all 4 stores); Vice Style |
 
 #### Clothing for Lucia
 
@@ -707,104 +722,106 @@ selection differs between stores. 247 and most gift shops and gun stores then se
 
 | Hangs on this rack | NPC pieces | Stores with this rack |
 |---|---:|---|
-| Baseball jackets | 2 | Endzone (all 4 stores) |
-| Biker jackets | 20 | Dr Froogal; Nifty Threads Island Wear |
-| Blazers<br><sub>also Suit jackets; Ties, bow ties, cravats</sub> | 122 | Ferruccio Tucci (all 5 stores); Nola (all 5 stores); This / That (all 4 stores) |
-| Bomber jackets<br><sub>also Holsters, badges, name tags, patches, tool belts, SWAT and protective gear, bandages</sub> | 220 | Aline's Thrift Store; Endzone (all 4 stores); Eris; Stock 305 |
-| Cardigans | 30 | MID (all 3 stores); This / That (all 4 stores) |
-| Denim jackets | 44 | Aline's Thrift Store; Bargain World; Dr Froogal; Hamlet Thrift; MID (all 3 stores); Slinger (all 6 stores); Stock 305; This / That (all 4 stores) |
-| Fur jackets | 7 | Stock 305 |
-| Hoodies | 63 | Aline's Thrift Store; Drip Drops; Eris; The Wonder Whale; Urban Legendz |
-| Leather racer jackets | 32 | Dr Froogal |
-| Track jackets<br><sub>also Bags, backpacks, fanny packs, belt buckles, suspenders</sub> | 175 | Aline's Thrift Store; Alpha Sports (all 6 stores); Endzone (all 4 stores); Eris; MID (all 3 stores); Suburban |
-| Zip hoodies | 95 | Alpha Sports (all 6 stores); MID (all 3 stores); Nifty Threads Island Wear; Suburban; Vice Vinyl |
+| Baseball jackets | 2 | Aline's Thrift Store; Endzone (all 4 stores) |
+| Biker jackets | 20 | Bargain World; Dr Froogal; Ferruccio Tucci (all 5 stores); Nifty Threads Island Wear; Nola (all 5 stores); Stock 305; Suburban |
+| Blazers<br><sub>also Suit jackets; Ties, bow ties, cravats</sub> | 122 | Ferruccio Tucci (all 5 stores); Nifty Threads Island Wear; Nola (all 5 stores); Stock 305; Suburban; This / That (all 4 stores) |
+| Bomber jackets<br><sub>also Holsters, badges, name tags, patches, tool belts, SWAT and protective gear, bandages</sub> | 220 | Aline's Thrift Store; Endzone (all 4 stores); Eris; Ferruccio Tucci (all 5 stores); Nifty Threads Island Wear; Nola (all 5 stores); Stock 305; Suburban |
+| Cardigans | 60 | MID (all 3 stores); This / That (all 4 stores) |
+| Denim jackets | 44 | Aline's Thrift Store; Bargain World; Dr Froogal; Ferruccio Tucci (all 5 stores); Hamlet Thrift; MID (all 3 stores); Nifty Threads Island Wear; Nola (all 5 stores); Slinger (all 6 stores); Stock 305; Suburban; This / That (all 4 stores) |
+| Fur jackets | 7 | Ferruccio Tucci (all 5 stores); Nifty Threads Island Wear; Nola (all 5 stores); Stock 305; Suburban |
+| Hoodies | 63 | Aline's Thrift Store; Alpha Sports (all 6 stores); Drip Drops; Eris; Nifty Threads Island Wear; Suburban; The Wonder Whale; Urban Legendz; Vice Vinyl |
+| Leather racer jackets | 2 | Dr Froogal |
+| Track jackets<br><sub>also Bags, backpacks, fanny packs, belt buckles, suspenders</sub> | 175 | Aline's Thrift Store; Alpha Sports (all 6 stores); Endzone (all 4 stores); Eris; Ferruccio Tucci (all 5 stores); MID (all 3 stores); Nifty Threads Island Wear; Nola (all 5 stores); Stock 305; Suburban |
+| Zip hoodies | 95 | Alpha Sports (all 6 stores); Drip Drops; Eris; MID (all 3 stores); Nifty Threads Island Wear; Suburban; The Wonder Whale; Urban Legendz; Vice Vinyl |
 
 **Shirts and tops**
 
 | Hangs on this rack | NPC pieces | Stores with this rack |
 |---|---:|---|
 | Basketball jerseys | 52 | Aline's Thrift Store; Endzone (all 4 stores); Eris |
-| Bustiers | 33 | Stock 305; This / That (all 4 stores) |
-| Casual shirts | 329 | Bargain World; De'Luge Swimwear; Dr Froogal; Hamlet Thrift; Little Cuba Souvenir Store; MID (all 3 stores); Nifty Threads Island Wear; Phil's Ammu-Nation; Slinger (all 6 stores); This / That (all 4 stores); Yard sale (Port Gellhorn) |
-| Corsets | 19 | MID (all 3 stores); Slinger (all 6 stores); This / That (all 4 stores) |
-| Crop shirts | 93 | Alpha Convenience Store (Gellhorn); Bargain World; Hamlet Thrift; Nola (all 5 stores); This / That (all 4 stores) |
-| Crop T-shirts | 195 | Ajax Gym; Aline's Thrift Store; Alpha Sports (all 6 stores); Bargain World; Chuck's Tackle & Shot; Dr Froogal; Drip Drops; Endzone (all 4 stores); Hamlet Thrift; Island Dreams; MID (all 3 stores); Nifty Threads Island Wear; Slinger (all 6 stores); Stock 305; The Rusty Anchor; The Wonder Whale; Urban Legendz |
-| Cropped tank tops | 357 | Aline's Thrift Store; Alpha Sports (all 6 stores); Bargain World; Dr Froogal; MID (all 3 stores); Nifty Threads Island Wear; Nola (all 5 stores); Suburban; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club |
+| Bustiers | 33 | Slinger (all 6 stores); Stock 305; This / That (all 4 stores) |
+| Casual shirts | 302 | Alpha Convenience Store (Gellhorn); Bargain World; De'Luge Swimwear; Dr Froogal; Hamlet Thrift; Little Cuba Souvenir Store; MID (all 3 stores); Nifty Threads Island Wear; Phil's Ammu-Nation; Slinger (all 6 stores); This / That (all 4 stores); Yard sale (Port Gellhorn) |
+| Corsets | 19 | Ajax Gym; Alpha Sports (all 6 stores); Bargain World; De'Luge Swimwear; Hamlet Thrift; MID (all 3 stores); Nifty Threads Island Wear; Nola (all 5 stores); Slinger (all 6 stores); Suburban; This / That (all 4 stores) |
+| Crop shirts | 93 | Ajax Gym; Alpha Convenience Store (Gellhorn); Alpha Sports (all 6 stores); Bargain World; De'Luge Swimwear; Hamlet Thrift; MID (all 3 stores); Nifty Threads Island Wear; Nola (all 5 stores); Slinger (all 6 stores); Suburban; This / That (all 4 stores) |
+| Crop T-shirts | 163 | Ajax Gym; Aline's Thrift Store; Alpha Convenience Store (Gellhorn); Alpha Sports (all 6 stores); Bargain World; Beach Please; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; Coastal Souvenirs; Coquina Box; De'Luge Swimwear; Delgado & Sons; Dock Ring Souvenirs; Dollar Domain; Dr Froogal; Drip Drops; Endzone (all 4 stores); Ferruccio Tucci (all 5 stores); Gellhorn Outfitters; Gifts A GoGo; Hamlet Thrift; Hollow Earth Stall; Iron & Oak; Island Dreams; Island Gifts; Key Lento Kahuna; Knick Knack Paddle Shack; Larry's Lagoon; Leroy's; Little Cuba Souvenir Store; Lost Mines Souvenirs; MID (all 3 stores); Nifty Threads Island Wear; Nola (all 5 stores); Phil's Ammu-Nation; Poppers Convenience; Prestige Firearms; Quickscope; Sarena's Bargain Store; Sea Swell Gifts; Slinger (all 6 stores); Souvenir Shop; Starboard Souvenirs; Stock 305; Suburban; Sunshine Sally's; Telegraphe; The Rusty Anchor; The Wonder Whale; This / That (all 4 stores); Trotman's; Urban Legendz; Venus Fitness; Vice City Firearms; Vice Style; Vice Vinyl; Washed Ashore Souvenirs; Waves; Xero store (Ambrosia); XYZ Market; Zenith |
+| Cropped tank tops | 415 | Ajax Gym; Aline's Thrift Store; Alpha Convenience Store (Gellhorn); Alpha Sports (all 6 stores); Bargain World; Beach Please; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; Coastal Souvenirs; De'Luge Swimwear; Dr Froogal; Drip Drops; Dynamix Fitness; Gellhorn Outfitters; Gifts A GoGo; Hamlet Thrift; Key Lento Kahuna; Larry's Lagoon; Leroy's; Little Cuba Souvenir Store; Lost Mines Souvenirs; MID (all 3 stores); Nifty Threads Island Wear; Nola (all 5 stores); Phil's Ammu-Nation; Prestige Firearms; Quickscope; Rico's Convenience Store; Sarena's Bargain Store; Slinger (all 6 stores); Stock 305; Suburban; Telegraphe; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Urban Legendz; Vice City Firearms; Washed Ashore Souvenirs; Waves; Zenith |
 | Dress shirts | 163 | Ferruccio Tucci (all 5 stores) |
+| Long-sleeve tops | 72 | 247 (Bayside, Downtown, Millport, Washington Beach); Ajax Gym; Aline's Thrift Store; Alpha Convenience Store (Gellhorn); Alpha Sports (all 6 stores); Bargain World; Beach Please; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; Coastal Auto Care; Coastal Souvenirs; Coquina Box; De'Luge Swimwear; Delgado & Sons; Dirt Merchants; Dock Ring Souvenirs; Dollar Domain; Dr Froogal; Drip Drops; Endzone (all 4 stores); Ferruccio Tucci (all 5 stores); Frontier Adventure Golf; Gellhorn Outfitters; Gifts A GoGo; Hamlet Thrift; Hollow Earth Stall; Iron & Oak; Island Dreams; Island Gifts; Key Lento Kahuna; Knick Knack Paddle Shack; Larry's Lagoon; Leroy's; Little Cuba Souvenir Store; Lost Mines Souvenirs; MID (all 3 stores); Nifty Threads Island Wear; Nola (all 5 stores); Phil's Ammu-Nation; Poppers Convenience; Prestige Firearms; Quickscope; Sarena's Bargain Store; Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Stock 305; Suburban; Sunshine Sally's; Telegraphe; The Rusty Anchor; The Wonder Whale; This / That (all 4 stores); Trotman's; Urban Legendz; Venus Fitness; Vice City Firearms; Vice Style; Vice Vinyl; Washed Ashore Souvenirs; Waves; Xero store (Ambrosia); Xero store (Belville); XYZ Market; Yard sale (Key Lento); Zenith |
 | Raglan tops | 4 | MID (all 3 stores) |
-| Sports base tops | 70 | Alpha Sports (all 6 stores); Eris |
-| Sports jerseys | 86 | Aline's Thrift Store; Endzone (all 4 stores); Eris |
-| Strapless tops | 100 | Aline's Thrift Store; De'Luge Swimwear; Stock 305; This / That (all 4 stores) |
+| Sports base tops | 70 | Eris |
+| Sports jerseys | 24 | Aline's Thrift Store; Endzone (all 4 stores); Eris |
+| Strapless tops | 84 | Aline's Thrift Store; De'Luge Swimwear; Stock 305; This / That (all 4 stores) |
 | Sweatshirts | 31 | Aline's Thrift Store; Alpha Sports (all 6 stores); Bargain World; Billie's Key Lento Gift Shop; Eris; Key Lento Kahuna; Larry's Lagoon; Lost Mines Souvenirs; Nifty Threads Island Wear; The Wonder Whale; Waves |
-| T-shirts | 689 | 247 (Bayside, Downtown, Millport, Washington Beach); Ajax Gym; Aline's Thrift Store; Alpha Convenience Store (Gellhorn); Bargain World; Beach Please; Billie's Key Lento Gift Shop; Coastal Auto Care; Coastal Souvenirs; Coquina Box; De'Luge Swimwear; Delgado & Sons; Dirt Merchants; Dock Ring Souvenirs; Dollar Domain; Dr Froogal; Ferruccio Tucci (all 5 stores); Frontier Adventure Golf; Gellhorn Outfitters; Gifts A GoGo; Hamlet Thrift; Hollow Earth Stall; Iron & Oak; Island Gifts; Key Lento Kahuna; Knick Knack Paddle Shack; Larry's Lagoon; Leroy's; Little Cuba Souvenir Store; Lost Mines Souvenirs; MID (all 3 stores); Nifty Threads Island Wear; Nola (all 5 stores); Phil's Ammu-Nation; Poppers Convenience; Prestige Firearms; Quickscope; Sarena's Bargain Store; Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Suburban; Sunshine Sally's; Telegraphe; The Wonder Whale; This / That (all 4 stores); Trotman's; Urban Legendz; Venus Fitness; Vice City Firearms; Vice Style; Vice Vinyl; Washed Ashore Souvenirs; Waves; Xero store (Ambrosia); Xero store (Belville); XYZ Market; Yard sale (Key Lento); Zenith |
+| T-shirts | 675 | 247 (Bayside, Downtown, Millport, Washington Beach); Ajax Gym; Aline's Thrift Store; Alpha Convenience Store (Gellhorn); Alpha Sports (all 6 stores); Bargain World; Beach Please; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; Coastal Auto Care; Coastal Souvenirs; Coquina Box; De'Luge Swimwear; Delgado & Sons; Dirt Merchants; Dock Ring Souvenirs; Dollar Domain; Dr Froogal; Drip Drops; Endzone (all 4 stores); Ferruccio Tucci (all 5 stores); Frontier Adventure Golf; Gellhorn Outfitters; Gifts A GoGo; Hamlet Thrift; Hollow Earth Stall; Iron & Oak; Island Dreams; Island Gifts; Key Lento Kahuna; Knick Knack Paddle Shack; Larry's Lagoon; Leroy's; Little Cuba Souvenir Store; Lost Mines Souvenirs; MID (all 3 stores); Nifty Threads Island Wear; Nola (all 5 stores); Phil's Ammu-Nation; Poppers Convenience; Prestige Firearms; Quickscope; Sarena's Bargain Store; Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Stock 305; Suburban; Sunshine Sally's; Telegraphe; The Rusty Anchor; The Wonder Whale; This / That (all 4 stores); Trotman's; Urban Legendz; Venus Fitness; Vice City Firearms; Vice Style; Vice Vinyl; Washed Ashore Souvenirs; Waves; Xero store (Ambrosia); Xero store (Belville); XYZ Market; Yard sale (Key Lento); Zenith |
 | Tactical shirts | 3 | Iron & Oak |
-| Tank tops | 436 | 247 (Emerald Springs, Hamlet, Key Lento, Ocean Beach, Port Gellhorn, West Kalaga, West Vice-Dale County); A&L Surf Mart; Beach Please; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; Coastal Auto Care; Coastal Souvenirs; Dirt Merchants; Dr Froogal; Dynamix Fitness; Gellhorn Outfitters; Gifts A GoGo; Hamlet Thrift; Island Dreams; Key Lento Kahuna; Larry's Lagoon; Leroy's; Little Cuba Souvenir Store; Lost Mines Souvenirs; MID (all 3 stores); Nola (all 5 stores); Phil's Ammu-Nation; Prestige Firearms; Quickscope; Rico's Convenience Store; Sarena's Bargain Store; Slinger (all 6 stores); Stock 305; Telegraphe; The Wonder Whale; This / That (all 4 stores); Venus Fitness; Vice City Firearms; Washed Ashore Souvenirs; Waves; Xero store (Belville); Zenith |
+| Tank tops | 471 | 247 (Emerald Springs, Hamlet, Key Lento, Ocean Beach, Port Gellhorn, West Kalaga, West Vice-Dale County); A&L Surf Mart; Bargain World; Beach Please; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; Coastal Auto Care; Coastal Souvenirs; Dirt Merchants; Dr Froogal; Dynamix Fitness; Gellhorn Outfitters; Gifts A GoGo; Hamlet Thrift; Island Dreams; Key Lento Kahuna; Larry's Lagoon; Leroy's; Little Cuba Souvenir Store; Lost Mines Souvenirs; MID (all 3 stores); Nifty Threads Island Wear; Phil's Ammu-Nation; Prestige Firearms; Quickscope; Rico's Convenience Store; Sarena's Bargain Store; Slinger (all 6 stores); Telegraphe; The Rusty Anchor; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Venus Fitness; Vice City Firearms; Washed Ashore Souvenirs; Waves; Xero store (Belville); Zenith |
 
 **Pants, shorts and skirts**
 
 | Hangs on this rack | NPC pieces | Stores with this rack |
 |---|---:|---|
-| Cargo pants | 356 | Alpha Sports (all 6 stores); De'Luge Swimwear; Dr Froogal; Iron & Oak; MID (all 3 stores); Nifty Threads Island Wear; Nola (all 5 stores); Phil's Ammu-Nation; Stock 305; Suburban; This / That (all 4 stores) |
-| Cargo shorts | 53 | Chuck's Tackle & Shot; Gellhorn Outfitters; Phil's Ammu-Nation; Quickscope; Thrillbilly Mud Club; Vice City Firearms |
-| Chino shorts | 49 | Ferruccio Tucci (all 5 stores); Nola (all 5 stores); This / That (all 4 stores) |
-| Denim shorts | 195 | Bargain World; De'Luge Swimwear; Dr Froogal; Hamlet Thrift; MID (all 3 stores); Nifty Threads Island Wear; Slinger (all 6 stores); Suburban; This / That (all 4 stores) |
+| Cargo pants | 377 | De'Luge Swimwear; Dr Froogal; Iron & Oak; MID (all 3 stores); Nifty Threads Island Wear; Nola (all 5 stores); Phil's Ammu-Nation; Stock 305; Suburban; This / That (all 4 stores) |
+| Cargo shorts | 53 | Aline's Thrift Store; Alpha Sports (all 6 stores); Chuck's Tackle & Shot; De'Luge Swimwear; Endzone (all 4 stores); Ferruccio Tucci (all 5 stores); Gellhorn Outfitters; Nola (all 5 stores); Phil's Ammu-Nation; Quickscope; Suburban; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Vice City Firearms |
+| Chino shorts | 49 | Aline's Thrift Store; Alpha Sports (all 6 stores); Chuck's Tackle & Shot; De'Luge Swimwear; Endzone (all 4 stores); Ferruccio Tucci (all 5 stores); Gellhorn Outfitters; Nola (all 5 stores); Phil's Ammu-Nation; Quickscope; Suburban; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Vice City Firearms |
+| Denim shorts | 195 | Aline's Thrift Store; Alpha Sports (all 6 stores); Bargain World; Chuck's Tackle & Shot; De'Luge Swimwear; Dr Froogal; Endzone (all 4 stores); Ferruccio Tucci (all 5 stores); Gellhorn Outfitters; Hamlet Thrift; MID (all 3 stores); Nifty Threads Island Wear; Nola (all 5 stores); Phil's Ammu-Nation; Quickscope; Slinger (all 6 stores); Suburban; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Vice City Firearms |
 | Hot pants | 45 | Bargain World |
 | Jeans | 378 | Aline's Thrift Store; Bargain World; Dr Froogal; Hamlet Thrift; MID (all 3 stores); Nifty Threads Island Wear; Slinger (all 6 stores); Stock 305; This / That (all 4 stores) |
 | Leggings | 214 | Alpha Sports (all 6 stores); Dr Froogal; Eris; Ferruccio Tucci (all 5 stores); MID (all 3 stores) |
-| Lounge shorts | 16 | MID (all 3 stores); The Wonder Whale; This / That (all 4 stores) |
+| Lounge shorts | 16 | Aline's Thrift Store; Alpha Sports (all 6 stores); Chuck's Tackle & Shot; De'Luge Swimwear; Endzone (all 4 stores); Ferruccio Tucci (all 5 stores); Gellhorn Outfitters; MID (all 3 stores); Nola (all 5 stores); Phil's Ammu-Nation; Quickscope; Suburban; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Vice City Firearms |
 | Pencil skirts | 270 | De'Luge Swimwear; Ferruccio Tucci (all 5 stores); MID (all 3 stores); Nola (all 5 stores); Stock 305; Suburban; This / That (all 4 stores) |
-| Sports leggings and base shorts<br><sub>also Socks</sub> | 129 | Aline's Thrift Store; Alpha Sports (all 6 stores); Eris |
-| Sports shorts | 37 | Aline's Thrift Store; Bargain World; Eris; Suburban |
+| Sports leggings and base shorts<br><sub>also Socks</sub> | 126 | Alpha Sports (all 6 stores); Eris; Ferruccio Tucci (all 5 stores) |
+| Sports shorts | 40 | Aline's Thrift Store; Alpha Sports (all 6 stores); Bargain World; Chuck's Tackle & Shot; De'Luge Swimwear; Dr Froogal; Endzone (all 4 stores); Eris; Ferruccio Tucci (all 5 stores); Gellhorn Outfitters; Hamlet Thrift; MID (all 3 stores); Nifty Threads Island Wear; Nola (all 5 stores); Phil's Ammu-Nation; Quickscope; Slinger (all 6 stores); Suburban; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Vice City Firearms |
 | Suit pants | 139 | Ferruccio Tucci (all 5 stores); This / That (all 4 stores) |
-| Track pants | 122 | Aline's Thrift Store; Alpha Sports (all 6 stores); Drip Drops; Endzone (all 4 stores); Eris; Hamlet Thrift; Suburban; Urban Legendz |
-| Track shorts | 57 | Endzone (all 4 stores) |
-| Tube skirts | 124 | De'Luge Swimwear; Nola (all 5 stores); Stock 305; This / That (all 4 stores) |
+| Track pants | 101 | Aline's Thrift Store; Alpha Sports (all 6 stores); Drip Drops; Endzone (all 4 stores); Eris; Hamlet Thrift; Suburban; Urban Legendz |
+| Track shorts | 57 | Aline's Thrift Store; Alpha Sports (all 6 stores); Chuck's Tackle & Shot; De'Luge Swimwear; Endzone (all 4 stores); Ferruccio Tucci (all 5 stores); Gellhorn Outfitters; Nola (all 5 stores); Phil's Ammu-Nation; Quickscope; Suburban; The Wonder Whale; This / That (all 4 stores); Thrillbilly Mud Club; Vice City Firearms |
+| Tube skirts | 124 | De'Luge Swimwear; Ferruccio Tucci (all 5 stores); MID (all 3 stores); Nola (all 5 stores); Stock 305; Suburban; This / That (all 4 stores) |
 
 **Dresses and one-pieces**
 
 | Hangs on this rack | NPC pieces | Stores with this rack |
 |---|---:|---|
-| Bodysuits<br><sub>also Costumes (animal, demon, hero) and their parts</sub> | 71 | Eris; Ferruccio Tucci (all 5 stores) |
-| Cocktail and maxi dresses | 175 | De'Luge Swimwear; This / That (all 4 stores) |
-| Jumpsuits | 42 | Ferruccio Tucci (all 5 stores) |
-| Mini dresses | 145 | Aline's Thrift Store; Bargain World; Ferruccio Tucci (all 5 stores); MID (all 3 stores); Nola (all 5 stores); Stock 305; Suburban; This / That (all 4 stores) |
-| Rompers | 40 | Alpha Sports (all 6 stores); Suburban |
-| Sun dresses | 113 | De'Luge Swimwear; MID (all 3 stores); This / That (all 4 stores) |
+| Bodysuits<br><sub>also Costumes (animal, demon, hero) and their parts</sub> | 71 | Alpha Sports (all 6 stores); Eris; Ferruccio Tucci (all 5 stores); Nola (all 5 stores); Suburban |
+| Cocktail and maxi dresses | 175 | De'Luge Swimwear; Ferruccio Tucci (all 5 stores); MID (all 3 stores); Nola (all 5 stores); Stock 305; Suburban; This / That (all 4 stores) |
+| Jumpsuits | 42 | Alpha Sports (all 6 stores); Ferruccio Tucci (all 5 stores); Nola (all 5 stores); Suburban |
+| Mini dresses | 145 | Aline's Thrift Store; Bargain World; De'Luge Swimwear; Ferruccio Tucci (all 5 stores); MID (all 3 stores); Nola (all 5 stores); Stock 305; Suburban; This / That (all 4 stores) |
+| Rompers | 40 | Alpha Sports (all 6 stores); Ferruccio Tucci (all 5 stores); Nola (all 5 stores); Suburban |
+| Sun dresses | 113 | De'Luge Swimwear; Ferruccio Tucci (all 5 stores); MID (all 3 stores); Nola (all 5 stores); Stock 305; Suburban; This / That (all 4 stores) |
 | T-shirt dresses | 23 | The Wonder Whale |
 
 **Underwear and swimwear**
 
 | Hangs on this rack | NPC pieces | Stores with this rack |
 |---|---:|---|
-| Balcony bras<br><sub>also Nipple tape</sub> | 99 | Ferruccio Tucci (all 5 stores); MID (all 3 stores) |
-| Bikini tops | 550 | Alpha Sports (all 6 stores); De'Luge Swimwear; MID (all 3 stores); Stock 305; Suburban; This / That (all 4 stores); Thrillbilly Mud Club |
-| Bustier bras | 4 | Nola (all 5 stores) |
-| G-strings | 192 | De'Luge Swimwear |
-| Halter swimsuits | 95 | De'Luge Swimwear |
-| Lingerie bodysuits | 13 | Ferruccio Tucci (all 5 stores) |
-| Plunge swimsuits | 65 | De'Luge Swimwear; Ferruccio Tucci (all 5 stores); Nola (all 5 stores) |
-| Sports bras | 123 | Alpha Sports (all 6 stores); Eris |
-| Sports swimsuits<br><sub>also Swimsuits; Towels and shower caps</sub> | 130 | Alpha Sports (all 6 stores); Billie's Key Lento Gift Shop; Eris; Island Dreams; Key Lento Kahuna; Larry's Lagoon; Lost Mines Souvenirs; Suburban; The Wonder Whale; This / That (all 4 stores); Waves |
+| Balcony bras<br><sub>also Nipple tape</sub> | 88 | Ferruccio Tucci (all 5 stores) |
+| Bikini tops | 554 | Alpha Sports (all 6 stores); De'Luge Swimwear; MID (all 3 stores); Suburban; This / That (all 4 stores); Thrillbilly Mud Club |
+| Bustier bras | 4 | Ajax Gym; Alpha Sports (all 6 stores); Bargain World; De'Luge Swimwear; Hamlet Thrift; MID (all 3 stores); Nifty Threads Island Wear; Nola (all 5 stores); Slinger (all 6 stores); Suburban |
+| G-strings | 192 | De'Luge Swimwear; MID (all 3 stores); This / That (all 4 stores) |
+| Halter swimsuits | 95 | Billie's Key Lento Gift Shop; De'Luge Swimwear; Key Lento Kahuna; Larry's Lagoon; Lost Mines Souvenirs; The Wonder Whale; This / That (all 4 stores); Waves |
+| Lingerie bodysuits | 13 | Alpha Sports (all 6 stores); Ferruccio Tucci (all 5 stores); Nola (all 5 stores); Suburban |
+| Plunge swimsuits | 65 | Alpha Sports (all 6 stores); Billie's Key Lento Gift Shop; De'Luge Swimwear; Ferruccio Tucci (all 5 stores); Key Lento Kahuna; Larry's Lagoon; Lost Mines Souvenirs; Nola (all 5 stores); Suburban; The Wonder Whale; This / That (all 4 stores); Waves |
+| Sports bras | 116 | Alpha Sports (all 6 stores); Eris |
+| Sports swimsuits<br><sub>also Swimsuits; Towels and shower caps</sub> | 130 | Alpha Sports (all 6 stores); Billie's Key Lento Gift Shop; De'Luge Swimwear; Eris; Ferruccio Tucci (all 5 stores); Island Dreams; Key Lento Kahuna; Larry's Lagoon; Lost Mines Souvenirs; Nola (all 5 stores); Suburban; The Rusty Anchor; The Wonder Whale; This / That (all 4 stores); Venus Fitness; Waves |
 | Swim briefs and bikini bottoms | 359 | De'Luge Swimwear; MID (all 3 stores); This / That (all 4 stores); Thrillbilly Mud Club |
-| Thongs | 76 | De'Luge Swimwear; This / That (all 4 stores) |
+| Thongs | 76 | De'Luge Swimwear; MID (all 3 stores); This / That (all 4 stores) |
 
 **Shoes**
 
 | Hangs on this rack | NPC pieces | Stores with this rack |
 |---|---:|---|
-| Ankle boots | 111 | This / That (all 4 stores); WHS (all 5 stores) |
+| Ankle boots | 111 | Callus (all 5 stores); Hamlet Thrift; Iron & Oak; Nifty Threads Island Wear; Nola (all 5 stores); Stock 305; This / That (all 4 stores); WHS (all 5 stores) |
 | Ballet flats | 39 | Flip Flop House |
-| Canvas shoes | 124 | Flip Flop House; Hamlet Thrift; MID (all 3 stores); Nifty Threads Island Wear |
-| Casual boots | 21 | Nifty Threads Island Wear; Stock 305 |
+| Canvas shoes | 112 | Bargain World; Endzone (all 4 stores); Flip Flop House; Hamlet Thrift; MID (all 3 stores); Nifty Threads Island Wear; Podium Sports (all 6 stores); Slinger (all 6 stores); WHS (all 5 stores); Yard sale (Key Lento); Yard sale (Port Gellhorn) |
+| Casual boots | 21 | Callus (all 5 stores); Hamlet Thrift; Iron & Oak; Nifty Threads Island Wear; Stock 305; This / That (all 4 stores); WHS (all 5 stores) |
 | Clogs and espadrilles | 72 | Flip Flop House; WHS (all 5 stores) |
-| Cowboy boots | 42 | Hamlet Thrift |
-| Flip-flops | 202 | A&L Surf Mart; Aline's Thrift Store; Billie's Key Lento Gift Shop; Coquina Box; De'Luge Swimwear; Delgado & Sons; Dock Ring Souvenirs; Dollar Domain; Eris; Flip Flop House; Island Gifts; Key Lento Kahuna; Knick Knack Paddle Shack; Larry's Lagoon; Lost Mines Souvenirs; Nifty Threads Island Wear; Podium Sports (all 6 stores); Rico's Convenience Store; Sarena's Bargain Store; Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Stock 305; Sunshine Sally's; The Wonder Whale; This / That (all 4 stores); Vice Style; Waves; XYZ Market |
+| Cowboy boots | 8 | Hamlet Thrift; Nola (all 5 stores); WHS (all 5 stores) |
+| Flip-flops | 202 | A&L Surf Mart; Aline's Thrift Store; Billie's Key Lento Gift Shop; Callus (all 5 stores); Coquina Box; De'Luge Swimwear; Delgado & Sons; Dock Ring Souvenirs; Dollar Domain; Eris; Flip Flop House; Island Gifts; Key Lento Kahuna; Knick Knack Paddle Shack; Larry's Lagoon; Lost Mines Souvenirs; MID (all 3 stores); Nifty Threads Island Wear; Podium Sports (all 6 stores); Rico's Convenience Store; Sarena's Bargain Store; Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Stock 305; Sunshine Sally's; The Wonder Whale; This / That (all 4 stores); Vice Style; Waves; WHS (all 5 stores); XYZ Market |
 | Heels | 345 | Callus (all 5 stores); Ferruccio Tucci (all 5 stores); Nola (all 5 stores); Stock 305 |
-| Knee-high boots | 39 | Callus (all 5 stores); Nola (all 5 stores) |
-| Logger boots | 72 | WHS (all 5 stores) |
-| Sandals | 229 | Callus (all 5 stores); Flip Flop House; MID (all 3 stores); WHS (all 5 stores) |
+| Knee-high boots | 68 | Callus (all 5 stores); Hamlet Thrift; Iron & Oak; Nifty Threads Island Wear; Nola (all 5 stores); Stock 305; This / That (all 4 stores); WHS (all 5 stores) |
+| Logger boots | 43 | Callus (all 5 stores); Hamlet Thrift; Iron & Oak; Nifty Threads Island Wear; Stock 305; This / That (all 4 stores); WHS (all 5 stores) |
+| Sandals | 229 | Callus (all 5 stores); De'Luge Swimwear; Flip Flop House; MID (all 3 stores); This / That (all 4 stores); WHS (all 5 stores) |
 | Sneakers | 547 | Aline's Thrift Store; Alpha Sports (all 6 stores); Bargain World; Callus (all 5 stores); Dr Froogal; Endzone (all 4 stores); Eris; Flip Flop House; Hamlet Thrift; MID (all 3 stores); Nifty Threads Island Wear; Podium Sports (all 6 stores); Slinger (all 6 stores); Stock 305; Suburban; WHS (all 5 stores); Yard sale (Key Lento); Yard sale (Port Gellhorn) |
-| Work boots | 51 | Dr Froogal; Hamlet Thrift |
+| Tactical boots | 46 | Callus (all 5 stores); Hamlet Thrift; Iron & Oak; Nifty Threads Island Wear; Stock 305; This / That (all 4 stores); WHS (all 5 stores) |
+| Work boots | 51 | Callus (all 5 stores); Dr Froogal; Hamlet Thrift; Iron & Oak; Nifty Threads Island Wear; Stock 305; This / That (all 4 stores); WHS (all 5 stores) |
 
 #### Where the chains have stores
 
@@ -868,7 +885,7 @@ selection differs between stores. 247 and most gift shops and gun stores then se
 
 You can open the menu in three ways:
 
-- Open the pause menu and choose **ExtendedShops**. This needs VISE 0.9.7 or newer.
+- Open the pause menu and choose **ExtendedShops**. This needs VISE 0.9.8 or newer (Larp More Better 0.9: 1.1.0).
 - Press <kbd>Ctrl</kbd> + <kbd>M</kbd>, or hold <kbd>R3</kbd> and press D-pad right.
 - Press <kbd>F4</kbd> (vise-menu) and choose **ExtendedShops**.
 
@@ -927,7 +944,7 @@ changes to a file that you can send in, so that they can become the default for 
 
 ### Switches
 
-All settings are saved in `bin\plugins\ExtendedShops\ExtendedShops.ini`, section `[ExtendedShops]`. `1` means on, `0`
+All settings are saved in `plugins\ExtendedShops\ExtendedShops.ini`, section `[ExtendedShops]`. `1` means on, `0`
 means off. Changes to the file apply from the next game start.
 
 > [!NOTE]
@@ -949,7 +966,7 @@ means off. Changes to the file apply from the next game start.
 | `missing_tabs` | 1 | With `cross_character`: a shop also gets the tabs only the other character's shop has |
 | `partner_tab` | 1 | With `missing_tabs`: the other character's styles are in a separate tab (**Jason** / **Lucia**) instead of between your own styles |
 | `npc_styles` | 1 | NPC styles as extra shop items |
-| `npc_clothing` | 1 | Clothing stores sell clothing that only NPCs wear, on the racks of the same kind and only for the character whose body it fits. If a rack has its own range (`all_styles_everywhere` `0` or `own_range_tabs`), a store only sells pieces that match its style; uniforms and work clothes are then sold at thrift stores. Disabled while Wardrobe Studio is loaded |
+| `npc_clothing` | 1 | Clothing stores sell clothing that only NPCs wear, on the racks of the same kind and only for the character whose body it fits. If a rack has its own range (`all_styles_everywhere` `0` or `own_range_tabs`), a store only sells pieces that match its style; uniforms and work clothes are then sold at thrift stores. Disabled while Leonida Outfitters (Wardrobe Studio) is loaded |
 | `clothing_sort_by_cut` | 1 | Sorts NPC clothing on a rack so that all colors and prints of a piece are next to each other |
 | `clothing_colours_in_tile` | 1 | All colors and prints of a piece of NPC clothing share one tile. V (controller: View) or Page Up / Page Down switches between them |
 | `clothing_look_tabs` | 0 | The racks with the most NPC clothing get tabs: All (the store's own pieces, then all NPC pieces), Casual, Sport, Swim, Going Out, Work, Street and Story. The tab depends on the NPCs that wear the piece. Requires a game restart |
@@ -983,7 +1000,7 @@ means off. Changes to the file apply from the next game start.
 | `logo` | 1 | Tiles of NPC styles show `logo.png` |
 | `mod_symbol` | 0 | Shows `symbol.png` over the logo's bottom right corner |
 | `tile_numbers` | 1 | Tiles of the mod's styles show their place in the tab at the top left (drawn on `logo.png`) |
-| `shop_grid` | 3 | The tiles of barbers, tattoo studios and clothing stores: `3` a grid of 3 x 3 that scrolls down, `0` one row like in the game; the wardrobe always uses one row. Requires a game restart (Shops > Shop tiles) |
+| `shop_grid` | 3 | The tiles of barbers, tattoo studios, nail salons and clothing stores: `3` a grid of 3 x 3 that scrolls down, `0` one row like in the game; the wardrobe and every other shop always use one row. Requires a game restart (Shops > Shop tiles) |
 | `game_tabs_first` | 0 | 1: the mod's tabs come after all of the game's tabs. 0: they start in second place. Requires a game restart (Shops > Game's tabs first) |
 | `random_beard` | 0 | Random look also gives Jason a random beard with a random colour |
 | `start_message` | 1 | A message a few seconds after loading that says the mod is loaded (not on the first start, when the setup opens) |
@@ -1065,16 +1082,15 @@ Changes to the file appear in the game immediately. For instructions, see [Trans
 
 ### Logo and symbol
 
-`logo.png` and `symbol.png` in `bin\plugins\ExtendedShops\` can be replaced with your own pictures (PNG, square,
+`logo.png` and `symbol.png` in `plugins\ExtendedShops\` can be replaced with your own pictures (PNG, square,
 transparent, at most 512 × 512). A changed file is used from the next game start. Updates do not replace your own
 picture. To restore the original, delete your file and install the mod again. The logo's source and generator are in
 [`assets/logo`](../assets/logo).
 
 ### Files
 
-All files of the mod are in `bin\plugins\ExtendedShops\`. The folder itself contains the settings, the main log and
-the setup's files. All other files are in subfolders. Files from versions before 1.1.0 are moved there at the first
-start and not deleted. To open the folder, use **Help > Open the mod folder** in the mod's menu.
+All files of the mod are in `plugins\ExtendedShops\`. The folder itself contains the settings, the main log and
+the setup's files. All other files are in subfolders. To open the folder, use **Help > Open the mod folder** in the mod's menu.
 
 <details>
 <summary><b>All files</b></summary>
@@ -1091,7 +1107,7 @@ start and not deleted. To open the folder, use **Help > Open the mod folder** in
 | folder `reports\` | Files to read or to send in: `ExtendedShops_report_<time>.zip` and `ExtendedShops_worn_styles.txt` from the Help page, `exports\ExtendedShops_sorting_<time>.txt` from the Styles page |
 | folder `update\` | The in-game update: the downloaded setup, its install log and `backup-<version>\` (a copy of your files from before the update) |
 | folder `dev\` | Only with `developer=1`: dumps and tables of the developer tools |
-| `before-1.1.0\` in a folder | Only when the update to 1.1.0 found a file twice (the old one at the top and a newer one in its folder): the old one is kept there. Nothing in it is used; delete it when everything works |
+| `before-1.1.0\` in a folder | Left over from an update from a very old version. Nothing in it is used, you can delete it |
 | `logo.png`, `symbol.png` | Tile picture and symbol |
 | `installed.txt`, `Uninstall ExtendedShops.exe` | From the setup program: the list of installed files and the uninstaller |
 
@@ -1292,7 +1308,12 @@ page **Help**.
 | **[Protagonist Swap](#protagonist-swap)** | Yes, with two settings | Play as is disabled |
 | **[Modmee](#modmee)** | Partly | Can remove bought styles, Play as is disabled |
 | **[Kerosene](#kerosene)** | At your own risk, it uses another mod loader | Body Shape has little or no effect while you play as another character |
-| **[Wardrobe Studio](#wardrobe-studio)** | Yes | NPC clothing is disabled |
+| **[Leonida Outfitters](#wardrobe-studio)** (formerly Wardrobe Studio) | Yes | NPC clothing is disabled |
+
+### Mods that work without further settings
+
+These were tried together with ExtendedShops: **PandaMart**, **SkipPlayerSelect**, **FlyingCars**, **vi-vignette** and
+the plugins that come with VISE. A mod that is not listed here is usually fine too. The setup shows it as not tested.
 
 ### How ExtendedShops treats every other mod
 
@@ -1304,7 +1325,12 @@ page **Help**.
 - **Body sliders of other mods:** they work as usual while Jason and Lucia have their own body. If you use [Play as](#play-as),
   ExtendedShops keeps the body of the character you chose, so the sliders have little or no effect. This is intended.
 - **Mods that change the same game functions**, such as the text lookup: ExtendedShops calls their changes as well.
-- **Other mod loaders:** ExtendedShops is only tested with VISE. You use other loaders at your own risk.
+- **Clothing from other mods** that they add through VISE can be bought beside ExtendedShops.
+- **Tabs of other mods** in the shops stay with the character the mod made them for.
+- **Pause menu:** it has room for four rows of mods. If other mods take them all, ExtendedShops is under **VISE
+  Plugins**.
+- **Other mod loaders:** ExtendedShops is only tested with VISE. You use others, such as ViceHook, LuzHook, VIper and
+  ScriptHook VI, at your own risk.
 - **vise-menu** is optional. Its <kbd>F4</kbd> menu has an entry that opens the mod's menu.
 
 <a name="protagonist-swap"></a>
@@ -1360,9 +1386,7 @@ API](#mod-api) of ExtendedShops. This requires an update of Modmee.
 - **Faces:** ExtendedShops [fits the styles](#fitted-to-your-body) to the faces of Modmee characters.
 - **[Play as](#play-as)** is disabled while Modmee is loaded, because both mods give Jason and Lucia another look. The
   character you chose there stays saved and is used again without Modmee.
-- **Body sliders:** ExtendedShops 1.3.0 switches them off. This is fixed in later versions.
-- **Imported characters:** Modmee cannot load them while ExtendedShops is installed, because both mods need the same
-  game function. Remove ExtendedShops from the game's folder for as long as you want to use them.
+- **Imported characters** need ExtendedShops 1.3.3 or newer.
 
 <a name="kerosene"></a>
 
@@ -1378,8 +1402,7 @@ own loader beside VISE at your own risk.
   them again, select Jason or Lucia on the menu page **Play as**, or switch off **Body shape and height** there.
 - **Heavy Weight**, an add-on for Kerosene, changes the same body. The same applies to it. After you used Play as, its
   fat levels can show only in part. Load a save in that case. You do not have to restart the game.
-- **Body Shape is locked:** ExtendedShops 1.3.0 switches Body Shape and Heavy Weight off. This is fixed in later
-  versions. Update ExtendedShops and restart the game.
+- **Body Shape is locked:** update ExtendedShops and restart the game.
 - **ExtendedShops no longer starts:** the loaders of VISE and Kerosene are both called `xinput1_4.dll`. If Kerosene's
   installer replaces the file of VISE, VISE does not start any more. The replaced file is in the folder
   `Kerosene-backup`.
@@ -1388,13 +1411,17 @@ own loader beside VISE at your own risk.
 
 <a name="wardrobe-studio"></a>
 
-## Wardrobe Studio
+## Leonida Outfitters
 
-[NPC clothing](#npc-clothing) is disabled while **Wardrobe Studio** is loaded. Hair, beards, tattoos and all other
+[NPC clothing](#npc-clothing) is disabled while **Leonida Outfitters** is loaded. The mod used to be called Wardrobe
+Studio, and the menu of ExtendedShops still shows that name. Hair, beards, tattoos and all other
 styles are not affected.
 
-NPC clothing you already bought can be lost from your save if Wardrobe Studio does not have the same piece. Keep a copy
-of your save from before you install Wardrobe Studio.
+NPC clothing you already bought can be lost from your save if Leonida Outfitters does not have the same piece. Keep a
+copy of your save from before you install it.
+
+ExtendedShops was tested with Leonida Outfitters 2.1.0: loading, playing and a visit to the barber as Lucia. The clothing
+stores and playing as Jason were not tested. Its own tabs at the barber, such as Body Hair, are not part of ExtendedShops.
 
 <a name="troubleshooting"></a>
 
@@ -1402,30 +1429,31 @@ of your save from before you install Wardrobe Studio.
 
 ### The mod doesn't start
 
-1. Open `vise.log` in the runner's `bin` folder (on Vodka, next to `vodka.exe`). It lists the plugins VISE loaded.
+1. Open `vise.log` in the folder with `vise.ini`: on Larp More Better 0.9 the folder with `larp.exe`, on most other
+   runners the `bin` folder. It lists the plugins VISE loaded.
 2. If there is no `vise.log`, VISE is not installed in this runner. Run the setup again and select the installation of
    VISE.
-3. If `ExtendedShops.asi` is not in the list, the mod is in the wrong folder. Move it to the `plugins` folder next to
+3. After an update to Larp More Better 0.9 run the setup again. This version loads mods from another folder than before.
+4. If `ExtendedShops.asi` is not in the list, the mod is in the wrong folder. Move it to the `plugins` folder next to
    `vise.ini`.
-4. If it is in the list but the mod does not work, check the game build. The mod only works on 1.0.2.1.
+5. If it is in the list but the mod does not work, check the game build. The mod only works on 1.0.2.1.
 
 ### The setup doesn't find your runner
 
-Press **Add folder** and pick the folder with the runner's program, on Vodka the one with `vodka.exe`.
-AmericasLauncher keeps its runners in `%LOCALAPPDATA%\AmericasLauncher\sources\`; if it built Vodka itself, the
-program is in the subfolder `target\release`.
+Press **Add folder** and pick the folder with the runner's program. AmericasLauncher keeps its runners in
+`%LOCALAPPDATA%\AmericasLauncher\sources\`.
 
 ### ExtendedShops is missing from the pause menu
 
-Open the menu with <kbd>Ctrl</kbd> + <kbd>M</kbd> or <kbd>R3</kbd> + D-pad right. The pause menu row needs VISE 0.9.7 or
-newer.
+Open the menu with <kbd>Ctrl</kbd> + <kbd>M</kbd> or <kbd>R3</kbd> + D-pad right. The pause menu row needs VISE 0.9.8 or
+newer, on Larp More Better 0.9 VISE 1.1.0 or newer. The Setup updates VISE.
 
 ### Shops and styles
 
 | What you see | What to do |
 |---|---|
 | A tab is empty or short | NPC styles are loaded when the shop shows them. Wait a few seconds, then close the menu and open it again |
-| No NPC clothing in a store | NPC clothing is on the racks with the store's own pieces, see [Where to find NPC clothing](#npc-clothing-racks). Check that **NPC clothing** is on (menu page **Shops**) and that Wardrobe Studio isn't loaded |
+| No NPC clothing in a store | NPC clothing is on the racks with the store's own pieces, see [Where to find NPC clothing](#npc-clothing-racks). Check that **NPC clothing** is on (menu page **Shops**) and that Leonida Outfitters (Wardrobe Studio) isn't loaded |
 | A shop has only some of the styles | Each shop has its own range in the preset Immersive. Turn on **Everything in every shop** on the page **Shops** |
 | A style floats or is in the wrong place | Check that **Fit NPC styles** is on; the preset Lite turns it off. If the style still does not fit, report it in the shop with <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>C</kbd> or <kbd>R3</kbd> + D-pad down. The mod then fits it again |
 
@@ -1453,21 +1481,19 @@ If the problem remains, check the [known issues](#known-issues) and [report it](
 
 - **Some styles do not fit correctly.** Hair can float or clip into the head, and grillz can be in the wrong place.
   Please [report](#found-a-bug) styles that do not fit.
-- **Some NPC clothing is displayed incorrectly.** A piece can hide part of the body or be invisible, and some shirts
-  poke through a jacket. Not all of the 27,800 pieces have been checked in the game. To take a piece off, use a
-  changing room or the wardrobe. Please [report](#found-a-bug) such pieces and collect several of them, with their
-  names, in one report.
+- **Some NPC clothing is displayed incorrectly.** A piece can hide part of the body or be invisible, and small spots
+  of a top can show through a jacket. Not all of the 27,800 pieces have been checked in the game. To take a piece off,
+  use a changing room or the wardrobe. Please [report](#found-a-bug) such pieces and collect several of them, with
+  their names, in one report.
 - **A hidden jacket comes off when you buy a shirt.** If you hide your jacket in the store and then buy a shirt, you no
   longer wear the jacket. The game does the same with its own shirts. Show the jacket before you buy, or put it on again
   at the wardrobe.
 - **"Remove all styles of the mod" can leave NPC clothing on.** The mod replaces NPC clothing with clothes of the game
   that you own. If you own no matching piece, the NPC piece stays on. Before you uninstall the mod, put on a piece of
   the game instead and save.
-- **Some of the game's make-ups come off only in part.** This concerns make-ups with brows or lashes of their own. The
-  tile can show them as not applied. To take such a make-up off, use "Remove Mod Make-up" at the barber.
 - **Ear piercings come off while a mask covers the ears.** The game never shows both. NPC piercing sets and ear lobe
   piercings come back when you take the mask off.
-- **Some of the new NPC tattoos show nothing.** Not all of the 1,000 new tattoos have been checked in the game. Please
+- **Some NPC tattoos show nothing.** Not all of the 3,000 tattoos have been checked in the game. Please
   [report](#found-a-bug) tiles without a tattoo.
 
 <a name="found-a-bug"></a>
@@ -1510,7 +1536,7 @@ Your Windows user name in paths and the computer name are replaced by `<user>` a
 
 [Open an issue](https://github.com/iMex6K/ExtendedShops/issues/new?template=bug_report.yml) and add:
 
-1. `ExtendedShops.log` and the folder `logs` from `bin\plugins\ExtendedShops\`, and `bin\vise.log`. After a crash,
+1. `ExtendedShops.log` and the folder `logs` from `plugins\ExtendedShops\`, and `vise.log`. After a crash,
    also add the `.previous.log` files, because the game writes new logs at the next start.
 2. The mod's version (first line of the log) and the other mods and scripts you use.
 3. What you did, what you expected, and a screenshot if the problem is visible in the game.

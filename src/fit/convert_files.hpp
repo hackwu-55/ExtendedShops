@@ -47,6 +47,7 @@ struct ConvertProgress {
     std::string current;
     unsigned work_done = 0;
     unsigned work_total = 0;
+    unsigned long long list_read = 0; // bytes of convert_priority.txt this run has fitted; said at its end
 };
 // The progress of the run in the converter folder `dir`. `done` never comes back above `total` (a converter of
 // 1.2.1 wrote 2702 of 2564), so every place that shows it shows at most "x of x".
@@ -55,6 +56,8 @@ bool read_convert_progress(const std::wstring& dir, ConvertProgress& p);
 // Once a run has ended: drops the lines for missing files (kit 0) and repeated models from convert_priority.txt.
 // Returns a line for the log, empty when nothing changed.
 std::string compact_priority_list(const std::wstring& dir);
+// The lines of converted.txt that name a file: fitted files ("replace...") and per-character copies ("copy...")
+std::vector<std::string> converted_list_lines(const std::wstring& dir);
 // The bytes of the reported styles (kit not 0) at the top of convert_priority.txt: a run fitted them when they were
 // reported, so the short runs of a new session start behind them (esconvert --prio-from). 1.2.2-dev.2091.
 long long reported_lines_bytes(const std::wstring& dir);

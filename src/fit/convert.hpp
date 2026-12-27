@@ -41,7 +41,15 @@ bool esconvert_running_elsewhere(); // an esconvert of this or an earlier copy o
 // 1.2.2-dev.2091 (fit styles on demand): the kit's models that are not fitted to the played body yet are fitted
 // next (worn styles, the tile looked at in a shop), before the rest of a full run. Any thread. False when nothing will
 // fit them: fitting is off for their kind, the setting "Fitted to your body" is off or the game folder is unknown.
-bool convert_want_kit(uint32_t kit);
+// `looked_at`: before the others wanted at the same time (the tile in focus before the tiles beside it).
+bool convert_want_kit(uint32_t kit, bool looked_at = false);
+// Whether models of the kit asked for with convert_want_kit are still to be fitted: false once the converter went
+// through all it was asked for, also when it could not fit them. Any thread.
+bool convert_kit_is_awaited(uint32_t kit);
+// When the converter last got one more model done while a shop was open (GetTickCount64), 0: not yet. Any thread.
+uint64_t convert_got_on_ms();
+// Whether fitting is on and possible for a kit's models (nothing is asked for). Any thread.
+bool convert_can_fit(uint32_t kit);
 // 1.2.2 (12-19): fit mode. False = as needed (default; worn and looked-at styles only), true = every style in the
 // background and again after a converter update. Setting it to all starts a run when not everything is fitted.
 bool convert_fit_all();

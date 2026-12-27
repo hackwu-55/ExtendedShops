@@ -13,6 +13,9 @@
 
 #include "fit/body_fit_internal.hpp"
 #include "game/game_call_mark.hpp"
+#include "game/hook_target.hpp"
+
+#include <cstdio>
 
 namespace extshops {
 
@@ -46,10 +49,24 @@ std::string hex_of(uint32_t kit)
 }
 
 template <size_t N>
-bool starts_with(uintptr_t rva, const uint8_t (&code)[N])
+bool can_call(const char* name, uintptr_t rva, const uint8_t (&code)[N])
 {
     uint8_t now[N];
-    return copy(now, g_base + rva, N) && !std::memcmp(now, code, N);
+    if (!copy(now, g_base + rva, N))
+        return false;
+    const HookTarget kind = hook_target_kind(now, code, N);
+    if (kind == HookTarget::kGameCode)
+        return true;
+    std::string bytes;
+    for (uint8_t b : now) {
+        char text[4];
+        std::snprintf(text, sizeof text, " %02X", b);
+        bytes += text;
+    }
+    const bool may = may_be_called(now, code, N);
+    log_fit(std::string("kit hold: ") + name + (may ? ": called through another one's jump" : ": not the known code") +
+            " (found" + bytes + ")");
+    return may;
 }
 
 bool game_code_as_known()
@@ -58,8 +75,8 @@ bool game_code_as_known()
     static bool known = false;
     if (g_base && checked_for != g_base) {
         checked_for = g_base;
-        known = starts_with(kLockRva, kLockCode) && starts_with(kUnlockRva, kUnlockCode) &&
-                starts_with(kInsertKitRva, kInsertKitCode);
+        known = can_call("lock", kLockRva, kLockCode) && can_call("unlock", kUnlockRva, kUnlockCode) &&
+                can_call("insert kit", kInsertKitRva, kInsertKitCode);
         log_fit(known ? "kit hold: ready, the kits of bought styles stay in the kit store"
                       : "kit hold: the game code is not the known one, kits are not held");
     }

@@ -10,6 +10,7 @@
 #include "game/game_call_mark.hpp"
 #include "game/game_calls.hpp"
 #include "game/game_image.hpp"
+#include "game/log.hpp"
 #include "styles/garment_search.hpp"
 #include "styles/kept_styles.hpp"
 #include "shop/mod_actions.hpp"
@@ -72,6 +73,8 @@ using RequestLoadFn = Request* (*)(Request* out, const Request* request, uint8_t
                                    const void* on_loaded, const void* on_failed);
 
 constexpr double kCheckSeconds = 2.0;
+// Asking again is a workaround: the request names two callbacks (loaded, failed) that would tell, but the layout of the
+// game's 32-byte delegate is not known. It can go once it is.
 constexpr double kAskAgainSeconds =
     30.0;                            // the store lost a model's kits (or never got them): ask again, this far apart
 constexpr int kMostAsksPerModel = 5; // then its kits are taken as not loadable this session
@@ -650,6 +653,10 @@ void give_back_what_the_last_copy_held(void (*log)(const std::string&))
 // the tiles ahead when a rack opened.
 constexpr size_t kMostGarmentHolders = 20;
 constexpr uint64_t kGarmentHolderKeepMs = 20000;
+// Whatever asks for them, also by a fault: 1,181 garments held for the session within 25 s ended in the game's own trap
+// (issue 908, 2026-12-25). Above the first limit a garment is held like one on a rack, for as long as it is wanted.
+constexpr size_t kMostSessionHolders = 160;
+constexpr int kMostNewAsksPerTick = 4;
 
 constexpr uint64_t kAskAgainMs = 2000; // a garment's outfit the game did not take
 constexpr uint32_t kNoJump = 0xFFFFFFFFu;
@@ -729,7 +736,7 @@ void ask_a_moment_later(GarmentHold& h, uint64_t now_ms)
 // A loaded save empties the kit store while the mod still holds its requests: a garment that had come is gone then, and
 // its outfit has to be asked for anew (2026-12-22: after a load every third NPC garment on a rack had no preview). One
 // holder per tick: many outfits given back at once stopped the game (dev.4252).
-void ask_again_for_a_garment_that_left(std::vector<GarmentHold>& holds, uint64_t now_ms,
+bool ask_again_for_a_garment_that_left(std::vector<GarmentHold>& holds, uint64_t now_ms,
                                        void (*log)(const std::string&))
 {
     constexpr uint64_t kLookedAtWithinMs = 2000;
@@ -748,13 +755,14 @@ void ask_again_for_a_garment_that_left(std::vector<GarmentHold>& holds, uint64_t
                           static_cast<unsigned long long>(h.model));
             log(line);
         }
-        return;
+        return true;
     }
+    return false;
 }
 
 // No outfit of the model had brought the garment (a load was still going on): once the pause is over all are tried again.
-// One holder per tick, as above.
-void look_again_for_a_garment_not_found(std::vector<GarmentHold>& holds, uint64_t now_ms,
+// One holder per tick, as above. Both return whether an outfit was given back.
+bool look_again_for_a_garment_not_found(std::vector<GarmentHold>& holds, uint64_t now_ms,
                                         void (*log)(const std::string&))
 {
     constexpr uint64_t kLookedAtWithinMs = 2000;
@@ -779,8 +787,9 @@ void look_again_for_a_garment_not_found(std::vector<GarmentHold>& holds, uint64_
                           static_cast<unsigned long long>(h.model), h.kit, h.search.rounds + 1);
             log(line);
         }
-        return;
+        return true;
     }
+    return false;
 }
 
 // Gives back the garment holders not looked at for a while (the oldest first when over kMostGarmentHolders), then
@@ -804,8 +813,9 @@ void hold_garment_outfits(uintptr_t base, uint64_t now_ms, bool gave_back, void 
             give_back_once_loaded(it->request);
         it = holds.erase(it);
     }
-    ask_again_for_a_garment_that_left(holds, now_ms, log);
-    look_again_for_a_garment_not_found(holds, now_ms, log);
+    gave_back = ask_again_for_a_garment_that_left(holds, now_ms, log) || gave_back;
+    gave_back = look_again_for_a_garment_not_found(holds, now_ms, log) || gave_back;
+    int asked_now = 0;
     for (GarmentHold& h : holds) {
         // The garment is not in every outfit of a model: one held for 1.5 s without it is given back and the model's
         // next outfit asked for, until the garment came or every outfit was tried (garment_search.hpp).
@@ -834,8 +844,10 @@ void hold_garment_outfits(uintptr_t base, uint64_t now_ms, bool gave_back, void 
                 h.found = true; // none brought it: the outfit held last stays until the next round
             }
         }
-        if (gave_back || h.held || h.asks >= kMostAsksPerModel || (h.asks && now_ms - h.asked_ms < kAskAgainMs))
+        if (gave_back || asked_now >= kMostNewAsksPerTick || h.held || h.asks >= kMostAsksPerModel ||
+            (h.asks && now_ms - h.asked_ms < kAskAgainMs))
             continue;
+        ++asked_now;
         h.asked_ms = now_ms;
         ++h.asks;
         h.held = request_outfit(base, h.model, &h.request, h.search.outfit, &h.search.outfits);
@@ -900,6 +912,28 @@ void ask_for_held_characters(uintptr_t base, uint64_t now_ms, void (*log)(const 
     }
 }
 
+// Whether this garment may be held for the session: it is already, or the limit is not reached.
+bool room_for_session_holder(const std::vector<GarmentHold>& holds, uint64_t model, uint32_t kit)
+{
+    size_t held = 0;
+    for (const GarmentHold& h : holds) {
+        if (h.for_session && h.model == model && h.kit == kit)
+            return true;
+        held += h.for_session ? 1 : 0;
+    }
+    if (held < kMostSessionHolders)
+        return true;
+    static bool told = false;
+    if (!std::exchange(told, true)) {
+        char line[160];
+        std::snprintf(line, sizeof line,
+                      "NPC garments: %zu outfits are held for the session, no more are (the next one was for %08X)",
+                      held, kit);
+        log_warn(LogArea::Styles, "STYL-W21", line);
+    }
+    return false;
+}
+
 } // namespace
 
 void npc_outfit_hold_model(uint64_t model, const std::vector<uint32_t>& kits)
@@ -922,6 +956,7 @@ void npc_garment_holder_wanted(uint64_t model, uint32_t kit, bool for_session)
     std::lock_guard<SafeMutex> g(g_garment_mutex);
     const uint64_t now = GetTickCount64();
     auto& holds = g_garment_holds;
+    for_session = for_session && room_for_session_holder(holds, model, kit);
     auto hold = std::find_if(holds.begin(), holds.end(),
                              [&](const GarmentHold& h) { return h.model == model && (!kit || h.kit == kit); });
     // Not one held for the session: a lead can wear two garments of one model, the second took the place of the first

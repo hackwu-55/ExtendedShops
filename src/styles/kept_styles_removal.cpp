@@ -8,6 +8,7 @@
 #include "styles/kept_styles_internal.hpp"
 #include "game/language.hpp"
 
+#include "fit/copies.hpp"
 #include "fit/face_sets.hpp"
 #include "shop/npc_garments.hpp"
 #include <algorithm>
@@ -72,21 +73,23 @@ bool shop_closed_since_preview()
     return g_shop_ped_gone_ms.load(std::memory_order_relaxed) >= g_last_kit_ms.load(std::memory_order_relaxed);
 }
 
-// For the purchase guard - the shop's ped is still there since the last preview (any time in the last
-// 15 min). shop_menu_open() wants a preview in the last 8 s: the game bought NPC beard 00CFFADC at 23:30:29 with no
-// press, 11 s after the last preview (the maintainer stood on the tile), and the guard did not look.
+// For the purchase guard - the shop's ped is still there since the last preview (any time in the last 15 min), whatever
+// the focus is on: the game bought NPC beard 00CFFADC at 23:30:29 with no press, 11 s after the last preview.
 bool shop_menu_open_for_guard()
 {
     const uint64_t at = g_last_kit_ms.load(std::memory_order_relaxed);
     return at && GetTickCount64() - at < 15 * 60 * 1000 && g_shop_ped_gone_ms.load(std::memory_order_relaxed) < at;
 }
 
+// The menu's focus on a tile tells it (logs of 2026-12-26: there from the first tile to the close, however long one tile
+// is looked at). It stays for up to 8 s after the menu, but the shop's own ped is gone by then. The wardrobe names no
+// focus, and between two lists there is none: there a preview of the last seconds has to do.
 bool shop_menu_open()
 {
-    if (ms_since_last_preview() >= kShopQuietMs)
-        return false;
-    return g_shop_ped_gone_ms.load(std::memory_order_relaxed) < g_last_kit_ms.load(std::memory_order_relaxed);
+    return shop_menu_open_for_guard() && (shop_tile_focused() || ms_since_last_preview() < kShopQuietMs);
 }
+
+bool is_game_through_vise(const char* caller) { return caller && std::strcmp(caller, "vise_core.dll") == 0; }
 
 void on_ped_dressed(uint64_t ped_lo, uint64_t ped_hi, const char* other_mod)
 {
@@ -114,7 +117,7 @@ void on_ped_dressed(uint64_t ped_lo, uint64_t ped_hi, const char* other_mod)
                 log("the game's scripts dress the player in a shop menu");
         }
     }
-    if (other_mod && player && !g_other_mod.load(std::memory_order_relaxed)) {
+    if (other_mod && !is_game_through_vise(other_mod) && player && !g_other_mod.load(std::memory_order_relaxed)) {
         std::snprintf(g_other_mod_name, sizeof g_other_mod_name, "%s", other_mod);
         g_other_mod.store(true, std::memory_order_release);
         // Its look stays as it is; bought styles go into the spots it leaves empty (issue 309), and the mod goes on
@@ -371,8 +374,8 @@ std::vector<uint32_t> own_hair_worn(const std::vector<uint32_t>& on)
 {
     std::vector<uint32_t> out;
     for (uint32_t k : on)
-        if (!is_virtual_item(k) && is_hair_kit(k))
-            out.push_back(k);
+        if (!is_virtual_item(k) && is_hair_kit(k) && !copies_hairstyle_of_tied_state(k))
+            out.push_back(k); // not the studio's tied-back state of the hair: the open one is what is remembered
     return out;
 }
 
@@ -519,9 +522,9 @@ std::vector<uint32_t> own_face_kits_of(uint32_t model, uint8_t face)
     if (is_lead_model(model)) {
         const bool jason = model == kJasonModel;
         if (face & 2)
-            kits.push_back(jason ? 0x025F155Au : 0x2E50B2E8u);
+            kits.push_back(own_face_of(jason).brows);
         if (face & 1)
-            kits.push_back(jason ? 0x5D08BCE5u : 0x5305781Bu);
+            kits.push_back(own_face_of(jason).lashes);
         return kits;
     }
     {

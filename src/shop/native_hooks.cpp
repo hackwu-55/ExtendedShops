@@ -7,7 +7,11 @@
 // The hooks on the shop natives and on engine functions: the unlock answers, the purchase checks, the item lookups,
 // and putting every native_hooks_* unit's detours in place (install_hooks).
 #include "shop/native_hooks_internal.hpp"
+#include "shop/garment_racks.hpp"
 #include "shop/item_lookup_stub.hpp"
+#include "shop/look_booking.hpp"
+#include "shop/garment_category.hpp"
+#include "shop/look_booking_hook.hpp"
 #include "shop/npc_garments.hpp"
 #include "shop/rack_overview.hpp"
 #include "shop/saved_outfits.hpp"
@@ -78,6 +82,7 @@ Handler g_orig_set_entries = nullptr;
 namespace {
 
 bool g_minhook_ready = false;
+bool g_first_tick_hooks_in = false;
 
 } // namespace
 
@@ -140,6 +145,36 @@ void ask_game_for_source_list_item(NativeCallContext* c)
     c->args[3] = asked;
 }
 
+// Whether a store knows which of its racks offers a garment: one line per store, as only there each piece hangs once.
+void note_rack_store(uint32_t store)
+{
+    static SafeMutex mutex;
+    static std::unordered_set<uint32_t> told;
+    {
+        std::lock_guard<SafeMutex> g(mutex);
+        if (told.size() >= 64 || !told.insert(store).second)
+            return;
+    }
+    char line[120];
+    std::snprintf(line, sizeof line, "clothing racks: store %08X asks, %s", store,
+                  is_known_store(store) ? "each NPC garment on its best rack only" : "its racks are not known");
+    g_log(line);
+}
+
+// What the racks of the store say about an NPC garment (garment_sold_here); -1: not one.
+int ask_racks_for_garment(const NativeCallContext* c)
+{
+    const uint32_t item = arg_u32(c, 0), list = arg_u32(c, 1);
+    if (!is_npc_garment(item))
+        return -1;
+    if (c->arg_count < 4 || !is_clothing_shop_type(list))
+        return garment_sold_here(item, list, current_shop_place());
+    const uint32_t store = arg_u32(c, 2), node = arg_u32(c, 3), above = rack_above_tab(list, node);
+    if (g_log)
+        note_rack_store(store);
+    return garment_sold_here(item, list, current_shop_place(), above ? above : node, store);
+}
+
 // IS_SOURCE_LIST_ITEM(u32 item, u32 list, u32 store rules, u32 node, u32) -> bool
 void detour_source_list(NativeCallContext* c)
 {
@@ -152,9 +187,7 @@ void detour_source_list(NativeCallContext* c)
         note_garment_list_query(arg_u32(c, 1), answer(c));
     // A clothing rack asks whether its shop type sells an item (the list is the shop type itself, seen 12-20), a
     // store's stock list may be asked too: the NPC garments of the store (or every store, all_styles_everywhere).
-    if (const int sold =
-            is_npc_garment(arg_u32(c, 0)) ? garment_sold_here(arg_u32(c, 0), arg_u32(c, 1), current_shop_place()) : -1;
-        sold >= 0) {
+    if (const int sold = ask_racks_for_garment(c); sold >= 0) {
         c->result[0] = sold;
         return;
     }
@@ -516,54 +549,6 @@ using ItemLookupFn = const void* (*)(const void* db, uint32_t key);
 
 ItemLookupFn g_orig_item_lookup = nullptr;
 
-// A game beard's item names an outfit, and the kit in it can be one the mod lists as an NPC style too (Pencil
-// Mustache 013D77F8 puts on kit 9CE0FB76 = "NPC Beard 196", Half Horseshoe 078C943A kit 7BF39BA2). An NPC style's
-// kit is its item, so when the shop dressed the player from its look after the purchase, the engine found an item
-// for that kit, put it into the beard slot and the bought game beard left the save: paid, count 0 (rounds 17 to 23).
-// While the game dresses from a look, the kits of the game items worn are no items of their own.
-// Per lead: a load dresses both within a second, and the second one's list took the first one's place before the game had
-// booked their look.
-constexpr size_t kGameWornKits = 8;
-std::atomic<uint32_t> g_game_worn_kits[2][kGameWornKits];
-std::atomic<uint64_t> g_game_dresses_until{0};
-constexpr uint64_t kGameDressingMs = 1500; // the inventory follows the look within a few frames
-// A save's look is booked right after its inventory was read, 8 s into the load, before any look goes on a ped the mod
-// sees and before the inventory can be asked: there the kits of every game beard count (2026-12-25: Jason's 34AF6B37 and
-// 078C943A turned into E8E55D0E and 7BF39BA2 at a load). Only for the code that books a look's kits: the one that reads
-// the save's inventory (0288B4EB) drops an item it gets no definition for.
-constexpr uintptr_t kLookBookingCaller = 0x027C6B8Eu; // return address, its first question about each kit
-constexpr size_t kGameBeardKits = 40;
-std::atomic<uint32_t> g_kits_a_load_hides[kGameBeardKits];
-std::atomic<uint64_t> g_load_dresses_until{0};
-constexpr uint64_t kLongestLoadMs = 180000, kAfterLoadMs = 3000;
-
-bool is_hidden_kit_of_worn_game_item(uint32_t key)
-{
-    if (GetTickCount64() >= g_game_dresses_until.load(std::memory_order_relaxed))
-        return false;
-    for (const auto& kits : g_game_worn_kits)
-        for (const auto& kit : kits)
-            if (kit.load(std::memory_order_relaxed) == key)
-                return true;
-    return false;
-}
-
-bool load_books_kit_of_game_beard(uint32_t key, uintptr_t caller)
-{
-    if (caller - g_game_base != kLookBookingCaller ||
-        GetTickCount64() >= g_load_dresses_until.load(std::memory_order_relaxed))
-        return false;
-    const bool hidden = std::any_of(std::begin(g_kits_a_load_hides), std::end(g_kits_a_load_hides),
-                                    [&](const auto& kit) { return kit.load(std::memory_order_relaxed) == key; });
-    static std::atomic<int> lines{0};
-    if (hidden && g_log && lines.fetch_add(1, std::memory_order_relaxed) < 20) {
-        char line[120];
-        std::snprintf(line, sizeof line, "load: kit %08X of the look comes from a game beard, it is not booked", key);
-        g_log(line);
-    }
-    return hidden;
-}
-
 // Developer (round 4166: bought NPC garments are not listed in the wardrobe, which never looks them up): a file
 // lookup_callers.request beside the ini with item keys (hex) logs, for 3 minutes, each code place that looks one of
 // them up in the item tables, once per place and key. With a game garment the wardrobe lists, it names the code
@@ -614,7 +599,8 @@ const void* detour_item_lookup(const void* db, uint32_t key)
         reinterpret_cast<uintptr_t>(__builtin_return_address(0)) - g_game_base == kPurchaseLookupCaller)
         on_purchase_item_lookup(key);
     else if (is_npc_garment(key) &&
-             reinterpret_cast<uintptr_t>(__builtin_return_address(0)) - g_game_base == kPurchaseLookupCaller) {
+             reinterpret_cast<uintptr_t>(__builtin_return_address(0)) - g_game_base == kPurchaseLookupCaller &&
+             is_garment_of_the_players(key)) {
         npc_garment_holder_wanted(garment_holder_model(key), key, true); // bought: its kit stays for the session
         kept_styles_note_garment_bought(key);
     } else if (record && key && is_hidden_kit_of_worn_game_item(key)) {
@@ -656,9 +642,10 @@ const void* detour_item_def_lookup(const void* db, uint32_t key)
     extend_tables_on_game_thread(g_game_base);
     const void* entry = game_item_lookup(db, key);
     note_watched_lookup("B", key, reinterpret_cast<uintptr_t>(__builtin_return_address(0)));
+    const uintptr_t caller_rva = reinterpret_cast<uintptr_t>(__builtin_return_address(0)) - g_game_base;
     if (entry && key &&
-        (is_hidden_kit_of_worn_game_item(key) ||
-         load_books_kit_of_game_beard(key, reinterpret_cast<uintptr_t>(__builtin_return_address(0)))))
+        (is_hidden_kit_of_worn_game_item(key) || look_being_booked_hides(key, caller_rva) ||
+         load_books_kit_of_game_item(key, caller_rva)))
         return nullptr;
     if (!entry && db && (is_virtual_item(key) || is_npc_garment(key)) && extend_tables_on_lookup(g_game_base, key)) {
         entry = game_item_lookup(db, key);
@@ -815,7 +802,9 @@ HookReport install_hooks(uintptr_t image_base, StyleRules& rules, void (*log)(co
     };
     for (const NativeHook& h : native_hooks)
         r.count(hook(image_base, h.site, h.detour, h.original, r.details));
-    // Not counted: a mod for the saved outfits may hold these two, the shops work without them.
+    // Not counted: a mod for the saved outfits may hold these three, the shops work without them.
+    hook(image_base, kActiveOutfitSite, reinterpret_cast<void*>(&detour_active_outfit), &g_orig_active_outfit,
+         r.details);
     hook(image_base, kSavedOutfitHandleSite, reinterpret_cast<void*>(&detour_saved_outfit_handle),
          &g_orig_saved_outfit_handle, r.details);
     hook(image_base, kOutfitElementsSite, reinterpret_cast<void*>(&detour_outfit_elements), &g_orig_outfit_elements,
@@ -831,7 +820,7 @@ HookReport install_hooks(uintptr_t image_base, StyleRules& rules, void (*log)(co
         r.not_working = "buying locked and NPC styles, the Remove tiles";
     r.count(hook_code(image_base, kUnlockFlagTestRva, kUnlockFlagTestCode, sizeof kUnlockFlagTestCode,
                       &detour_unlock_flag_test, &g_orig_unlock_flag_test, "unlock flag test", r.details));
-    hook_text_lookup(image_base, r);
+    check_text_lookup(image_base, r);
     hook_item_marks(image_base, r);
     r.count(hook_code(image_base, kItemLookupRva, kItemLookupCode, sizeof kItemLookupCode, &detour_item_lookup,
                       &g_orig_item_lookup, "item database lookup", r.details));
@@ -840,6 +829,8 @@ HookReport install_hooks(uintptr_t image_base, StyleRules& rules, void (*log)(co
     hook_layout_research(image_base, r);
     // Always: a saved game read before the start thread extended the item tables would lose its NPC styles.
     hook_item_def_lookup(image_base, r);
+    r.count(hook_look_booking(image_base, r.details));
+    r.count(hook_garment_category(image_base, r.details));
     // How the game's process ends: a close is told from a crash for the body fit guard (game/process_end.hpp)
     r.count(hook_process_end(r.details));
     // 1.1.3: the per-character copies' lookups and the kit swap at the look build (fit/copies.hpp)
@@ -859,6 +850,12 @@ HookReport install_hooks(uintptr_t image_base, StyleRules& rules, void (*log)(co
     return r;
 }
 
+void install_hooks_of_the_first_tick()
+{
+    if (g_minhook_ready && !std::exchange(g_first_tick_hooks_in, true))
+        hook_text_lookup();
+}
+
 void remove_hooks()
 {
     if (!g_minhook_ready)
@@ -866,33 +863,6 @@ void remove_hooks()
     // Only disabled: a game thread may still be inside a trampoline or one of our detours, so neither the
     // trampolines nor this module are freed (the module pins itself, see plugin_main.cpp).
     MH_DisableHook(MH_ALL_HOOKS);
-}
-
-void set_kits_of_worn_game_items(Lead lead, const std::vector<uint32_t>& kits)
-{
-    if (lead == Lead::None)
-        return;
-    auto& of_lead = g_game_worn_kits[lead == Lead::Lucia ? 1 : 0];
-    for (size_t i = 0; i < kGameWornKits; ++i)
-        of_lead[i].store(i < kits.size() ? kits[i] : 0, std::memory_order_relaxed);
-}
-
-void note_game_dresses_from_look()
-{
-    g_game_dresses_until.store(GetTickCount64() + kGameDressingMs, std::memory_order_relaxed);
-}
-
-void note_load_dresses(const std::vector<uint32_t>& kits)
-{
-    for (size_t i = 0; i < kGameBeardKits; ++i)
-        g_kits_a_load_hides[i].store(i < kits.size() ? kits[i] : 0, std::memory_order_relaxed);
-    g_load_dresses_until.store(GetTickCount64() + kLongestLoadMs, std::memory_order_relaxed);
-}
-
-void note_load_over()
-{
-    if (GetTickCount64() < g_load_dresses_until.load(std::memory_order_relaxed))
-        g_load_dresses_until.store(GetTickCount64() + kAfterLoadMs, std::memory_order_relaxed);
 }
 
 } // namespace extshops

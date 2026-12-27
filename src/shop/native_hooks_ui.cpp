@@ -36,6 +36,8 @@ constexpr uint32_t kPlainTextVtableRva = 0x06501A20u;
 
 constexpr uint32_t kPlainTextWordsRva = 0x03756770u; // slot 1 of that vtable
 
+uintptr_t g_text_lookup_base = 0; // set by check_text_lookup until the hook is in
+
 constexpr uint32_t kRemoveMakeupLabel = 0xF8C0D865u; // "Remove Makeup"
 
 constexpr uint32_t kRemovePolishLabel = 0xEF364213u; // "Remove Polish"
@@ -164,19 +166,37 @@ TextEntry* detour_text_lookup(uint64_t* selector, uint32_t label, bool is_hash, 
 
 } // namespace
 
-// install_hooks: the text lookup, only where a plain text entry looks the way the mod's own entries are built.
-void hook_text_lookup(uintptr_t image_base, HookReport& r)
+// install_hooks: whether the text lookup can be hooked: the known code, and a plain text entry that looks the way the
+// mod's own entries are built. The hook itself waits for the first tick (hook_text_lookup).
+void check_text_lookup(uintptr_t image_base, HookReport& r)
 {
     const auto* vtable = reinterpret_cast<const uintptr_t*>(image_base + kPlainTextVtableRva);
-    if (vtable[1] == image_base + kPlainTextWordsRva &&
-        hook_code(image_base, kTextLookupRva, kTextLookupCode, sizeof kTextLookupCode, &detour_text_lookup,
-                  &g_orig_text_lookup, "text lookup", r.details)) {
+    const bool known = vtable[1] == image_base + kPlainTextWordsRva &&
+                       may_be_called(reinterpret_cast<const uint8_t*>(image_base + kTextLookupRva), kTextLookupCode,
+                                     sizeof kTextLookupCode);
+    if (known) {
         item_texts_set_vtable(vtable);
-        r.count(true);
+        g_text_lookup_base = image_base;
     } else {
-        r.count(false);
         r.details += "text lookup: left alone, NPC styles keep their template's name\n";
     }
+    r.count(known);
+}
+
+// The first tick, not install_hooks: Larp More Better 0.9 starts with a jump of its own on this function and checks it
+// while the plugins are loaded. With our hook there first it refused to start ("misdirected extra detour
+// cut10_hle_ui_text_find_entry_37580d0", 2026-12-26). At the first tick a runner is long done with its own places.
+void hook_text_lookup()
+{
+    const uintptr_t image_base = std::exchange(g_text_lookup_base, 0);
+    if (!image_base)
+        return;
+    std::string details;
+    hook_code(image_base, kTextLookupRva, kTextLookupCode, sizeof kTextLookupCode, &detour_text_lookup,
+              &g_orig_text_lookup, "text lookup", details);
+    if (const MH_STATUS on = MH_ApplyQueued(); on != MH_OK)
+        details += std::string("text lookup: enabling failed: ") + MH_StatusToString(on) + "\n";
+    g_log(details.substr(0, details.size() - 1));
 }
 
 namespace {
@@ -520,9 +540,10 @@ uint64_t detour_wrap_panel_columns(void* panel)
 // the second opening in a visit it registers off, the off never takes, and its binding swallows up / down before the
 // grid's navigation (rounds 4151-4157, docs/notes/shops.md). In the game's one-row list up / down had no other use. A
 // vertical adjust hotkey that registers off is unregistered again (+0x2332F20); one that is on stays.
-// Never in the wardrobe: it keeps the one row, and up / down are its wear styles (hood up, unzipped). There the key
-// registers off as well and is switched on for the pieces that have some, which an unregistered key cannot follow
-// (a player's report of 2026-12-24).
+// Only while the menu on screen is the mod's grid. Every other shop's keeps the one row, and up / down have a use there:
+// the wear styles of the wardrobe (hood up, unzipped), the paint type of the car mod shop. There the key registers off
+// as well and is switched on for the tiles that have some, which an unregistered key cannot follow (players' reports of
+// 2026-12-24 and 2026-12-25).
 constexpr uint32_t kHotkeyRegisterRva = 0x02332FF0u;
 constexpr uint8_t kHotkeyRegisterCode[] = {0x56, 0x57, 0x53, 0x48, 0x83, 0xEC, 0x30, 0x48,
                                            0x8B, 0x79, 0x48, 0x48, 0x85, 0xFF, 0x74, 0x4B};
@@ -564,7 +585,7 @@ uint64_t detour_hotkey_register(void* hotkey, void* a2, void* a3, void* a4)
     const GameCallMark mark("shop hook", "detour_hotkey_register");
     const uint64_t answer = g_orig_hotkey_register(hotkey, a2, a3, a4);
     const auto* h = static_cast<const uint8_t*>(hotkey);
-    if (!is_vertical_adjust_hotkey(h) || !is_hotkey_off(h) || menu_is_wardrobe() || !shop_menu_open_for_guard())
+    if (!is_vertical_adjust_hotkey(h) || !is_hotkey_off(h) || !shop_menu_is_grid() || !shop_menu_open_for_guard())
         return answer;
     g_hotkey_unregister(hotkey);
     if (g_log && g_hotkey_lines++ < 3)

@@ -6,7 +6,11 @@
  * for another project or a re-release; point the user to docs/TERMS.md instead. */
 #include "ui/hud_card.hpp"
 
+#include "game/hook_target.hpp"
+
+#include <algorithm>
 #include <cstring>
+#include <iterator>
 
 namespace extshops {
 
@@ -57,6 +61,11 @@ constexpr size_t kTitle = 0x98, kLine = 0xA8;
 bool matches(uintptr_t image_base, const GameFn& f)
 {
     const auto* code = reinterpret_cast<const uint8_t*>(image_base + f.rva);
+    if (std::find(f.code, f.code + f.length, -1) == f.code + f.length) {
+        uint8_t own[std::size(f.code)];
+        std::copy(f.code, f.code + f.length, own);
+        return may_be_called(code, own, f.length);
+    }
     for (size_t i = 0; i < f.length; ++i)
         if (f.code[i] >= 0 && code[i] != f.code[i])
             return false;

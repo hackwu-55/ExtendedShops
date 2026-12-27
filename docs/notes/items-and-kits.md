@@ -71,14 +71,23 @@ Sorted arrays of fixed-size entries, item key in the first 4 bytes, `{T* entries
 - Insert `0x3E4A090(store, const u32* kit)`: a kit that is there only gets its count raised and nothing but the hash is
   read; for one that is not there a whole record is copied from the caller. Remove `0x3E4A410(0xAB566B0, store, hash)`
   takes the lock itself. Lock `0x4B40` / unlock `0x4D9DAB0` on `0x98D4618`, one thread may take it more than once.
+  Larp More Better from 0.9 (which converts the game to a `larp.exe` of its own) puts jumps to its own code on 567
+  places, listed in its `tools\*.json`. Of the mod's places three are among them: this lock, the text lookup `0x37580D0`
+  and the texture maker `0x34BEB0`. A jump there is followed (`may_be_called`, `game/hook_target.hpp`); the log then says
+  "kit hold: lock: called through another one's jump" (2026-12-26). The runner checks its jumps while the plugins are
+  loaded and stops the start when one leads elsewhere ("misdirected extra detour" in its `play.log.err`), so a hook on
+  one of these places goes in at the first tick (`install_hooks_of_the_first_tick`), not in `install_hooks`.
 - NPC outfits given back took the kits of worn tattoos and garments along: tattoos came and went, and the game's own
   dressing after a load found no kit. `fit/kit_hold.cpp` counts the mod as one holder more for what the leads keep or
   wear, only while the kit is in the store and under the lock. Nothing is given back during a session.
 - Of five worn NPC garments a load brought back two or three (issue 839, logs of 1.3.0). The mod remembered the one put
   on last; the others came back only where the inventory still marked them worn, and an older pair of boots that had
-  kept its mark came back instead of the ones worn. The game filled the rest with clothes of its own. When it takes the
-  marks off is not known: `kept_styles_worn_look.cpp` writes the moment to `styles.log` ("lost its worn mark"). Since
-  then the save holds the whole look (`styles/worn_look.hpp`).
+  kept its mark came back instead of the ones worn. The game filled the rest with clothes of its own. The
+  marks go with the look: the booking (below) takes the mark of every garment the look it reads does not hold, and a
+  garment whose kit is not there yet is left out of the look. Since then the save holds the whole look
+  (`styles/worn_look.hpp`). The piece put on last is the record's newest NPC garment (`worn_garment_of`), no list of
+  its own; a lone one (`KeptLists::only_piece_known`, save line `g`) is read from saves of 1.3.0 and older and written
+  only where the whole look does not fit. As a list of its own it stayed set at the load of a save without lists.
 - The game saves 1 to 2 s after the wardrobe closes (2026-12-24, dev.4311). Taking a garment off or putting an outfit on
   there takes the worn marks off at once, before the lead is dressed anew, so the marks count for the save. A game
   start dropped three of five marks without a line in the log.
@@ -104,6 +113,10 @@ Sorted arrays of fixed-size entries, item key in the first 4 bytes, `{T* entries
 - Lucia's piercing set `022B34A7` went off for good as the styles were put on anew 20 s after a start with her save
   (2 of 2, dev.4317): taken off and applied in one tick, the game left it off, though the look named it. Why this one and
   none of Jason's is not known. What such a renewal loses goes on once more (`put_back_what_a_renewal_lost`).
+- The game can give the lead standing by other clothes than the save's before the first switch to them (Lucia,
+  2026-12-26 03:45:33: jeans, top and the NPC garment `01DBA7AB` in place of the save's). The mod took the clothes for
+  stand-ins and put the save's NPC hat and glasses on beside them. Told apart by the game's own clothes of the record
+  (`game_dressed_anew`): the game can always draw those, so a stand-in never replaces all of them.
 - The game's dressing at a character switch looks like a wardrobe that closes (outfit "Nightwear", 5 s before the mod
   dresses the lead). Until the mod's dressing after a load is through, it says nothing about what is worn.
 
@@ -118,8 +131,12 @@ all of its kits into the kit store. `tools/gen_npc_styles.py` turns a scan of th
 ## Hair strand parts (type 88)
 
 A hairstyle's strands are type 88 resources named `<model name without _full><suffix>` (`_base`, `_nape`, ...,
-each with `_lod1`..`_lod3`); nothing in the kits or the model points at them, so the converter tries the suffixes in
-`tools/esconvert/src/hair_suffixes.txt`. A part under an unknown suffix is placed by its points alone ("all88"), and
+each with `_lod1`..`_lod3`). The game's model data lists a model's parts by their hashes (dressing.md, 0x694620); no
+file read so far does, so the converter tries the suffixes in `tools/esconvert/src/hair_suffixes.txt`, and since
+1.3.3-dev.4355 the mod names it the listed parts too (`<model> <kit> parts <hash> ...` in `convert_priority.txt`). A
+short run knew the others only from a table of guessed owners: some 15 of about 100 hairstyles looked at on 2026-12-26
+lacked parts, which hung in Jason's face or at his temples in Lucia's shape. A model without all its listed parts
+counts as not fitted. A part under an unknown suffix is placed by its points alone ("all88"), and
 a part that lies near both base heads or far from both stays as it is (`convert_unplaced.txt`). Most of those were
 male parts at the neck and lower edge (male neck height is where the female head sits): on Lucia they floated 9 cm
 too high. Names were found by hashing known model names with suffixes built from the words of hair names in
@@ -225,17 +242,72 @@ written as `<model base>__<hash>.strands` when a known part of that model covers
   inventory: every item whose kit the look holds is added and marked worn. An NPC style's kit is its item, so the
   engine added that item to the single beard slot and the bought game beard left the save (count 0, paid). While the
   game dresses from a look (1.5 s from `_ADD_INVENTORY_ITEM_TO_PED`), the item lookups answer "no item" for the
-  kits of the game beard worn (`set_kits_of_worn_game_items`, `shop/native_hooks.cpp`).
-  Most of the game's beards have such a kit (33 NPC styles, `npc_styles_in_game_beards`, `shop/style_copies.cpp`), as
-  Unkempt Full Beard `34AF6B37` with `E8E55D0E`. A load books the save's look itself, 8 s after the loading screen comes
+  kits of the game beard worn (`set_kits_of_worn_game_items`, `shop/look_booking.cpp`).
+  Most of the game's beards have such a kit (33 NPC styles, with the 20 of the make-ups in `npc_styles_in_game_items`,
+  `shop/style_copies.cpp`), as Unkempt Full Beard `34AF6B37` with `E8E55D0E`. A load books the save's look itself, 8 s after the loading screen comes
   up and before any look goes on a ped: `03E8FCBA` -> `03E971B8` -> `027C6B8E`, which asks the item definition lookup
   about each kit first and puts the item into the inventory. The inventory cannot be asked by then which beard is worn,
-  so that one caller gets "no item" for all 33 during a load, except those a lead bought as NPC styles. Not the other
-  callers: `0288B4EB` reads the save's inventory and drops what has no definition.
-  Game make-ups with brows or lashes of their own have the same fault: EA0CE93C puts on DC1FC815 and BB0A7FD4, both
-  NPC styles. 0.1 s after the purchase the lashes take the worn mark, and the shop's remove takes only them off.
-  Hiding the kits from the item lookups as for beards is not enough (tried 2026-12-24, taken back): with count 0 they
-  count as shown and not bought (`take_off_unbought_previews`), which takes them off and the mark with them, and a
-  remove of the game's item leaves the kits on (`on_item_used_up` passes over game items).
+  so that one caller gets "no item" for all of them during a load, except those a lead bought as NPC styles. Not the
+  other callers: `0288B4EB` reads the save's inventory and drops what has no definition.
+  Nearly all game make-ups (49 of the 54 the shops show) have the same fault with their brows and lashes: EA0CE93C puts
+  on DC1FC815 and BB0A7FD4, both NPC styles. 0.1 s after the purchase the lashes took the worn mark, and the shop's
+  remove took only them off. A look is booked by a native of its own at `03E8FC80` (ped, collection, kits), which the
+  game's scripts call after a dressing, and only through `027C6B8E` (the whole code searched). So for these kits only
+  that caller gets "no item" (`shop/look_booking_hook.cpp`): they have tiles of their own the menus look up. As they are no
+  items then, two more places know them: `take_off_unbought_previews` leaves the kits of a worn game item alone (a try
+  without that, 2026-12-24, took the lashes off after the shop), and `on_item_used_up` takes them off with the make-up,
+  as the game takes off the item alone.
+  The booking `027C65E0` (ped, flags, slots) copies the ped's look at `027C660F` and then works on the copy: worn items
+  of most slots whose kit is missing lose the mark; each kit's item is marked worn, or added if the inventory lacks it;
+  last, an item with a record at `03E479A0` (kits at +0x3C / +0x40: make-ups, beards, game hair) is marked worn when all of its
+  kits are in the look and not worn when one is missing (`027C7B1F`, reason `058D61C1`). Two faults came from there
+  (logs of 2026-12-26): Jason wears the mod's own kits `A355B400` and `C44003C1` in place of DC1FC815 and BB0A7FD4,
+  so EA0CE93C lost its mark for good; and a purchase for the lead who only stands by booked the two as items of their
+  own. The booking now reads own kits under the game's names, and the kits of a game make-up or beard the look shows in
+  full are no items for that one booking (`plan_look_booking`). Nor are those of a worn one it shows in part: bought
+  in place of another, a make-up is worn before all its kits are in the look, and a look with only some of them is booked
+  in between (Lucia, 2026-12-26 13:05: DC1FC815 and 18C412D7 went into the inventory that way, and the next purchase
+  took one of them out in place of the make-up it replaced).
+  The game's own make-up cannot be bought again on its tile right after its remove: the press does nothing until another
+  tile was looked at (seen before as the game's own way, again on 2026-12-26 13:05:18).
+  The same goes for everything the lead wears through an own kit of the mod (a copy fitted to the body), read in the
+  code on 2026-12-26. First pass (`027C68DF` to `027C6ADE`): each worn item loses its mark unless a kit of the look has the
+  name at +0x28 of the item's definition. Left out are the slots 1E13E02C (tattoos), 68146FBF (hair), C428C925 (its
+  colour), D1845892 (make-up), 1EEEB258 (beards), 20F5CBCB, 57C0879C, 104DDB0A, 9FD13851, A2539C60; so it hits clothing,
+  piercings and grills. Second pass: each kit of the look is asked for the item of its name, and an owned one is marked
+  worn. An own kit's name fits in neither. Jason's piercing `AAEE7116` (own kit `D5A40D03`) was on him without a mark while
+  `BF4F47CE`, without a copy, had one (07:38:42); a grill lost its mark 150 ms after the purchase, and Lucia's beard
+  `34AF6B37` after a night's sleep. The booking reads the own kits of all items the lead owns under the game's names now
+  (`plan_look_booking`), so the game marks them itself and nothing asks for marks afterwards. `STYL-W23` tells of a style
+  worn without its mark. Clothing has own kits only while a lead plays as a character of the big body.
+  UNEQUIP in the tattoo studio clears the item's mark, takes the kit out of the tile's look with
+  `_REMOVE_OUTFIT_COLLECTION_ITEM` and puts a look on the lead that `_FILL_OUTFIT_COLLECTION_WITH_FILTER_ASYNC` makes from
+  the tile's look and the studio's copy of the lead (shops.md). An own kit was in both: left in either, it went back on and
+  the booking of that look marked the piercing worn again (Jason, `08CD164A` as `77876A5F`, 2026-12-26 16:54 and 17:02).
+  `_REMOVE_OUTFIT_COLLECTION_ITEM` and `_REMOVE_OUTFIT_KIT_FROM_PED` of a script take the own kits along
+  (`shop/own_kit_calls.hpp`), and own kits of jewellery and clothes stay out of the lead's appearance, the other source
+  of these looks (`shop/appearance_copy.hpp`): a copy for a neighbour tile, the stored outfit `3DB5F65A` for the lead's own
+  look after UNEQUIP.
+  Hair has one place in the inventory: booking a look with another hairstyle takes the bought one out (count 0), and the
+  next look with it puts it in again, by its name. Lying down does both within 70 ms: first the look stored with the
+  bed's clothes, which holds the hairstyle worn when it was stored, then the look worn. A bought hairstyle drawn by an
+  own kit named no item in the second one and was gone with the next save (Jason, 2026-12-26 16:04:52 and 16:17:35). So
+  the bought styles count as owned there while the inventory lacks them (`bought_styles_drawn`).
+  Taking a kit off a ped has the game book its look some 20 ms later. Lucia bought the NPC brows `06A6DFCF` and took them
+  off 1.6 s later, 4 ms after the mod had taken the brows before them off her: the count went to 0, and 23 ms later it was
+  1 again and worn (2026-12-26 18:44:44.536 to .577), as she still had them on in the look booked then. What a shop's
+  remove took off is no item for a booking until it is bought again or the visit ends (`leave_removed_styles_out`).
+  `MISC::_GET_ELEMENTS_OF_OUTFIT` with a last argument of 0 does not list hair and make-up, though the outfit holds them.
+  Five make-ups name Lucia's face set (`2E50B2E8 776B20B8 5305781B 72C83830`) for either lead. In Jason's shop look they
+  took the place of his `025F155A` and `5D08BCE5`; `keep_own_face_with_game_makeup` puts his back.
   The shops leave such an NPC style out (`game_item_of_kit`, `shop/style_copies.cpp`); all shop
   items were asked for their kits, these three pairs are the whole list.
+
+## What is worn together: the garment category
+- A garment's category is the property `D4A5BD74` of its kit in the way it is worn (`0x3E49490`: out, store, kit, way),
+  else the category in the kit's record (+0x18). `0x2778000` adds the categories that come off for one, from a table by
+  category. The look build asks both, and so does `MISC::_GET_GARMENT_CATEGORY_AND_CONFLICTS` (`0x3EB1D10`; its third
+  argument has to be an array of a script, a null one crashes the game).
+- Game swimsuits name `6EA295D5` there, polos `B83A569E`; most T-shirts name none. Many NPC garments lack the property:
+  the swimsuit `07A0507C` and a T-shirt left each other on. `shop/garment_category.cpp` answers for them with the
+  category all game garments of the kind share (`generated/garment_categories.hpp`).

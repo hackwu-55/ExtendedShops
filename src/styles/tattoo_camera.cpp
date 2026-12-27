@@ -47,7 +47,7 @@ bool g_panel_shown = false; // The camera panel is up
 std::string g_panel_text;
 
 // The studio reads a tile's camera only when the tile gets the focus. After a pick the mod moves the menu
-// one tile away and back (synthetic arrow keys) so the new camera shows at once. Directions are tried in turn: a
+// one tile away and back (a press of the D-pad or the arrow keys) so the new camera shows at once. Directions are tried in turn: a
 // move counts when the studio reads the kit properties of another tile; a direction that reads nothing (edge of
 // the list) is not undone. Net movement is always zero.
 struct Refresh {
@@ -61,7 +61,8 @@ const WORD kDirs[4] = {VK_RIGHT, VK_LEFT, VK_DOWN, VK_UP};
 const WORD kBack[4] = {VK_LEFT, VK_RIGHT, VK_UP, VK_DOWN};
 constexpr uint64_t kWaitMs = 350;
 
-SentKey g_sent_key; // the arrow keys of the tile hops
+SentKey g_sent_key;            // the presses of the tile hops
+bool g_hops_reach_menu = true; // off after a hop that moved nothing: no press of this visit waits 1.4 s for one again
 
 const char* dir_name(int d)
 {
@@ -102,6 +103,7 @@ void refresh_tick()
             log_warn(LogArea::Styles, "STYL-W07",
                      "tattoo camera: could not move the studio menu off the tile (no direction read another tile)");
             g_r.stage = 0;
+            g_hops_reach_menu = false;
             return;
         }
         g_r.sent_at = GetTickCount64();
@@ -326,7 +328,7 @@ void step(const vise::Host& host, int direction)
     }
     // No message for a camera change that shows at once (2026-12-14 13:30: not needed); only where the view
     // does not follow by itself the player is told what to do.
-    if (!g_refresh) {
+    if (!g_refresh || !g_hops_reach_menu) {
         const std::string body =
             tr("Camera {number} of {all} ({view}). Move off the tile and back to see it.",
                {{"number", std::to_string(index + 1)}, {"all", std::to_string(n)}, {"view", tr(name)}});
@@ -338,7 +340,7 @@ void step(const vise::Host& host, int direction)
     if (g_refresh && game_is_foreground()) {
         if (g_mode == 1 || g_mode == 3)
             bb_refresh_start(host, kit, pick);
-        if (g_mode != 3)
+        if (g_mode != 3 && g_hops_reach_menu)
             refresh_start(kit);
     }
 }
@@ -518,6 +520,8 @@ void tattoo_camera_tick(const vise::Host& host)
             polled = GetTickCount64();
             uint32_t focus = 0;
             g_focus_key = 0;
+            if (shop_closed_since_preview())
+                g_hops_reach_menu = true;
             vise::NativeHandle ped{};
             if (current_studio() && player_ped(host, ped)) {
                 const uint32_t key = get_tile_key(host, ped);

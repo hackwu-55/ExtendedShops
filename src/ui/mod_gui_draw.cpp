@@ -121,12 +121,15 @@ struct Layout {
     int foot_y = 0, cap_h = 0;
 };
 
+// The layout unit: 10 pixels at 1080p. A window a line or two short of the screen (3840 x 2159) counts as the whole one
+int layout_unit(int W, int H, int wide_units) { return std::max(5, std::min((H + 2) / 108, W / wide_units)); }
+
 Layout layout_for(int W, int H)
 {
     Layout l;
     l.W = W;
     l.H = H;
-    const int u = std::max(5, std::min(H / 108, W / 160));
+    const int u = layout_unit(W, H, 160);
     l.u = u;
     l.edge = std::max(u * 3, W * 78 / 1000);
     l.top = std::max(u * 2, H * 35 / 1000);
@@ -154,15 +157,16 @@ struct PageLayout {
     int clear_lo = 0, clear_hi = 0; // the free middle, where the character stands
 };
 
-// A page with its own strip of tabs has them between the title and the rows, which start lower
-constexpr int kStripTop = 256, kStripHeight = 52, kStripListTop = 336; // at 1080p
+// A page with its own strip of tabs has them along the top edge, above the character's head (between the title and the
+// rows they covered it, and the camera had to look higher on that page, 2026-12-27); its title and rows start lower
+constexpr int kStripTop = 28, kStripHeight = 52, kStripTitleTop = 104, kStripListTop = 336; // at 1080p
 
 PageLayout page_layout_for(int W, int H, bool with_strip = false)
 {
     PageLayout l;
     l.W = W;
     l.H = H;
-    const int u = std::max(5, std::min(H / 108, W / 192));
+    const int u = layout_unit(W, H, 192);
     l.u = u;
     l.bar_w = u * 30;
     l.bar_x = u * 4;
@@ -170,7 +174,7 @@ PageLayout page_layout_for(int W, int H, bool with_strip = false)
     l.nav_h = u * 4;
     l.nav_gap = u * 4 / 10;
     l.title_x = u * 35;
-    l.title_y = u * 64 / 10;
+    l.title_y = u * (with_strip ? kStripTitleTop : 64) / 10;
     l.left_x = l.title_x;
     l.left_w = u * 47;
     l.right_w = u * 50;
@@ -298,8 +302,7 @@ void draw_title(Canvas& c, const State& s, const PageLayout& l, const GuiPage* p
     if (s.waiting_vise)
         intro = tr_wide("Close the VISE menu to use this window");
     c.wrapped(c.text_font(17, FW_NORMAL), s.waiting_vise ? kPink : kText2,
-              RECT{l.title_x, y, l.title_x + l.left_w + (page && !page->strip.empty() ? u * 20 : u),
-                   page && !page->strip.empty() ? u * kStripTop / 10 : l.list_y - u},
+              RECT{l.title_x, y, l.title_x + l.left_w + (page && !page->strip.empty() ? u * 20 : u), l.list_y - u},
               intro);
 }
 
@@ -312,8 +315,9 @@ void draw_player(Canvas& c, const State& s, const PageLayout& l)
     HFONT nf = c.label_font(34), lf = c.text_font(15, FW_NORMAL);
     const std::wstring name = upper(wide(s.side.player)), note = wide(s.side.player_note);
     const SIZE ns = c.measure(nf, name), ls = c.measure(lf, note);
-    c.text(nf, kWhite, right - ns.cx, u * 72 / 10, name);
-    c.text(lf, kText2, right - ls.cx, u * 72 / 10 + ns.cy, note);
+    const int y = l.title_y + u * 8 / 10;
+    c.text(nf, kWhite, right - ns.cx, y, name);
+    c.text(lf, kText2, right - ls.cx, y + ns.cy, note);
 }
 
 // The setup's steps in place of the tabs: the page's number in the logo's look, its name in capitals
@@ -444,7 +448,7 @@ void draw_big_switch(Canvas& c, uint8_t* px, const GuiRow& r, bool sel, int x, i
     const std::wstring v = wide(r.value), label = wide(r.label), note = wide(r.note);
     const SIZE vs = c.measure(vf, v), ls = c.measure(lf, label), ns = c.measure(nf, note);
     c.text(vf, sel ? kInk : kText2, sx - u * 3 / 2 - vs.cx, cy - vs.cy / 2, v);
-    const int room = sx - u * 3 / 2 - vs.cx - u - tx, ty = cy - (ls.cy + u / 5 + ns.cy) / 2;
+    const int room = sx - u * 3 / 2 - vs.cx - u / 2 - tx, ty = cy - (ls.cy + u / 5 + ns.cy) / 2;
     c.text(lf, sel ? kInk : kText, tx, ty, c.fitted(lf, label, room));
     c.text(nf, sel ? kInk : kText2, tx, ty + ls.cy + u / 5, c.fitted(nf, note, room));
 }
@@ -461,7 +465,7 @@ std::vector<RECT> strip_tabs(const PageLayout& l, const GuiPage& page)
     return tabs;
 }
 
-// A page's own tabs above its rows, LB and RB at the ends; along each tab's lower edge how much of it is on
+// A page's own tabs along the top, LB and RB at the ends; along each tab's lower edge how much of it is on
 void draw_strip(Canvas& c, const State& s, const PageLayout& l, const GuiPage& page)
 {
     const int u = l.u, cap = u * 28 / 10, line = u * 6 / 10;
@@ -701,8 +705,14 @@ void draw_cards(Canvas& c, const State& s, const GuiRow& r, int x, int y, int w,
         const int chip_y = ty + (ns.cy - c.measure(c.text_font(11, FW_BOLD), L"X").cy) / 2;
         if (!card.badge.empty())
             chip_x += c.chip(chip_x, chip_y, upper(wide(card.badge)), kTeal, kInk, 11) + u / 2;
-        if (card.active)
-            chip_x += c.chip(chip_x, chip_y, tr_wide("ACTIVE"), kWhite, kAccent, 11) + u / 2;
+        if (card.active) {
+            // beside the name, or in the card's corner where a long name and badge leave no room (2026-12-27)
+            const int cw = c.chip(0, 0, tr_wide("ACTIVE"), kWhite, kAccent, 11, false);
+            if (chip_x + cw <= x + w - u)
+                chip_x += c.chip(chip_x, chip_y, tr_wide("ACTIVE"), kWhite, kAccent, 11) + u / 2;
+            else
+                c.chip(x + w - u - cw, ry + u, tr_wide("ACTIVE"), kWhite, kAccent, 11);
+        }
         if (!card.warning.empty())
             c.chip(chip_x, chip_y, tr_wide("BROKEN STYLES"), kShade, kWarn, 11);
         ty += ns.cy + u / 2;
@@ -936,6 +946,8 @@ int draw_controls(Canvas& c, const State& s, const Layout& l, const GuiPage* pag
         items = {{k.close, tr_wide("CANCEL")}};
         if (row && row->capture != GuiCapture::PadHold)
             items.push_back({k.off, tr_wide("OFF")});
+    } else if (!s.busy.empty()) {
+        // a look is changing: nothing to press until it is through (menu_held)
     } else if (s.in_bar) {
         items = {{k.move, tr_wide("PAGE")},
                  {k.select, tr_wide("OPEN")},
@@ -1310,12 +1322,6 @@ double middle_centre_share(int W, int H)
 {
     const PageLayout l = page_layout_for(std::max(640, W), std::max(360, H));
     return (l.clear_lo + l.clear_hi) / 2.0 / l.W;
-}
-
-double strip_end_share(int W, int H)
-{
-    const PageLayout l = page_layout_for(std::max(640, W), std::max(360, H), true);
-    return double(l.u * (kStripTop + kStripHeight) / 10) / l.H;
 }
 
 namespace {

@@ -128,6 +128,16 @@ bool made_by_mod(uint32_t key, uint32_t parent)
            (parent && key == partner_tab_key(g_other_type, parent));
 }
 
+// The game's own nodes that only one lead's shop has: beards and beard colours at Jason's barber, Makeup at Lucia's,
+// the back of the legs in Lucia's studio (both leads' trees without other mods, 2026-12-26). Any other node one shop
+// lacks was put there by another mod, for the lead it chose: Leonida Outfitters gives each barber its own Nails tab,
+// carried over Lucia had two.
+bool is_games_node_of_one_lead(uint32_t key)
+{
+    constexpr uint32_t kNodes[] = {0x509DE9C8u, 0x3F76EDD7u, 0x114C7BD5u, 0x46FFBF1Eu};
+    return std::find(std::begin(kNodes), std::end(kNodes), key) != std::end(kNodes);
+}
+
 // Set once before the first tab is placed (set_games_tabs_first).
 bool g_games_tabs_first = false;
 
@@ -165,8 +175,9 @@ uint8_t* empty_copy(uint8_t* model, int depth)
 }
 
 // Appends empty copies of the nodes `from` has and `to` lacks; goes down into the nodes both have.
-std::vector<uint32_t>* g_added_keys = nullptr; // filled while share_missing_tabs runs
-PartnerTabs* g_partner_tabs = nullptr;         // filled while share_missing_tabs runs; null: no tabs of that kind
+std::vector<uint32_t>* g_added_keys = nullptr;    // filled while share_missing_tabs runs
+PartnerTabs* g_partner_tabs = nullptr;            // filled while share_missing_tabs runs; null: no tabs of that kind
+std::vector<uint32_t>* g_left_out_keys = nullptr; // filled while share_missing_tabs runs
 uint32_t g_shop_type = 0;
 
 uint16_t item_count(const uint8_t* node) { return *reinterpret_cast<const uint16_t*>(node + 0x30); }
@@ -298,8 +309,10 @@ int add_missing(NodeList to, NodeList from, uint32_t from_parent, int depth)
                 added += add_partner_tab(ours, theirs);
             else
                 added += add_missing(children_of(ours), children_of(theirs), key_of(theirs), depth + 1);
-        } else {
+        } else if (is_games_node_of_one_lead(key_of(theirs))) {
             missing.emplace_back(i, theirs);
+        } else if (g_left_out_keys) {
+            g_left_out_keys->push_back(key_of(theirs));
         }
     }
     const uint16_t count = *to.count;
@@ -414,9 +427,10 @@ std::string describe_shop_tree(uintptr_t image_base, uint32_t shop_type)
 }
 
 int share_missing_tabs(uintptr_t image_base, uint32_t shop_type, uint32_t other_type, std::vector<uint32_t>* added_keys,
-                       PartnerTabs* partner_tabs)
+                       PartnerTabs* partner_tabs, std::vector<uint32_t>* left_out_keys)
 {
     g_added_keys = added_keys;
+    g_left_out_keys = left_out_keys;
     g_partner_tabs = partner_tabs;
     g_shop_type = shop_type;
     g_other_type = other_type;
@@ -424,6 +438,7 @@ int share_missing_tabs(uintptr_t image_base, uint32_t shop_type, uint32_t other_
         ~Reset()
         {
             g_added_keys = nullptr;
+            g_left_out_keys = nullptr;
             g_partner_tabs = nullptr;
         }
     } reset;
