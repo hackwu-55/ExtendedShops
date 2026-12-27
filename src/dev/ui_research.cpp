@@ -19,6 +19,7 @@
 #include <cstdio>
 #include <cstring>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <unordered_set>
 #include <vector>
@@ -1118,6 +1119,21 @@ bool set_whole_number_leaf(const void* element, int number)
            done == sizeof value;
 }
 
+// The number of a leaf like maxWidth, or nothing when it holds another kind.
+std::optional<double> number_of_leaf(const void* element)
+{
+    uint8_t e[kElementBytes];
+    if (!element || !rd(element, e, sizeof e) || read<uint16_t>(e, kAttributeCount) != 1)
+        return std::nullopt;
+    const auto* const attribute = read<const Attribute*>(e, kAttributes);
+    Attribute a{};
+    if (!attribute || !rd(attribute, &a, sizeof a) || a.kind != kNumberValue)
+        return std::nullopt;
+    double number = 0;
+    std::memcpy(&number, &a.value, sizeof number);
+    return number;
+}
+
 // Sets the number of a leaf like maxWidth (one attribute `value` of kind 2).
 bool set_number_leaf(const void* element, double number)
 {
@@ -1225,20 +1241,42 @@ std::string allow_up_down(const void* scroll)
 }
 
 // The counter ("9 / 239") sits at the right edge of the box above the row, wherever the text beside it ends: a long
-// line runs over it. 280 beside the grid was enough for clothing, but not for a hairstyle's name with its variant and
-// the key (V and a pad's symbol lay on the number, 2026-12-27). The longest of them needs about 1430 units, the
-// game's own place for a row.
-constexpr int kCounterRightOfGrid = 720;
-constexpr int kRowWidth = 1432;
-void narrow_counter_container(const void* list, int width)
+// name with its variant and key ran over it (2026-12-27). So it stands beside the grid's last row, at the bottom.
+// It stays where it is in the tree, because its number and its fading are bound by path, and the row's own content is
+// another tree. A margin below zero moves it down instead, and its box (a fixed height, the number at its bottom)
+// grows by as much, so the box takes the room it always took and name and price stay in place. The margin leaf comes
+// from the stats line (health, fuel), which none of the mod's shops shows.
+constexpr int kCounterRightOfGrid = 280;
+constexpr int kCounterBelowGridHeight =
+    39; // from the counter's own line to the last tile's edge, less the grid's height
+std::string move_counter_down(const void* list, const void* box, int grid_height)
+{
+    const void* const counter = item_named(child_called(box, "Children"), "PAN_Counter_Container");
+    const void* const layout = child_called(counter, "LayoutParams");
+    if (child_called(layout, "bottomMargin"))
+        return ", counter at the bottom already";
+    const void* const height = child_called(layout, "height");
+    const void* const margin = child_called(child_called(item_named(list, "SP_Stats"), "LayoutParams"), "bottomMargin");
+    const std::optional<double> own_height = number_of_leaf(height);
+    if (!own_height || !number_of_leaf(margin))
+        return ", counter NOT moved (height " + describe_leaf(height) + "; margin " + describe_leaf(margin) + ")";
+    const int down = grid_height + kCounterBelowGridHeight;
+    const bool done =
+        set_number_leaf(margin, -down) && move_element(margin, layout) && set_number_leaf(height, *own_height + down);
+    return std::string(", counter ") + (done ? "down " + std::to_string(down) : std::string("NOT moved")) +
+           ", its own height " + std::to_string(*own_height);
+}
+
+void place_counter(const void* list, int grid_width, int grid_height)
 {
     const void* const box = item_named(list, "GRD_Description_And_Counter_Container");
     if (!box)
         return;
-    width = std::min(width + kCounterRightOfGrid, kRowWidth);
+    const int width = grid_width + kCounterRightOfGrid;
     const bool done = set_number_leaf(child_called(child_called(box, "LayoutParams"), "width"), width);
     log_debug(LogArea::Ui, std::string("dev: grid test, counter box width ") +
-                               (done ? std::to_string(width) : std::string("NOT changed")));
+                               (done ? std::to_string(width) : std::string("NOT changed")) +
+                               move_counter_down(list, box, grid_height));
 }
 
 void write_raw_attributes(std::string& f, const uint8_t (&e)[kElementBytes], int depth)
@@ -1429,7 +1467,8 @@ void tile_row_before_parse(void* element)
     if (grid_parts())
         tell_game_grid(element);
     if (grid_parts() & kGridCounter)
-        narrow_counter_container(element, g_tile_grid_width.load() > 0 ? g_tile_grid_width.load() : kGridDefaultWidth);
+        place_counter(element, g_tile_grid_width.load() > 0 ? g_tile_grid_width.load() : kGridDefaultWidth,
+                      g_tile_grid_height.load() > 0 ? g_tile_grid_height.load() : kGridDefaultHeight);
     const void* const holder = item_named(element, "SP_List_And_ScrollBar");
     if (!holder)
         return;
