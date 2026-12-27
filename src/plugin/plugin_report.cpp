@@ -177,6 +177,8 @@ std::string runner_of_game()
     GetModuleFileNameW(nullptr, exe, MAX_PATH);
     const std::string path = lower_ascii(extshops::narrow(exe));
     const std::string file = path.substr(path.find_last_of("\\/") + 1);
+    if (file.find("vodka-continued") != std::string::npos)
+        return "Vodka Continued";
     if (file.find("vodka") != std::string::npos)
         return "Vodka";
     if (path.find("larp") != std::string::npos)
