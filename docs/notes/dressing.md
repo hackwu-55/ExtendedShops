@@ -273,9 +273,10 @@ before that build.
   trousers: 32 ankle, 31, 30, 29 to above the knee, 9 thigh up to the hip. The base records `C2335420`, `9DD6AC53`,
   `2722DCC4`, `03D5648A` and the boiler suits `38D1BD54`, `5EDEC370` hide the shaft at the knee but not above it, all
   other wide trousers hide all of it. The only thigh-high boots record `40A95AA4` (`bootslong`) hides nothing of tight
-  trousers, knee-high ones hide their legs. `fit/boot_layers.hpp` completes both in the game's own lists. What
-  stays: above the knee tight trousers cannot be hidden under the shaft (their zone 9 reaches the hip), and there the
-  leggings `pantsleggings_fr1_006` stand out of the shaft by about 1 mm at half their vertices, up to 5 mm.
+  trousers, knee-high ones hide their legs. `fit/boot_layers.hpp` completes the wide trousers in the game's own lists.
+  Tight ones were tried (zones 29 to 32 hidden by the boots) and taken out: above the knee they cannot be hidden under
+  the shaft (their zone 9 reaches the hip), and there the leggings `pantsleggings_fr1_006` stand out of the shaft by
+  about 1 mm at half their vertices, up to 5 mm.
   Seen in the game (2026-12-27): the leggings `5131828A` in patches, the jeans `2FE9ADF3` over most of the back. Those
   jeans name the shaft as hidden from the inner layer and left no hole, so that seems to have no effect.
 - Height: the ped object holds its height factor minus one at `+0x5C` and `+0x6C`. The game does not write them

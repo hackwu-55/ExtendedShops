@@ -1790,7 +1790,7 @@ void complete_kit_for_thigh_boots(uint32_t store, uint32_t kit)
         if (!record || !read_record(record, kRecordSize, rec))
             return;
         std::memcpy(&category, rec + 0x18, 4);
-        if (!can_cover_boots_or_legs(category))
+        if (!can_cover_boots(category))
             return;
         const std::vector<uint8_t> parts = parts_of_record(record);
         int completed = 0;
