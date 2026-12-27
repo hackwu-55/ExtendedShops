@@ -1374,7 +1374,7 @@ Setup zeigt ihn als nicht getestet.
 
 <a name="protagonist-swap"></a>
 
-<img src="images/readme/section-protagonist-swap.de.jpg?v=6" alt="Protagonist Swap" width="100%">
+<img src="images/readme/section-protagonist-swap.de.jpg?v=7" alt="Protagonist Swap" width="100%">
 
 Du kannst **Protagonist Swap** zusammen mit ExtendedShops nutzen. Dafür sind die folgenden Einstellungen nötig. [Play
 as](#play-as), die Figurenauswahl von ExtendedShops, ist deaktiviert, solange Protagonist Swap geladen ist, weil beide
