@@ -19,6 +19,7 @@
 #include "fit/kit_part_models.hpp"
 #include "fit/tied_state.hpp"
 #include "fit/tight_shirt_sleeves.hpp"
+#include "fit/collar_zones.hpp"
 #include "game/language.hpp"
 #include "game/language_files.hpp"
 #include "game/ped_ground_height.hpp"
@@ -59,6 +60,7 @@
 #include "shop/shop_menu_kind.hpp"
 #include "shop/shop_tabs.hpp"
 #include "shop/rack_memory.hpp"
+#include "shop/rack_tabs.hpp"
 #include "shop/rack_looks.hpp"
 #include "shop/wardrobe_shelves.hpp"
 #include "shop/ask_loop.hpp"
@@ -3071,6 +3073,23 @@ void only_a_very_long_rack_is_cut_to_the_script_memory()
     CHECK(rack_tiles_that_fit(5000, heap) < 5000);
 }
 
+// 2026-12-27: the mod was loaded again in the running game with fewer garments, and a rack whose tabs stood in the
+// game's tree fell out of the choice: its menu showed the game's own list, with garments twice and wrong numbers.
+void racks_keep_their_tabs_over_a_reload()
+{
+    using namespace extshops;
+    std::vector<RackForTabs> racks{{50, 4}, {90, 4}, {70, 4}, {99, 1}};
+    choose_racks_with_tabs(racks, 9);
+    CHECK(!racks[0].gets_tabs && racks[1].gets_tabs && racks[2].gets_tabs); // the most garments first
+    CHECK(!racks[3].gets_tabs);                                             // "All" alone is no row of tabs
+    std::vector<RackForTabs> again{{80, 4}, {90, 4, true}, {35, 4, true}, {60, 1}};
+    choose_racks_with_tabs(again, 9);
+    CHECK(again[1].gets_tabs && again[2].gets_tabs); // both stand in the tree
+    CHECK(!again[0].gets_tabs);                      // no more tabs than the store script takes
+    choose_racks_with_tabs(again, 0);                // the setting was switched off since
+    CHECK(again[1].gets_tabs && again[2].gets_tabs && !again[0].gets_tabs);
+}
+
 // Numbers on the mod's tiles count per view (2026-12-21: the 7th tile of a rack read 1225).
 void tile_places_count_per_view()
 {
@@ -4473,8 +4492,28 @@ void one_pair_of_a_tight_shirts_sleeves_shows()
     CHECK(!extshops::add_tight_shirt_zones(0xA9E764EB, none) && !extshops::add_tight_shirt_zones(0, none));
 }
 
+// 2026-12-27: Jason's skin came through the side of a turtleneck's collar.
+void only_collars_cover_the_lower_neck()
+{
+    using extshops::covers_lower_neck;
+    using extshops::HiddenZones;
+    constexpr uint32_t kHead = 0xC31870ED;
+    const auto entry = [](uint32_t layer, std::initializer_list<int> zones) {
+        HiddenZones made{layer, {}};
+        for (const int zone : zones)
+            made.zones[size_t(zone) / 8] |= uint8_t(1 << (zone % 8));
+        return made;
+    };
+    CHECK(covers_lower_neck({entry(0x07429D18, {9}), entry(kHead, {123, 124, 128, 129})})); // turtleneck E2BD0ACC
+    CHECK(covers_lower_neck({entry(kHead, {124, 129})}));                                   // crop top 3CBC0CAA
+    CHECK(!covers_lower_neck({entry(kHead, {122, 123, 127, 128})}));                        // neck gaiter DBD6459C
+    CHECK(!covers_lower_neck({entry(kHead, {110, 112, 113})}));                             // a hood
+    CHECK(!covers_lower_neck({entry(0x15793985, {124, 129})}) && !covers_lower_neck({}));   // zones of another layer
+}
+
 int main()
 {
+    only_collars_cover_the_lower_neck();
     one_pair_of_a_tight_shirts_sleeves_shows();
     the_model_worn_under_a_jacket_is_replaced();
     a_part_without_a_model_does_not_replace_the_bases();
@@ -4583,6 +4622,7 @@ int main()
     npc_garments_hang_with_their_like();
     a_store_offers_a_garment_on_one_rack();
     only_a_very_long_rack_is_cut_to_the_script_memory();
+    racks_keep_their_tabs_over_a_reload();
     item_names_are_sorted_and_unique();
     store_looks_name_the_pieces_of_a_tile();
     a_worn_top_stands_in_for_a_garment_that_is_not_ready();

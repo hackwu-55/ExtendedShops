@@ -29,8 +29,11 @@ constexpr uint64_t kFemaleLookKey = 0x3639210EAB791B13ull, kMaleLookKey = 0xAE1C
 constexpr int kOverTightRig = 7;
 constexpr int kRigs = kOverTightRig + 3; // index 0 unused
 constexpr bool is_character_rig(int rig) { return rig > 2 && rig < kOverTightRig; }
+// The rig of the copies that hang on the skin of the lead's own body type, for rig 1 or 2
+constexpr int body_skin_rig(int lead_rig) { return lead_rig + 4; }
 constexpr int base_rig(int rig) { return rig >= kOverTightRig ? 1 : rig > 2 ? 2 - rig % 2 : rig; }
-static_assert(base_rig(5) == 1 && base_rig(6) == 2 && base_rig(kOverTightRig + 1) == 1);
+static_assert(base_rig(body_skin_rig(1)) == 1 && base_rig(body_skin_rig(2)) == 2 && base_rig(5) == 1 &&
+              base_rig(6) == 2 && base_rig(kOverTightRig + 1) == 1);
 constexpr const char* body_word(int rig)
 {
     constexpr const char* kWords[kRigs] = {"",
@@ -103,8 +106,9 @@ void body_copies_tick();                    // a run that ended: its copies are 
 // each zone of the big body; the lead's garments hide the big body by it (copies_hooks.cpp). False: not such a line.
 bool set_body_zone_map(const std::string& line);
 bool body_zone_map_known(int rig); // rig 3 / 4
-void want_boots_over_tight(
-    uint32_t boots); // a look wears these thigh-high boots: their wider shaft is made. Any thread
+// The kit's copies for the rigs `first` to `last` are made, without a word to the player, once a session unless they
+// are listed. Any thread.
+void want_copies_quietly(uint32_t kit, int first, int last);
 extern uintptr_t g_base;
 extern std::atomic<uint32_t> g_ready_generation; // counts copies that became ready (own kits are made anew)
 
@@ -125,6 +129,9 @@ void note_strand_waiting(uint64_t original, int rig);
 bool tell_kit_outcome(uint32_t kit, int rig, bool own_kit_made, bool waiting);
 // A kit seen in a look of `rig` whose copies are not registered yet: the tick registers them (NPCs).
 void note_kit_waiting(uint32_t kit, int rig);
+// The rig whose copies draw `kit` on a body of `rig`: a collar on the lead as themselves is drawn from the copy with the
+// body's skin (fit/collar_zones.hpp), which is asked for here. `rig` for every other kit.
+int rig_that_draws(uint32_t kit, int rig);
 std::vector<std::pair<uint32_t, int>> take_kits_waiting();
 // The part models of a kit in the game's kit store (its base kits' and those worn under a jacket too); false when it is not there. Any thread.
 // `whole`: whether every base of the kit was there too (one not loaded yet brings its models later)
