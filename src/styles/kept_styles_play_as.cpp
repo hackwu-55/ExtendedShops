@@ -121,10 +121,12 @@ void note_moved_controls(uint32_t model, const std::vector<BodyControl>& control
         if (std::find(moved.begin(), moved.end(), c.hash) == moved.end())
             moved.push_back(c.hash);
 }
-uint32_t g_dress_now = 0;    // the lead of this model is dressed at once (dress_at_once), 0: nobody
-uint64_t g_dress_now_at = 0; // ... not before
-int g_dress_now_tries = 0;   // ... so often the dressing did not start
-bool g_quick_settle = false; // this dressing's body and height follow at once
+uint32_t g_dress_now = 0;           // the lead of this model is dressed at once (dress_at_once), 0: nobody
+uint64_t g_dress_now_at = 0;        // ... not before
+bool g_shown_dressed_again = false; // ... whoever is shown in the list got the look with the copies that came later
+uint64_t g_dress_now_since = 0;     // ... asked for then
+int g_dress_now_tries = 0;          // ... so often the dressing did not start
+bool g_quick_settle = false;        // this dressing's body and height follow at once
 // The heads another mod gave each lead while the game ran (dress_after_look_swap saw them come)
 std::vector<uint32_t> g_heads_of_other_mods[2];
 std::vector<uint32_t>& heads_of_other_mods(uint32_t model)
@@ -521,6 +523,7 @@ void dress_at_once(uint32_t model)
     look_of(model).aliases_changed = true;
     g_dress_now = model;
     g_dress_now_at = 0;
+    g_dress_now_since = GetTickCount64();
     g_dress_now_tries = 0;
 }
 
@@ -1007,7 +1010,7 @@ namespace {
 // (the first look after a start, a reload or a keep): true once, a moment later, to build the look anew.
 RegisteredCopiesTurns g_registered_turns;
 
-bool redress_for_registered_copies(uint32_t model)
+bool redress_for_registered_copies(EntityHandle ped, uint32_t model)
 {
     const uint64_t now = GetTickCount64();
     if (copies_take_body_copy_waited())
@@ -1018,6 +1021,8 @@ bool redress_for_registered_copies(uint32_t model)
         g_registered_turns.forget();
         return false;
     }
+    if (!copies_worn_clothes_ready(ped, body_clothes_fit(model)))
+        return false; // one look once all are there
     g_registered_turns.note_look();
     return true;
 }
@@ -1242,6 +1247,7 @@ bool play_as_try_on(EntityHandle lead, uint32_t model, Played p)
     p.tried_on = true;
     begin_trying_on(model);
     g_played[model] = std::move(p);
+    g_shown_dressed_again = false;
     dress_at_once(model);
     return true;
 }
@@ -2100,6 +2106,16 @@ void follow_present_body(EntityHandle ped, uint32_t model)
     ask_for_dressing("the lead has another body");
 }
 
+// The clothes of a body of another mesh lie inside it until their copies are drawn, and a look built before the game holds
+// them draws the lead's: Shanese stood bare in the list until she was picked (2026-12-28). Never for long.
+bool waits_for_clothes(EntityHandle ped, uint32_t model)
+{
+    constexpr uint64_t kMostMs = 2000;
+    const int body = body_clothes_fit(model); // of whoever is shown by now
+    return is_other_body(body) && GetTickCount64() - g_dress_now_since < kMostMs &&
+           !copies_worn_clothes_ready(ped, body);
+}
+
 // The dressing dress_at_once asked for. One look at a time: the one before is on with its body first.
 void dress_now_step(EntityHandle ped, uint32_t model)
 {
@@ -2113,6 +2129,8 @@ void dress_now_step(EntityHandle ped, uint32_t model)
         g_dress_now = 0; // that lead's next dressing takes the change
         return;
     }
+    if (waits_for_clothes(ped, model))
+        return;
     g_dress_why = "play as";
     g_quick_settle = true;
     start_dressing(ped, model, true);
@@ -2199,16 +2217,30 @@ void keep_clothes_fitted(EntityHandle ped, uint32_t model)
     show_preview_with_new_copies();
     redress_in_fitted_pieces(ped, model);
     // new copies for the big body: the look is built anew so that it draws them
-    if (g_state == Dress::Idle && !g_dressing.load() && !shop_menu_open() && copies_take_body_fit_ended() &&
-        body_clothes_fit(model)) {
+    static bool new_copies = false;
+    new_copies = copies_take_body_fit_ended() || new_copies;
+    if (const int body = body_clothes_fit(model); new_copies && body && g_state == Dress::Idle && !g_dressing.load() &&
+                                                  !shop_menu_open() && copies_worn_clothes_ready(ped, body)) {
+        new_copies = false;
         g_registered_turns.note_new_copies();
         g_clothes_anew = true;
         ask_for_dressing("clothes were fitted to the body");
     }
-    if (redress_for_registered_copies(model)) {
+    if (redress_for_registered_copies(ped, model)) {
         g_clothes_anew = true;
         ask_for_dressing("fitted clothes were registered");
     }
+}
+
+// Whoever is only looked at in the list wears what is fitted already, no run of the converter. A copy that was registered
+// after the look gets it built anew once for each person.
+void show_fitted_clothes(EntityHandle ped, uint32_t model)
+{
+    if (g_shown_dressed_again || g_dress_now || g_settle_model || !redress_for_registered_copies(ped, model))
+        return;
+    g_shown_dressed_again = true;
+    g_clothes_anew = true;
+    dress_at_once(model);
 }
 
 } // namespace
@@ -2268,8 +2300,9 @@ void play_as_tick(EntityHandle ped, uint32_t model, bool loading)
     }
     put_back_shown_before_reload(model);
     dress_when_kits_came(model);
-    // whoever is only looked at in the list wears what is fitted already
-    if (!play_as_trying_on(model))
+    if (play_as_trying_on(model))
+        show_fitted_clothes(ped, model);
+    else
         keep_clothes_fitted(ped, model);
     dress_now_step(ped, model);
     if (!g_settle_at || GetTickCount64() < g_settle_at || body_table_still_built(ped))

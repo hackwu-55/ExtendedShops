@@ -48,6 +48,9 @@ bool copies_has_own_face_copy(uint64_t model, int rig);
 void copies_want_kits(const std::vector<uint32_t>& kits, int rig, bool worn);
 // A shop previews a kit on the played body (script thread, before the look is built): its copies at once.
 void copies_prepare_preview(uint32_t kit, int rig);
+// Whether the copies of the clothes the ped wears are registered for this body (those that could not be count as done).
+// The missing ones are queued: a look built before draws the game's own models.
+bool copies_worn_clothes_ready(EntityHandle ped, int body);
 // A shop's menu shows a tile of this style: its copies are registered by copies_tick, so that the preview finds them
 // ready. Any thread.
 void copies_expect_preview(uint32_t kit, int rig);
