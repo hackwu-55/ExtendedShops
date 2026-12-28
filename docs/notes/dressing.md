@@ -270,6 +270,13 @@ before that build.
   trunk: 188, 188, 201. Tight cloth, sleeves, the back and a garment's lower edge keep their place. On `fb1` and `mb1` it
   is 2 to 9 mm, on `mo1` next to nothing. Read from the triangles, not the vertices: the far models are too coarse.
   On `fr1` nothing is moved: there jackets lie up to 9 mm nearer under a bigger breast than with the game's own bones.
+- Collars and neck bands (2026-12-28): the neck belongs to the head model. Garments were kept outside the neck of the
+  body's base head only; Raina's own head has a neck 2.3 mm thicker on average, 8.6 at most, and the band of top
+  `8E90803F` lay in it with 147 of 987 points. esconvert 1337 (body fit 24, `reskin/necks.rs`) keeps them outside the
+  necks of all heads that go with the body (`head_models.txt`: 12 on `fb1`, 32 `mb1`, 44 `fo1`, 49 `mo1`). `fr1` and `mr1`
+  copies keep their place, so a thicker neck there is not looked after.
+- The index data of a model does hold its triangle count (u32 at +4). The converter guessed it: right in 566 of 567
+  models, one short in `head_fr1_base_000_m_full+hi`, whose neck then had no usable surface.
 - The body another mod gives a lead (2026-12-28, not tried in the game yet): `note_present_body` reads once a second
   which torso the ped draws and whether a body control stands off the lead's own value
   (`generated/lead_body_shapes.hpp`: 122 controls that stood still in 10411 readings of Lucia and 11959 of Jason; 15
