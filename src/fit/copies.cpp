@@ -1097,6 +1097,11 @@ void copies_early()
 std::atomic<bool> copies_parts::g_relief_news{false};
 bool copies_take_relief_news() { return g_relief_news.exchange(false); }
 
+namespace {
+bool g_reliefs_registered = false, g_reliefs_ready = false; // script thread: some were, and none is left to register
+}
+bool copies_take_reliefs_ready() { return std::exchange(g_reliefs_ready, false); }
+
 void copies_tick()
 {
     body_copies_tick();
@@ -1127,12 +1132,14 @@ void copies_tick()
         if (m < l->models.size() && register_next_file_of(*l, m))
             continue;
         if (m < l->models.size() && is_pressed_rig(l->models[m].rig)) {
-            g_relief_news.store(true, std::memory_order_relaxed);   // the preview of an open shop
-            g_lead_fit_news.store(true, std::memory_order_relaxed); // the lead, wherever the top was put on
+            g_relief_news.store(true, std::memory_order_relaxed); // the preview of an open shop
+            g_reliefs_registered = true;                          // the lead, wherever the top was put on
         }
         g_queue.pop_front();
         g_queued.erase(m);
     }
+    if (g_queue.empty() && std::exchange(g_reliefs_registered, false))
+        g_reliefs_ready = true;
     // worn styles whose copies are all there now: dressed again once (kept_styles' refit)
     for (auto it = g_worn_waiting.begin(); it != g_worn_waiting.end();) {
         const bool done = std::all_of(it->models.begin(), it->models.end(), [&](uint32_t m) {

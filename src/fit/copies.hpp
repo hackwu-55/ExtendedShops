@@ -138,10 +138,17 @@ bool copies_lead_wears_unfitted(int lead_rig, uint64_t ped_lo, uint64_t ped_hi);
 // the list to be asked for again. Game thread.
 void copies_make_reliefs(uint64_t ped_lo, uint64_t ped_hi, std::vector<uint32_t>& garments);
 // The styles the female lead wears, every tick: a pair under clothes is not on her ped's list. Game thread.
-// `in_studio`: a tattoo studio shows its tiles, whose looks leave a pair out on purpose.
-void copies_set_worn_pair(const std::vector<uint32_t>& styles, bool in_studio);
-// A shop has shown a tile of a breast piercing: the same for the clothes `ped` wears, for every kind of jewellery. Game thread.
-void copies_make_reliefs_of_worn(uint64_t ped_lo, uint64_t ped_hi);
+// `left_out`: a shop shows a tile that takes styles off, whose look lacks a pair on purpose.
+void copies_set_worn_pair(const std::vector<uint32_t>& styles, bool left_out);
+bool copies_is_breast_piercing(uint32_t kit);
+// True once after a shop has shown a tile of a breast piercing. Game thread.
+bool copies_take_piercings_offered();
+// The copies through which a breast piercing shows, for the clothes `ped` wears and every kind of jewellery. False: what the
+// ped wears cannot be read at the moment. Game thread.
+bool copies_make_reliefs_of_worn(uint64_t ped_lo, uint64_t ped_hi);
+// How many tops the figure `ped` of a shop draws otherwise than over the pair it stands for (`pair`, 0 for none), though the
+// right copy is ready. With `coll`, a copy of its look, they are named anew in it, and the pair goes in. Game thread.
+size_t copies_renew_reliefs(uint32_t coll, uint64_t ped_lo, uint64_t ped_hi, uint32_t pair);
 // The name under which `kit` shows the breast piercing on `ped`, where the ped draws it without though that copy is ready;
 // else 0. `worn`: the ped draws the garment at all by now. Game thread.
 uint32_t copies_relief_missing(uint64_t ped_lo, uint64_t ped_hi, uint32_t kit, bool& worn);
@@ -149,6 +156,8 @@ uint32_t copies_relief_missing(uint64_t ped_lo, uint64_t ped_hi, uint32_t kit, b
 bool copies_take_relief_news();
 // True once after a run fitted such pieces to a lead, or a look was built before their copies were ready. Any thread.
 bool copies_take_lead_fit_news();
+// True once after the last of the copies a breast piercing shows through was registered. Game thread.
+bool copies_take_reliefs_ready();
 // Developer research (2026-12-22: a big body's feet stand bare and flat in heels after some dressings): the player's
 // body and clothes as drawn now, the name, the ped's list entry and the state of the copies. Goes once answered.
 void copies_tell_worn_kits();

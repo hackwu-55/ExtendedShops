@@ -198,8 +198,8 @@ impl Side {
     fn meets(&self, from: &V3, triangle: &[V3; 3]) -> Option<f64> {
         meets(from, &self.out, triangle)
     }
-    /// The gap between skin and cloth over the middle and beside it, the mean of the three; None where it lies bare. The
-    /// same for every shape: whether a garment is tight does not hang on the jewellery.
+    /// The gap between skin and cloth over the middle and beside it, the mean of the three; None where it lies bare. One of
+    /// them may meet a hole of torn cloth (tank top 5C1FA708 stayed smooth, 2026-12-28). The same for every shape: whether a garment is tight does not hang on the jewellery.
     fn gap(&self, triangles: &[[V3; 3]]) -> Option<f64> {
         let gaps: Vec<f64> = [-BESIDE, 0.0, BESIDE]
             .iter()
@@ -213,7 +213,7 @@ impl Side {
                     .min_by(f64::total_cmp)
             })
             .collect();
-        (gaps.len() == 3).then(|| gaps.iter().sum::<f64>() / 3.0)
+        (gaps.len() >= 2).then(|| gaps.iter().sum::<f64>() / gaps.len() as f64)
     }
 }
 

@@ -2162,8 +2162,9 @@ bool is_piercing_under_clothes(uint32_t store, uint32_t kit)
     });
 }
 
-std::atomic<uint32_t> g_worn_pair{0};           // the pair the female lead wears (copies_set_worn_pair)
-std::atomic<bool> g_looks_may_lack_pair{false}; // no tile of a studio is open, whose looks leave a pair out on purpose
+std::atomic<uint32_t> g_worn_pair{0}; // the pair the female lead wears (copies_set_worn_pair)
+std::atomic<bool> g_looks_may_lack_pair{
+    false}; // no tile that takes styles off is open, whose look lacks a pair on purpose
 
 // The kits of the look being built, and the pair it lacks because it was copied from the lead's ped, which does not list a
 // covered one: the figure in the wardrobe's overview wore Lucia's top smooth (2026-12-28). Her looks name her own head,
@@ -2224,7 +2225,7 @@ void tell_smooth_top(uint32_t kit)
         return;
     char line[160];
     std::snprintf(line, sizeof line, "dev: copies: %08X is drawn smooth in a look: worn pair %08X, %s, her head %s",
-                  kit, pair, may_lack ? "no studio" : "a studio", head ? "in it" : "not in it");
+                  kit, pair, may_lack ? "no remove tile" : "a remove tile", head ? "in it" : "not in it");
     log_write(LogLevel::Debug, LogArea::Fit, nullptr, line);
 }
 
@@ -2963,9 +2964,11 @@ std::vector<uint32_t> with_the_worn_pair(std::vector<uint32_t> kits, int lead_ri
 }
 } // namespace
 
-void copies_set_worn_pair(const std::vector<uint32_t>& styles, bool in_studio)
+bool copies_is_breast_piercing(uint32_t kit) { return is_breast_piercing(kit); }
+
+void copies_set_worn_pair(const std::vector<uint32_t>& styles, bool left_out)
 {
-    g_looks_may_lack_pair.store(!in_studio, std::memory_order_relaxed);
+    g_looks_may_lack_pair.store(!left_out, std::memory_order_relaxed);
     const auto pair = std::find_if(styles.begin(), styles.end(), &is_breast_piercing);
     g_worn_pair.store(pair == styles.end() ? 0 : *pair, std::memory_order_relaxed);
 }
@@ -3031,15 +3034,14 @@ void copies_make_reliefs(uint64_t ped_lo, uint64_t ped_hi, std::vector<uint32_t>
     });
 }
 
-void copies_make_reliefs_of_worn(uint64_t ped_lo, uint64_t ped_hi)
+bool copies_take_piercings_offered() { return g_piercings_offered.exchange(false, std::memory_order_relaxed); }
+
+bool copies_make_reliefs_of_worn(uint64_t ped_lo, uint64_t ped_hi)
 {
-    if (!g_piercings_offered.load(std::memory_order_relaxed))
-        return;
     const EntityHandle ped{ped_lo, ped_hi};
     std::vector<uint32_t> kits, parts;
     if (!g_base || !ped.valid() || !ped_drawn_kits(ped, kits, parts))
-        return;
-    g_piercings_offered.store(false, std::memory_order_relaxed);
+        return false;
     const int body = g_lead_bodies[lead_index(1)].load(std::memory_order_relaxed);
     for (const uint32_t drawn : kits) {
         const uint32_t kit = game_kit_of_own(0, drawn);
@@ -3050,6 +3052,41 @@ void copies_make_reliefs_of_worn(uint64_t ped_lo, uint64_t ped_hi)
         for (int rig = first; rig < first + kPiercingShapes; ++rig)
             note_kit_waiting(kit, rig);
     }
+    return true;
+}
+
+size_t copies_renew_reliefs(uint32_t coll, uint64_t ped_lo, uint64_t ped_hi, uint32_t pair)
+{
+    const EntityHandle ped{ped_lo, ped_hi};
+    std::vector<uint32_t> kits, parts;
+    if (!g_base || !ped.valid() || !ped_drawn_kits(ped, kits, parts))
+        return 0;
+    std::vector<uint32_t> worn = kits;
+    std::erase_if(worn, &is_breast_piercing); // the figure can still hold the pair of the tile before
+    if (pair)
+        worn.push_back(pair);
+    const int body = g_lead_bodies[lead_index(1)].load(std::memory_order_relaxed);
+    size_t anew = 0;
+    for (const uint32_t drawn : kits) {
+        const uint32_t game = game_kit_of_own(0, drawn);
+        if (!shows_piercing(0, game))
+            continue;
+        uint32_t name = pressed_name_wanted(worn, drawn, game, 1, body);
+        for (int rig = kPressedRig; !pair && is_pressed_rig(rig); ++rig)
+            if (drawn == own_kit_hash(game, rig))
+                name = game; // drawn over a pair, and there is none
+        if (!name)
+            continue;
+        ++anew;
+        if (!coll)
+            continue;
+        const uint32_t tag = worn_tag_of(ped, drawn, game);
+        if (remove_collection_item(coll, drawn))
+            insert_kit_with_tag(coll, name, tag);
+    }
+    if (anew && coll && pair) // the copy of the ped does not hold a covered one
+        insert_kit(coll, pair);
+    return anew;
 }
 
 uint32_t copies_relief_missing(uint64_t ped_lo, uint64_t ped_hi, uint32_t kit, bool& worn)

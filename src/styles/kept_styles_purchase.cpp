@@ -435,6 +435,10 @@ uint32_t store_look_shown(uint64_t* ped_lo, uint64_t* ped_hi)
     return g_shown_coll;
 }
 
+std::atomic<uint64_t> g_shop_look_on_ms{0}; // when a shop last put a look on a ped
+
+uint64_t shop_look_put_on_ms() { return g_shop_look_on_ms.load(std::memory_order_relaxed); }
+
 EntityHandle store_ped_shown()
 {
     std::lock_guard<SafeMutex> g(g_tile_without_kit_mutex);
@@ -462,6 +466,7 @@ void note_shop_look_put_on(uint64_t ped_lo, uint64_t ped_hi, uint32_t coll)
     if (!coll)
         return;
     std::lock_guard<SafeMutex> g(g_tile_without_kit_mutex);
+    g_shop_look_on_ms.store(GetTickCount64(), std::memory_order_relaxed);
     g_shown_coll = coll;
     g_shown_ped = EntityHandle{ped_lo, ped_hi};
     // "Buy and wear" dresses the lead itself, who can be the one standing by: that is not the store's own ped

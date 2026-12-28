@@ -1288,7 +1288,7 @@ void a_late_copy_gets_its_look_within_the_same_minute()
     turns.note_word(now);
     CHECK(!turns.is_due(now));
     CHECK(turns.is_due(now += 1500));
-    turns.note_all_fitted();
+    turns.note_all_fitted(now);
     CHECK(!turns.is_due(now += 1500));
     turns.note_word(now += 52000);
     CHECK(turns.is_due(now += 1500));
@@ -1303,6 +1303,29 @@ void a_late_copy_gets_its_look_within_the_same_minute()
         }
     CHECK(looks == 6);
     CHECK(turns.is_due(now + 5000));
+}
+
+// The relief of a top came 3.3 s after its copy was there (2026-12-28)
+void a_ready_copy_gets_its_look_at_once()
+{
+    RedressTurns turns;
+    uint64_t now = 1000000;
+    turns.note_word(now); // a look with the top is being built
+    turns.note_ready(now += 700);
+    CHECK(turns.is_due(now));
+    turns.note_all_fitted(now); // that look is not on the lead yet
+    CHECK(!turns.is_due(now += 100));
+    CHECK(turns.is_due(now += 700));
+    turns.note_look(now);
+    turns.note_ready(now += 100); // not in the middle of the look just asked for
+    CHECK(!turns.is_due(now));
+    CHECK(turns.is_due(now += 1400));
+    turns.note_all_fitted(now);
+    CHECK(!turns.is_due(now += 5000));
+    turns.note_shop_closed(now);
+    turns.note_ready(now += 30);
+    CHECK(!turns.is_due(now));
+    CHECK(turns.is_due(now += 1470));
 }
 
 // Jason as Abel: the looks before the converter was done used up the turns of the minute, and the look with the new copies
@@ -5614,6 +5637,7 @@ int main()
     garments_without_colour_are_drawn_in_another_way();
     a_shoe_booked_the_plain_way_keeps_its_model();
     a_late_copy_gets_its_look_within_the_same_minute();
+    a_ready_copy_gets_its_look_at_once();
     a_look_with_new_copies_gets_its_turn();
     a_wardrobe_leaves_no_garment_out_for_the_last_stores_lead();
     a_stand_in_colour_holds_no_npc_style();

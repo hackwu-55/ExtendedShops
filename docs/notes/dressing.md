@@ -797,7 +797,11 @@ the lead stands in it after a load, it is the look put back. Whether sleepwear i
 - The ped's own list of kits (`ped_drawn_kits`) does not hold a covered pair at all: a kit with no piece in sight is not
   listed (37 kits read on Lucia and on the rack's ped, 2026-12-28). Whether one is worn is told by the mod's list of
   worn styles (`copies_set_worn_pair`); dev.4413 asked the ped, and no rack was made ahead and no preview renewed.
-  A look copied from the ped lacks the pair as well (the figure in the wardrobe's overview): it is added there.
+  A look copied from the ped lacks the pair as well (the figure in the wardrobe's overview): it is added there, but for
+  the tiles that take styles off.
+- A shop builds the looks of the tiles beside the focused one ahead, and a studio's figure wears a bikini of its own
+  (`B2613700`): looks built before the copies of it were there stayed smooth (2.7 s late at the first pair, dev.4415).
+  `FigureRelief` compares what the figure draws with the pair of its tile and puts the right copy on in place.
 - In the look a covered pair stands under its left-out name. `_REMOVE_OUTFIT_KIT_FROM_PED` asks the kit store for the kit
   first and does nothing for a name it does not know: the pair could not be taken off (dev.4399). A record with a part
   without a model was worse: the game stood still inside that call and ended itself 30 s later (dev.4406, three of three

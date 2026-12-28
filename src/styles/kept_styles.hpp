@@ -305,6 +305,7 @@ ShopperHas shopper_has(uint32_t item);
 // The ped other than the player a look went on last: at a rack the store's own. Buying and wearing puts a look on the
 // player, who would else be taken for it. Script thread.
 EntityHandle store_ped_shown();
+uint64_t shop_look_put_on_ms(); // when a shop last put a look on a ped (GetTickCount64)
 // The ped a style shop shows its previews on (not valid: none seen yet). Script thread.
 EntityHandle style_preview_ped();
 // A look of the mod's own for `who` (copied from it, the kits `off` out, `want` in), handed to the game to load; 0 when
