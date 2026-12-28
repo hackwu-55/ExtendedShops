@@ -2277,11 +2277,10 @@ uint64_t detour_fill_kit_object(uint32_t store, uint32_t kit, uint32_t part, uin
         const uint32_t game = game_kit_of_own(store & 0xFF, kit);
         if (t_look_rig > 2 || g_has_aliases.load(std::memory_order_relaxed) || is_made_for_other_lead(game, t_look_rig))
             kit = game;
+        // which shaft boots need, whether the collar's copy is there and whether a piercing is under the top is asked anew
+        else if (const uint32_t drawn_from = kit_drawn_from_special_copy(store & 0xFF, kit, t_look_rig))
+            kit = drawn_from;
     }
-    // which shaft boots need, and whether the collar's copy is there, is asked anew
-    else if (t_look && t_look_rig > 0)
-        if (const uint32_t game = kit_drawn_from_special_copy(store & 0xFF, kit, t_look_rig))
-            kit = game;
     complete_kit_for_thigh_boots(store & 0xFF, kit);
     if (t_look && part == kKitRefTag && is_npc_garment(kit))
         if (const uint32_t way = own_way_of_npc_garment(store & 0xFF, kit))
