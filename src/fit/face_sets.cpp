@@ -92,8 +92,8 @@ std::wstring own_face_file(int rig) { return faces_dir() + L"own_" + std::to_wst
 // reuses every part it has and adds the new ones. 2: the lead's own piercings fitted to the face too (12-17:
 // most piercings did nothing on Modmee's Vicki, they sat in Lucia's face shape). 3: fitted to the character's own head
 // model (12-28); a set made before is deleted at the next game start. 5: version 4 never found that model
-// (fit/kit_property.hpp)
-constexpr const char* kSetContent = "face set 5";
+// (fit/kit_property.hpp). 6: a set of version 5 could belong to the general head kit many people share (head_among)
+constexpr const char* kSetContent = "face set 6";
 // A head kit's property that names its head model (the hash of the name, docs/notes/dressing.md)
 constexpr uint32_t kHeadModelProperty = 0x4BFD27DD;
 // A set that holds only the styles fitted as they were needed: a short run ending well does not make it done
@@ -214,17 +214,9 @@ uint32_t worn_head_kit(EntityHandle ped)
     std::vector<uint32_t> kits, parts;
     if (!ped_worn_kits(ped, kits, parts))
         return 0;
-    // Another mod can put on a head of the kind only other people wear: taken for the lead's own face, its styles stayed
-    // unfitted and that person's hair was remembered as the lead's own.
-    uint32_t of_others = 0;
-    for (uint32_t kit : kits) {
-        const uint32_t category = kit_category(kit);
-        if (category == kHeadKitCategory)
-            return kit;
-        if (category == kOtherHeadKitCategory)
-            of_others = kit;
-    }
-    return of_others;
+    // Another mod can put on a general head alone: taken for the lead's own face, its styles stayed unfitted and that
+    // person's hair was remembered as the lead's own.
+    return head_among(kits, kit_category);
 }
 
 namespace {

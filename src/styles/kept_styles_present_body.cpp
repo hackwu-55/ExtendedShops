@@ -31,13 +31,10 @@ bool read_body_worn(EntityHandle ped, int lead_rig, BodySeen& seen, int& moved)
     if (!ped_worn_kits(ped, kits, parts) || !ped_body_controls(ped, controls))
         return false; // the ped is still being built
     uint32_t torso = 0;
-    for (uint32_t kit : kits) {
-        const uint32_t category = kit_category(kit);
-        if (category == kTorsoCategory)
+    for (uint32_t kit : kits)
+        if (kit_category(kit) == kTorsoCategory)
             torso = kit;
-        else if (category == kHeadKitCategory || (category == kOtherHeadKitCategory && !seen.head))
-            seen.head = kit;
-    }
+    seen.head = head_among(kits, kit_category);
     if (!torso || !seen.head)
         return false;
     seen.mesh = copies_fit_body_of_kit(torso);

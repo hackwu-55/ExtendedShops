@@ -2732,6 +2732,20 @@ void played_body_comes_from_the_lead_or_the_ped()
     CHECK(body_of_model(0x12345678u) == kNoBody && body_of_model(0, 1) == kNoBody);
 }
 
+// A head kit many people share is worn beside a person's own one, in any order: taken for the person's face, Shanese,
+// Raina and Vicki would have shared one set of fitted styles
+void a_persons_own_head_goes_before_the_general_one()
+{
+    constexpr uint32_t kGeneral = 0xADB206B7u, kVicki = 0xE76EE9CCu, kEyes = 0x9B098D4Eu;
+    const auto category = [](uint32_t kit) {
+        return kit == kGeneral ? kOtherHeadKitCategory : kit == kVicki ? kHeadKitCategory : 0xEA24B45Eu;
+    };
+    CHECK(head_among({kEyes, kVicki, kGeneral}, category) == kVicki);
+    CHECK(head_among({kGeneral, kVicki, kEyes}, category) == kVicki);
+    CHECK(head_among({kEyes, kGeneral}, category) == kGeneral); // people without an own one
+    CHECK(head_among({kEyes}, category) == 0 && head_among({}, category) == 0);
+}
+
 // Mandy's ReLove and Protagonist Swap ("Body: theirs") build a lead from another character's model
 void a_model_in_a_leads_place_counts_as_the_lead()
 {
@@ -5698,6 +5712,7 @@ int main()
     pieces_on_the_face_are_told_by_their_model();
     body_fit_crash_tells_a_converted_file_from_elsewhere();
     played_body_comes_from_the_lead_or_the_ped();
+    a_persons_own_head_goes_before_the_general_one();
     a_model_in_a_leads_place_counts_as_the_lead();
     mod_api_answers_and_hands_over_after_a_reload();
     play_as_picks_round_trip();
