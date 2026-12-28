@@ -30,6 +30,7 @@
 #include "game/mod_files.hpp"
 #include "game/other_mods.hpp"
 #include "game/ped_ground_height.hpp"
+#include "game/ped_walk_set.hpp"
 #include "game/save_data.hpp"
 #include "styles/body_compare.hpp"
 #include "game/saved_state.hpp"
@@ -44,6 +45,7 @@
 #include "styles/play_as_rows.hpp"
 #include "styles/played_character.hpp"
 #include "styles/portrait_refresh.hpp"
+#include "styles/walk_styles.hpp"
 #include "ui/overlay_toast.hpp"
 
 #include <algorithm>
@@ -498,6 +500,29 @@ void write_size(EntityHandle ped, float size, const Played& p)
              height, p.name.c_str());
 }
 
+// The lead stands, walks and runs as the character does, or as itself again. With Lucia's arms the hands of a very big
+// woman were in her hips (2026-12-28). A ped made anew by the game has the lead's way again, and is dressed anew too.
+void walk_as(EntityHandle ped, uint32_t style, const std::string& who)
+{
+    if (!style)
+        return; // nobody of the lists
+    WalkSet set;
+    const bool read = read_walk_set(ped, set);
+    const uint32_t give = read ? walk_set_to_give(set.given, style) : 0;
+    if (!read || (give && !give_walk_set(ped, give)))
+        warn(LogArea::Styles, "STYL-W33", "play as: the walk %08X of %s was not set", style, who.c_str());
+    else if (give)
+        log("play as: walks as %s (set %08X, was %08X)", who.c_str(), give, set.given);
+    else if (set.given != style)
+        log("play as: keeps the walk %08X the game gave it, not that of %s", set.given, who.c_str());
+}
+
+void walk_as_itself(EntityHandle ped, uint32_t model)
+{
+    const bool lucia = lead_of_model(model) == Lead::Lucia;
+    walk_as(ped, lucia ? kLuciaWalkStyle : kJasonWalkStyle, "itself");
+}
+
 // The lead that has its own height for the length of a scene (play_as_hold_own_height), 0: none. Whatever writes the
 // height of the played lead asks here: a dressing in the middle of the scene put the character's back (2026-12-28).
 uint32_t g_own_height_model = 0;
@@ -566,6 +591,7 @@ void settle_look(EntityHandle ped, uint32_t model)
         moved_controls(model).clear();
         if (p.has_size)
             write_size(ped, p.own_size, p);
+        walk_as_itself(ped, model);
         copies_set_lead_body(lead_rig_of(model), 0, 0);
         copies_set_lead_aliases({}, false, lead_rig_of(model));
         log("play as: the lead of model %08X is itself again (was %s)", model, p.name.c_str());
@@ -586,6 +612,7 @@ void settle_look(EntityHandle ped, uint32_t model)
             set_ped_body_controls(ped, p.own_controls);
         if (p.has_size)
             write_size(ped, p.own_size, p);
+        walk_as_itself(ped, model);
         return;
     }
     if (!look_of(model).drawn)
@@ -599,6 +626,7 @@ void settle_look(EntityHandle ped, uint32_t model)
     log("play as: %d of %zu body controls of %s written to the lead", written, p.controls.size(), p.name.c_str());
     if (p.has_size)
         write_size(ped, height_now(ped, p), p);
+    walk_as(ped, walk_style_of(p.character), p.name);
     if (p.fit_body && !p.tried_on) // whoever is only looked at gets the copies there are, no run of the converter
         copies_fit_clothes_for_body(ped, p.fit_body, p.name);
 }
@@ -1779,6 +1807,7 @@ void settle_companion()
         return;
     log("play as: %s stands by: height and stance follow", p->name.c_str());
     write_size(g_companion, p->size, *p);
+    walk_as(g_companion, walk_style_of(p->character), p->name);
 }
 
 // Up to 1.3.3 the lead standing by often kept its own height, because the place it stands by was looked for and missed:

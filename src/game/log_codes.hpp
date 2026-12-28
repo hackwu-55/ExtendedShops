@@ -163,6 +163,8 @@ inline constexpr LogCode kLogCodes[] = {
     {"STYL-W32",
      "the place that holds how high a played character stands was not found: it stands at the lead's height",
      "the ped had no physics yet, or another game version", "styles/kept_styles_play_as.cpp"},
+    {"STYL-W33", "the walk of a played character could not be set: it walks as the lead", "another game version",
+     "styles/kept_styles_play_as.cpp"},
     {"RAND-W01", "the random look's face camera could not be made", "the game refused a scripted camera",
      "styles/kept_styles_face_camera.cpp"},
     {"RAND-W02", "the clothes could not be saved: nothing was taken off for underwear", "the outfit was not readable",

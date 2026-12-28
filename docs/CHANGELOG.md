@@ -60,6 +60,7 @@ entry of their own: what they change waits under [Unreleased] for the next relea
   them. Leave the row or close the menu and you are back to who you were. Not over the pause menu, where the game
   stands still.</i></sub>
   </details>
+- You stand, walk and run the way the character you play as does
 - Playing as another character starts much faster: the look no longer takes about eight seconds
 - Clothes are fitted to characters with a very large body too
 - Fixed outfits picked in the wardrobe staying unfitted for up to a minute while playing as someone
@@ -163,6 +164,7 @@ entry of their own: what they change waits under [Unreleased] for the next relea
     </details>
   - Fixed shirts and jackets being drawn into the fold under the breast on characters with a bigger body
   - Fixed collars and neck bands sinking into the neck of characters with a bigger body
+  - Fixed shirts showing through jackets at the armpit on characters with a bigger body
   - Fixed long hair going through the neck and back of characters with a bigger body
   - <details><summary>Fixed the message "VISE is too old" when VISE is up to date but cannot store the character in saves</summary>
     <sub><i>It now says so. On native runners such as Tequila an update to VISE 1.2.0 can fix it.</i></sub>

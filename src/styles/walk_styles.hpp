@@ -15,4 +15,10 @@ namespace extshops {
 // Who has no style of its own walks like the game's ordinary women and men. 0: not a character of the Play as lists.
 uint32_t walk_style_of(uint64_t character);
 
+constexpr uint32_t kLuciaWalkStyle = 0x2FE5AF54u, kJasonWalkStyle = 0x257E5BACu; // nobody else has these
+
+// What a ped that has the set `given` is to get so that it walks as `wanted`; 0: nothing to do. Only a set that some
+// character or lead has gives way (or none): any other is the game's own for the moment, somebody hurt or drunk.
+uint32_t walk_set_to_give(uint32_t given, uint32_t wanted);
+
 } // namespace extshops

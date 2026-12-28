@@ -193,7 +193,7 @@ fn is_footwear(model: &str) -> bool {
 
 // Raised with every change of what the converter writes (the mod and the copies' names follow it). What changed
 // when is in the commits.
-const CONVERTER_BUILD: u32 = 1337;
+const CONVERTER_BUILD: u32 = 1339;
 // 1.2.2-dev.2091 (fit styles on demand, nobody waits at the start): a full run stops while the player is in a
 // shop menu or when the mod wants a style fitted while the strand pass runs, with this exit code; started again it goes
 // on where it stopped (journal, convert_running.txt). Meanwhile short runs fit the styles the player wears or looks at.
@@ -1664,6 +1664,10 @@ fn piece_of_other_lead(
             OtherLead::Feet(feet) => feet.fit(d, virt)?,
             OtherLead::Torso(torso) => torso.fit(d, virt)?,
         };
+        // a top takes the skin of the body it ends on, a shoe stays on the bones of the foot
+        if let (Some((bones, target)), OtherLead::Torso(_)) = (then, by) {
+            reskin::reskin(d, virt, target, bones, reskin::Kind::Cloth)?;
+        }
         let further = match then {
             Some((_, reskin::Target::Other(shift))) => {
                 let further = reskin::shift(d, *virt, shift)?;
@@ -1674,10 +1678,6 @@ fn piece_of_other_lead(
             }
             _ => 0.0,
         };
-        // a top takes the skin of the body it ends on, a shoe stays on the bones of the foot
-        if let (Some((bones, target)), OtherLead::Torso(_)) = (then, by) {
-            reskin::reskin(d, virt, target, bones, reskin::Kind::Cloth)?;
-        }
         Ok(format!(
             "onto the other lead, moved up to {:.1} mm and {:.1} mm further, {rep:?}",
             far * 1000.0,
@@ -2845,19 +2845,6 @@ fn run() -> Result<()> {
                     {
                         kind = Some(reskin::Kind::Cloth);
                     }
-                    let far = match by {
-                        reskin::Target::Other(shift) if is_body_piercing(model) => {
-                            reskin::shift_pieces(&mut d, virt, shift)?
-                        }
-                        reskin::Target::Other(shift) => reskin::shift(&mut d, virt, shift)?,
-                        reskin::Target::Same(_) => {
-                            ensure!(
-                                kind.is_some(),
-                                "hangs on the body's bones alone, follows its shape as it is"
-                            );
-                            0.0
-                        }
-                    };
                     let rep = if let Some(kind) = kind {
                         let rep = reskin::reskin(&mut d, &mut virt, by, bones, kind)?;
                         // a boot on a big body was moved to it at least
@@ -2870,6 +2857,19 @@ fn run() -> Result<()> {
                         rep
                     } else {
                         reskin::Report::default()
+                    };
+                    let far = match by {
+                        reskin::Target::Other(shift) if is_body_piercing(model) => {
+                            reskin::shift_pieces(&mut d, virt, shift)?
+                        }
+                        reskin::Target::Other(shift) => reskin::shift(&mut d, virt, shift)?,
+                        reskin::Target::Same(_) => {
+                            ensure!(
+                                kind.is_some(),
+                                "hangs on the body's bones alone, follows its shape as it is"
+                            );
+                            0.0
+                        }
                     };
                     let (names, _) = copies::patch_name(&mut d, model, &copy);
                     ensure!(names > 0, "the model's own name was not found in its file");
