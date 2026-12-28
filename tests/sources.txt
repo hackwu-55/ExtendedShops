@@ -66,3 +66,4 @@ src/fit/boot_layers.cpp
 src/fit/tight_shirt_sleeves.cpp
 src/fit/collar_zones.cpp
 src/ui/wine_window.cpp
+src/styles/walk_styles.cpp

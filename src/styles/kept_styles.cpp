@@ -921,6 +921,7 @@ void kept_styles_tick(const vise::Host& host, double dt)
     saved_outfits_tick(g_in_loading);
     play_as_body_check_tick(host, current_player_ped(), g_player_model.load(), g_in_loading);
     contact_test_tick(host, current_player_ped(), g_player_model.load(), g_in_loading);
+    walk_style_test_tick(host, current_player_ped(), g_player_model.load(), g_in_loading);
     tick_step("met characters");
     met_characters_tick(current_player_ped(), g_in_loading);
     book_next_style();
