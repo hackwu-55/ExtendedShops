@@ -18,12 +18,12 @@ const MIDDLE: V3 = [0.1089, -0.1271, 0.2580];
 const OUT: V3 = [0.452, -0.887, 0.095];
 /// The relief: how high it stands, the radius of a bead's bump, how far a bar's two beads lie from its middle and the
 /// radius of a ring; a ring's own bump is narrower and lower than its bead.
-const HEIGHT: f64 = 0.0024;
-const BEAD: f64 = 0.0058;
+const HEIGHT: f64 = 0.0040;
+const BEAD: f64 = 0.0062;
 const HALF_BAR: f64 = 0.0080;
 const RING: f64 = 0.0066;
-const RING_WIDTH: f64 = 0.0036;
-const RING_SHARE: f64 = 0.7;
+const RING_WIDTH: f64 = 0.0040;
+const RING_SHARE: f64 = 0.75;
 /// Where the jewellery's middle lies from MIDDLE, towards the breastbone and up: bars, and rings, which hang.
 const BAR_AT: [f64; 2] = [0.0020, 0.0025];
 const RING_AT: [f64; 2] = [0.0023, -0.0010];
@@ -188,7 +188,7 @@ impl Side {
             return ring.max(bump(u.hypot(v + RING), 0.8 * BEAD));
         }
         let beads = bump((u.abs() - HALF_BAR).hypot(v), BEAD);
-        let bar = 0.38 * bump((u.abs() - HALF_BAR).max(0.0).hypot(v), 0.9 * BEAD);
+        let bar = 0.45 * bump((u.abs() - HALF_BAR).max(0.0).hypot(v), 0.9 * BEAD);
         beads.max(bar)
     }
     /// Where the line out of the skin through `from` meets a triangle, as the distance from `from`.
