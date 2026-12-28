@@ -90,6 +90,7 @@ void reliefs_tick()
 {
     using namespace kept_styles_parts;
     static RackReliefs rack;
+    copies_set_worn_pair(kept_styles_active_of_model(kLuciaModel));
     // each step that can end this one (dev.4413: nothing told why no rack was made ahead)
     static std::tuple<uint32_t, bool, bool, uint32_t> told;
     if (const auto now =

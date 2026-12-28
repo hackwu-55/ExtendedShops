@@ -2908,17 +2908,39 @@ bool is_name_for_other_mesh(uint32_t drawn, uint32_t game)
 
 } // namespace
 
+namespace {
+std::atomic<uint32_t> g_worn_pair{0}; // copies_set_worn_pair
+
+// What the female lead on this ped draws and the pair under it: the game takes a kit with no piece in sight off the ped's
+// list, so a covered pair is not among the drawn ones (37 kits read, none of them the pair, 2026-12-28).
+std::vector<uint32_t> with_the_worn_pair(std::vector<uint32_t> kits, int lead_rig)
+{
+    const uint32_t pair = lead_rig == 1 ? g_worn_pair.load(std::memory_order_relaxed) : 0;
+    if (pair && std::none_of(kits.begin(), kits.end(), &is_breast_piercing))
+        kits.push_back(pair);
+    return kits;
+}
+} // namespace
+
+void copies_set_worn_pair(const std::vector<uint32_t>& styles)
+{
+    const auto pair = std::find_if(styles.begin(), styles.end(), &is_breast_piercing);
+    g_worn_pair.store(pair == styles.end() ? 0 : *pair, std::memory_order_relaxed);
+}
+
 bool copies_lead_wears_unfitted(int lead_rig, uint64_t ped_lo, uint64_t ped_hi)
 {
     const EntityHandle ped{ped_lo, ped_hi};
     std::vector<uint32_t> kits, parts;
     const int body = g_lead_bodies[lead_index(lead_rig)].load(std::memory_order_relaxed);
-    return g_base && ped.valid() && ped_drawn_kits(ped, kits, parts) &&
-           std::any_of(kits.begin(), kits.end(), [&](uint32_t kit) {
-               const uint32_t own_of = copies_game_kit_of(kit);
-               return (is_made_for_other_lead(kit, lead_rig) && has_body_copy(kit, lead_rig)) ||
-                      pressed_name_wanted(kits, kit, own_of ? own_of : kit, lead_rig, body);
-           });
+    if (!g_base || !ped.valid() || !ped_drawn_kits(ped, kits, parts))
+        return false;
+    const std::vector<uint32_t> worn = with_the_worn_pair(kits, lead_rig);
+    return std::any_of(kits.begin(), kits.end(), [&](uint32_t kit) {
+        const uint32_t own_of = copies_game_kit_of(kit);
+        return (is_made_for_other_lead(kit, lead_rig) && has_body_copy(kit, lead_rig)) ||
+               pressed_name_wanted(worn, kit, own_of ? own_of : kit, lead_rig, body);
+    });
 }
 
 namespace {
@@ -2948,6 +2970,7 @@ void copies_make_reliefs(uint64_t ped_lo, uint64_t ped_hi, std::vector<uint32_t>
     std::vector<uint32_t> kits, parts;
     if (!g_base || !ped.valid() || !ped_drawn_kits(ped, kits, parts) || kits.empty())
         return; // cannot be read at the moment: asked for again
+    kits = with_the_worn_pair(std::move(kits), 1);
     tell_kits_for_relief("the lead", ped_lo, kits);
     const std::optional<PiercingShape> shape = shape_worn(0, kits);
     if (!shape) {
@@ -2994,6 +3017,7 @@ uint32_t copies_relief_missing(uint64_t ped_lo, uint64_t ped_hi, uint32_t kit, b
     worn = false;
     if (!g_base || !ped.valid() || !ped_drawn_kits(ped, kits, parts))
         return 0;
+    kits = with_the_worn_pair(std::move(kits), 1);
     tell_kits_for_relief("the preview", ped_lo, kits);
     const auto drawn =
         std::find_if(kits.begin(), kits.end(), [&](uint32_t k) { return k == kit || game_kit_of_own(0, k) == kit; });
@@ -3009,6 +3033,7 @@ size_t copies_ask_clothes_anew(uint32_t coll, int lead_rig, uint64_t ped_lo, uin
     std::vector<uint32_t> kits, parts;
     if (!coll || !g_base || !ped.valid() || !ped_drawn_kits(ped, kits, parts))
         return 0;
+    const std::vector<uint32_t> worn = with_the_worn_pair(kits, lead_rig);
     g_look_round.fetch_add(1, std::memory_order_relaxed);
     size_t anew = 0;
     std::string names;
@@ -3026,7 +3051,7 @@ size_t copies_ask_clothes_anew(uint32_t coll, int lead_rig, uint64_t ped_lo, uin
                 continue;
         } else if (!body && drawn == game && is_made_for_other_lead(game, lead_rig) && has_body_copy(game, lead_rig)) {
             name = own_kit_hash(game, lead_rig);
-        } else if (const uint32_t pressed = pressed_name(kits, game, lead_rig, body)) {
+        } else if (const uint32_t pressed = pressed_name(worn, game, lead_rig, body)) {
             // Drawn so already: left alone. Asked for as the body's plain copy it waited for one no look shows, and the
             // lead was dressed once more for it (2026-12-28).
             if (pressed == drawn)

@@ -771,7 +771,10 @@ the lead stands in it after a load, it is the look put back. Whether sleepwear i
 - A look that holds a garment over them leaves them out (`fit/piercing_cover.hpp`). What covers is told by the garment's
   layer (bras, dresses, swimsuits, tight shirts, T-shirts) or by the skin it hides on the trunk: bits 235 and 242 on the
   female body, 18 and 20 on the male one.
-- On the ped a covered pair stands under its left-out name. `_REMOVE_OUTFIT_KIT_FROM_PED` asks the kit store for the kit
+- The ped's own list of kits (`ped_drawn_kits`) does not hold a covered pair at all: a kit with no piece in sight is not
+  listed (37 kits read on Lucia and on the rack's ped, 2026-12-28). Whether one is worn is told by the mod's list of
+  worn styles (`copies_set_worn_pair`); dev.4413 asked the ped, and no rack was made ahead and no preview renewed.
+- In the look a covered pair stands under its left-out name. `_REMOVE_OUTFIT_KIT_FROM_PED` asks the kit store for the kit
   first and does nothing for a name it does not know: the pair could not be taken off (dev.4399). A record with a part
   without a model was worse: the game stood still inside that call and ended itself 30 s later (dev.4406, three of three
   starts; the last lookup before was the covered name). So the record keeps the model, and its part hides every piece
