@@ -29,7 +29,8 @@ struct SaveData {
     uint64_t generation = 0; // another one each time the game loads a story save
     std::string payload;
     bool load_seen = false; // a load was seen since the game started (else the state says nothing about a save)
-    bool new_story = false; // not a load: a new story was begun, nothing of the save before belongs to it
+    bool saves_out_of_reach = false; // Missing: VISE has the calls, but not the save functions of this runner
+    bool new_story = false;          // not a load: a new story was begun, nothing of the save before belongs to it
 };
 
 // The mod's blobs in a save. The names stay: saves hold them.
