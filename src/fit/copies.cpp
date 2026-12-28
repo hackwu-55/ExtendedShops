@@ -1077,6 +1077,14 @@ void copies_early()
                  (failed ? ", " + std::to_string(failed) + " could not be" : ""));
 }
 
+bool copies_parts::copies_being_registered()
+{
+    if (any_kits_waiting())
+        return true;
+    std::lock_guard<SafeMutex> g(g_register_mutex);
+    return !g_queue.empty();
+}
+
 std::atomic<bool> copies_parts::g_relief_news{false};
 bool copies_take_relief_news() { return g_relief_news.exchange(false); }
 

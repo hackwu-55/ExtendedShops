@@ -90,6 +90,13 @@ void reliefs_tick()
 {
     using namespace kept_styles_parts;
     static RackReliefs rack;
+    // each step that can end this one (dev.4413: nothing told why no rack was made ahead)
+    static std::tuple<uint32_t, bool, bool, uint32_t> told;
+    if (const auto now =
+            std::make_tuple(rack_lead_model(), shop_menu_open(), rack_leads_ped().valid(), rack_list_asks());
+        std::exchange(told, now) != now)
+        log("dev: reliefs: lead %08X, menu %d, the rack's ped known %d, lists asked %u", std::get<0>(now),
+            int(std::get<1>(now)), int(std::get<2>(now)), std::get<3>(now));
     if (!is_lucia_model(rack_lead_model()))
         return;
     const EntityHandle played = current_player_ped(), served = rack_leads_ped();

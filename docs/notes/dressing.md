@@ -776,12 +776,12 @@ the lead stands in it after a load, it is the look put back. Whether sleepwear i
   without a model was worse: the game stood still inside that call and ended itself 30 s later (dev.4406, three of three
   starts; the last lookup before was the covered name). So the record keeps the model, and its part hides every piece
   (`fit/body_piercings.cpp`).
-- A tight top of Lucia shows them as a relief: esconvert 1335 (body fit 23) makes a second copy of it, one for each kind of
+- A tight top of Lucia shows them as a relief: esconvert 1336 (body fit 23) makes a second copy of it, one for each kind of
   jewellery: `pr` a bar, `pu` an upright bar, `po` a ring (`shape_of_piercing`). The digit is the body: 1 the garment as
   the game has it, 2 drawn on the body's skin (`fr1`, other breast sizes), 3 the big body (`fb1`), 4 XXL (`fo1`). The
   relief is pressed on Lucia's body and goes to the other one with the cloth: 2 to 3 mm beside the jewellery there.
-- A bra gets one up to 8.5 mm from the skin, a top up to 7.5 mm, and none when it hangs loose at the waist (more than
-  16 mm): the slim polo stays smooth. Under a hoodie or closed jacket all stays smooth.
+- A bra gets one up to 8.5 mm from the skin, a top up to 10 mm, and none when it hangs loose at the waist (more than
+  16 mm, a tank top 25.5): the slim polo stays smooth. Under a hoodie or closed jacket all stays smooth.
 - A copy took 5 s until 2026-12-28, nearly all of it the converter's start (looking up every kit's model). Now 0.7 s for
   one top and 1.4 s for thirty, so an opened rack has all its tops made at once (`kept_styles_relief.cpp`).
 - The store builds the looks of the tiles beside the focused one ahead. A top whose copy came after that stood there smooth

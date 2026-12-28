@@ -40,7 +40,7 @@ struct BodyRun {
     int body = 0;                                // kOverTightRig: boots over tight trousers, all widths
     bool quiet = false;                          // nothing is said to the player
     std::vector<std::pair<uint64_t, int>> asked; // models, each for a rig
-    std::vector<std::pair<uint32_t, int>> kits;  // of a quiet run, each for a rig: registered as soon as it ends
+    std::vector<std::pair<uint32_t, int>> kits;  // each for a rig: registered as soon as it ends
     std::string name;                            // the character, for the notices
 };
 BodyRun g_run;                              // game thread
@@ -401,7 +401,12 @@ int copies_fit_body_of_kit(uint32_t kit)
     return 0;
 }
 
-bool copies_take_body_fit_ended() { return g_fit_ended.exchange(false); }
+// Not before the new copies are registered: a look built sooner drew the game's models once more and was built again for
+// each of them (Bailey three times, Raina four, 2026-12-28).
+bool copies_take_body_fit_ended()
+{
+    return g_fit_ended.load(std::memory_order_relaxed) && !copies_being_registered() && g_fit_ended.exchange(false);
+}
 bool copies_take_lead_fit_news() { return g_lead_fit_news.exchange(false); }
 // The lead's own body type numbers its zones as the garments expect: it needs no map.
 bool copies_body_zones_known(int body) { return !is_other_mesh_rig(body) || body_zone_map_known(body); }
@@ -452,6 +457,9 @@ bool copies_fit_kits_for_body(const std::vector<uint32_t>& kits, int body, const
     zones_asked[body] = zones_asked[body] || want_zones;
     g_run.body = body;
     g_run.quiet = false;
+    g_run.kits.clear();
+    for (const uint32_t kit : kits)
+        g_run.kits.emplace_back(kit, body);
     g_run.name = name;
     copies_log("fitting " + std::to_string(wanted.size()) + " garment models to the " + body_word(body) + " body");
     overlay_busy(kProgressKey, tr("Fitting clothes for {name}", {{"name", name}}), tr("You can keep playing"));

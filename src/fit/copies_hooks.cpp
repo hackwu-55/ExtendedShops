@@ -2596,6 +2596,12 @@ void note_kit_waiting(uint32_t kit, int rig)
         g_waiting.push_back(k);
 }
 
+bool any_kits_waiting()
+{
+    std::lock_guard<SafeMutex> g(g_waiting_mutex);
+    return !g_waiting.empty();
+}
+
 std::vector<std::pair<uint32_t, int>> take_kits_waiting()
 {
     std::lock_guard<SafeMutex> g(g_waiting_mutex);
@@ -2879,18 +2885,22 @@ bool has_body_copy(uint32_t game, int body)
 // The rig whose copies draw a garment on the lead of `lead_rig`, who plays with the body `body` (0: their own)
 int garment_rig(uint32_t game, int lead_rig, int body) { return body ? body : rig_that_draws(game, lead_rig); }
 
-// The name of a worn top's copy through which a worn breast piercing shows, once that copy is there; 0: none, or it is
-// drawn already.
-uint32_t pressed_name_wanted(const std::vector<uint32_t>& worn, uint32_t drawn, uint32_t game, int lead_rig, int body)
+// The name of a worn top's copy through which a worn breast piercing shows, once that copy is there; 0: none.
+uint32_t pressed_name(const std::vector<uint32_t>& worn, uint32_t game, int lead_rig, int body)
 {
     if (lead_rig != 1 || std::none_of(worn.begin(), worn.end(), &is_breast_piercing) || !shows_piercing(0, game))
         return 0;
     const std::optional<PiercingShape> shape = shape_that_shows(0, worn);
     const int rig = shape ? rig_over_piercing(garment_rig(game, lead_rig, body), *shape) : 0;
     const CopyList* const list = list_now();
-    if (!rig || !list || !has_ready_copy(*list, game, rig) || drawn == own_kit_hash(game, rig))
-        return 0;
-    return own_kit_hash(game, rig);
+    return rig && list && has_ready_copy(*list, game, rig) ? own_kit_hash(game, rig) : 0;
+}
+
+// The same while the garment is still drawn under another name; 0: drawn already
+uint32_t pressed_name_wanted(const std::vector<uint32_t>& worn, uint32_t drawn, uint32_t game, int lead_rig, int body)
+{
+    const uint32_t name = pressed_name(worn, game, lead_rig, body);
+    return name == drawn ? 0 : name;
 }
 
 // Whether a look names the game's kit `game` as the own kit of a body with another mesh than the leads'
@@ -2942,9 +2952,10 @@ void copies_make_reliefs(uint64_t ped_lo, uint64_t ped_hi, std::vector<uint32_t>
 {
     const EntityHandle ped{ped_lo, ped_hi};
     std::vector<uint32_t> kits, parts;
-    const std::optional<PiercingShape> shape =
-        g_base && ped.valid() && ped_drawn_kits(ped, kits, parts) ? shape_worn(0, kits) : std::nullopt;
+    if (!g_base || !ped.valid() || !ped_drawn_kits(ped, kits, parts) || kits.empty())
+        return; // cannot be read at the moment: asked for again
     tell_kits_for_relief("the lead", ped_lo, kits);
+    const std::optional<PiercingShape> shape = shape_worn(0, kits);
     if (!shape) {
         garments.clear();
         return;
@@ -3021,7 +3032,11 @@ size_t copies_ask_clothes_anew(uint32_t coll, int lead_rig, uint64_t ped_lo, uin
                 continue;
         } else if (!body && drawn == game && is_made_for_other_lead(game, lead_rig) && has_body_copy(game, lead_rig)) {
             name = own_kit_hash(game, lead_rig);
-        } else if (const uint32_t pressed = pressed_name_wanted(kits, drawn, game, lead_rig, body)) {
+        } else if (const uint32_t pressed = pressed_name(kits, game, lead_rig, body)) {
+            // Drawn so already: left alone. Asked for as the body's plain copy it waited for one no look shows, and the
+            // lead was dressed once more for it (2026-12-28).
+            if (pressed == drawn)
+                continue;
             name = pressed;
         } else if (big_name || (body && has_body_copy(game, body))) {
             name = big_name ? game : own_kit_hash(game, body);

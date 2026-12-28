@@ -1462,7 +1462,10 @@ bool dress_once_things_are_quiet(EntityHandle ped, uint32_t model)
         g_state = Dress::Idle;
         const bool after_load = g_after_load;
         g_after_load = false;
-        g_dress_why = after_load ? "after-load" : nullptr;
+        if (!after_load)
+            g_dress_why = nullptr;
+        else if (!g_dress_why)
+            g_dress_why = "after-load";
         start_dressing(ped, model, after_load);
         return true;
     }

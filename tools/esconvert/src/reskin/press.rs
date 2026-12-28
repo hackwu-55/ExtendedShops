@@ -35,13 +35,16 @@ const BESIDE: f64 = 0.0068;
 const FINE_EDGE: f64 = 0.0016;
 /// Cloth up to the first distance from the skin shows the whole relief, cloth from the second on shows none. A bra (no
 /// cloth BELOW the breasts) is padded and still lies on the skin. A sports swimsuit has 5.7 mm, a slim polo 7.2.
-const TOP_LIMITS: [f64; 2] = [0.0045, 0.0075];
+const TOP_LIMITS: [f64; 2] = [0.0050, 0.0100];
 const BRA_LIMITS: [f64; 2] = [0.0045, 0.0085];
 /// The skin below the breasts and at the waist, seen from the front. A top farther than LOOSE_WAIST from the skin there
 /// is a loose one that only touches the breasts (a slim polo has 25 mm, a dress or tank top 10).
 const BELOW: V3 = [0.05, -0.128, 0.15];
 const WAIST: V3 = [0.10, -0.0854, 0.06];
 const LOOSE_WAIST: f64 = 0.016;
+/// Tank tops are thin and lie on the breasts also where they fall straight below (19 to 25 mm at the waist, 0 to 6 at the
+/// breasts; measured on 9 of them, 2026-12-28).
+const LOOSE_TANK_TOP: f64 = 0.0255;
 /// What a meshlet holds at most.
 const MOST_IN_MESHLET: usize = 128;
 /// Data up to this size does not cross a multiple of it in the physical block.
@@ -220,11 +223,20 @@ fn share_of_gap(gap: f64, [tight, loose]: [f64; 2]) -> f64 {
     1.0 - t * t * (3.0 - 2.0 * t)
 }
 
+/// How far from the skin a garment may be at the waist to count as a tight one, by its model's name
+pub fn loose_waist_of(model: &str) -> f64 {
+    if model.contains("tanktop") {
+        LOOSE_TANK_TOP
+    } else {
+        LOOSE_WAIST
+    }
+}
+
 /// How much of the relief a garment shows whose cloth has this gap over the breasts.
-fn share_of(gap: f64, triangles: &[[V3; 3]]) -> f64 {
+fn share_of(gap: f64, triangles: &[[V3; 3]], loose_waist: f64) -> f64 {
     if in_front(&BELOW, triangles).is_none() {
         share_of_gap(gap, BRA_LIMITS)
-    } else if in_front(&WAIST, triangles).is_some_and(|w| w > LOOSE_WAIST) {
+    } else if in_front(&WAIST, triangles).is_some_and(|w| w > loose_waist) {
         0.0
     } else {
         share_of_gap(gap, TOP_LIMITS)
@@ -858,7 +870,7 @@ fn skin_between(a: &[(usize, u8)], b: &[(usize, u8)], most: usize) -> Vec<(usize
 /// Lets a breast piercing show through a top. Returns the gap between skin and cloth and the height of the relief in
 /// metres; an error for a garment that does not lie on the skin there. What is farther away than the file's nearest
 /// detail level stays as it is: the relief cannot be seen from there.
-pub fn press(d: &mut Vec<u8>, virt: usize, shape: Shape) -> Result<(f64, f64)> {
+pub fn press(d: &mut Vec<u8>, virt: usize, shape: Shape, loose_waist: f64) -> Result<(f64, f64)> {
     let streams = nearest_level(d, virt)?;
     let mut mesh = Mesh::default();
     let mut meshlets = Vec::new();
@@ -890,7 +902,7 @@ pub fn press(d: &mut Vec<u8>, virt: usize, shape: Shape) -> Result<(f64, f64)> {
     let gaps: Vec<f64> = sides.iter().filter_map(|s| s.gap(&surface)).collect();
     ensure!(gaps.len() == 2, "it does not lie over both sides");
     let gap = (gaps[0] + gaps[1]) / 2.0;
-    let height = HEIGHT * share_of(gap, &surface);
+    let height = HEIGHT * share_of(gap, &surface, loose_waist);
     ensure!(
         height > 0.1 * HEIGHT,
         "it lies loose, {:.1} mm from the skin, {:.1} at the waist",
@@ -1072,10 +1084,18 @@ mod tests {
                 [(-1.0, to), (1.0, to), (1.0, 1.0), (-1.0, 1.0)].map(|p| [p.0, y, p.1]);
             vec![[a, b, c], [a, c, d]]
         };
-        assert_eq!(share_of(0.003, &wall(0.050, 0.0)), 0.0); // touches the breasts, loose at the waist
-        assert_eq!(share_of(0.003, &wall(0.050, 0.1)), 1.0); // ends above the waist
-        assert_eq!(share_of(0.0076, &wall(0.050, 0.1)), 0.0);
-        assert!(share_of(0.0048, &wall(0.050, 0.2)) > 0.9); // a bra
+        assert_eq!(share_of(0.003, &wall(0.050, 0.0), LOOSE_WAIST), 0.0); // touches the breasts, loose at the waist
+        assert_eq!(
+            share_of(
+                0.003,
+                &wall(0.021, 0.0),
+                loose_waist_of("tanktopsports_fr1_000")
+            ),
+            1.0
+        );
+        assert_eq!(share_of(0.003, &wall(0.050, 0.1), LOOSE_WAIST), 1.0); // ends above the waist
+        assert_eq!(share_of(0.0101, &wall(0.050, 0.1), LOOSE_WAIST), 0.0);
+        assert!(share_of(0.0048, &wall(0.050, 0.2), LOOSE_WAIST) > 0.9); // a bra
     }
 
     #[test]

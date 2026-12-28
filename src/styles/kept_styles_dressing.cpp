@@ -1566,11 +1566,10 @@ void poll_dressing(double dt)
         if (g_dress_why && ok && g_dress_put_on) {
             const std::string n = std::to_string(g_dress_put_on);
             const std::string why = g_dress_why;
-            log("kept NPC styles: %s",
-                (why == "after-load"  ? n + " NPC styles were set after loading"
-                 : why == "companion" ? n + " styles of the other character were set"
-                                      : n + " NPC styles were taken off by the game and put back on")
-                    .c_str());
+            log("kept NPC styles: %s", (why == "after-load"  ? n + " NPC styles were set after loading"
+                                        : why == "companion" ? n + " styles of the other character were set"
+                                                             : n + " NPC styles were put on (" + why + ")")
+                                           .c_str());
         }
         g_dress_why = nullptr;
         // A moment later: which kept styles the game left off, and whether the head is bare (player only)
