@@ -2657,7 +2657,13 @@ void pieces_on_the_face_are_told_by_their_model()
 {
     CHECK(is_face_piece_model("piercinginvlipmulti_fr1_001_regular_base_full"));
     CHECK(is_face_piece_model("beardbox_mr1_000_curly_l02_m_full"));
-    CHECK(!is_face_piece_model("cs_kiara_piercingshoop_fr1_002_nose_c_ws01_full")); // esconvert does not fit it so
+    CHECK(is_face_piece_model("mustachechevron_mr1_000_straight_l04_p_full"));
+    CHECK(is_face_piece_model("chingoatee_mr1_000_straight_l02_n_full"));
+    CHECK(is_face_piece_model("cs_kiara_piercingshoop_fr1_002_nose_c_ws01_full")); // named after a character
+    CHECK(is_face_piece_model("cs_brian_heder_eyebrowsangle_mr1_000_long_m_full"));
+    CHECK(!is_face_piece_model("cs_cal_hairmullet_mr1_000_full"));
+    CHECK(!is_face_piece_model("bodypiercingnavel_fr1_000_full"));
+    CHECK(!is_face_piece_model(""));
     CHECK(!is_face_piece_model("hairafro_fr1_000_full"));
 }
 

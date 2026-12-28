@@ -22,6 +22,7 @@
 mod copies;
 mod face;
 mod field;
+mod made_on;
 mod reskin;
 mod teeth;
 
@@ -172,6 +173,8 @@ const FIXES: &[(&str, u32)] = &[
     ("hairhalfbun_fr1_001_braided_l08_non_sm_n", 14),
     ("haircornrows_fr1_008_braided_l05_non_sl_n", 14),
 ];
+/// Face pieces named after a character are fitted from the head they were modelled on (made_on.rs, esconvert 1341).
+const RULES_OF_CHARACTERS_FACE_PIECES: u32 = 15;
 /// A model of jewellery by the kind word its name starts with (after a character prefix such as `s01_`):
 /// watches, bracelets, bangles, rings, necklaces, chains, earrings.
 fn is_jewellery(model: &str) -> bool {
@@ -193,7 +196,7 @@ fn is_footwear(model: &str) -> bool {
 
 // Raised with every change of what the converter writes (the mod and the copies' names follow it). What changed
 // when is in the commits.
-const CONVERTER_BUILD: u32 = 1339;
+const CONVERTER_BUILD: u32 = 1341;
 // 1.2.2-dev.2091 (fit styles on demand, nobody waits at the start): a full run stops while the player is in a
 // shop menu or when the mod wants a style fitted while the strand pass runs, with this exit code; started again it goes
 // on where it stopped (journal, convert_running.txt). Meanwhile short runs fit the styles the player wears or looks at.
@@ -213,6 +216,13 @@ fn rules_for(key: &str) -> u32 {
         Some(b'm') => RULES_M,
         Some(b'h') => RULES_H,
         _ => RULES_A,
+    };
+    // the unit's key is "<m or h>:<body>:<name>"
+    let base = match key.splitn(3, ':').nth(2) {
+        Some(name) if made_on::is_a_characters_face_piece(name) => {
+            base.max(RULES_OF_CHARACTERS_FACE_PIECES)
+        }
+        _ => base,
     };
     FIXES
         .iter()
@@ -759,6 +769,20 @@ fn head_model_name(hash: u32) -> Option<&'static str> {
     HEAD_MODELS.lines().find(|n| copies::joaat(n) == hash)
 }
 
+/// The roots of a strand part (word 23 = points per strand, the root first): they lie on the skin it was made on.
+fn strand_roots(mut d: Vec<u8>, virt: usize) -> Result<Vec<V3>> {
+    let at = virt + 4 * 23;
+    let per = d
+        .get(at..at + 4)
+        .map_or(0, |w| u32::from_le_bytes(w.try_into().unwrap()) as usize);
+    let (points, _) = retarget_strands(&mut d, virt, &EYE, None)?;
+    let whole = (2..=256).contains(&per) && points.len() % per == 0;
+    Ok(points
+        .into_iter()
+        .step_by(if whole { per } else { 1 })
+        .collect())
+}
+
 /// The played character's own head model (--face-head, the hash of its name): the shape the game draws. None when the
 /// model is not known, not readable or of another layout than the lead's head; the reason is in the log then.
 fn own_head_model(
@@ -1108,13 +1132,14 @@ fn name_in_run(run: &str, h: u64) -> Option<&str> {
 /// have its shape already. Hats, glasses and headphones are garments.
 fn is_head_piece(name: &str) -> bool {
     const WHOLE: [&str; 3] = ["head", "eyes", "nude"];
-    const STARTS: [&str; 9] = [
+    const STARTS: [&str; 10] = [
         "hair",
         "lashes",
         "brows",
         "beard",
         "mustache",
         "chingoatee",
+        "eyebrows",
         "teeth",
         "eyecaps",
         "piercing",
@@ -1156,6 +1181,7 @@ fn style_kind(name: &str) -> Option<&'static str> {
             "lashes",
             "mustache",
             "chingoatee",
+            "eyebrows",
             "fingernails",
             "toenails",
         ]
@@ -2521,11 +2547,7 @@ fn run() -> Result<()> {
         let other_face = arg(&args, "--face").is_some();
         for (n, b) in jobs.iter() {
             // 1.1.0-dev.72: grills too, laid over the own body's teeth (the game's grills sit partly behind them)
-            let face = n.starts_with("beard")
-                || n.starts_with("brows")
-                || n.starts_with("lashes")
-                || n.starts_with("teethaccsgrills")
-                || (other_face && n.starts_with("piercing"));
+            let face = made_on::is_face_piece(n) && (other_face || !made_on::is_face_piercing(n));
             if !face {
                 continue;
             }
@@ -2964,14 +2986,17 @@ fn run() -> Result<()> {
             _ => EYE,
         }
     };
-    let fits: Option<(Field, Field, Field, Field)> = if args.iter().any(|a| a == "--no-fit") {
-        None
+    let read_head = |n: &str| -> Result<field::Head> {
+        let (d, v) = read(n)?;
+        field::read_head(&d, v).with_context(|| n.to_string())
+    };
+    // the fields and the heads they lead to (Lucia's, Jason's)
+    type Fits = ((Field, Field, Field, Field), (field::Head, field::Head));
+    let (fits, played_heads) = if args.iter().any(|a| a == "--no-fit") {
+        (None, None)
     } else {
-        let r = (|| -> Result<(Field, Field, Field, Field)> {
-            let h = |n: &str| -> Result<field::Head> {
-                let (d, v) = read(n)?;
-                field::read_head(&d, v).with_context(|| n.to_string())
-            };
+        let r = (|| -> Result<Fits> {
+            let h = &read_head;
             let mbase = h("head_mr1_base_000_m_full+hi")?;
             let fbase = h("head_fr1_base_000_m_full+hi")?;
             let mut lucia = h("player_story000_00_head_fr1_lat_000_m+hi")?;
@@ -2987,7 +3012,7 @@ fn run() -> Result<()> {
                     .unwrap_or("")
                     .contains("model 1545B75D");
                 let lead = if male_face { &mut jason } else { &mut lucia };
-                let named = arg(&args, "--face-head").and_then(|m| own_head_model(&m, lead, &h));
+                let named = arg(&args, "--face-head").and_then(|m| own_head_model(&m, lead, h));
                 if let Some(head) = named {
                     *lead = head;
                 } else {
@@ -3010,18 +3035,19 @@ fn run() -> Result<()> {
             }
             let t1 = head_move(&male, &female);
             let t2 = head_move(&female, &male);
-            Ok((
+            let fields = (
                 Field::new(&mbase, &lucia, [t1[3][0], t1[3][1], t1[3][2]])?,
                 Field::new(&fbase, &jason, [t2[3][0], t2[3][1], t2[3][2]])?,
                 Field::new(&mbase, &jason, [0.0; 3])?,
                 Field::new(&fbase, &lucia, [0.0; 3])?,
-            ))
+            );
+            Ok((fields, (lucia, jason)))
         })();
         match r {
-            Ok(f) => Some(f),
+            Ok((fields, heads)) => (Some(fields), Some(heads)),
             Err(e) => {
                 eprintln!("surface fit off (heads not readable): {e:#}");
-                None
+                (None, None)
             }
         }
     };
@@ -3033,6 +3059,54 @@ fn run() -> Result<()> {
             3 => c,
             _ => d,
         })
+    };
+    // A face piece named after a character can be modelled on that character's own head: fitted from the shared base
+    // head it kept the difference between the two, Cal's stubble 5 mm. The head its roots lie on is taken.
+    let find_own_fit = |base: &str, body: u8| -> Option<Field> {
+        let from_base = fit_for(body)?;
+        let (lucia, jason) = played_heads.as_ref()?;
+        let target = if body == 1 || body == 4 { lucia } else { jason };
+        let mut points: Vec<V3> = strand_parts(base)
+            .iter()
+            .filter(|p| !p.contains("_lod"))
+            .filter_map(|p| read(p).and_then(|(d, v)| strand_roots(d, v)).ok())
+            .flatten()
+            .collect();
+        if points.is_empty() {
+            let (d, v) = read(&format!("{base}_full")).ok()?;
+            points = model_points(&d, v).ok()?.0;
+        }
+        let near_base = made_on::distance_to(from_base, &points)?;
+        let (head, own, field) = made_on::heads_of_its_character(base, HEAD_MODELS)
+            .into_iter()
+            .filter_map(|head| {
+                let from = read_head(&format!("{head}+hi")).ok()?;
+                let field = Field::new(&from, target, from_base.rigid).ok()?;
+                Some((head, made_on::distance_to(&field, &points)?, field))
+            })
+            .min_by(|a, b| a.1.total_cmp(&b.1))?;
+        let taken = made_on::is_clearly_nearer(own, near_base);
+        eprintln!(
+            "{base} for body {body}: {:.2} mm from {head}, {:.2} mm from the base head, fitted from {}",
+            own * 1000.0,
+            near_base * 1000.0,
+            if taken { "its own" } else { "the base head" }
+        );
+        taken.then_some(field)
+    };
+    type OwnFits = HashMap<(String, u8), Option<std::rc::Rc<Field>>>;
+    let own_fits = std::cell::RefCell::new(OwnFits::new());
+    let own_fit = |name: &str, body: u8| -> Option<std::rc::Rc<Field>> {
+        if !made_on::is_a_characters_face_piece(name) {
+            return None;
+        }
+        let key = (name.strip_suffix("_full").unwrap_or(name).to_string(), body);
+        if let Some(known) = own_fits.borrow().get(&key) {
+            return known.clone();
+        }
+        let found = find_own_fit(&key.0, body).map(std::rc::Rc::new);
+        own_fits.borrow_mut().insert(key, found.clone());
+        found
     };
     // 1.1.0-dev.72: the teeth a grill is laid over (rig 1 Lucia, 2 Jason: the teeth every adult ped of that body wears)
     let teeth_of = |n: &str| -> Option<teeth::Teeth> {
@@ -3062,34 +3136,37 @@ fn run() -> Result<()> {
     };
     // self-check: every converted part, measured against the played character's head (see field::check)
     let check = std::cell::RefCell::new(String::from("# esconvert self-check: <part> <body> <points> <p90 mm> <max mm> | head move only: <p90> <max> | sunk <% of all points over 5 mm inside the played head, more than inside its own> [OUTLIER = p90 over 4 mm or sunk over 2%]\n"));
-    let check_line = |part: &str, body: u8, before: &[V3], after: &[V3], t: &M4| {
-        let Some(f) = fit_for(body) else { return };
-        let (n, p90, mx) = field::check(f, before, after);
-        if n == 0 {
-            return;
-        }
-        let old: Vec<V3> = before
-            .iter()
-            .map(|p| [0, 1, 2].map(|c| p[0] * t[0][c] + p[1] * t[1][c] + p[2] * t[2][c] + t[3][c]))
-            .collect();
-        let (_, op90, omx) = field::check(f, before, &old);
-        // 1.1.0-dev.188: the distances above only cover points within 2 cm of the head; a braid hanging beside a
-        // narrow face lies inside a wider one further down (12-15, NPC Hairstyle 245 on Jason): every point counts here
-        let step = (after.len() / 400).max(1);
-        let (sa, sb): (Vec<V3>, Vec<V3>) = (
-            after.iter().step_by(step).cloned().collect(),
-            before.iter().step_by(step).cloned().collect(),
-        );
-        let sunk = (f.dst_inside(&sa, 0.005) - f.src_inside(&sb, 0.005)).max(0.0) * 100.0;
-        check.borrow_mut().push_str(&format!(
-            "{part} {body} {n} {p90:.1} {mx:.1} | {op90:.1} {omx:.1} | sunk {sunk:.0}%{}\n",
-            if p90 > 4.0 || sunk > 2.0 {
-                " OUTLIER"
-            } else {
-                ""
+    let check_line =
+        |part: &str, body: u8, fit: Option<&Field>, before: &[V3], after: &[V3], t: &M4| {
+            let Some(f) = fit else { return };
+            let (n, p90, mx) = field::check(f, before, after);
+            if n == 0 {
+                return;
             }
-        ));
-    };
+            let old: Vec<V3> = before
+                .iter()
+                .map(|p| {
+                    [0, 1, 2].map(|c| p[0] * t[0][c] + p[1] * t[1][c] + p[2] * t[2][c] + t[3][c])
+                })
+                .collect();
+            let (_, op90, omx) = field::check(f, before, &old);
+            // 1.1.0-dev.188: the distances above only cover points within 2 cm of the head; a braid hanging beside a
+            // narrow face lies inside a wider one further down (12-15, NPC Hairstyle 245 on Jason): every point counts here
+            let step = (after.len() / 400).max(1);
+            let (sa, sb): (Vec<V3>, Vec<V3>) = (
+                after.iter().step_by(step).cloned().collect(),
+                before.iter().step_by(step).cloned().collect(),
+            );
+            let sunk = (f.dst_inside(&sa, 0.005) - f.src_inside(&sb, 0.005)).max(0.0) * 100.0;
+            check.borrow_mut().push_str(&format!(
+                "{part} {body} {n} {p90:.1} {mx:.1} | {op90:.1} {omx:.1} | sunk {sunk:.0}%{}\n",
+                if p90 > 4.0 || sunk > 2.0 {
+                    " OUTLIER"
+                } else {
+                    ""
+                }
+            ));
+        };
     let total = jobs.len() + hair.len();
     // the strand parts of each style, looked up once (about 800 names tried per style)
     let hair_parts: Vec<Vec<String>> = hair.iter().map(|(b, _)| strand_parts(b)).collect();
@@ -3582,10 +3659,12 @@ fn run() -> Result<()> {
             let rig = if *body == 1 || *body == 4 { 1u8 } else { 2u8 };
             let dir = out.join("converted").join(format!("r{rig}"));
             std::fs::create_dir_all(&dir)?;
+            let own = own_fit(n, *body);
+            let piece_fit = own.as_deref().or(fit_for(*body));
             // a style reported in a shop: four ways, the one that keeps the distances to the skin best is used
             let mut variant = 0usize;
             if reported.contains(&i) {
-                if let (Some(f), Ok((d0, virt))) = (fit_for(*body), read(n)) {
+                if let (Some(f), Ok((d0, virt))) = (piece_fit, read(n)) {
                     let remap = match *body {
                         1 => &remap_to_f,
                         2 => &remap_to_m,
@@ -3659,7 +3738,7 @@ fn run() -> Result<()> {
                     let fit = if n.starts_with("teethaccsgrills") {
                         None
                     } else {
-                        fit_for(*body)
+                        piece_fit
                     };
                     let remap = match *body {
                         1 => &remap_to_f,
@@ -3667,7 +3746,7 @@ fn run() -> Result<()> {
                         _ => &no_remap,
                     };
                     let (fit, facev, remap) = match variant {
-                        1 => (fit_for(*body), &face_all, remap),
+                        1 => (piece_fit, &face_all, remap),
                         2 => (None, &face, remap),
                         3 => (fit, &face, &no_remap),
                         _ => (fit, &face, remap),
@@ -3684,7 +3763,7 @@ fn run() -> Result<()> {
                         &[],
                     )?;
                     if s.is_empty() {
-                        check_line(&full, *body, &fb, &fa, &head_move(from, to));
+                        check_line(&full, *body, piece_fit, &fb, &fa, &head_move(from, to));
                     }
                     let path = dir.join(format!("{full}.zdd"));
                     write_whole(&path, &rsc8(virt, d.len() - virt), &d)?;
@@ -3746,11 +3825,13 @@ fn run() -> Result<()> {
             };
             let dir = out.join("converted").join(format!("r{rig}"));
             std::fs::create_dir_all(&dir)?;
+            let own = own_fit(b, *body);
+            let piece_fit = own.as_deref().or(fit_for(*body));
             for part in &hair_parts[hi] {
                 let res = (|| -> Result<u64> {
                     let (mut d, virt) = read(&part)?;
-                    let mut use_fit = fit_for(*body);
-                    if let (true, Some(f)) = (reported.contains(&hi), fit_for(*body)) {
+                    let mut use_fit = piece_fit;
+                    if let (true, Some(f)) = (reported.contains(&hi), piece_fit) {
                         let mut c = d.clone();
                         let (rb, ra) = retarget_strands(&mut c, virt, &t, None)?;
                         let mut c2 = d.clone();
@@ -3770,7 +3851,7 @@ fn run() -> Result<()> {
                         }
                     }
                     let (sb, sa) = retarget_strands(&mut d, virt, &t, use_fit)?;
-                    check_line(&part, *body, &sb, &sa, &t);
+                    check_line(&part, *body, piece_fit, &sb, &sa, &t);
                     let path = dir.join(format!("{part}.strands"));
                     write_whole(&path, &rsc8v(virt, d.len() - virt, 0x6A), &d)?;
                     Ok(d.len() as u64 + 16)
@@ -3805,8 +3886,8 @@ fn run() -> Result<()> {
                     ensure!(e.ty == Some(88), "no strand file but type {:?}", e.ty);
                     let mut d = a.read(&exe, e)?;
                     let virt = e.virt as usize;
-                    let (sb, sa) = retarget_strands(&mut d, virt, &t, fit_for(*body))?;
-                    check_line(&format!("{h:016X}"), *body, &sb, &sa, &t);
+                    let (sb, sa) = retarget_strands(&mut d, virt, &t, piece_fit)?;
+                    check_line(&format!("{h:016X}"), *body, piece_fit, &sb, &sa, &t);
                     write_whole(&dir.join(&file), &rsc8v(virt, d.len() - virt, 0x6A), &d)?;
                     Ok(d.len() as u64 + 16)
                 })();
@@ -3976,16 +4057,20 @@ fn run() -> Result<()> {
                 (&female, &male)
             };
             let t = head_move(from, to);
-            let (sb, sa) = retarget_strands(d, virt, &t, fit_for(body))?;
+            let own = file
+                .split_once("__")
+                .and_then(|(model, _)| own_fit(model, body));
+            let fit = own.as_deref().or(fit_for(body));
+            let (sb, sa) = retarget_strands(d, virt, &t, fit)?;
             // 0.32.260: safety net - a converted part must not sink into the played character's head
             let after: Vec<V3> = sa.iter().step_by(step).cloned().collect();
-            let sunk = fit_for(body).map_or(0.0, |f| f.dst_inside(&after, 0.01));
+            let sunk = fit.map_or(0.0, |f| f.dst_inside(&after, 0.01));
             if sunk > 0.25 {
                 // 0.32.335: points are pushed out of the head now; only a part that is mostly inside is wrong
                 unplaced.borrow_mut().push_str(&format!("{:016X} {npts} points, for body {body}: {:.0}% inside the head after the fit, left as it is\n", e.name, sunk * 100.0));
                 return Ok(None);
             }
-            check_line(&format!("{:016X}", e.name), body, &sb, &sa, &t);
+            check_line(&format!("{:016X}", e.name), body, fit, &sb, &sa, &t);
             let dir = out.join("converted").join(format!("r{body}"));
             std::fs::create_dir_all(&dir)?;
             write_whole(&dir.join(file), &rsc8v(virt, d.len() - virt, 0x6A), d)?;
