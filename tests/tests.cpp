@@ -111,7 +111,9 @@
 #include "game/semver.hpp"
 #include "game/sha256.hpp"
 #include "fit/convert_files.hpp"
+#include "fit/hair_shapes.hpp"
 #include "fit/strand_list.hpp"
+#include "fit/waited_copies.hpp"
 #include "fit/face_files.hpp"
 #include "generated/own_faces.hpp"
 #include "fit/list_line.hpp"
@@ -1294,6 +1296,30 @@ void a_look_with_new_copies_gets_its_turn()
     CHECK(turns.is_due(now += 60000)); // the word is kept until the minute is over
 }
 
+// A look that lacked a copy asks for another one once the copy is there, and never for one that does not come
+void a_copy_that_never_comes_asks_for_no_look()
+{
+    WaitedCopies waited;
+    const auto none = [](uint64_t, int) { return false; };
+    const auto first = [](uint64_t model, int rig) { return model == 1 && rig == 7; };
+    waited.note(1, 7);
+    waited.note(2, 7);
+    CHECK(!waited.take_ready(none));
+    CHECK(waited.take_ready(first));
+    CHECK(!waited.take_ready(first)); // told once
+    waited.note(2, 7);
+    CHECK(!waited.take_ready(first));
+}
+
+// Hair keeps off a big body by the game's shapes of that size; the leads' own bodies have theirs already
+void only_bigger_bodies_get_hair_shapes()
+{
+    for (const int rig : {1, 2, 5, 6, 9, 12, 13})
+        CHECK(extshops::hair_shapes_of_body(rig).empty());
+    for (const int rig : {3, 4, 7, 8})
+        CHECK(!extshops::hair_shapes_of_body(rig).empty());
+}
+
 // A shirt of Jason's stays on in his wardrobe though the last store's rack was Lucia's
 void a_wardrobe_leaves_no_garment_out_for_the_last_stores_lead()
 {
@@ -2340,6 +2366,11 @@ void the_kits_of_a_worn_makeup_are_not_booked_from_a_look()
     CHECK(std::count(between.no_items.begin(), between.no_items.end(), kBrows) == 1);
     CHECK(std::count(between.no_items.begin(), between.no_items.end(), kHair) == 0);
     CHECK(extshops::plan_look_booking({kBrows, kLips, kHair}, items, {}, is_own).no_items.empty()); // owned, not worn
+    // Lucia buys the hairstyle with the gold pin (2026-12-28 20:54:37): its hair is an NPC hairstyle too
+    constexpr uint32_t kGoldPin = 0xD5DC5561u, kItsHair = 0x61EE1141u, kPin = 0x11111111u;
+    const auto pinned =
+        extshops::plan_look_booking({kSkin, kItsHair, kPin}, {{kGoldPin, {kItsHair, kPin}, true}}, {}, is_own);
+    CHECK(pinned.no_items == (std::vector<uint32_t>{kItsHair, kPin}));
     // Two NPC piercings on Jason (2026-12-26 07:38:42): the one drawn by an own kit lost its worn mark, the other kept it
     constexpr uint32_t kFittedPiercing = 0xAAEE7116u, kItsOwnKit = 0xD5A40D03u, kPiercing = 0xBF4F47CEu;
     const auto piercings =
@@ -5583,6 +5614,8 @@ int main()
     a_shoe_booked_the_plain_way_keeps_its_model();
     a_late_copy_gets_its_look_within_the_same_minute();
     a_look_with_new_copies_gets_its_turn();
+    a_copy_that_never_comes_asks_for_no_look();
+    only_bigger_bodies_get_hair_shapes();
     a_wardrobe_leaves_no_garment_out_for_the_last_stores_lead();
     a_stand_in_colour_holds_no_npc_style();
     a_hairstyle_has_its_own_tied_state();

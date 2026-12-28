@@ -570,16 +570,22 @@ before that build.
 - `tools/play_as_walk_styles.txt` holds what was read, `styles/walk_styles.cpp` answers for a character. Test:
   [walk style test](../walk-style-test.md).
 
-## What keeps hair off the body (2026-12-28, from the game files; not tried in the game yet)
+## What keeps hair off the body (2026-12-28)
 
 - Strands collide with invisible capsules on the bones: `haircollisions_<body>_<part>`, type 88, in the pack of the
-  strands. `fr1` has body, head, shoulder and collars, `fb1` only shoulder and lower body, `mb1` a body, `mo1` a shoulder,
-  `fo1` only a head. The `fb1` shoulder is up to 1 cm thicker than the `fr1` one.
+  strands. `fr1` and `mr1` have body, head and shoulder, `fb1` only shoulder and lower body, `mb1` a body, `mo1` a
+  shoulder, `fo1` only a head. Which code gives a ped those of its body is unknown; a lead playing as somebody bigger
+  keeps too slim ones, and the game's long hair (`59A05B59`, `E5B081A3`) went through nape and back.
 - `characters_secondary_motion_asset_map` gives each model its parts (the list in the model data object). 164 hoods, hats,
-  masks and one wig name a shape there, always in the second group (header >> 3). The shapes of the bodies are named by
-  nothing that was searched: which code picks them is unknown.
-- On a lead playing as somebody of a big or XXL body the game's long hair (`59A05B59`, `E5B081A3`) goes through the nape
-  and back. esconvert fits strands to the head alone. Test: [hair shape test](../hair-shape-test.md).
+  masks and one wig name a shape there, always in the second group (header >> 3). A hairstyle can name one the same way
+  (game, dev.4418, `59A05B59`): with `mo1_shoulder` + `mb1_body` it lies on Shanese's nape, back and shoulders, with
+  `fb1_shoulder` + `fb1_lowerbody` close on Raina's. `mb1_body` alone leaves Shanese's nape open and holds the hair off
+  Raina's chest like a cape. `src/fit/hair_shapes.cpp` does it for each hairstyle a look of such a body draws. The men's
+  bodies get the game's shapes of their size, not looked at in the game.
+- The strand parts are asked for by the first word of the registry's value (278D69A -> 278C190 -> 694620), not by the
+  model the kit names: an entry that only points to the game's own drawable cannot bring other parts along.
+- Shape file: count +28h, shapes +30h, 90h bytes each: position +0, quaternion +10h, bone and weight up to 4 times +28h,
+  sizes +50h, kind +80h (1 box, 3 capsule, 4 tapered capsule, 6 ellipsoid), the long axis is y.
 - `metapeds.zmt` +0x168 has one value per body type (`fr1` `C2025E07`, `fb1` `786252E4`, `fo1` `B7D91B9E`, `mr1`
   `58EEB7E9`, `mb1` `6332E5B5`, `mo1` `4B269021`), +0x16C the bounds by sex. What the first one names is unknown.
 

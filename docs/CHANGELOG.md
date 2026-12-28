@@ -142,6 +142,9 @@ entry of their own: what they change waits under [Unreleased] for the next relea
     <sub><i>The rack's tabs and its list no longer belonged together until the game was started again.</i></sub>
     </details>
 - **Barber**
+  - <details><summary>Fixed a hairstyle being paid and gone again right after the purchase</summary>
+    <sub><i>It happened now and then with NPC hairstyles, and each time with Wavy Side Part & Gold Pin.</i></sub>
+    </details>
   - Fixed eyebrows and lashes missing when NPC make-up is looked at or bought in place of the game's make-up
 - **Tattoo studio**
   - Fixed worn NPC piercings and grills shown as "Owned" after looking at a tile that removes them
@@ -160,6 +163,7 @@ entry of their own: what they change waits under [Unreleased] for the next relea
     </details>
   - Fixed shirts and jackets being drawn into the fold under the breast on characters with a bigger body
   - Fixed collars and neck bands sinking into the neck of characters with a bigger body
+  - Fixed long hair going through the neck and back of characters with a bigger body
   - <details><summary>Fixed the message "VISE is too old" when VISE is up to date but cannot store the character in saves</summary>
     <sub><i>It now says so. On native runners such as Tequila an update to VISE 1.2.0 can fix it.</i></sub>
     </details>
