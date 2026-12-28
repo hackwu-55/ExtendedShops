@@ -5011,14 +5011,6 @@ void own_kits_of_clothes_leave_the_appearance()
     CHECK(extshops::own_kits_to_leave_appearance(Kits{}, game_kit_of, is_put_on).empty());
 }
 
-// Beside another mod's face the whole look is not stored; a clothing store then left the lead bald or tied her hair back
-// (2026-12-28).
-void bought_styles_go_into_the_stored_appearance()
-{
-    constexpr uint64_t kTag = 0x44E21C90ull << 32;
-    constexpr uint64_t kHair = kTag | 0x068EA7FA, kTiedHair = kTag | 0xBF6FF707, kOtherHair = kTag | 0x4F8B73EB;
-    constexpr uint64_t kLipstick = kTag | 0x930EEDF0, kTheirHead = kTag | 0xDA41B1AE, kOwnHead = kTag | 0x144E6EE3;
-    const auto is_kept = [](uint32_t kit) { return kit == uint32_t(kHair) || kit == uint32_t(kLipstick); };
 // A swap mod did not find its character's lipstick, lashes and brows under the names of the fitted copies (2026-12-28)
 void a_copy_of_the_appearance_names_the_games_kits()
 {
@@ -5037,6 +5029,14 @@ void a_copy_of_the_appearance_names_the_games_kits()
     CHECK(names.size() == 1 && names[0].own == (kOtherTag | kOwnLashes) && names[0].game == (kOtherTag | kLashes));
 }
 
+// Beside another mod's face the whole look is not stored; a clothing store then left the lead bald or tied her hair back
+// (2026-12-28).
+void bought_styles_go_into_the_stored_appearance()
+{
+    constexpr uint64_t kTag = 0x44E21C90ull << 32;
+    constexpr uint64_t kHair = kTag | 0x068EA7FA, kTiedHair = kTag | 0xBF6FF707, kOtherHair = kTag | 0x4F8B73EB;
+    constexpr uint64_t kLipstick = kTag | 0x930EEDF0, kTheirHead = kTag | 0xDA41B1AE, kOwnHead = kTag | 0x144E6EE3;
+    const auto is_kept = [](uint32_t kit) { return kit == uint32_t(kHair) || kit == uint32_t(kLipstick); };
     const auto one_place = [](uint32_t a, uint32_t b) {
         const auto is_hair = [](uint32_t kit) {
             return kit == uint32_t(kHair) || kit == uint32_t(kTiedHair) || kit == uint32_t(kOtherHair);
@@ -5058,6 +5058,13 @@ void a_copy_of_the_appearance_names_the_games_kits()
     // The other mod's hair and face stay out
     c = extshops::stored_appearance_change(Look{kTheirHead, kOtherHair}, Look{kOwnHead, kHair}, is_kept, one_place);
     CHECK(c.put_in.empty() && c.take_out.empty());
+    // The top bought last takes the place of the one before in the stored outfit, the necklace goes beside it
+    constexpr uint64_t kTop = kTag | 0x01B83DC3, kTopBefore = kTag | 0x028F536D, kNecklace = kTag | 0x061105FD;
+    const auto is_bought = [](uint32_t kit) { return kit == uint32_t(kTop) || kit == uint32_t(kNecklace); };
+    c = extshops::stored_appearance_change(Look{kTheirHead, kTop, kNecklace}, Look{kOwnHead, kTopBefore}, is_bought,
+                                           extshops::garments_share_a_place);
+    CHECK(c.take_out == std::vector<uint32_t>{uint32_t(kTopBefore)});
+    CHECK((c.put_in == Look{kTop, kNecklace}));
 }
 
 // The game's make-up EA0CE93C took Lucia's brows out of her look, the NPC eyeshadow 063E4C97 in its place brings none
@@ -5507,6 +5514,7 @@ int main()
     looks_of_an_earlier_load_do_not_count_for_the_next_one();
     a_kit_taken_out_of_a_look_takes_its_copies_along();
     own_kits_of_clothes_leave_the_appearance();
+    a_copy_of_the_appearance_names_the_games_kits();
     bought_styles_go_into_the_stored_appearance();
     a_look_never_lacks_brows_or_lashes();
     a_shops_look_leaves_the_clothes_on();
@@ -5537,7 +5545,6 @@ int main()
     game_folder_is_found_above_the_runner();
     ini_is_written_with_defaults_and_keeps_changes();
     new_switches_follow_immersive_in_an_old_ini();
-    a_copy_of_the_appearance_names_the_games_kits();
     npc_brows_come_on_once_in_an_old_ini();
     shop_ranges_are_set_for_shops_categories_and_tabs();
     shop_ranges_know_every_list_and_garment_kind();
