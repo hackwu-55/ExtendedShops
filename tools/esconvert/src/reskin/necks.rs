@@ -8,12 +8,25 @@
 //! many heads: garments were kept outside the neck of the body's base head alone, and on a character with a thicker neck
 //! (up to 9 mm) a neck band sank in and ended in jags (2026-12-28). A copy is made once for a body, so its neck is as
 //! wide as the widest of the heads that go with it.
+//! The head model reaches down under the torso's skin: 24 mm deep at the nape of the XXL woman. Cloth goes by the skin
+//! nearest to it, and by that hidden rim it was drawn into her back.
 
-use super::{along, dot, sub, unit_normal, Body, Surface, NECK_PART, V3};
+use super::{along, dot, shared_moves, sub, unit_normal, Body, Surface, NECK_PART, V3};
 use anyhow::Result;
 
-/// Farther out than this no neck is: what lies there is the edge of a head's mesh or another part of it.
+/// A neck is widened by this much at most: one of the 137 heads has a neck 29 mm out, all others stay within it.
 const WIDEST: f64 = 0.012;
+/// Skin farther away than this is another part of the head.
+const WITHIN: f64 = 0.035;
+/// Skin this deep under the torso's is covered by it.
+const COVERED: f64 = 0.001;
+/// Around a place that moves far its neighbours come along (within, bell width, passes of `shared_moves`).
+const EVEN: (f64, f64, usize) = (0.024, 0.010, 1);
+
+/// Whether something lies straight over or under the skin: beyond the edge of a mesh its nearest point lies aside.
+fn is_straight(off: &V3, out: &V3) -> bool {
+    dot(off, out).abs() > 0.8 * dot(off, off).sqrt()
+}
 
 impl Body {
     /// The neck of a head, up to where this body's own neck ends.
@@ -29,18 +42,46 @@ impl Body {
     pub fn widen_neck(&mut self, others: &[Body]) {
         let out = self.normals();
         let others: Vec<(&Body, Surface)> = others.iter().map(|o| (o, Surface::of(o))).collect();
-        for v in self.neck().collect::<Vec<_>>() {
-            let p = self.points[v];
-            let far = others
-                .iter()
-                .filter_map(|(body, surface)| Some(sub(&surface.bind(body, &p)?.foot, &p)))
-                .map(|off| (dot(&off, &out[v]), dot(&off, &off).sqrt()))
-                // straight out of the skin: beyond the edge of the other mesh its nearest point lies aside
-                .filter(|(ahead, whole)| *ahead > 0.8 * whole && *whole < WIDEST)
-                .fold(0.0, |most: f64, (ahead, _)| most.max(ahead));
-            self.points[v] = along(&p, &out[v], far);
+        let neck: Vec<usize> = self.neck().collect();
+        let at: Vec<V3> = neck.iter().map(|&v| self.points[v]).collect();
+        let needed = |p: &V3, out: &V3| {
+            let feet = others.iter().filter_map(|(o, s)| Some(s.bind(o, p)?.foot));
+            feet.map(|foot| sub(&foot, p))
+                .filter(|off| is_straight(off, out) && dot(off, off) < WITHIN * WITHIN)
+                .map(|off| dot(&off, out).min(WIDEST))
+                .fold(0.0, f64::max)
+        };
+        let far: Vec<f64> = neck
+            .iter()
+            .zip(&at)
+            .map(|(&v, p)| needed(p, &out[v]))
+            .collect();
+        let moves: Vec<V3> = neck
+            .iter()
+            .zip(&far)
+            .map(|(&v, far)| out[v].map(|x| x * far))
+            .collect();
+        for ((&v, far), even) in neck.iter().zip(&far).zip(shared_moves(&at, &moves, EVEN)) {
+            let far = far.max(dot(&even, &out[v]));
+            self.points[v] = along(&self.points[v], &out[v], far);
         }
         self.sort_into_grid();
+    }
+
+    /// Takes the pieces of the neck out of the surface that lie wholly under the torso's skin.
+    pub(super) fn leave_out_covered_neck(&mut self, torso: &Body, skin: &Surface) {
+        let is_covered = |v: usize| {
+            let p = &self.points[v];
+            skin.bind(torso, p).is_some_and(|over| {
+                let [a, b, c] = torso.triangles[over.triangle].map(|v| &torso.points[v]);
+                let off = sub(p, &over.foot);
+                over.height < -COVERED && is_straight(&off, &unit_normal(a, b, c))
+            })
+        };
+        let covered: Vec<bool> = (0..self.points.len())
+            .map(|v| self.keys[v][0] == NECK_PART && is_covered(v))
+            .collect();
+        self.triangles.retain(|t| !t.iter().all(|&v| covered[v]));
     }
 
     fn neck(&self) -> impl Iterator<Item = usize> + '_ {
@@ -107,6 +148,19 @@ mod tests {
                 radius(&neck, v)
             );
         }
+    }
+
+    #[test]
+    fn a_neck_under_the_torsos_skin_is_no_surface() {
+        // the torso ends at 0.03 and lies 10 mm over the lower half of the neck
+        let mut torso = tube(0.070);
+        torso.keys.iter_mut().for_each(|k| k[0] = 0);
+        let low = |t: &[usize; 3]| t.iter().all(|&v| v < 24 * 4);
+        torso.triangles.retain(low);
+        let mut neck = tube(0.060);
+        neck.leave_out_covered_neck(&torso, &Surface::of(&torso));
+        assert!(!neck.triangles.iter().any(low));
+        assert_eq!(neck.triangles.len(), 24 * 2 * 4);
     }
 
     #[test]

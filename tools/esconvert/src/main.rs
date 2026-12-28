@@ -1541,15 +1541,46 @@ fn whole_body(rig: &str, head: &str, detail: &str, read: ReadModel) -> Result<re
 }
 
 /// The necks of the heads the game wears with a body; a head it does not have is left out.
-fn necks_of(rig: &str, body: &reskin::Body, read: ReadModel) -> Vec<reskin::Body> {
+fn necks_of(
+    rig: &str,
+    body: &reskin::Body,
+    read: &(dyn Fn(&str) -> Result<(Vec<u8>, usize)> + Sync),
+) -> Vec<reskin::Body> {
     let part = format!("_{rig}_");
-    let heads = HEAD_MODELS.lines().filter(|name| name.contains(&part));
-    heads
-        .filter_map(|name| {
-            let (h, hv) = read(&format!("{name}+hi")).or_else(|_| read(name)).ok()?;
-            body.neck_like_mine(&h, hv).ok()
-        })
-        .collect()
+    let heads: Vec<&str> = HEAD_MODELS
+        .lines()
+        .filter(|name| name.contains(&part))
+        .collect();
+    let necks = on_threads(&heads, |name| {
+        let (h, hv) = read(&format!("{name}+hi")).or_else(|_| read(name)).ok()?;
+        body.neck_like_mine(&h, hv).ok()
+    });
+    necks.into_iter().flatten().collect()
+}
+
+/// Does `job` for every item on a few threads; the answers in the items' order.
+fn on_threads<T: Sync, R: Send>(items: &[T], job: impl Fn(&T) -> R + Sync) -> Vec<R> {
+    let threads = std::thread::available_parallelism().map_or(1, |n| (n.get() / 2).clamp(1, 8));
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let work = || {
+        let mut mine = Vec::new();
+        loop {
+            let i = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+            let Some(item) = items.get(i) else {
+                return mine;
+            };
+            mine.push((i, job(item)));
+        }
+    };
+    let mut done: Vec<(usize, R)> = std::thread::scope(|scope| {
+        let running: Vec<_> = (0..threads).map(|_| scope.spawn(work)).collect();
+        running
+            .into_iter()
+            .flat_map(|t| t.join().expect("a thread of the converter ended early"))
+            .collect()
+    });
+    done.sort_by_key(|(i, _)| *i);
+    done.into_iter().map(|(_, r)| r).collect()
 }
 
 /// The head whose neck closes a body that is no lead's.

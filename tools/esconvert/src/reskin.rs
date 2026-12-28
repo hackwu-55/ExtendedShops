@@ -459,7 +459,10 @@ impl Body {
         ensure!(!b.points.is_empty(), "the body has no skinned vertices");
         if let Some((d, virt)) = head {
             let top = b.points.iter().map(|p| p[2]).fold(f64::MIN, f64::max);
+            let torso = Surface::of(&b);
+            let skin = b.clone();
             b.add(d, virt, NECK_PART, Some(top + NECK_ABOVE_TORSO))?;
+            b.leave_out_covered_neck(&skin, &torso);
         }
         Ok(b)
     }
