@@ -24,6 +24,10 @@ using KitRecordLookup = uint8_t* (*)(uint32_t store, uint32_t kit);
 const BodyPiercing* body_piercing_of(uint32_t kit);
 // The design a face piercing of the game is (it sits on the breasts), 0 for any other kit.
 uint32_t body_piercing_instead_of(uint32_t kit);
+// The breast piercing that `name` stands for on a ped wearing it under clothes (its left-out name, fit/left_out_name.hpp),
+// 0 for any other name. body_piercing_record answers that name with a record that draws nothing: the game takes off a ped
+// only what its kit store knows, so without one the piercing stayed on for good (2026-12-28).
+uint32_t piercing_under_clothes(uint32_t name);
 // The record of body piercing `kit` in kit store `store`; nullptr for any other kit, and while the template it is made
 // from is not in the store (`lookup`: the game's own lookup). Made anew when the game's record changed; the old one
 // stays (a look may still hold it). Any thread.

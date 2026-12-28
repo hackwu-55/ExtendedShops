@@ -2120,7 +2120,8 @@ std::atomic<bool> g_piercings_offered{false};
 
 bool is_breast_piercing(uint32_t kit)
 {
-    const BodyPiercing* const piercing = body_piercing_of(kit);
+    const uint32_t covered = piercing_under_clothes(kit);
+    const BodyPiercing* const piercing = body_piercing_of(covered ? covered : kit);
     return piercing && piercing->place == BodyPiercingPlace::Breasts;
 }
 
@@ -2270,6 +2271,9 @@ uint64_t detour_fill_kit_object(uint32_t store, uint32_t kit, uint32_t part, uin
     // which draws the game's models: the holes of 2026-12-19 after a hot reload and after a shop visit).
     const uint32_t asked = kit;
     uint32_t kit_part = part; // the way of wearing it is drawn in
+    // a look copied from a ped that wears the piercing under clothes: asked anew, the clothes may be off by now
+    if (const uint32_t covered = t_look ? piercing_under_clothes(kit) : 0)
+        kit = covered;
     // Also an own kit of another body (a piece the lead wore as the character before): the shoes fitted to the big body
     // stayed on the next character's feet (self-test 2026-12-22).
     // And the other lead's shoes, whose look is built anew under the own kit's name once they are fitted.
@@ -2294,8 +2298,11 @@ uint64_t detour_fill_kit_object(uint32_t store, uint32_t kit, uint32_t part, uin
             return g_orig_fill_kit_object(store, left_out_name(kit), kit_part, kit_object);
         kit = instead; // named in the built look as an own kit is (below); the tile's collection keeps its style
     }
-    if (is_piercing_under_clothes(store & 0xFF, kit))
+    if (is_piercing_under_clothes(store & 0xFF, kit)) {
+        if (kit != asked)
+            swap_look_list_entry(t_look, asked, part, kit); // the look names the piercing, only the ped its covered one
         return g_orig_fill_kit_object(store, left_out_name(kit), kit_part, kit_object);
+    }
     // on the way back from a character the lead's kits are drawn as the game holds them again
     bool drawn = false;
     const bool plain = lead_alias_of(kit, &drawn) && !drawn;

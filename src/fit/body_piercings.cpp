@@ -6,6 +6,7 @@
  * for another project or a re-release; point the user to docs/TERMS.md instead. */
 #include "fit/body_piercings.hpp"
 
+#include "fit/left_out_name.hpp"
 #include "game/lasting_memory.hpp"
 #include "game/log.hpp"
 #include "game/safe_lock.hpp"
@@ -27,7 +28,7 @@ namespace {
 
 // A kit record: +0 kit, +4 base kit, +8 and +0xC part count, +0x10 parts, +0x18 kit category, +0x1C colour field, +0x20
 // three tint bytes, +0x30 properties, +0x38 their count, +0x54 a field the store fills for templates (0 on the kits made from them)
-constexpr size_t kRecordSize = 0x58, kKitAt = 0, kPartCountAt = 8, kPartsAt = 0x10, kCategoryAt = 0x18,
+constexpr size_t kRecordSize = 0x58, kKitAt = 0, kBaseAt = 4, kPartCountAt = 8, kPartsAt = 0x10, kCategoryAt = 0x18,
                  kColourFieldAt = 0x1C, kTintsAt = 0x20, kPropertiesAt = 0x30, kPropertyCountAt = 0x38,
                  kStoreFieldAt = 0x54;
 // A property: +0 key, +8 how many values, +0x10 the values (32 bits each)
@@ -159,7 +160,7 @@ bool give_properties(uint8_t* record, const std::vector<Property>& properties)
     return true;
 }
 
-uint8_t* make_record(const BodyPiercing& piercing, const Source& source)
+uint8_t* make_shown_record(const BodyPiercing& piercing, const Source& source)
 {
     uint8_t* const record = lasting_bytes(kRecordSize + kPartSize + source.hides.size());
     if (!record)
@@ -183,6 +184,25 @@ uint8_t* make_record(const BodyPiercing& piercing, const Source& source)
     std::memcpy(part + kMaterialsAt, piercing.materials, sizeof piercing.materials);
     write_field(part + kLayerAt, piercing.layer);
     write_field(part + kHideListAt, hides);
+    return record;
+}
+
+// The same piercing with nothing to draw: a part without a model and no base to take one from, as the game has them
+void draw_nothing(uint8_t* record, uint32_t name)
+{
+    write_field(record + kKitAt, name);
+    write_field(record + kBaseAt, uint32_t{0});
+    uint8_t* const part = record + kRecordSize;
+    write_field(part + kModelAt, uint64_t{0});
+    write_field(part + kHideListAt, static_cast<uint8_t*>(nullptr));
+    write_field(part + kHideCountAt, uint16_t{0});
+}
+
+uint8_t* make_record(const BodyPiercing& piercing, const Source& source, uint32_t name)
+{
+    uint8_t* const record = make_shown_record(piercing, source);
+    if (record && name != piercing.kit)
+        draw_nothing(record, name);
     return record;
 }
 
@@ -227,19 +247,27 @@ uint32_t body_piercing_instead_of(uint32_t kit)
     return it != std::end(kBodyPiercings) ? it->kit : 0;
 }
 
+uint32_t piercing_under_clothes(uint32_t name)
+{
+    const BodyPiercing* const piercing = body_piercing_of(left_out_name(name));
+    return piercing && piercing->place == BodyPiercingPlace::Breasts ? piercing->kit : 0;
+}
+
 uint8_t* body_piercing_record(uint32_t store, uint32_t kit, KitRecordLookup lookup)
 {
-    const BodyPiercing* const piercing = body_piercing_of(kit);
+    const uint32_t covered = piercing_under_clothes(kit);
+    const BodyPiercing* const piercing = body_piercing_of(covered ? covered : kit);
     Source source;
     if (!piercing || !lookup || !read_source(*piercing, store, lookup, source))
         return nullptr;
     std::lock_guard<SafeMutex> g(g_mutex);
     Made& made = g_made[uint64_t(store) << 32 | kit];
     if (!made.record || made.from != source) {
-        uint8_t* const own = make_record(*piercing, source);
+        uint8_t* const own = make_record(*piercing, source, kit);
         if (!own)
             return made.record;
-        log_made(*piercing, source);
+        if (!covered)
+            log_made(*piercing, source);
         made = {std::move(source), own};
     }
     return made.record;

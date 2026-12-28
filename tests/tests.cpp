@@ -1084,6 +1084,36 @@ void a_body_piercing_is_one_way_of_the_games_kit()
     CHECK(body_piercing_record(0, kSecondNavel, look_up_piercing) == nullptr);
 }
 
+// Under clothes a breast piercing stands on the ped under another name. Taking a kit off a ped asks the kit store for it
+// first: without an answer the piercing could not be taken off any more (2026-12-28).
+void a_breast_piercing_under_clothes_is_known_to_the_store_and_draws_nothing()
+{
+    PiercingStore store;
+    g_piercing_store = &store;
+    constexpr uint32_t kNavel = 0xE57D6802u, kBreasts = 0xE57D680Bu;
+    const BodyPiercing* const piercing = body_piercing_of(kBreasts);
+    CHECK(piercing != nullptr);
+    if (piercing)
+        PiercingStore::put(store.parts[1], piercing->way);
+    const uint32_t covered = left_out_name(kBreasts);
+    CHECK(piercing_under_clothes(covered) == kBreasts);
+    CHECK(piercing_under_clothes(kBreasts) == 0 && piercing_under_clothes(left_out_name(kNavel)) == 0);
+    const uint8_t* const shown = body_piercing_record(0, kBreasts, look_up_piercing);
+    const uint8_t* const record = body_piercing_record(0, covered, look_up_piercing);
+    CHECK(shown && record && shown != record);
+    CHECK(body_piercing_record(0, left_out_name(kNavel), look_up_piercing) == nullptr);
+    if (shown && record) {
+        CHECK(at_offset<uint32_t>(record, 0) == covered && at_offset<uint32_t>(record, 4) == 0);
+        CHECK(at_offset<uint32_t>(record, 0x18) == at_offset<uint32_t>(shown, 0x18));
+        const auto* const part = at_offset<const uint8_t*>(record, 0x10);
+        CHECK(at_offset<uint32_t>(part, 0) == PiercingStore::kPlain && at_offset<uint64_t>(part, 8) == 0);
+        CHECK(at_offset<uint64_t>(part, 0x60) == 0 && at_offset<uint16_t>(part, 0x68) == 0);
+        CHECK(at_offset<uint64_t>(at_offset<const uint8_t*>(shown, 0x10), 8) != 0);
+        CHECK(body_piercing_record(0, covered, look_up_piercing) == record); // made once
+    }
+    g_piercing_store = nullptr;
+}
+
 // The game wears one kit of these categories at a time: in one category the second piercing pushed the first off. And it
 // hides the same pieces for all parts on a layer: on one layer only one of the two was drawn.
 void a_navel_and_a_breast_piercing_have_a_category_and_a_layer_of_their_own()
@@ -5402,6 +5432,7 @@ int main()
     a_hairstyle_has_its_own_tied_state();
     other_leads_garments_hang_at_the_right_racks();
     a_body_piercing_is_one_way_of_the_games_kit();
+    a_breast_piercing_under_clothes_is_known_to_the_store_and_draws_nothing();
     a_navel_and_a_breast_piercing_have_a_category_and_a_layer_of_their_own();
     body_piercings_are_styles_with_an_outfit_to_load();
     piercings_on_the_breasts_are_no_face_piercings();
