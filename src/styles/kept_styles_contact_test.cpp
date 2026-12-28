@@ -45,8 +45,6 @@ constexpr uint64_t kClearTasks = 0xE9500D321E10C3EDull;       // TASK::CLEAR_PED
 constexpr uint64_t kEntityGravity = 0x5EF7C058F31248D7ull;    // ENTITY::SET_ENTITY_HAS_GRAVITY(e, b)
 constexpr uint64_t kPedGravity = 0x495269F5600BB849ull;       // PED::SET_PED_GRAVITY(p, b)
 constexpr uint64_t kLegFitting = 0x900601423C690A47ull;       // PED::SET_PED_LEG_IK_MODE(p, i32)
-constexpr uint64_t kInAnimScene = 0x44F20B4EC549384Full;      // ANIMSCENE::IS_ENTITY_PLAYING_ANIM_SCENE(e, u32, guid)
-constexpr uint64_t kInScriptedScene = 0x81BB2A5FADF18311ull;  // ENTITY::_ENTITY_IS_IN_ANY_SCRIPTED_SCENE(e) -> b
 constexpr uint64_t kPushMode = 0x516322E6F37A93FDull;         // PED::_PUSH_TEMPORARY_MOOD_ON_PED(p, u32)
 constexpr uint64_t kRemoveMode = 0xDB77266A4B13AB46ull;       // PED::_REMOVE_TEMPORARY_MOOD_FROM_PED(p, u32)
 constexpr uint64_t kConfigFlag = 0x40BE3B9CE6EC01B3ull;       // PED::SET_PED_CONFIG_FLAG(p, i32, b)
@@ -82,25 +80,6 @@ constexpr ContactScene kScenes[] = {
 constexpr const char* kLuciasClip = "lucia_0_intro_action";
 constexpr const char* kJasonsClip = "jason_0_intro_action";
 
-// What the game itself plays on the two when they greet: told by its clip. Names only, listed by ViceNet (MIT)
-struct WatchedClip {
-    const char* name;
-    const char* dict;
-    const char* lucia = kLuciasClip;
-    const char* jason = kJasonsClip;
-};
-constexpr WatchedClip kWatchedClips[] = {
-    {"kiss", EXTSHOPS_WITH_JASON "kissing@tender_kiss"},
-    {"long_kiss", EXTSHOPS_WITH_JASON "kissing@passionate_kiss"},
-    {"held_kiss", EXTSHOPS_WITH_JASON "hold@kissing@passionate_kiss@var01"},
-    {"hug", EXTSHOPS_WITH_JASON "hold@hugging@var01"},
-    {"playful_hug", EXTSHOPS_WITH_JASON "playful_hugging@var01"},
-    {"supportive_hug", EXTSHOPS_WITH_JASON "supportive_hug@var01"},
-    {"short_fist_bump", EXTSHOPS_WITH_JASON "paired_fist_bump"},
-    {"fist_bump", EXTSHOPS_WITH_JASON "paired_fist_bump@var02"},
-    {"celebrate", EXTSHOPS_WITH_JASON "celebrate@var01"},
-    {"play_around", EXTSHOPS_WITH_JASON "playful@var_a", "lucia_0_action", "jason_0_action"},
-};
 #undef EXTSHOPS_WITH_JASON
 
 // Where contact is read: the mouth, both hands, the chest, both feet
@@ -471,41 +450,23 @@ float ground_below(const vise::Host& host, const vise::Vec3& p)
 // ---- what the game itself plays --------------------------------------------------------------------------------------
 
 struct Seen {
-    bool anim_scene = false, scripted_scene = false, hands = false, mouths = false;
-    int clip = -1; // index into kWatchedClips
+    PlayedScene scene;
+    bool hands = false, mouths = false; // together
     bool operator==(const Seen&) const = default;
-    bool in_scene() const { return anim_scene || scripted_scene || clip >= 0; }
-    bool anything() const { return in_scene() || hands || mouths; }
+    bool anything() const { return scene.any() || hands || mouths; }
 };
 
 struct Watch {
-    bool on = false, own_height = false; // own_height: the lead has its own while a scene runs
+    bool on = false, own_height = false; // own_height: scene_height_tick does its work, else it is held off
     Seen seen;
     EntityHandle lead{};
     uint32_t model = 0;
-    bool height_owed = false; // the lead has its own height now: the character's goes back on
     uint64_t looked = 0, sampled = 0, since = 0;
     std::string scene, way; // as the table names them
     float ground = 0.0f, lowest_foot = 0.0f, highest_foot = 0.0f;
     Nearest nearest;
 };
 Watch g_watch;
-
-float watched_clip_time(const vise::Host& host, EntityHandle who, bool lucia, const WatchedClip& w)
-{
-    vise::NativeCall c = call_on(who);
-    c.push_u32(name_hash(w.dict));
-    c.push_u32(name_hash(lucia ? w.lucia : w.jason));
-    return run(host, kAnimTime, c) ? c.return_f32() : 0.0f;
-}
-
-int own_clip_playing(const vise::Host& host, EntityHandle who, bool lucia)
-{
-    for (size_t i = 0; i < std::size(kWatchedClips); ++i)
-        if (watched_clip_time(host, who, lucia, kWatchedClips[i]) > 0.0f)
-            return static_cast<int>(i);
-    return -1;
-}
 
 bool read_partner(const vise::Host& host, EntityHandle player, Points& out)
 {
@@ -519,23 +480,10 @@ bool read_partner(const vise::Host& host, EntityHandle player, Points& out)
 Seen look(const vise::Host& host, EntityHandle player, uint32_t model, const Nearest& now_apart)
 {
     Seen seen;
-    vise::NativeCall scene = call_on(player);
-    scene.push_u32(31); // as the game's scripts ask
-    scene.push_handle({});
-    seen.anim_scene = run(host, kInAnimScene, scene) && scene.return_bool();
-    vise::NativeCall any = call_on(player);
-    seen.scripted_scene = run(host, kInScriptedScene, any) && any.return_bool();
-    seen.clip = own_clip_playing(host, player, is_lucia_model(model));
+    seen.scene = played_scene(host, player, is_lucia_model(model));
     seen.hands = now_apart.hands < kHandsTouch;
     seen.mouths = now_apart.mouths < kMouthsTouch;
     return seen;
-}
-
-void give_height_back(const vise::Host& host)
-{
-    Watch& w = g_watch;
-    if (std::exchange(w.height_owed, false))
-        play_as_hold_own_height(exists(host, w.lead) ? w.lead : EntityHandle{}, w.model, false);
 }
 
 void begin_watched(const vise::Host& host, uint64_t now)
@@ -578,26 +526,19 @@ void take_what_is_seen(const vise::Host& host, const Seen& seen, uint64_t now)
     if (seen == w.seen)
         return;
     const Seen before = std::exchange(w.seen, seen);
-    say("watch: anim scene %s, scripted scene %s, clip %s, hands %s, mouths %s", seen.anim_scene ? "yes" : "no",
-        seen.scripted_scene ? "yes" : "no", seen.clip < 0 ? "none" : kWatchedClips[seen.clip].name,
-        seen.hands ? "together" : "apart", seen.mouths ? "together" : "apart");
+    say("watch: anim scene %s, scripted scene %s, clip %s, hands %s, mouths %s", seen.scene.anim_scene ? "yes" : "no",
+        seen.scene.scripted_scene ? "yes" : "no", greeting_name(seen.scene.greeting), seen.hands ? "together" : "apart",
+        seen.mouths ? "together" : "apart");
     if (seen.anything() && !before.anything())
         begin_watched(host, now);
     if (!seen.anything())
         end_watched(now);
-    if (!seen.in_scene())
-        give_height_back(host);
-    else if (const PlayAsHeights heights = play_as_heights(w.model); w.own_height && !w.height_owed && heights.known) {
-        play_as_hold_own_height(w.lead, w.model, true);
-        w.height_owed = true;
-    }
 }
 
-void end_watch(const vise::Host& host, uint64_t now)
+void end_watch(uint64_t now)
 {
     if (g_watch.on && g_watch.seen.anything())
         end_watched(now);
-    give_height_back(host);
     g_watch = {};
 }
 
@@ -621,7 +562,7 @@ void watch(const vise::Host& host, EntityHandle player, uint32_t model, uint64_t
     w.sampled = now;
     if (!(player == w.lead)) { // the other lead is played now
         const bool own_height = w.own_height;
-        end_watch(host, now);
+        end_watch(now);
         begin_watch(player, model, own_height);
         g_watch.sampled = now;
     }
@@ -643,8 +584,7 @@ void watch(const vise::Host& host, EntityHandle player, uint32_t model, uint64_t
     const float foot = std::min(mine[kLeftFoot].z, mine[kRightFoot].z) - w.ground;
     w.lowest_foot = std::min(w.lowest_foot, foot);
     w.highest_foot = std::max(w.highest_foot, foot);
-    const float clip =
-        w.seen.clip < 0 ? 0.0f : watched_clip_time(host, player, is_lucia_model(model), kWatchedClips[w.seen.clip]);
+    const float clip = greeting_time(host, player, is_lucia_model(model), w.seen.scene.greeting);
     write_row(kWatchTable, w.scene.c_str(), w.way.c_str(), now - w.since, clip, mine, two ? &theirs : nullptr);
 }
 
@@ -732,7 +672,7 @@ void take_request(const vise::Host& host, EntityHandle player, uint32_t model, u
     const ContactRequest r = read_contact_request(words);
     if (g_test.step != Step::Idle)
         end_test(host, "ended by a new request");
-    end_watch(host, now);
+    end_watch(now);
     if (r.watch && !r.stop)
         begin_watch(player, model, std::find(r.ways.begin(), r.ways.end(), ContactWay::LeadHeight) != r.ways.end());
     if (!r.stop && !r.watch)
@@ -740,6 +680,8 @@ void take_request(const vise::Host& host, EntityHandle player, uint32_t model, u
 }
 
 } // namespace
+
+bool contact_test_holds_scene_height_off() { return g_test.step != Step::Idle || (g_watch.on && !g_watch.own_height); }
 
 void contact_test_tick(const vise::Host& host, EntityHandle player, uint32_t model, bool loading)
 {
@@ -750,7 +692,6 @@ void contact_test_tick(const vise::Host& host, EntityHandle player, uint32_t mod
     if (loading) {
         t = Test{}; // both peds of the round are gone with the world they stood in
         g_watch.seen = {};
-        g_watch.height_owed = false; // the load gives the lead the character's height anew
         return;
     }
     const GameCallMark mark("styles", "contact test");

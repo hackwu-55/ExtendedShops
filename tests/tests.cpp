@@ -5671,6 +5671,18 @@ void two_people_share_the_missing_height()
     CHECK(contact_shift(1.027f, 1.027f, 1.60f) == 0.0f);
 }
 
+void a_scene_brings_the_leads_own_height_softly()
+{
+    CHECK(step_scene_share(0.0f, false, 0.1f) == 0.0f);
+    const float started = step_scene_share(0.0f, true, 0.016f);
+    CHECK(started > 0.0f && started < 0.1f); // no jump at the start
+    CHECK(step_scene_share(0.9f, true, 0.1f) == 1.0f);
+    CHECK(step_scene_share(1.0f, true, 5.0f) == 1.0f);
+    const float back = step_scene_share(1.0f, false, 0.016f);
+    CHECK(back < 1.0f && back > 0.9f);
+    CHECK(step_scene_share(0.1f, false, 0.1f) == 0.0f);
+}
+
 void every_character_walks_in_its_own_way()
 {
     CHECK(walk_style_of(0x95FDE9269319160E) == 0xFAEF0407); // Raina: a style of her own
@@ -5876,6 +5888,7 @@ int main()
     a_body_shown_after_another_keeps_nothing_of_it();
     a_contact_test_is_asked_for_in_words();
     two_people_share_the_missing_height();
+    a_scene_brings_the_leads_own_height_softly();
     every_character_walks_in_its_own_way();
     only_a_characters_walk_gives_way_to_another();
     std::printf("%d checks, %d failed\n", g_checks, g_failed);

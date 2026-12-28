@@ -56,4 +56,13 @@ inline const char* contact_way_name(ContactWay way)
 // by the same the other way.
 inline float contact_shift(float theirs, float own, float meet_height) { return (own - theirs) * meet_height * 0.5f; }
 
+// How far the played lead is on the way from the character's height (0) to its own (1), `seconds` after the last look:
+// there while a scene runs, back after it, never in one step.
+inline float step_scene_share(float share, bool in_scene, float seconds)
+{
+    constexpr float kWholeWaySeconds = 0.5f;
+    const float step = seconds / kWholeWaySeconds;
+    return in_scene ? (share + step < 1.0f ? share + step : 1.0f) : (share - step > 0.0f ? share - step : 0.0f);
+}
+
 } // namespace extshops
