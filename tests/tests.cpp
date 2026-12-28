@@ -5264,7 +5264,7 @@ void clothes_cover_a_breast_piercing()
     constexpr uint32_t kBra = 0x2904DB44, kTShirt = 0x15793985, kShirt = 0x752A6EBA, kJacket = 0x8DCE12C6,
                        kBody = 0xB4D9D470, kTrousers = 0x64B4D967;
     extshops::HiddenZones chest{kBody, {}}, belly{kBody, {}};
-    for (int zone = 225; zone < 250; ++zone)
+    for (const int zone : {17, 18, 19, 20, 234, 235, 241, 242})
         chest.zones[size_t(zone) / 8] |= uint8_t(1u << (zone % 8));
     belly.zones[4] = 0xFF;
     // a bra hides no skin, its layer tells it
@@ -5274,6 +5274,11 @@ void clothes_cover_a_breast_piercing()
     // an open shirt leaves his chest bare
     CHECK(extshops::covers_mans_breasts(kTShirt, {chest}) && !extshops::covers_mans_breasts(kShirt, {belly}));
     CHECK(!extshops::covers_mans_breasts(kShirt, {}));
+    // thin cloth shows it, a closed jacket keeps all below it smooth, an open one does not
+    CHECK(extshops::shows_breast_piercing(kBra, {}) && extshops::shows_breast_piercing(kShirt, {chest}));
+    CHECK(!extshops::shows_breast_piercing(kShirt, {belly}) && !extshops::shows_breast_piercing(kJacket, {chest}));
+    CHECK(extshops::hides_breast_piercing(kJacket, {chest}) && !extshops::hides_breast_piercing(kJacket, {belly}));
+    CHECK(!extshops::hides_breast_piercing(kTShirt, {chest}));
 }
 
 // 2026-12-27: Jason's skin came through the side of a turtleneck's collar.

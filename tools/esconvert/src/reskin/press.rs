@@ -24,8 +24,8 @@ const DEPTH: f64 = 0.016;
 /// How long an edge may be on the relief; it grows with the distance from it.
 const FINE_EDGE: f64 = 0.0016;
 /// Cloth up to TIGHT from the skin shows the whole relief, cloth from LOOSE on shows none.
-const TIGHT: f64 = 0.005;
-const LOOSE: f64 = 0.012;
+const TIGHT: f64 = 0.0045;
+const LOOSE: f64 = 0.0085;
 /// What a meshlet holds at most.
 const MOST_IN_MESHLET: usize = 128;
 /// Data up to this size does not cross a multiple of it in the physical block.

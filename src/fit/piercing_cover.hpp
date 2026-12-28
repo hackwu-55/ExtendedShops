@@ -16,7 +16,12 @@ namespace extshops {
 // A garment of the female lead that lies over the breasts: bras, bikini tops, swimsuits, dresses, tight shirts and
 // T-shirts do by their layer, a shirt or jacket where its list takes the skin off there (open it does not).
 bool covers_womans_breasts(uint32_t own_layer, const std::vector<HiddenZones>& list);
-// A garment of the male lead that takes the skin off there.
+// The same for the male lead: tank tops and T-shirts by their layer, everything else where it takes the skin off there.
 bool covers_mans_breasts(uint32_t own_layer, const std::vector<HiddenZones>& list);
+// A garment of the female lead made of cloth thin enough for a relief, where it lies on the skin (esconvert measures
+// that): what covers by its layer, and shirts and blouses.
+bool shows_breast_piercing(uint32_t own_layer, const std::vector<HiddenZones>& list);
+// Thick cloth over it all: hoodies, closed jackets, armor. Nothing shows, and the clothes below stay smooth too.
+bool hides_breast_piercing(uint32_t own_layer, const std::vector<HiddenZones>& list);
 
 } // namespace extshops

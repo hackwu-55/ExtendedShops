@@ -45,7 +45,8 @@ entry of their own: what they change waits under [Unreleased] for the next relea
 
 - <details><summary>Added belly button and nipple piercings, 15 for each lead</summary>
   <sub><i>New tab Body Piercings: 5 for the belly button and 10 pairs for the nipples, until now only worn by NPCs. You
-  can wear one of each. Two of the pairs were sold as face piercings before; if you bought one, you keep it.</i></sub>
+  can wear one of each. Clothes cover nipple piercings; under Lucia's tight tops, bikinis and swimsuits they press
+  through the fabric. Two of the pairs were sold as face piercings before; if you bought one, you keep it.</i></sub>
   </details>
 
 ### Play as

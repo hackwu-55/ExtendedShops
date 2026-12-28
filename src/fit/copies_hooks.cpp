@@ -2121,6 +2121,12 @@ bool lies_over_breasts(uint32_t store, uint32_t kit, int lead_rig)
                          : has_a_part(known[1], store, kit, &covers_mans_breasts);
 }
 
+bool shows_piercing(uint32_t store, uint32_t kit)
+{
+    static KnownKits known;
+    return has_a_part(known, store, kit, &shows_breast_piercing);
+}
+
 // The look being built holds the piercing `kit` and a garment over it: it is not drawn.
 bool is_piercing_under_clothes(uint32_t store, uint32_t kit)
 {
@@ -2136,14 +2142,17 @@ bool is_piercing_under_clothes(uint32_t store, uint32_t kit)
 // where there is none (a loose garment, a big body, the copy is still being made).
 int pressed_rig_in_look(const CopyList& list, uint32_t store, uint32_t kit, int rig)
 {
-    if ((rig != 1 && rig != body_skin_rig(1)) || !lies_over_breasts(store, kit, 1))
+    if ((rig != 1 && rig != body_skin_rig(1)) || !shows_piercing(store, kit))
         return 0;
     const std::vector<uint32_t> worn = kits_of_look(t_look);
     const bool pierced = std::any_of(worn.begin(), worn.end(), &is_breast_piercing);
     const int pressed = rig == 1 ? kPressedRig : kPressedSkinRig;
     if (pierced || g_piercings_offered.load(std::memory_order_relaxed))
         want_copies_quietly(kit, pressed, pressed);
-    if (!pierced)
+    static KnownKits thick;
+    if (!pierced || std::any_of(worn.begin(), worn.end(), [&](uint32_t other) {
+            return has_a_part(thick, store, game_kit_of_own(store, other), &hides_breast_piercing);
+        }))
         return 0;
     if (has_ready_copy(list, kit, pressed))
         return pressed;
@@ -2202,7 +2211,7 @@ uint32_t kit_drawn_from_special_copy(uint32_t store, uint32_t kit, int look_rig)
         if (are_thigh_high_boots(store, kit ^ kOwnKitBits[rig]))
             return kit ^ kOwnKitBits[rig];
     for (int rig = kPressedRig; look_rig == 1 && rig <= kPressedSkinRig; ++rig)
-        if (lies_over_breasts(store, kit ^ kOwnKitBits[rig], 1))
+        if (shows_piercing(store, kit ^ kOwnKitBits[rig]))
             return kit ^ kOwnKitBits[rig];
     return 0;
 }

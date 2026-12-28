@@ -712,3 +712,14 @@ The save made after putting sleepwear on in the wardrobe holds the sleepwear as 
 the day clothes again, at getting up and at a load. NPC clothing among them has no kit at the load and is left off:
 Jason stood there barefoot. `KeptLists::look_before` holds the last look with NPC clothing that was replaced whole; when
 the lead stands in it after a load, it is the look put back. Whether sleepwear is on stays the game's business.
+
+## Breast piercings under clothes (2026-12-28)
+
+- The jewellery stands 4 to 9 mm out of the skin. Lucia's bra and Jason's T-shirt lie closer and it came through; the
+  game has no rule for it, as its NPCs wear these pieces bare or under loose clothes.
+- A look that holds a garment over them leaves them out (`fit/piercing_cover.hpp`). What covers is told by the garment's
+  layer (bras, dresses, swimsuits, tight shirts, T-shirts) or by the skin it hides on the trunk: bits 235 and 242 on the
+  female body, 18 and 20 on the male one.
+- A tight top of Lucia shows them as a relief: esconvert 1318 (body fit 12) makes a second copy of it, as body `pr1`, or
+  `pr2` where the top is drawn on the body's skin (`fr1`). Measured on 1261 garment models: all bras, bikinis and
+  swimsuits get one, cloth more than 8.5 mm from the skin gets none. Under a hoodie or closed jacket all stays smooth.
