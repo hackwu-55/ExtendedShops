@@ -153,6 +153,7 @@ entry of their own: what they change waits under [Unreleased] for the next relea
   - <details><summary>Fixed the character you already play as being selectable again</summary>
     <sub><i>The menu then loaded the same look once more. Its row still shows ACTIVE, selecting it does nothing.</i></sub>
     </details>
+  - Fixed shirts and jackets being drawn into the fold under the breast on characters with a bigger body
   - <details><summary>Fixed the message "VISE is too old" when VISE is up to date but cannot store the character in saves</summary>
     <sub><i>It now says so. On native runners such as Tequila an update to VISE 1.2.0 can fix it.</i></sub>
     </details>

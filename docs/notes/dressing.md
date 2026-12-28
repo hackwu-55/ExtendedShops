@@ -263,6 +263,13 @@ before that build.
   keys is paired by it (`twins_of`). Trunk, hips and thighs are up to 13 cm apart, hands and feet are the same. Measured on
   21 garments (far models, rest pose): 50 to 99 % of the vertices lay inside the body, fitted mostly under 3 %; the
   man's backpack `bagstrapbackpack_mr1_000` keeps 15 %. The female base head has no `cau` in its name.
+- Cloth that spans a fold of the body (2026-12-28, not tried in the game yet): a vertex moves with the skin nearest to
+  it, in a fold that is the fold itself. On `fo1` a T-shirt stood 187 mm in front of the middle at the breast, 169 in the
+  fold and 203 on the belly; the game's own `tshirtscoop_fo1_000` runs 190, 191, 200. esconvert 1324 (body fit 14,
+  `reskin/drape.rs`) fills every dip a garment did not have on the lead, seen strip by strip in upright cuts through the
+  trunk: 188, 188, 201. Tight cloth, sleeves, the back and a garment's lower edge keep their place. On `fb1` and `mb1` it
+  is 2 to 9 mm, on `mo1` next to nothing. Read from the triangles, not the vertices: the far models are too coarse.
+  On `fr1` nothing is moved: there jackets lie up to 9 mm nearer under a bigger breast than with the game's own bones.
 - The body another mod gives a lead (2026-12-28, not tried in the game yet): `note_present_body` reads once a second
   which torso the ped draws and whether a body control stands off the lead's own value
   (`generated/lead_body_shapes.hpp`: 122 controls that stood still in 10411 readings of Lucia and 11959 of Jason; 15
@@ -536,6 +543,19 @@ before that build.
   `95FDE9269319160E`). `tools/gen_play_as_people.py` guesses them from the NPC model table and from the style models
   of named characters (`cs_vicki_hairbun_fr1_...`); a guess the game does not have (`STREAMING::IS_MODEL_IN_CDIMAGE`)
   is left out at run time (79 of 117 are in the game). Research: [met probe](../met-probe.md).
+
+## How a character walks (2026-12-28, from the game files; not tried in the game yet)
+
+- The style of standing, walking and running is the key at +0x18 of a model's record in `metapeds.zmt`, one of
+  `archetypes/human.zmt` (71 in use). Lucia (`2FE5AF54`) and Jason (`257E5BAC`) have one each that nobody else has, so
+  every character walks another way than the lead. Most have `ambient_female` or `ambient_male`.
+- With a lead's arm poses 63 to 95 % of the forearm and hand points of the `fo1` body lie inside its trunk. The game has
+  the styles `xxl_female` `407F5545` and `xxl_male` `A9F6DD5C`; the records of these people say `ambient_*`,
+  `pedpersonality.zmt` gives them the xxl style by a trait.
+- A ped's style is the first of: its override (component +0x1610), a second component, a table entry, the model's.
+  `PED::_SET_PED_WALK_STYLE(ped, style)` writes the override without any check, `PED::_CLEAR_PED_WALK_STYLE(ped)` empties it.
+- `tools/play_as_walk_styles.txt` holds what was read, `styles/walk_styles.cpp` answers for a character. Test:
+  [walk style test](../walk-style-test.md).
 
 ## The crowd as Play-as characters (2026-12-27, from the game files; tried in the game 2026-12-28)
 
