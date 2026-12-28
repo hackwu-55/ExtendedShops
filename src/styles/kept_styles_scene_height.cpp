@@ -24,6 +24,14 @@ namespace {
 constexpr uint64_t kInAnimScene = 0x44F20B4EC549384Full;     // ANIMSCENE::IS_ENTITY_PLAYING_ANIM_SCENE(e, u32, guid)
 constexpr uint64_t kInScriptedScene = 0x81BB2A5FADF18311ull; // ENTITY::_ENTITY_IS_IN_ANY_SCRIPTED_SCENE(e) -> b
 constexpr uint64_t kAnimTime = 0x61D7758C9D8ADFC7ull;        // ENTITY::GET_ENTITY_ANIM_CURRENT_TIME(e, dict, clip)
+// What else is true while a scene runs (say_signs)
+constexpr uint64_t kPlayerIndex = 0x26A8372BB81C7A4Full;   // PLAYER::GET_PLAYER_INDEX()
+constexpr uint64_t kPlayerControl = 0xBF3072E0CFFAE89Eull; // PLAYER::IS_PLAYER_CONTROL_ON(player)
+constexpr uint64_t kPhoneTask = 0x7D0DA88AD501AD08ull;     // PED::IS_PED_RUNNING_MOBILE_PHONE_TASK(p, i32)
+constexpr uint64_t kPhoneActive = 0x7030AF245D52AA90ull;   // MOBILE::_IS_PED_MOBILE_PHONE_ACTIVE(p)
+constexpr uint64_t kInScenario = 0x7F07AEBCA854B5CFull;    // PED::IS_PED_USING_ANY_SCENARIO(p, i32)
+constexpr uint64_t kGameplayCam = 0xB7CB1BED799F158Eull;   // CAMERA::IS_GAMEPLAY_CAM_RENDERING()
+constexpr uint64_t kEntityCoords = 0x6C660BB25792A0F9ull;  // ENTITY::GET_ENTITY_COORDS(e, alive) -> vec3
 constexpr uint64_t kLookEveryMs = 100;
 constexpr float kSameHeight = 0.003f;
 
@@ -61,25 +69,88 @@ bool run(const vise::Host& host, uint64_t native, vise::NativeCall& c)
     return invoke_marked(host, "styles", native, c) == VISE_OK;
 }
 
+// The game calls more a scene than what the lead shares with a bed or a person: on 2026-12-29 a held Ctrl in the street
+// was one three times, the last for four minutes, and the lead was seen to shrink. Which of these tells the two apart
+// is to be read from the log.
+struct Signs {
+    bool control = false, phone_task = false, phone_active = false, scenario = false, gameplay_cam = false;
+    bool operator==(const Signs&) const = default;
+};
+
 // The way the height has gone, for which lead
 struct SceneHeight {
     EntityHandle lead{};
     uint32_t model = 0;
     float share = 0.0f;
     PlayedScene scene;
+    Signs signs;
     uint64_t looked = 0, stepped = 0;
 };
 SceneHeight g_scene_height;
 
-void say_scene(const PlayedScene& scene, const PlayAsHeights& heights)
+bool says_yes(const vise::Host& host, uint64_t native, vise::NativeCall c)
 {
-    if (scene.any())
-        log("scene height: a scene runs (anim scene %s, scripted scene %s, greeting %s): %.3f goes to the lead's own "
-            "%.3f",
-            scene.anim_scene ? "yes" : "no", scene.scripted_scene ? "yes" : "no", greeting_name(scene.greeting),
-            heights.theirs, heights.own);
-    else
+    return run(host, native, c) && c.return_bool();
+}
+
+Signs read_signs(const vise::Host& host, EntityHandle player)
+{
+    Signs signs;
+    vise::NativeCall index, control;
+    if (run(host, kPlayerIndex, index)) {
+        control.push_i32(index.return_i32());
+        signs.control = says_yes(host, kPlayerControl, control);
+    }
+    vise::NativeCall flagged = call_on(player);
+    flagged.push_i32(0); // as the game's scripts ask
+    signs.phone_task = says_yes(host, kPhoneTask, flagged);
+    signs.scenario = says_yes(host, kInScenario, flagged);
+    signs.phone_active = says_yes(host, kPhoneActive, call_on(player));
+    signs.gameplay_cam = says_yes(host, kGameplayCam, {});
+    return signs;
+}
+
+void say_signs(const vise::Host& host, EntityHandle player, const Signs& signs)
+{
+    vise::NativeCall c = call_on(player);
+    c.push_bool(false);
+    const vise::Vec3 at = run(host, kEntityCoords, c) ? c.return_vec3() : vise::Vec3{};
+    log("scene height: in the scene: control %d, phone task %d, phone active %d, scenario %d, gameplay camera %d, at "
+        "%.2f %.2f %.2f",
+        signs.control, signs.phone_task, signs.phone_active, signs.scenario, signs.gameplay_cam, at.x, at.y, at.z);
+}
+
+void begin_scene(const PlayedScene& scene, const PlayAsHeights& heights)
+{
+    log("scene height: a scene runs (anim scene %s, scripted scene %s, greeting %s): %.3f goes to the lead's own %.3f",
+        scene.anim_scene ? "yes" : "no", scene.scripted_scene ? "yes" : "no", greeting_name(scene.greeting),
+        heights.theirs, heights.own);
+}
+
+// Every way out of a scene has its line: without one a scene that never ended looked like one that was let go of
+void forget_scene(const char* why)
+{
+    if (g_scene_height.scene.any())
+        log("scene height: the scene is no longer followed: %s", why);
+    g_scene_height = {};
+}
+
+void look_for_scene(const vise::Host& host, EntityHandle player, uint32_t model, const PlayAsHeights& heights)
+{
+    SceneHeight& s = g_scene_height;
+    const PlayedScene scene = played_scene(host, player, is_lucia_model(model));
+    const bool begins = scene.any() && !s.scene.any();
+    if (begins)
+        begin_scene(scene, heights);
+    if (!scene.any() && s.scene.any())
         log("scene height: the scene is over, back to %.3f", heights.theirs);
+    s.scene = scene;
+    if (!scene.any())
+        return;
+    const Signs signs = read_signs(host, player);
+    if (begins || !(signs == s.signs))
+        say_signs(host, player, signs);
+    s.signs = signs;
 }
 
 } // namespace
@@ -116,34 +187,32 @@ void scene_height_tick(const vise::Host& host, EntityHandle player, uint32_t mod
 {
     SceneHeight& s = g_scene_height;
     if (loading || !dev_triggers()) {
-        s = {}; // a load gives the lead the character's height anew (write_height_at_spawn)
+        // a load gives the lead the character's height anew (write_height_at_spawn)
+        forget_scene(loading ? "a load" : "developer is off");
         return;
     }
     if (contact_test_holds_scene_height_off()) {
         if (s.share > 0.0f && player == s.lead)
             play_as_share_own_height(player, s.model, 0.0f);
-        s = {};
+        forget_scene("the contact test holds it off");
         return;
     }
     const PlayAsHeights heights = play_as_heights(model);
     if (!player.valid() || !heights.known || std::fabs(heights.theirs - heights.own) < kSameHeight) {
-        s = {};
+        forget_scene("the lead has no other height now");
         return;
     }
     const GameCallMark mark("styles", "scene height");
     const uint64_t now = GetTickCount64();
     const bool first = !(player == s.lead) || s.model != model;
     if (first) {
-        s = {};
+        forget_scene("another lead");
         s.lead = player;
         s.model = model;
     }
     if (now - s.looked >= kLookEveryMs) {
         s.looked = now;
-        const PlayedScene scene = played_scene(host, player, is_lucia_model(model));
-        if (scene.any() != s.scene.any())
-            say_scene(scene, heights);
-        s.scene = scene;
+        look_for_scene(host, player, model, heights);
     }
     // at once at the first look: a hot reload in the middle of a scene left whatever height the copy before had reached
     const float share = first ? (s.scene.any() ? 1.0f : 0.0f)
