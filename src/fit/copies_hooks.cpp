@@ -21,6 +21,7 @@
 #include "fit/body_fit.hpp"
 #include "fit/face_sets.hpp"
 
+#include "dev/hair_shape_test.hpp"
 #include "game/game_call_mark.hpp"
 #include "game/game_calls.hpp"
 #include "game/game_image.hpp"
@@ -1328,9 +1329,8 @@ uint64_t* detour_asset_search(uint64_t hash, uint32_t groups, void* table)
     return value;
 }
 
-uint8_t* detour_model_data(uint64_t hash, uint32_t flags)
+uint8_t* model_data_for_the_game(uint64_t hash, uint32_t flags)
 {
-    GameCallMark mark("fit", "copies: model data");
     if (const CopyList* list = list_now()) {
         const auto it = list->model_of_copy.find(hash);
         if (it != list->model_of_copy.end())
@@ -1350,6 +1350,12 @@ uint8_t* detour_model_data(uint64_t hash, uint32_t flags)
         }
     }
     return g_orig_model_data(hash, flags);
+}
+
+uint8_t* detour_model_data(uint64_t hash, uint32_t flags)
+{
+    GameCallMark mark("fit", "copies: model data");
+    return hair_shape_test_data(hash, model_data_for_the_game(hash, flags));
 }
 
 // A copy's LODs are the original's LODs, each replaced by its own copy where that is ready, by the copy itself where
