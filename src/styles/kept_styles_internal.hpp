@@ -548,7 +548,7 @@ struct PlayAsHeights {
     bool known = false;
 };
 PlayAsHeights play_as_heights(uint32_t model);
-void play_as_write_height(EntityHandle ped, uint32_t model, float factor);
+void play_as_hold_own_height(EntityHandle ped, uint32_t model, bool hold); // through every dressing until let go
 void contact_test_tick(const vise::Host& host, EntityHandle player, uint32_t model, bool loading);
 // kept_styles_walk_style.cpp: the developer test of a character's walk style (docs/walk-style-test.md)
 void walk_style_test_tick(const vise::Host& host, EntityHandle player, uint32_t model, bool loading);

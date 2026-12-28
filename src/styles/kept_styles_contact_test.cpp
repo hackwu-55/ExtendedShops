@@ -366,7 +366,7 @@ void begin_round(const vise::Host& host, uint64_t now)
     const Round& r = this_round();
     const bool other_height = t.heights.known;
     if (r.way == ContactWay::LeadHeight && other_height)
-        play_as_write_height(t.lead, t.model, t.heights.own);
+        play_as_hold_own_height(t.lead, t.model, true);
     switch_on(host, kBlockEvents, t.partner, true);
     if (r.scene->dict)
         start_clips(host, r.way == ContactWay::Shifted && other_height
@@ -410,7 +410,7 @@ void end_round(const vise::Host& host)
         set_loose(host, t.partner, false);
     }
     if (r.way == ContactWay::LeadHeight && t.heights.known)
-        play_as_write_height(t.lead, t.model, t.heights.theirs);
+        play_as_hold_own_height(t.lead, t.model, false);
     switch_on(host, kBlockEvents, t.partner, false);
 }
 
@@ -537,10 +537,8 @@ Seen look(const vise::Host& host, EntityHandle player, uint32_t model, const Nea
 void give_height_back(const vise::Host& host)
 {
     Watch& w = g_watch;
-    if (!std::exchange(w.height_owed, false) || !exists(host, w.lead))
-        return;
-    if (const PlayAsHeights heights = play_as_heights(w.model); heights.known)
-        play_as_write_height(w.lead, w.model, heights.theirs);
+    if (std::exchange(w.height_owed, false))
+        play_as_hold_own_height(exists(host, w.lead) ? w.lead : EntityHandle{}, w.model, false);
 }
 
 void begin_watched(const vise::Host& host, uint64_t now)
@@ -593,7 +591,7 @@ void take_what_is_seen(const vise::Host& host, const Seen& seen, uint64_t now)
     if (!seen.in_scene())
         give_height_back(host);
     else if (const PlayAsHeights heights = play_as_heights(w.model); w.own_height && !w.height_owed && heights.known) {
-        play_as_write_height(w.lead, w.model, heights.own);
+        play_as_hold_own_height(w.lead, w.model, true);
         w.height_owed = true;
     }
 }
