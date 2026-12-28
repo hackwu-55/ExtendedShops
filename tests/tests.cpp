@@ -2561,6 +2561,14 @@ void converter_files_move_together_or_stay()
     CHECK(read_text_of(f + L"converter\\kit_parts.txt") == "parts");
 }
 
+void pieces_on_the_face_are_told_by_their_model()
+{
+    CHECK(is_face_piece_model("piercinginvlipmulti_fr1_001_regular_base_full"));
+    CHECK(is_face_piece_model("beardbox_mr1_000_curly_l02_m_full"));
+    CHECK(!is_face_piece_model("cs_kiara_piercingshoop_fr1_002_nose_c_ws01_full")); // esconvert does not fit it so
+    CHECK(!is_face_piece_model("hairafro_fr1_000_full"));
+}
+
 void body_fit_crash_tells_a_converted_file_from_elsewhere()
 {
     // a clean close leaves no marker
@@ -5388,6 +5396,7 @@ int main()
     deleting_the_fitted_files_keeps_the_measured_faces();
     old_files_move_into_the_mod_folders();
     converter_files_move_together_or_stay();
+    pieces_on_the_face_are_told_by_their_model();
     body_fit_crash_tells_a_converted_file_from_elsewhere();
     played_body_comes_from_the_lead_or_the_ped();
     a_model_in_a_leads_place_counts_as_the_lead();

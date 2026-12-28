@@ -174,6 +174,8 @@ before that build.
 - A swap mod's look on Jason or Lucia (Protagonist Swap default mode) keeps the lead's model, `IS_PED_MALE` and
   played character; only the worn kits change (about 30 to 40). Its "Body: theirs" changes the model only after a
   save and load (e.g. `E4A0783A`), and the played character stays the lead's (`D058819F` for Lucia).
+- Fitted as needed, a set for such a face takes the pieces made for the lead's own body too (`convert_is_own_face_piece`):
+  they never had a copy, so nothing asked for one and a lip piercing lay under Vicki's skin (2026-12-28).
 - The head kits (category `378AD10C`) of Lucia (`144E6EE3`, the head the game puts on her) and a story woman
   (`E76EE9CC`; taken for Lucia's until 1.2.2-dev.1121) carry the same model
   `CABDB7BFF241A3EC` = `head_fr1_base_000_m_full`; Jason's (`1FFA54DC`) carries `512D17003DF0721D`. A face is the
