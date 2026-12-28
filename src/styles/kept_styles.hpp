@@ -247,6 +247,8 @@ void on_preview_kit(uint32_t kit);                             // a shop put a k
 uint32_t last_previewed_kit(uint64_t* at_ms);                  // the kit a shop put into a preview last, and when
 void before_mask_goes_in(uint32_t collection, uint32_t mask);  // before the game puts a mask into a look
 void on_preview_collection(uint32_t collection, uint32_t kit); // after the game put the previewed kit in
+// The shop fills a look from others, the tile's own first: worn pieces the tile replaces leave the rest (shop/look_sources.hpp)
+void before_tile_look_filled(const std::vector<uint32_t>& sources);
 void on_purchase_checked(uint32_t error); // _INVENTORY_VALIDATE_ITEM_LIST answered (0 = the purchase goes ahead)
 // Clothes and jewellery: what the game leaves out of a copy of the appearance (shop/appearance_copy.hpp).
 bool is_put_on_over_appearance(uint32_t kit);

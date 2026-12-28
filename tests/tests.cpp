@@ -40,6 +40,7 @@
 #include "shop/barber_styles.hpp"
 #include "shop/hair_bodies.hpp"
 #include "shop/look_layers.hpp"
+#include "shop/look_sources.hpp"
 #include "styles/focused_style_on.hpp"
 #include "styles/piercing_places.hpp"
 #include "styles/tattoo_places.hpp"
@@ -1403,6 +1404,22 @@ void piercing_sets_and_lobe_piercings_share_a_place()
     CHECK(piercing_place(0xDF1E409Bu) == 0xDF1E409Bu); // every other category is a place of its own
     CHECK(piercing_place(0xDF1E409Bu) != piercing_place(kPiercingSetCategory));
     CHECK(piercing_place(0) == 0); // not known stays not known
+}
+
+// 2026-12-28: the studio's copy of the lead held the worn pair, and every other pair's tile showed that one
+void a_tiles_piece_replaces_the_worn_one_in_the_studios_copy()
+{
+    constexpr uint32_t kPair1 = 0xE57D6829, kPair2 = 0xE57D682A, kNavel = 0xE57D6820, kFaceSet = 0x08CD164A;
+    const auto same_place = [](uint32_t a, uint32_t b) { return a == b || (a >= kPair1 && b >= kPair1); };
+    using Kits = std::vector<uint32_t>;
+    const Kits copy{kFaceSet, kNavel, kPair1};
+    CHECK(pieces_replaced_by_tile(Kits{kPair2, kNavel, kFaceSet}, copy, same_place) == Kits{kPair1});
+    CHECK(pieces_replaced_by_tile(Kits{kPair1, kNavel, kFaceSet}, copy, same_place).empty()); // the worn one's own tile
+    CHECK(pieces_replaced_by_tile(Kits{}, copy, same_place).empty());
+    CHECK(goes_back_into_copy(Kits{}, kPair1, same_place)); // the menu's first page
+    CHECK(goes_back_into_copy(Kits{kNavel}, kPair1, same_place));
+    CHECK(!goes_back_into_copy(Kits{kPair2}, kPair1, same_place));
+    CHECK(!goes_back_into_copy(Kits{kPair1}, kPair1, same_place));
 }
 
 void a_press_takes_off_only_what_was_on_before_it()
@@ -4733,17 +4750,11 @@ void own_kits_of_clothes_leave_the_appearance()
         return kit == kOwnJacket ? kJacket : kit == kOwnHair ? kHair : kit == kJacket ? kJacket : 0u;
     };
     const auto is_put_on = [](uint32_t kit) { return kit == kJacket; };
-    constexpr uint32_t kNipplePair = 0xE57D6829, kFaceSet = 0x000E713E;
-    const auto is_body_piercing = [](uint32_t kit) { return kit == kNipplePair; };
     using Kits = std::vector<uint32_t>;
-    CHECK(extshops::kits_to_leave_appearance(Kits{kOwnHair, kOwnJacket, kHair}, game_kit_of, is_put_on,
-                                             is_body_piercing) == Kits{kOwnJacket});
-    CHECK(extshops::kits_to_leave_appearance(Kits{kJacket, kHair}, game_kit_of, is_put_on, is_body_piercing)
-              .empty()); // the game's
-    CHECK(extshops::kits_to_leave_appearance(Kits{}, game_kit_of, is_put_on, is_body_piercing).empty());
-    // The game leaves a face set out itself, a body piercing not
-    CHECK(extshops::kits_to_leave_appearance(Kits{kHair, kFaceSet, kNipplePair}, game_kit_of, is_put_on,
-                                             is_body_piercing) == Kits{kNipplePair});
+    CHECK(extshops::own_kits_to_leave_appearance(Kits{kOwnHair, kOwnJacket, kHair}, game_kit_of, is_put_on) ==
+          Kits{kOwnJacket});
+    CHECK(extshops::own_kits_to_leave_appearance(Kits{kJacket, kHair}, game_kit_of, is_put_on).empty()); // the game's
+    CHECK(extshops::own_kits_to_leave_appearance(Kits{}, game_kit_of, is_put_on).empty());
 }
 
 void a_shops_look_leaves_the_clothes_on()
@@ -5130,6 +5141,7 @@ int main()
     what_hangs_beside_clothes_dresses_nobody();
     play_as_candidates_carry_their_model_hash();
     piercing_sets_and_lobe_piercings_share_a_place();
+    a_tiles_piece_replaces_the_worn_one_in_the_studios_copy();
     a_press_takes_off_only_what_was_on_before_it();
     a_full_chest_tattoo_excludes_the_halves();
     handover_reaches_the_next_copy();

@@ -24,6 +24,7 @@
 #include "shop/rack_colours.hpp"
 #include "shop/item_marks.hpp"
 #include "shop/remove_prompt.hpp"
+#include "shop/look_sources.hpp"
 #include "ui/notify.hpp"
 
 #include <algorithm>
@@ -1428,6 +1429,68 @@ void on_preview_collection(uint32_t coll, uint32_t kit)
                 coll, kit, filled.put_in.size(), filled.model, filled.taken.size());
     }();
     tie_hair_in_preview(coll, filled);
+}
+
+namespace {
+
+std::vector<uint32_t> piercings_and_grills_in(uint32_t look)
+{
+    std::vector<uint32_t> kits;
+    for (const uint64_t entry : kept_styles_parts::entries_of_look(look))
+        if (const uint32_t kit = kept_styles_parts::kit_of_entry(entry); is_npc_piercing_or_grill(kit))
+            kits.push_back(kit);
+    return kits;
+}
+
+struct LeftOutOfCopy {
+    uint32_t copy, kit;
+};
+std::vector<LeftOutOfCopy> g_left_out_of_copies; // script thread
+
+void put_worn_back_into_copies(const std::vector<uint32_t>& sources, const std::vector<uint32_t>& tile)
+{
+    const std::vector<uint32_t> kept = kept_styles_for_look(shop_lead_model());
+    std::erase_if(g_left_out_of_copies, [&](const LeftOutOfCopy& left) {
+        if (std::find(sources.begin() + 1, sources.end(), left.copy) == sources.end() ||
+            !goes_back_into_copy(tile, left.kit, takes_same_place))
+            return false;
+        if (std::find(kept.begin(), kept.end(), left.kit) != kept.end())
+            insert_kit(left.copy, left.kit);
+        return true;
+    });
+}
+
+void take_replaced_out_of_copy(uint32_t copy, uint32_t tile_look, const std::vector<uint32_t>& tile)
+{
+    constexpr size_t kMostLeftOut = 32;
+    for (const uint32_t worn : pieces_replaced_by_tile(tile, piercings_and_grills_in(copy), takes_same_place)) {
+        const bool out = remove_collection_item(copy, worn);
+        if (out) {
+            if (g_left_out_of_copies.size() >= kMostLeftOut)
+                g_left_out_of_copies.erase(g_left_out_of_copies.begin());
+            g_left_out_of_copies.push_back({copy, worn});
+        }
+        static int lines = 0;
+        if (lines < 40 && ++lines)
+            log("shop look %08X, the studio's copy of the lead: worn %08X %s, the tile's look %08X has another in its "
+                "place",
+                copy, worn, out ? "left out" : "could not be left out", tile_look);
+    }
+}
+
+} // namespace
+
+void before_tile_look_filled(const std::vector<uint32_t>& sources)
+{
+    if (sources.size() < 2 || g_dressing.load(std::memory_order_relaxed) || !in_style_shop() || !outfit_calls_ready())
+        return;
+    const std::vector<uint32_t> tile = piercings_and_grills_in(sources.front());
+    g_dressing = true;
+    put_worn_back_into_copies(sources, tile);
+    if (!tile.empty())
+        for (size_t i = 1; i < sources.size(); ++i)
+            take_replaced_out_of_copy(sources[i], sources.front(), tile);
+    g_dressing = false;
 }
 
 uint32_t last_previewed_kit() { return g_last_kit.load(std::memory_order_relaxed); }

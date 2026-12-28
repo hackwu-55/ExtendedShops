@@ -45,7 +45,6 @@
 #include "generated/appearance_items.hpp"
 #include "generated/shop_item_kinds.hpp"
 #include "shop/virtual_items.hpp"
-#include "fit/body_piercings.hpp"
 #include "fit/copies.hpp"
 #include "fit/grill_colours.hpp"
 
@@ -285,6 +284,7 @@ size_t g_add_to_ped = SIZE_MAX;
 size_t g_apply_to_ped = SIZE_MAX;
 size_t g_fetch_kits = SIZE_MAX;
 size_t g_copy_appearance = SIZE_MAX;
+size_t g_fill_look = SIZE_MAX;
 size_t g_has_tag = SIZE_MAX;
 size_t g_has_any_tag = SIZE_MAX;
 size_t g_is_key_valid = SIZE_MAX;
@@ -702,10 +702,19 @@ void take_put_on_kits_out_of_appearance(EntityHandle ped, uint32_t look)
     std::vector<uint32_t> worn, parts;
     if (!look || !ped_drawn_kits(ped, worn, parts))
         return;
-    const auto is_body_piercing = [](uint32_t kit) { return body_piercing_of(kit) != nullptr; };
-    for (const uint32_t kit :
-         kits_to_leave_appearance(worn, copies_game_kit_of, is_put_on_over_appearance, is_body_piercing))
+    for (const uint32_t kit : own_kits_to_leave_appearance(worn, copies_game_kit_of, is_put_on_over_appearance))
         remove_collection_item(look, kit);
+}
+
+// The list of looks a fill reads: their count at +0x08, their numbers from +0x28 on.
+std::vector<uint32_t> looks_in_list(uint64_t list)
+{
+    constexpr uint32_t kMostLooks = 8;
+    const auto* words = reinterpret_cast<const uint32_t*>(list);
+    if (list < 0x10000 || !readable_now(words, 0x28) || !words[2] || words[2] > kMostLooks ||
+        !readable_now(words + 10, words[2] * sizeof *words))
+        return {};
+    return {words + 10, words + 10 + words[2]};
 }
 
 void before_look_is_put_on(const NativeCallContext* c)
@@ -1479,6 +1488,8 @@ void note_menu_names_its_list(const NativeCallContext* c)
         lead_copied_into_look(ped, look);
         return;
     }
+    if (I == g_fill_look && c->arg_count >= 2 && c->args && !is_own_code(caller))
+        before_tile_look_filled(looks_in_list(c->args[1]));
     if (I == g_fetch_kits && c->arg_count >= 1 && c->args)
         before_look_kits_fetched(low(c->args[0]));
     if (I == g_insert_outfit_item && c->arg_count >= 2 && c->args && (c->args[1] >> 32) != kKitRefTag &&
@@ -2053,6 +2064,8 @@ int install_alias_hooks(uintptr_t base, std::string& details)
             g_fetch_kits = i;
         else if (std::strcmp(name, "MISC::_COPY_APPEARANCE_OF_PED_TO_OUTFIT_COLLECTION") == 0)
             g_copy_appearance = i;
+        else if (std::strcmp(name, "MISC::_FILL_OUTFIT_COLLECTION_WITH_FILTER_ASYNC") == 0)
+            g_fill_look = i;
         const uintptr_t target = base + kAliasSites[i].rva;
         // every native left out is named, so a short count in the log says which one
         if (!is_native_handler(target, kAliasSites[i].hash)) {
