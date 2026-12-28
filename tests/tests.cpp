@@ -2407,6 +2407,13 @@ void a_models_strand_parts_are_read_from_the_games_list()
     const std::vector<uint8_t> nonsense(0x110, 0xFF);
     CHECK(extshops::named_strands(nonsense.data(), nonsense.size()).empty());
     CHECK(extshops::named_strands(nonsense.data(), 2).empty());
+
+    const std::vector<uint8_t> longer = extshops::list_with_more(list.data(), list.size(), {7, 9});
+    std::vector<uint64_t> more = named;
+    more.insert(more.end(), {7, 9});
+    CHECK(extshops::named_strands(longer.data(), longer.size()) == more);
+    CHECK((longer[0] & 7) == (list[0] & 7)); // the first group stays as long as it was
+    CHECK(extshops::list_with_more(nonsense.data(), nonsense.size(), {7}).empty());
 }
 
 void copies_leave_one_style_of_each_look()
