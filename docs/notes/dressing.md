@@ -209,7 +209,7 @@ before that build.
   bones as before.
 - The mod uses this since 1.2.2-dev.981 (`src/fit/face_sets.cpp`): a head kit other than the lead's own (Jason
   `1FFA54DC`, Lucia `144E6EE3`) gets a set of the lead's styles fitted to its face (esconvert `--rig --face --face-own --face-head`). Since
-  esconvert 1318 the target is the character's own head model, the bones only where the kit names none.
+  esconvert 1319 the target is the character's own head model, the bones only where the kit names none.
 - Playing as a character, the look keeps the lead's own head kit and draws the character's (aliases, below), so the
   worn head kit names the lead's own face. Until dev.3912 the face sets took that for the own face: styles stayed
   fitted to Jason's face on Cal, and `faces\own_<rig>.txt` was written with Cal's face shape. Since then the face check
