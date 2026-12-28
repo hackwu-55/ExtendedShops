@@ -273,6 +273,12 @@ before that build.
   trunk: 188, 188, 201. Tight cloth, sleeves, the back and a garment's lower edge keep their place. On `fb1` and `mb1` it
   is 2 to 9 mm, on `mo1` next to nothing. Read from the triangles, not the vertices: the far models are too coarse.
   On `fr1` nothing is moved: there jackets lie up to 9 mm nearer under a bigger breast than with the game's own bones.
+- Layers over a fold (2026-12-28, not tried in the game yet): a garment took its skin on the big body. In the armpit of
+  `fo1` arm and breast touch, so a T-shirt hung on the arm and the blazer over it on the breast, and the swinging arm
+  brought the shirt out through the blazer: shirt and blazer differed by up to 63 % of their weights there (90 %
+  limit), on the lead by 21. esconvert 1339 (body fit 26) gives a garment its skin before it is moved, on the lead's body
+  with the weights of the big one (`lead_in_their_skin`): 22 %, and in five poses fewer edges are pulled long (`fo1` blazer
+  118 -> 59).
 - Collars and neck bands (2026-12-28): the neck belongs to the head model. Garments were kept outside the neck of the
   body's base head only; Raina's own head has a neck 2.3 mm thicker on average, 8.6 at most, and the band of top
   `8E90803F` lay in it with 147 of 987 points. esconvert 1337 (body fit 24, `reskin/necks.rs`) keeps them outside the
