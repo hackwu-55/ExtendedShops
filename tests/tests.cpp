@@ -43,6 +43,7 @@
 #include "shop/look_layers.hpp"
 #include "shop/look_sources.hpp"
 #include "styles/focused_style_on.hpp"
+#include "styles/style_shop_visit.hpp"
 #include "styles/worn_answer.hpp"
 #include "styles/piercing_places.hpp"
 #include "styles/tattoo_places.hpp"
@@ -1423,6 +1424,18 @@ void a_tiles_piece_replaces_the_worn_one_in_the_studios_copy()
     CHECK(goes_back_into_copy(Kits{kNavel}, kPair1, same_place));
     CHECK(!goes_back_into_copy(Kits{kPair2}, kPair1, same_place));
     CHECK(!goes_back_into_copy(Kits{kPair1}, kPair1, same_place));
+}
+
+void a_style_shop_visit_lasts_as_long_as_the_shops_ped()
+{
+    constexpr uint64_t kMinute = 60 * 1000, kListed = 100 * kMinute, kLong = kListed + 10 * kMinute;
+    CHECK(!style_shop_visit_goes_on({}, kLong));
+    CHECK(style_shop_visit_goes_on({kListed, 0, 0}, kListed + kMinute));
+    CHECK(!style_shop_visit_goes_on({kListed, 0, 0}, kLong));                     // no ped seen: the list alone ends
+    CHECK(style_shop_visit_goes_on({kListed, kLong - 400, 0}, kLong));            // ten minutes in one list
+    CHECK(!style_shop_visit_goes_on({kListed, 0, kLong - 400}, kLong));           // left
+    CHECK(!style_shop_visit_goes_on({kListed, kLong - kMinute, 0}, kLong));       // no longer looked for
+    CHECK(!style_shop_visit_goes_on({kListed, kLong - 400, kListed + 1}, kLong)); // another shop's ped since
 }
 
 void a_shop_hears_what_the_lead_wears_not_what_a_preview_left_on()
@@ -5245,6 +5258,7 @@ int main()
     play_as_candidates_carry_their_model_hash();
     piercing_sets_and_lobe_piercings_share_a_place();
     a_tiles_piece_replaces_the_worn_one_in_the_studios_copy();
+    a_style_shop_visit_lasts_as_long_as_the_shops_ped();
     a_shop_hears_what_the_lead_wears_not_what_a_preview_left_on();
     a_press_takes_off_only_what_was_on_before_it();
     a_full_chest_tattoo_excludes_the_halves();

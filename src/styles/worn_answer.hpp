@@ -18,7 +18,7 @@ namespace extshops {
 struct WornQuestion {
     uint32_t kit = 0;
     bool on_ped = false;    // the game's answer
-    bool taken_off = false; // UNEQUIP was pressed or a remove tile bought: the lists follow later
+    bool taken_off = false; // UNEQUIP was pressed, the lists follow with the next tick
 };
 
 // `kept`: the styles the lead wears by the mod's lists

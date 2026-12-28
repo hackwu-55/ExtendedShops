@@ -1524,8 +1524,7 @@ void lead_copied_into_look(EntityHandle ped, uint32_t look)
     const EntityHandle player{g_player_lo.load(std::memory_order_relaxed), g_player_hi.load(std::memory_order_relaxed)};
     if (!look || !(ped == player) || g_dressing.load(std::memory_order_relaxed) || !current_studio())
         return;
-    // in_style_shop() ends 3 minutes after the last list was asked for: a purchase later than that made a copy too
-    if (!in_style_shop() && !tie_zone_open())
+    if (!in_style_shop())
         return;
     {
         std::lock_guard<SafeMutex> g(g_tied_mutex);

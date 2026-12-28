@@ -2294,6 +2294,14 @@ bool is_on_kept_list(uint32_t model, uint32_t kit)
     return it != g_kept.end() && std::find(it->second.begin(), it->second.end(), kit) != it->second.end();
 }
 
+// Bought or put on again: the shop's looks take it in again. A piercing put on again after "Remove Mod Piercings" stayed
+// out of them for the visit, and its jewellery was not drawn (2026-12-28 06:11:46).
+void note_put_on_again(uint32_t kit)
+{
+    std::lock_guard<SafeMutex> g(g_removed_mutex);
+    g_removed_in_shop.erase(kit);
+}
+
 bool wear_owned_piercing_or_grill(uint32_t kit)
 {
     AppearanceItem a{};
@@ -2305,6 +2313,7 @@ bool wear_owned_piercing_or_grill(uint32_t kit)
     if (!inventory || !g_options.remember || inventory_item_count(inventory, kit) == 0)
         return false;
     log("an owned NPC piercing or grill %08X was put on in the shop: kept and marked worn as after a purchase", kit);
+    note_put_on_again(kit);
     note_bought(model, kit);
     return true;
 }
@@ -2330,9 +2339,7 @@ bool lead_wears_for_shop(EntityHandle ped, uint32_t kit, bool on_ped)
     if (!is_npc_piercing_or_grill(kit) || !in_style_shop() || !(ped == current_player_ped()) ||
         model != g_player_model.load(std::memory_order_relaxed))
         return on_ped;
-    const std::vector<uint32_t> removed = styles_removed_in_shop();
-    const bool taken_off = g_style_taken_off.load(std::memory_order_relaxed) == kit ||
-                           std::find(removed.begin(), removed.end(), kit) != removed.end();
+    const bool taken_off = g_style_taken_off.load(std::memory_order_relaxed) == kit;
     return answer_worn({kit, on_ped, taken_off}, kept_styles_for_look(model), takes_same_place);
 }
 
@@ -2404,10 +2411,7 @@ void on_purchase_applied(bool ok)
     log("purchase applied: the game put in item %08X (%s)", item, is_virtual_item(item) ? "NPC style" : "game item");
     ResetShop shop{};
     play_stats_count_purchase(style_shop_listed_last(shop) ? static_cast<int>(shop) : -1);
-    {
-        std::lock_guard<SafeMutex> g(g_removed_mutex);
-        g_removed_in_shop.erase(item);
-    }
+    note_put_on_again(item);
     g_after_in.store(item, std::memory_order_relaxed);
     g_after_out.store(GetTickCount64() - g_record_out_ms.load(std::memory_order_relaxed) < 3000
                           ? g_record_out.exchange(0, std::memory_order_relaxed)

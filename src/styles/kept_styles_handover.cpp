@@ -58,6 +58,7 @@ void shop_visit_state(std::map<std::string, std::vector<uint64_t>>& out)
     visit[kBoughtNails] = g_bought_nails.load();
     visit[kBoughtLookAge] = age_of(g_bought_look_ms.load(), now);
     out["visit"] = std::move(visit);
+    out["style_shop_list"] = {age_of(g_shop_list_ms.load(), now)};
     tied_hair_hand_over(out["tied_hair"]);
     studio_hand_over(out["studio"]);
     remove_preview_hand_over(out["remove_preview_off"]);
@@ -111,6 +112,8 @@ std::string take_shop_visit_state(const std::map<std::string, std::vector<uint64
     g_last_kit_ms = time_of(visit[kLastKitAge], now);
     g_shop_ped_gone_ms = time_of(visit[kShopPedGoneAge], now);
     g_shop_ped_alive_ms = time_of(visit[kShopPedAliveAge], now);
+    if (const std::vector<uint64_t>& listed = list("style_shop_list"); !listed.empty())
+        g_shop_list_ms = time_of(listed[0], now);
     note_bought_makeup(static_cast<uint32_t>(visit[kBoughtMakeup])); // its category only; the others: the look
     note_bought_nails(static_cast<uint32_t>(visit[kBoughtNails]));   // fingernails or toenails; the other: the look
     g_bought_look_ms = time_of(visit[kBoughtLookAge], now);
