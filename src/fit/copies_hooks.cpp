@@ -2596,12 +2596,6 @@ void note_kit_waiting(uint32_t kit, int rig)
         g_waiting.push_back(k);
 }
 
-bool any_kits_waiting()
-{
-    std::lock_guard<SafeMutex> g(g_waiting_mutex);
-    return !g_waiting.empty();
-}
-
 std::vector<std::pair<uint32_t, int>> take_kits_waiting()
 {
     std::lock_guard<SafeMutex> g(g_waiting_mutex);

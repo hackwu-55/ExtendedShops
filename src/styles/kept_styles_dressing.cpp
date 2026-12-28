@@ -1434,8 +1434,10 @@ void start_dressing(EntityHandle ped, uint32_t model, bool refresh)
     g_waited = 0.0;
     g_state = Dress::Loading;
     note_worn_as_look_was_copied(ped);
-    log("%s: %zu kept NPC styles put on for model %08X (%zu already on, %zu put on anew as the look is applied)",
-        refresh ? "look loaded again" : "dressing again", put_on, model, worn, g_renew_now.size());
+    log("%s: %zu kept NPC styles put on for model %08X (%zu already on, %zu put on anew as the look is applied), "
+        "reason: %s",
+        refresh ? "look loaded again" : "dressing again", put_on, model, worn, g_renew_now.size(),
+        why ? why : "not noted");
     // Which ones, in a line of their own (the log cuts long lines): a style put on again and again shows here.
     if (put_on && g_options.developer)
         if (g_log)

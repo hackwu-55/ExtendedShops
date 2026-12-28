@@ -401,12 +401,7 @@ int copies_fit_body_of_kit(uint32_t kit)
     return 0;
 }
 
-// Not before the new copies are registered: a look built sooner drew the game's models once more and was built again for
-// each of them (Bailey three times, Raina four, 2026-12-28).
-bool copies_take_body_fit_ended()
-{
-    return g_fit_ended.load(std::memory_order_relaxed) && !copies_being_registered() && g_fit_ended.exchange(false);
-}
+bool copies_take_body_fit_ended() { return g_fit_ended.exchange(false); }
 bool copies_take_lead_fit_news() { return g_lead_fit_news.exchange(false); }
 // The lead's own body type numbers its zones as the garments expect: it needs no map.
 bool copies_body_zones_known(int body) { return !is_other_mesh_rig(body) || body_zone_map_known(body); }

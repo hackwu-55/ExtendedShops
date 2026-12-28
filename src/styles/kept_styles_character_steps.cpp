@@ -1467,7 +1467,7 @@ bool dress_once_things_are_quiet(EntityHandle ped, uint32_t model)
         g_after_load = false;
         if (!after_load)
             g_dress_why = nullptr;
-        else if (!g_dress_why)
+        else if (!g_dress_why) // else whoever asked for the dressing said why
             g_dress_why = "after-load";
         start_dressing(ped, model, after_load);
         return true;

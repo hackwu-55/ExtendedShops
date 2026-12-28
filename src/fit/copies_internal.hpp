@@ -193,8 +193,6 @@ void note_strand_waiting(uint64_t original, int rig);
 bool tell_kit_outcome(uint32_t kit, int rig, bool own_kit_made, bool waiting);
 // A kit seen in a look of `rig` whose copies are not registered yet: the tick registers them (NPCs).
 void note_kit_waiting(uint32_t kit, int rig);
-bool any_kits_waiting();
-bool copies_being_registered(); // kits are waiting for it, or models in the queue
 // A shop shows this kit on a tile: what looks need besides it is made in time (tops over a breast piercing).
 void note_kit_offered(uint32_t kit);
 extern std::atomic<bool> g_relief_news; // copies_take_relief_news

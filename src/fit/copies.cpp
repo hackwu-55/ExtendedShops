@@ -1026,6 +1026,23 @@ void copies_prepare_preview(uint32_t kit, int rig)
     note_preview_prepared(*l, kit, rig);
 }
 
+bool copies_worn_clothes_ready(EntityHandle ped, int body)
+{
+    const CopyList* l = list_now();
+    std::vector<uint32_t> kits, parts;
+    if (!l || l->models.empty() || body < 1 || body >= kRigs || !ped_worn_kits(ped, kits, parts))
+        return true;
+    std::lock_guard<SafeMutex> g(g_register_mutex);
+    bool ready = true;
+    for (uint32_t kit : kits) {
+        std::vector<uint32_t> models = waiting_models_of(*l, kit, body);
+        std::erase_if(models, [&](uint32_t m) { return l->model_state[m].state.load() != CopyState::NotYet; });
+        queue_models(models);
+        ready = ready && models.empty();
+    }
+    return ready;
+}
+
 void copies_expect_preview(uint32_t kit, int rig)
 {
     if (!kit || rig < 1 || rig >= kRigs)
@@ -1075,14 +1092,6 @@ void copies_early()
     if (ready || failed)
         log_line("save being read: " + std::to_string(ready) + " copies of last session's styles registered" +
                  (failed ? ", " + std::to_string(failed) + " could not be" : ""));
-}
-
-bool copies_parts::copies_being_registered()
-{
-    if (any_kits_waiting())
-        return true;
-    std::lock_guard<SafeMutex> g(g_register_mutex);
-    return !g_queue.empty();
 }
 
 std::atomic<bool> copies_parts::g_relief_news{false};
