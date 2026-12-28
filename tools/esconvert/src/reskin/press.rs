@@ -385,7 +385,7 @@ fn buffers(d: &[u8], virt: usize, geometry: usize) -> Result<Buffers> {
 }
 
 /// The counts the geometry names beside its index data: meshlets, triangles, and the vertex list's length above 8 other
-/// bits. The game draws by these: with the old ones a polo was torn into spikes (2026-12-28).
+/// bits.
 fn counts_of(indices: &[u8], before: u32) -> [u32; 2] {
     let meshlets = u32_in(indices, 0) & 0xFFFF;
     [
@@ -486,7 +486,14 @@ fn half(h: u16) -> f64 {
     }
 }
 
-/// The index data anew: 16 bytes a meshlet (what the game's holds, radius around its middle, first place in the vertex
+/// A meshlet's first number: how many vertices it has (7 bits) and how many triangles (from bit 7 on), each less one. The
+/// game draws by them: a piece of a split meshlet with the counts of the whole read on into what follows, which tore a
+/// polo into spikes (2026-12-28).
+fn sizes_of(vertices: usize, triangles: usize) -> u16 {
+    ((vertices - 1) | (triangles - 1) << 7) as u16
+}
+
+/// The index data anew: 16 bytes a meshlet (how many vertices and triangles, radius around its middle, first place in the vertex
 /// list, first triangle, middle, cone of its normals), the triangles (three places of 7 bits, the meshlet's number),
 /// the vertex list. `made`: for each of the game's meshlets its triangles now.
 fn index_data(old: &[u8], made: &[Vec<[usize; 3]>], before: &[Vec<[usize; 3]>]) -> Result<Vec<u8>> {
@@ -504,6 +511,7 @@ fn index_data(old: &[u8], made: &[Vec<[usize; 3]>], before: &[Vec<[usize; 3]>]) 
         for (used, places) in split_meshlet(now) {
             let first = [list.len() / 2, triangles.len() / 4];
             ensure!(first.iter().all(|x| *x < 0x1_0000), "too many triangles");
+            head[0..2].copy_from_slice(&sizes_of(used.len(), places.len()).to_le_bytes());
             head[4..6].copy_from_slice(&(first[0] as u16).to_le_bytes());
             head[6..8].copy_from_slice(&(first[1] as u16).to_le_bytes());
             heads.extend_from_slice(&head);
@@ -803,6 +811,24 @@ mod tests {
         let meshlets = split_meshlet(&strip).len() as u32;
         let counts = counts_of(&made, 0x0100_0025);
         assert_eq!(counts, [300 << 16 | meshlets, (list as u32) << 8 | 0x25]);
+    }
+
+    #[test]
+    fn a_meshlet_names_its_own_sizes() {
+        // two meshlets of the game's polo
+        assert_eq!(sizes_of(102, 128), 0x3FE5);
+        assert_eq!(sizes_of(23, 19), 0x0916);
+        let mut old = vec![0u8; 28];
+        old[0] = 1;
+        old[12..14].copy_from_slice(&0x3FE5u16.to_le_bytes());
+        let strip: Vec<[usize; 3]> = (0..300).map(|i| [i, i + 1, i + 2]).collect();
+        let made = index_data(&old, &[strip.clone()], &[vec![[0, 1, 2]]]).unwrap();
+        let parts = split_meshlet(&strip);
+        assert!(parts.len() > 1);
+        for (i, (list, triangles)) in parts.iter().enumerate() {
+            let named = u32_in(&made, 12 + 16 * i) as u16;
+            assert_eq!(named, sizes_of(list.len(), triangles.len()));
+        }
     }
 
     #[test]

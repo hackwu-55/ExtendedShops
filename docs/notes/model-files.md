@@ -12,11 +12,13 @@ Part of the [modding notes](../modding-notes.md). Read off the game's garment mo
   vertex list (u32), 16 bytes per meshlet, the triangles, the vertex list.
 - **The geometry's counts.** What a geometry points to at +0x40 names the index buffer at +0 and, from +8, the number of
   meshlets (u16), of triangles (u16) and the vertex list's length (24 bits, above 8 bits that are 0). They are the same
-  numbers as in the index data (all 114 geometries looked at). With the old ones left in place the game drew a polo torn
-  into spikes from the chest down (2026-12-28).
-- **A meshlet**: half-float (not understood), half-float radius, start in the vertex list, first triangle, the middle
+  numbers as in the index data (all 114 geometries looked at). Not what tore the
+  polo (below), but they must agree.
+- **A meshlet**: its number of vertices less one (7 bits) and of triangles less one (from bit 7 on; right for all 1328
+  meshlets looked at), half-float radius, start in the vertex list, first triangle, the middle
   (three times 12 bits, `floor((x + 128) / 256 * 4095)`), a 20-bit cone for culling (0: never culled). At most 128
-  vertices and 128 triangles.
+  vertices and 128 triangles. Pieces of a split meshlet that kept the sizes of the whole tore a polo into spikes from the
+  chest down (dev.4399 to 4402, 2026-12-28): the game reads on into what follows.
 - **A triangle**: three times 7 bits, the vertices within the meshlet, and the meshlet's number from bit 21 on.
 - **Growing.** The block map's byte +9 says how the physical pages are split: whole 64 KB pages, then the rest. Data up to
   64 KB does not cross a page border.

@@ -757,6 +757,6 @@ the lead stands in it after a load, it is the look put back. Whether sleepwear i
 - On the ped a covered pair stands under its left-out name. `_REMOVE_OUTFIT_KIT_FROM_PED` asks the kit store for the kit
   first and does nothing for a name it does not know, so the pair could not be taken off (dev.4399). The mod answers that
   name with a record whose part has no model and hides nothing (`fit/body_piercings.cpp`).
-- A tight top of Lucia shows them as a relief: esconvert 1325 (body fit 15) makes a second copy of it, as body `pr1`, or
+- A tight top of Lucia shows them as a relief: esconvert 1326 (body fit 16) makes a second copy of it, as body `pr1`, or
   `pr2` where the top is drawn on the body's skin (`fr1`). Measured on 1261 garment models: all bras, bikinis and
   swimsuits get one, cloth more than 8.5 mm from the skin gets none. Under a hoodie or closed jacket all stays smooth.
