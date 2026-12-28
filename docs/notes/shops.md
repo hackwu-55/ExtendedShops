@@ -364,7 +364,8 @@ Part of the [modding notes](../modding-notes.md) (GTA VI 1.0.2.1, RVAs in `game_
 - A tab's first tile can go on the shop's ped without its own kit while its neighbours' looks hold theirs (fit log of
   2026-12-23: every neighbour's kit object was asked for, the tile's own only at the second visit): a bald preview. Which
   step of the shop loses it is not known. The ped is read 400 ms after each look the shop puts on it, and the focused
-  tile's hairstyle goes on in place where it is missing (`kept_styles_tile_hair.cpp`).
+  tile's hairstyle goes on in place where it is missing (`kept_styles_tile_hair.cpp`). Beards too since 2026-12-28: a
+  beard's look built while the beard was being fitted holds the worn one, and the shop does not put its tile on again.
 - The barbers' hairstyles with a headband or a tie (`29BD2A5F`, `866E9471` ..., 20 of them seen) are items without hair:
   the shop makes two looks for the tile, 5 ms apart. A small one starts with the item (kit category 0); the mod saw no
   hair in it and put the kept NPC hairstyle in, which hid the one looked at, and the purchase was undone 0.1 s later
