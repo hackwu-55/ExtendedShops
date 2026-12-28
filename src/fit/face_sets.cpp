@@ -91,8 +91,9 @@ std::wstring own_face_file(int rig) { return faces_dir() + L"own_" + std::to_wst
 // What a finished set holds; a set made before (other first line of set_done.txt) is fitted again once, the run
 // reuses every part it has and adds the new ones. 2: the lead's own piercings fitted to the face too (12-17:
 // most piercings did nothing on Modmee's Vicki, they sat in Lucia's face shape). 3: fitted to the character's own head
-// model (12-28); a set made before is deleted at the next game start
-constexpr const char* kSetContent = "face set 4";
+// model (12-28); a set made before is deleted at the next game start. 5: version 4 never found that model
+// (fit/kit_property.hpp)
+constexpr const char* kSetContent = "face set 5";
 // A head kit's property that names its head model (the hash of the name, docs/notes/dressing.md)
 constexpr uint32_t kHeadModelProperty = 0x4BFD27DD;
 // A set that holds only the styles fitted as they were needed: a short run ending well does not make it done

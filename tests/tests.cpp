@@ -17,6 +17,7 @@
 #include "fit/boot_layers.hpp"
 #include "fit/garment_ways.hpp"
 #include "fit/kit_part_models.hpp"
+#include "fit/kit_property.hpp"
 #include "fit/body_piercings.hpp"
 #include "fit/tied_state.hpp"
 #include "fit/tight_shirt_sleeves.hpp"
@@ -423,7 +424,6 @@ void all_worn_garments_come_back()
     CHECK(kept_off_by_whole_pieces({kCropShirt}, {default_shirt, default_pants}).empty());
     CHECK(kept_off_by_whole_pieces({kCropShirt}, {kKatsSlip}).empty());
 
-    // Saved without a top, or without trousers and shoes: what the game puts there is not worn
     // The lead became Mandy, who wears a top of her own: the one worn before stays off, one bought since does not
     constexpr uint32_t kVickisTop = 0x040CF6C4, kMandysTop = 0x00F906AE, kMandysTrousers = 0xF7B47268;
     CHECK(kept_off_by_swapped_look({kVickisTop, kBracelet}, {kVickisTop, kBracelet}, {kMandysTop, kMandysTrousers}) ==
@@ -431,6 +431,7 @@ void all_worn_garments_come_back()
     CHECK(kept_off_by_swapped_look({kVickisTop}, {}, {kMandysTop}).empty());
     CHECK(kept_off_by_swapped_look({kVickisTop}, {kVickisTop}, {kMandysTrousers}).empty()); // the slot is empty
 
+    // Saved without a top, or without trousers and shoes: what the game puts there is not worn
     CHECK(put_on_where_bare({kShorts, kCowboyBoots}, {}, {default_shirt, kShorts, kCowboyBoots}) ==
           Garments{default_shirt});
     CHECK(put_on_where_bare({kTankTop}, {}, {kTankTop, default_pants}) == Garments{default_pants});
@@ -5074,6 +5075,21 @@ void bought_styles_go_into_the_stored_appearance()
     CHECK((c.put_in == Look{kTop, kNecklace}));
 }
 
+// Lucia's head kit 144E6EE3 names its head model only through the kit it is made from (2026-12-28)
+void a_kit_takes_a_property_from_its_base()
+{
+    const auto base_of = [](uint32_t kit) { return kit == 0x144E6EE3u ? 0x202CC73Fu : kit == 1u ? 1u : 0u; };
+    const auto own_value = [](uint32_t kit, uint32_t& value) {
+        if (kit != 0x202CC73Fu)
+            return false;
+        value = 0x1A0130E1u;
+        return true;
+    };
+    uint32_t model = 0;
+    CHECK(extshops::kit_or_base_property(0x144E6EE3u, own_value, base_of, model) && model == 0x1A0130E1u);
+    CHECK(!extshops::kit_or_base_property(1u, own_value, base_of, model)); // its own base: ends
+}
+
 // The game's make-up EA0CE93C took Lucia's brows out of her look, the NPC eyeshadow 063E4C97 in its place brings none
 // (2026-12-28).
 void a_look_never_lacks_brows_or_lashes()
@@ -5523,6 +5539,7 @@ int main()
     own_kits_of_clothes_leave_the_appearance();
     a_copy_of_the_appearance_names_the_games_kits();
     bought_styles_go_into_the_stored_appearance();
+    a_kit_takes_a_property_from_its_base();
     a_look_never_lacks_brows_or_lashes();
     a_shops_look_leaves_the_clothes_on();
     own_face_and_toenails_stay_no_items();

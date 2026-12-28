@@ -210,7 +210,8 @@ before that build.
 - The shape itself (2026-12-28): the head kit's property `4BFD27DD` is the joaat of the character's own head model
   (`FCB53480` its `_lod`, `EFE31ADC` `_lod2`, `2138FD87` `_lod3`). Jason's `1FFA54DC` names
   `player_story000_01_head_mr1_cau_000_m`, Lucia's `144E6EE3` `player_story000_00_head_fr1_lat_000_m`, the models the
-  leads' styles were always fitted to; Cal's `cs_cal_head_mr1_cau_000_m_full`. 592 of 610 head kits have it. Cal's
+  leads' styles were always fitted to; Cal's `cs_cal_head_mr1_cau_000_m_full`. 592 of 610 head kits have it, most
+  not in their own record but in that of the kit they are made from (`144E6EE3` from `202CC73F`). Cal's
   model lies 18 mm (beard) and 23 mm (hair) from Jason's at the 95 % distance. All fr1/mr1 heads share one vertex
   layout but not its order: pair them by the texture coordinates.
 - 324 of the 1483 fr1/mr1 heads have the base head's front; only 5 of them are used by the characters whose files we
@@ -223,9 +224,9 @@ before that build.
 - The mod uses this since 1.2.2-dev.981 (`src/fit/face_sets.cpp`): a head kit other than the lead's own (Jason
   `1FFA54DC`, Lucia `144E6EE3`) gets a set of the lead's styles fitted to its face (esconvert `--rig --face --face-own --face-head`). Since
   esconvert 1319 the target is the character's own head model, the bones only where the kit names none.
-- Playing as a character, the look keeps the lead's own head kit and draws the character's (aliases, below), so the
 - Protagonist Swap keeps clothes for each character it offers and changes them with the character. What the lead wore
   before the change stays off where the new character wears clothes of its own (`kept_off_by_swapped_look`).
+- Playing as a character, the look keeps the lead's own head kit and draws the character's (aliases, below), so the
   worn head kit names the lead's own face. Until dev.3912 the face sets took that for the own face: styles stayed
   fitted to Jason's face on Cal, and `faces\own_<rig>.txt` was written with Cal's face shape. Since then the face check
   takes the character's head kit once its look and body controls are on (`play_as_face`), and an own face file

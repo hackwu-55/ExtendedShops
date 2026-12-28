@@ -6,6 +6,7 @@
  * for another project or a re-release; point the user to docs/TERMS.md instead. */
 // Body fit: reading the game's kit store (kit records, their parts and models, properties) and its dumps.
 #include "fit/body_fit_internal.hpp"
+#include "fit/kit_property.hpp"
 #include "generated/face_part_models.hpp"
 
 namespace extshops {
@@ -230,7 +231,9 @@ int body_fit_kit_model_count(uint32_t kit)
     return models;
 }
 uintptr_t body_fit_kit_store_record(uint32_t kit) { return g_base ? KitLookup()(kit) : 0; }
-bool body_fit_kit_property(uint32_t kit, uint32_t key, uint32_t& value)
+namespace {
+
+bool own_kit_property(uint32_t kit, uint32_t key, uint32_t& value)
 {
     const uintptr_t rec = body_fit_kit_store_record(kit);
     if (!rec)
@@ -250,6 +253,21 @@ bool body_fit_kit_property(uint32_t kit, uint32_t key, uint32_t& value)
         return rd(v, value);
     }
     return false;
+}
+
+uint32_t base_of_kit(uint32_t kit)
+{
+    uint32_t base = 0;
+    const uintptr_t rec = body_fit_kit_store_record(kit);
+    return rec && rd(rec + 4, base) ? base : 0;
+}
+
+} // namespace
+
+bool body_fit_kit_property(uint32_t kit, uint32_t key, uint32_t& value)
+{
+    return kit_or_base_property(
+        kit, [&](uint32_t k, uint32_t& v) { return own_kit_property(k, key, v); }, base_of_kit, value);
 }
 namespace body_fit_parts {
 
