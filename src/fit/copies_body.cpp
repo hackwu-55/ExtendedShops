@@ -15,6 +15,7 @@
 #include "fit/copies_internal.hpp"
 
 #include "fit/convert.hpp"
+#include "fit/convert_files.hpp"
 #include "game/log.hpp"
 #include "game/safe_lock.hpp"
 #include "game/text.hpp"
@@ -195,6 +196,8 @@ void take_run_lines(DWORD code)
     const bool for_character = !g_run.quiet;
     if (for_character)
         overlay_busy_clear(kProgressKey);
+    if (code == kExitAlreadyRunning)
+        g_body_copy_missing = true; // asked for again once the other run ended
     if (code != 0)
         log_warn(LogArea::Convert, "CONV-W06", "fitting the lead's clothes to another body stopped with an error",
                  {{"code", std::to_string(code)}, {"fitted", std::to_string(added.size())}});
@@ -228,6 +231,9 @@ bool start_run(const std::vector<std::pair<uint64_t, int>>& models, const std::s
     for (const auto& [model, body] : models)
         fprintf(f, "%016llX %s\n", static_cast<unsigned long long>(model), body_name(body));
     fclose(f);
+    if (esconvert_running_elsewhere())
+        return false;
+    DeleteFileW(wide(body_dir() + "reskin.txt").c_str()); // a run that ends early must not leave the run before's lines
     g_run.process = convert_start_into(wide(body_dir()), L"--reskin-list \"" + wide(list) + L"\"");
     if (!g_run.process)
         return false;
@@ -371,6 +377,10 @@ bool copies_take_lead_fit_news() { return g_lead_fit_news.exchange(false); }
 // The lead's own body type numbers its zones as the garments expect: it needs no map.
 bool copies_body_zones_known(int body) { return !is_other_mesh_rig(body) || body_zone_map_known(body); }
 bool copies_body_fit_running() { return g_run.process != nullptr; }
+bool copies_body_fit_must_wait()
+{
+    return g_run.process || !list_now() || convert_running() || esconvert_running_elsewhere();
+}
 
 bool copies_fit_clothes_for_body(EntityHandle lead, int body, const std::string& name)
 {

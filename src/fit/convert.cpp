@@ -93,8 +93,7 @@ StallWatch g_stall;
 int g_hang_restarts = 0;
 TimeLeft g_time_left; // of the run under way, for its progress message
 constexpr const char* kProgressKey = "convert_progress";
-HANDLE g_game_mutex = nullptr;         // kGameMutex: the converter window sees that the game runs
-constexpr int kExitAlreadyRunning = 3; // esconvert: another esconvert holds Local\ExtendedShopsEsconvert
+HANDLE g_game_mutex = nullptr; // kGameMutex: the converter window sees that the game runs
 std::atomic<bool> g_measuring{false};
 // The measuring runs (esconvert --measure, one per kind) wait on their own thread. Plugin shutdown (a hot reload)
 // sets the event: the running measure is ended and the thread joined, so it never writes the ini or the log of a
@@ -194,6 +193,32 @@ std::wstring find_game(uintptr_t base)
     return find_game_on_drives();
 }
 
+// The run started last: esconvert takes its mutex only once it has read the game's file list, seconds after its start.
+// A second run started in that gap ended with exit code 3 and its styles stayed unfitted (2026-12-28).
+SafeMutex g_last_started_mutex;
+HANDLE g_last_started = nullptr;
+
+void note_started_run(HANDLE process)
+{
+    HANDLE own = nullptr;
+    if (!DuplicateHandle(GetCurrentProcess(), process, GetCurrentProcess(), &own, SYNCHRONIZE, FALSE, 0))
+        return;
+    std::lock_guard<SafeMutex> g(g_last_started_mutex);
+    if (HANDLE before = std::exchange(g_last_started, own))
+        CloseHandle(before);
+}
+
+bool started_run_works()
+{
+    std::lock_guard<SafeMutex> g(g_last_started_mutex);
+    if (!g_last_started)
+        return false;
+    if (WaitForSingleObject(g_last_started, 0) == WAIT_TIMEOUT)
+        return true;
+    CloseHandle(std::exchange(g_last_started, nullptr));
+    return false;
+}
+
 // Runs esconvert; returns the process (nullptr on failure). Output goes to convert_errors.txt in its out folder
 // (converter\, or a face's set: fit/face_sets.cpp).
 HANDLE launch(const std::wstring& extra, bool wait, DWORD* exit_code = nullptr, const std::wstring& out_dir = {},
@@ -273,6 +298,7 @@ HANDLE launch(const std::wstring& extra, bool wait, DWORD* exit_code = nullptr, 
         CloseHandle(pi.hProcess);
         return reinterpret_cast<HANDLE>(1);
     }
+    note_started_run(pi.hProcess);
     return pi.hProcess;
 }
 
@@ -788,6 +814,8 @@ void convert_shutdown()
 
 bool esconvert_running_elsewhere()
 {
+    if (started_run_works())
+        return true;
     if (HANDLE m = OpenMutexW(SYNCHRONIZE, FALSE, kEsconvertMutex)) {
         CloseHandle(m);
         return true;

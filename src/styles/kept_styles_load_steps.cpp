@@ -261,6 +261,7 @@ void dress_after_look_swap(EntityHandle ped, uint32_t model, bool loading)
     remember_character_look(ped, model, head);
     if (!before)
         return;
+    play_as_note_head_of_other_mod(model, head);
     // The lead keeps what they wore, as in the game: the styles their inventory wears go onto the new look too
     // (12-17), the mod's bought styles come with the dressing as ever.
     size_t game_kits = 0;

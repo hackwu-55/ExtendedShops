@@ -135,6 +135,7 @@ bool body_zone_map_known(int rig); // rig 3 / 4
 void want_copies_quietly(uint32_t kit, int first, int last);
 extern std::atomic<bool> g_lead_fit_news; // copies_take_lead_fit_news
 extern uintptr_t g_base;
+extern std::atomic<bool> g_body_copy_missing;    // a look of the lead's big body held a model without a copy
 extern std::atomic<uint32_t> g_ready_generation; // counts copies that became ready (own kits are made anew)
 
 // A body copy's own model data (without the original's cloth parts), made when the original's is loaded; nullptr
