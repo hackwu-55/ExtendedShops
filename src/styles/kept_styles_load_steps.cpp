@@ -168,10 +168,9 @@ bool look_behind_screen_still_loads(EntityHandle ped)
 
 // So bought hair and clothes are there when the picture opens. The dressing after the load comes all the same, for what
 // has no kit until then.
-void dress_behind_loading_screen(EntityHandle ped, uint32_t model, bool loading)
+void dress_behind_loading_screen(EntityHandle ped, uint32_t model, LoadSettle& settle)
 {
-    static DressedBehindScreen game;
-    if (!game.step(loading, looks_put_on_the_player()) || !ped.valid() || !is_lead_model(model))
+    if (!settle.game_has_dressed() || !ped.valid() || !is_lead_model(model))
         return;
     const std::vector<uint32_t> styles = styles_the_load_left_off(ped, model),
                                 garments = garments_the_load_left_off(ped, model);
@@ -180,7 +179,7 @@ void dress_behind_loading_screen(EntityHandle ped, uint32_t model, bool loading)
     const uint32_t character = play_as_kit_to_draw_now(model);
     if (character)
         missing.push_back(character);
-    if (!game.not_tried_yet(missing))
+    if (!settle.not_tried_yet(missing))
         return;
     if (character)
         log("behind the loading screen: the character played as is drawn");
@@ -196,7 +195,8 @@ void dress_behind_loading_screen(EntityHandle ped, uint32_t model, bool loading)
 bool settle_after_load_or_new_ped(EntityHandle ped, uint32_t model, bool loading)
 {
     static LoadSettle settle;
-    if (double waited = 0.0; settle.step(loading, !ped.valid() || !(ped == g_last_ped), waited)) {
+    if (double waited = 0.0;
+        settle.step(loading, !ped.valid() || !(ped == g_last_ped), looks_put_on_the_player(), waited)) {
         if (loading && look_behind_screen_still_loads(ped))
             return true;
         if (loading) {
@@ -218,7 +218,7 @@ bool settle_after_load_or_new_ped(EntityHandle ped, uint32_t model, bool loading
             g_after_load = true;
             g_state = Dress::Settling;
             g_waited = waited;
-            dress_behind_loading_screen(ped, model, loading);
+            dress_behind_loading_screen(ped, model, settle);
         }
         return true;
     }

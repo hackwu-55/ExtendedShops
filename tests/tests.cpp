@@ -4959,12 +4959,14 @@ void the_lead_is_dressed_as_the_loading_screen_goes()
 {
     extshops::LoadSettle settle;
     double waited = -1.0;
-    CHECK(settle.step(true, true, waited));                                        // loading, no player yet
-    CHECK(settle.step(false, true, waited) && waited == extshops::kSettleSeconds); // the first round with the lead
-    CHECK(!settle.step(false, false, waited));
-    CHECK(settle.step(false, true, waited) && waited == 0.0); // a new ped later, without a screen: the game dresses it
-    CHECK(settle.step(true, false, waited) && settle.step(false, true, waited)); // the ped is gone as the screen goes
-    CHECK(settle.step(false, true, waited) && waited == extshops::kSettleSeconds);
+    CHECK(settle.step(true, true, 0, waited));                                        // loading, no player yet
+    CHECK(settle.step(false, true, 0, waited) && waited == extshops::kSettleSeconds); // the first round with the lead
+    CHECK(!settle.step(false, false, 0, waited));
+    CHECK(settle.step(false, true, 0, waited) &&
+          waited == 0.0); // a new ped later, without a screen: the game dresses it
+    CHECK(settle.step(true, false, 0, waited) &&
+          settle.step(false, true, 0, waited)); // the ped is gone as the screen goes
+    CHECK(settle.step(false, true, 0, waited) && waited == extshops::kSettleSeconds);
 }
 
 // The same load at 16:40: the game puts two looks on behind the screen, 1.2 s apart, the last one 31 s before it goes
@@ -4982,6 +4984,29 @@ void bought_styles_go_on_behind_the_loading_screen()
     CHECK(!game.step(true, 9) && game.step(true, 9)); // the second look took the style off again
     CHECK(game.not_tried_yet({0x27EAAE3C}));
     CHECK(!game.step(false, 10) && !game.step(true, 10)); // a look after the screen is not this step's
+}
+
+// A save loaded while playing (2026-12-28 11:52:42): the look of the load before counted as this one's, so the mod copied
+// the lead before the game had dressed her, and the copy took the trousers of the save off again
+void looks_of_an_earlier_load_do_not_count_for_the_next_one()
+{
+    extshops::LoadSettle settle;
+    double waited = 0.0;
+    settle.step(true, true, 0, waited);
+    settle.step(true, false, 1, waited);
+    settle.step(true, false, 1, waited);
+    CHECK(settle.game_has_dressed()); // the first load of the session
+    settle.step(false, false, 1, waited);
+    CHECK(!settle.game_has_dressed());
+    settle.step(false, false, 3, waited); // shops and the item wheel put looks on as well
+    // The last look before the screen, put on while no round came through
+    settle.step(true, true, 4, waited);
+    CHECK(!settle.game_has_dressed());
+    settle.step(true, false, 4, waited);
+    CHECK(!settle.game_has_dressed()); // the lead stands there in the game's default clothes
+    settle.step(true, false, 5, waited);
+    settle.step(true, false, 5, waited);
+    CHECK(settle.game_has_dressed());
 }
 
 // UNEQUIP on Jason's piercing 08CD164A, which he wears as the copy 77876A5F (2026-12-26 16:54): the game takes only its
@@ -5462,6 +5487,7 @@ int main()
     a_part_without_a_model_does_not_replace_the_bases();
     the_lead_is_dressed_as_the_loading_screen_goes();
     bought_styles_go_on_behind_the_loading_screen();
+    looks_of_an_earlier_load_do_not_count_for_the_next_one();
     a_kit_taken_out_of_a_look_takes_its_copies_along();
     own_kits_of_clothes_leave_the_appearance();
     a_shops_look_leaves_the_clothes_on();

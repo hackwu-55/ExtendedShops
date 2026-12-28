@@ -110,6 +110,9 @@ entry of their own: what they change waits under [Unreleased] for the next relea
   - <details><summary>Fixed the last save not loading by itself when the game took long to start</summary>
     <sub><i>The game said that the save could not be loaded, and it had to be picked by hand.</i></sub>
     </details>
+  - <details><summary>Fixed wrong clothes after loading a save while playing</summary>
+    <sub><i>For example jeans instead of the trousers of the save. Loading after a game start was not affected.</i></sub>
+    </details>
 - **Mod menu**
   - <details><summary>Fixed the menu opening unseen behind the game on Linux (Wine, Proton)</summary>
     <sub><i>It took keys and buttons, but the fullscreen game covered it.</i></sub>
