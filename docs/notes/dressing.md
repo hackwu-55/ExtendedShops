@@ -205,8 +205,11 @@ before that build.
   layout but not its order: pair them by the texture coordinates.
 - 324 of the 1483 fr1/mr1 heads have the base head's front; only 5 of them are used by the characters whose files we
   can name. `packs/base/facial_identity` (234 entries) is named by none of them.
-- Heads of the XXL bodies (`fo1`, `mo1`) are not in `tools/esconvert/src/head_models.txt`: they are fitted by the
-  bones as before.
+- Measured offline (2026-12-28, all parts against the character's own model, median of the 90 % distance): beards on
+  Cal 7.1 -> 0.6 mm, on Vicki 9.6 -> 0.7; hair 7.1 -> 1.2 and 5.4 -> 0.8; brows 4.7 -> 0.8 and 3.7 -> 0.6.
+- The heads of the bodies `fb1`, `mb1`, `fo1` and `mo1` stand in the same place and pair with the others; `mo1` has 8988
+  vertices instead of 8983. Eleven heads have a layout of their own (`cs_ghost_*`, an alien, a demon, six of the crowd):
+  they are fitted by the bones as before.
 - The mod uses this since 1.2.2-dev.981 (`src/fit/face_sets.cpp`): a head kit other than the lead's own (Jason
   `1FFA54DC`, Lucia `144E6EE3`) gets a set of the lead's styles fitted to its face (esconvert `--rig --face --face-own --face-head`). Since
   esconvert 1319 the target is the character's own head model, the bones only where the kit names none.

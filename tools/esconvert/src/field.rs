@@ -147,7 +147,8 @@ pub fn paired_distances(a: &Head, b: &Head) -> Vec<f64> {
 }
 
 impl Head {
-    /// Both heads have the same layout: a style can be carried over from one to the other (Field::new).
+    /// Both heads have the same layout: a style can be carried over from one to the other (Field::new). The male XXL
+    /// heads (mo1) have five vertices more than the others, which find no partner and are left out.
     pub fn pairs_with(&self, other: &Head) -> bool {
         let keys: std::collections::HashSet<&[u8]> =
             other.keys.iter().map(|k| k.as_slice()).collect();
@@ -156,7 +157,11 @@ impl Head {
             .iter()
             .filter(|k| keys.contains(k.as_slice()))
             .count();
-        self.pos.len() == other.pos.len() && shared * 20 >= self.keys.len() * 19
+        self.about_as_many_vertices_as(other) && shared * 20 >= self.keys.len() * 19
+    }
+
+    fn about_as_many_vertices_as(&self, other: &Head) -> bool {
+        self.pos.len().abs_diff(other.pos.len()) * 100 <= self.pos.len()
     }
 
     /// This head with every vertex moved as the vertex of the same key moves from `from` to `to` (three heads of
@@ -264,7 +269,7 @@ const K: usize = 8;
 impl Field {
     pub fn new(src: &Head, dst: &Head, rigid: V3) -> Result<Field> {
         ensure!(
-            src.pos.len() == dst.pos.len(),
+            src.about_as_many_vertices_as(dst),
             "heads have different layouts ({} / {} vertices)",
             src.pos.len(),
             dst.pos.len()
@@ -673,6 +678,27 @@ mod tests {
             }
         }
         (p, n)
+    }
+
+    #[test]
+    fn a_head_with_a_few_vertices_more_still_takes_the_styles() {
+        // the male XXL heads: 8,988 vertices, the others 8,983
+        let head = |extra: usize, wider: f64| {
+            let mut pos: Vec<V3> = skull_and_throat().0;
+            pos.iter_mut().for_each(|p| p[0] *= wider);
+            pos.extend((0..extra).map(|i| [0.0, 0.0, 0.5 + 0.001 * i as f64]));
+            let keys = (0..pos.len())
+                .map(|i| (i as u32).to_le_bytes().to_vec())
+                .collect();
+            Head { pos, keys }
+        };
+        let (base, xxl) = (head(0, 1.0), head(5, 1.1));
+        assert!(xxl.pairs_with(&base));
+        assert!(!head(base.pos.len(), 1.0).pairs_with(&base));
+        let ear = Field::new(&base, &xxl, [0.0; 3])
+            .unwrap()
+            .map(&[0.1, 0.0, 0.6]);
+        assert!((ear[0] - 0.11).abs() < 0.001, "{ear:?}");
     }
 
     #[test]
