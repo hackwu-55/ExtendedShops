@@ -270,6 +270,16 @@ before that build.
   trunk: 188, 188, 201. Tight cloth, sleeves, the back and a garment's lower edge keep their place. On `fb1` and `mb1` it
   is 2 to 9 mm, on `mo1` next to nothing. Read from the triangles, not the vertices: the far models are too coarse.
   On `fr1` nothing is moved: there jackets lie up to 9 mm nearer under a bigger breast than with the game's own bones.
+- Collars and neck bands (2026-12-28): the neck belongs to the head model. Garments were kept outside the neck of the
+  body's base head only; Raina's own head has a neck 2.3 mm thicker on average, 8.6 at most, and the band of top
+  `8E90803F` lay in it with 147 of 987 points. esconvert 1337 (body fit 24, `reskin/necks.rs`) keeps them outside the
+  necks of all heads that go with the body (`head_models.txt`: 12 on `fb1`, 32 `mb1`, 44 `fo1`, 49 `mo1`), by 12 mm at
+  most. The rim of the head model lies under the torso's skin, at the nape of `fo1` 24 mm deep; cloth went by it as the
+  nearest skin and was drawn into the back. What the torso covers is no surface any more. Her back also rises 38 to 49 mm
+  over the lead's neck: there the lead's neck has its place on the skin above it (`Skin::place_of`). `fr1` and `mr1`
+  copies keep their place, so a thicker neck there is not looked after.
+- The index data of a model does hold its triangle count (u32 at +4). The converter guessed it: right in 566 of 567
+  models, one short in `head_fr1_base_000_m_full+hi`, whose neck then had no usable surface.
 - The body another mod gives a lead (2026-12-28, not tried in the game yet): `note_present_body` reads once a second
   which torso the ped draws and whether a body control stands off the lead's own value
   (`generated/lead_body_shapes.hpp`: 122 controls that stood still in 10411 readings of Lucia and 11959 of Jason; 15
@@ -556,6 +566,19 @@ before that build.
   `PED::_SET_PED_WALK_STYLE(ped, style)` writes the override without any check, `PED::_CLEAR_PED_WALK_STYLE(ped)` empties it.
 - `tools/play_as_walk_styles.txt` holds what was read, `styles/walk_styles.cpp` answers for a character. Test:
   [walk style test](../walk-style-test.md).
+
+## What keeps hair off the body (2026-12-28, from the game files; not tried in the game yet)
+
+- Strands collide with invisible capsules on the bones: `haircollisions_<body>_<part>`, type 88, in the pack of the
+  strands. `fr1` has body, head, shoulder and collars, `fb1` only shoulder and lower body, `mb1` a body, `mo1` a shoulder,
+  `fo1` only a head. The `fb1` shoulder is up to 1 cm thicker than the `fr1` one.
+- `characters_secondary_motion_asset_map` gives each model its parts (the list in the model data object). 164 hoods, hats,
+  masks and one wig name a shape there, always in the second group (header >> 3). The shapes of the bodies are named by
+  nothing that was searched: which code picks them is unknown.
+- On a lead playing as somebody of a big or XXL body the game's long hair (`59A05B59`, `E5B081A3`) goes through the nape
+  and back. esconvert fits strands to the head alone. Test: [hair shape test](../hair-shape-test.md).
+- `metapeds.zmt` +0x168 has one value per body type (`fr1` `C2025E07`, `fb1` `786252E4`, `fo1` `B7D91B9E`, `mr1`
+  `58EEB7E9`, `mb1` `6332E5B5`, `mo1` `4B269021`), +0x16C the bounds by sex. What the first one names is unknown.
 
 ## The crowd as Play-as characters (2026-12-27, from the game files; tried in the game 2026-12-28)
 

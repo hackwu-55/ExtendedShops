@@ -20,6 +20,7 @@ use anyhow::{ensure, Context, Result};
 use std::collections::{HashMap, HashSet};
 
 pub mod drape;
+mod necks;
 pub mod other_feet;
 pub mod other_torso;
 pub mod press;
@@ -182,10 +183,9 @@ fn stream(r: &Res, g: u64) -> Result<Stream> {
 }
 
 impl Stream {
-    /// The triangles (vertex numbers) of each of the geometry's meshlets. Index data: u16 meshlet count, 6 bytes, u32 vertex
-    /// list length, 16 bytes per meshlet (+4 vertex list start, +6 first triangle), the triangles (u32, three 7-bit
-    /// places in the meshlet's part of the vertex list), the vertex list (u16). The triangle count is not stored: it
-    /// is the one after which the vertex list follows with every entry used and every place inside its meshlet's part.
+    /// The triangles (vertex numbers) of each of the geometry's meshlets. Index data: u16 meshlet count, 2 bytes, u32 triangle
+    /// count, u32 vertex list length, 16 bytes per meshlet (+4 vertex list start, +6 first triangle), the triangles
+    /// (u32, three 7-bit places in the meshlet's part of the vertex list), the vertex list (u16).
     fn meshlets(&self, d: &[u8]) -> Result<Vec<Vec<[usize; 3]>>> {
         let (at, size) = self.index.context("no index data")?;
         let b = d
@@ -194,48 +194,41 @@ impl Stream {
         ensure!(b.len() >= 12, "index data too short");
         let u16_at = |o: usize| u16::from_le_bytes([b[o], b[o + 1]]) as usize;
         let u32_at = |o: usize| u32::from_le_bytes(b[o..o + 4].try_into().unwrap()) as usize;
-        let (meshlets, list_len) = (u16_at(0), u32_at(8));
+        let (meshlets, count, list_len) = (u16_at(0), u32_at(4), u32_at(8));
         let first = 12 + 16 * meshlets;
-        ensure!(meshlets > 0 && first <= b.len(), "no meshlets");
+        let list = first + 4 * count;
+        ensure!(meshlets > 0, "no meshlets");
+        ensure!(
+            list + 2 * list_len <= b.len(),
+            "the triangle list ends outside the index data"
+        );
         let list_at = |i: usize| u16_at(12 + 16 * i + 4);
         let tri_at = |i: usize| u16_at(12 + 16 * i + 6);
-        let last = tri_at(meshlets - 1);
-        'count: for count in last + 1..=last + 256 {
-            let list = first + 4 * count;
-            if list + 2 * list_len > b.len() {
-                break;
-            }
-            let mut used = vec![false; list_len];
-            let mut out = vec![Vec::new(); meshlets];
-            for i in 0..meshlets {
-                let (l0, t0) = (list_at(i), tri_at(i));
-                let (l1, t1) = if i + 1 < meshlets {
-                    (list_at(i + 1), tri_at(i + 1))
-                } else {
-                    (list_len, count)
-                };
-                for t in t0..t1 {
-                    let w = u32_at(first + 4 * t);
-                    let mut tri = [0usize; 3];
-                    for (c, shift) in [0, 7, 14].into_iter().enumerate() {
-                        let place = l0 + ((w >> shift) & 0x7F);
-                        if place >= l1 {
-                            continue 'count;
-                        }
-                        used[place] = true;
-                        tri[c] = u16_at(list + 2 * place);
-                        if tri[c] >= self.n {
-                            continue 'count;
-                        }
-                    }
-                    out[i].push(tri);
+        let mut out = vec![Vec::new(); meshlets];
+        for i in 0..meshlets {
+            let (l0, t0) = (list_at(i), tri_at(i));
+            let (l1, t1) = if i + 1 < meshlets {
+                (list_at(i + 1), tri_at(i + 1))
+            } else {
+                (list_len, count)
+            };
+            ensure!(
+                t0 <= t1 && t1 <= count,
+                "a meshlet's triangles are not in order"
+            );
+            for t in t0..t1 {
+                let w = u32_at(first + 4 * t);
+                let mut tri = [0usize; 3];
+                for (corner, shift) in tri.iter_mut().zip([0, 7, 14]) {
+                    let place = l0 + ((w >> shift) & 0x7F);
+                    ensure!(place < l1.min(list_len), "a triangle outside its meshlet");
+                    *corner = u16_at(list + 2 * place);
+                    ensure!(*corner < self.n, "a triangle outside the vertices");
                 }
-            }
-            if used.iter().all(|u| *u) {
-                return Ok(out);
+                out[i].push(tri);
             }
         }
-        anyhow::bail!("the triangle list was not understood")
+        Ok(out)
     }
     fn triangles(&self, d: &[u8]) -> Result<Vec<[usize; 3]>> {
         Ok(self.meshlets(d)?.concat())
@@ -448,8 +441,6 @@ const CELL: f64 = 0.04;
 /// The head's vertices count as body up to this far above the torso's highest vertex (the neck).
 const NECK_ABOVE_TORSO: f64 = 0.06;
 const NECK_PART: u8 = 255;
-/// A neck vertex of the lead has its place on the big body's skin within this distance.
-const NECK_TWIN_WITHIN: f64 = 0.03;
 
 fn cell(p: &V3) -> (i32, i32, i32) {
     (
@@ -502,23 +493,37 @@ impl Body {
     /// the rig's base head, of which the neck counts: the head model reaches down to the collarbones, and a collar
     /// fitted to the torso alone let that skin through on a big body (round 24, 2026-12-18).
     pub fn read(parts: &[(&[u8], usize)], head: Option<(&[u8], usize)>) -> Result<Body> {
-        let mut b = Body {
-            points: Vec::new(),
-            weights: Vec::new(),
-            keys: Vec::new(),
-            zones: Vec::new(),
-            triangles: Vec::new(),
-            grid: HashMap::new(),
-        };
+        let mut b = Body::empty();
         for (part, (d, virt)) in parts.iter().enumerate() {
             b.add(d, *virt, part as u8, None)?;
         }
         ensure!(!b.points.is_empty(), "the body has no skinned vertices");
         if let Some((d, virt)) = head {
             let top = b.points.iter().map(|p| p[2]).fold(f64::MIN, f64::max);
+            let torso = Surface::of(&b);
+            let skin = b.clone();
             b.add(d, virt, NECK_PART, Some(top + NECK_ABOVE_TORSO))?;
+            b.leave_out_covered_neck(&skin, &torso);
         }
         Ok(b)
+    }
+
+    fn empty() -> Body {
+        Body {
+            points: Vec::new(),
+            weights: Vec::new(),
+            keys: Vec::new(),
+            zones: Vec::new(),
+            triangles: Vec::new(),
+            grid: HashMap::new(),
+        }
+    }
+
+    fn sort_into_grid(&mut self) {
+        self.grid.clear();
+        for (v, p) in self.points.iter().enumerate() {
+            self.grid.entry(cell(p)).or_default().push(v as u32);
+        }
     }
 
     /// Adds the first LOD of a model (enough to know which bones carry the skin where), up to a height if one is given.
@@ -1209,15 +1214,14 @@ impl Shift {
         let (from_surface, to_surface) = (Surface::of(&from), Surface::of(&to));
         // a neck vertex goes to the nearest place of the big body's skin: with the torso's moves a collar widened
         // as the shoulders do and left a ring of skin round the neck (round 24, 2026-12-18)
-        for i in 0..by.len() {
-            if by[i].is_some() || from.keys[i][0] != NECK_PART {
-                continue;
+        let skin = necks::Skin::of(&to);
+        for (i, p) in from.points.iter().enumerate() {
+            if from.keys[i][0] == NECK_PART {
+                let twin = by[i].map(|m| along(p, &m, 1.0));
+                by[i] = skin.place_of(p, twin).map(|place| sub(&place, p));
             }
-            by[i] = to_surface
-                .bind(&to, &from.points[i])
-                .filter(|b| b.height.abs() < NECK_TWIN_WITHIN)
-                .map(|b| sub(&b.foot, &from.points[i]));
         }
+        necks::even_places(&from, &mut by);
         let twinned = by.clone();
         for i in 0..by.len() {
             if by[i].is_some() {
@@ -1997,14 +2001,7 @@ mod tests {
 
     /// A body of two level strips along y that face down -z: bone 1 at z 0 for x < 0, bone 2 set back 20 mm beside it.
     fn step_body() -> Body {
-        let mut b = Body {
-            points: Vec::new(),
-            weights: Vec::new(),
-            keys: Vec::new(),
-            zones: Vec::new(),
-            triangles: Vec::new(),
-            grid: HashMap::new(),
-        };
+        let mut b = Body::empty();
         for (bone, x0, z) in [(1u32, -0.10, 0.0), (2, 0.0, 0.020)] {
             for i in 0..10 {
                 for j in 0..20 {

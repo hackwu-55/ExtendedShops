@@ -2022,6 +2022,31 @@ void refresh_shop_look(uint64_t ped_lo, uint64_t ped_hi, uint32_t coll)
 // looks the preview hook never saw (dev.136 log: the look-kits hook did not fire for them, hair and beard came back).
 void before_ped_dressed(uint32_t coll) { tie_hair_in_look(coll, true); }
 
+namespace {
+
+// Bought hairstyles were gone 0.1 to 0.2 s later, paid, right after the shop put a look on the player (010C8F9C and
+// D5DC5561, 2026-12-28). The engine wears every item a look holds: which hairstyles this one holds tells the cause.
+void tell_hair_of_look_after_purchase(uint32_t coll)
+{
+    const uint32_t bought = g_record_booked.load(std::memory_order_relaxed);
+    const uint64_t age = GetTickCount64() - g_record_booked_ms.load(std::memory_order_relaxed);
+    if (age > 5000 || !log_wants(LogLevel::Debug, LogArea::Styles) || !is_hair_kit(bought))
+        return;
+    std::string held;
+    char text[140];
+    for (const uint64_t entry : kept_styles_parts::entries_of_look(coll, true))
+        if (const uint32_t kit = kept_styles_parts::kit_of_entry(entry); is_hair_kit(kit)) {
+            std::snprintf(text, sizeof text, " %08X", kit);
+            held += text;
+        }
+    std::snprintf(text, sizeof text,
+                  "dev: look %08X put on the player %llu ms after hairstyle %08X was bought holds the hairstyles:",
+                  coll, static_cast<unsigned long long>(age), bought);
+    log_debug(LogArea::Styles, text + (held.empty() ? " none" : held));
+}
+
+} // namespace
+
 void before_player_dressed(uint64_t ped_lo, uint64_t ped_hi, uint32_t coll)
 {
     // the lead the purchase was for: the player, or the one standing by whom the shop served
@@ -2038,6 +2063,7 @@ void before_player_dressed(uint64_t ped_lo, uint64_t ped_hi, uint32_t coll)
         log("look %08X the game puts on the player %llu ms after the purchase of %08X: no other NPC style of its kind "
             "in it (%zu looked for)",
             coll, static_cast<unsigned long long>(age), in, n);
+    tell_hair_of_look_after_purchase(coll);
 }
 
 namespace {

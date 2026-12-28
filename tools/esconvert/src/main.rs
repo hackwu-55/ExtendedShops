@@ -194,7 +194,7 @@ fn is_footwear(model: &str) -> bool {
 
 // Raised with every change of what the converter writes (the mod and the copies' names follow it). What changed
 // when is in the commits.
-const CONVERTER_BUILD: u32 = 1336;
+const CONVERTER_BUILD: u32 = 1338;
 // 1.2.2-dev.2091 (fit styles on demand, nobody waits at the start): a full run stops while the player is in a
 // shop menu or when the mod wants a style fitted while the strand pass runs, with this exit code; started again it goes
 // on where it stopped (journal, convert_running.txt). Meanwhile short runs fit the styles the player wears or looks at.
@@ -1596,6 +1596,49 @@ fn whole_body(rig: &str, head: &str, detail: &str, read: ReadModel) -> Result<re
     reskin::Body::read(&parts, None)
 }
 
+/// The necks of the heads the game wears with a body; a head it does not have is left out.
+fn necks_of(
+    rig: &str,
+    body: &reskin::Body,
+    read: &(dyn Fn(&str) -> Result<(Vec<u8>, usize)> + Sync),
+) -> Vec<reskin::Body> {
+    let part = format!("_{rig}_");
+    let heads: Vec<&str> = HEAD_MODELS
+        .lines()
+        .filter(|name| name.contains(&part))
+        .collect();
+    let necks = on_threads(&heads, |name| {
+        let (h, hv) = read(&format!("{name}+hi")).or_else(|_| read(name)).ok()?;
+        body.neck_like_mine(&h, hv).ok()
+    });
+    necks.into_iter().flatten().collect()
+}
+
+/// Does `job` for every item on a few threads; the answers in the items' order.
+fn on_threads<T: Sync, R: Send>(items: &[T], job: impl Fn(&T) -> R + Sync) -> Vec<R> {
+    let threads = std::thread::available_parallelism().map_or(1, |n| (n.get() / 2).clamp(1, 8));
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let work = || {
+        let mut mine = Vec::new();
+        loop {
+            let i = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+            let Some(item) = items.get(i) else {
+                return mine;
+            };
+            mine.push((i, job(item)));
+        }
+    };
+    let mut done: Vec<(usize, R)> = std::thread::scope(|scope| {
+        let running: Vec<_> = (0..threads).map(|_| scope.spawn(work)).collect();
+        running
+            .into_iter()
+            .flat_map(|t| t.join().expect("a thread of the converter ended early"))
+            .collect()
+    });
+    done.sort_by_key(|(i, _)| *i);
+    done.into_iter().map(|(_, r)| r).collect()
+}
+
 /// The head whose neck closes a body that is no lead's.
 fn base_head(body: &str) -> String {
     match body {
@@ -1733,31 +1776,6 @@ fn end_beside_another_run() {
             std::process::exit(3);
         }
     }
-}
-
-/// Does `job` for every item on a few threads; the answers in the items' order.
-fn on_threads<T: Sync, R: Send>(items: &[T], job: impl Fn(&T) -> R + Sync) -> Vec<R> {
-    let threads = std::thread::available_parallelism().map_or(1, |n| (n.get() / 2).clamp(1, 8));
-    let next = std::sync::atomic::AtomicUsize::new(0);
-    let work = || {
-        let mut mine = Vec::new();
-        loop {
-            let i = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-            let Some(item) = items.get(i) else {
-                return mine;
-            };
-            mine.push((i, job(item)));
-        }
-    };
-    let mut done: Vec<(usize, R)> = std::thread::scope(|scope| {
-        let running: Vec<_> = (0..threads).map(|_| scope.spawn(work)).collect();
-        running
-            .into_iter()
-            .flat_map(|t| t.join().expect("a thread of the converter ended early"))
-            .collect()
-    });
-    done.sort_by_key(|(i, _)| *i);
-    done.into_iter().map(|(_, r)| r).collect()
 }
 
 /// The kind of piece `model` is where it was made for the other lead than the body `body` is of, and is not pressed
@@ -2595,7 +2613,10 @@ fn run() -> Result<()> {
                         whole(body, &big_head, "")?,
                     )?;
                     match whole(body, &big_head, "+hi") {
-                        Ok(close) => by = by.drawn_as(close),
+                        Ok(mut close) => {
+                            close.widen_neck(&necks_of(body, &close, &read));
+                            by = by.drawn_as(close);
+                        }
                         Err(e) => {
                             eprintln!("{body}: no close-up body ({e:#}), the far one alone counts")
                         }
