@@ -118,7 +118,8 @@ copy's hash. What the game asks of a copy, each answered by a hook in `src/fit/c
   character 23 lie on that character's own head (Cal's stubble 0.05 mm against 5.0 from the base head) and 4 on the
   base head (Billy, Doug, Kordell, Tower Able). 9 of the 10 general moustaches and chin goatees are made for Jason's
   head (0.6 to 0.76 mm against 1.7 to 2.9; `mustachechevron_mr1_002` on the base head): fitted from the base head they
-  sank 2 mm under his skin. The hair of named characters lies about as near to both. Since esconvert 1341 the converter
+  sank 2 mm under his skin. So are 14 other general beards (`beardstubble_mr1_003` to `_007`, `beardgoatee_mr1_019`
+  ...), and 5 women's brows lie on Lucia's head (`browsround_fr1_000` to `_002`, `browsflat_fr1_007`, `_008`). The hair of named characters lies about as near to both. Since esconvert 1341 the converter
   measures it for every beard, brow and lash (`made_on.rs`: base head, the lead's, the named character's) and fits the
   piece from the head it lies on.
 - 19,936 of the game's 39,938 strand files (type 88) have no physical part and no points; what they hold is unknown. A
