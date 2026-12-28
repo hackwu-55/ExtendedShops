@@ -7,6 +7,7 @@
 #include "shop/npc_garments.hpp"
 #include "shop/rack_colours.hpp"
 #include "shop/rack_overview.hpp"
+#include "shop/virtual_items.hpp"
 #include "styles/kept_styles_internal.hpp"
 
 #include <algorithm>
@@ -84,16 +85,21 @@ void show_relief_on_preview()
         log("top %08X shows the piercing now, it is put on the preview in place", focused);
 }
 
+// The pair the female lead owns and wears by the save, also one bought in this visit: the styles of her last dressing did not
+// have it yet, and the figure stood there without one (dev.4416)
+uint32_t pair_kept()
+{
+    const std::vector<uint32_t> styles = kept_styles_for_look(kLuciaModel);
+    const auto pair = std::find_if(styles.begin(), styles.end(), &copies_is_breast_piercing);
+    return pair == styles.end() ? 0 : *pair;
+}
+
 // The pair the shop's figure stands for: the one of the tile, none on a tile that takes styles off, else the lead's own
 uint32_t pair_of_figure(uint32_t focused)
 {
     if (copies_is_breast_piercing(focused))
         return focused;
-    if (is_reset_item(focused))
-        return 0;
-    const std::vector<uint32_t> styles = kept_styles_active_of_model(kLuciaModel);
-    const auto pair = std::find_if(styles.begin(), styles.end(), &copies_is_breast_piercing);
-    return pair == styles.end() ? 0 : *pair;
+    return is_reset_item(focused) ? 0 : pair_kept();
 }
 
 // The figure where no garment has the focus: in a studio, on the menus' first pages, on an outfit. Its look is built before
@@ -116,30 +122,43 @@ public:
             put_on();
             return;
         }
-        const uint64_t look_on = shop_look_put_on_ms();
-        if (std::exchange(focused_, focused) != focused || std::exchange(look_on_, look_on) != look_on ||
-            copies_take_relief_news())
+        // A studio puts its looks on by a call of its own, so the ped's list tells that one is on.
+        std::vector<uint32_t> drawn, parts;
+        if (!ped_drawn_kits(ped, drawn, parts))
+            return;
+        const uint64_t now = GetTickCount64();
+        const bool other_tile = std::exchange(focused_, focused) != focused;
+        const bool other_look = std::exchange(drawn_, drawn) != drawn;
+        if (other_tile || other_look) {
+            to_look_at_ = true;
+            changed_at_ = now;
+        }
+        if (copies_take_relief_news())
             to_look_at_ = true;
         ped_ = ped;
-        if (!to_look_at_ || GetTickCount64() - look_on < kLookIsOnMs)
+        if (!to_look_at_ || now - changed_at_ < kLookIsOnMs)
             return;
         to_look_at_ = false;
         make_look();
     }
+    // Whether the figure draws something else than before, for whoever has to look at it too
+    const std::vector<uint32_t>& drawn() const { return drawn_; }
     void forget()
     {
         drop();
         focused_ = 0;
+        drawn_.clear();
         to_look_at_ = true;
     }
 
 private:
-    static constexpr uint64_t kLookIsOnMs = 250; // a look the shop put on shows in the ped's list by then
+    static constexpr uint64_t kLookIsOnMs = 250; // a look is on for so long: the shop's next one is not under way
     static constexpr uint64_t kLoadsWithinMs = 3000;
 
     static EntityHandle figure()
     {
-        const EntityHandle ped = store_ped_shown();
+        // store_ped_shown knows only the ped of the call racks and the wardrobe use: in a studio that is an earlier shop's
+        const EntityHandle ped = current_studio() ? shown_shop_ped() : store_ped_shown();
         return ped == current_player_ped() ? EntityHandle{} : ped;
     }
     void drop()
@@ -187,7 +206,8 @@ private:
     }
 
     uint32_t focused_ = 0, coll_ = 0;
-    uint64_t look_on_ = 0, since_ = 0;
+    uint64_t changed_at_ = 0, since_ = 0;
+    std::vector<uint32_t> drawn_;
     EntityHandle ped_{};
     OutfitRequest request_{};
     bool to_look_at_ = true;
@@ -197,24 +217,25 @@ private:
 // before the tile is looked at.
 class OfferedPairs {
 public:
-    void tick(EntityHandle lead)
+    void tick(EntityHandle lead, const std::vector<uint32_t>& figure_draws)
     {
         if (copies_take_piercings_offered())
             lead_due_ = offered_ = true;
         if (lead_due_ && copies_make_reliefs_of_worn(lead.lo, lead.hi))
             lead_due_ = false;
-        const uint64_t look_on = shop_look_put_on_ms();
-        if (!offered_ || look_on == look_on_)
-            return;
-        const EntityHandle figure = store_ped_shown();
-        if (copies_make_reliefs_of_worn(figure.lo, figure.hi))
-            look_on_ = look_on;
+        // read once with the first of its looks, it did not wear the bikini yet, which was never fitted (dev.4416)
+        if (offered_ && !figure_draws.empty() && std::exchange(figure_drew_, figure_draws) != figure_draws)
+            copies_make_reliefs_of_kits(figure_draws);
     }
-    void forget() { offered_ = false; }
+    void forget()
+    {
+        offered_ = false;
+        figure_drew_.clear();
+    }
 
 private:
     bool offered_ = false, lead_due_ = false;
-    uint64_t look_on_ = 0;
+    std::vector<uint32_t> figure_drew_;
 };
 
 } // namespace
@@ -228,7 +249,7 @@ void reliefs_tick()
     static RackReliefs rack;
     static FigureRelief figure;
     static OfferedPairs offered;
-    copies_set_worn_pair(kept_styles_active_of_model(kLuciaModel), is_reset_item(focused_tile_this_tick()));
+    copies_set_worn_pair(kept_styles_for_look(kLuciaModel), is_reset_item(focused_tile_this_tick()));
     // each step that can end this one (dev.4413: nothing told why no rack was made ahead)
     static std::tuple<uint32_t, bool, bool, uint32_t> told;
     if (const auto now =
@@ -242,7 +263,7 @@ void reliefs_tick()
     }
     const EntityHandle played = current_player_ped(), served = rack_leads_ped();
     const EntityHandle lead = served.valid() ? served : played;
-    offered.tick(lead);
+    offered.tick(lead, figure.drawn());
     if (!shop_menu_open()) {
         rack.forget();
         figure.forget();

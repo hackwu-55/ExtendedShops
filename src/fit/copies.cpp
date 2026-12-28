@@ -1036,6 +1036,10 @@ bool copies_worn_clothes_ready(EntityHandle ped, int body)
     bool ready = true;
     for (uint32_t kit : kits) {
         std::vector<uint32_t> models = waiting_models_of(*l, kit, body);
+        if (const int pressed = pressed_rig_of_worn(kits, kit, body)) // one look for both
+            for (const uint32_t m :
+                 waiting_models_of(*l, copies_game_kit_of(kit) ? copies_game_kit_of(kit) : kit, pressed))
+                models.push_back(m);
         std::erase_if(models, [&](uint32_t m) { return l->model_state[m].state.load() != CopyState::NotYet; });
         queue_models(models);
         ready = ready && models.empty();

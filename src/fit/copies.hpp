@@ -146,8 +146,9 @@ bool copies_take_piercings_offered();
 // The copies through which a breast piercing shows, for the clothes `ped` wears and every kind of jewellery. False: what the
 // ped wears cannot be read at the moment. Game thread.
 bool copies_make_reliefs_of_worn(uint64_t ped_lo, uint64_t ped_hi);
+void copies_make_reliefs_of_kits(const std::vector<uint32_t>& drawn); // the same for what a ped draws
 // How many tops the figure `ped` of a shop draws otherwise than over the pair it stands for (`pair`, 0 for none), though the
-// right copy is ready. With `coll`, a copy of its look, they are named anew in it, and the pair goes in. Game thread.
+// right copy is ready; one that is not made yet is asked for. With `coll`, a copy of its look, they are named anew in it, and the pair goes in. Game thread.
 size_t copies_renew_reliefs(uint32_t coll, uint64_t ped_lo, uint64_t ped_hi, uint32_t pair);
 // The name under which `kit` shows the breast piercing on `ped`, where the ped draws it without though that copy is ready;
 // else 0. `worn`: the ped draws the garment at all by now. Game thread.

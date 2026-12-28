@@ -199,6 +199,8 @@ extern std::atomic<bool> g_relief_news; // copies_take_relief_news
 // The rig whose copies draw `kit` on a body of `rig`: a collar on the lead as themselves is drawn from the copy with the
 // body's skin (fit/collar_zones.hpp), which is asked for here. `rig` for every other kit.
 int rig_that_draws(uint32_t kit, int rig);
+// The rig of the copy through which the female lead's breast piercing shows in `kit`, worn with `worn` on `body`; 0: none.
+int pressed_rig_of_worn(const std::vector<uint32_t>& worn, uint32_t kit, int body);
 std::vector<std::pair<uint32_t, int>> take_kits_waiting();
 // The part models of a kit in the game's kit store (its base kits' and those worn under a jacket too); false when it is not there. Any thread.
 // `whole`: whether every base of the kit was there too (one not loaded yet brings its models later)

@@ -281,9 +281,16 @@ void start_quiet_run()
         const QuietFit fit = g_quiet_wanted.front();
         g_quiet_wanted.pop_front();
         const size_t before = wanted.size();
-        if (!models_to_fit(fit, wanted))
+        if (!models_to_fit(fit, wanted)) {
             g_quiet_wanted.push_back(fit); // not in the store: asked again
-        else if (wanted.size() > before)
+            static std::set<uint32_t> told;
+            if (log_wants(LogLevel::Debug, LogArea::Fit) && told.size() < 200 && told.insert(fit.kit).second) {
+                char line[96];
+                std::snprintf(line, sizeof line, "dev: copies: %08X waits for its fit, its kit is not in the store",
+                              fit.kit);
+                log_write(LogLevel::Debug, LogArea::Fit, nullptr, line);
+            }
+        } else if (wanted.size() > before)
             taken.push_back(fit);
     }
     if (wanted.empty()) {
@@ -431,30 +438,33 @@ bool copies_fit_kits_for_body(const std::vector<uint32_t>& kits, int body, const
     const char* const word = body_name(body);
     if (!word || g_run.process || !list_now())
         return false;
-    std::set<uint64_t> wanted;
+    // With the copies a breast piercing shows through: in a run of their own they cost another dressing
+    std::set<std::pair<uint64_t, int>> wanted;
+    std::vector<std::pair<uint32_t, int>> fits;
     for (uint32_t kit : kits) {
+        fits.emplace_back(kit, body);
+        if (const int pressed = pressed_rig_of_worn(kits, kit, body))
+            fits.emplace_back(kit, pressed);
+    }
+    for (const auto& [kit, rig] : fits) {
         std::vector<uint64_t> models;
         if (kit_models(kit, models))
             for (uint64_t m : models)
-                if (!g_tried.count({m, body}))
-                    wanted.insert(m);
+                if (!g_tried.count({m, rig}))
+                    wanted.insert({m, rig});
     }
     // the map of the lead's body zones onto this body (esconvert 1300 on): asked once a session with the next run
     static bool zones_asked[kRigs] = {};
     const bool want_zones = !zones_asked[body] && !copies_body_zones_known(body);
     if (wanted.empty() && !want_zones)
         return false; // all fitted (or tried) already
-    std::vector<std::pair<uint64_t, int>> models;
-    for (uint64_t m : wanted)
-        models.emplace_back(m, body);
+    const std::vector<std::pair<uint64_t, int>> models(wanted.begin(), wanted.end());
     if (!start_run(models, want_zones ? word : ""))
         return false; // another run is going: asked again at the next event
     zones_asked[body] = zones_asked[body] || want_zones;
     g_run.body = body;
     g_run.quiet = false;
-    g_run.kits.clear();
-    for (const uint32_t kit : kits)
-        g_run.kits.emplace_back(kit, body);
+    g_run.kits = std::move(fits);
     g_run.name = name;
     copies_log("fitting " + std::to_string(wanted.size()) + " garment models to the " + body_word(body) + " body");
     overlay_busy(kProgressKey, tr("Fitting clothes for {name}", {{"name", name}}), tr("You can keep playing"));

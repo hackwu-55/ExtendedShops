@@ -804,7 +804,8 @@ the lead stands in it after a load, it is the look put back. Whether sleepwear i
   the tiles that take styles off.
 - A shop builds the looks of the tiles beside the focused one ahead, and a studio's figure wears a bikini of its own
   (`B2613700`): looks built before the copies of it were there stayed smooth (2.7 s late at the first pair, dev.4415).
-  `FigureRelief` compares what the figure draws with the pair of its tile and puts the right copy on in place.
+  `FigureRelief` compares what the figure draws with the pair of its tile and puts the right copy on in place. The studio's
+  figure is `shown_shop_ped`: `store_ped_shown` only knows the ped of the call the racks and the wardrobe use.
 - In the look a covered pair stands under its left-out name. `_REMOVE_OUTFIT_KIT_FROM_PED` asks the kit store for the kit
   first and does nothing for a name it does not know: the pair could not be taken off (dev.4399). A record with a part
   without a model was worse: the game stood still inside that call and ended itself 30 s later (dev.4406, three of three

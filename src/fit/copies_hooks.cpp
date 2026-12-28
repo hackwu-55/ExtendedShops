@@ -2964,6 +2964,15 @@ std::vector<uint32_t> with_the_worn_pair(std::vector<uint32_t> kits, int lead_ri
 }
 } // namespace
 
+int copies_parts::pressed_rig_of_worn(const std::vector<uint32_t>& worn, uint32_t kit, int body)
+{
+    const uint32_t game = game_kit_of_own(0, kit);
+    if (!first_pressed_rig(body) || !shows_piercing(0, game))
+        return 0;
+    const std::optional<PiercingShape> shape = shape_that_shows(0, with_the_worn_pair(worn, 1));
+    return shape ? rig_over_piercing(body, *shape) : 0;
+}
+
 bool copies_is_breast_piercing(uint32_t kit) { return is_breast_piercing(kit); }
 
 void copies_set_worn_pair(const std::vector<uint32_t>& styles, bool left_out)
@@ -3036,15 +3045,11 @@ void copies_make_reliefs(uint64_t ped_lo, uint64_t ped_hi, std::vector<uint32_t>
 
 bool copies_take_piercings_offered() { return g_piercings_offered.exchange(false, std::memory_order_relaxed); }
 
-bool copies_make_reliefs_of_worn(uint64_t ped_lo, uint64_t ped_hi)
+void copies_make_reliefs_of_kits(const std::vector<uint32_t>& drawn)
 {
-    const EntityHandle ped{ped_lo, ped_hi};
-    std::vector<uint32_t> kits, parts;
-    if (!g_base || !ped.valid() || !ped_drawn_kits(ped, kits, parts))
-        return false;
     const int body = g_lead_bodies[lead_index(1)].load(std::memory_order_relaxed);
-    for (const uint32_t drawn : kits) {
-        const uint32_t kit = game_kit_of_own(0, drawn);
+    for (const uint32_t name : drawn) {
+        const uint32_t kit = game_kit_of_own(0, name);
         const int first = shows_piercing(0, kit) ? first_pressed_rig(garment_rig(kit, 1, body)) : 0;
         if (!first)
             continue;
@@ -3052,8 +3057,31 @@ bool copies_make_reliefs_of_worn(uint64_t ped_lo, uint64_t ped_hi)
         for (int rig = first; rig < first + kPiercingShapes; ++rig)
             note_kit_waiting(kit, rig);
     }
+}
+
+bool copies_make_reliefs_of_worn(uint64_t ped_lo, uint64_t ped_hi)
+{
+    const EntityHandle ped{ped_lo, ped_hi};
+    std::vector<uint32_t> kits, parts;
+    if (!g_base || !ped.valid() || !ped_drawn_kits(ped, kits, parts))
+        return false;
+    copies_make_reliefs_of_kits(kits);
     return true;
 }
+
+namespace {
+// The figure stands for this pair and draws `game` without its relief: made, or registered where it was made before
+void ask_for_relief(const std::vector<uint32_t>& worn, uint32_t game, int body)
+{
+    const std::optional<PiercingShape> shape = shape_that_shows(0, worn);
+    const int rig = shape ? rig_over_piercing(garment_rig(game, 1, body), *shape) : 0;
+    const CopyList* const list = list_now();
+    if (!rig || !list || has_ready_copy(*list, game, rig))
+        return;
+    want_copies_quietly(game, rig, rig);
+    note_kit_waiting(game, rig);
+}
+} // namespace
 
 size_t copies_renew_reliefs(uint32_t coll, uint64_t ped_lo, uint64_t ped_hi, uint32_t pair)
 {
@@ -3061,6 +3089,7 @@ size_t copies_renew_reliefs(uint32_t coll, uint64_t ped_lo, uint64_t ped_hi, uin
     std::vector<uint32_t> kits, parts;
     if (!g_base || !ped.valid() || !ped_drawn_kits(ped, kits, parts))
         return 0;
+    tell_kits_for_relief("the figure", ped_lo, kits);
     std::vector<uint32_t> worn = kits;
     std::erase_if(worn, &is_breast_piercing); // the figure can still hold the pair of the tile before
     if (pair)
@@ -3075,8 +3104,10 @@ size_t copies_renew_reliefs(uint32_t coll, uint64_t ped_lo, uint64_t ped_hi, uin
         for (int rig = kPressedRig; !pair && is_pressed_rig(rig); ++rig)
             if (drawn == own_kit_hash(game, rig))
                 name = game; // drawn over a pair, and there is none
-        if (!name)
+        if (!name) {
+            ask_for_relief(worn, game, body);
             continue;
+        }
         ++anew;
         if (!coll)
             continue;

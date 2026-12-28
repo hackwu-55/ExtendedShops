@@ -1029,6 +1029,11 @@ bool redress_for_registered_copies(EntityHandle ped, uint32_t model)
         g_registered_turns.forget();
         return false;
     }
+    // The clothes are being fitted, or are about to: the look after that run shows these copies too. Shanese was dressed
+    // six times, two of them for copies of Lucia's own body (2026-12-28).
+    constexpr uint64_t kRunStartsWithinMs = 3000;
+    if (copies_body_fit_running() || (g_fit_at && now < g_fit_at + kRunStartsWithinMs))
+        return false;
     if (!copies_worn_clothes_ready(ped, body_clothes_fit(model)))
         return false; // one look once all are there
     g_registered_turns.note_look();
@@ -2241,6 +2246,7 @@ void keep_clothes_fitted(EntityHandle ped, uint32_t model)
                                                   !shop_menu_open() && copies_worn_clothes_ready(ped, body)) {
         new_copies = false;
         g_registered_turns.note_new_copies();
+        g_registered_turns.forget(); // this look has them
         g_clothes_anew = true;
         ask_for_dressing("clothes were fitted to the body");
     }
