@@ -39,7 +39,7 @@ ped's address or one of those blocks, and each look's kit list is compared with 
 lines; 2026-12-18: no pointer links, the lead's look lists 40 of its 42 kits). For the clothing copies of a big-body character: they may
 go only into the lead's look, not into those of NPCs with the lead's body.
 
-`look_as_body.request`: `fit fb1` (or `mb1`) fits the garments the lead wears to that body in the background
+`look_as_body.request`: `fit fb1` (or `mb1`, `fr1`, `mr1`, `fo1`, `mo1`) fits the garments the lead wears to that body in the background
 (esconvert `--reskin-list`, a busy notice; the copies go to `converter\converted\body\` and are listed in
 `body_copies.txt` there); `kit <hex> fb1` lets every look that lists that kit (the character's head kit on the lead) draw
 them from its next build, `off` ends that.

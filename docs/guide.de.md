@@ -1398,6 +1398,10 @@ Setup zeigt ihn als nicht getestet.
 - **Körper-Regler anderer Mods:** Sie funktionieren wie gewohnt, solange Jason und Lucia ihren eigenen Körper haben. Nutzt du
   [Play as](#play-as), behält ExtendedShops den Körper der gewählten Figur bei, und die Regler haben kaum oder keine
   Wirkung. Das ist so vorgesehen.
+- **Körper und Gesichter aus anderen Mods:** ExtendedShops passt die Kleidung an den Körper an, den Jason oder Lucia
+  gerade hat, und seine Styles an das Gesicht, egal welcher Mod sie geändert hat. Beim ersten Mal dauert das ein paar
+  Sekunden. Danach folgt die Kleidung den Reglern. Bei einem Körpermodell, das nicht aus dem Spiel stammt, bleibt
+  die Kleidung, wie sie ist.
 - **Mods, die dieselben Spielfunktionen ändern**, etwa die Textsuche: ExtendedShops ruft auch deren Änderungen auf.
 - **Kleidung anderer Mods**, die sie über VISE hinzufügen, lässt sich neben ExtendedShops kaufen.
 - **Tabs anderer Mods** in den Shops bleiben bei der Figur, für die der Mod sie gemacht hat.
@@ -1568,9 +1572,8 @@ Besteht das Problem weiter, prüfe die [bekannten Probleme](#bekannte-probleme) 
   sein, und kleine Stellen eines Oberteils können durch eine Jacke stechen. Nicht alle der 27.700 Teile wurden im
   Spiel geprüft. In einer Umkleide oder am Kleiderschrank kannst du ein Teil ausziehen. Bitte
   [melde](#fehler-gefunden) solche Teile und sammle mehrere davon, mit Namen, in einem Bericht.
-- **Kleidung passt nicht jeder Play-as-Figur.** Einige Figuren haben einen anders gebauten Körper. An ihnen
-  behält Kleidung die Form von Jason oder Lucia, und der Körper kann durchstechen. Bei Figuren mit großem Körper können
-  enge Hosen durch Overknee-Stiefel stechen.
+- **An großen Körpern können enge Hosen durch Overknee-Stiefel stechen.** Das gilt auch für einen großen Körper aus
+  einem anderen Mod.
 - **Eine ausgeblendete Jacke wird beim Kauf eines Hemds ausgezogen.** Blendest du deine Jacke im Laden aus und kaufst
   dann ein Hemd, trägst du die Jacke danach nicht mehr. Das Spiel macht das bei seinen eigenen Hemden genauso. Blende
   die Jacke vor dem Kauf wieder ein oder ziehe sie am Kleiderschrank wieder an.

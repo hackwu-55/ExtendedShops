@@ -73,9 +73,17 @@ const BIG: [char; 5] = ['y', 'z', 'w', 'v', 'u'];
 const SHAPED: [char; 5] = ['q', 'j', 'g', 'h', 'd'];
 /// The letters for copies of the other lead's garments for a lead as themselves.
 const LEAD: [char; 5] = ['a', 'e', 'l', 'n', 't'];
+/// The first letter of the copies for the XXL bodies, by whether the body is female and the garment the other lead's;
+/// the big bodies' letters follow it.
+const XXL: [(bool, bool, &str); 4] = [
+    (true, false, "o"),
+    (true, true, "u"),
+    (false, false, "n"),
+    (false, true, "w"),
+];
 
 /// The name of a garment's copy for a lead playing a character (`body` "fb1" / "mb1": the big female / male body, "fr1" /
-/// "mr1": the lead's own body type in the character's shape; "ov1" to "ov3": boots over tight trousers): the body tag becomes `_fy1_` / `_my1_` and the like (same length, no game file uses them). None when the
+/// "mr1": the lead's own body type in the character's shape; "fo1" / "mo1": the XXL bodies; "ov1" to "ov3": boots over tight trousers): the body tag becomes `_fy1_` / `_my1_` and the like (same length, no game file uses them). None when the
 /// name has no lead body tag.
 /// A garment made for the other lead ("lf1" / "lm1": for the female / male lead as themselves) gets `_x??_` on a female
 /// body and `_z??_` on a male one: both leads have shoes of the same name, whose copies would share theirs otherwise.
@@ -90,6 +98,10 @@ pub fn body_copy_name(stem: &str, body: &str) -> Option<String> {
         "mb1" => format!("m{}", build_mark(BIG)),
         "fr1" => format!("f{}", build_mark(SHAPED)),
         "mr1" => format!("m{}", build_mark(SHAPED)),
+        "fo1" | "mo1" => {
+            let first = XXL.iter().find(|x| (x.0, x.1) == (female, crossed))?.2;
+            format!("{first}{}", build_mark(BIG))
+        }
         "lf1" => format!("f{}", build_mark(LEAD)),
         "lm1" => format!("m{}", build_mark(LEAD)),
         // boots over tight trousers (reskin/shaft.rs), one letter a group
@@ -100,7 +112,7 @@ pub fn body_copy_name(stem: &str, body: &str) -> Option<String> {
     };
     let mut s = stem.to_string();
     s.replace_range(at..at + 3, &tag);
-    if crossed {
+    if crossed && !matches!(body, "fo1" | "mo1") {
         s.replace_range(at..at + 1, if female { "x" } else { "z" });
     }
     Some(s)
@@ -337,8 +349,16 @@ mod tests {
             "shoessneakers_fr1_016_low_fh_full",
             "shoessneakers_mr1_016_low_fh_full",
         );
-        for body in ["fb1", "mb1", "fr1", "mr1", "lf1", "lm1"] {
+        let bodies = ["fb1", "mb1", "fr1", "mr1", "fo1", "mo1", "lf1", "lm1"];
+        for body in bodies {
             assert_ne!(body_copy_name(hers, body), body_copy_name(his, body));
+        }
+        // and a garment has a copy of its own for every body
+        for model in [hers, his] {
+            let mut names: Vec<_> = bodies.map(|b| body_copy_name(model, b)).to_vec();
+            names.sort();
+            names.dedup();
+            assert_eq!(names.len(), bodies.len());
         }
         assert_eq!(body_copy_name("teethmodular_x", "fb1"), None);
     }

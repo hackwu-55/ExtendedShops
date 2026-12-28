@@ -203,9 +203,7 @@ another mod gives your character.
   of a top can show through a jacket. Not all of the 27,700 pieces have been checked in the game. To take a piece off,
   use a changing room or the wardrobe. Please [report](#found-a-bug) such pieces and collect several of them, with
   their names, in one report.
-- **Clothes do not fit every Play as character.** Some characters have a body of another build. On them clothes keep
-  the shape of Jason or Lucia, so the body can show through. On characters with a big body, tight trousers can show
-  through thigh-high boots.
+- **On big bodies, tight trousers can show through thigh-high boots.** This also applies to a big body from another mod.
 - **A hidden jacket comes off when you buy a shirt.** If you hide your jacket in the store and then buy a shirt, you no
   longer wear the jacket. The game does the same with its own shirts. Show the jacket before you buy, or put it on again
   at the wardrobe.
