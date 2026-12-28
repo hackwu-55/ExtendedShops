@@ -328,7 +328,12 @@ written as `<model base>__<hash>.strands` when a known part of that model covers
   script, `func_39B841`). A load drops NPC styles from it, so the mod stores the look anew after its dressing. Beside
   another mod's face it did not (that face would get into the save): a clothing store left the lead bald after a load, or
   brought back the tied-back hair the studio had stored (Mandy's ReLove, 2026-12-28 08:35 and 08:45). Then the mod puts
-  only its worn styles into the stored outfit (`styles/stored_appearance.hpp`).
+  only its worn styles into the stored outfit (`styles/stored_appearance.hpp`), and the bought clothes into the stored
+  outfit of clothes: a necklace bought later brought the top worn before back (2026-12-28 18:02:29).
+  Mandy's ReLove takes an outfit as its character's only while two thirds of her pieces are in it (26 of 39), known by
+  the kits' names. Under the names of the mod's fitted copies four of them were missing, so it put her whole default
+  look over the tile (after a cold start, 2026-12-28 17:11:48). Beside another mod's face the copy of the appearance
+  names the game's kits (`name_kits_for_another_mods_face`).
   Every game make-up brings brows and lashes, so the game takes the lead's own out for it and never puts them back by
   itself. An NPC make-up brings none: after EA0CE93C the tile of `063E4C97` and the lead who bought it had no brows
   (2026-12-28). `complete_own_face_of_look` puts the own ones into a finished shop look that has the lead's own head and

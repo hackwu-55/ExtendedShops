@@ -1485,6 +1485,7 @@ void note_menu_names_its_list(const NativeCallContext* c)
         const uint32_t look = low(c->args[2]);
         g_orig[I](c);
         take_put_on_kits_out_of_appearance(ped, look);
+        name_kits_for_another_mods_face(ped, look);
         lead_copied_into_look(ped, look);
         return;
     }

@@ -5019,6 +5019,24 @@ void bought_styles_go_into_the_stored_appearance()
     constexpr uint64_t kHair = kTag | 0x068EA7FA, kTiedHair = kTag | 0xBF6FF707, kOtherHair = kTag | 0x4F8B73EB;
     constexpr uint64_t kLipstick = kTag | 0x930EEDF0, kTheirHead = kTag | 0xDA41B1AE, kOwnHead = kTag | 0x144E6EE3;
     const auto is_kept = [](uint32_t kit) { return kit == uint32_t(kHair) || kit == uint32_t(kLipstick); };
+// A swap mod did not find its character's lipstick, lashes and brows under the names of the fitted copies (2026-12-28)
+void a_copy_of_the_appearance_names_the_games_kits()
+{
+    constexpr uint32_t kLashes = 0x8EE41E40, kOwnLashes = 0xFF32FDF7, kHead = 0xDA41B1AE;
+    constexpr uint32_t kCharacterHead = 0x22222222;
+    constexpr uint64_t kTag = 0x44E21C90ull << 32, kOtherTag = 0x1E2F0834ull << 32;
+    const auto game_kit_of = [](uint32_t kit) {
+        return kit == kOwnLashes ? kLashes : kit == kCharacterHead ? 0x144E6EE3u : kit == kLashes ? kLashes : 0u;
+    };
+    const auto draws_character = [](uint32_t kit) { return kit == kCharacterHead; };
+    using Entries = std::vector<uint64_t>;
+    const auto names = extshops::own_kits_to_name_as_the_game(
+        Entries{kTag | kHead, kOtherTag | kOwnLashes, kTag | kCharacterHead, kTag | kLashes}, game_kit_of,
+        draws_character);
+    CHECK(names.size() == 1);
+    CHECK(names.size() == 1 && names[0].own == (kOtherTag | kOwnLashes) && names[0].game == (kOtherTag | kLashes));
+}
+
     const auto one_place = [](uint32_t a, uint32_t b) {
         const auto is_hair = [](uint32_t kit) {
             return kit == uint32_t(kHair) || kit == uint32_t(kTiedHair) || kit == uint32_t(kOtherHair);
@@ -5519,6 +5537,7 @@ int main()
     game_folder_is_found_above_the_runner();
     ini_is_written_with_defaults_and_keeps_changes();
     new_switches_follow_immersive_in_an_old_ini();
+    a_copy_of_the_appearance_names_the_games_kits();
     npc_brows_come_on_once_in_an_old_ini();
     shop_ranges_are_set_for_shops_categories_and_tabs();
     shop_ranges_know_every_list_and_garment_kind();
