@@ -141,11 +141,28 @@ entry of their own: what they change waits under [Unreleased] for the next relea
   - Fixed worn NPC piercings and grills shown as "Owned" after looking at a tile that removes them
   - Fixed NPC piercings missing from the preview when put on again after removing them in the same visit
 - **Play as**
+  - <details><summary>Fixed hair, beards, brows and piercings being fitted to nearly the lead's own face</summary>
+    <sub><i>They are now fitted to the real face of the character you play as, also with faces of other mods. Styles already
+    fitted to such a face are fitted once more when you wear or look at them.</i></sub>
+    </details>
+  - <details><summary>Fixed NPC beards, brows and lashes of the own body not being fitted at all</summary>
+    <sub><i>A man's beard on Jason or on a man he plays as, or a woman's brows on Lucia, kept a neutral shape. Jason and
+    Lucia as themselves get the fitted shape too, other people keep their own.</i></sub>
+    </details>
   - <details><summary>Fixed the character you already play as being selectable again</summary>
     <sub><i>The menu then loaded the same look once more. Its row still shows ACTIVE, selecting it does nothing.</i></sub>
     </details>
   - <details><summary>Fixed the message "VISE is too old" when VISE is up to date but cannot store the character in saves</summary>
     <sub><i>It now says so. On native runners such as Tequila an update to VISE 1.2.0 can fix it.</i></sub>
+    </details>
+- **Other mods**
+  - <details><summary>Fixed some NPC piercings being invisible on a character from Protagonist Swap or Modmee</summary>
+    <sub><i>They sat in the shape of the lead's own face and lay under the skin. The first look at one takes a few
+    seconds.</i></sub>
+    </details>
+  - <details><summary>Fixed a bought top taking the dress off a character from Protagonist Swap</summary>
+    <sub><i>The character stood there in the top and underwear. The dress stays on now, the top is back with the next
+    character it fits.</i></sub>
     </details>
 
 ## [1.3.4] - 2026-12-27

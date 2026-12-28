@@ -36,4 +36,12 @@ bool strands_lie_far_off(const std::vector<uint8_t>& file);
 void drop_misplaced_face_sets(const std::wstring& faces_dir, const std::vector<std::wstring>& first, uint32_t most_ms,
                               const std::function<void(const std::string&)>& log);
 
+// What the sets are fitted to (`content`) stands in a file of each set from its first run on
+void mark_face_set_content(const std::wstring& set_dir, const std::string& content);
+// Deletes the sets fitted to something else (an older mod): a set fitted as needed would keep its old parts beside new
+// ones. Only at a game start, as above; `most_ms` and `first` as above, a set left over goes at the next start.
+void drop_older_face_sets(const std::wstring& faces_dir, const std::string& content,
+                          const std::vector<std::wstring>& first, uint32_t most_ms,
+                          const std::function<void(const std::string&)>& log);
+
 } // namespace extshops

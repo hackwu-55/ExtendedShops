@@ -414,6 +414,13 @@ void all_worn_garments_come_back()
     CHECK(sorted(stand_ins_of(worn, {}, on, record)) == sorted(Garments{default_shirt, default_pants, kBikerBoots}));
     CHECK(stand_ins_of({kShorts}, {kTankTop}, on, record) == Garments{default_pants}); // the top is still to come
 
+    // Another mod's look with a dress (Kat's D769523D over the slip D6ACBED8): a top alone does not take it off
+    constexpr uint32_t kKatsDress = 0xD769523D, kKatsSlip = 0xD6ACBED8, kCropShirt = 0x028F536D;
+    CHECK(kept_off_by_whole_pieces({kCropShirt, kBracelet}, {kKatsDress, kKatsSlip}) == Garments{kCropShirt});
+    CHECK(kept_off_by_whole_pieces({kCropShirt, kShorts}, {kKatsDress, kKatsSlip}).empty());
+    CHECK(kept_off_by_whole_pieces({kCropShirt}, {default_shirt, default_pants}).empty());
+    CHECK(kept_off_by_whole_pieces({kCropShirt}, {kKatsSlip}).empty());
+
     // Saved without a top, or without trousers and shoes: what the game puts there is not worn
     CHECK(put_on_where_bare({kShorts, kCowboyBoots}, {}, {default_shirt, kShorts, kCowboyBoots}) ==
           Garments{default_shirt});
@@ -2562,6 +2569,14 @@ void converter_files_move_together_or_stay()
     CHECK(read_text_of(f + L"converter\\kit_parts.txt") == "parts");
 }
 
+void pieces_on_the_face_are_told_by_their_model()
+{
+    CHECK(is_face_piece_model("piercinginvlipmulti_fr1_001_regular_base_full"));
+    CHECK(is_face_piece_model("beardbox_mr1_000_curly_l02_m_full"));
+    CHECK(!is_face_piece_model("cs_kiara_piercingshoop_fr1_002_nose_c_ws01_full")); // esconvert does not fit it so
+    CHECK(!is_face_piece_model("hairafro_fr1_000_full"));
+}
+
 void body_fit_crash_tells_a_converted_file_from_elsewhere()
 {
     // a clean close leaves no marker
@@ -4511,6 +4526,15 @@ void a_face_read_too_early_is_not_used()
     write(L"BBBBBBBB", off); // looked at once only
     look();
     CHECK(fs::exists(faces / L"BBBBBBBB" / L"r2"));
+
+    // sets an older version fitted (no mark, or another one) go, a current one stays
+    write(L"CCCCCCCC", right);
+    mark_face_set_content((faces / L"AAAAAAAA").wstring(), "face set 3");
+    mark_face_set_content((faces / L"CCCCCCCC").wstring(), "face set 2");
+    drop_older_face_sets(faces.wstring() + L"\\", "face set 3", {}, 60000, [](const std::string&) {});
+    CHECK(fs::exists(faces / L"AAAAAAAA" / L"r2" / L"hair.strands"));
+    CHECK(!fs::exists(faces / L"BBBBBBBB"));
+    CHECK(!fs::exists(faces / L"CCCCCCCC"));
     fs::remove_all(faces);
 }
 
@@ -5411,6 +5435,7 @@ int main()
     deleting_the_fitted_files_keeps_the_measured_faces();
     old_files_move_into_the_mod_folders();
     converter_files_move_together_or_stay();
+    pieces_on_the_face_are_told_by_their_model();
     body_fit_crash_tells_a_converted_file_from_elsewhere();
     played_body_comes_from_the_lead_or_the_ped();
     a_model_in_a_leads_place_counts_as_the_lead();

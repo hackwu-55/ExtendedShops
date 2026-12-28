@@ -1381,15 +1381,17 @@ Lucia another look. The character you chose there stays saved and is used again 
 
 ### Set it up
 
-In Protagonist Swap's F5 menu, under the character:
+Open Protagonist Swap's menu with **Page Up** (**F5** in older versions) and set these two under the character:
 
-1. Set **Body** to **Lucia's own** (or Jason's own). With **Body: theirs**, Protagonist Swap skips the game's wardrobe,
-   barber and shops, so you can't buy or preview anything there.
+1. Set **Own body** to **Off**. In older versions, set **Body** to **Lucia's own** (or Jason's own) instead. With
+   **Own body: On** (formerly **Body: theirs**), Protagonist Swap skips the game's wardrobe, barber and shops: what
+   you buy there does not show on the character.
 2. Set **Wardrobe** to **On**. With **Off**, Protagonist Swap keeps its own outfit on and the shops do not show
    previews.
 3. Save the game and load this save with **Load Game**. Do not use Continue, because it loads the autosave. The
    wardrobe and the shops only work for the new character after this step. Repeat it whenever you choose another
-   character or change Body. According to Protagonist Swap, versions from 3.0 on only need it after a change of Body.
+   character or change Own body. According to Protagonist Swap, versions from 3.0 on only need it after a change of
+   Own body.
 
 ### What happens to your styles
 
@@ -1407,7 +1409,7 @@ ExtendedShops [fits the styles](#fitted-to-your-body) to it.
 
 These problems are caused by Protagonist Swap, not by ExtendedShops:
 
-- Picking characters quickly in the F5 menu can crash the game. Wait about a second after each pick.
+- Picking characters quickly in its menu can crash the game. Wait about a second after each pick.
 - With some characters, for example Raul, the previews in the tattoo studio do not show bought styles and grillz.
 
 <a name="mandys-relove"></a>

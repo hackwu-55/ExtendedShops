@@ -109,6 +109,7 @@ std::unordered_map<std::string, int> g_model_kind; // listed model name (with "_
 // Listed model (its hash, game/model_hash.hpp) -> the body a fitted copy of it is for (1 Lucia, 2 Jason). Filled once
 // at the configure, read from the game thread afterwards.
 std::unordered_map<uint64_t, int> g_model_body;
+std::unordered_set<uint64_t> g_face_pieces; // those of them that sit on the face
 std::atomic<int> g_real_count[kConvKinds];
 std::atomic<uint64_t> g_real_bytes[kConvKinds];
 std::atomic<bool> g_have_real{false};
@@ -393,6 +394,8 @@ static void note_listed_model(const char* name, int body, int kind)
         c = static_cast<char>(tolower(static_cast<unsigned char>(c)));
     const uint64_t h = model_hash(lower);
     g_model_body[h] = body;
+    if (is_face_piece_model(lower))
+        g_face_pieces.insert(h);
     g_model_kind_of_hash[h] = kind;
 }
 
@@ -483,6 +486,19 @@ int convert_body_needing_copy(uint64_t model)
 {
     const auto it = g_model_body.find(model);
     return it == g_model_body.end() ? 0 : it->second;
+}
+
+bool convert_is_own_face_piece(uint64_t model, int rig)
+{
+    const int needs_copy = convert_body_needing_copy(model);
+    return needs_copy && needs_copy != rig && g_face_pieces.count(model) != 0;
+}
+
+bool convert_is_fitted_to_own_face(uint64_t model, int rig)
+{
+    const auto kind = g_model_kind_of_hash.find(model);
+    return convert_is_own_face_piece(model, rig) && kind != g_model_kind_of_hash.end() &&
+           kind->second != kConvPiercings;
 }
 
 int convert_count(int k)

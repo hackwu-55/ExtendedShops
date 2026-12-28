@@ -27,26 +27,48 @@ constexpr uint64_t kFemaleLookKey = 0x3639210EAB791B13ull, kMaleLookKey = 0xAE1C
 // 9 to 11 are no bodies: the thigh-high boots of the female body with a shaft that fits over tight trousers, one for each
 // width (fit/boot_layers.hpp, reskin/shaft.rs).
 constexpr int kOverTightRig = 9;
-constexpr int kRigs = kOverTightRig + 3; // index 0 unused
+constexpr int kShaftWidths = 3;
+// 12 and 13 are no bodies either: pieces of the face (beards, brows, lashes, grills, piercings) made for the body of
+// the female and the male lead, fitted to the head the lead wears ("copyo" lines). Only looks with that head draw them:
+// everybody else of that body keeps the game's shape.
+constexpr int kOwnFaceRig = kOverTightRig + kShaftWidths;
+constexpr int kRigs = kOwnFaceRig + 2; // index 0 unused
+constexpr bool is_own_face_rig(int rig) { return rig >= kOwnFaceRig && rig < kRigs; }
+constexpr int own_face_rig(int lead_rig) { return kOwnFaceRig + lead_rig - 1; }
 constexpr bool is_character_rig(int rig) { return rig > 2 && rig < kOverTightRig; }
 // A character's body of another mesh than the leads': garments move with it and its body zones have numbers of their own
 constexpr bool is_other_mesh_rig(int rig) { return is_character_rig(rig) && rig != 5 && rig != 6; }
 // The rig of the copies that hang on the skin of the lead's own body type, for rig 1 or 2
 constexpr int body_skin_rig(int lead_rig) { return lead_rig + 4; }
-constexpr int base_rig(int rig) { return rig >= kOverTightRig ? 1 : rig > 2 ? 2 - rig % 2 : rig; }
+constexpr int base_rig(int rig)
+{
+    return is_own_face_rig(rig) ? rig - kOwnFaceRig + 1 : rig >= kOverTightRig ? 1 : rig > 2 ? 2 - rig % 2 : rig;
+}
 static_assert(base_rig(body_skin_rig(1)) == 1 && base_rig(body_skin_rig(2)) == 2 && base_rig(5) == 1 &&
-              base_rig(6) == 2 && base_rig(7) == 1 && base_rig(8) == 2 && base_rig(kOverTightRig + 1) == 1);
+              base_rig(6) == 2 && base_rig(7) == 1 && base_rig(8) == 2 && base_rig(kOverTightRig + 1) == 1 &&
+              base_rig(own_face_rig(1)) == 1 && base_rig(own_face_rig(2)) == 2);
 constexpr const char* body_word(int rig)
 {
-    constexpr const char* kWords[kRigs] = {"",         "female",          "male",           "big female",
-                                           "big male", "shaped female",   "shaped male",    "XXL female",
-                                           "XXL male", "tight-trousered", "slim-trousered", "loose-trousered"};
+    constexpr const char* kWords[kRigs] = {"",
+                                           "female",
+                                           "male",
+                                           "big female",
+                                           "big male",
+                                           "shaped female",
+                                           "shaped male",
+                                           "XXL female",
+                                           "XXL male",
+                                           "tight-trousered",
+                                           "slim-trousered",
+                                           "loose-trousered",
+                                           "own female face",
+                                           "own male face"};
     return kWords[rig > 0 && rig < kRigs ? rig : 0];
 }
 // The body a "copyb" line and esconvert's --reskin-list name, 0 for no such word. lf1 and lm1 are the leads as
 // themselves: what is made for the other one is fitted to them (shop/other_lead_garments.hpp).
-constexpr const char* kBodyTags[kRigs] = {"",    "lf1", "lm1", "fb1", "mb1", "fr1",
-                                          "mr1", "fo1", "mo1", "ov1", "ov2", "ov3"};
+constexpr const char* kBodyTags[kRigs] = {"",    "lf1", "lm1", "fb1", "mb1", "fr1", "mr1",
+                                          "fo1", "mo1", "ov1", "ov2", "ov3", "of1", "om1"};
 constexpr int body_of_tag(std::string_view tag)
 {
     for (int rig = 1; rig < kRigs; ++rig)
@@ -93,6 +115,9 @@ struct CopyList {
     const CopyEntry* ready_model(uint64_t model, int rig) const;
     // The rig whose copy of `model` a look of `rig` draws: a body copy (rig 3, 4) before the lead's (1, 2); 0: none
     int copy_rig(uint64_t model, int rig) const;
+    // The place in `strands` of the copy that a model copy of `rig` names for a strand part; nullptr: none listed. A part
+    // without a body in its name is listed for the lead's rig, also when it belongs to a piece of the own body.
+    const uint32_t* strand_copy(uint64_t part, int rig) const;
 };
 
 const CopyList* list_now(); // nullptr while there is none or copies are off
