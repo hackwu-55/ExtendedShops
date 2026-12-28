@@ -548,7 +548,20 @@ struct PlayAsHeights {
     bool known = false;
 };
 PlayAsHeights play_as_heights(uint32_t model);
-void play_as_hold_own_height(EntityHandle ped, uint32_t model, bool hold); // through every dressing until let go
+void play_as_hold_own_height(EntityHandle ped, uint32_t model, bool hold);    // through every dressing until let go
+void play_as_share_own_height(EntityHandle ped, uint32_t model, float share); // 0 character's, 1 own; without a line
+// kept_styles_scene_height.cpp: the scene the game plays with a ped, and the lead's own height while one runs
+struct PlayedScene {
+    bool anim_scene = false, scripted_scene = false;
+    int greeting = -1; // one of the two leads' greetings, by its clip
+    bool operator==(const PlayedScene&) const = default;
+    bool any() const { return anim_scene || scripted_scene || greeting >= 0; }
+};
+PlayedScene played_scene(const vise::Host& host, EntityHandle ped, bool lucia);
+const char* greeting_name(int greeting);
+float greeting_time(const vise::Host& host, EntityHandle ped, bool lucia, int greeting); // 0 to 1
+void scene_height_tick(const vise::Host& host, EntityHandle player, uint32_t model, bool loading);
+bool contact_test_holds_scene_height_off();
 void contact_test_tick(const vise::Host& host, EntityHandle player, uint32_t model, bool loading);
 // kept_styles_walk_style.cpp: the developer test of a character's walk style (docs/walk-style-test.md)
 void walk_style_test_tick(const vise::Host& host, EntityHandle player, uint32_t model, bool loading);
