@@ -92,6 +92,7 @@
 #include "ui/wine_window.hpp"
 #include "styles/play_as_crowd.hpp"
 #include "styles/play_as_picks.hpp"
+#include "styles/play_as_rows.hpp"
 #include "game/game_image.hpp"
 #include "game/game_call_mark.hpp"
 #include "game/hook_count.hpp"
@@ -3038,6 +3039,45 @@ void men_seldom_get_long_hair()
 }
 
 // Who a lead plays as goes into the save as text and comes back the same; anything else in it is left out.
+void the_rows_around_the_cursor_are_made_ready()
+{
+    using Rows = std::vector<extshops::PlayAsRow>;
+    const extshops::PlayAsRow self{"self", 0, "Lucia"}, a{"a", 1, "A"}, b{"b", 2, "B"}, c{"c", 3, "C"}, d{"d", 4, "D"};
+    const Rows rows{self, a, b, c, d};
+    CHECK((extshops::rows_to_prepare(rows, "b", 1, 2) == Rows{b, c, a, d, self}));
+    CHECK((extshops::rows_to_prepare(rows, "b", -1, 1) == Rows{b, a, c}));
+    CHECK((extshops::rows_to_prepare(rows, "d", 1, 1) == Rows{d, c}));
+    CHECK(extshops::rows_to_prepare(rows, "search", 1, 2).empty());
+    CHECK(extshops::rows_to_prepare(rows, "", 1, 2).empty());
+    // one of the crowd played now stands at the top and in the list: its neighbours are those of the list
+    CHECK((extshops::rows_to_prepare({self, c, a, b, c, d}, "c", 1, 1) == Rows{c, d, b}));
+}
+
+void a_new_peds_body_counts_once_it_holds_still()
+{
+    const std::vector<extshops::BodyControl> first{{1, 0.5f}, {2, -0.3f}, {3, 0.0f}};
+    CHECK(extshops::controls_moved(first, {{3, 0.02f}, {1, 0.5f}, {2, -0.3f}}) == 0); // breathing, another order
+    CHECK(extshops::controls_moved(first, {{1, 0.0f}, {2, -0.3f}, {3, 0.0f}}) == 1);
+    CHECK(extshops::controls_moved(first, {{1, 0.5f}, {2, -0.3f}}) == -1); // the table is still built
+}
+
+void a_body_shown_after_another_keeps_nothing_of_it()
+{
+    using Controls = std::vector<extshops::BodyControl>;
+    const Controls own{{1, 0.2f}, {2, 0.0f}, {4, -0.4f}};
+    const auto value = [](const Controls& in, uint32_t hash) {
+        for (const extshops::BodyControl& c : in)
+            if (c.hash == hash)
+                return c.value;
+        return -99.0f;
+    };
+    // the person before moved 2, 3 and 4; this one has 1 and 2
+    const Controls now = extshops::controls_over_others({{1, 0.7f}, {2, 0.6f}}, {2, 3, 4}, own);
+    CHECK(now.size() == 4);
+    CHECK(value(now, 1) == 0.7f && value(now, 2) == 0.6f);
+    CHECK(value(now, 3) == 0.0f && value(now, 4) == -0.4f);
+}
+
 void play_as_picks_round_trip()
 {
     const extshops::PlayAsPicks picks{{0x3F959856u, {0x95FDE9269319160Eull}},
@@ -5504,6 +5544,9 @@ int main()
     a_skipped_version_is_not_asked_about_again();
     clothes_are_fitted_to_the_body_a_lead_has();
     a_moved_body_control_is_told_from_the_leads_own();
+    the_rows_around_the_cursor_are_made_ready();
+    a_new_peds_body_counts_once_it_holds_still();
+    a_body_shown_after_another_keeps_nothing_of_it();
     a_contact_test_is_asked_for_in_words();
     two_people_share_the_missing_height();
     every_character_walks_in_its_own_way();

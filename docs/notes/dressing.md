@@ -759,3 +759,14 @@ The save made after putting sleepwear on in the wardrobe holds the sleepwear as 
 the day clothes again, at getting up and at a load. NPC clothing among them has no kit at the load and is left off:
 Jason stood there barefoot. `KeptLists::look_before` holds the last look with NPC clothing that was replaced whole; when
 the lead stands in it after a load, it is the look put back. Whether sleepwear is on stays the game's business.
+
+## Showing a character at once (Play as rows, 2026-12-28)
+- A hidden ped of a character is there 0.1 to 0.45 s after it is asked for, and its kits, body controls and height are
+  complete about 0.1 s later: read then and after 4 s they were the same (developer log "read ... ms after its ped was
+  there against"). Two readings 50 ms apart that agree are enough; the 4 s wait of the first versions was not needed.
+- Building the lead's look takes 0.13 s. The game then builds the control table anew within 16 to 32 ms and may set some
+  controls back up to a moment later (`keep_body_after_look`). From the key to the body: median 0.26 s, worst 1.0 s.
+- A look does not reset controls the new body does not list: Shanese lists 100, and 11 of the person shown before her
+  stayed at that one's value. What the mod moved on a lead is remembered (`moved_controls`).
+- A check of the game's memory by `VirtualQuery` costs milliseconds in its large regions. Following a ped's task with
+  `readable()` every tick made 40 ms ticks and the menu lost short key presses: `readable_now()` there.

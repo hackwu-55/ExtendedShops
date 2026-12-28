@@ -55,6 +55,12 @@ entry of their own: what they change waits under [Unreleased] for the next relea
   Passers-by and staff have many faces: select the same row again to become someone else. Your save keeps the exact
   person. With "Only characters you have met" on, only story characters appear.</i></sub>
   </details>
+- <details><summary>You see every character at once while you move through the list, with your clothes and your hair</summary>
+  <sub><i>Page Play as: Jason or Lucia shows the character of the selected row, and only selecting it makes you play as
+  them. Leave the row or close the menu and you are back to who you were. Not over the pause menu, where the game
+  stands still.</i></sub>
+  </details>
+- Playing as another character starts much faster: the look no longer takes about eight seconds
 - Clothes are fitted to characters with a very large body too
 - Fixed outfits picked in the wardrobe staying unfitted for up to a minute while playing as someone
 
