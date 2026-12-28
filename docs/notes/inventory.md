@@ -74,6 +74,9 @@ item list holds pointers only, no item key; the item being bought is the one las
   only the script's `_REMOVE_OUTFIT_COLLECTION_ITEM(look, kit)` tells (`on_kit_taken_out_of_look`).
   The script also takes a face set just put on out of two looks, 0.4 s after the press, and its mark is gone then
   (2026-12-28 02:00:43): only a style that was on before the press was taken off by it (`styles/focused_style_on.hpp`).
+  Of all the calls for a tile only `IS_META_PED_USING_COMPONENT(lead, kit)` tells "Applied" from "Owned"; the worn mark does not
+  count (call lists of a good and a bad tile, 2026-12-28). The lead's ped is without a kept piece while a remove tile was looked
+  at in the visit, and still has a pair just replaced: for piercings and grills the mod's lists answer (`styles/worn_answer.hpp`).
 - `INVENTORY_GET_CHILDREN_IN_SLOT_COUNT(inventory, parent*, slot)` / `_INVENTORY_GET_CHILDREN_IN_SLOT_ITEM(inventory,
   parent*, slot, index, out)`: 64-byte record, +0 the instance, +0x10 the item, +0x14 the parent, +0x24 the slot,
   +0x28 equipped (1/0).
