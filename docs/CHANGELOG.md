@@ -146,6 +146,10 @@ entry of their own: what they change waits under [Unreleased] for the next relea
     <sub><i>They sat in the shape of the lead's own face and lay under the skin. The first look at one takes a few
     seconds.</i></sub>
     </details>
+  - <details><summary>Fixed a bought top taking the dress off a character from Protagonist Swap</summary>
+    <sub><i>The character stood there in the top and underwear. The dress stays on now, the top is back with the next
+    character it fits.</i></sub>
+    </details>
 
 ## [1.3.4] - 2026-12-27
 

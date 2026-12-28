@@ -413,6 +413,13 @@ void all_worn_garments_come_back()
     CHECK(sorted(stand_ins_of(worn, {}, on, record)) == sorted(Garments{default_shirt, default_pants, kBikerBoots}));
     CHECK(stand_ins_of({kShorts}, {kTankTop}, on, record) == Garments{default_pants}); // the top is still to come
 
+    // Another mod's look with a dress (Kat's D769523D over the slip D6ACBED8): a top alone does not take it off
+    constexpr uint32_t kKatsDress = 0xD769523D, kKatsSlip = 0xD6ACBED8, kCropShirt = 0x028F536D;
+    CHECK(kept_off_by_whole_pieces({kCropShirt, kBracelet}, {kKatsDress, kKatsSlip}) == Garments{kCropShirt});
+    CHECK(kept_off_by_whole_pieces({kCropShirt, kShorts}, {kKatsDress, kKatsSlip}).empty());
+    CHECK(kept_off_by_whole_pieces({kCropShirt}, {default_shirt, default_pants}).empty());
+    CHECK(kept_off_by_whole_pieces({kCropShirt}, {kKatsSlip}).empty());
+
     // Saved without a top, or without trousers and shoes: what the game puts there is not worn
     CHECK(put_on_where_bare({kShorts, kCowboyBoots}, {}, {default_shirt, kShorts, kCowboyBoots}) ==
           Garments{default_shirt});
