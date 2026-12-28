@@ -181,6 +181,17 @@ uint32_t stored_outfit_of_lead(uint32_t model)
     return is_lead_model(model) ? stored_outfit_of(character_of_model(model)) : stored_outfit_of_player();
 }
 
+// Shops fill the lead's look from the stored appearance: a make-up used up there came back with the next purchase beside
+// another mod's face, whose look the mod does not store anew (2026-12-28). Hair stays until another takes its place, or
+// the lead would be bald.
+void take_out_of_stored_appearance(uint32_t model, uint32_t kit)
+{
+    if (!is_lead_model(model) || is_hair_kit(kit))
+        return;
+    if (const uint32_t stored = stored_outfit_in(character_of_model(model), kAppearanceOutfit))
+        remove_collection_item(stored, kit);
+}
+
 uint32_t inventory_of_lead_or_last(uint32_t model)
 {
     const uint32_t inventory = inventory_of_model(model);

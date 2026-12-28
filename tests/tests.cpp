@@ -122,6 +122,7 @@
 #include "styles/look_over_ped.hpp"
 #include "styles/present_body.hpp"
 #include "styles/redress_turns.hpp"
+#include "styles/stored_appearance.hpp"
 #include "styles/worn_look.hpp"
 #include "generated/play_as_people.hpp"
 #include "generated/virtual_hair.hpp"
@@ -2363,6 +2364,19 @@ void the_kits_of_a_worn_makeup_are_not_booked_from_a_look()
     auto fitted_off = extshops::plan_look_booking(fitted_look, {}, {kNpcBrows, kFittedPiercing}, is_own);
     CHECK(extshops::leave_removed_styles_out(fitted_off, fitted_look, {kNpcBrows}) == 0);
     CHECK(fitted_off.renamed.size() == 1 && fitted_off.renamed[0].kit == kFittedPiercing);
+
+    // A load beside another mod's character: that character's hair stands in for the bought one, not in the store yet
+    constexpr uint32_t kBoughtHair = 0x068EA7FAu, kTheirHair = 0x4F8B73EBu;
+    using Kits = std::vector<uint32_t>;
+    extshops::BookingPlan loads;
+    CHECK(extshops::leave_stand_in_hair_out(loads, {kTheirHair}, {kBoughtHair}, {kBoughtHair}) == 1);
+    CHECK(loads.no_items == Kits{kTheirHair});
+    loads = {};
+    CHECK(extshops::leave_stand_in_hair_out(loads, {kBoughtHair}, {kBoughtHair}, {kBoughtHair}) == 0); // it is drawn
+    CHECK(extshops::leave_stand_in_hair_out(loads, {kTheirHair}, {kTheirHair}, {kBoughtHair}) ==
+          0); // not worn any more
+    CHECK(extshops::leave_stand_in_hair_out(loads, {}, {kBoughtHair}, {kBoughtHair}) == 0);
+    CHECK(loads.no_items.empty());
 
     // A load asks before the inventory can name the worn make-up: every one's kits count, none is cut off
     const std::vector<uint32_t> all = extshops::npc_styles_in_game_items();
@@ -4990,6 +5004,37 @@ void own_kits_of_clothes_leave_the_appearance()
     CHECK(extshops::own_kits_to_leave_appearance(Kits{}, game_kit_of, is_put_on).empty());
 }
 
+// Beside another mod's face the whole look is not stored; a clothing store then left the lead bald or tied her hair back
+// (2026-12-28).
+void bought_styles_go_into_the_stored_appearance()
+{
+    constexpr uint64_t kTag = 0x44E21C90ull << 32;
+    constexpr uint64_t kHair = kTag | 0x068EA7FA, kTiedHair = kTag | 0xBF6FF707, kOtherHair = kTag | 0x4F8B73EB;
+    constexpr uint64_t kLipstick = kTag | 0x930EEDF0, kTheirHead = kTag | 0xDA41B1AE, kOwnHead = kTag | 0x144E6EE3;
+    const auto is_kept = [](uint32_t kit) { return kit == uint32_t(kHair) || kit == uint32_t(kLipstick); };
+    const auto one_place = [](uint32_t a, uint32_t b) {
+        const auto is_hair = [](uint32_t kit) {
+            return kit == uint32_t(kHair) || kit == uint32_t(kTiedHair) || kit == uint32_t(kOtherHair);
+        };
+        return is_hair(a) && is_hair(b);
+    };
+    using Look = std::vector<uint64_t>;
+    using Kits = std::vector<uint32_t>;
+    // Bald after a load
+    auto c = extshops::stored_appearance_change(Look{kTheirHead, kHair, kLipstick}, Look{kOwnHead, kLipstick}, is_kept,
+                                                one_place);
+    CHECK(c.put_in == Look{kHair} && c.take_out.empty());
+    // The studio's tied-back hair
+    c = extshops::stored_appearance_change(Look{kTheirHead, kHair}, Look{kOwnHead, kTiedHair}, is_kept, one_place);
+    CHECK(c.put_in == Look{kHair} && c.take_out == Kits{uint32_t(kTiedHair)});
+    // Both in it already
+    c = extshops::stored_appearance_change(Look{kHair}, Look{kHair, kTiedHair}, is_kept, one_place);
+    CHECK(c.put_in.empty() && c.take_out == Kits{uint32_t(kTiedHair)});
+    // The other mod's hair and face stay out
+    c = extshops::stored_appearance_change(Look{kTheirHead, kOtherHair}, Look{kOwnHead, kHair}, is_kept, one_place);
+    CHECK(c.put_in.empty() && c.take_out.empty());
+}
+
 void a_shops_look_leaves_the_clothes_on()
 {
     constexpr uint64_t kTag = 0x44E21C90ull << 32;
@@ -5417,6 +5462,7 @@ int main()
     looks_of_an_earlier_load_do_not_count_for_the_next_one();
     a_kit_taken_out_of_a_look_takes_its_copies_along();
     own_kits_of_clothes_leave_the_appearance();
+    bought_styles_go_into_the_stored_appearance();
     a_shops_look_leaves_the_clothes_on();
     own_face_and_toenails_stay_no_items();
     garment_search_tries_every_outfit();

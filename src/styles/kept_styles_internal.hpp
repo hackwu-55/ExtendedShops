@@ -339,7 +339,7 @@ std::vector<uint32_t> garments_worn_another_way(EntityHandle ped, uint32_t model
 // insert_kit for a kit of the lead's look: a garment goes in the way it was worn, else the way the stores put it on.
 bool insert_as_worn(uint32_t coll, uint32_t model, uint32_t kit);
 // What a look holds, as the game lists it (kit, its way of wearing in the high half). Empty: not readable.
-std::vector<uint64_t> entries_of_look(uint32_t coll);
+std::vector<uint64_t> entries_of_look(uint32_t coll, bool with_appearance = false);
 uint32_t kit_of_entry(uint64_t entry); // the game's kit, for one of the mod's own copies too
 // kept_styles_picked_garments.cpp: what the player picked in the item wheel has to be on afterwards.
 void note_picked_look(const char* native, uint32_t coll); // a look, not the mod's, is put on the player
@@ -1255,11 +1255,13 @@ EntityHandle ped_of_lead(uint32_t model);     // the player or the lead standing
 // What follows a purchase is done on the lead it was for: changes `ped` and `model` to the one standing by.
 void purchase_was_for_lead_standing_by(uint32_t bought_for, EntityHandle& ped, uint32_t& model);
 void note_whose_rack_is_open(const vise::Host& host); // every tick
-uint32_t rack_lead_model();                     // whose clothing rack is open, the played lead without one. Any thread.
-uint32_t take_lead_of_closed_rack();            // once after it closed: whose it was, 0: no rack was open
-bool closed_rack_was_wardrobe();                // that rack was the wardrobe showing NPC garments
-EntityHandle rack_leads_ped();                  // the lead a rack named last, not the ped it shows its looks on
-uint32_t stored_outfit_of_lead(uint32_t model); // the collection the character's look is stored in, 0: not known
+uint32_t rack_lead_model();          // whose clothing rack is open, the played lead without one. Any thread.
+uint32_t take_lead_of_closed_rack(); // once after it closed: whose it was, 0: no rack was open
+bool closed_rack_was_wardrobe();     // that rack was the wardrobe showing NPC garments
+EntityHandle rack_leads_ped();       // the lead a rack named last, not the ped it shows its looks on
+uint32_t stored_outfit_of_lead(uint32_t model);
+void take_out_of_stored_appearance(uint32_t model,
+                                   uint32_t kit);   // the collection the character's look is stored in, 0: not known
 uint32_t inventory_of_lead_or_last(uint32_t model); // a swap mod's model has none: the inventory checked last
 bool is_the_other_leads_ped(EntityHandle ped, uint32_t model);
 bool note_shops_copy_of_other_lead(const vise::Host& host, EntityHandle ped, uint32_t model);
@@ -1418,6 +1420,7 @@ void redress_companion_when_style_is_back(const vise::Host& host, uint32_t model
 bool dress_companion_when_due(const vise::Host& host);
 bool dress_once_things_are_quiet(EntityHandle ped, uint32_t model);
 void dev_log_what_player_wears(EntityHandle ped);
+void dev_log_stored_hair();
 bool reload_shop_peds_look_after_removal(EntityHandle ped, uint32_t model);
 bool check_look_after_dressing(EntityHandle ped, uint32_t model);
 

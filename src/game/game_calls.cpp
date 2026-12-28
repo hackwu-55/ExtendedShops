@@ -1350,13 +1350,13 @@ uint32_t stored_outfit_in(uint32_t character, uint32_t outfit)
     return handle == 0xFFFFFFFFu ? 0 : handle;
 }
 
-bool elements_of_collection(uint32_t coll, const void*& list)
+bool elements_of_collection(uint32_t coll, const void*& list, bool with_appearance)
 {
     list = nullptr;
     if (!coll || !g_elements_handler)
         return false;
     uint64_t out[4] = {}, res[4] = {};
-    uint64_t args[] = {coll, reinterpret_cast<uint64_t>(&out[0]), 0};
+    uint64_t args[] = {coll, reinterpret_cast<uint64_t>(&out[0]), with_appearance};
     NativeCallContext c{args, res, 3, 0};
     const GameCallMark mark("game", kElementsSite.name);
     g_elements_handler(&c);

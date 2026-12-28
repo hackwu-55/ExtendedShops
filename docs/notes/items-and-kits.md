@@ -323,6 +323,12 @@ written as `<model base>__<hash>.strands` when a known part of that model covers
   1 again and worn (2026-12-26 18:44:44.536 to .577), as she still had them on in the look booked then. What a shop's
   remove took off is no item for a booking until it is bought again or the visit ends (`leave_removed_styles_out`).
   `MISC::_GET_ELEMENTS_OF_OUTFIT` with a last argument of 0 does not list hair and make-up, though the outfit holds them.
+  With 1 it does.
+  A shop takes the lead's appearance from the stored outfit `3DB5F65A` and copies the ped only when that is empty (shared
+  script, `func_39B841`). A load drops NPC styles from it, so the mod stores the look anew after its dressing. Beside
+  another mod's face it did not (that face would get into the save): a clothing store left the lead bald after a load, or
+  brought back the tied-back hair the studio had stored (Mandy's ReLove, 2026-12-28 08:35 and 08:45). Then the mod puts
+  only its worn styles into the stored outfit (`styles/stored_appearance.hpp`).
   Five make-ups name Lucia's face set (`2E50B2E8 776B20B8 5305781B 72C83830`) for either lead. In Jason's shop look they
   took the place of his `025F155A` and `5D08BCE5`; `keep_own_face_with_game_makeup` puts his back.
   The shops leave such an NPC style out (`game_item_of_kit`, `shop/style_copies.cpp`); all shop

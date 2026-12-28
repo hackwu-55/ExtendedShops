@@ -1056,6 +1056,7 @@ void remove_styles_of(const vise::Host& host, EntityHandle ped, uint32_t model, 
             size_t asked = 0;
             for (uint32_t kit : g_take_off) {
                 remove_collection_item(stored, kit);
+                kept_styles_parts::take_out_of_stored_appearance(model, kit);
                 ++asked;
                 for (uint32_t real : kits_of_item(kit))
                     if (real != kit)

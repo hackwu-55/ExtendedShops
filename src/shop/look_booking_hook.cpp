@@ -72,6 +72,7 @@ constexpr uint32_t kItemKitsRva = 0x03E479A0u;       // (store, item) -> its rec
 constexpr uint32_t kKitLookupRva = 0x00065FB0u;      // (store, kit) -> the kit's record
 constexpr uint32_t kMakeupSlot = 0xD1845892u, kBeardSlot = 0x1EEEB258u;
 constexpr uint32_t kDefinitionKit = 0x28; // in an item's definition: the kit it is worn by, compared at 027C69EF
+constexpr uint32_t kCategoryInRecord = 0x18, kHairCategory = 0x864B03AEu;
 constexpr size_t kMostKits = 128, kMostItems = 4096, kMostItemKits = 64;
 constexpr size_t kKitsAPage = 3, kKitCount = 0x160, kPages = 0x168, kKitHash = 0x50, kKitRecordSize = 0x58;
 
@@ -210,6 +211,51 @@ void add_bought_styles(const std::vector<uint32_t>& look, std::vector<uint32_t>&
     }
 }
 
+std::string kits_text(const std::vector<uint32_t>& kits)
+{
+    std::string text;
+    for (const uint32_t kit : kits) {
+        char one[12];
+        std::snprintf(one, sizeof one, " %08X", kit);
+        text += one;
+    }
+    return text.empty() ? std::string(" none") : text;
+}
+
+std::vector<uint32_t> hair_among(const std::vector<uint32_t>& kits)
+{
+    const auto kit_record = reinterpret_cast<uintptr_t (*)(uint32_t, uint32_t)>(g_base + kKitLookupRva);
+    std::vector<uint32_t> hair;
+    std::copy_if(kits.begin(), kits.end(), std::back_inserter(hair), [&](uint32_t kit) {
+        const uintptr_t record = kit ? kit_record(0, kit) : 0;
+        return record && value_at<uint32_t>(record + kCategoryInRecord) == kHairCategory;
+    });
+    return hair;
+}
+
+// `kits`: the look's, `owned`: the inventory's with the bought styles the look draws.
+void keep_bought_hair_through_a_load(BookingPlan& plan, std::vector<uint32_t> kits, const std::vector<uint32_t>& owned)
+{
+    for (const RenamedKit& r : plan.renamed)
+        kits[r.index] = r.kit;
+    std::vector<uint32_t> bought = kept_styles_of_model(kLuciaModel);
+    const std::vector<uint32_t> jasons = kept_styles_of_model(kJasonModel);
+    bought.insert(bought.end(), jasons.begin(), jasons.end());
+    const std::vector<uint32_t> look_hair = hair_among(kits), owned_hair = hair_among(owned);
+    if (leave_stand_in_hair_out(plan, look_hair, owned_hair, bought))
+        log_text<LogArea::Shop>("load: a look is booked with the hair" + kits_text(look_hair) +
+                                " in place of the bought hairstyle" + kits_text(owned_hair) + ": not booked");
+}
+
+// Developer: which hairstyle a booked look shows and which the inventory holds. A bought one gone from the inventory was
+// booked away here, or no look with it was booked again (beside another mod's look, 2026-12-28).
+void tell_hair_booked(uint32_t index, const std::vector<uint32_t>& look, const std::vector<uint32_t>& owned)
+{
+    log_debug(LogArea::Shop, "dev: a look of ped " + std::to_string(index) +
+                                 " is booked: " + std::to_string(look.size()) + " kits, hair" +
+                                 kits_text(hair_among(look)) + "; owned hair" + kits_text(hair_among(owned)));
+}
+
 void* look_to_book(uint32_t index)
 {
     const GameCallMark mark("shop hook", "look_to_book");
@@ -223,10 +269,14 @@ void* look_to_book(uint32_t index)
     std::transform(t_look.entries, t_look.entries + count, kits.begin(),
                    [](const LookEntry& e) { return e.kit ? value_at<uint32_t>(e.kit + kKitHash) : 0; });
     add_bought_styles(kits, owned.kits);
+    if (log_wants(LogLevel::Debug, LogArea::Shop))
+        tell_hair_booked(index, kits, owned.kits);
     BookingPlan plan = plan_look_booking(kits, owned.makeups_and_beards, owned.kits, &copies_is_own_kit_of);
     if (const size_t left_out = leave_removed_styles_out(plan, kits, styles_removed_in_shop()))
         log_text<LogArea::Shop>("a look is booked that still draws " + std::to_string(left_out) +
                                 " styles the shop's remove took off: not booked");
+    if (a_load_dresses())
+        keep_bought_hair_through_a_load(plan, kits, owned.kits);
     t_no_items = plan.no_items;
     if (plan.renamed.empty())
         return reinterpret_cast<void*>(look);
