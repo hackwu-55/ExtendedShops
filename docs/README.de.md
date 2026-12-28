@@ -187,8 +187,9 @@ Alle Menüseiten und ini-Schalter: [Einstellungen im Wiki](https://github.com/iM
 Die meisten Mods funktionieren ohne weitere Einstellungen zusammen mit ExtendedShops. ExtendedShops überschreibt
 keinen Look, den ein anderer Mod deiner Figur gibt.
 
-- **Protagonist Swap:** In seinem F5-Menü unter der Figur **Body: Lucia's own** (oder Jason's own) und **Wardrobe:
-  On** einstellen, dann einmal speichern und laden. Mit **Body: theirs** funktionieren die Shops nicht.
+- **Protagonist Swap:** In seinem Menü (**Bild auf**) unter der Figur **Own body: Off** und **Wardrobe: On**
+  einstellen, dann einmal speichern und laden. Mit **Own body: On** funktionieren die Shops nicht. In älteren Versionen
+  öffnet **F5** das Menü, und die Einstellung heißt **Body: Lucia's own** (oder Jason's own).
   [Mehr](https://github.com/iMex6K/ExtendedShops/wiki/Mit-Protagonist-Swap)
 - **Modmee Character Editor:** noch nicht vollständig unterstützt. Modmee kann gekaufte Styles entfernen, wenn es
   seinen eigenen Look anlegt. Dafür ist ein Update von Modmee nötig.
