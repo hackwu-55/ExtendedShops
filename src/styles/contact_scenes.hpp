@@ -23,7 +23,7 @@ enum class ContactWay {
 struct ContactRequest {
     std::vector<std::string> scenes; // empty: every scene
     std::vector<ContactWay> ways;    // empty: every way
-    bool watch = false;              // only write down what the game itself plays
+    bool watch = false; // only measure what the game itself plays (with LeadHeight: at the lead's own height)
     bool stop = false;
 };
 

@@ -5453,6 +5453,8 @@ void a_contact_test_is_asked_for_in_words()
     CHECK(some.scenes == std::vector<std::string>({"hug", "hands"}));
     CHECK(some.ways == std::vector<ContactWay>({ContactWay::Shifted, ContactWay::LeadHeight}));
     CHECK(read_contact_request({"watch"}).watch);
+    const ContactRequest helped = read_contact_request({"watch", "lead_height"});
+    CHECK(helped.watch && helped.ways == std::vector<ContactWay>({ContactWay::LeadHeight}));
     CHECK(read_contact_request({"stop"}).stop);
 }
 
