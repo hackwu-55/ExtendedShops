@@ -55,12 +55,13 @@ The same scenes in three runs, each at the same place:
 | 2 | as Bailey Moore | `watch` |
 | 3 | as Bailey Moore | `watch lead_height` |
 
-1. The bed in the penthouse: lie down, get up. The bed does not move, so the runs can be compared in world places: that
-   stands for every scene with an object.
+1. The bed in the penthouse (prompt at 4.9, -950.8, heading 0.0): lie down, get up. The bed does not
+   move, so the runs can be compared in world places: that stands for every scene with an object.
 2. Jason beside her: greet him through the game's own prompt, several times (the game picks the greeting).
 3. Sit down or lean somewhere, if the game offers it nearby.
 4. `stop` after each run.
 
 A scene that brings no line `watch: ... begins` is not told by any of the signs above: note its time and what it was, that
-is a result too. Whether 2 and 3 are offered there has not been tried.
+is a result too. In the penthouse Jason walked away and no prompt to greet him was seen (2026-12-28); 3 has not been
+tried.
 No new build in run 3 while a scene runs: the lead would keep its own height until the next load or look.
