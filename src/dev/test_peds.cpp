@@ -62,10 +62,12 @@ uint64_t random_npc_model(bool female)
     return pool.empty() ? 0 : pool[std::uniform_int_distribution<size_t>(0, pool.size() - 1)(rng)];
 }
 
+// All checks of memory here through readable_now: they run every tick while the game makes a ped, and a VirtualQuery in
+// its large regions takes milliseconds (40 ms a tick, the menu missed keys, 2026-12-28)
 template <typename T>
 bool read(uintptr_t p, T& out)
 {
-    if (p < 0x10000u || !readable(reinterpret_cast<const void*>(p), sizeof(T)))
+    if (p < 0x10000u || !readable_now(reinterpret_cast<const void*>(p), sizeof(T)))
         return false;
     std::memcpy(&out, reinterpret_cast<const void*>(p), sizeof(T));
     return true;
@@ -73,11 +75,17 @@ bool read(uintptr_t p, T& out)
 
 bool executable(uintptr_t p)
 {
+    static std::vector<uintptr_t> known; // places in the game's code, which stays: each asked about once
+    if (std::find(known.begin(), known.end(), p) != known.end())
+        return true;
     MEMORY_BASIC_INFORMATION mbi{};
     if (!VirtualQuery(reinterpret_cast<const void*>(p), &mbi, sizeof mbi) || mbi.State != MEM_COMMIT)
         return false;
-    return (mbi.Protect & (PAGE_EXECUTE | PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE | PAGE_EXECUTE_WRITECOPY)) &&
-           !(mbi.Protect & (PAGE_GUARD | PAGE_NOACCESS));
+    if (!(mbi.Protect & (PAGE_EXECUTE | PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE | PAGE_EXECUTE_WRITECOPY)) ||
+        (mbi.Protect & (PAGE_GUARD | PAGE_NOACCESS)))
+        return false;
+    known.push_back(p);
+    return true;
 }
 
 // This thread's TLS block of the given slot
@@ -108,7 +116,7 @@ uintptr_t script_program(uintptr_t base, int slot)
     uint32_t ranges = 0;
     uintptr_t table = 0;
     if (program < 0x10000u || !read(program + 0x144, ranges) || !ranges || ranges > 64 ||
-        !read(program + 0x148, table) || !readable(reinterpret_cast<const void*>(table), 24))
+        !read(program + 0x148, table) || !readable_now(reinterpret_cast<const void*>(table), 24))
         return 0;
     return program;
 }
@@ -146,7 +154,7 @@ uint32_t ped_task_token(uintptr_t program)
         uintptr_t records = 0;
         if (!read(table + i * sizeof(Range), r) || r.end <= r.first || r.end - r.first > 200000 ||
             !read(r.module + 0x30, records) ||
-            !readable(reinterpret_cast<const void*>(records), size_t(r.end - r.first) * kTaskRecordStride))
+            !readable_now(reinterpret_cast<const void*>(records), size_t(r.end - r.first) * kTaskRecordStride))
             continue;
         for (uint32_t t = r.first; t < r.end; ++t) {
             uint64_t type = 0;
@@ -291,7 +299,7 @@ bool submit(const vise::Host& host, uintptr_t base, TestPed& p, uint64_t model, 
         return false;
     }
     const uintptr_t task = static_cast<uintptr_t>(c.return_u64());
-    if (!readable(reinterpret_cast<const void*>(task), 0x40)) {
+    if (!readable_now(reinterpret_cast<const void*>(task), 0x40)) {
         why = "no task object";
         return false;
     }
@@ -313,7 +321,7 @@ int poll(uintptr_t base, TestPed& p)
 {
     const uintptr_t task = task_object(p.strong);
     uint64_t q[8] = {};
-    if (!readable(reinterpret_cast<const void*>(task), sizeof q))
+    if (!readable_now(reinterpret_cast<const void*>(task), sizeof q))
         return 0;
     std::memcpy(q, reinterpret_cast<const void*>(task), sizeof q);
     const uint32_t status = static_cast<uint32_t>((q[2] >> 16) & 0xFF);

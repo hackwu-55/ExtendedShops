@@ -69,4 +69,20 @@ inline int controls_moved(std::vector<BodyControl> a, std::vector<BodyControl> b
     return moved;
 }
 
+// What is written to a lead for a body: its controls, and for those a person shown before moved and it does not have,
+// the lead's own value (a pick straight from the lead leaves that one), 0 where the lead has none.
+inline std::vector<BodyControl> controls_over_others(std::vector<BodyControl> body, const std::vector<uint32_t>& moved,
+                                                     const std::vector<BodyControl>& own)
+{
+    const auto find = [](const std::vector<BodyControl>& in, uint32_t hash) {
+        return std::find_if(in.begin(), in.end(), [&](const BodyControl& c) { return c.hash == hash; });
+    };
+    for (uint32_t hash : moved)
+        if (find(body, hash) == body.end()) {
+            const auto mine = find(own, hash);
+            body.push_back({hash, mine != own.end() ? mine->value : 0.0f});
+        }
+    return body;
+}
+
 } // namespace extshops

@@ -41,6 +41,7 @@
 #include "styles/npc_outfits.hpp"
 #include "styles/play_as_crowd.hpp"
 #include "styles/play_as_picks.hpp"
+#include "styles/play_as_rows.hpp"
 #include "styles/played_character.hpp"
 #include "styles/portrait_refresh.hpp"
 #include "ui/overlay_toast.hpp"
@@ -110,10 +111,20 @@ struct LeadLook {
 LeadLook g_lead_looks[2];
 LeadLook& look_of(uint32_t model) { return g_lead_looks[is_lucia_model(model) ? 0 : 1]; }
 std::vector<uint64_t> g_shown_before_reload; // play_as_shown_take_over: worked off at the first tick in the game
-uint32_t g_dress_now = 0;                    // the lead of this model is dressed at once (dress_at_once), 0: nobody
-uint64_t g_dress_now_at = 0;                 // ... not before
-int g_dress_now_tries = 0;                   // ... so often the dressing did not start
-bool g_quick_settle = false;                 // this dressing's body and height follow at once
+// The body controls the mod wrote to each lead since it was itself, whoever they were of
+std::vector<uint32_t> g_moved_controls[2];
+std::vector<uint32_t>& moved_controls(uint32_t model) { return g_moved_controls[is_lucia_model(model) ? 0 : 1]; }
+void note_moved_controls(uint32_t model, const std::vector<BodyControl>& controls)
+{
+    std::vector<uint32_t>& moved = moved_controls(model);
+    for (const BodyControl& c : controls)
+        if (std::find(moved.begin(), moved.end(), c.hash) == moved.end())
+            moved.push_back(c.hash);
+}
+uint32_t g_dress_now = 0;    // the lead of this model is dressed at once (dress_at_once), 0: nobody
+uint64_t g_dress_now_at = 0; // ... not before
+int g_dress_now_tries = 0;   // ... so often the dressing did not start
+bool g_quick_settle = false; // this dressing's body and height follow at once
 // The heads another mod gave each lead while the game ran (dress_after_look_swap saw them come)
 std::vector<uint32_t> g_heads_of_other_mods[2];
 std::vector<uint32_t>& heads_of_other_mods(uint32_t model)
@@ -448,13 +459,13 @@ std::vector<float*> size_places(EntityHandle ped)
 {
     std::vector<float*> places;
     uint8_t* object = const_cast<uint8_t*>(game_ped_object(ped));
-    if (!object || !readable(object, 0x70, true))
+    if (!object || !readable_now(object, 0x70, true))
         return places;
     places.push_back(reinterpret_cast<float*>(object + 0x5C));
     places.push_back(reinterpret_cast<float*>(object + 0x6C));
     uint8_t* source = nullptr;
     std::memcpy(&source, object + 0x38, sizeof source);
-    if (source && readable(source, 0x80, true)) {
+    if (source && readable_now(source, 0x80, true)) {
         places.push_back(reinterpret_cast<float*>(source + 0x6C));
         places.push_back(reinterpret_cast<float*>(source + 0x7C));
     }
@@ -488,13 +499,10 @@ void write_size(EntityHandle ped, float size, const Played& p)
 // The lead's own controls, and every control only the character set back at nothing: a body of the character has
 // controls the lead's own does not list (Cal: 188 against Jason's 175), and they kept Cal's values after the way back
 // (2026-12-19: Jason's cap stayed bigger).
-std::vector<BodyControl> own_controls_back(const Played& p)
+std::vector<BodyControl> own_controls_back(uint32_t model, const Played& p)
 {
-    std::vector<BodyControl> back = p.own_controls;
-    for (const BodyControl& c : p.controls)
-        if (std::none_of(back.begin(), back.end(), [&](const BodyControl& o) { return o.hash == c.hash; }))
-            back.push_back({c.hash, 0.0f});
-    return back;
+    note_moved_controls(model, p.controls);
+    return controls_over_others(p.own_controls, moved_controls(model), p.own_controls);
 }
 
 void ask_for_dressing(const char* why, bool after_a_load = false)
@@ -542,7 +550,8 @@ void settle_look(EntityHandle ped, uint32_t model)
         portrait_refresh_redraw(0); // drawn before the look and the body were on, the picture showed the one before
     if (p.leaving) {
         if (!p.own_controls.empty())
-            set_ped_body_controls(ped, own_controls_back(p));
+            set_ped_body_controls(ped, own_controls_back(model, p));
+        moved_controls(model).clear();
         if (p.has_size)
             write_size(ped, p.own_size, p);
         copies_set_lead_body(lead_rig_of(model), 0, 0);
@@ -569,7 +578,12 @@ void settle_look(EntityHandle ped, uint32_t model)
     }
     if (!look_of(model).drawn)
         return; // the lead still wears its own body: shape and height follow the dressing that draws the character
-    const int written = p.controls.empty() ? 0 : set_ped_body_controls(ped, p.controls);
+    // another person shown before may have moved controls this one does not have (Shanese kept 11 of them, 2026-12-28)
+    note_moved_controls(model, p.controls);
+    const int written =
+        p.controls.empty()
+            ? 0
+            : set_ped_body_controls(ped, controls_over_others(p.controls, moved_controls(model), p.own_controls));
     log("play as: %d of %zu body controls of %s written to the lead", written, p.controls.size(), p.name.c_str());
     if (p.has_size)
         write_size(ped, p.size, p);
@@ -1356,7 +1370,8 @@ void play_as_shown_hand_over(std::vector<uint64_t>& out)
         const Played p = it != g_played.end() ? it->second : Played{};
         out = {model, std::bit_cast<uint32_t>(p.own_size), p.own.size()};
         out.insert(out.end(), p.own.begin(), p.own.end());
-        for (const BodyControl& c : p.own_controls)
+        // with those a person shown moved, for the next copy to put back too
+        for (const BodyControl& c : controls_over_others(p.own_controls, moved_controls(model), p.own_controls))
             out.push_back(uint64_t(c.hash) << 32 | std::bit_cast<uint32_t>(c.value));
         return;
     }
@@ -2121,18 +2136,20 @@ void put_back_shown_before_reload(uint32_t model)
     const std::vector<uint64_t> in = std::exchange(g_shown_before_reload, {});
     if (in.empty() || static_cast<uint32_t>(in[0]) != model)
         return;
+    const auto kits = in.begin() + 3, controls = kits + static_cast<ptrdiff_t>(in[2]);
+    std::vector<BodyControl> own;
+    for (auto c = controls; c != in.end(); ++c)
+        own.push_back({static_cast<uint32_t>(*c >> 32), std::bit_cast<float>(static_cast<uint32_t>(*c))});
+    note_moved_controls(model, own);
     if (!played(model)) {
         Played p;
         p.name = "somebody shown in the menu";
         p.leaving = p.tried_on = true;
         p.has_size = true;
         p.own_size = std::bit_cast<float>(static_cast<uint32_t>(in[1]));
-        const auto kits = in.begin() + 3, controls = kits + static_cast<ptrdiff_t>(in[2]);
         for (auto k = kits; k != controls; ++k)
             p.own.push_back(static_cast<uint32_t>(*k));
-        for (auto c = controls; c != in.end(); ++c)
-            p.own_controls.push_back(
-                {static_cast<uint32_t>(*c >> 32), std::bit_cast<float>(static_cast<uint32_t>(*c))});
+        p.own_controls = std::move(own);
         g_played[model] = std::move(p);
         mark_lead_body(model, g_played[model]);
     }

@@ -3060,6 +3060,23 @@ void a_new_peds_body_counts_once_it_holds_still()
     CHECK(extshops::controls_moved(first, {{1, 0.5f}, {2, -0.3f}}) == -1); // the table is still built
 }
 
+void a_body_shown_after_another_keeps_nothing_of_it()
+{
+    using Controls = std::vector<extshops::BodyControl>;
+    const Controls own{{1, 0.2f}, {2, 0.0f}, {4, -0.4f}};
+    const auto value = [](const Controls& in, uint32_t hash) {
+        for (const extshops::BodyControl& c : in)
+            if (c.hash == hash)
+                return c.value;
+        return -99.0f;
+    };
+    // the person before moved 2, 3 and 4; this one has 1 and 2
+    const Controls now = extshops::controls_over_others({{1, 0.7f}, {2, 0.6f}}, {2, 3, 4}, own);
+    CHECK(now.size() == 4);
+    CHECK(value(now, 1) == 0.7f && value(now, 2) == 0.6f);
+    CHECK(value(now, 3) == 0.0f && value(now, 4) == -0.4f);
+}
+
 void play_as_picks_round_trip()
 {
     const extshops::PlayAsPicks picks{{0x3F959856u, {0x95FDE9269319160Eull}},
@@ -5518,6 +5535,7 @@ int main()
     a_moved_body_control_is_told_from_the_leads_own();
     the_rows_around_the_cursor_are_made_ready();
     a_new_peds_body_counts_once_it_holds_still();
+    a_body_shown_after_another_keeps_nothing_of_it();
     a_contact_test_is_asked_for_in_words();
     two_people_share_the_missing_height();
     std::printf("%d checks, %d failed\n", g_checks, g_failed);
