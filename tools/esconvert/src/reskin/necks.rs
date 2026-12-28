@@ -75,6 +75,21 @@ impl Skin<'_> {
     }
 }
 
+/// The neck's places go over evenly from the skin of the back to that of the neck beside it, or a collar gets jags.
+pub(super) fn even_places(from: &Body, by: &mut [Option<V3>]) {
+    let (mut neck, mut at, mut moves) = (Vec::new(), Vec::new(), Vec::new());
+    for v in from.neck() {
+        if let Some(m) = by[v] {
+            neck.push(v);
+            at.push(from.points[v]);
+            moves.push(m);
+        }
+    }
+    for (v, even) in neck.into_iter().zip(shared_moves(&at, &moves, EVEN)) {
+        by[v] = Some(even);
+    }
+}
+
 impl Body {
     /// The neck of a head, up to where this body's own neck ends.
     pub fn neck_like_mine(&self, d: &[u8], virt: usize) -> Result<Body> {
@@ -225,6 +240,22 @@ mod tests {
                 let far = place[0].hypot(place[1]);
                 assert!((far - wanted).abs() < 0.0015, "{v}: {far}");
             }
+        }
+    }
+
+    #[test]
+    fn the_places_of_a_neck_go_over_evenly() {
+        let neck = tube(0.060);
+        let far = |v: usize| if v < 24 * 4 { 0.040 } else { 0.0 };
+        let mut by: Vec<Option<V3>> = (0..neck.points.len())
+            .map(|v| Some([0.0, 0.0, far(v)]))
+            .collect();
+        by[5] = None;
+        even_places(&neck, &mut by);
+        assert!(by[5].is_none());
+        for ring in 1..8 {
+            let [low, high] = [ring - 1, ring].map(|r| by[24 * r].unwrap()[2]);
+            assert!(low >= high && low - high < 0.022, "{ring}: {low} {high}");
         }
     }
 

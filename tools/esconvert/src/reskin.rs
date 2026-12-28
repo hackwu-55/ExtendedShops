@@ -1178,6 +1178,7 @@ impl Shift {
                 by[i] = skin.place_of(p, twin).map(|place| sub(&place, p));
             }
         }
+        necks::even_places(&from, &mut by);
         let twinned = by.clone();
         for i in 0..by.len() {
             if by[i].is_some() {
