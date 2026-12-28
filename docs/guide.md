@@ -160,6 +160,7 @@ store. NPC styles load when the shop shows them, so a new tab can take a few sec
 |---|---|
 | **Start update** | Downloads the setup from GitHub, checks its SHA-256, backs up your files to `plugins\ExtendedShops\update\backup-<version>\` and installs |
 | **Later** | Asks again at the next start |
+| **Skip this version** | Asks again when a newer version is released. **Settings** > Updates still offers the skipped one |
 | **Open changelog** | Shows what's new, full screen. <kbd>X</kbd> / <kbd>□</kbd> or <kbd>Tab</kbd> opens the release page |
 
 - Some updates are installed while the game runs. If the release needs a restart, or VISE's plugin watch is off, the
@@ -168,7 +169,8 @@ store. NPC styles load when the shop shows them, so a new tab can take a few sec
   installed the next time you close it.
 - If the installation fails, the previous files are restored.
 - The same buttons are on the menu page **Settings** under Updates. The [switches](#switches) are `check_updates`,
-  `update_check_minutes` and `auto_update`. An update is only installed after you confirm it.
+  `update_check_minutes`, `auto_update` and `skipped_version`. An update is only installed after you confirm it.
+- To turn the window off, set **Settings** > Updates > **New versions** to Off.
 
 **With the setup:** run it again. It keeps your settings, offers to update itself first and asks before it puts an older
 version over a newer one.
@@ -1049,9 +1051,10 @@ means off. Changes to the file apply from the next game start.
 | `notice_corner` | 0 | Corner of that window: 0 top right, 1 top left, 2 bottom right, 3 bottom left |
 | `menu_sound_volume` | 20 | The mod menu plays the game's own menu sounds (open, close, move, tabs, pick, back); `0` switches them off. If the game's sounds are not available, the mod plays its own sounds at this volume (0 to 100) |
 | `menu_shade` | 1 | How dark the mod menu's sides are over the game: `0` light, `1` normal, `2` dark (Settings > Menu shade) |
-| `check_updates` | 1 | Asks GitHub whether a newer release exists: at game start a newer one is offered in a popup (Start update, Later, Open changelog), later in the game only a small message points to Settings > Updates |
+| `check_updates` | 1 | Asks GitHub whether a newer release exists: at game start a newer one is offered in a popup (Start update, Later, Skip this version, Open changelog), later in the game only a small message points to Settings > Updates |
 | `update_check_minutes` | 30 | How often the check runs again while you play (0 = only at game start) |
 | `auto_update` | 0 | 1: a newer release's Setup is downloaded at game start and checked against GitHub's SHA-256. It is installed only when you pick **Install when the game closes** (mod menu > Settings > Updates) |
+| `skipped_version` | (empty) | The version you chose **Skip this version** for. No window or message for it or an older one; empty: none is skipped |
 | `pause_icon` | 1 | The ExtendedShops row in the pause menu shows the mod's logo |
 | `tattoo_hair` | 1 | The Head & Neck previews of the mod's tattoos and piercings can tie the hair back |
 | `logo_size` | 100 | Size of the logo on the tiles, in percent |

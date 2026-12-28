@@ -494,6 +494,10 @@ extshops::GuiPage update_popup_page()
                   : tr("The update is installed when you close the game. The Setup waits in the background. Your "
                        "settings, bought styles and saves are kept. The current files and saves are backed up first.");
     page.rows.push_back(t);
+    extshops::GuiRow off;
+    off.kind = extshops::GuiKind::Text;
+    off.label = tr("To turn this window off: Settings > Updates > New versions.");
+    page.rows.push_back(off);
     switch (u.stage) {
     case extshops::UpdateStage::Downloading: {
         extshops::GuiRow r;
@@ -536,6 +540,10 @@ extshops::GuiPage update_popup_page()
     page.rows.push_back(action_row("upd_later", u.stage == extshops::UpdateStage::Armed ? tr("Close") : tr("Later"),
                                    tr("Closes this window. If you do not start the update, the window appears again at "
                                       "the next game start. The page Settings has the same buttons under Updates.")));
+    if (u.stage == extshops::UpdateStage::Offered || u.stage == extshops::UpdateStage::Downloaded)
+        page.rows.push_back(action_row("upd_skip", tr("Skip this version"),
+                                       tr("Closes this window. It appears again when a newer version than this one is "
+                                          "available. Until then, the page Settings still offers this version.")));
     page.rows.push_back(changelog_row(u.version));
     page.rows.back().kind = extshops::GuiKind::Action; // a button beside the popup's others
     return page;
@@ -561,8 +569,9 @@ void add_update_rows(extshops::GuiPage& page, bool setup)
     page.rows.push_back(section_row(tr("Updates")));
     page.rows.push_back(choice_row(
         "updates", tr("New versions"),
-        tr("Tell me: checks GitHub at game start and shows a message if a newer version is available. Download: also "
-           "downloads and checks its Setup. Updates are only installed after you confirm. Off: does not check."),
+        tr("Tell me: checks GitHub at game start and opens a window if a newer version is available. Download: also "
+           "downloads and checks its Setup. Updates are only installed after you confirm. Off: does not check and "
+           "opens no window."),
         tr(kUpdateModeNames[update_mode()]), tr("Tell me")));
     if (setup)
         return;
@@ -1187,6 +1196,12 @@ void gui_do(const extshops::GuiInput& in)
         extshops::gui_close();
     } else if (id == "upd_later") {
         log_update("auto-update: popup: later");
+        extshops::gui_close();
+    } else if (id == "upd_skip") {
+        const std::string version = extshops::auto_update_state().version;
+        log_update("auto-update: popup: skip version " + version);
+        extshops::auto_update_skip(version);
+        ini_write(L"ExtendedShops", L"skipped_version", extshops::wide(version));
         extshops::gui_close();
     } else if (id == "upd_notes") {
         // 2026-12-15: full screen, laid out like the release page on GitHub

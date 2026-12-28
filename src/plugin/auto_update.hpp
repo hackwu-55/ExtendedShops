@@ -63,6 +63,11 @@ bool auto_update_downloads_at_start();
 // session (true returned: the popup asks or already asked, no other message needed).
 bool auto_update_offer(const std::string& release_json, bool at_start);
 
+// "Skip this version" ([ExtendedShops] skipped_version, "" = none): up to it no window at game start, no message while
+// playing and no download by itself; the page Settings still offers it. Set before auto_update_configure.
+void auto_update_skip(const std::string& version);
+bool auto_update_is_skipped(const std::string& version);
+
 // The popup (2026-12-15: never update on its own, ask in game with "Start update", "Later", "Open changelog"):
 // true once per game start when a newer version is known or waits downloaded; the mod window shows it.
 bool auto_update_take_popup();

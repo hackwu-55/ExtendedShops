@@ -66,6 +66,7 @@ struct Update {
     bool install_after_download = false;        // "Start update" before the file was here
     bool popup = false;                         // ask in the mod window once the player is in the game
     std::string asked;                          // the version the popup asked about ("Later": not again this session)
+    std::string skipped;                        // "Skip this version": neither window nor message asks up to it
     bool force_popup = false;                   // developer "Show the update popup now": the next offer asks at once
     bool hot_reload = false;             // VISE swaps in a new .asi while the game runs (this copy runs from .vise-hot)
     HANDLE installer = nullptr;          // Installing: the Setup that writes the files now
@@ -518,7 +519,7 @@ void pick_up_download()
     g_update.restart = restart == "yes" ? RestartNeed::Yes : restart == "no" ? RestartNeed::No : RestartNeed::Unknown;
     g_update.setup_file = file;
     g_update.state = {UpdateStage::Downloaded, version, 0, 0, {}};
-    g_update.popup = true; // "Later" last time: asked again
+    g_update.popup = asks_at_start(version, {}, g_update.skipped); // "Later" last time: asked again
     log("version " + version + " is downloaded and waits for \"Install when the game closes\"");
 }
 
@@ -611,8 +612,8 @@ bool auto_update_offer(const std::string& release_json, bool at_start)
             return false; // never two at once; a newer one comes at the next start
         g_update.asset = asset;
         g_update.state = {UpdateStage::Offered, version, 0, asset.size, {}};
-        download = g_update.download_at_start;
-        g_update.popup = (at_start && g_update.asked != version) || g_update.force_popup;
+        download = g_update.download_at_start && !is_skipped_version(version, g_update.skipped);
+        g_update.popup = (at_start && asks_at_start(version, g_update.asked, g_update.skipped)) || g_update.force_popup;
         g_update.force_popup = false;
     }
     log("offered: " + asset.name + " (" + std::to_string(asset.size) + " bytes, SHA-256 " +
@@ -621,6 +622,18 @@ bool auto_update_offer(const std::string& release_json, bool at_start)
     if (download)
         start_download(false);
     return at_start;
+}
+
+void auto_update_skip(const std::string& version)
+{
+    std::lock_guard<SafeMutex> g(g_lock);
+    g_update.skipped = version;
+}
+
+bool auto_update_is_skipped(const std::string& version)
+{
+    std::lock_guard<SafeMutex> g(g_lock);
+    return is_skipped_version(version, g_update.skipped);
 }
 
 bool auto_update_take_popup()
