@@ -9,7 +9,7 @@
 // 2026-12-18; a denim jacket in Lucia's shape over a character's hips, 2026-12-26). esconvert --reskin-list
 // (reskin.rs) writes a copy of each whose vertices hang on the body bones under them; the copies are listed as
 // "copyb" lines (rig 3 fb1 and 4 mb1 the big bodies, 5 fr1 and 6 mr1 the lead's own body type in the character's
-// shape) and drawn in the lead's look only.
+// shape, 7 fo1 and 8 mo1 the XXL bodies) and drawn in the lead's look only.
 #include "fit/copies.hpp"
 #include "game/language.hpp"
 #include "fit/copies_internal.hpp"
@@ -50,7 +50,7 @@ const char* body_name(int body) { return body > 0 && body < kRigs ? kBodyTags[bo
 
 // The first line of body_copies.txt. Raised when esconvert fits clothes to a body in another way: the copies made
 // before are thrown away and made anew at the next event.
-constexpr const char* kBodyFitHeader = "esconvert body fit 10";
+constexpr const char* kBodyFitHeader = "esconvert body fit 11";
 
 std::atomic<bool> g_fit_ended{false};
 
@@ -342,6 +342,8 @@ int copies_fit_body_of_kit(uint32_t kit)
         {0xAA769CBB81487C0Full, 4}, // mb1
         {0x78189D0486205147ull, 5}, // fr1
         {0x84F9E7FA4E1F616Dull, 6}, // mr1
+        {0x018F2EBA7C1F31C3ull, 7}, // fo1
+        {0xA8559B5958DBF836ull, 8}, // mo1
     };
     std::vector<uint64_t> models;
     if (kit_models(kit, models))
@@ -367,7 +369,7 @@ int copies_fit_body_of_kit(uint32_t kit)
 bool copies_take_body_fit_ended() { return g_fit_ended.exchange(false); }
 bool copies_take_lead_fit_news() { return g_lead_fit_news.exchange(false); }
 // The lead's own body type numbers its zones as the garments expect: it needs no map.
-bool copies_body_zones_known(int body) { return (body != 3 && body != 4) || body_zone_map_known(body); }
+bool copies_body_zones_known(int body) { return !is_other_mesh_rig(body) || body_zone_map_known(body); }
 bool copies_body_fit_running() { return g_run.process != nullptr; }
 
 bool copies_fit_clothes_for_body(EntityHandle lead, int body, const std::string& name)

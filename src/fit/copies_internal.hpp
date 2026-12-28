@@ -20,37 +20,33 @@
 namespace extshops::copies_parts {
 
 // The body a look is built for (look object +0xB0, dev.240): Lucia and female NPCs, Jason and male NPCs. Rig numbers
-// as in converted.txt: 1 female, 2 male. 3 to 6 are a lead playing as a character ("copyb" lines of reskin.txt), odd
+// as in converted.txt: 1 female, 2 male. 3 to 8 are a lead playing as a character ("copyb" lines of reskin.txt), odd
 // female, even male: 3 and 4 of the big body type (fb1, mb1), 5 and 6 of the lead's own body type in another shape (fr1,
-// mr1). Their look draws the lead's garments from body copies first and everything else as rig 1 or 2 does.
+// mr1), 7 and 8 of the XXL bodies (fo1, mo1). Their look draws the lead's garments from body copies first and everything else as rig 1 or 2 does.
 constexpr uint64_t kFemaleLookKey = 0x3639210EAB791B13ull, kMaleLookKey = 0xAE1C116888BE974Aull;
-// 7 to 9 are no bodies: the thigh-high boots of the female body with a shaft that fits over tight trousers, one for each
+// 9 to 11 are no bodies: the thigh-high boots of the female body with a shaft that fits over tight trousers, one for each
 // width (fit/boot_layers.hpp, reskin/shaft.rs).
-constexpr int kOverTightRig = 7;
+constexpr int kOverTightRig = 9;
 constexpr int kRigs = kOverTightRig + 3; // index 0 unused
 constexpr bool is_character_rig(int rig) { return rig > 2 && rig < kOverTightRig; }
+// A character's body of another mesh than the leads': garments move with it and its body zones have numbers of their own
+constexpr bool is_other_mesh_rig(int rig) { return is_character_rig(rig) && rig != 5 && rig != 6; }
 // The rig of the copies that hang on the skin of the lead's own body type, for rig 1 or 2
 constexpr int body_skin_rig(int lead_rig) { return lead_rig + 4; }
 constexpr int base_rig(int rig) { return rig >= kOverTightRig ? 1 : rig > 2 ? 2 - rig % 2 : rig; }
 static_assert(base_rig(body_skin_rig(1)) == 1 && base_rig(body_skin_rig(2)) == 2 && base_rig(5) == 1 &&
-              base_rig(6) == 2 && base_rig(kOverTightRig + 1) == 1);
+              base_rig(6) == 2 && base_rig(7) == 1 && base_rig(8) == 2 && base_rig(kOverTightRig + 1) == 1);
 constexpr const char* body_word(int rig)
 {
-    constexpr const char* kWords[kRigs] = {"",
-                                           "female",
-                                           "male",
-                                           "big female",
-                                           "big male",
-                                           "shaped female",
-                                           "shaped male",
-                                           "tight-trousered",
-                                           "slim-trousered",
-                                           "loose-trousered"};
+    constexpr const char* kWords[kRigs] = {"",         "female",          "male",           "big female",
+                                           "big male", "shaped female",   "shaped male",    "XXL female",
+                                           "XXL male", "tight-trousered", "slim-trousered", "loose-trousered"};
     return kWords[rig > 0 && rig < kRigs ? rig : 0];
 }
 // The body a "copyb" line and esconvert's --reskin-list name, 0 for no such word. lf1 and lm1 are the leads as
 // themselves: what is made for the other one is fitted to them (shop/other_lead_garments.hpp).
-constexpr const char* kBodyTags[kRigs] = {"", "lf1", "lm1", "fb1", "mb1", "fr1", "mr1", "ov1", "ov2", "ov3"};
+constexpr const char* kBodyTags[kRigs] = {"",    "lf1", "lm1", "fb1", "mb1", "fr1",
+                                          "mr1", "fo1", "mo1", "ov1", "ov2", "ov3"};
 constexpr int body_of_tag(std::string_view tag)
 {
     for (int rig = 1; rig < kRigs; ++rig)

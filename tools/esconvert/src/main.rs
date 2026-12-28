@@ -190,7 +190,7 @@ fn is_footwear(model: &str) -> bool {
 
 // Raised with every change of what the converter writes (the mod and the copies' names follow it). What changed
 // when is in the commits.
-const CONVERTER_BUILD: u32 = 1316;
+const CONVERTER_BUILD: u32 = 1317;
 // 1.2.2-dev.2091 (fit styles on demand, nobody waits at the start): a full run stops while the player is in a
 // shop menu or when the mod wants a style fitted while the strand pass runs, with this exit code; started again it goes
 // on where it stopped (journal, convert_running.txt). Meanwhile short runs fit the styles the player wears or looks at.
@@ -1504,6 +1504,14 @@ fn whole_body(rig: &str, head: &str, detail: &str, read: ReadModel) -> Result<re
     reskin::Body::read(&parts, None)
 }
 
+/// The head whose neck closes a body that is no lead's.
+fn base_head(body: &str) -> String {
+    match body {
+        "fo1" => "a_head_base_fo1_000_m_full".to_string(),
+        _ => format!("a_head_base_{body}_cau_000_m_full"),
+    }
+}
+
 /// A line of reskin.txt: which zones of the body a garment is made for lie under each zone of `body`.
 fn zones_line(body: &str, map: &[(u8, u8, u32)]) -> String {
     let map: Vec<String> = map.iter().map(|(t, f, n)| format!("{t}:{f}:{n}")).collect();
@@ -2653,7 +2661,7 @@ fn run() -> Result<()> {
                     // the garment moves with the far models (their vertices pair) and is then kept outside the big
                     // body's close-up model, which is another mesh: a collar 3 mm over the far model's skin let the
                     // close-up model's skin through (round 24, 2026-12-18)
-                    let big_head = format!("a_head_base_{body}_cau_000_m_full");
+                    let big_head = base_head(body);
                     let mut by = reskin::Shift::between(
                         whole(lead, &lead_head, "")?,
                         whole(body, &big_head, "")?,

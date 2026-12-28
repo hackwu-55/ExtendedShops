@@ -1093,28 +1093,73 @@ impl Target {
     }
 }
 
+/// Where a body's vertex lies in the skin's layout, the last of the three its key holds. None: the key holds no such layout.
+fn place_on_skin(key: &[u8]) -> Option<[f64; 2]> {
+    let at = key.get(9..13)?;
+    Some([0, 2].map(|i| f64::from(u16::from_le_bytes([at[i], at[i + 1]]))))
+}
+/// Two vertices nearer than this in the skin's layout are one place (the game's bodies lie at most 1 apart).
+const SAME_PLACE_ON_SKIN: f64 = 32.0;
+
+/// The vertex of one body at the same place of the skin as each of the other's: the one of the same key; on a part whose
+/// mesh is another one (the XXL female torso shares 9 % of its keys with the lead's) the one nearest in the skin's layout,
+/// which all bodies of the game share. The neck gets none here.
+fn twins_of(from: &[Vec<u8>], to: &[Vec<u8>]) -> Result<Vec<Option<usize>>> {
+    let mut same: HashMap<&[u8], usize> = HashMap::new();
+    for (i, k) in to.iter().enumerate() {
+        same.entry(k.as_slice()).or_insert(i);
+    }
+    let mut twins: Vec<Option<usize>> = from
+        .iter()
+        .map(|k| same.get(k.as_slice()).copied())
+        .collect();
+    let mut parts: Vec<u8> = from.iter().map(|k| k[0]).collect();
+    parts.sort_unstable();
+    parts.dedup();
+    for part in parts.into_iter().filter(|p| *p != NECK_PART) {
+        let own: Vec<usize> = (0..from.len()).filter(|&i| from[i][0] == part).collect();
+        let paired = own.iter().filter(|&&i| twins[i].is_some()).count();
+        if paired * 10 >= own.len() * 9 {
+            continue;
+        }
+        let places: Vec<(usize, [f64; 2])> = (0..to.len())
+            .filter(|&j| to[j][0] == part)
+            .filter_map(|j| Some((j, place_on_skin(&to[j])?)))
+            .collect();
+        let mut far = 0;
+        for &i in &own {
+            let near = place_on_skin(&from[i]).and_then(|a| {
+                places
+                    .iter()
+                    .map(|(j, b)| (*j, (a[0] - b[0]).hypot(a[1] - b[1])))
+                    .min_by(|a, b| a.1.total_cmp(&b.1))
+            });
+            match near {
+                Some((j, off)) if off <= SAME_PLACE_ON_SKIN => twins[i] = Some(j),
+                _ => {
+                    twins[i] = None;
+                    far += 1;
+                }
+            }
+        }
+        ensure!(
+            far * 10 <= own.len(),
+            "the two bodies do not match (part {part}: {far} of {} vertices have no twin)",
+            own.len()
+        );
+    }
+    Ok(twins)
+}
+
 impl Shift {
     pub fn between(from: Body, to: Body) -> Result<Shift> {
-        let mut twin: HashMap<&[u8], usize> = HashMap::new();
-        for (i, k) in to.keys.iter().enumerate() {
-            twin.entry(k.as_slice()).or_insert(i);
-        }
-        let mut by: Vec<Option<V3>> = from
-            .keys
+        let twins = twins_of(&from.keys, &to.keys)?;
+        // the two necks are different meshes: their vertices go with the nearest paired vertex of the torso
+        let mut by: Vec<Option<V3>> = twins
             .iter()
             .enumerate()
-            .map(|(i, k)| {
-                twin.get(k.as_slice())
-                    .map(|&j| [0, 1, 2].map(|a| to.points[j][a] - from.points[i][a]))
-            })
+            .map(|(i, twin)| twin.map(|j| sub(&to.points[j], &from.points[i])))
             .collect();
-        // the two necks are different meshes: their vertices go with the nearest paired vertex of the torso
-        let body = from.keys.iter().filter(|k| k[0] != NECK_PART).count();
-        let paired = by.iter().flatten().count();
-        ensure!(
-            paired * 10 >= body * 9,
-            "the two bodies do not match ({paired} of {body} vertices)"
-        );
         let (from_surface, to_surface) = (Surface::of(&from), Surface::of(&to));
         // a neck vertex goes to the nearest place of the big body's skin: with the torso's moves a collar widened
         // as the shoulders do and left a ring of skin round the neck (round 24, 2026-12-18)
@@ -1942,6 +1987,38 @@ mod tests {
             assert!((a - b).abs() < 0.06, "{mm} mm: {a:.2} then {b:.2}");
         }
     }
+    /// Keys of a body: the part, two layouts that differ from body to body and the skin's own
+    fn keys(part: u8, other: u8, places: &[u16]) -> Vec<Vec<u8>> {
+        let key = |x: &u16| {
+            let mut k = vec![part];
+            k.extend([other; 8]);
+            k.extend(x.to_le_bytes());
+            k.extend([7, 0]);
+            k
+        };
+        places.iter().map(key).collect()
+    }
+
+    #[test]
+    fn a_body_of_another_mesh_is_paired_by_the_layout_of_its_skin() {
+        let from = keys(0, 1, &[100, 900, 1700]);
+        // the same mesh: by the whole key
+        assert_eq!(
+            twins_of(&from, &keys(0, 1, &[1700, 100, 900])).unwrap(),
+            [Some(1), Some(2), Some(0)]
+        );
+        // another mesh, a step off in the layout; the neck stays without a twin
+        let mut with_neck = from.clone();
+        with_neck.extend(keys(NECK_PART, 3, &[100]));
+        assert_eq!(
+            twins_of(&with_neck, &keys(0, 2, &[1701, 500, 100, 899])).unwrap(),
+            [Some(2), Some(3), Some(0), None]
+        );
+        // a body whose skin is laid out in another way is none that clothes can be moved to
+        assert!(twins_of(&from, &keys(0, 2, &[300, 500, 2500])).is_err());
+        assert!(twins_of(&from, &keys(1, 2, &[100, 900, 1700])).is_err());
+    }
+
     #[test]
     fn a_heeled_foot_and_what_sits_on_the_head_keep_their_skin() {
         let share = |kind, height, own| share_of_body(kind, height, own, 0.52);
