@@ -398,8 +398,6 @@ const CELL: f64 = 0.04;
 /// The head's vertices count as body up to this far above the torso's highest vertex (the neck).
 const NECK_ABOVE_TORSO: f64 = 0.06;
 const NECK_PART: u8 = 255;
-/// A neck vertex of the lead has its place on the big body's skin within this distance.
-const NECK_TWIN_WITHIN: f64 = 0.03;
 
 fn cell(p: &V3) -> (i32, i32, i32) {
     (
@@ -1173,14 +1171,12 @@ impl Shift {
         let (from_surface, to_surface) = (Surface::of(&from), Surface::of(&to));
         // a neck vertex goes to the nearest place of the big body's skin: with the torso's moves a collar widened
         // as the shoulders do and left a ring of skin round the neck (round 24, 2026-12-18)
-        for i in 0..by.len() {
-            if by[i].is_some() || from.keys[i][0] != NECK_PART {
-                continue;
+        let skin = necks::Skin::of(&to);
+        for (i, p) in from.points.iter().enumerate() {
+            if from.keys[i][0] == NECK_PART {
+                let twin = by[i].map(|m| along(p, &m, 1.0));
+                by[i] = skin.place_of(p, twin).map(|place| sub(&place, p));
             }
-            by[i] = to_surface
-                .bind(&to, &from.points[i])
-                .filter(|b| b.height.abs() < NECK_TWIN_WITHIN)
-                .map(|b| sub(&b.foot, &from.points[i]));
         }
         let twinned = by.clone();
         for i in 0..by.len() {

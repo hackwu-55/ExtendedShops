@@ -11,7 +11,7 @@
 //! The head model reaches down under the torso's skin: 24 mm deep at the nape of the XXL woman. Cloth goes by the skin
 //! nearest to it, and by that hidden rim it was drawn into her back.
 
-use super::{along, dot, shared_moves, sub, unit_normal, Body, Surface, NECK_PART, V3};
+use super::{along, dot, shared_moves, sub, unit_normal, Body, Bound, Surface, NECK_PART, V3};
 use anyhow::Result;
 
 /// A neck is widened by this much at most: one of the 137 heads has a neck 29 mm out, all others stay within it.
@@ -20,12 +20,59 @@ const WIDEST: f64 = 0.012;
 const WITHIN: f64 = 0.035;
 /// Skin this deep under the torso's is covered by it.
 const COVERED: f64 = 0.001;
+/// A neck vertex of the lead has its place on the big body's skin within this distance.
+const TWIN_WITHIN: f64 = 0.03;
+/// Where the big body's back rises over the neck, straight above it: 38 to 49 mm on the XXL woman.
+const RISES_WITHIN: f64 = 0.065;
 /// Around a place that moves far its neighbours come along (within, bell width, passes of `shared_moves`).
 const EVEN: (f64, f64, usize) = (0.024, 0.010, 1);
 
 /// Whether something lies straight over or under the skin: beyond the edge of a mesh its nearest point lies aside.
 fn is_straight(off: &V3, out: &V3) -> bool {
     dot(off, out).abs() > 0.8 * dot(off, off).sqrt()
+}
+
+/// Whether a point lies straight under a body's skin, `over` being the nearest place of it.
+fn is_covered(body: &Body, over: &Bound, p: &V3) -> bool {
+    let [a, b, c] = body.triangles[over.triangle].map(|v| &body.points[v]);
+    over.height < -COVERED && is_straight(&sub(p, &over.foot), &unit_normal(a, b, c))
+}
+
+/// The skin of the big body, on which the lead's neck finds its places.
+pub(super) struct Skin<'a> {
+    whole: (&'a Body, Surface),
+    torso: (Body, Surface),
+}
+
+impl Skin<'_> {
+    pub(super) fn of(body: &Body) -> Skin<'_> {
+        let mut torso = body.clone();
+        torso.triangles.retain(|t| body.keys[t[0]][0] != NECK_PART);
+        let surface = Surface::of(&torso);
+        Skin {
+            whole: (body, Surface::of(body)),
+            torso: (torso, surface),
+        }
+    }
+
+    /// Where a point of the lead's neck lies on this body, `twin` being the same vertex of its neck if there is one.
+    /// Where the back rises over the neck it is the skin above: the neck hidden under it drew collars into the back
+    /// (up to 45 mm on the XXL woman, 2026-12-28).
+    pub(super) fn place_of(&self, p: &V3, twin: Option<V3>) -> Option<V3> {
+        let from = twin.unwrap_or(*p);
+        let (torso, surface) = &self.torso;
+        let above = surface
+            .bind(torso, &from)
+            .filter(|b| b.height > -RISES_WITHIN && is_covered(torso, b, &from));
+        if let Some(above) = above {
+            return Some(above.foot);
+        }
+        twin.or_else(|| {
+            let (whole, surface) = &self.whole;
+            let near = surface.bind(whole, p)?;
+            (near.height.abs() < TWIN_WITHIN).then_some(near.foot)
+        })
+    }
 }
 
 impl Body {
@@ -51,11 +98,7 @@ impl Body {
                 .map(|off| dot(&off, out).min(WIDEST))
                 .fold(0.0, f64::max)
         };
-        let far: Vec<f64> = neck
-            .iter()
-            .zip(&at)
-            .map(|(&v, p)| needed(p, &out[v]))
-            .collect();
+        let far = crate::on_threads(&neck, |&v| needed(&self.points[v], &out[v]));
         let moves: Vec<V3> = neck
             .iter()
             .zip(&far)
@@ -70,16 +113,14 @@ impl Body {
 
     /// Takes the pieces of the neck out of the surface that lie wholly under the torso's skin.
     pub(super) fn leave_out_covered_neck(&mut self, torso: &Body, skin: &Surface) {
-        let is_covered = |v: usize| {
-            let p = &self.points[v];
-            skin.bind(torso, p).is_some_and(|over| {
-                let [a, b, c] = torso.triangles[over.triangle].map(|v| &torso.points[v]);
-                let off = sub(p, &over.foot);
-                over.height < -COVERED && is_straight(&off, &unit_normal(a, b, c))
-            })
-        };
         let covered: Vec<bool> = (0..self.points.len())
-            .map(|v| self.keys[v][0] == NECK_PART && is_covered(v))
+            .map(|v| {
+                let p = &self.points[v];
+                self.keys[v][0] == NECK_PART
+                    && skin
+                        .bind(torso, p)
+                        .is_some_and(|over| is_covered(torso, &over, p))
+            })
             .collect();
         self.triangles.retain(|t| !t.iter().all(|&v| covered[v]));
     }
@@ -161,6 +202,30 @@ mod tests {
         neck.leave_out_covered_neck(&torso, &Surface::of(&torso));
         assert!(!neck.triangles.iter().any(low));
         assert_eq!(neck.triangles.len(), 24 * 2 * 4);
+    }
+
+    #[test]
+    fn a_neck_under_a_risen_back_goes_to_the_skin_above_it() {
+        // the back ends at 0.03 and lies 45 mm over the neck
+        let mut body = tube(0.105);
+        body.keys.iter_mut().for_each(|k| k[0] = 0);
+        body.triangles.retain(|t| t.iter().all(|&v| v < 24 * 4));
+        let neck = tube(0.060);
+        let first = body.points.len();
+        body.points.extend(&neck.points);
+        body.keys.extend(neck.keys.clone());
+        body.triangles
+            .extend(neck.triangles.iter().map(|t| t.map(|v| v + first)));
+        let skin = Skin::of(&body);
+        let (under, over) = (0..24 * 4, 24 * 7..24 * 8);
+        for (v, wanted) in under.map(|v| (v, 0.105)).chain(over.map(|v| (v, 0.060))) {
+            let p = &neck.points[v];
+            for twin in [None, Some(*p)] {
+                let place = skin.place_of(p, twin).unwrap();
+                let far = place[0].hypot(place[1]);
+                assert!((far - wanted).abs() < 0.0015, "{v}: {far}");
+            }
+        }
     }
 
     #[test]

@@ -275,7 +275,8 @@ before that build.
   `8E90803F` lay in it with 147 of 987 points. esconvert 1337 (body fit 24, `reskin/necks.rs`) keeps them outside the
   necks of all heads that go with the body (`head_models.txt`: 12 on `fb1`, 32 `mb1`, 44 `fo1`, 49 `mo1`), by 12 mm at
   most. The rim of the head model lies under the torso's skin, at the nape of `fo1` 24 mm deep; cloth went by it as the
-  nearest skin and was drawn into the back. What the torso covers is no surface any more. `fr1` and `mr1`
+  nearest skin and was drawn into the back. What the torso covers is no surface any more. Her back also rises 38 to 49 mm
+  over the lead's neck: there the lead's neck has its place on the skin above it (`Skin::place_of`). `fr1` and `mr1`
   copies keep their place, so a thicker neck there is not looked after.
 - The index data of a model does hold its triangle count (u32 at +4). The converter guessed it: right in 566 of 567
   models, one short in `head_fr1_base_000_m_full+hi`, whose neck then had no usable surface.
