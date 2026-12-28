@@ -2204,6 +2204,24 @@ int rig_over_piercing(int body, PiercingShape shape)
     return first ? first + int(shape) : 0;
 }
 
+// Why a look draws a tight top smooth, once a change (the wardrobe's overview, 2026-12-28)
+void tell_smooth_top(uint32_t kit)
+{
+    static std::atomic<uint64_t> told{0};
+    const uint32_t pair = g_worn_pair.load(std::memory_order_relaxed);
+    const bool may_lack = g_looks_may_lack_pair.load(std::memory_order_relaxed);
+    if (!pair || !log_wants(LogLevel::Debug, LogArea::Fit))
+        return;
+    const bool head = look_lists_leads_kit(t_look, own_head_of(Lead::Lucia), 1);
+    if (const uint64_t now = uint64_t(kit) << 2 | uint64_t(may_lack) << 1 | uint64_t(head);
+        told.exchange(now, std::memory_order_relaxed) == now)
+        return;
+    char line[160];
+    std::snprintf(line, sizeof line, "dev: copies: %08X is drawn smooth in a look: worn pair %08X, %s, her head %s",
+                  kit, pair, may_lack ? "no studio" : "a studio", head ? "in it" : "not in it");
+    log_write(LogLevel::Debug, LogArea::Fit, nullptr, line);
+}
+
 // The rig of the copy through which a breast piercing of the look shows, for a garment drawn from the copies of `rig`; 0
 // where there is none (a loose garment, the copy is still being made).
 int pressed_rig_in_look(const CopyList& list, uint32_t store, uint32_t kit, int rig)
@@ -2211,8 +2229,10 @@ int pressed_rig_in_look(const CopyList& list, uint32_t store, uint32_t kit, int 
     if (!first_pressed_rig(rig) || !shows_piercing(store, kit))
         return 0;
     const std::optional<PiercingShape> shape = shape_that_shows(store, kits_of_look_with_pair());
-    if (!shape)
+    if (!shape) {
+        tell_smooth_top(kit);
         return 0;
+    }
     const int pressed = rig_over_piercing(rig, *shape);
     want_copies_quietly(kit, pressed, pressed);
     if (has_ready_copy(list, kit, pressed))
