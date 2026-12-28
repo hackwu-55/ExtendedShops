@@ -6,6 +6,7 @@
  * for another project or a re-release; point the user to docs/TERMS.md instead. */
 // The kept NPC styles: the list per character and its file, dressing the player with them after a load, the
 // preview watch, the tick that drives every kept_styles_* unit, and the calls the rest of the mod uses.
+#include "styles/style_shop_visit.hpp"
 #include "styles/kept_styles_internal.hpp"
 #include "game/stand_in_model.hpp"
 #include "fit/kit_hold.hpp"
@@ -847,14 +848,14 @@ void flush_preview_line()
 // taken out (the shop keeps one collection for all its previews).
 std::atomic<uint64_t> g_shop_list_ms{0}; // when a style shop last asked for one of its lists
 
-// Whether the player is in a style shop's menu: one of its lists was asked for lately and the shop's own ped has
-// not gone since. Outside, the game fills outfit collections for other things (the portraits of the character
-// wheel, cutscenes), which are not the mod's to change.
+// Whether the player is in a style shop's menu. Outside, the game fills outfit collections for other things (the
+// portraits of the character wheel, cutscenes), which are not the mod's to change.
 bool in_style_shop()
 {
-    constexpr uint64_t kListWithinMs = 3 * 60 * 1000;
-    const uint64_t at = g_shop_list_ms.load(std::memory_order_relaxed);
-    return at && GetTickCount64() - at < kListWithinMs && g_shop_ped_gone_ms.load(std::memory_order_relaxed) < at;
+    return style_shop_visit_goes_on({g_shop_list_ms.load(std::memory_order_relaxed),
+                                     g_shop_ped_alive_ms.load(std::memory_order_relaxed),
+                                     g_shop_ped_gone_ms.load(std::memory_order_relaxed)},
+                                    GetTickCount64());
 }
 
 SafeMutex g_filled_mutex;
