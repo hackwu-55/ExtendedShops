@@ -194,6 +194,10 @@ bool face_line(std::string s, int rig, uint32_t head, const std::string& prefix,
 {
     while (!s.empty() && (s.back() == '\n' || s.back() == '\r'))
         s.pop_back();
+    if (s.rfind("nostrands ", 0) == 0) { // about the game's file, not about this face
+        out = s + "\n";
+        return true;
+    }
     const size_t path_at = s.find_last_of(' ');
     if (path_at == std::string::npos || (s.rfind("replace", 0) != 0 && s.rfind("copy", 0) != 0))
         return false;

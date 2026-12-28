@@ -173,8 +173,8 @@ const FIXES: &[(&str, u32)] = &[
     ("hairhalfbun_fr1_001_braided_l08_non_sm_n", 14),
     ("haircornrows_fr1_008_braided_l05_non_sl_n", 14),
 ];
-/// Face pieces named after a character are fitted from the head they were modelled on (made_on.rs, esconvert 1341).
-const RULES_OF_CHARACTERS_FACE_PIECES: u32 = 15;
+/// Beards, brows and lashes are fitted from the head they were modelled on (made_on.rs, esconvert 1341).
+const RULES_OF_FACE_STRANDS: u32 = 15;
 /// A model of jewellery by the kind word its name starts with (after a character prefix such as `s01_`):
 /// watches, bracelets, bangles, rings, necklaces, chains, earrings.
 fn is_jewellery(model: &str) -> bool {
@@ -219,9 +219,7 @@ fn rules_for(key: &str) -> u32 {
     };
     // the unit's key is "<m or h>:<body>:<name>"
     let base = match key.splitn(3, ':').nth(2) {
-        Some(name) if made_on::is_a_characters_face_piece(name) => {
-            base.max(RULES_OF_CHARACTERS_FACE_PIECES)
-        }
+        Some(name) if made_on::has_roots_on_the_face(name) => base.max(RULES_OF_FACE_STRANDS),
         _ => base,
     };
     FIXES
@@ -768,6 +766,13 @@ fn retarget(
 fn head_model_name(hash: u32) -> Option<&'static str> {
     HEAD_MODELS.lines().find(|n| copies::joaat(n) == hash)
 }
+
+/// About half of the game's strand files (19,936 of 39,938) hold no points: nothing in them can be fitted. The list
+/// names those of a style ("nostrands <hash>"), so that the mod does not wait for a copy that never comes.
+fn has_strand_points(d: &[u8], virt: usize) -> bool {
+    d.len() > virt
+}
+const NO_STRANDS: &str = "nostrands ";
 
 /// The roots of a strand part (word 23 = points per strand, the root first): they lie on the skin it was made on.
 fn strand_roots(mut d: Vec<u8>, virt: usize) -> Result<Vec<V3>> {
@@ -1350,7 +1355,8 @@ impl Overlap {
 
 /// Whether every file a journaled unit lists (its converted.txt lines) is there and not empty.
 fn unit_files_there(out: &Path, lines: &[String]) -> bool {
-    lines.iter().all(|x| {
+    let files = lines.iter().filter(|x| !x.starts_with(NO_STRANDS));
+    files.into_iter().all(|x| {
         x.split_whitespace().last().is_some_and(|f| {
             std::fs::metadata(out.join(f.replace('\\', "/")))
                 .is_ok_and(|m| m.is_file() && m.len() > 0)
@@ -3060,51 +3066,61 @@ fn run() -> Result<()> {
             _ => d,
         })
     };
-    // A face piece named after a character can be modelled on that character's own head: fitted from the shared base
-    // head it kept the difference between the two, Cal's stubble 5 mm. The head its roots lie on is taken.
-    let find_own_fit = |base: &str, body: u8| -> Option<Field> {
-        let from_base = fit_for(body)?;
+    // A beard can be modelled on another head than the shared base head: fitted from that one it kept the difference
+    // between the two (Cal's stubble 5 mm, a moustache made on Jason 2 mm). The head its roots lie on is taken.
+    type SharedField = Option<std::rc::Rc<Field>>;
+    let fields_from = std::cell::RefCell::new(HashMap::<(&'static str, u8), SharedField>::new());
+    let field_from = |head: &'static str, body: u8| -> SharedField {
+        if let Some(known) = fields_from.borrow().get(&(head, body)) {
+            return known.clone();
+        }
         let (lucia, jason) = played_heads.as_ref()?;
         let target = if body == 1 || body == 4 { lucia } else { jason };
-        let mut points: Vec<V3> = strand_parts(base)
+        let field = read_head(&format!("{head}+hi"))
+            .and_then(|from| Field::new(&from, target, fit_for(body).map_or([0.0; 3], |f| f.rigid)))
+            .ok()
+            .map(std::rc::Rc::new);
+        fields_from.borrow_mut().insert((head, body), field.clone());
+        field
+    };
+    let find_own_fit = |base: &str, body: u8| -> SharedField {
+        let from_base = fit_for(body)?;
+        let roots: Vec<V3> = strand_parts(base)
             .iter()
             .filter(|p| !p.contains("_lod"))
             .filter_map(|p| read(p).and_then(|(d, v)| strand_roots(d, v)).ok())
             .flatten()
             .collect();
-        if points.is_empty() {
-            let (d, v) = read(&format!("{base}_full")).ok()?;
-            points = model_points(&d, v).ok()?.0;
+        let near_base = made_on::distance_to(from_base, &roots)?;
+        let (head, own, field) =
+            made_on::heads_it_may_lie_on(base, body == 1 || body == 3, HEAD_MODELS)
+                .into_iter()
+                .filter_map(|head| {
+                    let field = field_from(head, body)?;
+                    Some((head, made_on::distance_to(&field, &roots)?, field))
+                })
+                .min_by(|a, b| a.1.total_cmp(&b.1))?;
+        if !made_on::is_clearly_nearer(own, near_base) {
+            return None;
         }
-        let near_base = made_on::distance_to(from_base, &points)?;
-        let (head, own, field) = made_on::heads_of_its_character(base, HEAD_MODELS)
-            .into_iter()
-            .filter_map(|head| {
-                let from = read_head(&format!("{head}+hi")).ok()?;
-                let field = Field::new(&from, target, from_base.rigid).ok()?;
-                Some((head, made_on::distance_to(&field, &points)?, field))
-            })
-            .min_by(|a, b| a.1.total_cmp(&b.1))?;
-        let taken = made_on::is_clearly_nearer(own, near_base);
         eprintln!(
-            "{base} for body {body}: {:.2} mm from {head}, {:.2} mm from the base head, fitted from {}",
+            "{base} for body {body}: made on {head} ({:.2} mm from it, {:.2} mm from the base head)",
             own * 1000.0,
-            near_base * 1000.0,
-            if taken { "its own" } else { "the base head" }
+            near_base * 1000.0
         );
-        taken.then_some(field)
+        Some(field)
     };
-    type OwnFits = HashMap<(String, u8), Option<std::rc::Rc<Field>>>;
+    type OwnFits = HashMap<(String, u8), SharedField>;
     let own_fits = std::cell::RefCell::new(OwnFits::new());
-    let own_fit = |name: &str, body: u8| -> Option<std::rc::Rc<Field>> {
-        if !made_on::is_a_characters_face_piece(name) {
+    let own_fit = |name: &str, body: u8| -> SharedField {
+        if !made_on::has_roots_on_the_face(name) {
             return None;
         }
         let key = (name.strip_suffix("_full").unwrap_or(name).to_string(), body);
         if let Some(known) = own_fits.borrow().get(&key) {
             return known.clone();
         }
-        let found = find_own_fit(&key.0, body).map(std::rc::Rc::new);
+        let found = find_own_fit(&key.0, body);
         own_fits.borrow_mut().insert(key, found.clone());
         found
     };
@@ -3828,8 +3844,11 @@ fn run() -> Result<()> {
             let own = own_fit(b, *body);
             let piece_fit = own.as_deref().or(fit_for(*body));
             for part in &hair_parts[hi] {
-                let res = (|| -> Result<u64> {
+                let res = (|| -> Result<Option<u64>> {
                     let (mut d, virt) = read(&part)?;
+                    if !has_strand_points(&d, virt) {
+                        return Ok(None);
+                    }
                     let mut use_fit = piece_fit;
                     if let (true, Some(f)) = (reported.contains(&hi), piece_fit) {
                         let mut c = d.clone();
@@ -3854,10 +3873,11 @@ fn run() -> Result<()> {
                     check_line(&part, *body, piece_fit, &sb, &sa, &t);
                     let path = dir.join(format!("{part}.strands"));
                     write_whole(&path, &rsc8v(virt, d.len() - virt, 0x6A), &d)?;
-                    Ok(d.len() as u64 + 16)
+                    Ok(Some(d.len() as u64 + 16))
                 })();
                 match res {
-                    Ok(z) => {
+                    Ok(None) => lines.push(format!("{NO_STRANDS}{:016X}", name64(part))),
+                    Ok(Some(z)) => {
                         bytes += z;
                         lines.push(format!(
                             "replacet 88 {:016X} {rig} converted\\r{rig}\\{part}.strands",
@@ -3880,19 +3900,23 @@ fn run() -> Result<()> {
                 .filter(|h| rig == *body && !named.contains(h))
             {
                 let file = format!("{b}__{h:016X}.strands");
-                let res = (|| -> Result<u64> {
+                let res = (|| -> Result<Option<u64>> {
                     let f = index.get(&h).context("not in the game's files")?;
                     let (a, e) = (&arcs[f.arc], &arcs[f.arc].entries[f.entry]);
                     ensure!(e.ty == Some(88), "no strand file but type {:?}", e.ty);
                     let mut d = a.read(&exe, e)?;
                     let virt = e.virt as usize;
+                    if !has_strand_points(&d, virt) {
+                        return Ok(None);
+                    }
                     let (sb, sa) = retarget_strands(&mut d, virt, &t, piece_fit)?;
                     check_line(&format!("{h:016X}"), *body, piece_fit, &sb, &sa, &t);
                     write_whole(&dir.join(&file), &rsc8v(virt, d.len() - virt, 0x6A), &d)?;
-                    Ok(d.len() as u64 + 16)
+                    Ok(Some(d.len() as u64 + 16))
                 })();
                 match res {
-                    Ok(z) => {
+                    Ok(None) => lines.push(format!("{NO_STRANDS}{h:016X}")),
+                    Ok(Some(z)) => {
                         bytes += z;
                         lines.push(format!(
                             "replacet 88 {h:016X} {rig} converted\\r{rig}\\{file}"
@@ -4347,6 +4371,10 @@ fn run() -> Result<()> {
         }
         for (i, l) in lines.iter().enumerate() {
             if key(l).is_some_and(|k| last.get(&k) != Some(&i)) {
+                continue;
+            }
+            // said by both bodies' units, and by an earlier run
+            if l.starts_with(NO_STRANDS) && txt.lines().any(|x| x == l) {
                 continue;
             }
             txt.push_str(l);

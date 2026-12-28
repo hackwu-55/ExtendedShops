@@ -169,7 +169,7 @@ std::vector<std::string> converted_list_lines(const std::wstring& dir)
         return lines;
     char line[512];
     while (fgets(line, sizeof line, f))
-        if (!strncmp(line, "replace", 7) || !strncmp(line, "copy", 4))
+        if (!strncmp(line, "replace", 7) || !strncmp(line, "copy", 4) || !strncmp(line, "nostrands", 9))
             lines.emplace_back(line);
     fclose(f);
     return lines;

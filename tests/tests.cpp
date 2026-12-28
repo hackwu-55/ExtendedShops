@@ -113,6 +113,7 @@
 #include "fit/convert_files.hpp"
 #include "fit/hair_shapes.hpp"
 #include "fit/strand_list.hpp"
+#include "fit/strandless_parts.hpp"
 #include "fit/waited_copies.hpp"
 #include "fit/face_files.hpp"
 #include "generated/own_faces.hpp"
@@ -2665,6 +2666,16 @@ void pieces_on_the_face_are_told_by_their_model()
     CHECK(!is_face_piece_model("bodypiercingnavel_fr1_000_full"));
     CHECK(!is_face_piece_model(""));
     CHECK(!is_face_piece_model("hairafro_fr1_000_full"));
+}
+
+// A hairstyle with a headband waited for the copy of a part that holds no strands (STYL-W28 at every look, 12-28)
+void a_part_without_strands_is_told_by_the_converters_list()
+{
+    CHECK(!is_strandless_part(0xBB713DECE1422553u));
+    CHECK(note_strandless_part("nostrands BB713DECE1422553\r\n"));
+    CHECK(is_strandless_part(0xBB713DECE1422553u) && !is_strandless_part(0x5CAB0E3A6677B434u));
+    CHECK(!note_strandless_part("copyt 88 5CAB0E3A6677B434 0000000000000001 1 converted\\r1\\a.strands"));
+    CHECK(!note_strandless_part("nostrands ") && !note_strandless_part(""));
 }
 
 void body_fit_crash_tells_a_converted_file_from_elsewhere()
@@ -5716,6 +5727,7 @@ int main()
     old_files_move_into_the_mod_folders();
     converter_files_move_together_or_stay();
     pieces_on_the_face_are_told_by_their_model();
+    a_part_without_strands_is_told_by_the_converters_list();
     body_fit_crash_tells_a_converted_file_from_elsewhere();
     played_body_comes_from_the_lead_or_the_ped();
     a_persons_own_head_goes_before_the_general_one();

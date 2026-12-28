@@ -114,11 +114,16 @@ copy's hash. What the game asks of a copy, each answered by a hook in `src/fit/c
   only a look that shows the head it was fitted to gets it (`look_shows_the_fitted_head`: the lead's own head kit, or
   the head of the face set in use). An older list gets the copies with the first short run that a wanted piece starts.
 - Which head a face piece was modelled on (measured 2026-12-28, median distance of the strand roots to the skin):
-  general pieces lie on the shared base head (beards 0.08 mm, brows 0.15, lashes 0.21, hair 0.26). Of 27 beards named
-  after a character 23 lie on that character's own head (Cal's stubble 0.05 mm against 5.0 from the base head) and 4 on
-  the base head (Billy, Doug, Kordell, Tower Able: 0.08 to 0.15 against 1.4 to 8.4); the hair of named characters lies
-  about as near to both. Since esconvert 1341 the converter measures it for each named face piece and fits it from the
-  head it lies on (`made_on.rs`); moustaches, chin goatees and these named pieces count as face pieces of the own body.
+  general beards, brows, lashes and hair lie on the shared base head (0.08 to 0.26 mm). Of 27 beards named after a
+  character 23 lie on that character's own head (Cal's stubble 0.05 mm against 5.0 from the base head) and 4 on the
+  base head (Billy, Doug, Kordell, Tower Able). 9 of the 10 general moustaches and chin goatees are made for Jason's
+  head (0.6 to 0.76 mm against 1.7 to 2.9; `mustachechevron_mr1_002` on the base head): fitted from the base head they
+  sank 2 mm under his skin. The hair of named characters lies about as near to both. Since esconvert 1341 the converter
+  measures it for every beard, brow and lash (`made_on.rs`: base head, the lead's, the named character's) and fits the
+  piece from the head it lies on.
+- 19,936 of the game's 39,938 strand files (type 88) have no physical part and no points; what they hold is unknown. A
+  style can list one beside its real parts (`BB713DECE1422553` in Isabella's headband hair, kit `0226B5BE`). It gets no
+  copy; the converter's list names it (`nostrands <hash>`), so that the style counts as fitted without it.
 - The original model's slots keep the game's file from the start of the game; marking them later came too late once
   a look held the slot (dev.341).
 - Worn-kit reads map an own kit back to the game kit (`copies_game_kit_of`), or the mod's own-hair rule dressed the

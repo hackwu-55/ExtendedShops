@@ -156,9 +156,10 @@ entry of their own: what they change waits under [Unreleased] for the next relea
     fitted to such a face are fitted once more when you wear or look at them.</i></sub>
     </details>
   - <details><summary>Fixed beards of certain characters sitting a few millimetres off</summary>
-    <sub><i>Most beards made for one character, such as Cal's stubble, were fitted as if they were made for the game's
-    neutral head. Moustaches are now fitted on men too.</i></sub>
+    <sub><i>Most beards made for one character, such as Cal's stubble, and most moustaches were fitted as if they
+    were made for the game's neutral head.</i></sub>
     </details>
+  - Fixed some hairstyles never counting as fitted, for example one with a headband
   - <details><summary>Fixed hair and piercings of several women sharing one face when you play as them</summary>
     <sub><i>Shanese and others were taken for the same person, so their styles were not fitted to their own head.</i></sub>
     </details>
