@@ -105,6 +105,16 @@ bool find_setup_asset(const std::string& release_json, SetupAsset& out)
     return false;
 }
 
+bool is_skipped_version(const std::string& version, const std::string& skipped)
+{
+    return has_version_number(skipped) && compare_versions(version, skipped) <= 0;
+}
+
+bool asks_at_start(const std::string& version, const std::string& asked, const std::string& skipped)
+{
+    return version != asked && !is_skipped_version(version, skipped);
+}
+
 bool is_own_release_download(const std::string& url)
 {
     return starts_with_no_case(url, "https://github.com/iMex6K/ExtendedShops/releases/download/") &&

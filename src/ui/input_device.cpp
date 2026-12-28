@@ -6,6 +6,7 @@
  * for another project or a re-release; point the user to docs/TERMS.md instead. */
 #include "ui/input_device.hpp"
 #include "game/game_call_mark.hpp"
+#include "ui/pad_state.hpp"
 
 #include <windows.h>
 
@@ -25,33 +26,6 @@ namespace {
 std::atomic<int> g_device{0};
 std::atomic<unsigned long long> g_ignore_keys_until{0}; // The mod's own synthetic keys
 
-struct PadState {
-    DWORD packet;
-    WORD buttons;
-    BYTE lt, rt;
-    SHORT lx, ly, rx, ry;
-};
-using GetState = DWORD(WINAPI*)(DWORD, PadState*);
-
-GetState pad_reader()
-{
-    static GetState get = nullptr;
-    static bool tried = false;
-    if (!tried) {
-        tried = true;
-        HMODULE pad = GetModuleHandleW(L"xinput1_4.dll");
-        if (!pad)
-            pad = GetModuleHandleW(L"xinput1_3.dll");
-        if (pad) {
-            // VISE's proxy: the raw state, before any mod hides buttons from the game.
-            get = reinterpret_cast<GetState>(reinterpret_cast<void*>(GetProcAddress(pad, "vise_xinput_get_raw_state")));
-            if (!get)
-                get = reinterpret_cast<GetState>(reinterpret_cast<void*>(GetProcAddress(pad, "XInputGetState")));
-        }
-    }
-    return get;
-}
-
 bool is_pad_touched(const PadState& st)
 {
     constexpr int kDead = 9000;
@@ -68,9 +42,8 @@ bool pad_active()
     // shop (XInput with SDL pads under the runners; dev.271 log, "random look panel" and "tattoo camera" steps).
     if (GetTickCount64() - g_trail_alive.load(std::memory_order_relaxed) < 100)
         return g_trail_pad_touched.load(std::memory_order_relaxed);
-    const GetState get = pad_reader();
     PadState st{};
-    return get && get(0, &st) == 0 && is_pad_touched(st);
+    return read_pads(st) && is_pad_touched(st);
 }
 
 bool keyboard_or_mouse_active()
@@ -187,12 +160,9 @@ void trail_tick()
     g_trail_alive = GetTickCount64();
     static WORD pad_was = 0;
     static bool key_was[256] = {};
-    const GetState get = pad_reader();
     PadState st{};
-    WORD now = 0;
-    const bool read = get && get(0, &st) == 0;
-    if (read)
-        now = st.buttons;
+    const bool read = read_pads(st);
+    const WORD now = st.buttons;
     const bool touched = read && is_pad_touched(st);
     g_trail_pad_touched.store(touched, std::memory_order_relaxed);
     static unsigned calls = 0;

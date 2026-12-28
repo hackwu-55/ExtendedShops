@@ -166,6 +166,7 @@ Sekunden dauern, bis ein neuer Tab vollständig ist.
 |---|---|
 | **Start update** | Lädt das Setup von GitHub, prüft seine SHA-256, sichert deine Dateien nach `plugins\ExtendedShops\update\backup-<Version>\` und installiert |
 | **Later** | Fragt beim nächsten Start wieder |
+| **Skip this version** | Fragt erst wieder, wenn eine neuere Version erscheint. Unter **Settings** > Updates gibt es die übersprungene weiterhin |
 | **Open changelog** | Zeigt im Vollbild, was neu ist. <kbd>X</kbd> / <kbd>□</kbd> oder <kbd>Tab</kbd> öffnet die Release-Seite |
 
 - Manche Updates werden bei laufendem Spiel installiert. Wenn das Release einen Neustart braucht oder VISEs
@@ -174,7 +175,9 @@ Sekunden dauern, bis ein neuer Tab vollständig ist.
   Spiel früher, wird das Update beim nächsten Schließen installiert.
 - Schlägt die Installation fehl, werden die vorherigen Dateien wiederhergestellt.
 - Dieselben Knöpfe gibt es auf der Menüseite **Settings** unter Updates. Die [Schalter](#schalter) heißen
-  `check_updates`, `update_check_minutes` und `auto_update`. Ein Update wird nur installiert, wenn du es bestätigst.
+  `check_updates`, `update_check_minutes`, `auto_update` und `skipped_version`. Ein Update wird nur installiert, wenn
+  du es bestätigst.
+- Das Fenster lässt sich unter **Settings** > Updates > **New versions** mit Off abschalten.
 
 **Mit dem Setup:** Starte es noch einmal. Es behält deine Einstellungen, bietet zuerst an, sich selbst zu
 aktualisieren, und fragt nach, bevor es eine ältere Version über eine neuere legt.
@@ -1072,9 +1075,10 @@ an, `0` bedeutet aus. Änderungen an der Datei gelten ab dem nächsten Spielstar
 | `notice_corner` | 0 | Ecke dieses Fensters: 0 oben rechts, 1 oben links, 2 unten rechts, 3 unten links |
 | `menu_sound_volume` | 20 | Das Menü des Mods spielt die Menü-Töne des Spiels (öffnen, schließen, bewegen, Tabs, auswählen, zurück); `0` schaltet sie aus. Sind die Töne des Spiels nicht verfügbar, spielt der Mod eigene Töne in dieser Lautstärke (0 bis 100) |
 | `menu_shade` | 1 | Wie dunkel die Seiten des Mod-Menüs über dem Spiel sind: `0` hell, `1` normal, `2` dunkel (Einstellungen > Menu shade) |
-| `check_updates` | 1 | Fragt GitHub, ob es ein neueres Release gibt: beim Spielstart wird es in einem Popup angeboten (Start update, Later, Open changelog), später im Spiel nur mit einer kleinen Nachricht, die auf Settings > Updates zeigt |
+| `check_updates` | 1 | Fragt GitHub, ob es ein neueres Release gibt: beim Spielstart wird es in einem Popup angeboten (Start update, Later, Skip this version, Open changelog), später im Spiel nur mit einer kleinen Nachricht, die auf Settings > Updates zeigt |
 | `update_check_minutes` | 30 | Wie oft die Prüfung während des Spielens wiederholt wird (0 = nur beim Spielstart) |
 | `auto_update` | 0 | 1: Das Setup eines neueren Release wird beim Spielstart geladen und mit GitHubs SHA-256 geprüft. Installiert wird es erst, wenn du **Install when the game closes** wählst (Mod-Fenster > Settings > Updates) |
+| `skipped_version` | (leer) | Die Version, bei der du **Skip this version** gewählt hast. Für sie und ältere kommt kein Fenster und keine Nachricht; leer: keine übersprungen |
 | `pause_icon` | 1 | Die ExtendedShops-Zeile im Pause-Menü zeigt das Logo des Mods |
 | `tattoo_hair` | 1 | Die Vorschauen von Kopf & Hals können bei Tattoos und Piercings des Mods die Haare zurückbinden |
 | `logo_size` | 100 | Größe des Logos auf den Kacheln, in Prozent |

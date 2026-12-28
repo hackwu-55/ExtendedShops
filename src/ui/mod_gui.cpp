@@ -19,6 +19,7 @@
 #include "ui/markdown.hpp"
 #include "ui/menu_sound.hpp"
 #include "ui/pad_press.hpp"
+#include "ui/pad_state.hpp"
 #include "ui/wine_window.hpp"
 
 #include <windows.h>
@@ -542,16 +543,8 @@ void poke()
 
 // ---- input (plugin thread) ----------------------------------------------------------------------------------------
 
-struct PadState {
-    DWORD packet;
-    WORD buttons;
-    BYTE lt, rt;
-    SHORT lx, ly, rx, ry;
-};
-using RawStateFn = DWORD(WINAPI*)(DWORD, PadState*);
 using SetMaskFn = void(WINAPI*)(uint16_t);
 using GetMaskFn = uint32_t(__cdecl*)(void);
-RawStateFn g_raw = nullptr;
 SetMaskFn g_set_mask = nullptr;
 GetMaskFn g_get_mask = nullptr;
 uint16_t g_my_mask = 0;
@@ -563,16 +556,13 @@ void find_pad()
         return;
     tried = true;
     if (HMODULE proxy = GetModuleHandleW(L"xinput1_4.dll")) {
-        g_raw =
-            reinterpret_cast<RawStateFn>(reinterpret_cast<void*>(GetProcAddress(proxy, "vise_xinput_get_raw_state")));
         g_set_mask = reinterpret_cast<SetMaskFn>(
             reinterpret_cast<void*>(GetProcAddress(proxy, "vise_xinput_set_suppress_mask")));
         g_get_mask = reinterpret_cast<GetMaskFn>(
             reinterpret_cast<void*>(GetProcAddress(proxy, "vise_xinput_get_suppress_mask")));
-        if (!g_raw)
-            g_raw = reinterpret_cast<RawStateFn>(reinterpret_cast<void*>(GetProcAddress(proxy, "XInputGetState")));
     }
-    log(std::string("controller: raw pad ") + (g_raw ? "yes" : "NO") + ", button mask " + (g_set_mask ? "yes" : "no"));
+    log(std::string("controller: raw pad ") + (can_read_pads() ? "yes" : "NO") + ", button mask " +
+        (g_set_mask ? "yes" : "no"));
 }
 
 void set_mask(uint16_t want)
@@ -632,14 +622,14 @@ std::vector<int> pressed_keys()
 WORD raw_pad_buttons()
 {
     PadState st{};
-    return g_raw && g_raw(0, &st) == 0 ? st.buttons : WORD(0);
+    return read_pads(st) ? st.buttons : WORD(0);
 }
 
 unsigned read_buttons(bool* any_pad)
 {
     unsigned b = 0;
     PadState st{};
-    if (g_raw && g_raw(0, &st) == 0) {
+    if (read_pads(st)) {
         const WORD w = st.buttons;
         if (w & 0x0001)
             b |= kUp;
@@ -1504,7 +1494,7 @@ GuiStageInput gui_stage_input()
             return in;
     }
     PadState st{};
-    if (g_raw && g_raw(0, &st) == 0) {
+    if (read_pads(st)) {
         constexpr int kDead = 8000;
         const auto axis = [](int v) {
             return std::abs(v) < kDead ? 0.0f : static_cast<float>(v - (v > 0 ? kDead : -kDead)) / (32768 - kDead);

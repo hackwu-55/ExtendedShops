@@ -12,14 +12,9 @@
 #include "dev/dev_triggers.hpp"
 #include "game/thread_stop.hpp"
 #include "ui/colour_control.hpp"
+#include "ui/pad_state.hpp"
 
 namespace extshops {
-
-namespace {
-
-RawStateFn g_raw_state = nullptr;
-
-} // namespace
 
 SetMaskFn g_set_mask = nullptr;
 
@@ -242,7 +237,7 @@ void pad_thread_main()
         const bool colour_down = input_device_colour_key_down();
         const RandomLookOptions o = g_random;
         PadState st{};
-        const WORD now = o.pad_hold && g_raw_state && g_raw_state(0, &st) == 0 ? st.buttons : 0;
+        const WORD now = o.pad_hold && read_pads(st) ? st.buttons : WORD(0);
         const WORD pressed = static_cast<WORD>(now & ~last);
         last = now;
         if (const uint64_t ticked = g_pad_tick_ms.load(std::memory_order_relaxed);
@@ -412,17 +407,12 @@ void pad_thread_start()
     if (g_pad_thread)
         return;
     if (HMODULE proxy = GetModuleHandleW(L"xinput1_4.dll")) {
-        g_raw_state =
-            reinterpret_cast<RawStateFn>(reinterpret_cast<void*>(GetProcAddress(proxy, "vise_xinput_get_raw_state")));
         g_set_mask = reinterpret_cast<SetMaskFn>(
             reinterpret_cast<void*>(GetProcAddress(proxy, "vise_xinput_set_suppress_mask")));
         g_get_mask = reinterpret_cast<GetMaskFn>(
             reinterpret_cast<void*>(GetProcAddress(proxy, "vise_xinput_get_suppress_mask")));
-        if (!g_raw_state)
-            g_raw_state =
-                reinterpret_cast<RawStateFn>(reinterpret_cast<void*>(GetProcAddress(proxy, "XInputGetState")));
     }
-    log_random("random look controller: raw pad %s, button mask %s", g_raw_state ? "yes" : "NO",
+    log_random("random look controller: raw pad %s, button mask %s", can_read_pads() ? "yes" : "NO",
                g_set_mask ? "yes" : "no (the game sees the buttons)");
     g_pad_stop = false; // Runs without a pad too (it reads the keys for the purchase guard)
     g_pad_thread = CreateThread(

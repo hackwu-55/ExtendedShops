@@ -33,6 +33,7 @@
 #include "plugin/release_info.hpp"
 #include "plugin/update_test_source.hpp"
 #include "ui/markdown.hpp"
+#include "ui/pad_state.hpp"
 #include "../tools/installer/vise_place.hpp"
 #include "ui/colour_control.hpp"
 #include "shop/item_lookup_stub.hpp"
@@ -4863,6 +4864,72 @@ void a_part_without_a_model_does_not_replace_the_bases()
 }
 
 // Issue 998: on Linux a fullscreen game covers a menu window that does not belong to it
+// The pads as Windows would answer for the four slots, and how often each was asked
+bool g_pad_there[PadSlots::kSlots];
+PadState g_pad_held[PadSlots::kSlots];
+int g_pad_asked[PadSlots::kSlots];
+
+DWORD WINAPI answer_for_slot(DWORD slot, PadState* state)
+{
+    ++g_pad_asked[slot];
+    if (!g_pad_there[slot])
+        return ERROR_DEVICE_NOT_CONNECTED;
+    *state = g_pad_held[slot];
+    return ERROR_SUCCESS;
+}
+
+// Issue 1019: the menu heard only the pad in the first slot
+void a_controller_counts_in_every_slot()
+{
+    PadSlots slots;
+    PadState pad{};
+    CHECK(!slots.read(nullptr, 1000, pad));
+    g_pad_there[2] = true;
+    g_pad_held[2] = {1, 0x1000, 0, 200, 0, -30000, 0, 0};
+    CHECK(!slots.read(&answer_for_slot, 1000, pad)); // the first look goes to the first slot
+    CHECK(pad.buttons == 0);
+    uint64_t now = 1000;
+    for (int looks = 0; looks < 3; ++looks)
+        slots.read(&answer_for_slot, now += PadSlots::kLookEveryMs, pad);
+    CHECK(slots.read(&answer_for_slot, now, pad));
+    CHECK(pad.buttons == 0x1000 && pad.rt == 200 && pad.ly == -30000);
+
+    // an empty slot is not asked with every read (each can take milliseconds)
+    for (int& asked : g_pad_asked)
+        asked = 0;
+    for (int reads = 0; reads < 100; ++reads)
+        slots.read(&answer_for_slot, now, pad);
+    CHECK(g_pad_asked[2] == 100);
+    CHECK(g_pad_asked[0] + g_pad_asked[1] + g_pad_asked[3] == 0);
+
+    // two pads count as one
+    g_pad_there[0] = true;
+    g_pad_held[0] = {1, 0x0001, 50, 0, 100, 20000, -32768, 0};
+    for (int looks = 0; looks < 4; ++looks)
+        slots.read(&answer_for_slot, now += PadSlots::kLookEveryMs, pad);
+    CHECK(pad.buttons == 0x1001 && pad.lt == 50 && pad.rt == 200);
+    CHECK(pad.lx == 100 && pad.ly == -30000 && pad.rx == -32768);
+
+    // unplugged: gone at once, back with the next look
+    g_pad_there[0] = false;
+    slots.read(&answer_for_slot, now, pad);
+    CHECK(pad.buttons == 0x1000);
+    g_pad_there[0] = true;
+    slots.read(&answer_for_slot, now + PadSlots::kLookEveryMs, pad);
+    CHECK(pad.buttons == 0x1001);
+}
+
+void a_skipped_version_is_not_asked_about_again()
+{
+    CHECK(asks_at_start("1.3.6", "", ""));
+    CHECK(!asks_at_start("1.3.6", "1.3.6", "")); // "Later" in this session
+    CHECK(!asks_at_start("1.3.6", "", "1.3.6"));
+    CHECK(!asks_at_start("1.3.5", "", "1.3.6"));
+    CHECK(asks_at_start("1.3.7", "", "1.3.6"));
+    CHECK(asks_at_start("1.3.10", "", "1.3.9"));
+    CHECK(asks_at_start("1.3.6", "", "nonsense in the ini"));
+}
+
 void the_menu_window_belongs_to_the_game_on_wine()
 {
     const auto make = [] {
@@ -5254,6 +5321,8 @@ int main()
     only_the_mods_shops_get_the_grid();
     thigh_boots_go_over_tight_and_under_wide_trousers();
     the_menu_window_belongs_to_the_game_on_wine();
+    a_controller_counts_in_every_slot();
+    a_skipped_version_is_not_asked_about_again();
     std::printf("%d checks, %d failed\n", g_checks, g_failed);
     return g_failed;
 }
