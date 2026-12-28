@@ -27,9 +27,11 @@
 #include <windows.h>
 
 #include <algorithm>
+#include <array>
 #include <cstdio>
 #include <cstring>
 #include <deque>
+#include <iterator>
 #include <unordered_set>
 
 namespace extshops::copies_parts {
@@ -54,17 +56,19 @@ void log_line(const std::string& text)
         g_log("copies: " + text);
 }
 
-// "copy <original> <copy> <rig> <path>", "copyt 88 <original> <copy> <rig> <path>" (a strand part) or
+// "copy <original> <copy> <rig> <path>", "copyt 88 <original> <copy> <rig> <path>" (a strand part), the same with
+// "copyo" and "copyot" for a piece of the face of the lead's own body (own_face_rig) or
 // "copyb <original> <copy> lf1|lm1|fb1|mb1|fr1|mr1|ov1|ov2|ov3 <path>"
 bool parse_copy_line(const char* line, CopyEntry& c, uint32_t& type)
 {
     ListLine l(line);
     const std::string_view word = l.word();
+    const bool own_face = word == "copyo" || word == "copyot";
     type = 4;
-    if (word == "copyt") {
+    if (word == "copyt" || word == "copyot") {
         if (!l.number(type) || type != 88)
             return false;
-    } else if (word != "copy" && word != "copyb") {
+    } else if (word != "copy" && word != "copyo" && word != "copyb") {
         return false;
     }
     uint64_t original = 0, copy = 0;
@@ -75,6 +79,8 @@ bool parse_copy_line(const char* line, CopyEntry& c, uint32_t& type)
         rig = uint32_t(body_of_tag(l.word()));
     else if (!l.number(rig))
         return false;
+    if (own_face)
+        rig = rig == 1 || rig == 2 ? uint32_t(own_face_rig(int(rig))) : 0;
     std::string path = l.rest();
     if (rig < 1 || rig >= unsigned(kRigs) || !original || !copy || path.empty())
         return false;
@@ -312,11 +318,10 @@ bool read_strand_list(uint64_t model, uint8_t (&head)[kObjectSize], uint8_t (&st
 template <typename Each>
 void for_each_strand(const CopyList& l, int rig, const uint8_t (&strands)[kStrandListSize], const Each& each)
 {
-    const auto& parts = l.strand_of_original[rig];
     for (size_t at = 4; at + 8 <= kStrandListSize; at += 4) {
         uint64_t part = 0;
         std::memcpy(&part, strands + at, 8);
-        if (const auto it = parts.find(part); it != parts.end() && each(at, it->second))
+        if (const uint32_t* const strand = l.strand_copy(part, rig); strand && each(at, *strand))
             at += 4; // the next part starts behind this one
     }
 }
@@ -435,11 +440,10 @@ bool lacks_listed_strands(const CopyList& l, uint32_t model)
         return false;
     uint64_t list = 0;
     std::memcpy(&list, object + 0x10, 8);
-    const auto& copies = l.strand_of_original[c.rig];
     const std::vector<uint64_t> parts = named_strands(reinterpret_cast<const uint8_t*>(list), kStrandListSize);
     return std::any_of(parts.begin(), parts.end(), [&](uint64_t part) {
-        const auto it = copies.find(part);
-        return it != copies.end() && l.strand_state[it->second].state.load() != CopyState::Failed;
+        const uint32_t* const strand = l.strand_copy(part, c.rig);
+        return strand && l.strand_state[*strand].state.load() != CopyState::Failed;
     });
 }
 
@@ -509,15 +513,18 @@ bool register_next_file_of(const CopyList& l, uint32_t model)
     return false;
 }
 
-// The copies of `model` that looks of `rig` may draw: its own and, for the female body, those of boots over tight trousers
-// (which of them, the trousers of the look decide).
+// The copies of `model` that looks of `rig` may draw: its own, for the female body those of boots over tight trousers
+// (which of them, the trousers of the look decide) and the one fitted to the head the lead wears.
 std::vector<uint32_t> copies_drawn_for(const CopyList& l, uint64_t model, int rig)
 {
     std::vector<uint32_t> out;
     if (const int from = l.copy_rig(model, rig))
         out.push_back(l.model_of_original[from].find(model)->second);
-    for (int over = kOverTightRig; rig == 1 && over < kRigs; ++over)
+    for (int over = kOverTightRig; rig == 1 && over < kOverTightRig + kShaftWidths; ++over)
         if (const auto it = l.model_of_original[over].find(model); it != l.model_of_original[over].end())
+            out.push_back(it->second);
+    if (const int own = own_face_rig(base_rig(rig)); own != rig)
+        if (const auto it = l.model_of_original[own].find(model); it != l.model_of_original[own].end())
             out.push_back(it->second);
     return out;
 }
@@ -589,13 +596,9 @@ void note_preview_prepared(const CopyList& l, uint32_t kit, int rig)
     if (!kit || !kit_models(kit, models, &finished))
         return; // not in the kit store yet
     const int drawn_by = rig_that_draws(kit, rig);
-    for (uint64_t model : models) {
-        const int from = l.copy_rig(model, drawn_by);
-        if (!from)
-            continue;
-        const uint32_t at = l.model_of_original[from].find(model)->second;
-        finished = finished && (l.model_state[at].state.load() == CopyState::Failed || !wants_model_data(l, at));
-    }
+    for (uint64_t model : models)
+        for (uint32_t at : copies_drawn_for(l, model, drawn_by))
+            finished = finished && (l.model_state[at].state.load() == CopyState::Failed || !wants_model_data(l, at));
     g_prepared[uint64_t(kit) << 8 | uint64_t(rig)] = finished ? ~0ull : GetTickCount64() + kUnfinishedKitMs;
 }
 
@@ -658,9 +661,8 @@ void register_strands_waiting(const CopyList& l)
         waiting.swap(g_strands_waiting);
     }
     for (const auto& [original, rig] : waiting) {
-        const auto it = l.strand_of_original[rig].find(original);
-        if (it != l.strand_of_original[rig].end())
-            register_strand(l, it->second, 0);
+        if (const uint32_t* const strand = l.strand_copy(original, rig))
+            register_strand(l, *strand, 0);
     }
 }
 
@@ -691,14 +693,15 @@ bool queue_kit(const CopyList& l, const ExpectedKit& e)
     bool all_loaded = true;
     std::vector<uint32_t> wanted;
     for (uint64_t model : models) {
-        const int from = l.copy_rig(model, rig);
-        if (!from)
+        const std::vector<uint32_t> copies = copies_drawn_for(l, model, rig);
+        if (copies.empty())
             continue;
-        const uint32_t at = l.model_of_original[from].find(model)->second;
-        if (!model_data_of(model))
+        if (!model_data_of(model)) {
             all_loaded = false; // registered now it would get no strand parts: they would all come at the preview
-        else if (has_work_left(l, at))
-            wanted.push_back(at);
+            continue;
+        }
+        std::copy_if(copies.begin(), copies.end(), std::back_inserter(wanted),
+                     [&](uint32_t at) { return has_work_left(l, at); });
     }
     queue_models(wanted);
     return all_loaded;
@@ -810,6 +813,13 @@ int CopyList::copy_rig(uint64_t model, int rig) const
     return base != rig && model_of_original[base].count(model) ? base : 0;
 }
 
+const uint32_t* CopyList::strand_copy(uint64_t part, int rig) const
+{
+    if (const auto it = strand_of_original[rig].find(part); it != strand_of_original[rig].end())
+        return &it->second;
+    return is_own_face_rig(rig) ? strand_copy(part, base_rig(rig)) : nullptr;
+}
+
 const CopyEntry* CopyList::ready_model(uint64_t model, int rig) const
 {
     rig = copy_rig(model, rig);
@@ -918,8 +928,16 @@ bool copies_copy_is_from_face_set(uint64_t model, int rig)
     const CopyList* l = g_list.load(std::memory_order_acquire);
     if (!l || rig < 1 || rig > 2)
         return false;
-    const auto it = l->model_of_original[rig].find(model);
-    return it != l->model_of_original[rig].end() && is_face_set_path(l->models[it->second].path);
+    return std::ranges::any_of(std::array{rig, own_face_rig(rig)}, [&](int r) {
+        const auto it = l->model_of_original[r].find(model);
+        return it != l->model_of_original[r].end() && is_face_set_path(l->models[it->second].path);
+    });
+}
+
+bool copies_has_own_face_copy(uint64_t model, int rig)
+{
+    const CopyList* l = g_list.load(std::memory_order_acquire);
+    return l && (rig == 1 || rig == 2) && l->model_of_original[own_face_rig(rig)].count(model) != 0;
 }
 
 bool copies_has_copy(uint64_t model, uint32_t type, int rig)

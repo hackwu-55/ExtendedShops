@@ -107,6 +107,12 @@ copy's hash. What the game asks of a copy, each answered by a hook in `src/fit/c
   kit showed the base's parts, dev.233). The kit store's lookup 0x65FB0 answers it when the game's lookup misses.
   Never put an own kit into the store's slots: the store rebuilds its record array when NPC outfits come and go, and
   a slot's record index then points into nothing (dev.341 crash at 0x3E47955).
+- A piece of the face made for the lead's own body (beard, brow, lash, grill; piercings only for a foreign head) is
+  fitted to the lead's head too. Until esconvert 1322 it had only a "replace" line, which nothing draws since 1.1.3:
+  male beards kept the base head's shape on Jason and on everyone he plays. Its copy (`_fs1_` / `_ms1_`, lines "copyo"
+  and "copyot") has rigs of its own (`own_face_rig`), because rig 1 and 2 are drawn on every NPC of that body as well:
+  only a look that shows the head it was fitted to gets it (`look_shows_the_fitted_head`: the lead's own head kit, or
+  the head of the face set in use). An older list gets the copies with the first short run that a wanted piece starts.
 - The original model's slots keep the game's file from the start of the game; marking them later came too late once
   a look held the slot (dev.341).
 - Worn-kit reads map an own kit back to the game kit (`copies_game_kit_of`), or the mod's own-hair rule dressed the
@@ -180,8 +186,8 @@ before that build.
   they never had a copy, so nothing asked for one and a lip piercing lay under Vicki's skin (2026-12-28).
 - The head kits (category `378AD10C`) of Lucia (`144E6EE3`, the head the game puts on her) and a story woman
   (`E76EE9CC`; taken for Lucia's until 1.2.2-dev.1121) carry the same model
-  `CABDB7BFF241A3EC` = `head_fr1_base_000_m_full`; Jason's (`1FFA54DC`) carries `512D17003DF0721D`. A face is the
-  shared base head, its face and skin parts and the ped's body controls.
+  `CABDB7BFF241A3EC` = `head_fr1_base_000_m_full`; Jason's (`1FFA54DC`) carries `512D17003DF0721D`. The model part is
+  the shared base head only; the character's own shape is a second head model that the kit names (below).
 - Body controls: shape values keyed by hash, about 150 to 190 a ped, read by `ped_body_controls`
   (`src/game/game_calls.cpp`, path through the entity object described there). The value setter is at `0x4F95310`
   (body, control hash, float).
@@ -199,10 +205,24 @@ before that build.
   ped's space, in the same order.
 - A face from a look mod (Modmee, same model, other head kit with the same base head mesh `512D17003DF0721D`)
   changes about 160 bone sizes and 330 bone positions; the values still move for about a second after the switch.
-  Back on the lead's own face they are exactly as before. So the played face is the shared base head deformed by
-  these bones.
+  Back on the lead's own face they are exactly as before. The bones are not the whole shape: about 78 % of the base
+  head's weight hangs on `SKEL_Head`, over 80 saved faces its front moves 0 to 3 mm, all over alike.
+- The shape itself (2026-12-28): the head kit's property `4BFD27DD` is the joaat of the character's own head model
+  (`FCB53480` its `_lod`, `EFE31ADC` `_lod2`, `2138FD87` `_lod3`). Jason's `1FFA54DC` names
+  `player_story000_01_head_mr1_cau_000_m`, Lucia's `144E6EE3` `player_story000_00_head_fr1_lat_000_m`, the models the
+  leads' styles were always fitted to; Cal's `cs_cal_head_mr1_cau_000_m_full`. 592 of 610 head kits have it. Cal's
+  model lies 18 mm (beard) and 23 mm (hair) from Jason's at the 95 % distance. All fr1/mr1 heads share one vertex
+  layout but not its order: pair them by the texture coordinates.
+- 324 of the 1483 fr1/mr1 heads have the base head's front; only 5 of them are used by the characters whose files we
+  can name. `packs/base/facial_identity` (234 entries) is named by none of them.
+- Measured offline (2026-12-28, all parts against the character's own model, median of the 90 % distance): beards on
+  Cal 7.1 -> 0.6 mm, on Vicki 9.6 -> 0.7; hair 7.1 -> 1.2 and 5.4 -> 0.8; brows 4.7 -> 0.8 and 3.7 -> 0.6.
+- The heads of the bodies `fb1`, `mb1`, `fo1` and `mo1` stand in the same place and pair with the others; `mo1` has 8988
+  vertices instead of 8983. Eleven heads have a layout of their own (`cs_ghost_*`, an alien, a demon, six of the crowd):
+  they are fitted by the bones as before.
 - The mod uses this since 1.2.2-dev.981 (`src/fit/face_sets.cpp`): a head kit other than the lead's own (Jason
-  `1FFA54DC`, Lucia `144E6EE3`) gets a set of the lead's styles fitted to its face (esconvert `--rig --face --face-own`).
+  `1FFA54DC`, Lucia `144E6EE3`) gets a set of the lead's styles fitted to its face (esconvert `--rig --face --face-own --face-head`). Since
+  esconvert 1319 the target is the character's own head model, the bones only where the kit names none.
 - Playing as a character, the look keeps the lead's own head kit and draws the character's (aliases, below), so the
   worn head kit names the lead's own face. Until dev.3912 the face sets took that for the own face: styles stayed
   fitted to Jason's face on Cal, and `faces\own_<rig>.txt` was written with Cal's face shape. Since then the face check
@@ -251,6 +271,9 @@ before that build.
   skin under it. A shape once seen counts until another head or torso is worn, because each look sets some controls
   back for a moment. A mesh the game does not have is left alone. The mod's dressing took every head of other people off
   a lead; now only one it knows as its own leftover (`is_leftover_head`).
+  A person Play as was used for before counts as another mod's look too when `dress_after_look_swap` saw the head come
+  while the game ran (`is_look_of_another_mod`). At a load nothing tells the two apart: such a look is then taken for a
+  leftover until the other mod puts it on again.
 - Body piercings sit right on Lucia's, Jason's and the big female body as they are (under 1 mm off, measured on the
   models). On the big male body they lay 2 to 4 cm inside; moved vertex by vertex they came out a third to a half too
   big. esconvert 1312 (body fit 10) moves each navel or nipple as one piece, turned with the skin (`shift_pieces`). They

@@ -112,6 +112,12 @@ struct LeadLook {
 };
 LeadLook g_lead_looks[2];
 LeadLook& look_of(uint32_t model) { return g_lead_looks[is_lucia_model(model) ? 0 : 1]; }
+// The heads another mod gave each lead while the game ran (dress_after_look_swap saw them come)
+std::vector<uint32_t> g_heads_of_other_mods[2];
+std::vector<uint32_t>& heads_of_other_mods(uint32_t model)
+{
+    return g_heads_of_other_mods[is_lucia_model(model) ? 0 : 1];
+}
 bool g_clothes_twice = false; // a big body came on: its clothes are asked for once more when the look is on
 bool g_clothes_anew = false;  // ... and the clothes in it are asked for anew (another body, copies that came)
 
@@ -747,16 +753,29 @@ uint32_t game_kit_of(uint32_t kit)
     return game ? game : kit;
 }
 
+// Another mod gave the lead the look of the person with these face kits while the game ran, and the lead wears it now. A
+// person can be one that was played as before too (Shanese, 2026-12-28): her body was taken for a leftover.
+bool is_look_of_another_mod(uint32_t model, const std::vector<uint32_t>& face, const std::vector<uint32_t>& on_ped)
+{
+    const std::vector<uint32_t>& heads = heads_of_other_mods(model);
+    return !played(model) &&
+           std::any_of(face.begin(), face.end(), [&](uint32_t k) { return has(heads, k) && has(on_ped, k); });
+}
+
 // The head of another person a lead wears is the mod's own leftover when a character was played with it, when the lead's
 // own head is on as well (two were drawn at once), or while a character is played now (the look holds the lead's kits
 // then). Else another mod gave the lead this head: it stays, or the mod's next dressing would undo that look.
 bool is_leftover_head(uint32_t model, uint32_t head, const std::vector<uint32_t>& on_ped)
 {
+    if (std::any_of(g_known.begin(), g_known.end(), [&](const auto& known) {
+            return has(known.second.face, head) && is_look_of_another_mod(model, known.second.face, on_ped);
+        }))
+        return false;
+    const uint32_t own_head = own_head_of(lead_of_model(model));
     return played(model) ||
            std::any_of(g_known.begin(), g_known.end(),
                        [&](const auto& known) { return has(known.second.face, head); }) ||
-           std::any_of(on_ped.begin(), on_ped.end(),
-                       [](uint32_t k) { return kit_category(game_kit_of(k)) == kLeadHeadCategory; });
+           std::any_of(on_ped.begin(), on_ped.end(), [&](uint32_t k) { return game_kit_of(k) == own_head; });
 }
 
 size_t take_off_foreign_heads(uint32_t model, const std::vector<uint32_t>& on_ped, std::vector<uint32_t>& take_off)
@@ -844,6 +863,8 @@ size_t take_off_other_characters_kits(uint32_t model, const std::vector<uint32_t
     for (const auto& [key, p] : g_known) {
         if (now && key.first == model && key.second == now->pick())
             continue; // the character played now: add_played_character looks after its kits
+        if (is_look_of_another_mod(model, p.face, on_ped))
+            continue;
         std::vector<uint32_t> theirs = p.face;
         theirs.insert(theirs.end(), p.body.begin(), p.body.end());
         for (uint32_t worn : on_ped) {
@@ -937,27 +958,22 @@ size_t add_played_character(uint32_t model, const std::vector<uint32_t>& on_ped,
 namespace {
 
 // A look of the big body drew a garment as the game's own model because its copy was listed and not registered yet
-// (the first look after a start, a reload or a keep): true once, a moment later, to build the look anew. At most
-// three times a minute, so a copy that never registers cannot dress the lead in a loop.
+// (the first look after a start, a reload or a keep): true once, a moment later, to build the look anew.
+RegisteredCopiesTurns g_registered_turns;
+
 bool redress_for_registered_copies(uint32_t model)
 {
-    constexpr uint64_t kWaitMs = 1500, kWindowMs = 60000;
-    constexpr int kMostPerWindow = 3;
-    static uint64_t due_at = 0, window_from = 0;
-    static int in_window = 0;
     const uint64_t now = GetTickCount64();
-    if (copies_take_body_copy_waited() && !due_at)
-        due_at = now + kWaitMs;
-    if (!due_at || now < due_at || g_state != Dress::Idle || g_dressing.load() || shop_menu_open())
+    if (copies_take_body_copy_waited())
+        g_registered_turns.note_waiting(now);
+    if (!g_registered_turns.is_due(now) || g_state != Dress::Idle || g_dressing.load() || shop_menu_open())
         return false;
-    due_at = 0;
-    if (!body_clothes_fit(model))
+    if (!body_clothes_fit(model)) {
+        g_registered_turns.forget();
         return false;
-    if (now - window_from > kWindowMs) {
-        window_from = now;
-        in_window = 0;
     }
-    return ++in_window <= kMostPerWindow;
+    g_registered_turns.note_look();
+    return true;
 }
 
 // The lead as themselves wears a shoe made for the other lead whose copy was not there when the look was built (the list
@@ -1056,6 +1072,13 @@ bool play_as_takes_head_change(uint32_t model, uint32_t head)
     return own;
 }
 
+void play_as_note_head_of_other_mod(uint32_t model, uint32_t head)
+{
+    std::vector<uint32_t>& heads = heads_of_other_mods(model);
+    if (head != own_head_of(lead_of_model(model)) && !has(heads, head))
+        heads.push_back(head);
+}
+
 const char* play_as_save_refusal()
 {
     if (!g_read)
@@ -1072,6 +1095,7 @@ bool play_as_keep(EntityHandle lead, uint32_t model, EntityHandle character, uin
         return false;
     if (!g_read)
         read();
+    heads_of_other_mods(model).clear(); // from now on such a head is the mod's own
     SaveData save_data;
     const char* why_not = nullptr;
     if (!save_takes_picks(save_data, why_not)) {
@@ -1879,6 +1903,26 @@ void follow_present_body(EntityHandle ped, uint32_t model)
     ask_for_dressing("the lead has another body");
 }
 
+// Clothes of the lead may not be fitted to the body yet: the game built a look with such a garment (the wardrobe, a
+// shop), or a shop or wardrobe closed. What was picked there was on the shop's own ped only, and the look the lead got
+// at the end told nothing new: an outfit stayed unfitted until the next dressing (52 s, 2026-12-28).
+void note_clothes_to_fit()
+{
+    constexpr uint64_t kLookIsOnMs = 2000;
+    static bool shop_was_open = false;
+    const bool open = shop_menu_open();
+    const bool closed = std::exchange(shop_was_open, open) && !open;
+    if (copies_take_body_copy_missing() || closed)
+        g_fit_at = GetTickCount64() + kLookIsOnMs;
+}
+
+// In a shop or wardrobe the look with those clothes is on the shop's copy of the lead.
+EntityHandle ped_with_clothes_to_fit(EntityHandle lead)
+{
+    const EntityHandle shown = shop_menu_open() ? shop_ped() : EntityHandle{};
+    return shown.valid() ? shown : lead;
+}
+
 } // namespace
 
 void play_as_tick(EntityHandle ped, uint32_t model, bool loading)
@@ -1936,10 +1980,7 @@ void play_as_tick(EntityHandle ped, uint32_t model, bool loading)
     }
     dress_when_kits_came(model);
     follow_present_body(ped, model);
-    // the game built a look of the lead with a garment not fitted to the big body yet (the wardrobe, a shop): it is
-    // fitted once the lead wears it
-    if (copies_take_body_copy_missing())
-        g_fit_at = GetTickCount64() + 2000;
+    note_clothes_to_fit();
     // the map of the lead's body zones onto the big body (made by the converter since 1300): a big body played with
     // every garment fitted before asks for it once, in a run of its own
     static bool zones_asked = false;
@@ -1948,10 +1989,10 @@ void play_as_tick(EntityHandle ped, uint32_t model, bool loading)
             zones_asked = true;
             g_fit_at = GetTickCount64() + 2000;
         }
-    if (g_fit_at && GetTickCount64() >= g_fit_at) {
+    if (g_fit_at && GetTickCount64() >= g_fit_at && !copies_body_fit_must_wait()) {
         g_fit_at = 0;
         if (const int body = body_clothes_fit(model))
-            copies_fit_clothes_for_body(ped, body, wearer_name(model));
+            copies_fit_clothes_for_body(ped_with_clothes_to_fit(ped), body, wearer_name(model));
     }
     fit_queued_garments();
     show_preview_with_new_copies();
@@ -1959,6 +2000,7 @@ void play_as_tick(EntityHandle ped, uint32_t model, bool loading)
     // new copies for the big body: the look is built anew so that it draws them
     if (g_state == Dress::Idle && !g_dressing.load() && !shop_menu_open() && copies_take_body_fit_ended() &&
         body_clothes_fit(model)) {
+        g_registered_turns.note_new_copies();
         g_clothes_anew = true;
         ask_for_dressing("clothes were fitted to the body");
     }

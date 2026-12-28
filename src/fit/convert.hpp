@@ -26,6 +26,8 @@ int convert_count(int kind);
 int convert_body_needing_copy(uint64_t model);
 // A listed model made for body `rig` itself that sits on the face: it needs a copy as soon as another face is worn.
 bool convert_is_own_face_piece(uint64_t model, int rig);
+// The converter fits it to the lead's own head too (all of them but piercings)
+bool convert_is_fitted_to_own_face(uint64_t model, int rig);
 uint64_t convert_bytes(int kind);
 bool convert_sizes_real(); // counts/sizes from the last complete run (else the list and an estimate)
 // 1.2.2 (12-19): fitting NPC styles on or off, for every kind together ([Convert] fitting). Off: nothing is
@@ -39,7 +41,7 @@ void* convert_start_into(const std::wstring& out_dir, const std::wstring& extra)
 // The first line(s) of a run's progress message: "120 of 5000 models, 40 MB" and the time left (from `time`, which
 // this feeds), or "reading the game files" before the run converts. Shared by the full runs and the face runs.
 std::string fitting_progress_line(bool have, const ConvertProgress& p, TimeLeft& time);
-bool esconvert_running_elsewhere(); // an esconvert of this or an earlier copy of the mod is at work
+bool esconvert_running_elsewhere(); // an esconvert of this or an earlier copy of the mod is at work or starting
 // 1.2.2-dev.2091 (fit styles on demand): the kit's models that are not fitted to the played body yet are fitted
 // next (worn styles, the tile looked at in a shop), before the rest of a full run. Any thread. False when nothing will
 // fit them: fitting is off for their kind, the setting "Fitted to your body" is off or the game folder is unknown.

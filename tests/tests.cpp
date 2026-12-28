@@ -1261,6 +1261,29 @@ void a_late_copy_gets_its_look_within_the_same_minute()
     CHECK(turns.is_due(now + 5000));
 }
 
+// Jason as Abel: the looks before the converter was done used up the turns of the minute, and the look with the new copies
+// got none (2026-12-28)
+void a_look_with_new_copies_gets_its_turn()
+{
+    RegisteredCopiesTurns turns;
+    uint64_t now = 1000000;
+    const auto look = [&](uint64_t wait) {
+        turns.note_waiting(now);
+        if (!turns.is_due(now += wait))
+            return false;
+        turns.note_look();
+        return true;
+    };
+    CHECK(!turns.is_due(now));
+    CHECK(look(1500) && look(1500) && look(1500));
+    CHECK(!look(1500)); // a copy that never registers
+    turns.note_new_copies();
+    CHECK(look(1500));
+    CHECK(!turns.is_due(now += 5000)); // nothing waits
+    CHECK(look(1500) && look(1500) && !look(1500));
+    CHECK(turns.is_due(now += 60000)); // the word is kept until the minute is over
+}
+
 // A shirt of Jason's stays on in his wardrobe though the last store's rack was Lucia's
 void a_wardrobe_leaves_no_garment_out_for_the_last_stores_lead()
 {
@@ -4517,6 +4540,15 @@ void a_face_read_too_early_is_not_used()
     write(L"BBBBBBBB", off); // looked at once only
     look();
     CHECK(fs::exists(faces / L"BBBBBBBB" / L"r2"));
+
+    // sets an older version fitted (no mark, or another one) go, a current one stays
+    write(L"CCCCCCCC", right);
+    mark_face_set_content((faces / L"AAAAAAAA").wstring(), "face set 3");
+    mark_face_set_content((faces / L"CCCCCCCC").wstring(), "face set 2");
+    drop_older_face_sets(faces.wstring() + L"\\", "face set 3", {}, 60000, [](const std::string&) {});
+    CHECK(fs::exists(faces / L"AAAAAAAA" / L"r2" / L"hair.strands"));
+    CHECK(!fs::exists(faces / L"BBBBBBBB"));
+    CHECK(!fs::exists(faces / L"CCCCCCCC"));
     fs::remove_all(faces);
 }
 
@@ -5393,6 +5425,7 @@ int main()
     garments_without_colour_are_drawn_in_another_way();
     a_shoe_booked_the_plain_way_keeps_its_model();
     a_late_copy_gets_its_look_within_the_same_minute();
+    a_look_with_new_copies_gets_its_turn();
     a_wardrobe_leaves_no_garment_out_for_the_last_stores_lead();
     a_stand_in_colour_holds_no_npc_style();
     a_hairstyle_has_its_own_tied_state();

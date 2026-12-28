@@ -498,6 +498,8 @@ size_t play_as_ask_companion_anew(uint32_t model, EntityHandle ped, uint32_t col
 void want_garment_fitted(uint32_t kit);
 // The lead's head changed through the mod's own dressing (no swap mod gave it another look). Asked once per change.
 bool play_as_takes_head_change(uint32_t model, uint32_t head);
+// Another mod gave the lead this head while the game ran: that person's kits are not taken for a leftover of the mod
+void play_as_note_head_of_other_mod(uint32_t model, uint32_t head);
 // The lead takes the look of `character` (a ped in the world, its look loaded) from the next dressing on; false
 // when its kits could not be read or another mod swaps the lead's look.
 // Why a pick cannot go into the loaded save now (VISE too old, a save being read), nullptr when it can. Script thread.
