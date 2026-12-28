@@ -10,6 +10,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -66,6 +67,11 @@ void show_relief_on_preview()
     const EntityHandle ped = store_ped_shown();
     bool worn = false;
     const uint32_t missing = copies_relief_missing(ped.lo, ped.hi, focused, worn);
+    // once per focus, news and answer: why a top stays smooth (dev.4413: three did, nothing told why)
+    static std::tuple<uint32_t, uint64_t, bool, uint32_t> told;
+    if (const auto now = std::make_tuple(focused, ped.lo, worn, missing); std::exchange(told, now) != now)
+        log("dev: top %08X on the preview %llX: %s, relief to put on %08X", focused,
+            static_cast<unsigned long long>(ped.lo), worn ? "worn" : "not worn yet", missing);
     if (!worn)
         return; // its look is not on the preview yet
     if (missing && !rack_show_in_place(focused))

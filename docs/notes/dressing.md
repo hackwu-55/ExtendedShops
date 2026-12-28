@@ -776,7 +776,7 @@ the lead stands in it after a load, it is the look put back. Whether sleepwear i
   without a model was worse: the game stood still inside that call and ended itself 30 s later (dev.4406, three of three
   starts; the last lookup before was the covered name). So the record keeps the model, and its part hides every piece
   (`fit/body_piercings.cpp`).
-- A tight top of Lucia shows them as a relief: esconvert 1334 (body fit 23) makes a second copy of it, one for each kind of
+- A tight top of Lucia shows them as a relief: esconvert 1335 (body fit 23) makes a second copy of it, one for each kind of
   jewellery: `pr` a bar, `pu` an upright bar, `po` a ring (`shape_of_piercing`). The digit is the body: 1 the garment as
   the game has it, 2 drawn on the body's skin (`fr1`, other breast sizes), 3 the big body (`fb1`), 4 XXL (`fo1`). The
   relief is pressed on Lucia's body and goes to the other one with the cloth: 2 to 3 mm beside the jewellery there.

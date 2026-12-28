@@ -893,8 +893,9 @@ pub fn press(d: &mut Vec<u8>, virt: usize, shape: Shape) -> Result<(f64, f64)> {
     let height = HEIGHT * share_of(gap, &surface);
     ensure!(
         height > 0.1 * HEIGHT,
-        "it lies loose, {:.1} mm from the skin",
-        gap * 1000.0
+        "it lies loose, {:.1} mm from the skin, {:.1} at the waist",
+        gap * 1000.0,
+        in_front(&WAIST, &surface).unwrap_or(0.0) * 1000.0
     );
     let games = mesh.points.len();
     mesh.refine(&sides);

@@ -2917,12 +2917,34 @@ bool copies_lead_wears_unfitted(int lead_rig, uint64_t ped_lo, uint64_t ped_hi)
            });
 }
 
+namespace {
+// Which kits a ped draws where a relief is looked for, once a change (dev.4413: neither a rack was made ahead nor a top
+// put on anew, and nothing told why)
+void tell_kits_for_relief(const char* who, uint64_t ped_lo, const std::vector<uint32_t>& kits)
+{
+    static std::map<std::string, std::vector<uint32_t>> told;
+    if (!log_wants(LogLevel::Debug, LogArea::Fit) || std::exchange(told[who], kits) == kits)
+        return;
+    std::string names;
+    for (const uint32_t kit : kits) {
+        char word[12];
+        std::snprintf(word, sizeof word, " %08X", kit);
+        names += word + std::string(is_breast_piercing(kit) ? "*" : "");
+    }
+    char head[80];
+    std::snprintf(head, sizeof head, "dev: copies: relief, %s %llX draws %zu kits:", who,
+                  static_cast<unsigned long long>(ped_lo), kits.size());
+    log_write(LogLevel::Debug, LogArea::Fit, nullptr, head + names);
+}
+} // namespace
+
 void copies_make_reliefs(uint64_t ped_lo, uint64_t ped_hi, std::vector<uint32_t>& garments)
 {
     const EntityHandle ped{ped_lo, ped_hi};
     std::vector<uint32_t> kits, parts;
     const std::optional<PiercingShape> shape =
         g_base && ped.valid() && ped_drawn_kits(ped, kits, parts) ? shape_worn(0, kits) : std::nullopt;
+    tell_kits_for_relief("the lead", ped_lo, kits);
     if (!shape) {
         garments.clear();
         return;
@@ -2967,6 +2989,7 @@ uint32_t copies_relief_missing(uint64_t ped_lo, uint64_t ped_hi, uint32_t kit, b
     worn = false;
     if (!g_base || !ped.valid() || !ped_drawn_kits(ped, kits, parts))
         return 0;
+    tell_kits_for_relief("the preview", ped_lo, kits);
     const auto drawn =
         std::find_if(kits.begin(), kits.end(), [&](uint32_t k) { return k == kit || game_kit_of_own(0, k) == kit; });
     worn = drawn != kits.end();

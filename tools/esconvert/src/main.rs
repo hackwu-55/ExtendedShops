@@ -194,7 +194,7 @@ fn is_footwear(model: &str) -> bool {
 
 // Raised with every change of what the converter writes (the mod and the copies' names follow it). What changed
 // when is in the commits.
-const CONVERTER_BUILD: u32 = 1334;
+const CONVERTER_BUILD: u32 = 1335;
 // 1.2.2-dev.2091 (fit styles on demand, nobody waits at the start): a full run stops while the player is in a
 // shop menu or when the mod wants a style fitted while the strand pass runs, with this exit code; started again it goes
 // on where it stopped (journal, convert_running.txt). Meanwhile short runs fit the styles the player wears or looks at.
@@ -1761,19 +1761,38 @@ fn crossing_piece(model: &str, body: &str, tag: &str) -> Option<bool> {
         .filter(|_| tag == body && copies::made_for_female(model).is_some_and(|f| f != for_female))
 }
 
-/// Every archive of the game folder and those nested in them (ped models lie in several), packs.rpf first, each archive
-/// before what it holds. The first bytes of every entry are read for that, which is most of a short run's time: done on
-/// several threads (a top tried on waited 5 s for its copy, 2026-12-28).
-fn open_archives(game: &Path, exe: &Exe, tell: &dyn Fn(usize)) -> Result<Vec<Archive>> {
-    const ENTRIES: usize = 4096; // looked at in one go
-    let mut tops: Vec<PathBuf> = std::fs::read_dir(game)?
+/// The archives that lie in a folder, packs.rpf first
+fn archives_in(folder: &Path) -> Vec<PathBuf> {
+    let mut found: Vec<PathBuf> = std::fs::read_dir(folder)
+        .into_iter()
+        .flatten()
         .filter_map(|e| e.ok().map(|e| e.path()))
         .filter(|p| p.extension().is_some_and(|x| x.eq_ignore_ascii_case("rpf")))
         .collect();
-    tops.sort();
-    tops.sort_by_key(|p| p.file_name().map(|n| n != "packs.rpf").unwrap_or(true));
+    found.sort();
+    found.sort_by_key(|p| p.file_name().map(|n| n != "packs.rpf").unwrap_or(true));
+    found
+}
+
+/// The archives in the folders of `pack`. They hold hardly any ped model, but the body piercings of the XXL characters lay
+/// there (2026-12-28): opened only for a model that no other archive has.
+fn archives_of_packs(game: &Path) -> Vec<PathBuf> {
+    let mut folders: Vec<PathBuf> = std::fs::read_dir(game.join("pack"))
+        .into_iter()
+        .flatten()
+        .filter_map(|e| e.ok().map(|e| e.path()))
+        .filter(|p| p.is_dir())
+        .collect();
+    folders.sort();
+    folders.iter().flat_map(|f| archives_in(f)).collect()
+}
+
+/// The given archives and those nested in them (ped models lie in several), each archive before what it holds. The first bytes of every entry are read for that, which is most of a short run's time: done on
+/// several threads (a top tried on waited 5 s for its copy, 2026-12-28).
+fn open_archives(tops: &[PathBuf], exe: &Exe, tell: &dyn Fn(usize)) -> Vec<Archive> {
+    const ENTRIES: usize = 4096; // looked at in one go
     let mut arcs = Vec::new();
-    let mut level: Vec<Archive> = on_threads(&tops, |t| Archive::open(exe, t).ok())
+    let mut level: Vec<Archive> = on_threads(tops, |t| Archive::open(exe, t).ok())
         .into_iter()
         .flatten()
         .collect();
@@ -1795,7 +1814,7 @@ fn open_archives(game: &Path, exe: &Exe, tell: &dyn Fn(usize)) -> Result<Vec<Arc
         level = nested;
         tell(arcs.len() + level.len());
     }
-    Ok(arcs)
+    arcs
 }
 
 fn main() {
@@ -2000,20 +2019,43 @@ fn run() -> Result<()> {
     progress(&prog, 0, 0, 0, "opening", "game files");
     let exe = Exe::load(&Exe::find(&game)?)?;
     let opening = std::time::Instant::now();
-    let arcs = open_archives(&game, &exe, &|n| {
+    let tops = archives_in(&game);
+    ensure!(!tops.is_empty(), "no archives in {}", game.display());
+    let mut arcs = open_archives(&tops, &exe, &|n| {
         progress(&prog, 0, 0, 0, "opening", &format!("{n}-archives"))
-    })?;
+    });
     eprintln!(
         "{} archives opened in {} ms",
         arcs.len(),
         opening.elapsed().as_millis()
     );
     let mut index: HashMap<u64, Found> = HashMap::new();
-    for (ai, a) in arcs.iter().enumerate() {
-        for (ei, e) in a.entries.iter().enumerate() {
-            index.entry(e.name).or_insert(Found { arc: ai, entry: ei });
+    let add_to_index = |index: &mut HashMap<u64, Found>, arcs: &[Archive], from: usize| {
+        for (ai, a) in arcs.iter().enumerate().skip(from) {
+            for (ei, e) in a.entries.iter().enumerate() {
+                index.entry(e.name).or_insert(Found { arc: ai, entry: ei });
+            }
+        }
+    };
+    add_to_index(&mut index, &arcs, 0);
+    if let Some(asked) = arg(&args, "--reskin-list") {
+        let is_missing = |l: &str| {
+            l.split_whitespace().next().is_some_and(|w| {
+                w.len() == 16 && u64::from_str_radix(w, 16).is_ok_and(|h| !index.contains_key(&h))
+            })
+        };
+        if std::fs::read_to_string(asked)?.lines().any(is_missing) {
+            let known = arcs.len();
+            arcs.append(&mut open_archives(&archives_of_packs(&game), &exe, &|_| ()));
+            add_to_index(&mut index, &arcs, known);
+            eprintln!(
+                "a model lies in no archive of the game folder: {} archives of its packs opened too, {} ms",
+                arcs.len() - known,
+                opening.elapsed().as_millis()
+            );
         }
     }
+    let arcs = arcs;
     let read = |name: &str| -> Result<(Vec<u8>, usize)> {
         let f = index
             .get(&name64(name))
