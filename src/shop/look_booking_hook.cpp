@@ -72,6 +72,7 @@ constexpr uint32_t kItemKitsRva = 0x03E479A0u;       // (store, item) -> its rec
 constexpr uint32_t kKitLookupRva = 0x00065FB0u;      // (store, kit) -> the kit's record
 constexpr uint32_t kMakeupSlot = 0xD1845892u, kBeardSlot = 0x1EEEB258u;
 constexpr uint32_t kDefinitionKit = 0x28; // in an item's definition: the kit it is worn by, compared at 027C69EF
+constexpr uint32_t kCategoryInRecord = 0x18, kHairCategory = 0x864B03AEu;
 constexpr size_t kMostKits = 128, kMostItems = 4096, kMostItemKits = 64;
 constexpr size_t kKitsAPage = 3, kKitCount = 0x160, kPages = 0x168, kKitHash = 0x50, kKitRecordSize = 0x58;
 
@@ -210,6 +211,28 @@ void add_bought_styles(const std::vector<uint32_t>& look, std::vector<uint32_t>&
     }
 }
 
+// Developer: which hairstyle a booked look shows and which the inventory holds. A bought one gone from the inventory was
+// booked away here, or no look with it was booked again (beside another mod's look, 2026-12-28).
+void tell_hair_booked(uint32_t index, const std::vector<uint32_t>& look, const std::vector<uint32_t>& owned)
+{
+    const auto hair_of = [](const std::vector<uint32_t>& kits) {
+        const auto kit_record = reinterpret_cast<uintptr_t (*)(uint32_t, uint32_t)>(g_base + kKitLookupRva);
+        std::string text;
+        for (uint32_t kit : kits) {
+            const uintptr_t record = kit ? kit_record(0, kit) : 0;
+            if (!record || value_at<uint32_t>(record + kCategoryInRecord) != kHairCategory)
+                continue;
+            char one[12];
+            std::snprintf(one, sizeof one, " %08X", kit);
+            text += one;
+        }
+        return text.empty() ? std::string(" none") : text;
+    };
+    log_debug(LogArea::Shop, "dev: a look of ped " + std::to_string(index) +
+                                 " is booked: " + std::to_string(look.size()) + " kits, hair" + hair_of(look) +
+                                 "; owned hair" + hair_of(owned));
+}
+
 void* look_to_book(uint32_t index)
 {
     const GameCallMark mark("shop hook", "look_to_book");
@@ -223,6 +246,8 @@ void* look_to_book(uint32_t index)
     std::transform(t_look.entries, t_look.entries + count, kits.begin(),
                    [](const LookEntry& e) { return e.kit ? value_at<uint32_t>(e.kit + kKitHash) : 0; });
     add_bought_styles(kits, owned.kits);
+    if (log_wants(LogLevel::Debug, LogArea::Shop))
+        tell_hair_booked(index, kits, owned.kits);
     BookingPlan plan = plan_look_booking(kits, owned.makeups_and_beards, owned.kits, &copies_is_own_kit_of);
     if (const size_t left_out = leave_removed_styles_out(plan, kits, styles_removed_in_shop()))
         log_text<LogArea::Shop>("a look is booked that still draws " + std::to_string(left_out) +
