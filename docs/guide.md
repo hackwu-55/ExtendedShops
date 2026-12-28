@@ -1355,6 +1355,9 @@ the plugins that come with VISE. A mod that is not listed here is usually fine t
   - You still own the replaced style. To wear it again, put it on in a shop.
 - **Body sliders of other mods:** they work as usual while Jason and Lucia have their own body. If you use [Play as](#play-as),
   ExtendedShops keeps the body of the character you chose, so the sliders have little or no effect. This is intended.
+- **Bodies and faces from other mods:** ExtendedShops fits the clothes to the body Jason or Lucia has right now, and its
+  styles to the face, whichever mod changed them. The first time takes a few seconds. After that the clothes follow the
+  sliders. A body model that is not from the game keeps the clothes as they are.
 - **Mods that change the same game functions**, such as the text lookup: ExtendedShops calls their changes as well.
 - **Clothing from other mods** that they add through VISE can be bought beside ExtendedShops.
 - **Tabs of other mods** in the shops stay with the character the mod made them for.
@@ -1516,9 +1519,7 @@ If the problem remains, check the [known issues](#known-issues) and [report it](
   of a top can show through a jacket. Not all of the 27,700 pieces have been checked in the game. To take a piece off,
   use a changing room or the wardrobe. Please [report](#found-a-bug) such pieces and collect several of them, with
   their names, in one report.
-- **Clothes do not fit every Play as character.** Some characters have a body of another build. On them clothes keep
-  the shape of Jason or Lucia, so the body can show through. On characters with a big body, tight trousers can show
-  through thigh-high boots.
+- **On big bodies, tight trousers can show through thigh-high boots.** This also applies to a big body from another mod.
 - **A hidden jacket comes off when you buy a shirt.** If you hide your jacket in the store and then buy a shirt, you no
   longer wear the jacket. The game does the same with its own shirts. Show the jacket before you buy, or put it on again
   at the wardrobe.

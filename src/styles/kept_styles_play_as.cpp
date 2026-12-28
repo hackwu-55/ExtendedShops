@@ -365,6 +365,23 @@ Played* played(uint32_t model)
     return it == g_played.end() || other_swap_mod_loaded() ? nullptr : &it->second;
 }
 
+// The body the clothes of the lead of `model` are fitted to: the played character's, else the one it has right now; 0:
+// they stay as the game has them.
+int body_clothes_fit(uint32_t model)
+{
+    const Played* const p = played(model);
+    if (!p)
+        return present_body_of(model);
+    return g_options.play_as_body && !p->leaving ? p->fit_body : 0;
+}
+
+// Whose clothes the notice of a run for the lead of `model` names
+std::string wearer_name(uint32_t model)
+{
+    const Played* const p = played(model);
+    return p ? p->name : is_lucia_model(model) ? "Lucia" : "Jason";
+}
+
 // The character's kits the lead wears: the face always, the body with play_as_body.
 std::vector<uint32_t> kits_of(const Played& p)
 {
@@ -728,11 +745,24 @@ uint32_t game_kit_of(uint32_t kit)
     return game ? game : kit;
 }
 
+// The head of another person a lead wears is the mod's own leftover when a character was played with it, when the lead's
+// own head is on as well (two were drawn at once), or while a character is played now (the look holds the lead's kits
+// then). Else another mod gave the lead this head: it stays, or the mod's next dressing would undo that look.
+bool is_leftover_head(uint32_t model, uint32_t head, const std::vector<uint32_t>& on_ped)
+{
+    return played(model) ||
+           std::any_of(g_known.begin(), g_known.end(),
+                       [&](const auto& known) { return has(known.second.face, head); }) ||
+           std::any_of(on_ped.begin(), on_ped.end(),
+                       [](uint32_t k) { return kit_category(game_kit_of(k)) == kLeadHeadCategory; });
+}
+
 size_t take_off_foreign_heads(uint32_t model, const std::vector<uint32_t>& on_ped, std::vector<uint32_t>& take_off)
 {
     size_t changed = 0;
     for (uint32_t k : on_ped)
-        if (is_foreign_head(game_kit_of(k)) && !has(take_off, k)) {
+        if (const uint32_t head = game_kit_of(k);
+            is_foreign_head(head) && !has(take_off, k) && is_leftover_head(model, head, on_ped)) {
             take_off.push_back(k);
             ++changed;
             log("play as: the lead of model %08X wore the head %08X of other people: it comes off", model, k);
@@ -919,7 +949,7 @@ bool redress_for_registered_copies(uint32_t model)
     if (!due_at || now < due_at || g_state != Dress::Idle || g_dressing.load() || shop_menu_open())
         return false;
     due_at = 0;
-    if (const Played* p = played(model); !p || !p->fit_body || p->leaving)
+    if (!body_clothes_fit(model))
         return false;
     if (now - window_from > kWindowMs) {
         window_from = now;
@@ -1121,10 +1151,11 @@ bool play_as_keep(EntityHandle lead, uint32_t model, EntityHandle character, uin
     log("play as: model %08X plays as %s (%016llX, person %08X): %zu face kits, %zu body kits%s, %zu controls, height "
         "factor %s",
         model, p.name.c_str(), static_cast<unsigned long long>(character_model), p.person, p.face.size(), p.body.size(),
-        p.fit_body == 3   ? " (big female body)"
-        : p.fit_body == 4 ? " (big male body)"
-        : p.fit_body      ? " (the lead's body type)"
-                          : " (a body clothes are not fitted to)",
+        p.fit_body == 3                      ? " (big female body)"
+        : p.fit_body == 4                    ? " (big male body)"
+        : p.fit_body == 7 || p.fit_body == 8 ? " (XXL body)"
+        : p.fit_body                         ? " (the lead's body type)"
+                                             : " (a body clothes are not fitted to)",
         p.controls.size(), p.has_size ? std::to_string(p.size + 1.0f).c_str() : "not read");
     find_pairs(p);
     remember(model, p);
@@ -1629,8 +1660,8 @@ int body_to_fit(uint32_t kit)
     const Played* const p = played(lead);
     if (p && p->leaving)
         return 0;
-    if (p && p->fit_body && g_options.play_as_body)
-        return p->fit_body;
+    if (const int body = body_clothes_fit(lead))
+        return body;
     const int rig = lead_rig_of(lead);
     return is_made_for_other_lead(kit, rig) ? rig : 0;
 }
@@ -1638,8 +1669,7 @@ int body_to_fit(uint32_t kit)
 // Whose clothes the notice of a run for this body names
 std::string wearer_of_body(int body)
 {
-    const Played* const p = body > 2 ? played(rack_lead_model()) : nullptr;
-    return p ? p->name : body == 1 ? "Lucia" : "Jason";
+    return body > 2 ? wearer_name(rack_lead_model()) : body == 1 ? "Lucia" : "Jason";
 }
 
 void fit_queued_garments()
@@ -1817,6 +1847,22 @@ void let_go_of_characters_before(uint32_t model)
     npc_outfits_hold_only(still);
 }
 
+// Nobody is played as: the clothes go with the body the lead has, whoever gave it. Those not fitted to it yet are, the
+// rest is drawn from the copies made before with the next look.
+void follow_present_body(EntityHandle ped, uint32_t model)
+{
+    if (played(model)) {
+        forget_present_body(model);
+        return;
+    }
+    if (g_state != Dress::Idle || g_dressing.load() || !note_present_body(ped, model))
+        return;
+    if (present_body_of(model))
+        g_fit_at = GetTickCount64();
+    g_clothes_anew = true;
+    ask_for_dressing("the lead has another body");
+}
+
 } // namespace
 
 void play_as_tick(EntityHandle ped, uint32_t model, bool loading)
@@ -1873,6 +1919,7 @@ void play_as_tick(EntityHandle ped, uint32_t model, bool loading)
         }
     }
     dress_when_kits_came(model);
+    follow_present_body(ped, model);
     // the game built a look of the lead with a garment not fitted to the big body yet (the wardrobe, a shop): it is
     // fitted once the lead wears it
     if (copies_take_body_copy_missing())
@@ -1881,28 +1928,27 @@ void play_as_tick(EntityHandle ped, uint32_t model, bool loading)
     // every garment fitted before asks for it once, in a run of its own
     static bool zones_asked = false;
     if (!zones_asked && !g_fit_at && g_state == Dress::Idle)
-        if (const Played* p = played(model);
-            p && p->fit_body && g_options.play_as_body && !p->leaving && !copies_body_zones_known(p->fit_body)) {
+        if (const int body = body_clothes_fit(model); body && !copies_body_zones_known(body)) {
             zones_asked = true;
             g_fit_at = GetTickCount64() + 2000;
         }
     if (g_fit_at && GetTickCount64() >= g_fit_at) {
         g_fit_at = 0;
-        if (const Played* p = played(model); p && p->fit_body && g_options.play_as_body && !p->leaving)
-            copies_fit_clothes_for_body(ped, p->fit_body, p->name);
+        if (const int body = body_clothes_fit(model))
+            copies_fit_clothes_for_body(ped, body, wearer_name(model));
     }
     fit_queued_garments();
     show_preview_with_new_copies();
     redress_in_fitted_pieces(ped, model);
     // new copies for the big body: the look is built anew so that it draws them
     if (g_state == Dress::Idle && !g_dressing.load() && !shop_menu_open() && copies_take_body_fit_ended() &&
-        played(model)) {
+        body_clothes_fit(model)) {
         g_clothes_anew = true;
-        ask_for_dressing("play as: clothes were fitted");
+        ask_for_dressing("clothes were fitted to the body");
     }
     if (redress_for_registered_copies(model)) {
         g_clothes_anew = true;
-        ask_for_dressing("play as: fitted clothes were registered");
+        ask_for_dressing("fitted clothes were registered");
     }
     if (!g_settle_at || GetTickCount64() < g_settle_at || body_table_still_built(ped))
         return;

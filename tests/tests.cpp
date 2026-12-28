@@ -114,6 +114,7 @@
 #include "shop/own_kit_calls.hpp"
 #include "styles/load_settle.hpp"
 #include "styles/look_over_ped.hpp"
+#include "styles/present_body.hpp"
 #include "styles/redress_turns.hpp"
 #include "styles/worn_look.hpp"
 #include "generated/play_as_people.hpp"
@@ -1175,6 +1176,49 @@ void a_shoe_booked_the_plain_way_keeps_its_model()
     CHECK(worn_in_way(all_parts(records), kPlain).model == kTemplate);
     CHECK(worn_in_way(all_parts(records), way_with_colour(records, kPlain)).model == kShoe);
     CHECK(way_with_colour(records, kRack) == kRack);
+}
+
+// Clothes go with the body a lead has, whoever gave it: another mod's body kit or its sliders
+void clothes_are_fitted_to_the_body_a_lead_has()
+{
+    constexpr uint32_t kOwnHead = 1, kOtherHead = 2;
+    const auto settled = [](PresentBody& body, BodySeen now) {
+        const bool at_once = body.note(now);
+        return !at_once && body.note(now);
+    };
+    PresentBody lucia(1);
+    CHECK(!settled(lucia, {5, kOwnHead, false})); // herself: her clothes stay as the game has them
+    CHECK(lucia.body() == 0 && lucia.marker() == 0);
+    CHECK(settled(lucia, {5, kOwnHead, true})); // sliders
+    CHECK(lucia.body() == 5 && lucia.marker() == kOwnHead);
+    CHECK(!settled(lucia, {5, kOwnHead, false})); // a new look sets some of them back: no second dressing
+    CHECK(lucia.body() == 5);
+    for (int mesh : {3, 7}) { // the big and the XXL body, in their own shape too
+        CHECK(settled(lucia, {mesh, kOtherHead, false}));
+        CHECK(lucia.body() == mesh && lucia.marker() == kOtherHead);
+    }
+    CHECK(settled(lucia, {5, kOwnHead, false})); // herself again
+    CHECK(lucia.body() == 0);
+    CHECK(!settled(lucia, {8, kOtherHead, true})); // a man's body: her clothes cannot be brought onto it
+    CHECK(!settled(lucia, {0, kOtherHead, true})); // a body no garment is known to fit
+    // read once only, while the ped is built: does not count
+    CHECK(!lucia.note({3, kOtherHead, false}) && !lucia.note({5, kOwnHead, false}) && lucia.body() == 0);
+    PresentBody jason(2);
+    CHECK(settled(jason, {8, kOwnHead, false}) && jason.body() == 8);
+}
+
+void a_moved_body_control_is_told_from_the_leads_own()
+{
+    std::vector<BodyControl> own;
+    for (const LeadShapeControl& c : kLeadShapeControls)
+        own.push_back({c.hash, c.jason});
+    CHECK(own.size() >= 50 && moved_shape_controls(own, 2) == 0);
+    std::vector<BodyControl> shaped = own;
+    shaped[3].value += 0.4f;
+    shaped[7].value -= 0.4f;
+    shaped[9].value += 0.02f;
+    shaped.push_back({0x12345678u, 1.0f}); // one the clothes brought
+    CHECK(moved_shape_controls(shaped, 2) == 2);
 }
 
 // Lucia came back from playing as someone 55 s after the look before had asked: the word must not be lost (issue 406)
@@ -5323,6 +5367,8 @@ int main()
     the_menu_window_belongs_to_the_game_on_wine();
     a_controller_counts_in_every_slot();
     a_skipped_version_is_not_asked_about_again();
+    clothes_are_fitted_to_the_body_a_lead_has();
+    a_moved_body_control_is_told_from_the_leads_own();
     std::printf("%d checks, %d failed\n", g_checks, g_failed);
     return g_failed;
 }

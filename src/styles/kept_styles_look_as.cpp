@@ -520,6 +520,8 @@ void body_request(EntityHandle player, uint32_t model, const std::vector<std::st
                                    : words[i] == "mb1" ? 4
                                    : words[i] == "fr1" ? 5
                                    : words[i] == "mr1" ? 6
+                                   : words[i] == "fo1" ? 7
+                                   : words[i] == "mo1" ? 8
                                                        : 0)
                                 : 0;
     };
@@ -563,7 +565,7 @@ void body_request(EntityHandle player, uint32_t model, const std::vector<std::st
         copies_set_lead_body(2, 0, 0);
         tell("body: no look draws body copies");
     } else {
-        tell("body: request not understood (fit fb1|mb1|fr1|mr1, kit <hex> fb1|mb1|fr1|mr1, off, wear|held <item hex> "
+        tell("body: request not understood (fit fb1|mb1|fr1|mr1|fo1|mo1, kit <hex> <body>, off, wear|held <item hex> "
              "...)");
     }
 }

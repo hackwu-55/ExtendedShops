@@ -134,12 +134,13 @@ bool copies_take_lead_fit_news();
 // body and clothes as drawn now, the name, the ped's list entry and the state of the copies. Goes once answered.
 void copies_tell_worn_kits();
 // The body a character's torso kit draws, which the lead's clothes are fitted to: 3 fb1 and 4 mb1 (the big bodies),
-// 5 fr1 and 6 mr1 (the lead's own body type, shaped by the character's body controls); 0 for any other kit.
+// 5 fr1 and 6 mr1 (the lead's own body type, shaped by the body controls), 7 fo1 and 8 mo1 (the XXL bodies); 0 for any
+// other kit.
 int copies_fit_body_of_kit(uint32_t kit);
 // True once after a run of copies_fit_clothes_for_body ended with new copies: the lead's look is to be built anew, so
 // that it draws them. Any thread.
 bool copies_take_body_fit_ended();
-// The map of the lead's body zones onto big body `body` (3 fb1, 4 mb1) is known: else the next fit run asks for it.
+// The map of the lead's body zones onto big body `body` (3 fb1, 4 mb1, 7 fo1, 8 mo1) is known: else the next fit run asks for it.
 bool copies_body_zones_known(int body);
 // The same flag for a shop that is open when the run ends: its preview is shown again. Any thread.
 // A run of copies_fit_*_for_body is going. Game thread.

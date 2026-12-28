@@ -94,8 +94,8 @@ constexpr uint8_t kFillKitObjectCode[] = {0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x
 constexpr size_t kRecordSize = 0x58, kPartSize = kKitPartSize; // a kit record and one of its parts (model at part +8)
 // An own kit's hash is the game kit's hash with these bits flipped, per body: whatever copy of the mod runs (a hot
 // reload) finds the game kit again from it without a list.
-constexpr uint32_t kOwnKitBits[kRigs] = {0,           0x9E3779B9u, 0x7F4A7C15u, 0x2545F491u, 0x6C8E9CF5u,
-                                         0x5BD1E995u, 0x1B873593u, 0x38B34AE5u, 0x4CF5AD43u, 0x52DCE729u};
+constexpr uint32_t kOwnKitBits[kRigs] = {0,           0x9E3779B9u, 0x7F4A7C15u, 0x2545F491u, 0x6C8E9CF5u, 0x5BD1E995u,
+                                         0x1B873593u, 0x94D049BBu, 0xA0761D65u, 0x38B34AE5u, 0x4CF5AD43u, 0x52DCE729u};
 
 using AssetSearch = uint64_t* (*)(uint64_t, uint32_t, void*); // hash, groups, table
 using ModelData = uint8_t* (*)(uint64_t, uint32_t);
@@ -294,6 +294,7 @@ struct OwnKit {
     uint8_t* own = nullptr; // lasting; nullptr: the kit draws no ready copy for this body
     bool waiting = false;   // it has copies that are not registered yet
 };
+static_assert(kMostOwnKits == kRigs, "one own kit per rig and the name of a style left out");
 SafeMutex g_own_mutex;
 std::unordered_map<uint64_t, OwnKit> g_own;         // store << 40 | rig << 32 | kit
 std::unordered_map<uint32_t, uint32_t> g_own_names; // own kit -> game kit (this copy of the mod made it)
@@ -2102,7 +2103,7 @@ int copy_rig_in_look(const CopyList& list, uint32_t store, uint32_t kit)
         note_kit_waiting(kit, rig);
         return t_look_rig;
     }
-    if (base_rig(t_look_rig) != 1 || t_look_rig == 3 || !are_thigh_high_boots(store, kit))
+    if (base_rig(t_look_rig) != 1 || is_other_mesh_rig(t_look_rig) || !are_thigh_high_boots(store, kit))
         return t_look_rig;
     want_copies_quietly(kit, kOverTightRig, kRigs - 1);
     int shaft = -1;
@@ -2702,6 +2703,15 @@ bool has_body_copy(uint32_t game, int body)
            std::any_of(models.begin(), models.end(), [&](uint64_t m) { return list->copy_rig(m, body) == body; });
 }
 
+// Whether a look names the game's kit `game` as the own kit of a body with another mesh than the leads'
+bool is_name_for_other_mesh(uint32_t drawn, uint32_t game)
+{
+    for (int rig = 3; is_character_rig(rig); ++rig)
+        if (is_other_mesh_rig(rig) && drawn == own_kit_hash(game, rig))
+            return true;
+    return false;
+}
+
 } // namespace
 
 bool copies_lead_wears_unfitted(int lead_rig, uint64_t ped_lo, uint64_t ped_hi)
@@ -2727,7 +2737,7 @@ size_t copies_ask_clothes_anew(uint32_t coll, int lead_rig, uint64_t ped_lo, uin
     for (uint32_t drawn : kits) {
         const uint32_t own_of = copies_game_kit_of(drawn);
         const uint32_t game = own_of ? own_of : drawn;
-        const bool big_name = drawn != game && (drawn == own_kit_hash(game, 3) || drawn == own_kit_hash(game, 4));
+        const bool big_name = is_name_for_other_mesh(drawn, game);
         uint32_t name = 0; // each of the names is asked as the game's kit
         if (bool character = false; lead_alias_of(game, &character)) {
             // The lead's face and body: never the game's name while a character is played, it draws the lead for a
