@@ -1122,7 +1122,9 @@ struct NpcDressJob {
     // kit put on taken out of the copy on purpose, and for a job that puts lost kits back, those kits
     std::vector<uint32_t> before, taken_on_purpose, put_back;
 };
-uint32_t entity_model(const vise::Host& host, EntityHandle e); // ENTITY::GET_ENTITY_MODEL
+// ENTITY::GET_ENTITY_MODEL; a model that stands in for a lead (game/stand_in_model.hpp) is given as that lead's
+uint32_t entity_model(const vise::Host& host, EntityHandle e);
+uint32_t own_entity_model(const vise::Host& host, EntityHandle e); // the model itself
 // The kept styles the player does not wear right now (none when all are on or it cannot be told). Script thread.
 std::vector<uint32_t> missing_kept_styles(EntityHandle ped, uint32_t model);
 // Why bought styles left the look (kept_styles_look_loss.cpp): an event to explain, the baseline forgotten at a

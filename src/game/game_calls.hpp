@@ -75,6 +75,7 @@ bool insert_kit(uint32_t coll, uint32_t kit); // MISC::_INSERT_OUTFIT_COLLECTION
 // The same with the kit's variant tag in place of kKitRefTag (a garment's wear style: knotted, open ...).
 bool insert_kit_with_tag(uint32_t coll, uint32_t kit, uint32_t tag);
 bool remove_collection_item(uint32_t coll, uint32_t item); // MISC::_REMOVE_OUTFIT_COLLECTION_ITEM
+uint32_t played_character(); // PLAYER::_GET_PLAYER_CHARACTER_HASH, 0 when it cannot be told
 // The outfit collection the game stores the player character's look in (PERSCHAR), 0 when it cannot be told.
 // `character` and `outfit` get the character's and the active outfit's hash.
 uint32_t stored_outfit_of_player(uint32_t* character = nullptr, uint32_t* outfit = nullptr);

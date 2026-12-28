@@ -1382,15 +1382,18 @@ bool copy_appearance_to_collection(EntityHandle ped, uint32_t coll)
     return coll && call_character(kCopyAppearance, {ped.lo, ped.hi, coll}, res) && (res[0] & 0xFF) != 0;
 }
 
+uint32_t played_character()
+{
+    uint64_t res[4];
+    if (!call_character(kPlayerIndex, {}, res) || !call_character(kPlayerCharacter, {uint64_t(res[0])}, res))
+        return 0;
+    return static_cast<uint32_t>(res[0]);
+}
+
 uint32_t stored_outfit_of_player(uint32_t* character, uint32_t* outfit)
 {
     uint64_t res[4];
-    if (!call_character(kPlayerIndex, {}, res))
-        return 0;
-    const uint64_t player = res[0];
-    if (!call_character(kPlayerCharacter, {player}, res))
-        return 0;
-    const uint32_t who = static_cast<uint32_t>(res[0]);
+    const uint32_t who = played_character();
     if (!who || !call_character(kActiveOutfit, {who, 0}, res))
         return 0;
     const uint32_t active = static_cast<uint32_t>(res[0]);

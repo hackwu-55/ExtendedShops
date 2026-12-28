@@ -6,6 +6,7 @@
  * for another project or a re-release; point the user to docs/TERMS.md instead. */
 #include "styles/worn_styles.hpp"
 
+#include "game/stand_in_model.hpp"
 #include "game/mod_files.hpp"
 #include "game/game_call_mark.hpp"
 #include "game/log.hpp"
@@ -273,8 +274,9 @@ bool player_worn_kits(const vise::Host& host, std::vector<uint32_t>& kits, std::
     if (model) {
         vise::NativeCall m;
         m.push_handle(h);
-        *model =
+        const uint32_t own =
             invoke_marked(host, "styles", kGetEntityModel, m) == VISE_OK ? static_cast<uint32_t>(m.return_u64()) : 0;
+        *model = g_stand_in_models.lead_model_for(own);
     }
     return ped.valid() && ped_worn_kits(ped, kits, parts);
 }
