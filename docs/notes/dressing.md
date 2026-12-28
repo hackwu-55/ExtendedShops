@@ -567,6 +567,19 @@ before that build.
 - `tools/play_as_walk_styles.txt` holds what was read, `styles/walk_styles.cpp` answers for a character. Test:
   [walk style test](../walk-style-test.md).
 
+## What keeps hair off the body (2026-12-28, from the game files; not tried in the game yet)
+
+- Strands collide with invisible capsules on the bones: `haircollisions_<body>_<part>`, type 88, in the pack of the
+  strands. `fr1` has body, head, shoulder and collars, `fb1` only shoulder and lower body, `mb1` a body, `mo1` a shoulder,
+  `fo1` only a head. The `fb1` shoulder is up to 1 cm thicker than the `fr1` one.
+- `characters_secondary_motion_asset_map` gives each model its parts (the list in the model data object). 164 hoods, hats,
+  masks and one wig name a shape there, always in the second group (header >> 3). The shapes of the bodies are named by
+  nothing that was searched: which code picks them is unknown.
+- On a lead playing as somebody of a big or XXL body the game's long hair (`59A05B59`, `E5B081A3`) goes through the nape
+  and back. esconvert fits strands to the head alone. Test: [hair shape test](../hair-shape-test.md).
+- `metapeds.zmt` +0x168 has one value per body type (`fr1` `C2025E07`, `fb1` `786252E4`, `fo1` `B7D91B9E`, `mr1`
+  `58EEB7E9`, `mb1` `6332E5B5`, `mo1` `4B269021`), +0x16C the bounds by sex. What the first one names is unknown.
+
 ## The crowd as Play-as characters (2026-12-27, from the game files; tried in the game 2026-12-28)
 
 - `tools/gen_play_as_crowd.py` lists the 1962 named human models that are not story characters of the other list, from
