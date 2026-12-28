@@ -13,13 +13,22 @@
 
 #include <windows.h>
 
+#include <algorithm>
 #include <cstdio>
 #include <cstring>
 #include <filesystem>
+#include <iterator>
 #include <unordered_set>
 #include <vector>
 
 namespace extshops {
+
+bool is_face_piece_model(const std::string& name)
+{
+    constexpr const char* kStarts[] = {"beard", "brows", "lashes", "teethaccsgrills", "piercing"};
+    return std::any_of(std::begin(kStarts), std::end(kStarts),
+                       [&](const char* start) { return name.starts_with(start); });
+}
 
 bool named_mutex_exists(const wchar_t* name)
 {

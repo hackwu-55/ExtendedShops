@@ -80,6 +80,9 @@ impl<'a> Res<'a> {
 type M4 = [[f64; 4]; 4];
 /// Strand parts of a hair style: "<name without _full><suffix>", type 88 resources (SecMotionStore, version 0x6A).
 const HAIR_SUFFIXES: &str = include_str!("hair_suffixes.txt");
+/// The game's head models (close-up variant: "+hi"). A head kit names its character's by the hash of the name, the
+/// archives list their files by another hash of it, so the names themselves are needed.
+const HEAD_MODELS: &str = include_str!("head_models.txt");
 const HEAD_BONE: u32 = 0x34C5_3E77; // SKEL_Head
 
 // Provenance. This tool is one of a kind and under PolyForm Strict: the binary and its output carry where they
@@ -190,7 +193,7 @@ fn is_footwear(model: &str) -> bool {
 
 // Raised with every change of what the converter writes (the mod and the copies' names follow it). What changed
 // when is in the commits.
-const CONVERTER_BUILD: u32 = 1321;
+const CONVERTER_BUILD: u32 = 1323;
 // 1.2.2-dev.2091 (fit styles on demand, nobody waits at the start): a full run stops while the player is in a
 // shop menu or when the mod wants a style fitted while the strand pass runs, with this exit code; started again it goes
 // on where it stopped (journal, convert_running.txt). Meanwhile short runs fit the styles the player wears or looks at.
@@ -751,7 +754,40 @@ fn retarget(
     ))
 }
 
-/// The shared base head skinned with a played face's bones (face.rs): the head as that face shapes it.
+/// The head model whose name has this hash (a head kit's property 4BFD27DD).
+fn head_model_name(hash: u32) -> Option<&'static str> {
+    HEAD_MODELS.lines().find(|n| copies::joaat(n) == hash)
+}
+
+/// The played character's own head model (--face-head, the hash of its name): the shape the game draws. None when the
+/// model is not known, not readable or of another layout than the lead's head; the reason is in the log then.
+fn own_head_model(
+    hash: &str,
+    lead: &field::Head,
+    read: &dyn Fn(&str) -> Result<field::Head>,
+) -> Option<field::Head> {
+    let Some(name) = u32::from_str_radix(hash, 16).ok().and_then(head_model_name) else {
+        eprintln!("played face: head model {hash} is not in the list of head models");
+        return None;
+    };
+    match read(&format!("{name}+hi")) {
+        Ok(head) if head.pairs_with(lead) => {
+            eprintln!("played face: fitted to the character's own head model {name}");
+            Some(head)
+        }
+        Ok(_) => {
+            eprintln!("played face: head model {name} has another layout than the lead's");
+            None
+        }
+        Err(e) => {
+            eprintln!("played face: head model {name} not readable: {e:#}");
+            None
+        }
+    }
+}
+
+/// The shared base head skinned with a played face's bones (face.rs): the head as that face shapes it. Only the ears,
+/// jaw and neck follow bones of their own; the face's front hangs on the head bone and keeps the base head's shape.
 fn skinned_base_head(
     base: &[u8],
     virt: usize,
@@ -1363,7 +1399,7 @@ fn rig_of_body(body: u8) -> u8 {
 /// Whether a line of converted.txt lists a file of this model (not of its strand parts) for this body
 fn is_model_line_of(line: &str, model: u64, rig: u8) -> bool {
     let w: Vec<&str> = line.split_whitespace().collect();
-    matches!(w.first(), Some(&"replace" | &"copy"))
+    matches!(w.first(), Some(&"replace" | &"copy" | &"copyo"))
         && w.get(1).and_then(|h| u64::from_str_radix(h, 16).ok()) == Some(model)
         && w.len() >= 4
         && w[w.len() - 2].parse::<u8>() == Ok(rig)
@@ -2938,33 +2974,37 @@ fn run() -> Result<()> {
             let fbase = h("head_fr1_base_000_m_full+hi")?;
             let mut lucia = h("player_story000_00_head_fr1_lat_000_m+hi")?;
             let mut jason = h("player_story000_01_head_mr1_cau_000_m+hi")?;
-            // --face <played face> --face-own <the lead's own face> (1.2.2-dev.742, used by the mod since dev.981): the played lead's head
-            // takes the change that face makes to the shared base head, so styles fit a face another mod gave the lead
+            // --face <played face> --face-own <the lead's own face> --face-head <hash of the character's head model>
+            // (used by the mod since dev.981): a lead that wears another character's head gets that character's own head
+            // model as its head. Without one (a head kit that names none) the lead's head takes the change that the
+            // face's bones make to the shared base head.
             if let (Some(face_file), Some(own)) = (arg(&args, "--face"), arg(&args, "--face-own")) {
                 let male_face = std::fs::read_to_string(&face_file)?
                     .lines()
                     .next()
                     .unwrap_or("")
                     .contains("model 1545B75D");
-                let (name, skel) = if male_face {
-                    ("head_mr1_base_000_m_full+hi", &male)
+                let lead = if male_face { &mut jason } else { &mut lucia };
+                let named = arg(&args, "--face-head").and_then(|m| own_head_model(&m, lead, &h));
+                if let Some(head) = named {
+                    *lead = head;
                 } else {
-                    ("head_fr1_base_000_m_full+hi", &female)
-                };
-                let (d, v) = read(name)?;
-                let (now, before) = (
-                    skinned_base_head(&d, v, skel, &face_file)?,
-                    skinned_base_head(&d, v, skel, &own)?,
-                );
-                if male_face {
-                    jason = jason.moved(&before, &now);
-                } else {
-                    lucia = lucia.moved(&before, &now);
+                    let (name, skel) = if male_face {
+                        ("head_mr1_base_000_m_full+hi", &male)
+                    } else {
+                        ("head_fr1_base_000_m_full+hi", &female)
+                    };
+                    let (d, v) = read(name)?;
+                    let (now, before) = (
+                        skinned_base_head(&d, v, skel, &face_file)?,
+                        skinned_base_head(&d, v, skel, &own)?,
+                    );
+                    *lead = lead.moved(&before, &now);
+                    eprintln!(
+                        "played face {face_file}: {}'s head moved by its bones",
+                        if male_face { "Jason" } else { "Lucia" }
+                    );
                 }
-                eprintln!(
-                    "played face {face_file}: {}'s head moved by it",
-                    if male_face { "Jason" } else { "Lucia" }
-                );
             }
             let t1 = head_move(&male, &female);
             let t2 = head_move(&female, &male);
@@ -3087,6 +3127,9 @@ fn run() -> Result<()> {
         arg(&args, "--face")
             .map(|f| format!(" face={f}"))
             .unwrap_or_default()
+            + &arg(&args, "--face-head")
+                .map(|m| format!(" head={m}"))
+                .unwrap_or_default()
             + &arg(&args, "--rig")
                 .map(|r| format!(" rig={r}"))
                 .unwrap_or_default()
@@ -4284,6 +4327,23 @@ fn run() -> Result<()> {
 #[cfg(test)]
 mod name_tests {
     use super::*;
+
+    #[test]
+    fn a_head_kits_property_names_the_head_model() {
+        // the leads' own head kits name the very models the leads' styles are fitted to
+        let named = |name: &str| head_model_name(copies::joaat(name));
+        for name in [
+            "player_story000_00_head_fr1_lat_000_m",
+            "player_story000_01_head_mr1_cau_000_m",
+            "cs_cal_head_mr1_cau_000_m_full",
+        ] {
+            assert_eq!(named(name), Some(name));
+        }
+        assert_eq!(head_model_name(0), None);
+        let hashes: std::collections::HashSet<u32> =
+            HEAD_MODELS.lines().map(copies::joaat).collect();
+        assert_eq!(hashes.len(), HEAD_MODELS.lines().count());
+    }
 
     #[test]
     fn a_name_is_found_behind_letters_of_the_data_before_it() {

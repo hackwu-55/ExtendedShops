@@ -146,6 +146,27 @@ Garments stand_ins_of(const Garments& going_on, const Garments& still_missing, c
     return out;
 }
 
+Garments kept_off_by_whole_pieces(const Garments& coming, const Garments& on)
+{
+    const auto gives_way = [&](uint32_t kit) {
+        return !has(coming, kit) && std::any_of(coming.begin(), coming.end(),
+                                                [&](uint32_t piece) { return takes_the_place_of(kit, piece); });
+    };
+    uint8_t dressed = 0; // once `coming` is on
+    for (uint32_t kit : coming)
+        dressed |= garment_regions(kit);
+    for (uint32_t kit : on)
+        if (!gives_way(kit))
+            dressed |= garment_regions(kit);
+    Garments out;
+    std::copy_if(coming.begin(), coming.end(), std::back_inserter(out), [&](uint32_t piece) {
+        return std::any_of(on.begin(), on.end(), [&](uint32_t kit) {
+            return gives_way(kit) && takes_the_place_of(kit, piece) && (garment_regions(kit) & ~dressed);
+        });
+    });
+    return out;
+}
+
 Garments put_on_where_bare(const Garments& record, const Garments& still_missing, const Garments& on)
 {
     Garments out;

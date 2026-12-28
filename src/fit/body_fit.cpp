@@ -738,6 +738,21 @@ bool needs_fitted_copy(uint64_t model, int rig)
     return convert_body_needing_copy(model) == rig && !copies_has_copy(model, 4, rig) &&
            !stand_in_model(model, rig, false, true);
 }
+// Fitted as needed to a face another mod gave the lead (`face`: face_sets_worn_state), this model is still in the shape
+// of the lead's own face. A piece made for the lead's own body never got a copy before: a lip piercing lay under the
+// skin of Protagonist Swap's Vicki (2026-12-28 09:43:21).
+bool needs_face_copy(uint64_t model, int rig, int face)
+{
+    const bool in_own_shape = copies_has_copy(model, 4, rig) || copies_has_own_face_copy(model, rig) ||
+                              (face == 2 && convert_is_own_face_piece(model, rig));
+    return face && in_own_shape && !copies_copy_is_from_face_set(model, rig);
+}
+// A beard, brow or lash made for the lead's own body and not fitted to the lead's own head yet: made for the base head,
+// it sits up to 8 mm off at the lips. Piercings of that body sit right on the lead already, the converter leaves them.
+bool needs_own_face_copy(uint64_t model, int rig, int face)
+{
+    return !face && convert_is_fitted_to_own_face(model, rig) && !copies_has_own_face_copy(model, rig);
+}
 // The model is fitted, but strand parts of it are not
 bool lacks_strand_parts(uint64_t model, int rig)
 {
@@ -755,9 +770,9 @@ KitFit body_fit_kit_fit(uint32_t kit)
         return KitFit::Unknown;
     const int face = face_sets_worn_state(rig);
     for (uint64_t m : models) {
-        if (needs_fitted_copy(m, rig) || lacks_strand_parts(m, rig))
+        if (needs_fitted_copy(m, rig) || lacks_strand_parts(m, rig) || needs_own_face_copy(m, rig, face))
             return KitFit::NotForBody;
-        if (face && copies_has_copy(m, 4, rig) && !copies_copy_is_from_face_set(m, rig))
+        if (needs_face_copy(m, rig, face))
             return KitFit::NotForFace;
     }
     return KitFit::Fits;
@@ -780,10 +795,11 @@ std::vector<uint64_t> body_fit_unfitted_models(uint32_t kit)
     std::vector<uint64_t> out;
     const int rig = played_rig_now();
     // a face whose set is fitted as needed takes them (below): fitted once, to that face, by one run
-    if (!rig || face_sets_worn_state(rig) == 2)
+    const int face = rig ? face_sets_worn_state(rig) : 0;
+    if (!rig || face == 2)
         return out;
     for (uint64_t m : body_fit_kit_models(kit))
-        if (needs_fitted_copy(m, rig) || lacks_strand_parts(m, rig))
+        if (needs_fitted_copy(m, rig) || lacks_strand_parts(m, rig) || needs_own_face_copy(m, rig, face))
             out.push_back(m);
     return out;
 }
@@ -797,8 +813,7 @@ std::vector<uint64_t> body_fit_unfitted_face_models(uint32_t kit)
     // 12-19 (Cal at the barber): a style not fitted to the body yet goes straight to the face's set too; a run of
     // the normal set first kept the face's run waiting while short runs followed one another in the shop
     for (uint64_t m : body_fit_kit_models(kit))
-        if (needs_fitted_copy(m, rig) || lacks_strand_parts(m, rig) ||
-            (copies_has_copy(m, 4, rig) && !copies_copy_is_from_face_set(m, rig)))
+        if (needs_fitted_copy(m, rig) || lacks_strand_parts(m, rig) || needs_face_copy(m, rig, 2))
             out.push_back(m);
     return out;
 }

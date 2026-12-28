@@ -24,6 +24,7 @@ namespace {
 namespace fs = std::filesystem;
 
 constexpr const wchar_t* kLookedAtMark = L"placed_right.txt"; // in the set's folder
+constexpr const wchar_t* kContentMark = L"fitted_to.txt";     // in the set's folder
 constexpr size_t kMostFilesOfASet = 600;                      // spread over the set: a run fits hundreds at a time
 
 template <typename T>
@@ -82,6 +83,29 @@ void mark_looked_at(const fs::path& set)
     }
 }
 
+std::string content_of(const fs::path& set)
+{
+    const std::vector<uint8_t> data = bytes_of(set / kContentMark);
+    return std::string(data.begin(), data.end());
+}
+
+// The folders of the sets `wanted` says yes to, those named in `first` at the front
+template <typename Wanted>
+std::vector<fs::path> face_sets_in(const std::wstring& faces_dir, const std::vector<std::wstring>& first, Wanted wanted)
+{
+    std::vector<fs::path> sets;
+    std::error_code ec;
+    for (auto it = fs::directory_iterator(faces_dir, ec); !ec && it != fs::directory_iterator(); it.increment(ec)) {
+        std::error_code not_there;
+        if (it->is_directory(not_there) && wanted(it->path()))
+            sets.push_back(it->path());
+    }
+    std::stable_partition(sets.begin(), sets.end(), [&](const fs::path& set) {
+        return std::find(first.begin(), first.end(), set.filename().wstring()) != first.end();
+    });
+    return sets;
+}
+
 } // namespace
 
 bool head_is_posed(const float* rotation)
@@ -130,15 +154,9 @@ bool strands_lie_far_off(const std::vector<uint8_t>& file)
 void drop_misplaced_face_sets(const std::wstring& faces_dir, const std::vector<std::wstring>& first, uint32_t most_ms,
                               const std::function<void(const std::string&)>& log)
 {
-    std::vector<fs::path> sets;
-    std::error_code ec;
-    for (auto it = fs::directory_iterator(faces_dir, ec); !ec && it != fs::directory_iterator(); it.increment(ec)) {
+    const std::vector<fs::path> sets = face_sets_in(faces_dir, first, [](const fs::path& set) {
         std::error_code not_there;
-        if (it->is_directory(not_there) && !fs::exists(it->path() / kLookedAtMark, not_there))
-            sets.push_back(it->path());
-    }
-    std::stable_partition(sets.begin(), sets.end(), [&](const fs::path& set) {
-        return std::find(first.begin(), first.end(), set.filename().wstring()) != first.end();
+        return !fs::exists(set / kLookedAtMark, not_there);
     });
     const uint64_t start = GetTickCount64();
     size_t looked = 0;
@@ -162,6 +180,35 @@ void drop_misplaced_face_sets(const std::wstring& faces_dir, const std::vector<s
     if (!sets.empty())
         log(std::to_string(looked) + " of " + std::to_string(sets.size()) +
             " face sets looked at for misplaced hair in " + std::to_string(GetTickCount64() - start) + " ms");
+}
+
+void mark_face_set_content(const std::wstring& set_dir, const std::string& content)
+{
+    if (FILE* f = _wfopen((fs::path(set_dir) / kContentMark).c_str(), L"wb")) {
+        std::fwrite(content.data(), 1, content.size(), f);
+        std::fclose(f);
+    }
+}
+
+void drop_older_face_sets(const std::wstring& faces_dir, const std::string& content,
+                          const std::vector<std::wstring>& first, uint32_t most_ms,
+                          const std::function<void(const std::string&)>& log)
+{
+    const std::vector<fs::path> sets =
+        face_sets_in(faces_dir, first, [&](const fs::path& set) { return content_of(set) != content; });
+    const uint64_t start = GetTickCount64();
+    size_t gone = 0, failed = 0;
+    for (const fs::path& set : sets) {
+        if (GetTickCount64() - start > most_ms)
+            break;
+        std::error_code not_deleted;
+        fs::remove_all(set, not_deleted);
+        ++(not_deleted ? failed : gone);
+    }
+    if (!sets.empty())
+        log(std::to_string(gone) + " of " + std::to_string(sets.size()) +
+            " face sets fitted by an older version deleted in " + std::to_string(GetTickCount64() - start) + " ms (" +
+            std::to_string(failed) + " could not be), their styles are fitted anew when they are worn");
 }
 
 } // namespace extshops

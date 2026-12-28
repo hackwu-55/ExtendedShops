@@ -1424,16 +1424,17 @@ wieder verwendet.
 
 ### Einrichten
 
-Im F5-Menü von Protagonist Swap, unter der Figur:
+Öffne das Menü von Protagonist Swap mit **Bild auf** (in älteren Versionen **F5**) und stelle unter der Figur ein:
 
-1. **Body** auf **Lucia's own** (oder Jason's own) stellen. Mit **Body: theirs** umgeht Protagonist Swap den
-   Kleiderschrank, den Friseur und die Shops des Spiels. Du kannst dort dann nichts kaufen oder ansehen.
+1. **Own body** auf **Off** stellen. In älteren Versionen stattdessen **Body** auf **Lucia's own** (oder Jason's own).
+   Mit **Own body: On** (früher **Body: theirs**) umgeht Protagonist Swap den Kleiderschrank, den Friseur und die Shops
+   des Spiels: Was du dort kaufst, ist an der Figur nicht zu sehen.
 2. **Wardrobe** auf **On** stellen. Mit **Off** behält Protagonist Swap sein eigenes Outfit an, und die Shops zeigen
    keine Vorschau.
 3. Speichere und lade diesen Spielstand unter **Spiel laden**. Nutze nicht „Fortsetzen“, weil das den Autosave lädt.
    Kleiderschrank und Shops funktionieren für die neue Figur erst nach diesem Schritt. Wiederhole ihn, wenn du eine
-   andere Figur wählst oder Body änderst. Laut Protagonist Swap ist er ab dessen Version 3.0 nur noch nach einer
-   Änderung von Body nötig.
+   andere Figur wählst oder Own body änderst. Laut Protagonist Swap ist er ab dessen Version 3.0 nur noch nach einer
+   Änderung von Own body nötig.
 
 ### Was mit deinen Styles passiert
 
@@ -1451,7 +1452,7 @@ ein anderes Gesicht, [passt ExtendedShops die Styles daran an](#passend-für-dei
 
 Diese Probleme verursacht Protagonist Swap, nicht ExtendedShops:
 
-- Wählst du im F5-Menü schnell hintereinander Figuren, kann das Spiel abstürzen. Warte nach jeder Wahl etwa eine Sekunde.
+- Wählst du in seinem Menü schnell hintereinander Figuren, kann das Spiel abstürzen. Warte nach jeder Wahl etwa eine Sekunde.
 - Bei einigen Figuren, zum Beispiel Raul, zeigen die Vorschauen im Tattoostudio keine gekauften Styles und Grillz.
 
 <a name="mandys-relove"></a>
