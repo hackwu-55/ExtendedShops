@@ -85,7 +85,8 @@ uint32_t stored_outfit_of(uint32_t character, uint32_t* outfit = nullptr);
 uint32_t stored_outfit_in(uint32_t character, uint32_t outfit);
 // MISC::_GET_ELEMENTS_OF_OUTFIT: `list` gets the script's array object of the collection's entries, nullptr when it
 // has none. False: the call is missing.
-bool elements_of_collection(uint32_t coll, const void*& list);
+// `with_appearance` lists hair, make-up and the like too, which the game else leaves out.
+bool elements_of_collection(uint32_t coll, const void*& list, bool with_appearance = false);
 bool insert_collection_entry(uint32_t coll, uint64_t entry); // key and tag as such a list holds them
 // MISC::_COPY_OUTFIT_COLLECTION_TO_PERSCHAR_OUTFIT: what the game's scripts do after a look changed.
 bool copy_collection_to_stored_outfit(uint32_t character, uint32_t coll, uint32_t outfit);

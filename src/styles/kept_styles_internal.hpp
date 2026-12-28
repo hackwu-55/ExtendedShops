@@ -336,7 +336,7 @@ std::vector<uint32_t> garments_worn_another_way(EntityHandle ped, uint32_t model
 // insert_kit for a kit of the lead's look: a garment goes in the way it was worn, else the way the stores put it on.
 bool insert_as_worn(uint32_t coll, uint32_t model, uint32_t kit);
 // What a look holds, as the game lists it (kit, its way of wearing in the high half). Empty: not readable.
-std::vector<uint64_t> entries_of_look(uint32_t coll);
+std::vector<uint64_t> entries_of_look(uint32_t coll, bool with_appearance = false);
 uint32_t kit_of_entry(uint64_t entry); // the game's kit, for one of the mod's own copies too
 // kept_styles_picked_garments.cpp: what the player picked in the item wheel has to be on afterwards.
 void note_picked_look(const char* native, uint32_t coll); // a look, not the mod's, is put on the player

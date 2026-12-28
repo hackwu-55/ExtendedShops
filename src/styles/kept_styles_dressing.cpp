@@ -20,6 +20,7 @@
 #include "shop/saved_outfits.hpp"
 #include "shop/npc_garments.hpp"
 #include "shop/style_copies.hpp"
+#include "styles/stored_appearance.hpp"
 #include "styles/worn_look.hpp"
 
 namespace extshops {
@@ -562,6 +563,60 @@ void store_look_refused_before()
         store_look_soon(g_player_model.load(std::memory_order_relaxed));
 }
 
+namespace {
+
+// Whether a look holds only one of the two.
+bool styles_of_one_place(uint32_t a, uint32_t b)
+{
+    if (const uint32_t category = kit_category(a); category == kHairKitCategory && category == kit_category(b))
+        return true;
+    AppearanceItem one{}, other{};
+    return describe(a, one) && describe(b, other) && one.group == other.group && one.group != StyleGroup::Tattoos &&
+           one.group != StyleGroup::Piercings && place_page(one) == place_page(other);
+}
+
+std::vector<uint64_t> appearance_worn(EntityHandle ped)
+{
+    std::vector<uint64_t> worn;
+    const uint32_t coll = request_outfit_collection();
+    if (!coll)
+        return worn;
+    const bool was_dressing = g_dressing.exchange(true); // else the copy counts as a shop's preview
+    if (copy_appearance_to_collection(ped, coll))
+        worn = entries_of_look(coll, true);
+    g_dressing = was_dressing;
+    release_outfit_collection(coll);
+    for (uint64_t& entry : worn)
+        entry = (entry & ~uint64_t(0xFFFFFFFFu)) | kit_of_entry(entry);
+    return worn;
+}
+
+void put_worn_styles_into_stored_appearance(EntityHandle ped, uint32_t model, uint32_t character)
+{
+    const uint32_t stored = stored_outfit_in(character, kAppearanceOutfit);
+    const std::vector<uint64_t> in_it = stored ? entries_of_look(stored, true) : std::vector<uint64_t>{};
+    if (in_it.empty())
+        return; // the game's scripts copy the ped then
+    const std::vector<uint32_t> kept = kept_styles_of_model(model);
+    const auto is_kept = [&](uint32_t kit) {
+        return std::find(kept.begin(), kept.end(), kit) != kept.end() && !is_put_on_over_appearance(kit);
+    };
+    const StoredAppearanceChange change =
+        stored_appearance_change(appearance_worn(ped), in_it, is_kept, styles_of_one_place);
+    if (change.put_in.empty() && change.take_out.empty())
+        return;
+    const OwnOutfitCalls own;
+    for (const uint32_t kit : change.take_out)
+        remove_collection_item(stored, kit);
+    std::vector<uint32_t> put, refused;
+    for (const uint64_t entry : change.put_in)
+        (insert_collection_entry(stored, entry) ? put : refused).push_back(static_cast<uint32_t>(entry));
+    log("stored appearance of character %08X: bought styles put in: %s; taken out for them: %s; refused: %s", character,
+        keys_text(put).c_str(), keys_text(change.take_out).c_str(), keys_text(refused).c_str());
+}
+
+} // namespace
+
 void store_players_look(EntityHandle ped, uint32_t model)
 {
     if (tied_hair_blocks_store(ped, model))
@@ -577,12 +632,6 @@ void store_players_look(EntityHandle ped, uint32_t model)
         log("stored outfit: not written, the player's look holds no head kit now");
         return;
     }
-    // A face another mod gave the lead (Modmee) must not become the lead's stored look: that mod's way back to the
-    // own face reads it from the game, and the save keeps it (12-17, Jason stuck in another face)
-    if (const uint32_t head = worn_head_kit(ped); head && head != own_head_of(lead_of_model(model))) {
-        log("stored outfit: not written while the lead wears another face (head kit %08X)", head);
-        return;
-    }
     uint32_t who = 0, outfit = 0;
     const uint32_t stored = stored_outfit_of_player(&who, &outfit);
     if (model != g_store_model || !stored) {
@@ -596,6 +645,15 @@ void store_players_look(EntityHandle ped, uint32_t model)
         log("stored outfit: not written, the game names character %08X (%s) as played while the player's ped is model "
             "%08X",
             who, lead_name(played), model);
+        return;
+    }
+    // A face another mod gave the lead (Modmee) must not become the lead's stored look: that mod's way back to the
+    // own face reads it from the game, and the save keeps it (12-17, Jason stuck in another face)
+    if (const uint32_t head = worn_head_kit(ped); head && head != own_head_of(lead_of_model(model))) {
+        log("stored outfit: not written while the lead wears another face (head kit %08X), its bought styles alone go "
+            "into the stored appearance",
+            head);
+        put_worn_styles_into_stored_appearance(ped, model, who);
         return;
     }
     const bool was_dressing = g_dressing.exchange(true);

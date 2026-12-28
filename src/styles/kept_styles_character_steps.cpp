@@ -1511,7 +1511,7 @@ void dev_log_stored_hair()
     const uint32_t coll = who ? stored_outfit_in(who, kAppearanceOutfit) : 0;
     if (!coll)
         return;
-    const std::vector<uint64_t> entries = entries_of_look(coll);
+    const std::vector<uint64_t> entries = entries_of_look(coll, true);
     std::vector<uint32_t> hair;
     for (const uint64_t entry : entries)
         if (kit_category(kit_of_entry(entry)) == kHairKitCategory)

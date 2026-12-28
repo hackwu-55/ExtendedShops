@@ -18,12 +18,12 @@
 
 namespace extshops::kept_styles_parts {
 
-std::vector<uint64_t> entries_of_look(uint32_t coll)
+std::vector<uint64_t> entries_of_look(uint32_t coll, bool with_appearance)
 {
     const OwnOutfitCalls own;
     const void* list = nullptr;
     std::vector<uint64_t> entries;
-    if (!elements_of_collection(coll, list) || !list || !entries_of_list(list, entries))
+    if (!elements_of_collection(coll, list, with_appearance) || !list || !entries_of_list(list, entries))
         entries.clear();
     return entries;
 }
