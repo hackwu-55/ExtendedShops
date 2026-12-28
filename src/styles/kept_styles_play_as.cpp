@@ -1805,6 +1805,18 @@ void note_outfit_found(uint32_t model)
     remember(model, *p);
 }
 
+// The look now on the lead of `model` no longer draws whom it played before: their outfits are not needed any more. While
+// the new character's kits are still awaited, the lead wears the one before.
+void let_go_of_characters_before(uint32_t model)
+{
+    if (played(model) && !look_of(model).drawn)
+        return;
+    std::vector<uint64_t> still;
+    for (const auto& [lead, p] : g_played)
+        still.push_back(p.character);
+    npc_outfits_hold_only(still);
+}
+
 } // namespace
 
 void play_as_tick(EntityHandle ped, uint32_t model, bool loading)
@@ -1900,6 +1912,7 @@ void play_as_tick(EntityHandle ped, uint32_t model, bool loading)
     g_settle_model = 0;
     const GameCallMark mark("styles", "play as: controls and height");
     settle_look(ped, model);
+    let_go_of_characters_before(model);
     if (g_options.developer)
         copies_tell_worn_kits();
     // A workaround until it is known which part of the look keeps them:

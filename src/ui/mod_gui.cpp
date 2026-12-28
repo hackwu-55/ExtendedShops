@@ -1673,6 +1673,16 @@ void gui_set_side(GuiSide side)
     poke();
 }
 
+namespace {
+// Mutex held. New rows for the pages shown: the cursor stays on its row.
+void follow_cursor_rows(State& s, const std::vector<GuiPage>& pages)
+{
+    for (size_t p = 0; p < pages.size() && p < s.pages.size() && p < s.cursor.size(); ++p)
+        if (s.pages[p].name == pages[p].name)
+            s.cursor[p] = cursor_after_change(s.pages[p].rows, s.cursor[p], pages[p].rows);
+}
+} // namespace
+
 void gui_set_content(const std::string& title, const std::string& version, std::vector<GuiPage> pages)
 {
     std::lock_guard<std::mutex> lock(g_mutex);
@@ -1681,6 +1691,7 @@ void gui_set_content(const std::string& title, const std::string& version, std::
         return;
     g_state.title = title;
     g_state.version = version;
+    follow_cursor_rows(g_state, pages);
     g_state.pages = std::move(pages);
     if (g_state.page >= static_cast<int>(g_state.pages.size()))
         g_state.page = 0;

@@ -217,6 +217,8 @@ void reading_step(const vise::Host& host, EntityHandle player, uint64_t now)
 }
 
 // One of the crowd: every new ped of its model is someone else, so the lead is compared with what was read at the pick.
+// That holds the controls of the ped's own clothes and hair too: those the lead's look does not have at all count only in
+// "against one ped alone".
 void check_against_what_was_read(const vise::Host& host, EntityHandle player, uint64_t now)
 {
     BodyCheck& c = g_check;
@@ -224,6 +226,10 @@ void check_against_what_was_read(const vise::Host& host, EntityHandle player, ui
     c.theirs = play_as_learnt_body(c.model);
     c.difference = compare_bodies(c.lead, c.theirs);
     c.against_one = c.difference.off.size();
+    std::erase_if(c.difference.off, [&](const BodyControl& o) {
+        return std::none_of(c.lead.controls.begin(), c.lead.controls.end(),
+                            [&](const BodyControl& l) { return l.hash == o.hash; });
+    });
     c.kits = learnt_kits_not_drawn(player, c.model);
     tell_result(host, now);
 }

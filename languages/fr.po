@@ -2216,8 +2216,8 @@ msgid "The voice does not change."
 msgstr "La voix ne change pas."
 
 #: src/plugin/plugin_play_as_page.cpp
-msgid "Play as another story character. Your clothes, hair, styles, weapons, money and save do not change."
-msgstr "Incarnez un autre personnage de l'histoire. Vêtements, coiffure, styles, armes, argent et sauvegarde ne changent pas."
+msgid "Play as another person of the game. Your clothes, hair, styles, weapons, money and save do not change."
+msgstr "Incarnez une autre personne du jeu. Vêtements, coiffure, styles, armes, argent et sauvegarde ne changent pas."
 
 #: src/plugin/plugin_play_as_page.cpp
 msgid "Play as is only available for Jason and Lucia."
