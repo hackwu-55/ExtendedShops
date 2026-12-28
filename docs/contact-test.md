@@ -14,8 +14,8 @@ second it is read and deleted. The file holds words, an empty one means `all`:
 | `as_it_is` | nothing is done about the height: what a player sees today |
 | `shifted` | both keep their height; one goes up, the other down, by half of what is missing |
 | `lead_height` | the played lead has its own height as long as the scene runs |
-| `watch` | plays nothing; measures whenever the game itself plays a scene with the player, one of the greetings of the two leads, or hands or mouths of the two come together |
-| `watch lead_height` | the same, and the played lead has its own height as long as such a scene runs (not for a mere touch) |
+| `watch` | plays nothing, keeps the character's height (see "The lead's own height during a scene"); measures whenever the game itself plays a scene with the player, one of the greetings of the two leads, or hands or mouths of the two come together |
+| `watch lead_height` | the same, with the lead's own height during the scene (not for a mere touch) |
 | `stop` | ends the test or the watch |
 
 Without a scene or a way named, all of them run one after the other, about two minutes. A lead that plays as nobody gets
@@ -64,4 +64,21 @@ The same scenes in three runs, each at the same place:
 A scene that brings no line `watch: ... begins` is not told by any of the signs above: note its time and what it was, that
 is a result too. In the penthouse Jason walked away and no prompt to greet him was seen (2026-12-28); 3 has not been
 tried.
-No new build in run 3 while a scene runs: the lead would keep its own height until the next load or look.
+
+## The lead's own height during a scene
+
+`src/styles/kept_styles_scene_height.cpp`, on whenever `developer=1` and the lead plays as somebody of another height;
+only `watch` alone and the rounds of the test hold it off. While the game plays an anim scene, a scripted scene or a greeting
+with the lead, the lead goes over to its own height within half a second, and back after it. `logs\styles.log`:
+`scene height: a scene runs ...` and `scene height: the scene is over`.
+
+Measured in the bed (dev.4417, Bailey Moore against Lucia, lying still): with the character's height the feet lie 36 to
+38 mm beside Lucia's, mouth and hands 22 to 24 mm higher; with her own height all is within 6 mm sideways, the body 12
+to 18 mm lower (why, is not known).
+
+To look at in the game, nothing of it has been tried yet:
+
+- Is the change of height seen when a scene starts and ends? A film of both ends of the bed scene tells.
+- Does the height hold for the whole scene, also through a dressing in the middle of it (it did not in dev.4417)?
+- Which moments does the game call a scene that are none to the player: shops, the salon's chair, doors, cars?
+- As somebody much taller or smaller than the lead.
