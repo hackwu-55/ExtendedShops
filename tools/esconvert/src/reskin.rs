@@ -19,6 +19,7 @@ use crate::Res;
 use anyhow::{ensure, Context, Result};
 use std::collections::{HashMap, HashSet};
 
+pub mod drape;
 pub mod other_feet;
 pub mod other_torso;
 pub mod press;
@@ -853,6 +854,8 @@ pub struct Shift {
     to_surface: Surface,
     // the big body as the game draws it close up, where that is another model than `to`
     drawn: Option<(Body, Surface)>,
+    // how much of each vertex of `from` is trunk: only where cloth is to span its folds
+    trunk: Option<Vec<f64>>,
 }
 
 /// The game hides the lead's body under its clothes, so a garment may lie under that body's surface; the big body
@@ -1235,6 +1238,7 @@ impl Shift {
             from_surface,
             to_surface,
             drawn: None,
+            trunk: None,
         })
     }
 
@@ -1276,6 +1280,18 @@ impl Shift {
     pub fn drawn_as(mut self, body: Body) -> Shift {
         let surface = Surface::of(&body);
         self.drawn = Some((body, surface));
+        self
+    }
+
+    /// Clothes that hang free over a fold of the lead's trunk go on doing so.
+    pub fn spanning_folds(mut self, skeleton: &Skeleton) -> Shift {
+        let trunk: Vec<f64> = self
+            .from
+            .weights
+            .iter()
+            .map(|w| skeleton.limbs(w)[0])
+            .collect();
+        self.trunk = Some(trunk);
         self
     }
 
@@ -1335,6 +1351,34 @@ impl Shift {
             }
         }
         moves
+    }
+
+    /// Cloth that hung free over a fold of the lead's body hangs free over the big body's too (drape).
+    fn span_folds(&self, at: &[V3], triangles: &[[usize; 3]], moves: &mut [V3]) {
+        let Some(trunk) = &self.trunk else {
+            return;
+        };
+        let now: Vec<V3> = at
+            .iter()
+            .zip(&*moves)
+            .map(|(p, m)| along(p, m, 1.0))
+            .collect();
+        let (mut on_trunk, mut free) = (vec![0.0; at.len()], vec![0.0; at.len()]);
+        for (i, p) in at.iter().enumerate() {
+            if let Some(b) = self.from_surface.bind(&self.from, p) {
+                let corners = self.from.triangles[b.triangle];
+                on_trunk[i] = corners
+                    .iter()
+                    .zip(b.shares)
+                    .map(|(&v, s)| trunk[v] * s)
+                    .sum();
+                free[i] = b.height.abs();
+            }
+        }
+        let lifts = drape::lifts(at, &now, triangles, &on_trunk, &free);
+        for (m, l) in moves.iter_mut().zip(shared_moves(at, &lifts, FINE)) {
+            *m = along(m, &l, 1.0);
+        }
     }
 
     /// The moves of a model of small rigid pieces that lie on or in the skin: vertices near each other are one place
@@ -1409,19 +1453,28 @@ impl Shift {
 
 /// Moves every vertex of the model with the body under it (Shift). Returns the farthest move in metres.
 pub fn shift(d: &mut [u8], virt: usize, by: &Shift) -> Result<f64> {
-    move_vertices(d, virt, |at| by.moves(at))
+    move_vertices(d, virt, |at, triangles| {
+        let mut moves = by.moves(at);
+        by.span_folds(at, triangles, &mut moves);
+        moves
+    })
 }
 
 /// Moves a body piercing with the body under it, each piece of metal as one: `shift` moves every vertex to the place of
 /// the skin next to it, which made the rings a third to a half bigger on the big male body (issue 747). Returns the
 /// farthest move in metres.
 pub fn shift_pieces(d: &mut [u8], virt: usize, by: &Shift) -> Result<f64> {
-    move_vertices(d, virt, |at| by.moves_of_pieces(at))
+    move_vertices(d, virt, |at, _| by.moves_of_pieces(at))
 }
 
-/// Moves the vertices of all models of the file: `moves_of` gives the move of each place. The packed positions get a new
+/// Moves the vertices of all models of the file: `moves_of` gives the move of each place, from the places
+/// and the triangles between them (none of a stream whose index data is not understood). The packed positions get a new
 /// box (offset and step of each vertex buffer) that holds the moved ones. Returns the farthest move in metres.
-fn move_vertices(d: &mut [u8], virt: usize, moves_of: impl Fn(&[V3]) -> Vec<V3>) -> Result<f64> {
+fn move_vertices(
+    d: &mut [u8],
+    virt: usize,
+    moves_of: impl Fn(&[V3], &[[usize; 3]]) -> Vec<V3>,
+) -> Result<f64> {
     let mut done: HashSet<usize> = HashSet::new();
     let mut farthest = 0.0f64;
     let all = models(d, virt)?;
@@ -1434,7 +1487,20 @@ fn move_vertices(d: &mut [u8], virt: usize, moves_of: impl Fn(&[V3]) -> Vec<V3>)
         .iter()
         .flat_map(|s| (0..s.n).map(|v| s.position(d, v)))
         .collect();
-    let moves = moves_of(&at);
+    // several geometries can draw from one stream, each with triangles of its own
+    let mut starts: HashMap<usize, usize> = HashMap::new();
+    let mut start = 0;
+    for s in &streams {
+        starts.insert(s.base, start);
+        start += s.n;
+    }
+    let mut triangles: Vec<[usize; 3]> = Vec::new();
+    for s in all.iter().flat_map(|m| &m.streams) {
+        if let (Some(start), Ok(own)) = (starts.get(&s.base), s.triangles(d)) {
+            triangles.extend(own.iter().map(|t| t.map(|v| start + v)));
+        }
+    }
+    let moves = moves_of(&at, &triangles);
     let mut first = 0;
     {
         for s in streams {

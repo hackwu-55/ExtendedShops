@@ -268,7 +268,7 @@ pub fn fit_over(
         skins_of_models.push(skins);
     }
     put_skins(d, virt, skins_of_models, &mut rep)?;
-    let farthest = move_vertices(d, *virt, |at| {
+    let farthest = move_vertices(d, *virt, |at, _| {
         at.iter()
             .map(|p| {
                 let (leg, table) = &legs[usize::from(p[0] > 0.0)];
