@@ -71,6 +71,10 @@ Garments stand_ins_of(const Garments& going_on, const Garments& still_missing, c
 // `on`, nothing would dress the legs then. With trousers coming or on as well it does.
 Garments kept_off_by_whole_pieces(const Garments& coming, const Garments& on);
 
+// The lead became another mod's character while the game ran, dressed in clothes of its own: of `coming` what was worn
+// before the change (`left_behind`) and has something else of `on` in its place now.
+Garments kept_off_by_swapped_look(const Garments& coming, const Garments& left_behind, const Garments& on);
+
 // What the game put on where the record leaves the body bare (no top over NPC trousers): its garments that dress a part
 // of the body none of the record dresses. What stands in for one of `still_missing` is not among them.
 Garments put_on_where_bare(const Garments& record, const Garments& still_missing, const Garments& on);

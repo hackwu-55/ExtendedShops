@@ -43,6 +43,7 @@ struct LeadLook {
     uint32_t picked_mask = 0;      // since the load, before the dressing after it
     std::vector<uint32_t> late;    // worn, but the kit is not there yet: put on once it is
     std::map<uint32_t, int> tries; // of those: how often a dressing left one off since the load
+    Garments left_behind;          // worn when another mod made the lead another character (since the load)
     std::set<uint32_t> marked;     // garments whose worn mark was seen last time
     size_t next_mark = 0;
 };
@@ -312,6 +313,18 @@ void leave_whole_pieces_on(Garments& come, const Garments& on)
     std::erase_if(come, [&](uint32_t kit) { return has(stay_off, kit); });
 }
 
+// Protagonist Swap keeps clothes for each of its characters. The top bought as Vicki went onto Mandy too, over her own
+// one, with every dressing after the change (2026-12-28 19:02:25 to 19:02:33).
+void leave_clothes_of_swapped_look_on(Garments& come, const LeadLook& l, const Garments& on)
+{
+    const Garments stay_off = kept_off_by_swapped_look(come, l.left_behind, on);
+    if (stay_off.empty())
+        return;
+    log("worn garments:%s stay off, the character another mod made of the lead wears clothes of its own there",
+        keys_text(stay_off).c_str());
+    std::erase_if(come, [&](uint32_t kit) { return has(stay_off, kit); });
+}
+
 // The kit of a garment worn in the save came after the dressing that waited for it.
 bool put_late_garments_on(EntityHandle ped, uint32_t model, LeadLook& l)
 {
@@ -360,6 +373,7 @@ void worn_look_picked(uint32_t model, uint32_t kit)
         return;
     set_worn_look(model, worn_look_after_pick(worn_look_of(model), kit));
     forget_worn_way(model, kit);
+    std::erase(look_of(model).left_behind, kit);
 }
 
 void worn_look_picked_after_load(uint32_t model, uint32_t kit)
@@ -382,6 +396,16 @@ void worn_look_taken_off(uint32_t model, const std::vector<uint32_t>& kits)
 }
 
 void worn_look_brought_by_save(bool brought) { g_from_save = brought; }
+
+void worn_look_swapped(uint32_t model)
+{
+    LeadLook& l = look_of(model);
+    if (!is_lead_model(model) || l.put_back) // the clothes of the save are still to come
+        return;
+    for (uint32_t kit : worn_look_of(model))
+        if (!has(l.left_behind, kit))
+            l.left_behind.push_back(kit);
+}
 
 void worn_look_load_begins()
 {
@@ -468,8 +492,10 @@ size_t put_garments_on_with_dressing(EntityHandle ped, uint32_t model, const std
     if (g_underwear_on || come.empty())
         return missing.size();
     const bool read = ped_worn_kits(ped, on, parts);
-    if (read && wears_look_of_another_mod(ped, model))
+    if (read && wears_look_of_another_mod(ped, model)) {
+        leave_clothes_of_swapped_look_on(come, l, on);
         leave_whole_pieces_on(come, on);
+    }
     if (come.empty())
         return missing.size();
     Garments in_place;

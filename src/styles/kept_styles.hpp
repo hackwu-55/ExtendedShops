@@ -241,6 +241,10 @@ std::string take_shop_visit_state(const std::map<std::string, std::vector<uint64
 void kept_styles_configure(const KeptStylesOptions& o, const std::wstring& file, void (*log)(const std::string&));
 void kept_styles_set_options(const KeptStylesOptions& o);
 
+// After a script copied a lead's appearance into look `look`: beside another mod's face the copy names the game's kits
+// instead of the mod's fitted copies (shop/appearance_copy.hpp).
+void name_kits_for_another_mods_face(EntityHandle ped, uint32_t look);
+
 // Observers on the game's natives (native_aliases.cpp).
 void on_style_tile_shown(uint32_t kit);                        // a menu shows the tile of an NPC style
 void on_preview_kit(uint32_t kit);                             // a shop put a kit into a preview collection

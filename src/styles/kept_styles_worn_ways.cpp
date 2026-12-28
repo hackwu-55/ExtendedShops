@@ -13,6 +13,8 @@
 #include "styles/kept_styles_internal.hpp"
 
 #include "fit/copies.hpp"
+#include "fit/face_sets.hpp"
+#include "shop/appearance_copy.hpp"
 #include "shop/npc_garments.hpp"
 #include "shop/saved_outfits.hpp"
 
@@ -147,6 +149,37 @@ std::vector<std::pair<uint32_t, uint32_t>> ways_worn_now(EntityHandle ped, const
         if (const auto it = on.find(kit); it != on.end())
             worn.emplace_back(kit, it->second);
     return worn;
+}
+
+void name_kits_for_another_mods_face(EntityHandle ped, uint32_t look)
+{
+    if (!look || !ped.valid())
+        return;
+    const uint32_t model = ped == kept_styles_parts::ped_of_lead(kLuciaModel)   ? kLuciaModel
+                           : ped == kept_styles_parts::ped_of_lead(kJasonModel) ? kJasonModel
+                                                                                : 0;
+    const uint32_t head = model ? worn_head_kit(ped) : 0;
+    if (!head || kept_styles_parts::kit_of_entry(head) == own_head_of(lead_of_model(model)))
+        return;
+    const OwnOutfitCalls own_calls;
+    std::vector<uint32_t> named, refused;
+    for (const OwnKitName& name : own_kits_to_name_as_the_game(kept_styles_parts::entries_of_look(look, true),
+                                                               copies_game_kit_of, copies_kit_draws_character)) {
+        const auto game = static_cast<uint32_t>(name.game);
+        if (!remove_collection_item(look, static_cast<uint32_t>(name.own)))
+            continue;
+        if (insert_collection_entry(look, name.game))
+            named.push_back(game);
+        else if (!insert_collection_entry(look, name.own))
+            refused.push_back(game);
+    }
+    static std::vector<uint32_t> told; // the same for every tile looked at
+    if (!refused.empty() || (!named.empty() && named != told))
+        log("copy of the lead's appearance, look %08X: another mod's face is on, fitted copies named as the game's "
+            "kits: %s; not taken back: %s",
+            look, kept_styles_parts::keys_text(named).c_str(), kept_styles_parts::keys_text(refused).c_str());
+    if (!named.empty())
+        told = std::move(named);
 }
 
 } // namespace extshops
