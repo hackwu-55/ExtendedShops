@@ -808,6 +808,8 @@ void other_mods_are_told_by_their_modules()
     CHECK(mod_of(L"Protagonist-Swap (1).dll") == OtherMod::ProtagonistSwap);
     CHECK(mod_of(L"winmm.dll", true) == OtherMod::ProtagonistSwap);
     CHECK(mod_of(L"winmm.dll") == OtherMod::None);
+    CHECK(mod_of(L"mandy-love.asi", true) == OtherMod::MandysReLove);
+    CHECK(mod_of(L"mandy-love.0.4711.asi") == OtherMod::MandysReLove);
     CHECK(mod_of(L"WardrobeStudio.asi") == OtherMod::WardrobeStudio);
     CHECK(mod_of(L"WardrobeStudio.0.4711.asi") == OtherMod::WardrobeStudio);
     CHECK(mod_of(L"0-WardrobeStudioRow.asi") == OtherMod::None);
