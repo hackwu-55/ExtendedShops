@@ -668,11 +668,12 @@ std::string face_title_name(uint32_t head, int rig)
 
 uint32_t g_worn_unfitted = 0; // the played lead's foreign face that has no set (0: none)
 
-// The change a face makes is measured against the lead's own face: both files whole, and the normal set there
+// The change a face makes is measured against the lead's own face: both files have to be whole.
+// The lead's own list (converted.txt) is no condition: with fitting as needed a lead that wears another mod's face from
+// the first start never gets one, and its styles waited for ever (Protagonist Swap, 2026-12-28 18:35).
 bool can_run(int rig, uint32_t head)
 {
-    return face_file_ready(own_face_file(rig)) && face_file_ready(face_file(head)) &&
-           exists(g_dir + L"converted.txt") && !convert_running();
+    return face_file_ready(own_face_file(rig)) && face_file_ready(face_file(head)) && !convert_running();
 }
 
 // The face stood still for a second: written, and its set used or converted
