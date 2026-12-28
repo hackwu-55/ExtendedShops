@@ -544,6 +544,19 @@ before that build.
   of named characters (`cs_vicki_hairbun_fr1_...`); a guess the game does not have (`STREAMING::IS_MODEL_IN_CDIMAGE`)
   is left out at run time (79 of 117 are in the game). Research: [met probe](../met-probe.md).
 
+## How a character walks (2026-12-28, from the game files; not tried in the game yet)
+
+- The style of standing, walking and running is the key at +0x18 of a model's record in `metapeds.zmt`, one of
+  `archetypes/human.zmt` (71 in use). Lucia (`2FE5AF54`) and Jason (`257E5BAC`) have one each that nobody else has, so
+  every character walks another way than the lead. Most have `ambient_female` or `ambient_male`.
+- With a lead's arm poses 63 to 95 % of the forearm and hand points of the `fo1` body lie inside its trunk. The game has
+  the styles `xxl_female` `407F5545` and `xxl_male` `A9F6DD5C`; the records of these people say `ambient_*`,
+  `pedpersonality.zmt` gives them the xxl style by a trait.
+- A ped's style is the first of: its override (component +0x1610), a second component, a table entry, the model's.
+  `PED::_SET_PED_WALK_STYLE(ped, style)` writes the override without any check, `PED::_CLEAR_PED_WALK_STYLE(ped)` empties it.
+- `tools/play_as_walk_styles.txt` holds what was read, `styles/walk_styles.cpp` answers for a character. Test:
+  [walk style test](../walk-style-test.md).
+
 ## The crowd as Play-as characters (2026-12-27, from the game files; tried in the game 2026-12-28)
 
 - `tools/gen_play_as_crowd.py` lists the 1962 named human models that are not story characters of the other list, from
@@ -760,3 +773,14 @@ the lead stands in it after a load, it is the look put back. Whether sleepwear i
 - A tight top of Lucia shows them as a relief: esconvert 1326 (body fit 16) makes a second copy of it, as body `pr1`, or
   `pr2` where the top is drawn on the body's skin (`fr1`). Measured on 1261 garment models: all bras, bikinis and
   swimsuits get one, cloth more than 8.5 mm from the skin gets none. Under a hoodie or closed jacket all stays smooth.
+
+## Showing a character at once (Play as rows, 2026-12-28)
+- A hidden ped of a character is there 0.1 to 0.45 s after it is asked for, and its kits, body controls and height are
+  complete about 0.1 s later: read then and after 4 s they were the same (developer log "read ... ms after its ped was
+  there against"). Two readings 50 ms apart that agree are enough; the 4 s wait of the first versions was not needed.
+- Building the lead's look takes 0.13 s. The game then builds the control table anew within 16 to 32 ms and may set some
+  controls back up to a moment later (`keep_body_after_look`). From the key to the body: median 0.26 s, worst 1.0 s.
+- A look does not reset controls the new body does not list: Shanese lists 100, and 11 of the person shown before her
+  stayed at that one's value. What the mod moved on a lead is remembered (`moved_controls`).
+- A check of the game's memory by `VirtualQuery` costs milliseconds in its large regions. Following a ped's task with
+  `readable()` every tick made 40 ms ticks and the menu lost short key presses: `readable_now()` there.

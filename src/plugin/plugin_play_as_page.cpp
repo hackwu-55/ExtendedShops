@@ -12,6 +12,7 @@
 #include "game/played_body.hpp"
 #include "styles/play_as_crowd.hpp"
 #include "styles/play_as_picks.hpp"
+#include "styles/play_as_rows.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -32,6 +33,9 @@ uint64_t g_pick_model = 0;
 std::string g_pick_name;
 
 void start_pick() { extshops::play_as_pick(g_pick_model, g_pick_name); }
+
+// The rows that can be picked, as the page lists them now
+std::vector<extshops::PlayAsRow> g_listed;
 
 // The search row (2026-12-19: a search field for the long list): capitals, "" shows everyone
 std::string g_search;
@@ -115,6 +119,13 @@ void stop_playing_as() { extshops::play_as_stop(g_stop_model); }
 
 std::string own_name(extshops::Lead lead) { return lead == extshops::Lead::Jason ? "Jason" : "Lucia"; }
 
+// The lead played now ("Jason" / "Lucia"), from the log's character name; None outside the game
+extshops::Lead played_lead()
+{
+    const std::string who = extshops::log_character();
+    return who == "Jason" ? extshops::Lead::Jason : who == "Lucia" ? extshops::Lead::Lucia : extshops::Lead::None;
+}
+
 // (2026-12-19: picking closed the menu and nothing said what happened) The look changes with the menu open, the
 // character in its middle and a loading ring until the change is through (play_as_page_tick). Over the game's pause
 // menu the game stands still, so there the menu still closes first.
@@ -122,16 +133,28 @@ std::string g_changing_to;     // the name the look is changing to, "" when none
 uint64_t g_changing_since = 0; // when it was asked
 uint64_t g_no_pick_since = 0;  // since when no pick runs although the look is not changed yet, 0 = one runs
 constexpr uint64_t kChangeGiveUpMs = 20000;
+bool look_changed_to(const std::string& to)
+{
+    const extshops::Lead lead = played_lead();
+    const uint32_t model = extshops::model_of(lead);
+    const std::string playing = extshops::play_as_name(model);
+    // On the way back the name is gone at once, the look follows a moment later (2026-12-27: the menu closed before)
+    const bool is_itself = playing.empty() && !extshops::play_as_on_way_back(model);
+    return !extshops::play_as_picking() && (to == own_name(lead) ? is_itself : playing == to);
+}
+
 void change_look_in_menu(void (*change)(), const std::string& to)
 {
     if (extshops::gui_over_pause_menu()) {
         close_window_into_game(change);
         return;
     }
+    change();
+    if (look_changed_to(to))
+        return; // the lead showed them already
     g_changing_to = to;
     g_changing_since = GetTickCount64();
     g_no_pick_since = 0;
-    change();
     extshops::gui_set_busy(tr("Play as") + "\n" + to);
 }
 
@@ -141,13 +164,6 @@ void pick_person(uint64_t model, const std::string& name)
     g_pick_name = name;
     log_line("menu window: play as " + g_pick_name);
     change_look_in_menu(&start_pick, g_pick_name);
-}
-
-// The lead played now ("Jason" / "Lucia"), from the log's character name; None outside the game
-extshops::Lead played_lead()
-{
-    const std::string who = extshops::log_character();
-    return who == "Jason" ? extshops::Lead::Jason : who == "Lucia" ? extshops::Lead::Lucia : extshops::Lead::None;
 }
 
 // The people the lead can play as: those of its own body (Lucia women, Jason men)
@@ -184,6 +200,12 @@ extshops::GuiRow crowd_row(const extshops::CrowdModel& c, const std::string& own
     return r;
 }
 
+void add_crowd_row(extshops::GuiPage& page, const extshops::CrowdModel& c, const std::string& own)
+{
+    page.rows.push_back(crowd_row(c, own));
+    g_listed.push_back({page.rows.back().id, c.model, c.label});
+}
+
 // What the search finds in the crowd, or the group picked. Returns how many rows were added.
 size_t add_crowd_rows(extshops::GuiPage& page, extshops::Lead lead, const std::string& own)
 {
@@ -203,7 +225,7 @@ size_t add_crowd_rows(extshops::GuiPage& page, extshops::Lead lead, const std::s
         section_row(tr("{group} \xc2\xb7 {count}", {{"group", g_group ? group_name(*g_group) : tr("More people")},
                                                     {"count", std::to_string(hits.all)}})));
     for (const extshops::CrowdModel* c : hits.shown)
-        page.rows.push_back(crowd_row(*c, own));
+        add_crowd_row(page, *c, own);
     if (hits.shown.size() < hits.all)
         page.rows.push_back(focus_row(tr("{count} more", {{"count", std::to_string(hits.all - hits.shown.size())}}), "",
                                       tr("Search for more letters to see them.")));
@@ -225,9 +247,10 @@ void add_people_rows(extshops::GuiPage& page, extshops::Lead lead, const std::st
     self.kind = extshops::GuiKind::Pick;
     mark_played_now(self, playing.empty());
     page.rows.push_back(std::move(self));
+    g_listed = {{"play_as_self", 0, own}};
     const uint64_t played = extshops::play_as_character(extshops::model_of(lead));
     if (const extshops::CrowdModel* now = extshops::crowd_model(played))
-        page.rows.push_back(crowd_row(*now, own));
+        add_crowd_row(page, *now, own);
     page.rows.push_back(section_row(tr("Characters \xc2\xb7 {count} of {all} met",
                                        {{"count", std::to_string(met)}, {"all", std::to_string(people.size())}})));
     if (crowd_listed()) {
@@ -280,6 +303,7 @@ void add_people_rows(extshops::GuiPage& page, extshops::Lead lead, const std::st
         r.kind = extshops::GuiKind::Pick;
         r.value = picking == p.model ? tr("getting ready ...") : "";
         mark_played_now(r, played_now);
+        g_listed.push_back({r.id, p.model, p.name});
         page.rows.push_back(std::move(r));
     }
     shown += add_crowd_rows(page, lead, own);
@@ -367,18 +391,36 @@ static bool pick_came_to_nothing(uint64_t now)
     return now - g_no_pick_since >= kSettleMs;
 }
 
+// The lead shows whoever the cursor is on; the rows around it are made ready meanwhile.
+static void show_row_under_cursor()
+{
+    constexpr int kEachWay = 2;
+    static std::string last_id;
+    static size_t last_at = 0;
+    static int direction = 1;
+    std::vector<extshops::PlayAsRow> rows;
+    if (extshops::gui_shows_game_middle() && !extshops::gui_in_setup() && !extshops::play_as_rests() &&
+        played_lead() != extshops::Lead::None) {
+        const std::string id = extshops::gui_cursor_id();
+        const auto row = std::find_if(g_listed.begin(), g_listed.end(),
+                                      [&](const extshops::PlayAsRow& r) { return !id.empty() && r.id == id; });
+        if (row != g_listed.end() && std::exchange(last_id, id) != id) {
+            const size_t at = static_cast<size_t>(row - g_listed.begin());
+            direction = at < last_at ? -1 : 1;
+            last_at = at;
+        }
+        rows = extshops::rows_to_prepare(g_listed, id, direction, kEachWay);
+    }
+    extshops::play_as_look_at(std::move(rows));
+}
+
 // Plugin thread, every frame: the loading ring stays while a pick runs or the change back is not through yet
 void play_as_page_tick()
 {
+    show_row_under_cursor();
     if (g_changing_to.empty())
         return;
-    const extshops::Lead lead = played_lead();
-    const uint32_t model = extshops::model_of(lead);
-    const std::string playing = extshops::play_as_name(model);
-    // On the way back the name is gone at once, the look follows seconds later (2026-12-27: the menu closed before)
-    const bool is_itself = playing.empty() && !extshops::play_as_on_way_back(model);
-    const bool through =
-        !extshops::play_as_picking() && (g_changing_to == own_name(lead) ? is_itself : playing == g_changing_to);
+    const bool through = look_changed_to(g_changing_to);
     const uint64_t now = GetTickCount64(), took = now - g_changing_since;
     if (!through && took < kChangeGiveUpMs && !pick_came_to_nothing(now))
         return;

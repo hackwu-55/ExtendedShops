@@ -921,6 +921,7 @@ void kept_styles_tick(const vise::Host& host, double dt)
     saved_outfits_tick(g_in_loading);
     play_as_body_check_tick(host, current_player_ped(), g_player_model.load(), g_in_loading);
     contact_test_tick(host, current_player_ped(), g_player_model.load(), g_in_loading);
+    walk_style_test_tick(host, current_player_ped(), g_player_model.load(), g_in_loading);
     tick_step("met characters");
     met_characters_tick(current_player_ped(), g_in_loading);
     book_next_style();
@@ -1089,7 +1090,7 @@ void kept_styles_tick(const vise::Host& host, double dt)
     tick_step("look: copies of both characters' styles");
     tell_copies_both_characters_styles(model);
     tick_step("look: face");
-    if (!g_in_loading)
+    if (!g_in_loading && !play_as_trying_on(model)) // styles are fitted to a face that is played, not looked at
         face_sets_tick(ped, model, play_as_face(model));
     tick_step("look: NPC dressing, developer tests");
     if (!g_in_loading)
@@ -1111,7 +1112,8 @@ void kept_styles_tick(const vise::Host& host, double dt)
     mark_picked_garment_worn(model);
     tick_step("look: stored look, companion");
     store_look_refused_before();
-    if (g_store_due && GetTickCount64() >= g_store_due && g_state == Dress::Idle && !shop_menu_open()) {
+    if (g_store_due && GetTickCount64() >= g_store_due && g_state == Dress::Idle && !shop_menu_open() &&
+        !play_as_trying_on(model)) {
         g_store_due = 0;
         store_players_look(ped, model);
     }

@@ -455,6 +455,10 @@ Gangs und Leute aus Missionen, knapp 2.000 Arten.
 - **Figur wählen:** Öffne die Menüseite **Play as** und wähle eine Figur. Um zurückzuwechseln, wähle Jason oder Lucia
   oben in der Liste. **Search** filtert die Liste nach Namen. Am Controller wählst du den Anfangsbuchstaben mit
   links / rechts
+- **Vorschau:** Während du durch die Liste gehst, zeigt Jason oder Lucia die Figur der Zeile, mit deiner Kleidung und
+  deinen Haaren. Du spielst sie erst, wenn du die Zeile auswählst. Verlässt du sie oder schließt das Menü, bist du
+  wieder wie vorher. Kleidung, die noch nie an einen kräftigen Körper angepasst wurde, wird erst nach der Auswahl
+  angepasst. Über dem Pausenmenü gibt es keine Vorschau
 - **Alle anderen:** Gib mindestens zwei Buchstaben eines Namens oder Modellnamens ein, zum Beispiel `strip club` oder
   `s_f_x_pg_stripclubdancers_00`; Leertaste und Unterstrich (die Minus-Taste) gehen auch. Oder wähle in der Zeile
   **Anzeigen (Show)** eine Gruppe, zum Beispiel **Gangs**, und dann einen Buchstaben. Das geht auch am Controller
