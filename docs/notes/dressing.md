@@ -224,6 +224,8 @@ before that build.
   `1FFA54DC`, Lucia `144E6EE3`) gets a set of the lead's styles fitted to its face (esconvert `--rig --face --face-own --face-head`). Since
   esconvert 1319 the target is the character's own head model, the bones only where the kit names none.
 - Playing as a character, the look keeps the lead's own head kit and draws the character's (aliases, below), so the
+- Protagonist Swap keeps clothes for each character it offers and changes them with the character. What the lead wore
+  before the change stays off where the new character wears clothes of its own (`kept_off_by_swapped_look`).
   worn head kit names the lead's own face. Until dev.3912 the face sets took that for the own face: styles stayed
   fitted to Jason's face on Cal, and `faces\own_<rig>.txt` was written with Cal's face shape. Since then the face check
   takes the character's head kit once its look and body controls are on (`play_as_face`), and an own face file

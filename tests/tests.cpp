@@ -424,6 +424,13 @@ void all_worn_garments_come_back()
     CHECK(kept_off_by_whole_pieces({kCropShirt}, {kKatsSlip}).empty());
 
     // Saved without a top, or without trousers and shoes: what the game puts there is not worn
+    // The lead became Mandy, who wears a top of her own: the one worn before stays off, one bought since does not
+    constexpr uint32_t kVickisTop = 0x040CF6C4, kMandysTop = 0x00F906AE, kMandysTrousers = 0xF7B47268;
+    CHECK(kept_off_by_swapped_look({kVickisTop, kBracelet}, {kVickisTop, kBracelet}, {kMandysTop, kMandysTrousers}) ==
+          Garments{kVickisTop});
+    CHECK(kept_off_by_swapped_look({kVickisTop}, {}, {kMandysTop}).empty());
+    CHECK(kept_off_by_swapped_look({kVickisTop}, {kVickisTop}, {kMandysTrousers}).empty()); // the slot is empty
+
     CHECK(put_on_where_bare({kShorts, kCowboyBoots}, {}, {default_shirt, kShorts, kCowboyBoots}) ==
           Garments{default_shirt});
     CHECK(put_on_where_bare({kTankTop}, {}, {kTankTop, default_pants}) == Garments{default_pants});
