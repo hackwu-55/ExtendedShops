@@ -100,7 +100,7 @@ const XXL: [(bool, bool, &str); 4] = [
 pub fn body_copy_name(stem: &str, body: &str) -> Option<String> {
     let (at, native) = body_tag(stem)?;
     let female = body.starts_with('f') || body == "lf1";
-    let crossed = !body.starts_with('o') && (native == 1) != female;
+    let crossed = !body.starts_with(['o', 'p']) && (native == 1) != female;
     // the letter changes with the converter's build: a copy made anew gets a name the game has not loaded yet (round
     // 21: the game kept drawing the first copy of the same name after a re-run)
     let tag = match body {
@@ -118,6 +118,9 @@ pub fn body_copy_name(stem: &str, body: &str) -> Option<String> {
         "ov1" => format!("fk{}", over_mark()),
         "ov2" => format!("fm{}", over_mark()),
         "ov3" => format!("fp{}", over_mark()),
+        // tops over a breast piercing (reskin/press.rs)
+        "pr1" => format!("fc{}", over_mark()),
+        "pr2" => format!("fs{}", over_mark()),
         _ => return None,
     };
     let mut s = stem.to_string();
@@ -138,7 +141,11 @@ pub fn made_for_female(stem: &str) -> Option<bool> {
 fn strand_copy_hash(stem: &str, hash: u64, rig: u8) -> Option<u64> {
     let unnamed = stem.len() == 16 && stem.chars().all(|c| c.is_ascii_hexdigit());
     if unnamed || stem.contains("__") {
-        let whose = if is_made_for(stem, rig) { "own" } else { "copy" };
+        let whose = if is_made_for(stem, rig) {
+            "own"
+        } else {
+            "copy"
+        };
         return Some(name64(&format!("es_{whose}_r{rig}_{hash:016x}")));
     }
     copy_name(stem, rig).map(|n| name64(&n))
@@ -267,7 +274,11 @@ pub fn copy_line(
                 return None;
             }
             c.models += 1;
-            let word = if is_made_for(stem, rig) { "copyo" } else { "copy" };
+            let word = if is_made_for(stem, rig) {
+                "copyo"
+            } else {
+                "copy"
+            };
             Some(format!("{word} {hash:016X} {ch:016X} {rig} {dst}"))
         }
         Some(&"replacet") if w.len() >= 5 && w[1] == "88" => {
@@ -281,7 +292,11 @@ pub fn copy_line(
                 return None;
             }
             c.strands += 1;
-            let word = if is_made_for(stem, rig) { "copyot" } else { "copyt" };
+            let word = if is_made_for(stem, rig) {
+                "copyot"
+            } else {
+                "copyt"
+            };
             Some(format!("{word} 88 {hash:016X} {ch:016X} {rig} {}", w[4]))
         }
         _ => None,
@@ -323,7 +338,9 @@ mod tests {
         };
         assert!(line(1).starts_with("copyt 88 "));
         assert!(line(2).starts_with("copyot 88 "));
-        assert!(line(2).ends_with(" 2 converted\\r2\\beardfull_mr1_010_straight_l05_m_beard.strands"));
+        assert!(
+            line(2).ends_with(" 2 converted\\r2\\beardfull_mr1_010_straight_l05_m_beard.strands")
+        );
     }
 
     #[test]
@@ -392,6 +409,14 @@ mod tests {
             names.dedup();
             assert_eq!(names.len(), bodies.len());
         }
+        // copies that go beside those of the bodies: boots over trousers, tops over a piercing
+        let top = "tshirtcrop_fr1_010_regular_cc_un_short_full";
+        let mut names: Vec<_> = ["fr1", "ov1", "ov2", "ov3", "pr1", "pr2"]
+            .map(|b| body_copy_name(top, b).unwrap())
+            .to_vec();
+        names.push(top.to_string());
+        assert!(names.iter().all(|n| n.len() == top.len()));
+        assert_eq!(names.iter().collect::<HashSet<_>>().len(), 7);
         assert_eq!(body_copy_name("teethmodular_x", "fb1"), None);
     }
 

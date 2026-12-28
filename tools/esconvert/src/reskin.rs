@@ -22,6 +22,7 @@ use std::collections::{HashMap, HashSet};
 pub mod drape;
 pub mod other_feet;
 pub mod other_torso;
+pub mod press;
 pub mod shaft;
 
 type V3 = [f64; 3];
@@ -57,6 +58,7 @@ enum Wide {
 /// A model: its bone palette (hashes, at `palette`) and its streams.
 struct Model {
     at: usize,
+    lod: usize,
     geometries: Vec<usize>,
     palette: usize,
     bones: Vec<u32>,
@@ -99,6 +101,7 @@ fn models(d: &[u8], virt: usize) -> Result<Vec<Model>> {
                 }
                 out.push(Model {
                     at: r.at(m)?,
+                    lod,
                     geometries,
                     palette,
                     bones,
@@ -179,11 +182,11 @@ fn stream(r: &Res, g: u64) -> Result<Stream> {
 }
 
 impl Stream {
-    /// The triangles (vertex numbers) of the geometry's meshlets. Index data: u16 meshlet count, 6 bytes, u32 vertex
+    /// The triangles (vertex numbers) of each of the geometry's meshlets. Index data: u16 meshlet count, 6 bytes, u32 vertex
     /// list length, 16 bytes per meshlet (+4 vertex list start, +6 first triangle), the triangles (u32, three 7-bit
     /// places in the meshlet's part of the vertex list), the vertex list (u16). The triangle count is not stored: it
     /// is the one after which the vertex list follows with every entry used and every place inside its meshlet's part.
-    fn triangles(&self, d: &[u8]) -> Result<Vec<[usize; 3]>> {
+    fn meshlets(&self, d: &[u8]) -> Result<Vec<Vec<[usize; 3]>>> {
         let (at, size) = self.index.context("no index data")?;
         let b = d
             .get(at..at + size)
@@ -203,7 +206,7 @@ impl Stream {
                 break;
             }
             let mut used = vec![false; list_len];
-            let mut out = Vec::with_capacity(count);
+            let mut out = vec![Vec::new(); meshlets];
             for i in 0..meshlets {
                 let (l0, t0) = (list_at(i), tri_at(i));
                 let (l1, t1) = if i + 1 < meshlets {
@@ -225,7 +228,7 @@ impl Stream {
                             continue 'count;
                         }
                     }
-                    out.push(tri);
+                    out[i].push(tri);
                 }
             }
             if used.iter().all(|u| *u) {
@@ -233,6 +236,9 @@ impl Stream {
             }
         }
         anyhow::bail!("the triangle list was not understood")
+    }
+    fn triangles(&self, d: &[u8]) -> Result<Vec<[usize; 3]>> {
+        Ok(self.meshlets(d)?.concat())
     }
     fn zone(&self, d: &[u8], v: usize) -> Option<u8> {
         self.zone.map(|at| d[self.base + at + 4 * v])
@@ -251,6 +257,43 @@ impl Stream {
             | (f[1] >> 8 & 0xFFFF) << 32
             | (f[2] & 0xFFFF) << 48;
         d[a..a + 8].copy_from_slice(&q.to_le_bytes());
+    }
+    /// Writes the positions of all vertices, packed in a new box (offset and step of the vertex buffer) that holds them.
+    fn place(&self, d: &mut [u8], at: &[V3]) {
+        // the new box per packed number k (model axis self.axes[k]); the step keeps its sign
+        let mut off = [0.0f64; 3];
+        let mut step = [0.0f64; 3];
+        for k in 0..3 {
+            let a = self.axes[k];
+            let most = if k == 2 { 65535.0 } else { 16_777_215.0 };
+            let lo = at.iter().map(|p| p[a]).fold(f64::INFINITY, f64::min);
+            let hi = at.iter().map(|p| p[a]).fold(f64::NEG_INFINITY, f64::max);
+            let span = ((hi - lo) / most).max(1e-9);
+            (off[k], step[k]) = if self.scale[k] < 0.0 {
+                (hi, -span)
+            } else {
+                (lo, span)
+            };
+            // as the file will hold them (f32)
+            off[k] = off[k] as f32 as f64;
+            step[k] = step[k] as f32 as f64;
+        }
+        for (v, p) in at.iter().enumerate() {
+            let mut f = [0u64; 3];
+            for k in 0..3 {
+                let most = if k == 2 { 65535.0 } else { 16_777_215.0 };
+                f[k] = ((p[self.axes[k]] - off[k]) / step[k])
+                    .round()
+                    .clamp(0.0, most) as u64;
+            }
+            self.set_packed(d, v, f);
+        }
+        for k in 0..3 {
+            d[self.base + 0x60 + 4 * k..self.base + 0x64 + 4 * k]
+                .copy_from_slice(&(off[k] as f32).to_le_bytes());
+            d[self.base + 0x70 + 4 * k..self.base + 0x74 + 4 * k]
+                .copy_from_slice(&(step[k] as f32).to_le_bytes());
+        }
     }
     fn position(&self, d: &[u8], v: usize) -> V3 {
         let a = self.base + self.pos + 8 * v;
@@ -1469,38 +1512,7 @@ fn move_vertices(
                 })
                 .collect();
             first += s.n;
-            // the new box per packed number k (model axis s.axes[k]); the step keeps its sign
-            let mut off = [0.0f64; 3];
-            let mut step = [0.0f64; 3];
-            for k in 0..3 {
-                let a = s.axes[k];
-                let most = if k == 2 { 65535.0 } else { 16_777_215.0 };
-                let lo = moved.iter().map(|p| p[a]).fold(f64::INFINITY, f64::min);
-                let hi = moved.iter().map(|p| p[a]).fold(f64::NEG_INFINITY, f64::max);
-                let span = ((hi - lo) / most).max(1e-9);
-                (off[k], step[k]) = if s.scale[k] < 0.0 {
-                    (hi, -span)
-                } else {
-                    (lo, span)
-                };
-                // as the file will hold them (f32)
-                off[k] = off[k] as f32 as f64;
-                step[k] = step[k] as f32 as f64;
-            }
-            for (v, p) in moved.iter().enumerate() {
-                let mut f = [0u64; 3];
-                for k in 0..3 {
-                    let most = if k == 2 { 65535.0 } else { 16_777_215.0 };
-                    f[k] = ((p[s.axes[k]] - off[k]) / step[k]).round().clamp(0.0, most) as u64;
-                }
-                s.set_packed(d, v, f);
-            }
-            for k in 0..3 {
-                d[s.base + 0x60 + 4 * k..s.base + 0x64 + 4 * k]
-                    .copy_from_slice(&(off[k] as f32).to_le_bytes());
-                d[s.base + 0x70 + 4 * k..s.base + 0x74 + 4 * k]
-                    .copy_from_slice(&(step[k] as f32).to_le_bytes());
-            }
+            s.place(d, &moved);
         }
     }
     Ok(farthest)

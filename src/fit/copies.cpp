@@ -58,7 +58,7 @@ void log_line(const std::string& text)
 
 // "copy <original> <copy> <rig> <path>", "copyt 88 <original> <copy> <rig> <path>" (a strand part), the same with
 // "copyo" and "copyot" for a piece of the face of the lead's own body (own_face_rig) or
-// "copyb <original> <copy> lf1|lm1|fb1|mb1|fr1|mr1|ov1|ov2|ov3 <path>"
+// "copyb <original> <copy> lf1|lm1|fb1|mb1|fr1|mr1|ov1|ov2|ov3|pr1|pr2 <path>"
 bool parse_copy_line(const char* line, CopyEntry& c, uint32_t& type)
 {
     ListLine l(line);
@@ -513,8 +513,8 @@ bool register_next_file_of(const CopyList& l, uint32_t model)
     return false;
 }
 
-// The copies of `model` that looks of `rig` may draw: its own, for the female body those of boots over tight trousers
-// (which of them, the trousers of the look decide) and the one fitted to the head the lead wears.
+// The copies of `model` that looks of `rig` may draw: its own, for the female body those of boots over tight trousers and
+// of tops over a piercing (which of them, the rest of the look decides) and the one fitted to the head the lead wears.
 std::vector<uint32_t> copies_drawn_for(const CopyList& l, uint64_t model, int rig)
 {
     std::vector<uint32_t> out;
@@ -807,10 +807,9 @@ int CopyList::copy_rig(uint64_t model, int rig) const
 {
     if (rig < 1 || rig >= kRigs)
         return 0;
-    if (model_of_original[rig].count(model))
-        return rig;
-    const int base = base_rig(rig);
-    return base != rig && model_of_original[base].count(model) ? base : 0;
+    while (rig && !model_of_original[rig].count(model))
+        rig = rig_below(rig);
+    return rig;
 }
 
 const uint32_t* CopyList::strand_copy(uint64_t part, int rig) const
@@ -1026,6 +1025,7 @@ void copies_expect_preview(uint32_t kit, int rig)
 {
     if (!kit || rig < 1 || rig >= kRigs)
         return;
+    note_kit_offered(kit);
     std::lock_guard<SafeMutex> g(g_expected_mutex);
     // the menu binds a tile many times: once per style and body, anew with another list
     static uint32_t serial = 0;

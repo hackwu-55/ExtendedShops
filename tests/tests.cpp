@@ -1152,17 +1152,18 @@ void body_piercings_are_styles_with_an_outfit_to_load()
         CHECK(std::count(std::begin(kNpcModelKits), std::end(kNpcModelKits), p.kit) == 1);
         CHECK(p.number == ++designs[p.body][int(p.place)]);
     }
-    CHECK(designs[1][int(BodyPiercingPlace::Navel)] == 5 && designs[2][int(BodyPiercingPlace::Navel)] == 5);
-    CHECK(designs[1][int(BodyPiercingPlace::Breasts)] == 0 && designs[2][int(BodyPiercingPlace::Breasts)] == 10);
+    for (const int body : {1, 2})
+        CHECK(designs[body][int(BodyPiercingPlace::Navel)] == 5 &&
+              designs[body][int(BodyPiercingPlace::Breasts)] == 10);
 }
 
-// 80D01CDE and DAECEEB7 were sold as face piercings and sit on the breasts: his is a body piercing now, hers is not sold
+// 80D01CDE and DAECEEB7 were sold as face piercings and sit on the breasts
 void piercings_on_the_breasts_are_no_face_piercings()
 {
+    CHECK(original_of_copy(0x80D01CDEu) == 0xE57D6812u);
     CHECK(original_of_copy(0xDAECEEB7u) == 0xE57D6830u);
-    CHECK(is_left_out_copy(0xDAECEEB7u) && !is_left_out_copy(0xE57D6830u));
-    CHECK(copies_of_original(0xE57D6830u) == std::vector<uint32_t>{0xDAECEEB7u});
-    CHECK(is_left_out_copy(0x80D01CDEu) && original_of_copy(0x80D01CDEu) == 0); // bought before, it stays itself
+    CHECK(is_left_out_copy(0x80D01CDEu) && !is_left_out_copy(0xE57D6812u));
+    CHECK(copies_of_original(0xE57D6812u) == std::vector<uint32_t>{0x80D01CDEu});
 }
 
 // A garment whose way in the stores has only the material nobody set is drawn in one that has a colour (issue 865).
@@ -5411,19 +5412,27 @@ void a_shirt_under_short_sleeves_keeps_its_own()
     CHECK(!extshops::complete_shirt_zones(0xA9E764EB, hood_up = {entry(kTee, {9, 11, 13, 15, 17, 19}), short_sleeves}));
 }
 
-// 2026-12-28: the metal of a breast piercing came through a T-shirt.
+// 2026-12-28: the metal of a breast piercing came through a bra and a T-shirt.
 void clothes_cover_a_breast_piercing()
 {
-    constexpr uint32_t kTShirt = 0x15793985, kShirt = 0x752A6EBA, kBody = 0xB4D9D470, kTrousers = 0x64B4D967;
+    constexpr uint32_t kBra = 0x2904DB44, kTShirt = 0x15793985, kShirt = 0x752A6EBA, kJacket = 0x8DCE12C6,
+                       kBody = 0xB4D9D470, kTrousers = 0x64B4D967;
     extshops::HiddenZones chest{kBody, {}}, belly{kBody, {}};
-    for (const int zone : {17, 18, 19, 20})
+    for (const int zone : {17, 18, 19, 20, 234, 235, 241, 242})
         chest.zones[size_t(zone) / 8] |= uint8_t(1u << (zone % 8));
     belly.zones[4] = 0xFF;
-    // a tank top need not hide skin, its layer tells it
-    CHECK(extshops::covers_mans_breasts(kTShirt, {}) && extshops::covers_mans_breasts(kShirt, {chest}));
+    // a bra hides no skin, its layer tells it
+    CHECK(extshops::covers_womans_breasts(kBra, {}) && extshops::covers_womans_breasts(kTShirt, {belly}));
+    CHECK(extshops::covers_womans_breasts(kShirt, {chest}) && !extshops::covers_womans_breasts(kJacket, {belly}));
+    CHECK(!extshops::covers_womans_breasts(kTrousers, {}));
     // an open shirt leaves his chest bare
-    CHECK(!extshops::covers_mans_breasts(kShirt, {belly}) && !extshops::covers_mans_breasts(kShirt, {}));
-    CHECK(!extshops::covers_mans_breasts(kTrousers, {}));
+    CHECK(extshops::covers_mans_breasts(kTShirt, {chest}) && !extshops::covers_mans_breasts(kShirt, {belly}));
+    CHECK(!extshops::covers_mans_breasts(kShirt, {}));
+    // thin cloth shows it, a closed jacket keeps all below it smooth, an open one does not
+    CHECK(extshops::shows_breast_piercing(kBra, {}) && extshops::shows_breast_piercing(kShirt, {chest}));
+    CHECK(!extshops::shows_breast_piercing(kShirt, {belly}) && !extshops::shows_breast_piercing(kJacket, {chest}));
+    CHECK(extshops::hides_breast_piercing(kJacket, {chest}) && !extshops::hides_breast_piercing(kJacket, {belly}));
+    CHECK(!extshops::hides_breast_piercing(kTShirt, {chest}));
 }
 
 // 2026-12-27: Jason's skin came through the side of a turtleneck's collar.
