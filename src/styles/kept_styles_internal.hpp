@@ -1260,8 +1260,10 @@ uint32_t take_lead_of_closed_rack(); // once after it closed: whose it was, 0: n
 bool closed_rack_was_wardrobe();     // that rack was the wardrobe showing NPC garments
 EntityHandle rack_leads_ped();       // the lead a rack named last, not the ped it shows its looks on
 uint32_t stored_outfit_of_lead(uint32_t model);
-void take_out_of_stored_appearance(uint32_t model,
-                                   uint32_t kit);   // the collection the character's look is stored in, 0: not known
+void take_out_of_stored_appearance(uint32_t model, uint32_t kit);
+void take_out_of_stored_appearance(
+    uint32_t model,
+    const std::vector<uint32_t>& kits);             // the collection the character's look is stored in, 0: not known
 uint32_t inventory_of_lead_or_last(uint32_t model); // a swap mod's model has none: the inventory checked last
 bool is_the_other_leads_ped(EntityHandle ped, uint32_t model);
 bool note_shops_copy_of_other_lead(const vise::Host& host, EntityHandle ped, uint32_t model);
