@@ -15,6 +15,8 @@ namespace extshops {
 
 // esconvert holds it while it runs (tools/esconvert main.rs): one run at a time
 inline constexpr const wchar_t* kEsconvertMutex = L"Local\\ExtendedShopsEsconvert";
+// esconvert: another esconvert holds that mutex
+inline constexpr int kExitAlreadyRunning = 3;
 // The mod holds it while the game runs: the converter window does not start a run then (the game fits the styles)
 inline constexpr const wchar_t* kGameMutex = L"Local\\ExtendedShopsGame";
 // The converter window waits on it while its run goes; the game sets it when it starts and takes the run over (it

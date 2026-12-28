@@ -147,6 +147,7 @@ bool copies_body_zones_known(int body);
 // The same flag for a shop that is open when the run ends: its preview is shown again. Any thread.
 // A run of copies_fit_*_for_body is going. Game thread.
 bool copies_body_fit_running();
+bool copies_body_fit_must_wait(); // a run of the converter is going: asked again once it ended
 // The kit is in the kit store and the model data of one of its part models is loaded: it can be drawn. A kit record
 // can be there without its models (the kit file holds every kit of an NPC model, an outfit streams only its own
 // models). False says little: the game keeps model data of some models only (69 of 106 tiles of a rack read "not

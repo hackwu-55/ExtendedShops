@@ -46,4 +46,38 @@ private:
     uint64_t next_at_ = 0, minute_from_ = 0;
 };
 
+// When a look of a character's body is built anew because its copies were listed and not registered yet: once for each
+// such look, a moment later, at most three times a minute, so that a copy that never registers cannot dress the lead in
+// a loop. A look that waits while the minute is used up waits for its end, and new copies start a new minute: the looks
+// before they were made had used it up, and Jason as Abel stood in unfitted clothes until he was changed (2026-12-28).
+class RegisteredCopiesTurns {
+public:
+    void note_waiting(uint64_t now)
+    {
+        if (!due_at_)
+            due_at_ = now + kWaitMs;
+    }
+    bool is_due(uint64_t now)
+    {
+        if (now - minute_from_ > kMinuteMs) {
+            minute_from_ = now;
+            in_minute_ = 0;
+        }
+        return due_at_ && now >= due_at_ && in_minute_ < kMostInMinute;
+    }
+    void note_look()
+    {
+        due_at_ = 0;
+        ++in_minute_;
+    }
+    void note_new_copies() { in_minute_ = 0; }
+    void forget() { due_at_ = 0; }
+
+private:
+    static constexpr uint64_t kWaitMs = 1500, kMinuteMs = 60000;
+    static constexpr int kMostInMinute = 3;
+    int in_minute_ = 0;
+    uint64_t due_at_ = 0, minute_from_ = 0;
+};
+
 } // namespace extshops
