@@ -138,7 +138,7 @@ uint32_t model_of_npc_wearing(const vise::Host& host, uint32_t kit)
         if (ped == player || !ped_worn_kits(ped, kits, parts))
             continue;
         if (std::find(kits.begin(), kits.end(), kit) != kits.end())
-            return entity_model(host, ped);
+            return own_entity_model(host, ped);
     }
     return 0;
 }

@@ -101,6 +101,7 @@
 #include "game/other_mods.hpp"
 #include "game/pause_row_name.hpp"
 #include "game/played_body.hpp"
+#include "game/stand_in_model.hpp"
 #include "game/semver.hpp"
 #include "game/sha256.hpp"
 #include "fit/convert_files.hpp"
@@ -809,6 +810,8 @@ void other_mods_are_told_by_their_modules()
     CHECK(mod_of(L"Protagonist-Swap (1).dll") == OtherMod::ProtagonistSwap);
     CHECK(mod_of(L"winmm.dll", true) == OtherMod::ProtagonistSwap);
     CHECK(mod_of(L"winmm.dll") == OtherMod::None);
+    CHECK(mod_of(L"mandy-love.asi", true) == OtherMod::MandysReLove);
+    CHECK(mod_of(L"mandy-love.0.4711.asi") == OtherMod::MandysReLove);
     CHECK(mod_of(L"WardrobeStudio.asi") == OtherMod::WardrobeStudio);
     CHECK(mod_of(L"WardrobeStudio.0.4711.asi") == OtherMod::WardrobeStudio);
     CHECK(mod_of(L"0-WardrobeStudioRow.asi") == OtherMod::None);
@@ -2599,6 +2602,28 @@ void played_body_comes_from_the_lead_or_the_ped()
     CHECK(body_of_model(0x1545B75Du) == kMaleBody && body_of_model(0x3F959856u, 1) == kFemaleBody);
     CHECK(body_of_model(0x12345678u, 1) == kMaleBody && body_of_model(0x12345678u, 0) == kFemaleBody);
     CHECK(body_of_model(0x12345678u) == kNoBody && body_of_model(0, 1) == kNoBody);
+}
+
+// Mandy's ReLove and Protagonist Swap ("Body: theirs") build a lead from another character's model
+void a_model_in_a_leads_place_counts_as_the_lead()
+{
+    constexpr uint32_t kWoman = 0x12345678u, kMan = 0x23456789u;
+    StandInModels models;
+    CHECK(models.lead_model_for(kWoman) == kWoman && models.lead_model_for(0) == 0);
+    CHECK(!models.note_player(kWoman, 0, kFemaleBody));               // played as nobody of the two ("Become")
+    CHECK(!models.note_player(kWoman, kJasonCharacter, kFemaleBody)); // the middle of a switch
+    CHECK(models.lead_model_for(kWoman) == kWoman);
+    CHECK(models.note_player(kWoman, kLuciaCharacter, kFemaleBody));
+    CHECK(!models.note_player(kWoman, kLuciaCharacter, kFemaleBody)); // told once
+    CHECK(models.lead_model_for(kWoman) == kLuciaModel && models.stand_in_of(kLuciaModel) == kWoman);
+    CHECK(models.stand_in_of(kJasonModel) == 0 && models.stand_in_of(kMan) == 0);
+    // the other lead does not end it, both can have one
+    CHECK(!models.note_player(kJasonModel, kJasonCharacter, kMaleBody));
+    CHECK(models.note_player(kMan, kJasonCharacter, kMaleBody));
+    CHECK(models.lead_model_for(kWoman) == kLuciaModel && models.lead_model_for(kMan) == kJasonModel);
+    // the lead's own model again: a passer-by with that model is no lead any more
+    CHECK(!models.note_player(kLuciaModel, kLuciaCharacter, kFemaleBody));
+    CHECK(models.lead_model_for(kWoman) == kWoman && models.lead_model_for(kMan) == kJasonModel);
 }
 
 // The converter window and the game read the same files: the state of a converter folder, the priority list after a
@@ -5316,6 +5341,7 @@ int main()
     converter_files_move_together_or_stay();
     body_fit_crash_tells_a_converted_file_from_elsewhere();
     played_body_comes_from_the_lead_or_the_ped();
+    a_model_in_a_leads_place_counts_as_the_lead();
     mod_api_answers_and_hands_over_after_a_reload();
     play_as_picks_round_trip();
     people_of_a_crowd_model_have_numbers();

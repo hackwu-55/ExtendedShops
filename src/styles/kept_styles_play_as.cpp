@@ -335,12 +335,14 @@ void read()
 
 // The mod that gives the leads another look itself ("Modmee", "Protagonist Swap"), "" without one: the two would take
 // each other's kits off, so playing as a character through this mod rests while one is loaded (2026-12-18 and 12-19).
-// The test switch play_as_beside_modmee lets it run beside Modmee only; beside Protagonist Swap it always rests
-// (12-19: the two crashed the game in a clothes shop).
+// The test switch play_as_beside_modmee lets it run beside Modmee only; beside Protagonist Swap and Mandy's ReLove,
+// which is built on it, it always rests (12-19: the two crashed the game in a clothes shop).
 const char* other_swap_mod()
 {
     if (other_mod_loaded(OtherMod::ProtagonistSwap))
         return "Protagonist Swap";
+    if (other_mod_loaded(OtherMod::MandysReLove))
+        return "Mandy's ReLove";
     if (other_mod_loaded(OtherMod::Modmee) && !g_options.play_as_beside_modmee)
         return "Modmee";
     return "";

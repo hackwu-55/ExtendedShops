@@ -8,6 +8,7 @@
 // lost the base kits, and the game brings none back by itself. The lead's own base kits go into the look again, by
 // themselves once after a load, or when the player asks for it on the menu's Help page.
 #include "styles/kept_styles_internal.hpp"
+#include "game/stand_in_model.hpp"
 #include "game/language.hpp"
 
 #include "dev/dev_triggers.hpp"
@@ -63,7 +64,7 @@ namespace kept_styles_parts {
 bool lead_lacks_head(EntityHandle ped, uint32_t model)
 {
     std::vector<uint32_t> missing;
-    return is_lead_model(model) && missing_on(ped, model, missing) &&
+    return is_lead_model(model) && !g_stand_in_models.stand_in_of(model) && missing_on(ped, model, missing) &&
            std::find(missing.begin(), missing.end(), own_head_of(lead_of_model(model))) != missing.end();
 }
 
@@ -86,7 +87,8 @@ bool bring_back_missing_body(EntityHandle ped, uint32_t model)
     const Repair at = g_repair;
     g_repair.due = 0;
     // Playing as someone the dressing looks after the lead's kits itself; another mod's look is that mod's
-    if (!is_lead_model(model) || play_as_rests() || !play_as_name(model).empty()) {
+    if (!is_lead_model(model) || play_as_rests() || g_stand_in_models.stand_in_of(model) ||
+        !play_as_name(model).empty()) {
         if (at.asked)
             tell(tr("Only for Jason and Lucia as themselves: end Play as or the other mod's look first."),
                  OverlayTone::Problem);

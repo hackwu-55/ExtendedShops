@@ -570,7 +570,9 @@ std::string swap_mod_name_in(const char* line, const std::string& lead)
 
 std::string name_from_swap_mod(int rig)
 {
-    const std::wstring folder = other_mod_folder(OtherMod::ProtagonistSwap);
+    std::wstring folder = other_mod_folder(OtherMod::ProtagonistSwap);
+    if (folder.empty())
+        folder = other_mod_folder(OtherMod::MandysReLove);
     if (folder.empty())
         return {};
     const std::wstring path = folder + L"protagonist-swap.log";

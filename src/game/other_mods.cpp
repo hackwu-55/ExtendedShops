@@ -24,7 +24,7 @@ namespace extshops {
 namespace {
 
 constexpr ULONGLONG kLookEveryMs = 5000;
-constexpr size_t kMods = 4; // OtherMod's values
+constexpr size_t kMods = 5; // OtherMod's values
 
 std::array<std::atomic<bool>, kMods> g_loaded{};
 std::array<std::wstring, kMods> g_folders; // guarded by g_mutex
@@ -90,6 +90,9 @@ OtherMod other_mod_of(const ModuleSigns& module)
     // lucia_mandy.asi is Modmee before its 0.20.0
     if (name.find(L"modmee") != std::wstring::npos || name.starts_with(L"lucia_mandy"))
         return OtherMod::Modmee;
+    // Built on Protagonist Swap and with its files beside it (mandy-love.asi)
+    if (name.starts_with(L"mandy-love") || name.starts_with(L"mandys-relove"))
+        return OtherMod::MandysReLove;
     if (name.find(L"protagonist") != std::wstring::npos || module.proxy_with_swap_files)
         return OtherMod::ProtagonistSwap;
     // Not its pause-menu row (0-WardrobeStudioRow.asi) nor WardrobeStudioArchives.dll: they can be loaded without it
