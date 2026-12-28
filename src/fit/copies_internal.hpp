@@ -27,26 +27,44 @@ constexpr uint64_t kFemaleLookKey = 0x3639210EAB791B13ull, kMaleLookKey = 0xAE1C
 // 9 to 11 are no bodies: the thigh-high boots of the female body with a shaft that fits over tight trousers, one for each
 // width (fit/boot_layers.hpp, reskin/shaft.rs).
 constexpr int kOverTightRig = 9;
-constexpr int kRigs = kOverTightRig + 3; // index 0 unused
+constexpr int kShaftWidths = 3;
+// 12 and 13 are no bodies either: tight tops of the female body through which a breast piercing shows, made from the
+// garment as the game has it and from its copy with the body's skin (fit/piercing_cover.hpp, reskin/press.rs).
+constexpr int kPressedRig = kOverTightRig + kShaftWidths, kPressedSkinRig = kPressedRig + 1;
+constexpr int kRigs = kPressedSkinRig + 1; // index 0 unused
 constexpr bool is_character_rig(int rig) { return rig > 2 && rig < kOverTightRig; }
 // A character's body of another mesh than the leads': garments move with it and its body zones have numbers of their own
 constexpr bool is_other_mesh_rig(int rig) { return is_character_rig(rig) && rig != 5 && rig != 6; }
 // The rig of the copies that hang on the skin of the lead's own body type, for rig 1 or 2
 constexpr int body_skin_rig(int lead_rig) { return lead_rig + 4; }
+constexpr bool is_pressed_rig(int rig) { return rig == kPressedRig || rig == kPressedSkinRig; }
 constexpr int base_rig(int rig) { return rig >= kOverTightRig ? 1 : rig > 2 ? 2 - rig % 2 : rig; }
+// Whose copies a look of `rig` draws where it has none of its own; 0: the game's models
+constexpr int rig_below(int rig) { return rig == kPressedSkinRig ? body_skin_rig(1) : rig > 2 ? base_rig(rig) : 0; }
 static_assert(base_rig(body_skin_rig(1)) == 1 && base_rig(body_skin_rig(2)) == 2 && base_rig(5) == 1 &&
               base_rig(6) == 2 && base_rig(7) == 1 && base_rig(8) == 2 && base_rig(kOverTightRig + 1) == 1);
 constexpr const char* body_word(int rig)
 {
-    constexpr const char* kWords[kRigs] = {"",         "female",          "male",           "big female",
-                                           "big male", "shaped female",   "shaped male",    "XXL female",
-                                           "XXL male", "tight-trousered", "slim-trousered", "loose-trousered"};
+    constexpr const char* kWords[kRigs] = {"",
+                                           "female",
+                                           "male",
+                                           "big female",
+                                           "big male",
+                                           "shaped female",
+                                           "shaped male",
+                                           "XXL female",
+                                           "XXL male",
+                                           "tight-trousered",
+                                           "slim-trousered",
+                                           "loose-trousered",
+                                           "pierced female",
+                                           "pierced shaped female"};
     return kWords[rig > 0 && rig < kRigs ? rig : 0];
 }
 // The body a "copyb" line and esconvert's --reskin-list name, 0 for no such word. lf1 and lm1 are the leads as
 // themselves: what is made for the other one is fitted to them (shop/other_lead_garments.hpp).
-constexpr const char* kBodyTags[kRigs] = {"",    "lf1", "lm1", "fb1", "mb1", "fr1",
-                                          "mr1", "fo1", "mo1", "ov1", "ov2", "ov3"};
+constexpr const char* kBodyTags[kRigs] = {"",    "lf1", "lm1", "fb1", "mb1", "fr1", "mr1",
+                                          "fo1", "mo1", "ov1", "ov2", "ov3", "pr1", "pr2"};
 constexpr int body_of_tag(std::string_view tag)
 {
     for (int rig = 1; rig < kRigs; ++rig)
@@ -129,6 +147,8 @@ void note_strand_waiting(uint64_t original, int rig);
 bool tell_kit_outcome(uint32_t kit, int rig, bool own_kit_made, bool waiting);
 // A kit seen in a look of `rig` whose copies are not registered yet: the tick registers them (NPCs).
 void note_kit_waiting(uint32_t kit, int rig);
+// A shop shows this kit on a tile: what looks need besides it is made in time (tops over a breast piercing).
+void note_kit_offered(uint32_t kit);
 // The rig whose copies draw `kit` on a body of `rig`: a collar on the lead as themselves is drawn from the copy with the
 // body's skin (fit/collar_zones.hpp), which is asked for here. `rig` for every other kit.
 int rig_that_draws(uint32_t kit, int rig);

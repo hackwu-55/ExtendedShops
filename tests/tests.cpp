@@ -21,6 +21,7 @@
 #include "fit/tied_state.hpp"
 #include "fit/tight_shirt_sleeves.hpp"
 #include "fit/collar_zones.hpp"
+#include "fit/piercing_cover.hpp"
 #include "game/language.hpp"
 #include "game/language_files.hpp"
 #include "game/ped_ground_height.hpp"
@@ -5241,6 +5242,24 @@ void a_shirt_under_short_sleeves_keeps_its_own()
     CHECK(!extshops::complete_shirt_zones(0xA9E764EB, hood_up = {entry(kTee, {9, 11, 13, 15, 17, 19}), short_sleeves}));
 }
 
+// 2026-12-28: the metal of a breast piercing came through a bra and a T-shirt.
+void clothes_cover_a_breast_piercing()
+{
+    constexpr uint32_t kBra = 0x2904DB44, kTShirt = 0x15793985, kShirt = 0x752A6EBA, kJacket = 0x8DCE12C6,
+                       kBody = 0xB4D9D470, kTrousers = 0x64B4D967;
+    extshops::HiddenZones chest{kBody, {}}, belly{kBody, {}};
+    for (int zone = 225; zone < 250; ++zone)
+        chest.zones[size_t(zone) / 8] |= uint8_t(1u << (zone % 8));
+    belly.zones[4] = 0xFF;
+    // a bra hides no skin, its layer tells it
+    CHECK(extshops::covers_womans_breasts(kBra, {}) && extshops::covers_womans_breasts(kTShirt, {belly}));
+    CHECK(extshops::covers_womans_breasts(kShirt, {chest}) && !extshops::covers_womans_breasts(kJacket, {belly}));
+    CHECK(!extshops::covers_womans_breasts(kTrousers, {}));
+    // an open shirt leaves his chest bare
+    CHECK(extshops::covers_mans_breasts(kTShirt, {chest}) && !extshops::covers_mans_breasts(kShirt, {belly}));
+    CHECK(!extshops::covers_mans_breasts(kShirt, {}));
+}
+
 // 2026-12-27: Jason's skin came through the side of a turtleneck's collar.
 void only_collars_cover_the_lower_neck()
 {
@@ -5282,6 +5301,7 @@ void two_people_share_the_missing_height()
 int main()
 {
     only_collars_cover_the_lower_neck();
+    clothes_cover_a_breast_piercing();
     one_pair_of_a_tight_shirts_sleeves_shows();
     a_gown_stays_a_gown_under_a_jacket();
     a_tight_shirts_hem_ends_above_a_t_shirts();
