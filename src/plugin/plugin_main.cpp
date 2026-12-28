@@ -17,7 +17,6 @@
 #include "game/game_call_mark.hpp"
 #include "fit/convert.hpp"
 #include "fit/face_sets.hpp"
-#include "dev/hair_shape_test.hpp"
 #include "dev/shop_trigger_probe.hpp"
 #include "dev/test_state.hpp"
 #include "game/frontend_sound.hpp"
@@ -53,7 +52,7 @@
 namespace es_plugin {
 
 // The version. The release workflow and the installer read it from this line.
-constexpr const char* kVersion = "1.3.5-dev.4419";
+constexpr const char* kVersion = "1.3.5-dev.4420";
 
 std::string g_mod_name = "ExtendedShops", g_removed_text;
 
@@ -791,7 +790,6 @@ void VISE_CALL on_tick(void*, double dt)
     extshops::test_state_tick(vise::Host(g_host));
     extshops::rack_colours_tick(vise::Host(g_host));
     extshops::shop_trigger_probe_tick(vise::Host(g_host), dt);
-    extshops::hair_shape_test_tick();
     extshops::tick_step("converter");
     extshops::convert_tick(dt);
     extshops::tick_step("install check");
