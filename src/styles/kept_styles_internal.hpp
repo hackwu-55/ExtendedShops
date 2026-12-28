@@ -505,6 +505,11 @@ const char* play_as_save_refusal();
 bool play_as_keep(EntityHandle lead, uint32_t model, EntityHandle character, uint64_t character_model,
                   const std::string& name);
 void play_as_tick(EntityHandle ped, uint32_t model, bool loading);
+// The body the lead of `model` has while it plays as nobody (kept_styles_present_body.cpp). note: true when its clothes
+// are to be fitted to another one from now on; forget: a character is played, whose body counts instead.
+bool note_present_body(EntityHandle ped, uint32_t model);
+int present_body_of(uint32_t model); // 0: its clothes stay as the game has them
+void forget_present_body(uint32_t model);
 // For the developer check of the body (kept_styles_body_check.cpp): a ped's body controls and height; whether the
 // character's look, controls and height are on the lead; the character's head, eyes, torso and legs the lead does not
 // draw ("": all).
@@ -1122,7 +1127,9 @@ struct NpcDressJob {
     // kit put on taken out of the copy on purpose, and for a job that puts lost kits back, those kits
     std::vector<uint32_t> before, taken_on_purpose, put_back;
 };
-uint32_t entity_model(const vise::Host& host, EntityHandle e); // ENTITY::GET_ENTITY_MODEL
+// ENTITY::GET_ENTITY_MODEL; a model that stands in for a lead (game/stand_in_model.hpp) is given as that lead's
+uint32_t entity_model(const vise::Host& host, EntityHandle e);
+uint32_t own_entity_model(const vise::Host& host, EntityHandle e); // the model itself
 // The kept styles the player does not wear right now (none when all are on or it cannot be told). Script thread.
 std::vector<uint32_t> missing_kept_styles(EntityHandle ped, uint32_t model);
 // Why bought styles left the look (kept_styles_look_loss.cpp): an event to explain, the baseline forgotten at a

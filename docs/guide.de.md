@@ -19,7 +19,7 @@ der Mod innen funktioniert. Die [README](README.de.md) ist die Kurzfassung. Im
 - [Einstellungen](#einstellungen): [Das Menü des Mods](#das-menü-des-mods) · [Schalter](#schalter) · [Texte](#texte) · [Logo und Symbol](#logo-und-symbol) · [Dateien](#dateien) · [Logs](#logs)
 - [Styles sortieren helfen](#sortieren-helfen): [Sortieren](#styles-in-die-richtigen-tabs-sortieren) · [Kopien finden](#gleich-aussehende-styles-finden) · [Einschicken](#deine-sortierung-einschicken)
 - [Den Mod übersetzen](#mod-uebersetzen): [Übersetzung anlegen](#eine-übersetzung-anlegen) · [Worauf achten](#worauf-du-achten-musst) · [Einschicken](#deine-übersetzung-einschicken)
-- [Andere Mods](#andere-mods): [Protagonist Swap](#protagonist-swap) · [Modmee](#modmee) · [Kerosene](#kerosene) · [Leonida Outfitters](#wardrobe-studio)
+- [Andere Mods](#andere-mods): [Protagonist Swap](#protagonist-swap) · [Mandy's ReLove](#mandys-relove) · [Modmee](#modmee) · [Kerosene](#kerosene) · [Leonida Outfitters](#wardrobe-studio)
 - [Hilfe bei Problemen](#hilfe): [Der Mod startet nicht](#der-mod-startet-nicht) · [Shops und Styles](#shops-und-styles) · [Deine Figur](#deine-figur) · [Spielstand zurückholen](#einen-spielstand-zurückholen)
 - [Bekannte Probleme](#bekannte-probleme)
 - [Fehler gefunden?](#fehler-gefunden)
@@ -468,8 +468,8 @@ Gangs und Leute aus Missionen, knapp 2.000 Arten.
   nur Figuren, die du in der Story schon getroffen hast. Kommt eine neue Figur dazu, erscheint eine Meldung. In der
   Voreinstellung Immersive ist sie an, in den anderen aus. Solange sie an ist, erscheinen nur Story-Figuren
 - Deine Wahl wird pro Spielstand gespeichert, für Jason und Lucia getrennt
-- **Andere Mods:** Play as ist deaktiviert, solange Protagonist Swap oder Modmee geladen ist. Die Seite zeigt dann,
-  welcher Mod der Grund ist. Neben [Kerosene](#kerosene) funktioniert es, Kerosenes Körper-Regler haben dann aber
+- **Andere Mods:** Play as ist deaktiviert, solange Protagonist Swap, Mandy's ReLove oder Modmee geladen ist. Die
+  Seite zeigt dann, welcher Mod der Grund ist. Neben [Kerosene](#kerosene) funktioniert es, Kerosenes Körper-Regler haben dann aber
   kaum oder keine Wirkung
 
 ### Zufalls-Look
@@ -1378,6 +1378,7 @@ des Setups und auf der Menüseite **Help**.
 | Mod | Funktioniert zusammen | Was du wissen solltest |
 |---|---|---|
 | **[Protagonist Swap](#protagonist-swap)** | Ja, mit zwei Einstellungen | Play as ist deaktiviert |
+| **[Mandy's ReLove](#mandys-relove)** | Ja | Play as ist deaktiviert |
 | **[Modmee](#modmee)** | Teilweise | Kann gekaufte Styles entfernen, Play as ist deaktiviert |
 | **[Kerosene](#kerosene)** | Auf eigene Gefahr, es nutzt einen anderen Mod-Loader | Body Shape hat kaum oder keine Wirkung, solange du als andere Figur spielst |
 | **[Leonida Outfitters](#wardrobe-studio)** (früher Wardrobe Studio) | Ja | NPC-Kleidung ist deaktiviert |
@@ -1398,6 +1399,10 @@ Setup zeigt ihn als nicht getestet.
 - **Körper-Regler anderer Mods:** Sie funktionieren wie gewohnt, solange Jason und Lucia ihren eigenen Körper haben. Nutzt du
   [Play as](#play-as), behält ExtendedShops den Körper der gewählten Figur bei, und die Regler haben kaum oder keine
   Wirkung. Das ist so vorgesehen.
+- **Körper und Gesichter aus anderen Mods:** ExtendedShops passt die Kleidung an den Körper an, den Jason oder Lucia
+  gerade hat, und seine Styles an das Gesicht, egal welcher Mod sie geändert hat. Beim ersten Mal dauert das ein paar
+  Sekunden. Danach folgt die Kleidung den Reglern. Bei einem Körpermodell, das nicht aus dem Spiel stammt, bleibt
+  die Kleidung, wie sie ist.
 - **Mods, die dieselben Spielfunktionen ändern**, etwa die Textsuche: ExtendedShops ruft auch deren Änderungen auf.
 - **Kleidung anderer Mods**, die sie über VISE hinzufügen, lässt sich neben ExtendedShops kaufen.
 - **Tabs anderer Mods** in den Shops bleiben bei der Figur, für die der Mod sie gemacht hat.
@@ -1447,6 +1452,24 @@ Diese Probleme verursacht Protagonist Swap, nicht ExtendedShops:
 
 - Wählst du im F5-Menü schnell hintereinander Figuren, kann das Spiel abstürzen. Warte nach jeder Wahl etwa eine Sekunde.
 - Bei einigen Figuren, zum Beispiel Raul, zeigen die Vorschauen im Tattoostudio keine gekauften Styles und Grillz.
+
+<a name="mandys-relove"></a>
+
+## Mandy's ReLove
+
+Du kannst **Mandy's ReLove** zusammen mit ExtendedShops nutzen. Mandy trägt dann die Frisuren, Brauen, Tattoos,
+Piercings und Kleidung, die du kaufst, auch nach dem Speichern und Laden. [Play as](#play-as) ist deaktiviert, solange
+Mandy's ReLove geladen ist, weil beide Mods Lucia einen anderen Look geben.
+
+ExtendedShops wurde mit Mandy's ReLove 1.5.1 auf Larp More Better getestet, mit beiden Werten der Einstellung
+`lucia_body`.
+
+- **Frisur in Kleiderläden:** Mit `lucia_body = own` kann eine gekaufte NPC-Frisur fehlen, nachdem du ein Oberteil
+  gekauft hast. Sie ist wieder da, wenn du den Laden verlässt. Mit der Voreinstellung `lucia_body = theirs` passiert das
+  nicht.
+- **Rouge** aus ExtendedShops hält unter Umständen nicht.
+- **Bevor du Mandy's ReLove entfernst**, folge dessen eigener Anleitung. Seine Spielstände enthalten Mandys Körper, und
+  ohne den Mod kann Lucia darin unsichtbar sein.
 
 <a name="modmee"></a>
 
@@ -1568,9 +1591,8 @@ Besteht das Problem weiter, prüfe die [bekannten Probleme](#bekannte-probleme) 
   sein, und kleine Stellen eines Oberteils können durch eine Jacke stechen. Nicht alle der 27.700 Teile wurden im
   Spiel geprüft. In einer Umkleide oder am Kleiderschrank kannst du ein Teil ausziehen. Bitte
   [melde](#fehler-gefunden) solche Teile und sammle mehrere davon, mit Namen, in einem Bericht.
-- **Kleidung passt nicht jeder Play-as-Figur.** Einige Figuren haben einen anders gebauten Körper. An ihnen
-  behält Kleidung die Form von Jason oder Lucia, und der Körper kann durchstechen. Bei Figuren mit großem Körper können
-  enge Hosen durch Overknee-Stiefel stechen.
+- **An großen Körpern können enge Hosen durch Overknee-Stiefel stechen.** Das gilt auch für einen großen Körper aus
+  einem anderen Mod.
 - **Eine ausgeblendete Jacke wird beim Kauf eines Hemds ausgezogen.** Blendest du deine Jacke im Laden aus und kaufst
   dann ein Hemd, trägst du die Jacke danach nicht mehr. Das Spiel macht das bei seinen eigenen Hemden genauso. Blende
   die Jacke vor dem Kauf wieder ein oder ziehe sie am Kleiderschrank wieder an.

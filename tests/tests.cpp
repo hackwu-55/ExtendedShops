@@ -103,6 +103,7 @@
 #include "game/other_mods.hpp"
 #include "game/pause_row_name.hpp"
 #include "game/played_body.hpp"
+#include "game/stand_in_model.hpp"
 #include "game/semver.hpp"
 #include "game/sha256.hpp"
 #include "fit/convert_files.hpp"
@@ -116,6 +117,7 @@
 #include "shop/own_kit_calls.hpp"
 #include "styles/load_settle.hpp"
 #include "styles/look_over_ped.hpp"
+#include "styles/present_body.hpp"
 #include "styles/redress_turns.hpp"
 #include "styles/worn_look.hpp"
 #include "generated/play_as_people.hpp"
@@ -810,6 +812,8 @@ void other_mods_are_told_by_their_modules()
     CHECK(mod_of(L"Protagonist-Swap (1).dll") == OtherMod::ProtagonistSwap);
     CHECK(mod_of(L"winmm.dll", true) == OtherMod::ProtagonistSwap);
     CHECK(mod_of(L"winmm.dll") == OtherMod::None);
+    CHECK(mod_of(L"mandy-love.asi", true) == OtherMod::MandysReLove);
+    CHECK(mod_of(L"mandy-love.0.4711.asi") == OtherMod::MandysReLove);
     CHECK(mod_of(L"WardrobeStudio.asi") == OtherMod::WardrobeStudio);
     CHECK(mod_of(L"WardrobeStudio.0.4711.asi") == OtherMod::WardrobeStudio);
     CHECK(mod_of(L"0-WardrobeStudioRow.asi") == OtherMod::None);
@@ -1177,6 +1181,49 @@ void a_shoe_booked_the_plain_way_keeps_its_model()
     CHECK(worn_in_way(all_parts(records), kPlain).model == kTemplate);
     CHECK(worn_in_way(all_parts(records), way_with_colour(records, kPlain)).model == kShoe);
     CHECK(way_with_colour(records, kRack) == kRack);
+}
+
+// Clothes go with the body a lead has, whoever gave it: another mod's body kit or its sliders
+void clothes_are_fitted_to_the_body_a_lead_has()
+{
+    constexpr uint32_t kOwnHead = 1, kOtherHead = 2;
+    const auto settled = [](PresentBody& body, BodySeen now) {
+        const bool at_once = body.note(now);
+        return !at_once && body.note(now);
+    };
+    PresentBody lucia(1);
+    CHECK(!settled(lucia, {5, kOwnHead, false})); // herself: her clothes stay as the game has them
+    CHECK(lucia.body() == 0 && lucia.marker() == 0);
+    CHECK(settled(lucia, {5, kOwnHead, true})); // sliders
+    CHECK(lucia.body() == 5 && lucia.marker() == kOwnHead);
+    CHECK(!settled(lucia, {5, kOwnHead, false})); // a new look sets some of them back: no second dressing
+    CHECK(lucia.body() == 5);
+    for (int mesh : {3, 7}) { // the big and the XXL body, in their own shape too
+        CHECK(settled(lucia, {mesh, kOtherHead, false}));
+        CHECK(lucia.body() == mesh && lucia.marker() == kOtherHead);
+    }
+    CHECK(settled(lucia, {5, kOwnHead, false})); // herself again
+    CHECK(lucia.body() == 0);
+    CHECK(!settled(lucia, {8, kOtherHead, true})); // a man's body: her clothes cannot be brought onto it
+    CHECK(!settled(lucia, {0, kOtherHead, true})); // a body no garment is known to fit
+    // read once only, while the ped is built: does not count
+    CHECK(!lucia.note({3, kOtherHead, false}) && !lucia.note({5, kOwnHead, false}) && lucia.body() == 0);
+    PresentBody jason(2);
+    CHECK(settled(jason, {8, kOwnHead, false}) && jason.body() == 8);
+}
+
+void a_moved_body_control_is_told_from_the_leads_own()
+{
+    std::vector<BodyControl> own;
+    for (const LeadShapeControl& c : kLeadShapeControls)
+        own.push_back({c.hash, c.jason});
+    CHECK(own.size() >= 50 && moved_shape_controls(own, 2) == 0);
+    std::vector<BodyControl> shaped = own;
+    shaped[3].value += 0.4f;
+    shaped[7].value -= 0.4f;
+    shaped[9].value += 0.02f;
+    shaped.push_back({0x12345678u, 1.0f}); // one the clothes brought
+    CHECK(moved_shape_controls(shaped, 2) == 2);
 }
 
 // Lucia came back from playing as someone 55 s after the look before had asked: the word must not be lost (issue 406)
@@ -2582,6 +2629,28 @@ void played_body_comes_from_the_lead_or_the_ped()
     CHECK(body_of_model(0x1545B75Du) == kMaleBody && body_of_model(0x3F959856u, 1) == kFemaleBody);
     CHECK(body_of_model(0x12345678u, 1) == kMaleBody && body_of_model(0x12345678u, 0) == kFemaleBody);
     CHECK(body_of_model(0x12345678u) == kNoBody && body_of_model(0, 1) == kNoBody);
+}
+
+// Mandy's ReLove and Protagonist Swap ("Body: theirs") build a lead from another character's model
+void a_model_in_a_leads_place_counts_as_the_lead()
+{
+    constexpr uint32_t kWoman = 0x12345678u, kMan = 0x23456789u;
+    StandInModels models;
+    CHECK(models.lead_model_for(kWoman) == kWoman && models.lead_model_for(0) == 0);
+    CHECK(!models.note_player(kWoman, 0, kFemaleBody));               // played as nobody of the two ("Become")
+    CHECK(!models.note_player(kWoman, kJasonCharacter, kFemaleBody)); // the middle of a switch
+    CHECK(models.lead_model_for(kWoman) == kWoman);
+    CHECK(models.note_player(kWoman, kLuciaCharacter, kFemaleBody));
+    CHECK(!models.note_player(kWoman, kLuciaCharacter, kFemaleBody)); // told once
+    CHECK(models.lead_model_for(kWoman) == kLuciaModel && models.stand_in_of(kLuciaModel) == kWoman);
+    CHECK(models.stand_in_of(kJasonModel) == 0 && models.stand_in_of(kMan) == 0);
+    // the other lead does not end it, both can have one
+    CHECK(!models.note_player(kJasonModel, kJasonCharacter, kMaleBody));
+    CHECK(models.note_player(kMan, kJasonCharacter, kMaleBody));
+    CHECK(models.lead_model_for(kWoman) == kLuciaModel && models.lead_model_for(kMan) == kJasonModel);
+    // the lead's own model again: a passer-by with that model is no lead any more
+    CHECK(!models.note_player(kLuciaModel, kLuciaCharacter, kFemaleBody));
+    CHECK(models.lead_model_for(kWoman) == kWoman && models.lead_model_for(kMan) == kJasonModel);
 }
 
 // The converter window and the game read the same files: the state of a converter folder, the priority list after a
@@ -5301,6 +5370,7 @@ int main()
     converter_files_move_together_or_stay();
     body_fit_crash_tells_a_converted_file_from_elsewhere();
     played_body_comes_from_the_lead_or_the_ped();
+    a_model_in_a_leads_place_counts_as_the_lead();
     mod_api_answers_and_hands_over_after_a_reload();
     play_as_picks_round_trip();
     people_of_a_crowd_model_have_numbers();
@@ -5352,6 +5422,8 @@ int main()
     the_menu_window_belongs_to_the_game_on_wine();
     a_controller_counts_in_every_slot();
     a_skipped_version_is_not_asked_about_again();
+    clothes_are_fitted_to_the_body_a_lead_has();
+    a_moved_body_control_is_told_from_the_leads_own();
     std::printf("%d checks, %d failed\n", g_checks, g_failed);
     return g_failed;
 }

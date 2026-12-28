@@ -55,6 +55,18 @@ entry of their own: what they change waits under [Unreleased] for the next relea
   Passers-by and staff have many faces: select the same row again to become someone else. Your save keeps the exact
   person. With "Only characters you have met" on, only story characters appear.</i></sub>
   </details>
+- Clothes are fitted to characters with a very large body too
+
+### Other Mods
+
+- <details><summary>Clothes, hair and other styles are fitted to a body or face that another mod gave Jason or Lucia</summary>
+  <sub><i>For example a big body or changed body sliders. The first time takes a few seconds, then the clothes follow the
+  sliders.</i></sub>
+  </details>
+- <details><summary>Bought styles and clothes work together with Mandy's ReLove</summary>
+  <sub><i>Mandy wears the hairstyles, brows, tattoos, piercings and clothes you buy. Play as is disabled beside it. Tested with
+  version 1.5.1.</i></sub>
+  </details>
 
 ### Languages
 

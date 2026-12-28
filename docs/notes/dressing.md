@@ -231,8 +231,22 @@ before that build.
   and kept Lucia's shape on Bailey Moore (2026-12-26). esconvert 1305 makes copies for them too (`fr1`, `mr1`): the
   garment stays in place and only takes the body's skin. By the nearest point of the body alone that skin jumps where
   cloth spans a fold: under Bailey's breasts jackets broke into a ledge and their pockets stood off (game, 2026-12-26).
-  esconvert 1306 (body fit 5) gives cloth that hangs free the skin of the body around it. Bodies `fo1` / `mo1`
-  (another mesh, up to 12 cm apart) get no copies yet.
+  esconvert 1306 (body fit 5) gives cloth that hangs free the skin of the body around it.
+- XXL bodies (`hand_fo1_000_nude_cull` `018F2EBA7C1F31C3`, `hand_mo1_000_nude_cull` `A8559B5958DBF836`; skeletons
+  `ambient_femalexxl` / `ambient_malexxl`; 13 women and 14 men, none in the Play as list without the search): esconvert
+  1317, body fit 11 (2026-12-28). `mo1` pairs with `mr1` vertex by vertex by the whole key. Of the `fo1` torso only 9 %
+  do; the last UV set, the layout of the skin, is the same on both (at most 1 of 8192 apart), so a part with few equal
+  keys is paired by it (`twins_of`). Trunk, hips and thighs are up to 13 cm apart, hands and feet are the same. Measured on
+  21 garments (far models, rest pose): 50 to 99 % of the vertices lay inside the body, fitted mostly under 3 %; the
+  man's backpack `bagstrapbackpack_mr1_000` keeps 15 %. The female base head has no `cau` in its name.
+- The body another mod gives a lead (2026-12-28, not tried in the game yet): `note_present_body` reads once a second
+  which torso the ped draws and whether a body control stands off the lead's own value
+  (`generated/lead_body_shapes.hpp`: 122 controls that stood still in 10411 readings of Lucia and 11959 of Jason; 15
+  more change together on Lucia without any mod, cause unknown, and are left out). The worn head kit marks the lead's
+  looks. A slider needs no copies of its own: a fitted garment hangs on the same bones with the same weights as the
+  skin under it. A shape once seen counts until another head or torso is worn, because each look sets some controls
+  back for a moment. A mesh the game does not have is left alone. The mod's dressing took every head of other people off
+  a lead; now only one it knows as its own leftover (`is_leftover_head`).
 - Body piercings sit right on Lucia's, Jason's and the big female body as they are (under 1 mm off, measured on the
   models). On the big male body they lay 2 to 4 cm inside; moved vertex by vertex they came out a third to a half too
   big. esconvert 1312 (body fit 10) moves each navel or nipple as one piece, turned with the skin (`shift_pieces`). They

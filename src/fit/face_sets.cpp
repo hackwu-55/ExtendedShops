@@ -208,10 +208,17 @@ uint32_t worn_head_kit(EntityHandle ped)
     std::vector<uint32_t> kits, parts;
     if (!ped_worn_kits(ped, kits, parts))
         return 0;
-    for (uint32_t kit : kits)
-        if (kit_category(kit) == kHeadKitCategory)
+    // Another mod can put on a head of the kind only other people wear: taken for the lead's own face, its styles stayed
+    // unfitted and that person's hair was remembered as the lead's own.
+    uint32_t of_others = 0;
+    for (uint32_t kit : kits) {
+        const uint32_t category = kit_category(kit);
+        if (category == kHeadKitCategory)
             return kit;
-    return 0;
+        if (category == kOtherHeadKitCategory)
+            of_others = kit;
+    }
+    return of_others;
 }
 
 namespace {
@@ -563,7 +570,9 @@ std::string swap_mod_name_in(const char* line, const std::string& lead)
 
 std::string name_from_swap_mod(int rig)
 {
-    const std::wstring folder = other_mod_folder(OtherMod::ProtagonistSwap);
+    std::wstring folder = other_mod_folder(OtherMod::ProtagonistSwap);
+    if (folder.empty())
+        folder = other_mod_folder(OtherMod::MandysReLove);
     if (folder.empty())
         return {};
     const std::wstring path = folder + L"protagonist-swap.log";

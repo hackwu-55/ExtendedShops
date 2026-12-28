@@ -75,6 +75,7 @@ bool insert_kit(uint32_t coll, uint32_t kit); // MISC::_INSERT_OUTFIT_COLLECTION
 // The same with the kit's variant tag in place of kKitRefTag (a garment's wear style: knotted, open ...).
 bool insert_kit_with_tag(uint32_t coll, uint32_t kit, uint32_t tag);
 bool remove_collection_item(uint32_t coll, uint32_t item); // MISC::_REMOVE_OUTFIT_COLLECTION_ITEM
+uint32_t played_character(); // PLAYER::_GET_PLAYER_CHARACTER_HASH, 0 when it cannot be told
 // The outfit collection the game stores the player character's look in (PERSCHAR), 0 when it cannot be told.
 // `character` and `outfit` get the character's and the active outfit's hash.
 uint32_t stored_outfit_of_player(uint32_t* character = nullptr, uint32_t* outfit = nullptr);
@@ -200,7 +201,7 @@ void set_worn_kit_original(uint32_t (*original_of)(uint32_t));
 // a character), so that taking the game's kit off a ped or out of a look also takes its copy (set by
 // fit/body_fit). Returns how many it wrote.
 constexpr int kMostOwnKits =
-    10; // one per body, three for boots over tight trousers, and the name of a style left out while it is fitted (fit/left_out_name.hpp)
+    12; // one per body, three for boots over tight trousers, and the name of a style left out while it is fitted (fit/left_out_name.hpp)
 void set_own_kits_of(int (*own_kits_of)(uint32_t kit, uint32_t (&own)[kMostOwnKits]));
 // The peds the game's scanner of this ped knows (what PED::GET_PED_NEARBY_PEDS lists, up to 24). False: none read.
 bool nearby_peds(EntityHandle ped, std::vector<EntityHandle>& out);

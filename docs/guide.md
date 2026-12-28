@@ -19,7 +19,7 @@ works inside. The [README](../README.md) is the short version. The
 - [Settings](#settings): [The mod's menu](#the-mods-menu) · [Switches](#switches) · [Texts](#texts) · [Logo and symbol](#logo-and-symbol) · [Files](#files) · [Logs](#logs)
 - [Help sort the styles](#help-sorting): [Sort styles](#sort-styles-into-the-right-tabs) · [Find copies](#find-styles-that-look-the-same) · [Send in your sorting](#send-in-your-sorting)
 - [Translate the mod](#translate): [Make a translation](#make-a-translation) · [What to watch for](#what-to-watch-for) · [Send it in](#send-in-your-translation)
-- [Other mods](#other-mods): [Protagonist Swap](#protagonist-swap) · [Modmee](#modmee) · [Kerosene](#kerosene) · [Leonida Outfitters](#wardrobe-studio)
+- [Other mods](#other-mods): [Protagonist Swap](#protagonist-swap) · [Mandy's ReLove](#mandys-relove) · [Modmee](#modmee) · [Kerosene](#kerosene) · [Leonida Outfitters](#wardrobe-studio)
 - [Troubleshooting](#troubleshooting): [The mod doesn't start](#the-mod-doesnt-start) · [Shops and styles](#shops-and-styles) · [Your character](#your-character) · [Get a save back](#get-a-save-back)
 - [Known issues](#known-issues)
 - [Found a bug?](#found-a-bug)
@@ -450,7 +450,7 @@ and people from missions, close to 2,000 kinds.
   the story. A message appears when a new character is available. It is on in the preset Immersive and off in the
   others. While it is on, people who are not story characters do not appear
 - Your choice is saved per save game, separately for Jason and Lucia
-- **Other mods:** Play as is disabled while Protagonist Swap or Modmee is loaded. The page then shows which mod is the
+- **Other mods:** Play as is disabled while Protagonist Swap, Mandy's ReLove or Modmee is loaded. The page then shows which mod is the
   reason. It works beside [Kerosene](#kerosene), but Kerosene's body sliders then have little or no effect
 
 ### Random look
@@ -1337,6 +1337,7 @@ page **Help**.
 | Mod | Works together | What to know |
 |---|---|---|
 | **[Protagonist Swap](#protagonist-swap)** | Yes, with two settings | Play as is disabled |
+| **[Mandy's ReLove](#mandys-relove)** | Yes | Play as is disabled |
 | **[Modmee](#modmee)** | Partly | Can remove bought styles, Play as is disabled |
 | **[Kerosene](#kerosene)** | At your own risk, it uses another mod loader | Body Shape has little or no effect while you play as another character |
 | **[Leonida Outfitters](#wardrobe-studio)** (formerly Wardrobe Studio) | Yes | NPC clothing is disabled |
@@ -1355,6 +1356,9 @@ the plugins that come with VISE. A mod that is not listed here is usually fine t
   - You still own the replaced style. To wear it again, put it on in a shop.
 - **Body sliders of other mods:** they work as usual while Jason and Lucia have their own body. If you use [Play as](#play-as),
   ExtendedShops keeps the body of the character you chose, so the sliders have little or no effect. This is intended.
+- **Bodies and faces from other mods:** ExtendedShops fits the clothes to the body Jason or Lucia has right now, and its
+  styles to the face, whichever mod changed them. The first time takes a few seconds. After that the clothes follow the
+  sliders. A body model that is not from the game keeps the clothes as they are.
 - **Mods that change the same game functions**, such as the text lookup: ExtendedShops calls their changes as well.
 - **Clothing from other mods** that they add through VISE can be bought beside ExtendedShops.
 - **Tabs of other mods** in the shops stay with the character the mod made them for.
@@ -1402,6 +1406,22 @@ These problems are caused by Protagonist Swap, not by ExtendedShops:
 
 - Picking characters quickly in the F5 menu can crash the game. Wait about a second after each pick.
 - With some characters, for example Raul, the previews in the tattoo studio do not show bought styles and grillz.
+
+<a name="mandys-relove"></a>
+
+## Mandy's ReLove
+
+You can use **Mandy's ReLove** together with ExtendedShops. Mandy then wears the hairstyles, brows, tattoos, piercings
+and clothes you buy, also after saving and loading. [Play as](#play-as) is disabled while Mandy's ReLove is loaded,
+because both mods give Lucia another look.
+
+ExtendedShops was tested with Mandy's ReLove 1.5.1 on Larp More Better, with both values of its setting `lucia_body`.
+
+- **Hairstyle in clothing stores:** with `lucia_body = own`, a bought NPC hairstyle can be missing after you buy a top.
+  It is back when you leave the store. This does not happen with the default `lucia_body = theirs`.
+- **Blush** from ExtendedShops may not stay on.
+- **Before you remove Mandy's ReLove**, follow its own instructions. Its saves contain Mandy's body, and without the mod
+  Lucia can be invisible in them.
 
 <a name="modmee"></a>
 
@@ -1516,9 +1536,7 @@ If the problem remains, check the [known issues](#known-issues) and [report it](
   of a top can show through a jacket. Not all of the 27,700 pieces have been checked in the game. To take a piece off,
   use a changing room or the wardrobe. Please [report](#found-a-bug) such pieces and collect several of them, with
   their names, in one report.
-- **Clothes do not fit every Play as character.** Some characters have a body of another build. On them clothes keep
-  the shape of Jason or Lucia, so the body can show through. On characters with a big body, tight trousers can show
-  through thigh-high boots.
+- **On big bodies, tight trousers can show through thigh-high boots.** This also applies to a big body from another mod.
 - **A hidden jacket comes off when you buy a shirt.** If you hide your jacket in the store and then buy a shirt, you no
   longer wear the jacket. The game does the same with its own shirts. Show the jacket before you buy, or put it on again
   at the wardrobe.
