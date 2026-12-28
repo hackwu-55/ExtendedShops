@@ -1763,12 +1763,16 @@ void clean_kind_leftovers(EntityHandle ped, uint32_t model)
                 g_dirty = true;
         }
     }
+    std::vector<uint32_t> of_the_kind;
+    for (const AppearanceItem& style : kVirtualStyleKits)
+        if (const AppearanceItem k = look_layer_of(style); k.hash != in && !is_own_kit(k.hash) &&
+                                                           !is_base_face_kit(k.hash) && (groups & group_bit(k.group)) &&
+                                                           is_of_page(k, sub))
+            of_the_kind.push_back(k.hash);
     if (stored)
-        for (const AppearanceItem& style : kVirtualStyleKits)
-            if (const AppearanceItem k = look_layer_of(style); k.hash != in && !is_own_kit(k.hash) &&
-                                                               !is_base_face_kit(k.hash) &&
-                                                               (groups & group_bit(k.group)) && is_of_page(k, sub))
-                remove_collection_item(stored, k.hash);
+        for (const uint32_t kit : of_the_kind)
+            remove_collection_item(stored, kit);
+    take_out_of_stored_appearance(model, of_the_kind);
     g_dressing = was;
     if (is_a_beard(in))
         take_beard_parts_off(ped, model, parts_of_replaced_beard());
