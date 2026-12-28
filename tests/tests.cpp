@@ -5524,6 +5524,17 @@ void every_character_walks_in_its_own_way()
     CHECK(walk_style_of(0x866DFBB27CA03A35) == 0);          // nobody
 }
 
+void only_a_characters_walk_gives_way_to_another()
+{
+    CHECK(walk_set_to_give(kLuciaWalkStyle, 0x407F5545) == 0x407F5545); // Lucia becomes Shanese
+    CHECK(walk_set_to_give(0, 0x407F5545) == 0x407F5545);
+    CHECK(walk_set_to_give(0x407F5545, 0x407F5545) == 0);          // dressed again: no new choice of animations
+    CHECK(walk_set_to_give(0x407F5545, 0xFAEF0407) == 0xFAEF0407); // from Shanese to Raina
+    CHECK(walk_set_to_give(0x4847B903, kLuciaWalkStyle) == kLuciaWalkStyle); // an ordinary woman, and back
+    CHECK(walk_set_to_give(0x12345678, 0x407F5545) == 0);                    // the game's own for the moment
+    CHECK(walk_set_to_give(kLuciaWalkStyle, 0) == 0);
+}
+
 int main()
 {
     only_collars_cover_the_lower_neck();
@@ -5702,6 +5713,7 @@ int main()
     a_contact_test_is_asked_for_in_words();
     two_people_share_the_missing_height();
     every_character_walks_in_its_own_way();
+    only_a_characters_walk_gives_way_to_another();
     std::printf("%d checks, %d failed\n", g_checks, g_failed);
     return g_failed;
 }

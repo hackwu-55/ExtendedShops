@@ -30,4 +30,15 @@ uint32_t walk_style_of(uint64_t character)
     return person == std::end(kPlayAsCandidates) ? 0 : ordinary(person->female);
 }
 
+uint32_t walk_set_to_give(uint32_t given, uint32_t wanted)
+{
+    if (!wanted || given == wanted)
+        return 0;
+    const bool of_somebody = given == 0 || given == kLuciaWalkStyle || given == kJasonWalkStyle ||
+                             given == kWalkOfWomen || given == kWalkOfMen ||
+                             std::any_of(std::begin(kWalkStyles), std::end(kWalkStyles),
+                                         [&](const CharacterWalkStyle& entry) { return entry.style == given; });
+    return of_somebody ? wanted : 0;
+}
+
 } // namespace extshops

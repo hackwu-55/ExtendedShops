@@ -60,6 +60,7 @@ entry of their own: what they change waits under [Unreleased] for the next relea
   them. Leave the row or close the menu and you are back to who you were. Not over the pause menu, where the game
   stands still.</i></sub>
   </details>
+- You stand, walk and run the way the character you play as does
 - Playing as another character starts much faster: the look no longer takes about eight seconds
 - Clothes are fitted to characters with a very large body too
 - Fixed outfits picked in the wardrobe staying unfitted for up to a minute while playing as someone

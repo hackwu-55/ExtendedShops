@@ -576,7 +576,10 @@ before that build.
 - The clips come from the set (0x04F8C00): the personality's (traits component of the ped's id, 0x4E59150, [+0x88]
   +0x64), else the one given to the ped (+0x124), else the model's (+0x1FC). The motion component (0x4D9F7C0) keeps the
   chosen one at +0x2120 and chooses anew when +0x63C9 is set. A change of personality (0xC7FC50) writes +0x124 and
-  +0x63C9, but turns some peds away, the player most likely. `game/ped_walk_set.*` writes the same two; not tried yet.
+  +0x63C9, but turns some peds away, the player most likely. `game/ped_walk_set.*` writes the same two.
+  Tried on Shanese (2026-12-28): at once and without loading anything, hands 28 -> 35 cm from the trunk's axis standing,
+  31 -> 40 walking; it outlived an arrest. The leads have their own set in +0x124 from the start. Play as gives it with
+  the height (`walk_as`), and leaves a set alone that no character has: the game's own for the moment.
 - `tools/play_as_walk_styles.txt` holds what was read, `styles/walk_styles.cpp` answers for a character. Test:
   [walk style test](../walk-style-test.md).
 

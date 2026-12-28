@@ -465,7 +465,7 @@ Gangs und Leute aus Missionen, knapp 2.000 Arten.
   Wähle dieselbe Zeile noch einmal, um eine andere zu werden. Der Spielstand merkt sich genau diese Person
 - **Nicht in der Liste:** Kinder, Tiere und Schaufensterpuppen
 - **Was sich ändert:** Gesicht, Haut, Brauen und Wimpern. Ist **Body shape and height** an (Standard), ändert sich
-  auch der Körper, und deine Kleidung wird an ihn angepasst
+  auch der Körper, deine Kleidung wird an ihn angepasst, und du stehst, gehst und rennst wie die Figur
 - **Was gleich bleibt:** Kleidung, Haare, gekaufte Styles, Waffen, Geld, Spielstand und Stimme. Deine Styles werden an
   das neue Gesicht angepasst
 - **Nur Figuren, die du getroffen hast (Only characters you have met):** Ist diese Einstellung an, enthält die Liste
