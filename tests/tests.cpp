@@ -4733,11 +4733,17 @@ void own_kits_of_clothes_leave_the_appearance()
         return kit == kOwnJacket ? kJacket : kit == kOwnHair ? kHair : kit == kJacket ? kJacket : 0u;
     };
     const auto is_put_on = [](uint32_t kit) { return kit == kJacket; };
+    constexpr uint32_t kNipplePair = 0xE57D6829, kFaceSet = 0x000E713E;
+    const auto is_body_piercing = [](uint32_t kit) { return kit == kNipplePair; };
     using Kits = std::vector<uint32_t>;
-    CHECK(extshops::own_kits_to_leave_appearance(Kits{kOwnHair, kOwnJacket, kHair}, game_kit_of, is_put_on) ==
-          Kits{kOwnJacket});
-    CHECK(extshops::own_kits_to_leave_appearance(Kits{kJacket, kHair}, game_kit_of, is_put_on).empty()); // the game's
-    CHECK(extshops::own_kits_to_leave_appearance(Kits{}, game_kit_of, is_put_on).empty());
+    CHECK(extshops::kits_to_leave_appearance(Kits{kOwnHair, kOwnJacket, kHair}, game_kit_of, is_put_on,
+                                             is_body_piercing) == Kits{kOwnJacket});
+    CHECK(extshops::kits_to_leave_appearance(Kits{kJacket, kHair}, game_kit_of, is_put_on, is_body_piercing)
+              .empty()); // the game's
+    CHECK(extshops::kits_to_leave_appearance(Kits{}, game_kit_of, is_put_on, is_body_piercing).empty());
+    // The game leaves a face set out itself, a body piercing not
+    CHECK(extshops::kits_to_leave_appearance(Kits{kHair, kFaceSet, kNipplePair}, game_kit_of, is_put_on,
+                                             is_body_piercing) == Kits{kNipplePair});
 }
 
 void a_shops_look_leaves_the_clothes_on()
