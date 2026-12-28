@@ -544,6 +544,19 @@ before that build.
   of named characters (`cs_vicki_hairbun_fr1_...`); a guess the game does not have (`STREAMING::IS_MODEL_IN_CDIMAGE`)
   is left out at run time (79 of 117 are in the game). Research: [met probe](../met-probe.md).
 
+## How a character walks (2026-12-28, from the game files; not tried in the game yet)
+
+- The style of standing, walking and running is the key at +0x18 of a model's record in `metapeds.zmt`, one of
+  `archetypes/human.zmt` (71 in use). Lucia (`2FE5AF54`) and Jason (`257E5BAC`) have one each that nobody else has, so
+  every character walks another way than the lead. Most have `ambient_female` or `ambient_male`.
+- With a lead's arm poses 63 to 95 % of the forearm and hand points of the `fo1` body lie inside its trunk. The game has
+  the styles `xxl_female` `407F5545` and `xxl_male` `A9F6DD5C`; the records of these people say `ambient_*`,
+  `pedpersonality.zmt` gives them the xxl style by a trait.
+- A ped's style is the first of: its override (component +0x1610), a second component, a table entry, the model's.
+  `PED::_SET_PED_WALK_STYLE(ped, style)` writes the override without any check, `PED::_CLEAR_PED_WALK_STYLE(ped)` empties it.
+- `tools/play_as_walk_styles.txt` holds what was read, `styles/walk_styles.cpp` answers for a character. Test:
+  [walk style test](../walk-style-test.md).
+
 ## The crowd as Play-as characters (2026-12-27, from the game files; tried in the game 2026-12-28)
 
 - `tools/gen_play_as_crowd.py` lists the 1962 named human models that are not story characters of the other list, from

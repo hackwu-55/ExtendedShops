@@ -81,6 +81,7 @@
 #include "styles/hair_length_odds.hpp"
 #include "styles/body_compare.hpp"
 #include "styles/contact_scenes.hpp"
+#include "styles/walk_styles.hpp"
 #include "styles/kept_lists.hpp"
 #include "styles/look_backup_file.hpp"
 #include "game/own_save_blobs.hpp"
@@ -5326,6 +5327,16 @@ void two_people_share_the_missing_height()
     CHECK(contact_shift(1.027f, 1.027f, 1.60f) == 0.0f);
 }
 
+void every_character_walks_in_its_own_way()
+{
+    CHECK(walk_style_of(0x95FDE9269319160E) == 0xFAEF0407); // Raina: a style of her own
+    CHECK(walk_style_of(0xE4D48E328CA57B92) == 0x407F5545); // Shanese: the game's for very big women
+    CHECK(walk_style_of(0xF9B2513AFA3DB54C) == 0xA9F6DD5C); // Abel: the same for men
+    CHECK(walk_style_of(0x952F16F0ED47B320) == 0x395A9C9C); // a very big man with a style of his own keeps it
+    CHECK(walk_style_of(0x7D5C1964D94F2D9D) == 0x54A8D17B); // Abe Gonzales: like the game's ordinary men
+    CHECK(walk_style_of(0x866DFBB27CA03A35) == 0);          // nobody
+}
+
 int main()
 {
     only_collars_cover_the_lower_neck();
@@ -5495,6 +5506,7 @@ int main()
     a_moved_body_control_is_told_from_the_leads_own();
     a_contact_test_is_asked_for_in_words();
     two_people_share_the_missing_height();
+    every_character_walks_in_its_own_way();
     std::printf("%d checks, %d failed\n", g_checks, g_failed);
     return g_failed;
 }
