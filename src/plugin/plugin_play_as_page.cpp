@@ -329,7 +329,7 @@ extshops::GuiPage play_as_page()
 {
     extshops::GuiPage page{
         tr_later("Play as"),
-        tr("Play as another story character. Your clothes, hair, styles, weapons, money and save do not change."),
+        tr("Play as another person of the game. Your clothes, hair, styles, weapons, money and save do not change."),
         {}};
     const extshops::Lead lead = played_lead();
     if (lead == extshops::Lead::None) {

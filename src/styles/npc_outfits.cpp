@@ -941,7 +941,7 @@ void ask_for_held_characters(uintptr_t base, uint64_t now_ms, void (*log)(const 
             char line[160];
             std::snprintf(line, sizeof line, "NPC outfits: outfit %u of %u of character model %016llX %s",
                           c.search.outfit + 1, c.search.outfits, static_cast<unsigned long long>(c.model),
-                          c.held ? "is asked for and held for the session" : "is not taken by the game");
+                          c.held ? "is asked for and held" : "is not taken by the game");
             log(line);
         }
     }
@@ -995,6 +995,17 @@ void npc_outfit_hold_model(uint64_t model, const std::vector<uint32_t>& kits, ui
     c.kits = kits;
     c.search.start(first_outfit);
     g_characters.push_back(c);
+}
+
+void npc_outfits_hold_only(const std::vector<uint64_t>& models)
+{
+    std::erase_if(g_characters, [&](const HeldCharacter& c) {
+        if (std::find(models.begin(), models.end(), c.model) != models.end())
+            return false;
+        if (c.held)
+            give_back_once_loaded(c.request);
+        return true;
+    });
 }
 
 std::optional<uint32_t> npc_outfit_that_brought(uint64_t model, const std::vector<uint32_t>& kits)

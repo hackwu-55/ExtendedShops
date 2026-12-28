@@ -81,6 +81,7 @@
 #include "styles/look_backup_file.hpp"
 #include "game/own_save_blobs.hpp"
 #include "game/module_imports.hpp"
+#include "ui/mod_gui.hpp"
 #include "ui/pad_press.hpp"
 #include "ui/pad_reading_table.hpp"
 #include "ui/wine_window.hpp"
@@ -2945,6 +2946,27 @@ void crowd_is_found_by_name_and_model_name()
     CHECK(!crowd_model(0));
 }
 
+// The pick of a person adds a row above the list: the cursor stays on that person, not on the next one
+void cursor_follows_its_row()
+{
+    const auto rows = [](std::initializer_list<const char*> ids) {
+        std::vector<extshops::GuiRow> made;
+        for (const char* id : ids) {
+            made.emplace_back();
+            made.back().id = id;
+        }
+        return made;
+    };
+    using extshops::cursor_after_change;
+    CHECK(cursor_after_change(rows({"own", "a", "b"}), 2, rows({"own", "b", "a", "b"})) == 1 ||
+          cursor_after_change(rows({"own", "a", "b"}), 2, rows({"own", "b", "a", "b"})) == 3);
+    CHECK(cursor_after_change(rows({"own", "a", "b", "c"}), 1, rows({"own", "x", "a", "b", "c"})) == 2);
+    CHECK(cursor_after_change(rows({"own", "a", "b"}), 2, rows({"own", "b"})) == 1);
+    CHECK(cursor_after_change(rows({"own", "a"}), 1, rows({"own", "x"})) == 1);
+    CHECK(cursor_after_change(rows({"own", ""}), 1, rows({"", "own"})) == 1);
+    CHECK(cursor_after_change(rows({}), -1, rows({"own"})) == -1);
+}
+
 // With a controller only first letters can be searched for: each must fit the page. No child is ever listed, and
 // nobody the story list has.
 void crowd_table_is_complete_and_grown_up()
@@ -5188,6 +5210,7 @@ int main()
     people_of_a_crowd_model_have_numbers();
     crowd_is_found_by_name_and_model_name();
     crowd_table_is_complete_and_grown_up();
+    cursor_follows_its_row();
     played_character_is_not_picked_again();
     play_as_pick_without_a_seen_load_comes_back();
     own_save_blobs_follow_the_loaded_save();

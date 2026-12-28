@@ -82,6 +82,7 @@ entry of their own: what they change waits under [Unreleased] for the next relea
 ### Bug Fixes
 
 - **General**
+  - Fixed the menu cursor ending up on another row when rows were added or removed above it
   - <details><summary>Fixed the last save not loading by itself when the game took long to start</summary>
     <sub><i>The game said that the save could not be loaded, and it had to be picked by hand.</i></sub>
     </details>

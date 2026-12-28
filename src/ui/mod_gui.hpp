@@ -23,6 +23,7 @@
 
 #include <vise.hpp>
 
+#include <cstdlib>
 #include <string>
 #include <utility>
 #include <vector>
@@ -135,6 +136,19 @@ struct GuiPage {
     std::string foot{}; // the line bottom left, empty = the usual one
     bool operator==(const GuiPage&) const = default;
 };
+
+// Where the cursor goes when a page's rows change: to the row it was on, the nearest one if two have that id (a person
+// played now stands at the top and in the list). A row that is gone or has no id: the place stays.
+inline int cursor_after_change(const std::vector<GuiRow>& before, int cursor, const std::vector<GuiRow>& now)
+{
+    if (cursor < 0 || cursor >= static_cast<int>(before.size()) || before[cursor].id.empty())
+        return cursor;
+    int best = -1;
+    for (int i = 0; i < static_cast<int>(now.size()); ++i)
+        if (now[i].id == before[cursor].id && (best < 0 || std::abs(i - cursor) < std::abs(best - cursor)))
+            best = i;
+    return best < 0 ? cursor : best;
+}
 
 // dev.2001 (2026-12-18, the menu with the character in the middle): what stands around the pages. The player's
 // line top right, and on the Start page the play stats ("PLAY TIME", "41 h 12 m") under the Random look card.

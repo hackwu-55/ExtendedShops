@@ -496,7 +496,7 @@ before that build.
   of named characters (`cs_vicki_hairbun_fr1_...`); a guess the game does not have (`STREAMING::IS_MODEL_IN_CDIMAGE`)
   is left out at run time (79 of 117 are in the game). Research: [met probe](../met-probe.md).
 
-## The crowd as Play-as characters (2026-12-27, from the game files, not yet proven in the game)
+## The crowd as Play-as characters (2026-12-27, from the game files; tried in the game 2026-12-28)
 
 - `tools/gen_play_as_crowd.py` lists the 1962 named human models that are not story characters of the other list, from
   the kits of every character model. Women carry the torso kit `FA713808`, men `2DFAD671` or `0E7BA402`.
@@ -507,6 +507,11 @@ before that build.
   number made from the kits and body controls read (`person_number`).
 - A kit of a person is not in every outfit of the model. After a start the mod holds the model's outfits one after the
   other until the one that brings the person's kits is loaded, and remembers its number in `play_as.txt`.
+- Self-test 2026-12-28 (dev.4387): 120 people, height right and all body parts drawn on each; head there after two cold
+  starts, a load, a character switch and a death.
+- The body controls read from a person include those of its clothes and hair; a lead that does not wear them has no such
+  control ("none" in the body check), which most likely is no fault.
+- The outfits held for characters no longer played are given back once the next look is on (`npc_outfits_hold_only`).
 
 ## Clothing racks: who draws what (2026-12-22, 1.2.2-dev.4239 to dev.4251)
 

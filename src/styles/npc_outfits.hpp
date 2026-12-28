@@ -54,11 +54,14 @@ void npc_outfit_wanted_first(uint32_t kit);
 // look is loaded, and a look that does not load is given back. Script thread.
 void npc_look_left_loading(uint64_t lo, uint32_t hi, uint32_t kit);
 
-// A character the lead plays as: the first outfit of its model is asked for and held for the session, so that its
+// A character the lead plays as: the first outfit of its model is asked for and held, so that its
 // face and body kits (`kits`) stay in the kit store without the character around. A load empties the store: the outfit
 // is asked for anew when one of them left. An outfit that does not bring them all is given back and the model's next one
 // asked for (`first_outfit`: the one to begin with). Script thread.
 void npc_outfit_hold_model(uint64_t model, const std::vector<uint32_t>& kits, uint32_t first_outfit = 0);
+// Only the characters of these models are still played: the outfits held for others are given back. Else everyone ever
+// picked stays loaded and is asked for anew after each load (120 of them, self-test 2026-12-28). Script thread.
+void npc_outfits_hold_only(const std::vector<uint64_t>& models);
 // The outfit that brought these kits after they were missing; none while that is not known.
 std::optional<uint32_t> npc_outfit_that_brought(uint64_t model, const std::vector<uint32_t>& kits);
 
