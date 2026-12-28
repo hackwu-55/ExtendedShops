@@ -63,6 +63,9 @@ constexpr double kQuickDressSeconds = 0.5; // a pick or the way back: dressed th
 constexpr uint64_t kSettleMs = 1500; // the look is on for this long before the controls are written (probe rounds)
 constexpr const char* kNoticeKey = "play_as";
 constexpr const char* kViseTooOld = tr_later("VISE is too old: update it to 0.9.8 or newer");
+// native runners such as Tequila before VISE 1.2.0 (issue 1012)
+constexpr const char* kSavesOutOfReach =
+    tr_later("VISE cannot store the character in saves on this runner. VISE 1.2.0 or newer can fix this");
 
 struct Played {
     uint64_t character = 0; // its 64-bit model hash
@@ -606,7 +609,7 @@ PlayAsPicks current_picks()
 bool save_takes_picks(SaveData& data, const char*& why_not)
 {
     data = save_data_read(kSavedPlayAs);
-    why_not = data.state == SaveDataState::Missing ? kViseTooOld
+    why_not = data.state == SaveDataState::Missing ? (data.saves_out_of_reach ? kSavesOutOfReach : kViseTooOld)
               : data.state == SaveDataState::NotRead || data.state == SaveDataState::Busy ||
                       data.generation != g_save_generation
                   ? tr_later("The save is not ready yet: try again in a moment")
@@ -1041,8 +1044,11 @@ bool play_as_keep(EntityHandle lead, uint32_t model, EntityHandle character, uin
     const char* why_not = nullptr;
     if (!save_takes_picks(save_data, why_not)) {
         log("play as: not kept, the save cannot hold the pick (%s)", why_not);
-        if (why_not == kViseTooOld)
-            warn(LogArea::Styles, "STYL-W16", "play as: VISE offers no save data (older than 0.5.2): no pick is kept");
+        if (save_data.state == SaveDataState::Missing)
+            warn(LogArea::Styles, "STYL-W16",
+                 save_data.saves_out_of_reach
+                     ? "play as: VISE does not reach the saves of this runner: no pick is kept"
+                     : "play as: VISE offers no save data (older than 0.5.2): no pick is kept");
         overlay_show(tr("Cannot play as {name}", {{"name", name.empty() ? tr("this character") : name}}), tr(why_not),
                      6.0f, kNoticeKey, OverlayTone::Problem);
         return false;

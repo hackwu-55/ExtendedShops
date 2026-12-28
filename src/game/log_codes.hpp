@@ -124,7 +124,8 @@ inline constexpr LogCode kLogCodes[] = {
      "the pick it had",
      "VISE refused it (a save was being read, or its save data is off)", "styles/kept_styles_play_as.cpp"},
     {"STYL-W16", "a character was picked to play as, but VISE offers no save data: no pick is kept",
-     "VISE older than 0.5.2 (update it), or VISE could not wrap the game's save API", "styles/kept_styles_play_as.cpp"},
+     "VISE older than 0.5.2 (update it), or VISE does not reach the runner's saves (native runners before VISE 1.2.0)",
+     "styles/kept_styles_play_as.cpp"},
     {"STYL-W17", "after a load, worn NPC garments were not put on again: their kits did not come",
      "the outfit of an NPC that wears them was not loaded within 10 s (the game busy, or the garment table "
      "changed)",

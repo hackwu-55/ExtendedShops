@@ -3892,6 +3892,10 @@ msgid "VISE is too old: update it to 0.9.8 or newer"
 msgstr "VISE ist zu alt: aktualisiere auf 0.9.8 oder neuer"
 
 #: src/styles/kept_styles_play_as.cpp
+msgid "VISE cannot store the character in saves on this runner. VISE 1.2.0 or newer can fix this"
+msgstr "VISE kann die Figur auf diesem Runner nicht im Spielstand speichern. VISE 1.2.0 oder neuer kann das beheben"
+
+#: src/styles/kept_styles_play_as.cpp
 msgid "Playing as yourself"
 msgstr "Du spielst als du selbst"
 
