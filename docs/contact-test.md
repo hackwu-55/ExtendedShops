@@ -76,9 +76,14 @@ Measured in the bed (dev.4417, Bailey Moore against Lucia, lying still): with th
 38 mm beside Lucia's, mouth and hands 22 to 24 mm higher; with her own height all is within 6 mm sideways, the body 12
 to 18 mm lower (why, is not known).
 
-To look at in the game, nothing of it has been tried yet:
+Tried with dev.4424 (2026-12-29, Bailey Moore, the bed): the height holds for the whole scene, also through a dressing;
+the start falls into the cut of the camera, the growing at the end is hardly seen. Car and salon chair are no scene.
 
-- Is the change of height seen when a scene starts and ends? A film of both ends of the bed scene tells.
-- Does the height hold for the whole scene, also through a dressing in the middle of it (it did not in dev.4417)?
-- Which moments does the game call a scene that are none to the player: shops, the salon's chair, doors, cars?
-- As somebody much taller or smaller than the lead.
+Still open:
+
+- The game calls more a scene than it should be here: a held Ctrl in the street was one three times (as Shanese), the last
+  one until the next load four minutes later, and the lead was seen to shrink. Every scene now writes `scene height: in the
+  scene: control ..., phone task ..., ...`, and again whenever one of these signs changes. Wanted: the lines of the bed and
+  of a held Ctrl in one session, to find the sign that tells them apart. Every way out of a scene has a line too.
+- Clothing store, greeting, kiss, a scene with an object.
+- Somebody much taller or smaller than the lead.
