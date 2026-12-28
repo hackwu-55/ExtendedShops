@@ -1118,7 +1118,10 @@ void play_as_note_dressed(EntityHandle ped)
 bool play_as_takes_head_change(uint32_t model, uint32_t head)
 {
     const Played* p = played(model);
-    const bool own = g_own_head_change || (p && has(p->face, head));
+    // The mod's own dressing can only bring the character's head or one the lead wears as its own. Its word alone is not
+    // enough: a dressing that changed no head left it, and it swallowed the next swap mod's look (2026-12-28).
+    const bool leads_own = head == own_head_of(lead_of_model(model)) || has(own_kits_of_lead(model), head);
+    const bool own = (g_own_head_change && leads_own) || (p && has(p->face, head));
     g_own_head_change = false;
     return own;
 }
