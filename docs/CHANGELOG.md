@@ -55,6 +55,12 @@ entry of their own: what they change waits under [Unreleased] for the next relea
   Passers-by and staff have many faces: select the same row again to become someone else. Your save keeps the exact
   person. With "Only characters you have met" on, only story characters appear.</i></sub>
   </details>
+- <details><summary>You see every character at once while you move through the list, with your clothes and your hair</summary>
+  <sub><i>Page Play as: Jason or Lucia shows the character of the selected row, and only selecting it makes you play as
+  them. Leave the row or close the menu and you are back to who you were. Not over the pause menu, where the game
+  stands still.</i></sub>
+  </details>
+- Playing as another character starts much faster: the look no longer takes about eight seconds
 - Clothes are fitted to characters with a very large body too
 - Fixed outfits picked in the wardrobe staying unfitted for up to a minute while playing as someone
 
@@ -103,6 +109,9 @@ entry of their own: what they change waits under [Unreleased] for the next relea
   - <details><summary>Fixed the last save not loading by itself when the game took long to start</summary>
     <sub><i>The game said that the save could not be loaded, and it had to be picked by hand.</i></sub>
     </details>
+  - <details><summary>Fixed wrong clothes after loading a save while playing</summary>
+    <sub><i>For example jeans instead of the trousers of the save. Loading after a game start was not affected.</i></sub>
+    </details>
 - **Mod menu**
   - <details><summary>Fixed the menu opening unseen behind the game on Linux (Wine, Proton)</summary>
     <sub><i>It took keys and buttons, but the fullscreen game covered it.</i></sub>
@@ -147,6 +156,7 @@ entry of their own: what they change waits under [Unreleased] for the next relea
   - <details><summary>Fixed the character you already play as being selectable again</summary>
     <sub><i>The menu then loaded the same look once more. Its row still shows ACTIVE, selecting it does nothing.</i></sub>
     </details>
+  - Fixed shirts and jackets being drawn into the fold under the breast on characters with a bigger body
   - <details><summary>Fixed the message "VISE is too old" when VISE is up to date but cannot store the character in saves</summary>
     <sub><i>It now says so. On native runners such as Tequila an update to VISE 1.2.0 can fix it.</i></sub>
     </details>

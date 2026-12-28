@@ -41,14 +41,18 @@
 #include "styles/npc_outfits.hpp"
 #include "styles/play_as_crowd.hpp"
 #include "styles/play_as_picks.hpp"
+#include "styles/play_as_rows.hpp"
+#include "styles/played_character.hpp"
 #include "styles/portrait_refresh.hpp"
 #include "ui/overlay_toast.hpp"
 
 #include <algorithm>
 #include <atomic>
+#include <bit>
 #include <cmath>
 #include <cstring>
 #include <map>
+#include <optional>
 
 namespace extshops {
 using namespace kept_styles_parts;
@@ -61,31 +65,25 @@ constexpr uint32_t kLeadHeadCategory = 0x378AD10Cu, kHeadCategory = 0xF87BA513u;
 constexpr uint32_t kHandsCategory = 0x3817131Du, kFeetCategory = 0x44925BFDu; // hands = torso and arms, feet = legs
 constexpr double kQuickDressSeconds = 0.5; // a pick or the way back: dressed this long after it is asked for
 constexpr uint64_t kSettleMs = 1500; // the look is on for this long before the controls are written (probe rounds)
+// ... after a pick or while trying on: the game builds the control table anew 16 to 32 ms after the look (measured
+// 2026-12-28), and what it still sets back later keep_body_after_look writes again
+constexpr uint64_t kQuickSettleMs = 80;
 constexpr const char* kNoticeKey = "play_as";
 constexpr const char* kViseTooOld = tr_later("VISE is too old: update it to 0.9.8 or newer");
 // native runners such as Tequila before VISE 1.2.0 (issue 1012)
 constexpr const char* kSavesOutOfReach =
     tr_later("VISE cannot store the character in saves on this runner. VISE 1.2.0 or newer can fix this");
 
-struct Played {
-    uint64_t character = 0; // its 64-bit model hash
-    uint32_t person = 0;    // which ped of a crowd model it is (play_as_picks.hpp), 0 for a story character
-    uint32_t outfit = 0;    // the outfit of the model that brings its kits, as far as the mod found out
-    std::string name;
-    std::vector<uint32_t> face, body; // the character's kits: eyes, head, brows, lashes / torso, legs
-    std::vector<uint32_t> own;        // the lead's kits they took the place of
-    // the lead's kit and the character's kit drawn in its place; found once, when both are in the kit store
-    std::vector<std::pair<uint32_t, uint32_t>> pairs;
-    std::vector<BodyControl> controls, own_controls;
-    float size = 0.0f, own_size = 0.0f; // height factors minus one, as the ped holds them
-    bool has_size = false;
-    int fit_body = 0;     // the body the clothes are fitted to (copies_fit_body_of_kit), 0: none known
-    bool leaving = false; // the next dressing puts the lead's own kits back, then the entry goes
-
-    PlayAsPick pick() const { return {character, person}; }
-};
-
 std::map<uint32_t, Played> g_played; // who each lead plays as in the loaded save, by the lead's model; script thread
+// The player looks at the rows of the PLAY AS page: g_played holds whom the lead shows, `before` whom it plays as (none:
+// itself). Only play_as_keep_shown makes the one shown the one played; the save and the file never hear of the others.
+struct TryOn {
+    uint32_t model = 0; // the lead's, 0: nobody is tried on
+    std::optional<Played> before;
+};
+TryOn g_try_on;
+bool trying_on(uint32_t model) { return model && g_try_on.model == model; }
+
 std::map<std::pair<uint32_t, PlayAsPick>, Played> g_known; // every character a lead played as: lead model, character
 // From the file: picks of a build before saves kept them (taken over once, by the first save that holds none), and a
 // way back a hot reload cut short (the save no longer names the character, the lead's own controls are still owed)
@@ -112,6 +110,21 @@ struct LeadLook {
 };
 LeadLook g_lead_looks[2];
 LeadLook& look_of(uint32_t model) { return g_lead_looks[is_lucia_model(model) ? 0 : 1]; }
+std::vector<uint64_t> g_shown_before_reload; // play_as_shown_take_over: worked off at the first tick in the game
+// The body controls the mod wrote to each lead since it was itself, whoever they were of
+std::vector<uint32_t> g_moved_controls[2];
+std::vector<uint32_t>& moved_controls(uint32_t model) { return g_moved_controls[is_lucia_model(model) ? 0 : 1]; }
+void note_moved_controls(uint32_t model, const std::vector<BodyControl>& controls)
+{
+    std::vector<uint32_t>& moved = moved_controls(model);
+    for (const BodyControl& c : controls)
+        if (std::find(moved.begin(), moved.end(), c.hash) == moved.end())
+            moved.push_back(c.hash);
+}
+uint32_t g_dress_now = 0;    // the lead of this model is dressed at once (dress_at_once), 0: nobody
+uint64_t g_dress_now_at = 0; // ... not before
+int g_dress_now_tries = 0;   // ... so often the dressing did not start
+bool g_quick_settle = false; // this dressing's body and height follow at once
 // The heads another mod gave each lead while the game ran (dress_after_look_swap saw them come)
 std::vector<uint32_t> g_heads_of_other_mods[2];
 std::vector<uint32_t>& heads_of_other_mods(uint32_t model)
@@ -215,7 +228,7 @@ void save()
     for (const auto& [key, p] : g_known)
         write_entry(f, key.first, p);
     for (const auto& [model, p] : g_played)
-        if (p.leaving)
+        if (p.leaving && !p.tried_on)
             write_pick(f, "leaving", model, p.pick());
     for (const auto& [model, pick] : g_unseen_picks)
         write_pick(f, "unseen", model, pick);
@@ -225,6 +238,8 @@ void save()
 // What the mod learnt of a character (its pairs, a pick) is kept for every save that plays as it.
 void remember(uint32_t model, const Played& p)
 {
+    if (p.tried_on)
+        return;
     Played& known = g_known[{model, p.pick()}];
     known = p;
     known.leaving = false;
@@ -373,6 +388,15 @@ Played* played(uint32_t model)
     return it == g_played.end() || other_swap_mod_loaded() ? nullptr : &it->second;
 }
 
+// Whom the lead of `model` plays as, nullptr: itself. Not whom it only shows while the player looks at the rows.
+const Played* chosen(uint32_t model)
+{
+    const Played* const p = played(model);
+    if (trying_on(model))
+        return g_try_on.before && !other_swap_mod_loaded() ? &*g_try_on.before : nullptr;
+    return p && !p->leaving ? p : nullptr;
+}
+
 // The body the clothes of the lead of `model` are fitted to: the played character's, else the one it has right now; 0:
 // they stay as the game has them.
 int body_clothes_fit(uint32_t model)
@@ -404,7 +428,8 @@ std::vector<uint32_t> kits_of(const Played& p)
 // without eyes, head and body): the outfit is asked for and held, and the dressing follows when the kits came.
 bool character_kits_ready(uint32_t model, const Played& p, const std::vector<uint32_t>& kits)
 {
-    npc_outfit_hold_model(p.character, kits, p.outfit);
+    if (!p.tried_on) // whoever is only looked at has a ped of its own there, which brings them
+        npc_outfit_hold_model(p.character, kits, p.outfit);
     LeadLook& look = look_of(model);
     size_t missing = 0;
     std::string names;
@@ -434,13 +459,13 @@ std::vector<float*> size_places(EntityHandle ped)
 {
     std::vector<float*> places;
     uint8_t* object = const_cast<uint8_t*>(game_ped_object(ped));
-    if (!object || !readable(object, 0x70, true))
+    if (!object || !readable_now(object, 0x70, true))
         return places;
     places.push_back(reinterpret_cast<float*>(object + 0x5C));
     places.push_back(reinterpret_cast<float*>(object + 0x6C));
     uint8_t* source = nullptr;
     std::memcpy(&source, object + 0x38, sizeof source);
-    if (source && readable(source, 0x80, true)) {
+    if (source && readable_now(source, 0x80, true)) {
         places.push_back(reinterpret_cast<float*>(source + 0x6C));
         places.push_back(reinterpret_cast<float*>(source + 0x7C));
     }
@@ -474,13 +499,10 @@ void write_size(EntityHandle ped, float size, const Played& p)
 // The lead's own controls, and every control only the character set back at nothing: a body of the character has
 // controls the lead's own does not list (Cal: 188 against Jason's 175), and they kept Cal's values after the way back
 // (2026-12-19: Jason's cap stayed bigger).
-std::vector<BodyControl> own_controls_back(const Played& p)
+std::vector<BodyControl> own_controls_back(uint32_t model, const Played& p)
 {
-    std::vector<BodyControl> back = p.own_controls;
-    for (const BodyControl& c : p.controls)
-        if (std::none_of(back.begin(), back.end(), [&](const BodyControl& o) { return o.hash == c.hash; }))
-            back.push_back({c.hash, 0.0f});
-    return back;
+    note_moved_controls(model, p.controls);
+    return controls_over_others(p.own_controls, moved_controls(model), p.own_controls);
 }
 
 void ask_for_dressing(const char* why, bool after_a_load = false)
@@ -491,6 +513,19 @@ void ask_for_dressing(const char* why, bool after_a_load = false)
     // after a load the game dresses the lead from the inventory first; else the look changes at the next quiet moment
     g_waited = after_a_load ? 0.0 : kSettleSeconds - kQuickDressSeconds;
 }
+
+// The look the PLAY AS page asked for goes on in the next tick that is free (dress_now_step): nothing was loaded and the
+// game dresses nobody, so there is nothing to wait for (2026-12-28: a pick took 7.9 s, 0.5 s of it work).
+void dress_at_once(uint32_t model)
+{
+    look_of(model).aliases_changed = true;
+    g_dress_now = model;
+    g_dress_now_at = 0;
+    g_dress_now_tries = 0;
+}
+
+// A body of another build than the leads' (big, XXL): 5 and 6 are the leads' own, moved by the controls alone.
+bool is_other_body(int fit_body) { return fit_body && fit_body != 5 && fit_body != 6; }
 
 // The lead's own body, which copies keeps the lead's state by: 1 Lucia, 2 Jason.
 int lead_rig_of(uint32_t model) { return is_lucia_model(model) ? 1 : 2; }
@@ -511,16 +546,21 @@ void settle_look(EntityHandle ped, uint32_t model)
     if (it == g_played.end())
         return;
     Played& p = it->second;
-    if (ped == current_player_ped())
+    if (ped == current_player_ped() && !p.tried_on)
         portrait_refresh_redraw(0); // drawn before the look and the body were on, the picture showed the one before
     if (p.leaving) {
         if (!p.own_controls.empty())
-            set_ped_body_controls(ped, own_controls_back(p));
+            set_ped_body_controls(ped, own_controls_back(model, p));
+        moved_controls(model).clear();
         if (p.has_size)
             write_size(ped, p.own_size, p);
         copies_set_lead_body(lead_rig_of(model), 0, 0);
         copies_set_lead_aliases({}, false, lead_rig_of(model));
         log("play as: the lead of model %08X is itself again (was %s)", model, p.name.c_str());
+        if (p.tried_on) {
+            g_played.erase(it); // only shown: neither the file nor the player hears of it
+            return;
+        }
         overlay_show(tr("Playing as yourself"), tr("{name}'s look is off", {{"name", p.name}}), 5.0f, kNoticeKey,
                      OverlayTone::Done);
         g_played.erase(it);
@@ -538,11 +578,16 @@ void settle_look(EntityHandle ped, uint32_t model)
     }
     if (!look_of(model).drawn)
         return; // the lead still wears its own body: shape and height follow the dressing that draws the character
-    const int written = p.controls.empty() ? 0 : set_ped_body_controls(ped, p.controls);
+    // another person shown before may have moved controls this one does not have (Shanese kept 11 of them, 2026-12-28)
+    note_moved_controls(model, p.controls);
+    const int written =
+        p.controls.empty()
+            ? 0
+            : set_ped_body_controls(ped, controls_over_others(p.controls, moved_controls(model), p.own_controls));
     log("play as: %d of %zu body controls of %s written to the lead", written, p.controls.size(), p.name.c_str());
     if (p.has_size)
         write_size(ped, p.size, p);
-    if (p.fit_body)
+    if (p.fit_body && !p.tried_on) // whoever is only looked at gets the copies there are, no run of the converter
         copies_fit_clothes_for_body(ped, p.fit_body, p.name);
 }
 
@@ -624,9 +669,9 @@ void draw_character(uint32_t model, const Played& p)
 PlayAsPicks current_picks()
 {
     PlayAsPicks picks;
-    for (const auto& [model, p] : g_played)
-        if (!p.leaving)
-            picks[model] = p.pick();
+    for (uint32_t model : {kLuciaModel, kJasonModel})
+        if (const Played* p = chosen(model))
+            picks[model] = p->pick();
     return picks;
 }
 
@@ -707,6 +752,7 @@ void follow_save(bool loading)
         return;
     g_save_followed = true;
     g_save_generation = data.generation;
+    play_as_put_back(g_try_on.model);
     if (data.state == SaveDataState::NotRead) {
         log("play as: VISE could not read the mod's data of the loaded save: the leads stay as they are");
         return;
@@ -942,7 +988,7 @@ size_t add_played_character(uint32_t model, const std::vector<uint32_t>& on_ped,
     if (look_of(model).aliases_changed && ready) {
         look_of(model).aliases_changed = false;
         g_clothes_anew = true;
-        g_clothes_twice = p->fit_body && !p->leaving;
+        g_clothes_twice = is_other_body(p->fit_body) && !p->leaving && !p->tried_on;
         ++changed; // the look is loaded anew: its kit objects are asked for again
     }
     g_settle_model = model;
@@ -1060,7 +1106,7 @@ void play_as_note_dressed(EntityHandle ped)
 {
     if (!g_settle_model || !(ped == current_player_ped()))
         return;
-    g_settle_at = GetTickCount64() + kSettleMs;
+    g_settle_at = GetTickCount64() + (std::exchange(g_quick_settle, false) ? kQuickSettleMs : kSettleMs);
     play_as_note_look_put_on();
 }
 
@@ -1088,43 +1134,63 @@ const char* play_as_save_refusal()
     return save_takes_picks(data, why_not) ? nullptr : why_not;
 }
 
-bool play_as_keep(EntityHandle lead, uint32_t model, EntityHandle character, uint64_t character_model,
-                  const std::string& name)
+namespace {
+
+// The lead's side of a character: the own kits its kits take the place of, the own controls and height for the way back.
+// A lead that already shows someone keeps those from before.
+void add_leads_side(EntityHandle lead, uint32_t model, const std::vector<uint32_t>& mine, Played& p)
 {
-    if (!is_lead_model(model) || other_swap_mod_loaded())
-        return false;
-    if (!g_read)
-        read();
-    heads_of_other_mods(model).clear(); // from now on such a head is the mod's own
-    SaveData save_data;
-    const char* why_not = nullptr;
-    if (!save_takes_picks(save_data, why_not)) {
-        log("play as: not kept, the save cannot hold the pick (%s)", why_not);
-        if (save_data.state == SaveDataState::Missing)
-            warn(LogArea::Styles, "STYL-W16",
-                 save_data.saves_out_of_reach
-                     ? "play as: VISE does not reach the saves of this runner: no pick is kept"
-                     : "play as: VISE offers no save data (older than 0.5.2): no pick is kept");
-        overlay_show(tr("Cannot play as {name}", {{"name", name.empty() ? tr("this character") : name}}), tr(why_not),
-                     6.0f, kNoticeKey, OverlayTone::Problem);
-        return false;
+    const auto it = g_played.find(model);
+    const Played* const before = it != g_played.end()                  ? &it->second
+                                 : trying_on(model) && g_try_on.before ? &*g_try_on.before
+                                                                       : nullptr;
+    if (before) {
+        p.own = before->own;
+        p.own_controls = before->own_controls;
+        p.own_size = before->own_size;
+    } else {
+        p.own.clear();
+        ped_body_controls(lead, p.own_controls);
+        read_size(lead, p.own_size);
     }
-    std::vector<uint32_t> theirs, parts, mine;
-    if (!ped_worn_kits(character, theirs, parts) || !ped_worn_kits(lead, mine, parts))
+    const std::vector<uint32_t>& face = p.face;
+    const std::vector<uint32_t>& body = p.body;
+    const auto takes_place_of = [&](uint32_t k) {
+        const auto same_place = [&](uint32_t t) { return place_of(t) == place_of(k); };
+        return std::any_of(face.begin(), face.end(), same_place) || std::any_of(body.begin(), body.end(), same_place);
+    };
+    for (uint32_t k : mine)
+        if (place_of(k) && !has(face, k) && !has(body, k) && !has(p.own, k) && takes_place_of(k) &&
+            !is_wrong_own_head(model, k))
+            p.own.push_back(k);
+    // the lead wore a wrong head, eyes or body when it was picked: its own base kit is the one the character's kit of
+    // that place takes the place of
+    const LeadBase base = base_of(lead_of_model(model));
+    for (uint32_t b : {base.head, base.eyes, base.torso, base.legs})
+        if (b && takes_place_of(b) &&
+            std::none_of(p.own.begin(), p.own.end(), [&](uint32_t k) { return place_of(k) == place_of(b); }))
+            p.own.push_back(b);
+}
+
+void begin_trying_on(uint32_t model)
+{
+    if (trying_on(model))
+        return;
+    const Played* const now = chosen(model);
+    g_try_on = {model, now ? std::optional<Played>(*now) : std::nullopt};
+}
+
+} // namespace
+
+bool play_as_read(uint32_t model, EntityHandle character, uint64_t character_model, const std::string& name, Played& p)
+{
+    std::vector<uint32_t> theirs, parts;
+    if (!is_lead_model(model) || !ped_worn_kits(character, theirs, parts))
         return false;
     const bool jason = model == kJasonModel;
     const uint32_t lashes = kit_category(own_face_of(jason).lashes);
     const uint32_t brows = kit_category(own_face_of(jason).brows);
-    Played p;
-    // a lead already playing as someone keeps its own kits, controls and height from before
-    if (const auto it = g_played.find(model); it != g_played.end()) {
-        p.own = it->second.own;
-        p.own_controls = it->second.own_controls;
-        p.own_size = it->second.own_size;
-    } else {
-        ped_body_controls(lead, p.own_controls);
-        read_size(lead, p.own_size);
-    }
+    p = Played{};
     p.character = character_model;
     p.name = name.empty() ? "another character" : name;
     for (uint32_t k : theirs) {
@@ -1136,28 +1202,8 @@ bool play_as_keep(EntityHandle lead, uint32_t model, EntityHandle character, uin
         else if (category == kHandsCategory || category == kFeetCategory)
             p.body.push_back(k);
     }
-    for (uint32_t k : mine)
-        if (!has(theirs, k) && !has(p.own, k) && place_of(k) &&
-            std::any_of(theirs.begin(), theirs.end(), [&](uint32_t t) { return place_of(t) == place_of(k); }) &&
-            !is_wrong_own_head(model, k) &&
-            (has(p.face, k) || has(p.body, k) || place_of(k) == kEyesCategory || place_of(k) == kHeadCategory ||
-             place_of(k) == lashes || place_of(k) == brows || place_of(k) == kHandsCategory ||
-             place_of(k) == kFeetCategory))
-            p.own.push_back(k);
-    // the lead wore a wrong head, eyes or body when it was picked: its own base kit is the one the character's kit of
-    // that place takes the place of
-    const LeadBase base = base_of(lead_of_model(model));
-    for (uint32_t b : {base.head, base.eyes, base.torso, base.legs}) {
-        const auto same_place = [&](uint32_t k) { return place_of(k) == place_of(b); };
-        if (b && std::any_of(theirs.begin(), theirs.end(), same_place) &&
-            std::none_of(p.own.begin(), p.own.end(), same_place))
-            p.own.push_back(b);
-    }
-    if (p.face.empty()) {
-        log("play as: the character of model %016llX wears no face kits the mod knows, not kept",
-            static_cast<unsigned long long>(character_model));
+    if (p.face.empty())
         return false;
-    }
     // the torso first: it marks the lead's looks for the clothes fitted to a big body
     std::stable_partition(p.body.begin(), p.body.end(), [](uint32_t k) { return kit_category(k) == kHandsCategory; });
     for (uint32_t k : p.body)
@@ -1171,47 +1217,195 @@ bool play_as_keep(EntityHandle lead, uint32_t model, EntityHandle character, uin
         look.insert(look.end(), p.body.begin(), p.body.end());
         p.person = person_number(look, p.controls);
     }
-    for (uint32_t k : p.face)
-        if (place_of(k) == kHeadCategory)
-            face_sets_teach_name(k, p.name);
-    log("play as: model %08X plays as %s (%016llX, person %08X): %zu face kits, %zu body kits%s, %zu controls, height "
-        "factor %s",
-        model, p.name.c_str(), static_cast<unsigned long long>(character_model), p.person, p.face.size(), p.body.size(),
-        p.fit_body == 3                      ? " (big female body)"
-        : p.fit_body == 4                    ? " (big male body)"
-        : p.fit_body == 7 || p.fit_body == 8 ? " (XXL body)"
-        : p.fit_body                         ? " (the lead's body type)"
-                                             : " (a body clothes are not fitted to)",
-        p.controls.size(), p.has_size ? std::to_string(p.size + 1.0f).c_str() : "not read");
-    find_pairs(p);
-    remember(model, p);
-    g_played[model] = std::move(p);
-    look_of(model).aliases_changed = true;
-    keep_picks_in_save(save_data);
-    overlay_show(tr("Playing as {name}", {{"name", g_played[model].name}}),
-                 tr("Your clothes, hair and styles stay yours"), 6.0f, kNoticeKey, OverlayTone::Done);
-    ask_for_dressing("play as: a character was picked");
     return true;
+}
+
+bool play_as_kits_are_there(const Played& p)
+{
+    const auto there = [](uint32_t k) { return kit_in_store_now(k); };
+    return std::all_of(p.face.begin(), p.face.end(), there) && std::all_of(p.body.begin(), p.body.end(), there);
+}
+
+bool play_as_try_on(EntityHandle lead, uint32_t model, Played p)
+{
+    if (!is_lead_model(model) || other_swap_mod_loaded())
+        return false;
+    if (!g_read)
+        read();
+    std::vector<uint32_t> mine, parts;
+    if (p.face.empty() || !ped_worn_kits(lead, mine, parts))
+        return false;
+    add_leads_side(lead, model, mine, p);
+    p.pairs.clear();
+    find_pairs(p);
+    p.leaving = false;
+    p.tried_on = true;
+    begin_trying_on(model);
+    g_played[model] = std::move(p);
+    dress_at_once(model);
+    return true;
+}
+
+bool play_as_try_on_self(uint32_t model)
+{
+    if (!g_read)
+        read();
+    const auto it = g_played.find(model);
+    const Played* const from = it != g_played.end()                  ? &it->second
+                               : trying_on(model) && g_try_on.before ? &*g_try_on.before
+                                                                     : nullptr;
+    if (!from || from->leaving || other_swap_mod_loaded())
+        return false;
+    Played p = *from;
+    p.leaving = true;
+    p.tried_on = true;
+    begin_trying_on(model);
+    g_played[model] = std::move(p);
+    mark_lead_body(model, g_played[model]);
+    dress_at_once(model);
+    return true;
+}
+
+void play_as_put_back(uint32_t model)
+{
+    if (!trying_on(model))
+        return;
+    const std::optional<Played> before = std::exchange(g_try_on, {}).before;
+    const auto it = g_played.find(model);
+    if (before)
+        g_played[model] = *before;
+    else if (it == g_played.end() || it->second.leaving)
+        return; // shows itself already, or is on its way
+    else {
+        it->second.leaving = true;
+        mark_lead_body(model, it->second);
+    }
+    log("play as: nobody of the list was picked, the lead of model %08X is %s again", model,
+        before ? before->name.c_str() : "itself");
+    dress_at_once(model);
+}
+
+bool play_as_trying_on(uint32_t model)
+{
+    const Played* const p = played(model);
+    return trying_on(model) || (p && p->tried_on);
+}
+
+bool play_as_keep_shown(uint32_t model)
+{
+    if (!trying_on(model))
+        return false;
+    SaveData save_data;
+    const char* why_not = nullptr;
+    const bool saved = save_takes_picks(save_data, why_not);
+    const auto it = g_played.find(model);
+    const bool itself = it == g_played.end() || it->second.leaving;
+    if (!saved)
+        log("play as: %s in the save (%s)", itself ? "the way back is not kept" : "not kept, it cannot be", why_not);
+    if (!saved && !itself) {
+        if (save_data.state == SaveDataState::Missing)
+            warn(LogArea::Styles, "STYL-W16",
+                 save_data.saves_out_of_reach
+                     ? "play as: VISE does not reach the saves of this runner: no pick is kept"
+                     : "play as: VISE offers no save data (older than 0.5.2): no pick is kept");
+        overlay_show(tr("Cannot play as {name}", {{"name", it->second.name}}), tr(why_not), 6.0f, kNoticeKey,
+                     OverlayTone::Problem);
+        play_as_put_back(model);
+        return false;
+    }
+    const std::optional<Played> before = std::exchange(g_try_on, {}).before;
+    const bool look_is_on = !g_dress_now && g_state == Dress::Idle && !g_settle_model;
+    if (itself) {
+        if (it != g_played.end()) {
+            it->second.tried_on = false; // the notice comes with the look (settle_look)
+            save();                      // the way back is owed until it is done, also over a hot reload
+        } else
+            overlay_show(tr("Playing as yourself"),
+                         tr("{name}'s look is off", {{"name", before ? before->name : std::string("?")}}), 5.0f,
+                         kNoticeKey, OverlayTone::Done);
+    } else {
+        Played& p = it->second;
+        p.tried_on = false;
+        heads_of_other_mods(model).clear(); // from now on such a head is the mod's own
+        for (uint32_t k : p.face)
+            if (place_of(k) == kHeadCategory)
+                face_sets_teach_name(k, p.name);
+        log("play as: model %08X plays as %s (%016llX, person %08X): %zu face kits, %zu body kits%s, %zu controls, "
+            "height factor %s",
+            model, p.name.c_str(), static_cast<unsigned long long>(p.character), p.person, p.face.size(), p.body.size(),
+            p.fit_body == 3                      ? " (big female body)"
+            : p.fit_body == 4                    ? " (big male body)"
+            : p.fit_body == 7 || p.fit_body == 8 ? " (XXL body)"
+            : p.fit_body                         ? " (the lead's body type)"
+                                                 : " (a body clothes are not fitted to)",
+            p.controls.size(), p.has_size ? std::to_string(p.size + 1.0f).c_str() : "not read");
+        remember(model, p);
+        overlay_show(tr("Playing as {name}", {{"name", p.name}}), tr("Your clothes, hair and styles stay yours"), 6.0f,
+                     kNoticeKey, OverlayTone::Done);
+        npc_outfit_hold_model(p.character, kits_of(p), p.outfit);
+        // what waited while it was only looked at: the converter's run for its body, and the second look a big body needs
+        if (look_is_on)
+            g_fit_at = GetTickCount64();
+        g_clothes_twice = is_other_body(p.fit_body);
+        if (look_is_on && std::exchange(g_clothes_twice, false)) {
+            g_clothes_anew = true;
+            ask_for_dressing("play as: the clothes of the big body");
+        }
+    }
+    if (look_is_on)
+        portrait_refresh_redraw(0);
+    if (saved)
+        keep_picks_in_save(save_data);
+    return true;
+}
+
+// A hot reload while somebody is only shown: the next copy knows from the save whom the lead plays as, and gets the own
+// kits, controls and height of a lead that plays as nobody. {model, height, number of kits, kits, controls}
+void play_as_shown_hand_over(std::vector<uint64_t>& out)
+{
+    for (uint32_t model : {kLuciaModel, kJasonModel}) {
+        if (!play_as_trying_on(model))
+            continue;
+        const auto it = g_played.find(model);
+        const Played p = it != g_played.end() ? it->second : Played{};
+        out = {model, std::bit_cast<uint32_t>(p.own_size), p.own.size()};
+        out.insert(out.end(), p.own.begin(), p.own.end());
+        // with those a person shown moved, for the next copy to put back too
+        for (const BodyControl& c : controls_over_others(p.own_controls, moved_controls(model), p.own_controls))
+            out.push_back(uint64_t(c.hash) << 32 | std::bit_cast<uint32_t>(c.value));
+        return;
+    }
+}
+
+size_t play_as_shown_take_over(const std::vector<uint64_t>& in)
+{
+    if (in.size() < 3 || in[2] > in.size() - 3)
+        return 0;
+    g_shown_before_reload = in;
+    return 1;
+}
+
+bool play_as_keep(EntityHandle lead, uint32_t model, EntityHandle character, uint64_t character_model,
+                  const std::string& name)
+{
+    Played p;
+    if (!play_as_read(model, character, character_model, name, p)) {
+        log("play as: the character of model %016llX wears no face kits the mod knows, not kept",
+            static_cast<unsigned long long>(character_model));
+        return false;
+    }
+    return play_as_try_on(lead, model, std::move(p)) && play_as_keep_shown(model);
 }
 
 bool play_as_stop(uint32_t model)
 {
     if (!g_read)
         read();
-    const char* why_not = nullptr;
-    const auto it = g_played.find(model);
-    if (it == g_played.end() || it->second.leaving)
+    if (!chosen(model))
         return false;
-    it->second.leaving = true;
-    look_of(model).aliases_changed = true;
-    mark_lead_body(model, it->second);
-    save(); // the way back is owed until it is done, also over a hot reload
-    if (SaveData data; save_takes_picks(data, why_not))
-        keep_picks_in_save(data);
-    else
-        log("play as: the way back is not kept in the save (%s)", why_not);
-    ask_for_dressing("play as: back to the lead's own look");
-    return true;
+    const auto it = g_played.find(model);
+    const bool shows_itself = trying_on(model) && (it == g_played.end() || it->second.leaving);
+    return (shows_itself || play_as_try_on_self(model)) && play_as_keep_shown(model);
 }
 
 // ---- for the body check (kept_styles_body_check.cpp, developer=1) -------------------------------------------------
@@ -1331,20 +1525,20 @@ std::string play_as_resting_for() { return other_swap_mod(); }
 
 std::string play_as_name(uint32_t model)
 {
-    const Played* p = played(model);
-    return p && !p->leaving ? p->name : std::string();
+    const Played* p = chosen(model);
+    return p ? p->name : std::string();
 }
 
 bool play_as_on_way_back(uint32_t model)
 {
     const Played* p = played(model);
-    return p && p->leaving;
+    return p && p->leaving && !p->tried_on;
 }
 
 uint64_t play_as_character(uint32_t model)
 {
-    const Played* p = played(model);
-    return p && !p->leaving ? p->character : 0;
+    const Played* p = chosen(model);
+    return p ? p->character : 0;
 }
 
 // The first moment after a load the lead stands in the world: its height and stance follow the character at once, so
@@ -1493,7 +1687,8 @@ void keep_body_after_look(uint32_t model)
     static uint64_t look = 0;
     static int restores = 0;
     const uint64_t put_on = g_look_put_on_ms.load(std::memory_order_relaxed);
-    if (!put_on || GetTickCount64() - put_on > kLookSettlesMs)
+    // while the next look loads g_played is already whom that one draws: their body does not go under this face
+    if (!put_on || GetTickCount64() - put_on > kLookSettlesMs || g_dress_now || g_state == Dress::Loading)
         return;
     if (std::exchange(look, put_on) != put_on)
         restores = 0;
@@ -1884,6 +2079,8 @@ void let_go_of_characters_before(uint32_t model)
     std::vector<uint64_t> still;
     for (const auto& [lead, p] : g_played)
         still.push_back(p.character);
+    if (g_try_on.before)
+        still.push_back(g_try_on.before->character);
     npc_outfits_hold_only(still);
 }
 
@@ -1901,6 +2098,62 @@ void follow_present_body(EntityHandle ped, uint32_t model)
         g_fit_at = GetTickCount64();
     g_clothes_anew = true;
     ask_for_dressing("the lead has another body");
+}
+
+// The dressing dress_at_once asked for. One look at a time: the one before is on with its body first.
+void dress_now_step(EntityHandle ped, uint32_t model)
+{
+    constexpr int kMostTries = 6;
+    constexpr uint64_t kTryAgainMs = 500;
+    const uint64_t now = GetTickCount64();
+    if (!g_dress_now || now < g_dress_now_at || g_settle_model || g_state != Dress::Idle || g_dressing.load() ||
+        shop_menu_open())
+        return;
+    if (g_dress_now != model) {
+        g_dress_now = 0; // that lead's next dressing takes the change
+        return;
+    }
+    g_dress_why = "play as";
+    g_quick_settle = true;
+    start_dressing(ped, model, true);
+    if (g_state == Dress::Loading) {
+        g_dress_now = 0;
+        return;
+    }
+    // not started (a look that would lose worn kits, no collection free): the change is still owed
+    g_quick_settle = false;
+    look_of(model).aliases_changed = true;
+    g_dress_now_at = now + kTryAgainMs;
+    if (++g_dress_now_tries >= kMostTries) {
+        g_dress_now = 0;
+        ask_for_dressing("play as: the look did not start at once");
+    }
+}
+
+// The copy before a hot reload showed somebody who was not picked: the lead gets back whom it plays as.
+void put_back_shown_before_reload(uint32_t model)
+{
+    const std::vector<uint64_t> in = std::exchange(g_shown_before_reload, {});
+    if (in.empty() || static_cast<uint32_t>(in[0]) != model)
+        return;
+    const auto kits = in.begin() + 3, controls = kits + static_cast<ptrdiff_t>(in[2]);
+    std::vector<BodyControl> own;
+    for (auto c = controls; c != in.end(); ++c)
+        own.push_back({static_cast<uint32_t>(*c >> 32), std::bit_cast<float>(static_cast<uint32_t>(*c))});
+    note_moved_controls(model, own);
+    if (!played(model)) {
+        Played p;
+        p.name = "somebody shown in the menu";
+        p.leaving = p.tried_on = true;
+        p.has_size = true;
+        p.own_size = std::bit_cast<float>(static_cast<uint32_t>(in[1]));
+        for (auto k = kits; k != controls; ++k)
+            p.own.push_back(static_cast<uint32_t>(*k));
+        p.own_controls = std::move(own);
+        g_played[model] = std::move(p);
+        mark_lead_body(model, g_played[model]);
+    }
+    dress_at_once(model);
 }
 
 // Clothes of the lead may not be fitted to the body yet: the game built a look with such a garment (the wardrobe, a
@@ -1921,6 +2174,41 @@ EntityHandle ped_with_clothes_to_fit(EntityHandle lead)
 {
     const EntityHandle shown = shop_menu_open() ? shop_ped() : EntityHandle{};
     return shown.valid() ? shown : lead;
+}
+
+// The clothes of the lead go with its body: runs of the converter for those not fitted yet, and the looks that draw what
+// came of them.
+void keep_clothes_fitted(EntityHandle ped, uint32_t model)
+{
+    follow_present_body(ped, model);
+    note_clothes_to_fit();
+    // the map of the lead's body zones onto the big body (made by the converter since 1300): a big body played with
+    // every garment fitted before asks for it once, in a run of its own
+    static bool zones_asked = false;
+    if (!zones_asked && !g_fit_at && g_state == Dress::Idle)
+        if (const int body = body_clothes_fit(model); body && !copies_body_zones_known(body)) {
+            zones_asked = true;
+            g_fit_at = GetTickCount64() + 2000;
+        }
+    if (g_fit_at && GetTickCount64() >= g_fit_at && !copies_body_fit_must_wait()) {
+        g_fit_at = 0;
+        if (const int body = body_clothes_fit(model))
+            copies_fit_clothes_for_body(ped_with_clothes_to_fit(ped), body, wearer_name(model));
+    }
+    fit_queued_garments();
+    show_preview_with_new_copies();
+    redress_in_fitted_pieces(ped, model);
+    // new copies for the big body: the look is built anew so that it draws them
+    if (g_state == Dress::Idle && !g_dressing.load() && !shop_menu_open() && copies_take_body_fit_ended() &&
+        body_clothes_fit(model)) {
+        g_registered_turns.note_new_copies();
+        g_clothes_anew = true;
+        ask_for_dressing("clothes were fitted to the body");
+    }
+    if (redress_for_registered_copies(model)) {
+        g_clothes_anew = true;
+        ask_for_dressing("fitted clothes were registered");
+    }
 }
 
 } // namespace
@@ -1978,36 +2266,12 @@ void play_as_tick(EntityHandle ped, uint32_t model, bool loading)
             }
         }
     }
+    put_back_shown_before_reload(model);
     dress_when_kits_came(model);
-    follow_present_body(ped, model);
-    note_clothes_to_fit();
-    // the map of the lead's body zones onto the big body (made by the converter since 1300): a big body played with
-    // every garment fitted before asks for it once, in a run of its own
-    static bool zones_asked = false;
-    if (!zones_asked && !g_fit_at && g_state == Dress::Idle)
-        if (const int body = body_clothes_fit(model); body && !copies_body_zones_known(body)) {
-            zones_asked = true;
-            g_fit_at = GetTickCount64() + 2000;
-        }
-    if (g_fit_at && GetTickCount64() >= g_fit_at && !copies_body_fit_must_wait()) {
-        g_fit_at = 0;
-        if (const int body = body_clothes_fit(model))
-            copies_fit_clothes_for_body(ped_with_clothes_to_fit(ped), body, wearer_name(model));
-    }
-    fit_queued_garments();
-    show_preview_with_new_copies();
-    redress_in_fitted_pieces(ped, model);
-    // new copies for the big body: the look is built anew so that it draws them
-    if (g_state == Dress::Idle && !g_dressing.load() && !shop_menu_open() && copies_take_body_fit_ended() &&
-        body_clothes_fit(model)) {
-        g_registered_turns.note_new_copies();
-        g_clothes_anew = true;
-        ask_for_dressing("clothes were fitted to the body");
-    }
-    if (redress_for_registered_copies(model)) {
-        g_clothes_anew = true;
-        ask_for_dressing("fitted clothes were registered");
-    }
+    // whoever is only looked at in the list wears what is fitted already
+    if (!play_as_trying_on(model))
+        keep_clothes_fitted(ped, model);
+    dress_now_step(ped, model);
     if (!g_settle_at || GetTickCount64() < g_settle_at || body_table_still_built(ped))
         return;
     g_settle_at = 0;

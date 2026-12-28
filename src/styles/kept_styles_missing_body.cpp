@@ -88,7 +88,7 @@ bool bring_back_missing_body(EntityHandle ped, uint32_t model)
     g_repair.due = 0;
     // Playing as someone the dressing looks after the lead's kits itself; another mod's look is that mod's
     if (!is_lead_model(model) || play_as_rests() || g_stand_in_models.stand_in_of(model) ||
-        !play_as_name(model).empty()) {
+        !play_as_name(model).empty() || play_as_trying_on(model)) {
         if (at.asked)
             tell(tr("Only for Jason and Lucia as themselves: end Play as or the other mod's look first."),
                  OverlayTone::Problem);

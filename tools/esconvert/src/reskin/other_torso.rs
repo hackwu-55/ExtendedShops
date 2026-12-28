@@ -187,7 +187,7 @@ fn make_room(body: &Body, surface: &Surface, at: &[V3], moves: &mut [V3]) {
 /// The same room on the body of a character the lead plays as, once a top was moved on to it: small dots of the chest
 /// came through a jersey there (2026-12-28). Returns the farthest move in metres.
 pub fn make_room_on(d: &mut [u8], virt: usize, by: &Shift) -> Result<f64> {
-    move_vertices(d, virt, |at| {
+    move_vertices(d, virt, |at, _| {
         let mut moves = vec![[0.0; 3]; at.len()];
         make_room(&by.to, &by.to_surface, at, &mut moves);
         if let Some((close, surface)) = &by.drawn {
@@ -215,6 +215,7 @@ impl OtherTorso {
             from_surface,
             to_surface,
             drawn: None,
+            trunk: None,
         };
         if let Some(close) = close {
             by = by.drawn_as(close);
@@ -259,7 +260,7 @@ impl OtherTorso {
 
     /// Moves a top onto this lead's body and gives it that body's skin. Returns the farthest move in metres.
     pub fn fit(&self, d: &mut Vec<u8>, virt: &mut usize) -> Result<(f64, Report)> {
-        let far = move_vertices(d, *virt, |at| self.moves(at))?;
+        let far = move_vertices(d, *virt, |at, _| self.moves(at))?;
         let rep = reskin(d, virt, &self.body, &self.skeleton, Kind::Cloth)?;
         Ok((far, rep))
     }

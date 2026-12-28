@@ -263,6 +263,13 @@ before that build.
   keys is paired by it (`twins_of`). Trunk, hips and thighs are up to 13 cm apart, hands and feet are the same. Measured on
   21 garments (far models, rest pose): 50 to 99 % of the vertices lay inside the body, fitted mostly under 3 %; the
   man's backpack `bagstrapbackpack_mr1_000` keeps 15 %. The female base head has no `cau` in its name.
+- Cloth that spans a fold of the body (2026-12-28, not tried in the game yet): a vertex moves with the skin nearest to
+  it, in a fold that is the fold itself. On `fo1` a T-shirt stood 187 mm in front of the middle at the breast, 169 in the
+  fold and 203 on the belly; the game's own `tshirtscoop_fo1_000` runs 190, 191, 200. esconvert 1324 (body fit 14,
+  `reskin/drape.rs`) fills every dip a garment did not have on the lead, seen strip by strip in upright cuts through the
+  trunk: 188, 188, 201. Tight cloth, sleeves, the back and a garment's lower edge keep their place. On `fb1` and `mb1` it
+  is 2 to 9 mm, on `mo1` next to nothing. Read from the triangles, not the vertices: the far models are too coarse.
+  On `fr1` nothing is moved: there jackets lie up to 9 mm nearer under a bigger breast than with the game's own bones.
 - The body another mod gives a lead (2026-12-28, not tried in the game yet): `note_present_body` reads once a second
   which torso the ped draws and whether a body control stands off the lead's own value
   (`generated/lead_body_shapes.hpp`: 122 controls that stood still in 10411 readings of Lucia and 11959 of Jason; 15
@@ -537,6 +544,19 @@ before that build.
   of named characters (`cs_vicki_hairbun_fr1_...`); a guess the game does not have (`STREAMING::IS_MODEL_IN_CDIMAGE`)
   is left out at run time (79 of 117 are in the game). Research: [met probe](../met-probe.md).
 
+## How a character walks (2026-12-28, from the game files; not tried in the game yet)
+
+- The style of standing, walking and running is the key at +0x18 of a model's record in `metapeds.zmt`, one of
+  `archetypes/human.zmt` (71 in use). Lucia (`2FE5AF54`) and Jason (`257E5BAC`) have one each that nobody else has, so
+  every character walks another way than the lead. Most have `ambient_female` or `ambient_male`.
+- With a lead's arm poses 63 to 95 % of the forearm and hand points of the `fo1` body lie inside its trunk. The game has
+  the styles `xxl_female` `407F5545` and `xxl_male` `A9F6DD5C`; the records of these people say `ambient_*`,
+  `pedpersonality.zmt` gives them the xxl style by a trait.
+- A ped's style is the first of: its override (component +0x1610), a second component, a table entry, the model's.
+  `PED::_SET_PED_WALK_STYLE(ped, style)` writes the override without any check, `PED::_CLEAR_PED_WALK_STYLE(ped)` empties it.
+- `tools/play_as_walk_styles.txt` holds what was read, `styles/walk_styles.cpp` answers for a character. Test:
+  [walk style test](../walk-style-test.md).
+
 ## The crowd as Play-as characters (2026-12-27, from the game files; tried in the game 2026-12-28)
 
 - `tools/gen_play_as_crowd.py` lists the 1962 named human models that are not story characters of the other list, from
@@ -730,6 +750,10 @@ because the other brings its kits, and those kits stay when it is taken off (`of
   a bought hairstyle is left out, and NPC clothes, whose kits leave the store at the load and are back 1 to 7 s later. The
   mod puts them on behind the screen, once the game has put its looks on and as soon as the kits are in, and dresses the
   lead again as the screen goes, for what is still missing (`styles/load_settle.hpp`).
+- In a load while playing the lead stands there first in the game's default clothes (`18CD978D DAF6AC13 6539DB49 4F4A1246`);
+  the clothes of the save come up to 8 s later, the game's counted looks after them. Until 2026-12-28 the looks of an
+  earlier load counted for the next one, so the mod copied the lead too early, and its look took the trousers of the save
+  off again (`AF27CFAB`, jeans in their place; the next autosave kept them). A cold start was right: no look before it.
 - Sleeping and loading take masks off, the game's own too. So the mask of a save is not put back after a load
   (`without_masks_but`): the mod had it on for 8 s then (2026-12-26). One pressed since the load stays.
 
@@ -739,3 +763,14 @@ The save made after putting sleepwear on in the wardrobe holds the sleepwear as 
 the day clothes again, at getting up and at a load. NPC clothing among them has no kit at the load and is left off:
 Jason stood there barefoot. `KeptLists::look_before` holds the last look with NPC clothing that was replaced whole; when
 the lead stands in it after a load, it is the look put back. Whether sleepwear is on stays the game's business.
+
+## Showing a character at once (Play as rows, 2026-12-28)
+- A hidden ped of a character is there 0.1 to 0.45 s after it is asked for, and its kits, body controls and height are
+  complete about 0.1 s later: read then and after 4 s they were the same (developer log "read ... ms after its ped was
+  there against"). Two readings 50 ms apart that agree are enough; the 4 s wait of the first versions was not needed.
+- Building the lead's look takes 0.13 s. The game then builds the control table anew within 16 to 32 ms and may set some
+  controls back up to a moment later (`keep_body_after_look`). From the key to the body: median 0.26 s, worst 1.0 s.
+- A look does not reset controls the new body does not list: Shanese lists 100, and 11 of the person shown before her
+  stayed at that one's value. What the mod moved on a lead is remembered (`moved_controls`).
+- A check of the game's memory by `VirtualQuery` costs milliseconds in its large regions. Following a ped's task with
+  `readable()` every tick made 40 ms ticks and the menu lost short key presses: `readable_now()` there.

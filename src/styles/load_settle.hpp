@@ -17,39 +17,17 @@ namespace extshops {
 
 constexpr double kSettleSeconds = 4.0; // a new ped without a loading screen: the game dresses it first
 
-// The game dresses the lead behind its loading screen, 1.5 s or more before the player is there, and not again after it
-// (six loads on 2026-12-26). So nothing is left to wait for once the screen is gone: the 4 s showed the lead without the
-// bought hairstyle, whose kit comes just after the game's own dressing.
-class LoadSettle {
-public:
-    // Every look round; `new_ped`: the player's ped is another than in the round before, or none. True: the lead is to be
-    // dressed anew, `waited` holds what counts as waited of kSettleSeconds.
-    bool step(bool loading, bool new_ped, double& waited)
-    {
-        if (!loading && !new_ped) {
-            behind_screen_ = false;
-            return false;
-        }
-        behind_screen_ = behind_screen_ || loading;
-        waited = behind_screen_ ? kSettleSeconds : 0.0;
-        return true;
-    }
-
-private:
-    bool behind_screen_ = false; // a loading screen was up, the first round with the lead is still to come
-};
-
 // The moment behind the loading screen when the game has dressed the lead. Its look is made about 0.1 s before the kits of
 // the NPC styles are in, so a bought hairstyle is missing in it and the lead was bald for a moment once the screen went
 // (2026-12-26 16:40). The game puts one or two looks on, 1.2 s apart at most, then nothing until the player is there.
 class DressedBehindScreen {
 public:
-    // Every look round; `looks`: how many looks the game has put on the player so far. True while the lead wears one the
-    // game put on during this loading screen and the round brought no further one.
+    // `looks`: how many looks the game has put on the player so far. True while the lead wears one the game put on during
+    // this loading screen and the round brought no further one.
     bool step(bool loading, uint32_t looks)
     {
-        if (!loading)
-            before_ = looks;
+        if (!std::exchange(loading_, loading) || !loading)
+            before_ = looks; // up to the first round of the screen
         const bool new_look = std::exchange(seen_, looks) != looks;
         if (new_look || !loading)
             tried_.clear();
@@ -66,8 +44,39 @@ public:
     }
 
 private:
+    bool loading_ = false;
     uint32_t seen_ = 0, before_ = 0;
     std::vector<uint32_t> tried_;
+};
+
+// The game dresses the lead behind its loading screen, 1.5 s or more before the player is there, and not again after it
+// (six loads on 2026-12-26). So nothing is left to wait for once the screen is gone: the 4 s showed the lead without the
+// bought hairstyle, whose kit comes just after the game's own dressing.
+class LoadSettle {
+public:
+    // Every look round, also while playing: the looks of then are not the load's. `new_ped`: the player's ped is another
+    // than in the round before, or none; `looks` as in DressedBehindScreen::step. True: the lead is to be dressed anew,
+    // `waited` holds what counts as waited of kSettleSeconds.
+    bool step(bool loading, bool new_ped, uint32_t looks, double& waited)
+    {
+        game_has_dressed_ = game_.step(loading, looks);
+        if (!loading && !new_ped) {
+            behind_screen_ = false;
+            return false;
+        }
+        behind_screen_ = behind_screen_ || loading;
+        waited = behind_screen_ ? kSettleSeconds : 0.0;
+        return true;
+    }
+
+    // Of the last round: the game has dressed the lead behind the loading screen
+    bool game_has_dressed() const { return game_has_dressed_; }
+    bool not_tried_yet(const std::vector<uint32_t>& missing) { return game_.not_tried_yet(missing); }
+
+private:
+    DressedBehindScreen game_;
+    bool game_has_dressed_ = false;
+    bool behind_screen_ = false; // a loading screen was up, the first round with the lead is still to come
 };
 
 } // namespace extshops
