@@ -14,7 +14,8 @@ second it is read and deleted. The file holds words, an empty one means `all`:
 | `as_it_is` | nothing is done about the height: what a player sees today |
 | `shifted` | both keep their height; one goes up, the other down, by half of what is missing |
 | `lead_height` | the played lead has its own height as long as the scene runs |
-| `watch` | plays nothing; writes a line whenever the game starts or ends a scene with the player, one of the clips above, or the leads' hands come together |
+| `watch` | plays nothing; measures whenever the game itself plays a scene with the player, one of the greetings of the two leads, or hands or mouths of the two come together |
+| `watch lead_height` | the same, and the played lead has its own height as long as such a scene runs (not for a mere touch) |
 | `stop` | ends the test or the watch |
 
 Without a scene or a way named, all of them run one after the other, about two minutes. A lead that plays as nobody gets
@@ -33,8 +34,33 @@ About six minutes, no walking, no buying, any build that holds this tool:
    `dev\contact_test.tsv` under another name (`contact_test_lucia.tsv`): the next run starts the file anew.
 3. Play as Bailey Moore (taller, 1.000 against 0.942), wait until the look is on, drop the empty file again, wait for
    `done`, keep the table as `contact_test_bailey.tsv`. One screenshot in each of the three ways of `kiss` helps.
-4. Optional: a file with the word `watch` for the rest of the round, `stop` at its end.
-5. Put both tables and `logs\styles.log` aside for whoever works on issue 1028.
+4. The game's own scenes: see below.
+5. Put the tables and `logs\styles.log` aside for whoever works on issue 1028.
 
 Do not put a new build in while a round runs: both stand without gravity until its end, and a hot reload forgets that.
-The test only counts for the clips it plays itself. How the game's own scenes are told is what `watch` is for.
+
+## The game's own scenes
+
+The clips the test plays itself say little about a scene the game starts: it may place both in another way and
+fit the feet to the ground. `watch` measures those. `dev\contact_watch.tsv` has the same columns as the other table, `scene` is the time
+of day the scene began, `way` the way and the lead's height (`as_itself` when it plays as nobody). The file is added to,
+never begun anew; it takes the first minute of a scene. `logs\styles.log` gets a line at the start, at the end and
+whenever something changes.
+
+The same scenes in three runs, each at the same place:
+
+| Run | Lead | Words |
+|---|---|---|
+| 1 | as herself | `watch` |
+| 2 | as Bailey Moore | `watch` |
+| 3 | as Bailey Moore | `watch lead_height` |
+
+1. The bed in the penthouse: lie down, get up. The bed does not move, so the runs can be compared in world places: that
+   stands for every scene with an object.
+2. Jason beside her: greet him through the game's own prompt, several times (the game picks the greeting).
+3. Sit down or lean somewhere, if the game offers it nearby.
+4. `stop` after each run.
+
+A scene that brings no line `watch: ... begins` is not told by any of the signs above: note its time and what it was, that
+is a result too. Whether 2 and 3 are offered there has not been tried.
+No new build in run 3 while a scene runs: the lead would keep its own height until the next load or look.
