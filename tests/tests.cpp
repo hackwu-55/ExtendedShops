@@ -43,6 +43,8 @@
 #include "shop/look_layers.hpp"
 #include "shop/look_sources.hpp"
 #include "styles/focused_style_on.hpp"
+#include "styles/style_shop_visit.hpp"
+#include "styles/worn_answer.hpp"
 #include "styles/piercing_places.hpp"
 #include "styles/tattoo_places.hpp"
 #include "shop/garment_racks.hpp"
@@ -78,6 +80,7 @@
 #include "shop/virtual_items.hpp"
 #include "styles/hair_length_odds.hpp"
 #include "styles/body_compare.hpp"
+#include "styles/contact_scenes.hpp"
 #include "styles/kept_lists.hpp"
 #include "styles/look_backup_file.hpp"
 #include "game/own_save_blobs.hpp"
@@ -102,6 +105,7 @@
 #include "game/other_mods.hpp"
 #include "game/pause_row_name.hpp"
 #include "game/played_body.hpp"
+#include "game/stand_in_model.hpp"
 #include "game/semver.hpp"
 #include "game/sha256.hpp"
 #include "fit/convert_files.hpp"
@@ -810,6 +814,8 @@ void other_mods_are_told_by_their_modules()
     CHECK(mod_of(L"Protagonist-Swap (1).dll") == OtherMod::ProtagonistSwap);
     CHECK(mod_of(L"winmm.dll", true) == OtherMod::ProtagonistSwap);
     CHECK(mod_of(L"winmm.dll") == OtherMod::None);
+    CHECK(mod_of(L"mandy-love.asi", true) == OtherMod::MandysReLove);
+    CHECK(mod_of(L"mandy-love.0.4711.asi") == OtherMod::MandysReLove);
     CHECK(mod_of(L"WardrobeStudio.asi") == OtherMod::WardrobeStudio);
     CHECK(mod_of(L"WardrobeStudio.0.4711.asi") == OtherMod::WardrobeStudio);
     CHECK(mod_of(L"0-WardrobeStudioRow.asi") == OtherMod::None);
@@ -1467,6 +1473,31 @@ void a_tiles_piece_replaces_the_worn_one_in_the_studios_copy()
     CHECK(goes_back_into_copy(Kits{kNavel}, kPair1, same_place));
     CHECK(!goes_back_into_copy(Kits{kPair2}, kPair1, same_place));
     CHECK(!goes_back_into_copy(Kits{kPair1}, kPair1, same_place));
+}
+
+void a_style_shop_visit_lasts_as_long_as_the_shops_ped()
+{
+    constexpr uint64_t kMinute = 60 * 1000, kListed = 100 * kMinute, kLong = kListed + 10 * kMinute;
+    CHECK(!style_shop_visit_goes_on({}, kLong));
+    CHECK(style_shop_visit_goes_on({kListed, 0, 0}, kListed + kMinute));
+    CHECK(!style_shop_visit_goes_on({kListed, 0, 0}, kLong));                     // no ped seen: the list alone ends
+    CHECK(style_shop_visit_goes_on({kListed, kLong - 400, 0}, kLong));            // ten minutes in one list
+    CHECK(!style_shop_visit_goes_on({kListed, 0, kLong - 400}, kLong));           // left
+    CHECK(!style_shop_visit_goes_on({kListed, kLong - kMinute, 0}, kLong));       // no longer looked for
+    CHECK(!style_shop_visit_goes_on({kListed, kLong - 400, kListed + 1}, kLong)); // another shop's ped since
+}
+
+void a_shop_hears_what_the_lead_wears_not_what_a_preview_left_on()
+{
+    constexpr uint32_t kPair1 = 0xE57D6829, kPair9 = 0xE57D6831, kNavel = 0xE57D6820;
+    const auto same_place = [](uint32_t a, uint32_t b) { return a == b || (a >= kPair1 && b >= kPair1); };
+    const std::vector<uint32_t> kept{kNavel, kPair1};
+    CHECK(answer_worn({kPair1, true, false}, kept, same_place));
+    CHECK(answer_worn({kPair1, false, false}, kept, same_place)); // off the ped by "Remove Mod Piercings" looked at
+    CHECK(!answer_worn({kPair9, true, false}, kept, same_place)); // replaced, still on the ped
+    CHECK(!answer_worn({kPair9, false, false}, kept, same_place));
+    CHECK(!answer_worn({kPair1, false, true}, kept, same_place));    // UNEQUIP a moment ago
+    CHECK(answer_worn({kPair9, true, false}, {kNavel}, same_place)); // bought a moment ago, not on the list yet
 }
 
 void a_press_takes_off_only_what_was_on_before_it()
@@ -2600,6 +2631,28 @@ void played_body_comes_from_the_lead_or_the_ped()
     CHECK(body_of_model(0x1545B75Du) == kMaleBody && body_of_model(0x3F959856u, 1) == kFemaleBody);
     CHECK(body_of_model(0x12345678u, 1) == kMaleBody && body_of_model(0x12345678u, 0) == kFemaleBody);
     CHECK(body_of_model(0x12345678u) == kNoBody && body_of_model(0, 1) == kNoBody);
+}
+
+// Mandy's ReLove and Protagonist Swap ("Body: theirs") build a lead from another character's model
+void a_model_in_a_leads_place_counts_as_the_lead()
+{
+    constexpr uint32_t kWoman = 0x12345678u, kMan = 0x23456789u;
+    StandInModels models;
+    CHECK(models.lead_model_for(kWoman) == kWoman && models.lead_model_for(0) == 0);
+    CHECK(!models.note_player(kWoman, 0, kFemaleBody));               // played as nobody of the two ("Become")
+    CHECK(!models.note_player(kWoman, kJasonCharacter, kFemaleBody)); // the middle of a switch
+    CHECK(models.lead_model_for(kWoman) == kWoman);
+    CHECK(models.note_player(kWoman, kLuciaCharacter, kFemaleBody));
+    CHECK(!models.note_player(kWoman, kLuciaCharacter, kFemaleBody)); // told once
+    CHECK(models.lead_model_for(kWoman) == kLuciaModel && models.stand_in_of(kLuciaModel) == kWoman);
+    CHECK(models.stand_in_of(kJasonModel) == 0 && models.stand_in_of(kMan) == 0);
+    // the other lead does not end it, both can have one
+    CHECK(!models.note_player(kJasonModel, kJasonCharacter, kMaleBody));
+    CHECK(models.note_player(kMan, kJasonCharacter, kMaleBody));
+    CHECK(models.lead_model_for(kWoman) == kLuciaModel && models.lead_model_for(kMan) == kJasonModel);
+    // the lead's own model again: a passer-by with that model is no lead any more
+    CHECK(!models.note_player(kLuciaModel, kLuciaCharacter, kFemaleBody));
+    CHECK(models.lead_model_for(kWoman) == kWoman && models.lead_model_for(kMan) == kJasonModel);
 }
 
 // The converter window and the game read the same files: the state of a converter folder, the priority list after a
@@ -5230,6 +5283,25 @@ void only_collars_cover_the_lower_neck()
     CHECK(!covers_lower_neck({entry(0x15793985, {124, 129})}) && !covers_lower_neck({}));   // zones of another layer
 }
 
+void a_contact_test_is_asked_for_in_words()
+{
+    const ContactRequest all = read_contact_request({"all"});
+    CHECK(all.scenes.empty() && all.ways.empty() && !all.watch && !all.stop);
+    const ContactRequest some = read_contact_request({"hug", "shifted", "hands", "lead_height"});
+    CHECK(some.scenes == std::vector<std::string>({"hug", "hands"}));
+    CHECK(some.ways == std::vector<ContactWay>({ContactWay::Shifted, ContactWay::LeadHeight}));
+    CHECK(read_contact_request({"watch"}).watch);
+    CHECK(read_contact_request({"stop"}).stop);
+}
+
+void two_people_share_the_missing_height()
+{
+    // Lucia (0.942) as somebody of 1.000: her mouth is 9.3 cm too high, she goes down by half of it
+    CHECK(std::fabs(contact_shift(1.000f, 0.942f, 1.60f) + 0.0464f) < 0.0005f);
+    CHECK(contact_shift(0.945f, 1.027f, 1.60f) > 0.0f); // Jason as somebody smaller goes up
+    CHECK(contact_shift(1.027f, 1.027f, 1.60f) == 0.0f);
+}
+
 int main()
 {
     only_collars_cover_the_lower_neck();
@@ -5298,6 +5370,8 @@ int main()
     play_as_candidates_carry_their_model_hash();
     piercing_sets_and_lobe_piercings_share_a_place();
     a_tiles_piece_replaces_the_worn_one_in_the_studios_copy();
+    a_style_shop_visit_lasts_as_long_as_the_shops_ped();
+    a_shop_hears_what_the_lead_wears_not_what_a_preview_left_on();
     a_press_takes_off_only_what_was_on_before_it();
     a_full_chest_tattoo_excludes_the_halves();
     handover_reaches_the_next_copy();
@@ -5339,6 +5413,7 @@ int main()
     converter_files_move_together_or_stay();
     body_fit_crash_tells_a_converted_file_from_elsewhere();
     played_body_comes_from_the_lead_or_the_ped();
+    a_model_in_a_leads_place_counts_as_the_lead();
     mod_api_answers_and_hands_over_after_a_reload();
     play_as_picks_round_trip();
     people_of_a_crowd_model_have_numbers();
@@ -5394,6 +5469,8 @@ int main()
     a_moved_body_control_is_told_from_the_leads_own();
     the_rows_around_the_cursor_are_made_ready();
     a_new_peds_body_counts_once_it_holds_still();
+    a_contact_test_is_asked_for_in_words();
+    two_people_share_the_missing_height();
     std::printf("%d checks, %d failed\n", g_checks, g_failed);
     return g_failed;
 }

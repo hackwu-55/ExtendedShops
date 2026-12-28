@@ -4,14 +4,46 @@
     {"name": "Heavy Weight", "repository": "https://github.com/sweetbellly/heavy-weight-kerosene"},
     {"name": "Modmee", "repository": "https://github.com/Modmee/modmee-character-editor"},
     {"name": "VISE", "repository": "https://github.com/letilav0/VISE"},
-    {"name": "ViceHook", "repository": "https://github.com/0x000NULL/vicehook"}
+    {"name": "ViceHook", "repository": "https://github.com/0x000NULL/vicehook"},
+    {"name": "Mandy's ReLove", "repository": "https://github.com/Chaneklaus/Mandys-ReLove"},
+    {"name": "Protagonist Swap", "repository": "https://github.com/Sweet-Victory/protagonist-swap-mod"}
   ],
   "at_start": [
-    "0x65FB0", "0x6132B0", "0x694620", "0x100B0C0", "0x13B8A20", "0x15BE960", "0x1969970",
+    "0x65FC1", "0x6132B0", "0x694620", "0x100B0C0", "0x13B8A20", "0x15BE960", "0x1969970",
     "0x1A87D70", "0x2332FF0", "0x2358620", "0x257FEA0", "0x2795BD0", "0x27C65E0", "0x2A38B70", "0x2BD1980", "0x2ED7E60",
     "0x33397F0", "0x37580D0", "0x3E49490", "0x3E4AB30", "0x3E4D790", "0x4037A10", "0x4062610", "0x4EAB7F0", "0x4F66AC0", "0x54F9A40"
   ],
   "known": [
+    {
+      "mod": "VISE",
+      "why": "only compares that a call goes to this function; our hook is on the jump behind its first bytes",
+      "places": {
+        "0x65FC1": ["core/src/native_store.cpp"]
+      }
+    },
+    {
+      "mod": "Mandy's ReLove",
+      "why": "takes another mod's jump there and goes on behind it",
+      "places": {
+        "0x37580D0": ["src/called.rs"]
+      }
+    },
+    {
+      "mod": "Mandy's ReLove",
+      "why": "the row belongs to another function that starts the same, named beside it",
+      "places": {
+        "0x54F9A40": ["src/called.rs"]
+      }
+    },
+    {
+      "mod": "Protagonist Swap",
+      "why": "the row belongs to another function that starts the same, named beside it",
+      "places": {
+        "0x100B0C0": ["source/src/watch.rs"],
+        "0x2358620": ["source/src/watch.rs"],
+        "0x4062610": ["source/src/watch.rs"]
+      }
+    },
     {
       "mod": "Kerosene",
       "why": "compares the first 16 bytes; our hook goes in behind them, and only once a lead plays as a character",
@@ -124,8 +156,7 @@
         "0x37580D0": ["core/src/core_dll.cpp", "core/src/game_ui.cpp", "core/src/vehicle_labels.inc", "profiles/1.0.2.1.json"],
         "0x37589B0": ["core/src/core_dll.cpp", "core/src/game_ui.cpp"],
         "0x4037A10": ["core/src/core_dll.cpp"],
-        "0x44CC9A0": ["core/src/core_dll.cpp", "core/src/game_ui.cpp"],
-        "0x65FB0": ["core/src/native_store.cpp"]
+        "0x44CC9A0": ["core/src/core_dll.cpp", "core/src/game_ui.cpp"]
       }
     },
     {

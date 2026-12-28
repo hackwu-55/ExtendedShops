@@ -225,8 +225,10 @@ written as `<model base>__<hash>.strands` when a known part of that model covers
   and the worn `E57D6829`); the ped then shows the worn one on every tile. So a piercing or grill leaves the copy once a tile's
   own look holds another for its place, and goes back in for a look with none (`shop/look_sources.hpp`). `_COPY_APPEARANCE_OF_PED_TO_OUTFIT_COLLECTION` holds no
   piercings.
-- `copies_hooks` detours the kit lookup `0x65FB0`: a check of its bytes after that sees the mod's own jump. NPC
-  piercings stayed black because the step that gives them their metal was switched off by such a check (2026-12-23).
+- `copies_hooks` detours the kit lookup `0x65FB0` at the jump that ends it (`0x65FC1`, to the search `0x3E24460` with the
+  store's place in rcx), so its first 17 bytes stay the game's. On the first bytes the hook switched off whoever checks
+  them: our own step that gives NPC piercings their metal (2026-12-23) and Mandy's ReLove, which then knew no slot of
+  a piece and left the mod's hairstyles off its Lucia (2026-12-28).
 - NPC piercing sets have templates too (2026-12-18): 25 NPC piercings draw with the palette set `D2288F45` and a
   palette name `8FF4334D`, tints `FF FF FF`, and showed nothing in the studio. The kits made from them name
   `D01C36CA...` or `2E679672...` materials (per model), either on every part slot or only on the slots of their

@@ -70,8 +70,14 @@ constexpr uint8_t kStrandLodsCode[] = {0x56, 0x57, 0x44, 0x8B, 0x0D};
 // The kit store's lookup 0x65FB0 (u8 store, kit) -> record (0x58 bytes), through 0x3E24460. An own kit is answered
 // here with a record of its own: never as a slot in the store (dev.341 crash 09:49: the store rebuilds its record
 // array when NPC outfits come and go, and a slot's record index then pointed into nothing).
+// Its 17 bytes only make the store's place from its number, then it jumps to the search. The hook sits on that jump:
+// Mandy's ReLove compares the lookup's bytes and otherwise knows no piece the mod sells as hair or make-up, so it left
+// bought hairstyles off its Lucia (2026-12-28).
 constexpr uint32_t kKitLookupRva = 0x65FB0;
-constexpr uint8_t kKitLookupCode[] = {0x0F, 0xB6, 0xC1, 0x48, 0x8D, 0x0C, 0x40, 0xC1, 0xE1, 0x04, 0x48, 0x03, 0x0D};
+constexpr uint32_t kKitLookupJumpRva = 0x65FC1;
+constexpr uint8_t kKitLookupJumpCode[] = {0xE9, 0x9A, 0xE4, 0xDB, 0x03, 0xCC, 0xCC, 0xCC, 0xCC, 0xCC, 0xCC};
+constexpr uint32_t kKitStoresRva = 0xAB566C0; // the pointer to the stores
+constexpr size_t kKitStoreSize = 0x30;
 // The parts of a kit a look already holds: 0x4EAB7F0 (kit, u8 store) -> {u32, u32 count, parts}, the kit's record from
 // +8 on. Asked by what draws a built look (0x27B0490 collects the hidden zones there, long after the look build).
 constexpr uint32_t kKitPartsRva = 0x4EAB7F0;
@@ -105,6 +111,7 @@ struct StrandLodList {
 };
 using StrandLods = void (*)(StrandLodList*, uint64_t);
 using KitLookup = uint8_t* (*)(uint32_t, uint32_t);
+using KitSearch = uint8_t* (*)(uint8_t* store_at, uint32_t kit);
 using KitPartsLookup = uint8_t* (*)(uint32_t, uint32_t);
 using LookBuild = void (*)(void*);
 using FillKitObject = uint64_t (*)(uint32_t, uint32_t, uint32_t, uint8_t*);
@@ -112,7 +119,7 @@ using FillKitObject = uint64_t (*)(uint32_t, uint32_t, uint32_t, uint8_t*);
 AssetSearch g_orig_asset_search = nullptr;
 ModelData g_orig_model_data = nullptr;
 StrandLods g_orig_strand_lods = nullptr;
-KitLookup g_orig_kit_lookup = nullptr;
+KitSearch g_orig_kit_search = nullptr;
 KitPartsLookup g_orig_kit_parts = nullptr;
 void (*g_orig_layered_model)(const uint8_t* kit_object, uint64_t* out) = nullptr;
 LookBuild g_orig_look_build = nullptr;
@@ -131,6 +138,16 @@ template <typename Fn>
 Fn game_fn(Fn hooked, uint32_t rva)
 {
     return hooked ? hooked : reinterpret_cast<Fn>(g_base + rva);
+}
+
+uint8_t* kit_stores() { return *reinterpret_cast<uint8_t* const*>(g_base + kKitStoresRva); }
+
+// The game's own answer, without the mod's kits
+uint8_t* look_up_game_kit(uint32_t store, uint32_t kit)
+{
+    if (!g_orig_kit_search)
+        return reinterpret_cast<KitLookup>(g_base + kKitLookupRva)(store, kit);
+    return g_orig_kit_search(kit_stores() + size_t(store & 0xFF) * kKitStoreSize, kit);
 }
 
 // The lead plays as a character whose body its clothes are fitted to (copies_set_lead_body): a look whose kit list holds the marker
@@ -954,10 +971,9 @@ uint8_t* make_own_record(const CopyList& list, uint32_t store, uint32_t kit, int
 // The game's record of a kit, or one of the mod's own (fit/own_kits.hpp)
 const uint8_t* game_record(uint32_t store, uint32_t kit)
 {
-    const KitLookup lookup = game_fn(g_orig_kit_lookup, kKitLookupRva);
-    if (const uint8_t* const found = lookup(store, kit))
+    if (const uint8_t* const found = look_up_game_kit(store, kit))
         return found;
-    return own_kit_record(store, kit, lookup);
+    return own_kit_record(store, kit, &look_up_game_kit);
 }
 
 // g_own_mutex held. `waiting`: the kit has copies that are not registered yet.
@@ -1506,9 +1522,10 @@ void tell_lookup_loop(uint32_t hash, const uint8_t* answer)
     log_write(LogLevel::Info, LogArea::Fit, nullptr, text);
 }
 
-uint8_t* detour_kit_lookup(uint32_t store, uint32_t hash)
+uint8_t* detour_kit_search(uint8_t* store_at, uint32_t hash)
 {
     GameCallMark mark("fit", "copies: kit lookup");
+    const auto store = static_cast<uint32_t>(size_t(store_at - kit_stores()) / kKitStoreSize);
     uint8_t* const answer = answer_kit_lookup(store, hash);
     note_lookup(hash, answer != nullptr);
     thread_local uint32_t last = 0, in_a_row = 0;
@@ -1524,11 +1541,11 @@ uint8_t* detour_kit_lookup(uint32_t store, uint32_t hash)
 
 uint8_t* answer_kit_lookup(uint32_t store, uint32_t hash)
 {
-    uint8_t* found = g_orig_kit_lookup(store, hash);
+    uint8_t* found = look_up_game_kit(store, hash);
     if (found)
         return found;
     // the mod's own kits (before the copies: a look of the other body asks for the own kit of one)
-    if ((found = own_kit_record(store & 0xFF, hash, g_orig_kit_lookup)) != nullptr)
+    if ((found = own_kit_record(store & 0xFF, hash, &look_up_game_kit)) != nullptr)
         return found;
     const CopyList* list = list_now(); // nullptr: converted styles are off, own kits looks still name are plain
     store &= 0xFF;
@@ -2435,12 +2452,11 @@ bool kit_models(uint32_t kit, std::vector<uint64_t>& models, bool* whole)
     if (whole)
         *whole = false;
     GameCallMark mark("fit", "copies: kit models");
-    const KitLookup lookup = game_fn(g_orig_kit_lookup, kKitLookupRva);
-    if (const uint32_t hairstyle = hairstyle_of_tied_state(0, kit, lookup))
+    if (const uint32_t hairstyle = hairstyle_of_tied_state(0, kit, &look_up_game_kit))
         kit = hairstyle; // fitted and registered with the hairstyle it belongs to
     else if (const BodyPiercing* const piercing = body_piercing_of(kit))
         kit = piercing->source;
-    const uint8_t* rec = lookup(0, kit);
+    const uint8_t* rec = look_up_game_kit(0, kit);
     if (!rec)
         return false;
     for (int depth = 0; rec && depth < 4; ++depth) {
@@ -2465,7 +2481,7 @@ bool kit_models(uint32_t kit, std::vector<uint64_t>& models, bool* whole)
         const bool has_base = base && base != kit;
         if (whole && !has_base)
             *whole = true;
-        rec = has_base ? lookup(0, base) : nullptr;
+        rec = has_base ? look_up_game_kit(0, base) : nullptr;
     }
     return true;
 }
@@ -2535,8 +2551,8 @@ HookTally copies_hook(uintptr_t image_base, std::string& details)
     placed.add(hook_code(image_base, kStrandLodsRva, kStrandLodsCode, sizeof kStrandLodsCode, &detour_strand_lods,
                          &g_orig_strand_lods, "copies: strand LODs", details));
     set_hang_reporter(&tell_lookups_while_hung);
-    placed.add(hook_code(image_base, kKitLookupRva, kKitLookupCode, sizeof kKitLookupCode, &detour_kit_lookup,
-                         &g_orig_kit_lookup, "copies: kit lookup", details));
+    placed.add(hook_code(image_base, kKitLookupJumpRva, kKitLookupJumpCode, sizeof kKitLookupJumpCode,
+                         &detour_kit_search, &g_orig_kit_search, "copies: kit lookup", details));
     placed.add(hook_code(image_base, kKitPartsRva, kKitPartsCode, sizeof kKitPartsCode, &detour_kit_parts,
                          &g_orig_kit_parts, "copies: kit parts", details));
     placed.add(hook_code(image_base, kLayeredModelRva, kLayeredModelCode, sizeof kLayeredModelCode,
@@ -2576,14 +2592,14 @@ int copies_own_kits_of(uint32_t kit, uint32_t (&own)[kMostOwnKits])
 
 uint32_t copies_tied_state_of(uint32_t hairstyle)
 {
-    if (!g_base || !has_tied_state(0, hairstyle, game_fn(g_orig_kit_lookup, kKitLookupRva)))
+    if (!g_base || !has_tied_state(0, hairstyle, &look_up_game_kit))
         return 0;
     return tied_state_name(hairstyle);
 }
 
 uint32_t copies_hairstyle_of_tied_state(uint32_t kit)
 {
-    return g_base ? hairstyle_of_tied_state(0, kit, game_fn(g_orig_kit_lookup, kKitLookupRva)) : 0;
+    return g_base ? hairstyle_of_tied_state(0, kit, &look_up_game_kit) : 0;
 }
 
 bool copies_kit_draws_character(uint32_t kit) { return copies_parts::game_kit_of_character(kit) != 0; }

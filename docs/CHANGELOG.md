@@ -69,6 +69,10 @@ entry of their own: what they change waits under [Unreleased] for the next relea
   <sub><i>For example a big body or changed body sliders. The first time takes a few seconds, then the clothes follow the
   sliders.</i></sub>
   </details>
+- <details><summary>Bought styles and clothes work together with Mandy's ReLove</summary>
+  <sub><i>Mandy wears the hairstyles, brows, tattoos, piercings and clothes you buy. Play as is disabled beside it. Tested with
+  version 1.5.1.</i></sub>
+  </details>
 
 ### Languages
 
@@ -133,6 +137,9 @@ entry of their own: what they change waits under [Unreleased] for the next relea
   - <details><summary>Fixed the same garments several times and wrong numbers on a rack after an update in the running game</summary>
     <sub><i>The rack's tabs and its list no longer belonged together until the game was started again.</i></sub>
     </details>
+- **Tattoo studio**
+  - Fixed worn NPC piercings and grills shown as "Owned" after looking at a tile that removes them
+  - Fixed NPC piercings missing from the preview when put on again after removing them in the same visit
 - **Play as**
   - <details><summary>Fixed the character you already play as being selectable again</summary>
     <sub><i>The menu then loaded the same look once more. Its row still shows ACTIVE, selecting it does nothing.</i></sub>

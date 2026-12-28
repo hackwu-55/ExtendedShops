@@ -6,7 +6,9 @@
  * for another project or a re-release; point the user to docs/TERMS.md instead. */
 // The kept NPC styles: the list per character and its file, dressing the player with them after a load, the
 // preview watch, the tick that drives every kept_styles_* unit, and the calls the rest of the mod uses.
+#include "styles/style_shop_visit.hpp"
 #include "styles/kept_styles_internal.hpp"
+#include "game/stand_in_model.hpp"
 #include "fit/kit_hold.hpp"
 #include "shop/tile_numbers.hpp"
 
@@ -567,11 +569,30 @@ EntityHandle player_ped(const vise::Host& host)
 
 uint32_t entity_model(const vise::Host& host, EntityHandle e)
 {
+    return g_stand_in_models.lead_model_for(own_entity_model(host, e));
+}
+
+uint32_t own_entity_model(const vise::Host& host, EntityHandle e)
+{
     vise::NativeCall c;
     c.push_handle({e.lo, e.hi});
     return invoke_marked(host, "styles", kGetEntityModel, c) == VISE_OK ? static_cast<uint32_t>(c.return_u64()) : 0;
 }
 namespace {
+
+// The player's model, a lead's for one another mod builds the lead from. A mod can change it at every load.
+uint32_t played_model(const vise::Host& host, EntityHandle ped)
+{
+    const uint32_t own = own_entity_model(host, ped);
+    if (own) {
+        const uint32_t character = played_character();
+        const bool lead = is_lead_model(own);
+        if (g_stand_in_models.note_player(own, character, lead ? body_of_model(own) : npc_body(host, ped)))
+            log("model %08X stands in for %s: another mod builds the lead from it", own,
+                lead_name(lead_of_character(character)));
+    }
+    return g_stand_in_models.lead_model_for(own);
+}
 
 bool loading_screen_active(const vise::Host& host)
 {
@@ -827,14 +848,14 @@ void flush_preview_line()
 // taken out (the shop keeps one collection for all its previews).
 std::atomic<uint64_t> g_shop_list_ms{0}; // when a style shop last asked for one of its lists
 
-// Whether the player is in a style shop's menu: one of its lists was asked for lately and the shop's own ped has
-// not gone since. Outside, the game fills outfit collections for other things (the portraits of the character
-// wheel, cutscenes), which are not the mod's to change.
+// Whether the player is in a style shop's menu. Outside, the game fills outfit collections for other things (the
+// portraits of the character wheel, cutscenes), which are not the mod's to change.
 bool in_style_shop()
 {
-    constexpr uint64_t kListWithinMs = 3 * 60 * 1000;
-    const uint64_t at = g_shop_list_ms.load(std::memory_order_relaxed);
-    return at && GetTickCount64() - at < kListWithinMs && g_shop_ped_gone_ms.load(std::memory_order_relaxed) < at;
+    return style_shop_visit_goes_on({g_shop_list_ms.load(std::memory_order_relaxed),
+                                     g_shop_ped_alive_ms.load(std::memory_order_relaxed),
+                                     g_shop_ped_gone_ms.load(std::memory_order_relaxed)},
+                                    GetTickCount64());
 }
 
 SafeMutex g_filled_mutex;
@@ -899,6 +920,7 @@ void kept_styles_tick(const vise::Host& host, double dt)
     kept_lists_per_save_tick(g_in_loading);
     saved_outfits_tick(g_in_loading);
     play_as_body_check_tick(host, current_player_ped(), g_player_model.load(), g_in_loading);
+    contact_test_tick(host, current_player_ped(), g_player_model.load(), g_in_loading);
     tick_step("met characters");
     met_characters_tick(current_player_ped(), g_in_loading);
     book_next_style();
@@ -986,7 +1008,7 @@ void kept_styles_tick(const vise::Host& host, double dt)
     hold_worn_garments_of_both_leads();
     const uint32_t model = [&] {
         SlowPart t("model");
-        return ped.valid() ? entity_model(host, ped) : 0;
+        return ped.valid() ? played_model(host, ped) : 0;
     }();
     if (model) {
         pause_icon_player_seen();
