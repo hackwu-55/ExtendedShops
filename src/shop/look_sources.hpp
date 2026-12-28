@@ -37,4 +37,23 @@ bool goes_back_into_copy(const std::vector<uint32_t>& tile, uint32_t left_out, S
                         [&](uint32_t kit) { return kit == left_out || same_place(kit, left_out); });
 }
 
+// The style a look is made for: the first one put in. The shop's ped stands there in its underwear for the body's places, and
+// that goes in before the style: in a look that began with it, a removed style was missing from its own tile (2026-12-28
+// 09:01:06). A look that begins with more clothes is the worn one, its first style need not be the tile's.
+class StyleOfLook {
+public:
+    void note(uint32_t kit, bool garment)
+    {
+        if (!style_ && (!garment || clothes_ == kMostClothesBefore))
+            style_ = kit;
+        clothes_ += garment ? 1 : 0;
+    }
+    bool is(uint32_t kit) const { return style_ == kit; }
+
+private:
+    static constexpr int kMostClothesBefore = 2;
+    uint32_t style_ = 0;
+    int clothes_ = 0;
+};
+
 } // namespace extshops

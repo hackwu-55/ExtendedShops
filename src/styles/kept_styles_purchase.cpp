@@ -1090,6 +1090,7 @@ void on_preview_collection(uint32_t coll, uint32_t kit)
     }
     if (leave_worn_hair_out(coll, kit, filled))
         return;
+    filled.made_for.note(kit, is_game_garment(kit) || is_npc_garment(kit));
     const bool first_style = filled.inserts++ == 0;
     if (first_style) {
         filled.first_kit = kit;
@@ -1115,7 +1116,7 @@ void on_preview_collection(uint32_t coll, uint32_t kit)
     }
     if (!first_style && leave_own_face_kit_out(coll, kit, filled))
         return;
-    if (!first_style && is_virtual_item(kit)) {
+    if (!first_style && is_virtual_item(kit) && !filled.made_for.is(kit)) {
         bool gone;
         {
             std::lock_guard<SafeMutex> g(g_removed_mutex);

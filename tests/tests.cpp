@@ -1475,6 +1475,22 @@ void a_tiles_piece_replaces_the_worn_one_in_the_studios_copy()
     CHECK(!goes_back_into_copy(Kits{kPair1}, kPair1, same_place));
 }
 
+// 2026-12-28: after "Remove Mod Piercings" the tile of a removed set showed nothing
+void the_style_a_look_is_made_for_can_follow_underwear()
+{
+    constexpr uint32_t kBra = 0xB2613700, kBriefs = 0xB86D267C, kShoes = 1, kSet = 0xAAEDA8F8, kOther = 0xA6E3A5E0;
+    const auto made_for = [](std::vector<std::pair<uint32_t, bool>> kits, uint32_t asked) {
+        extshops::StyleOfLook look;
+        for (const auto& [kit, garment] : kits)
+            look.note(kit, garment);
+        return look.is(asked);
+    };
+    CHECK(made_for({{kBra, true}, {kBriefs, true}, {kSet, false}}, kSet));
+    CHECK(made_for({{kSet, false}, {kBra, true}}, kSet));
+    CHECK(!made_for({{kBra, true}, {kBriefs, true}, {kOther, false}, {kSet, false}}, kSet)); // worn before, now removed
+    CHECK(!made_for({{kBra, true}, {kBriefs, true}, {kShoes, true}, {kSet, false}}, kSet));  // the worn look
+}
+
 void a_style_shop_visit_lasts_as_long_as_the_shops_ped()
 {
     constexpr uint64_t kMinute = 60 * 1000, kListed = 100 * kMinute, kLong = kListed + 10 * kMinute;
@@ -5367,6 +5383,7 @@ int main()
     play_as_candidates_carry_their_model_hash();
     piercing_sets_and_lobe_piercings_share_a_place();
     a_tiles_piece_replaces_the_worn_one_in_the_studios_copy();
+    the_style_a_look_is_made_for_can_follow_underwear();
     a_style_shop_visit_lasts_as_long_as_the_shops_ped();
     a_shop_hears_what_the_lead_wears_not_what_a_preview_left_on();
     a_press_takes_off_only_what_was_on_before_it();

@@ -32,6 +32,7 @@
 #include "styles/npc_outfits.hpp"
 #include "shop/item_tables.hpp"
 #include "shop/look_layers.hpp"
+#include "shop/look_sources.hpp"
 #include "ui/alert_dialog.hpp"
 #include "game/game_image.hpp"
 #include "shop/mod_actions.hpp"
@@ -571,7 +572,8 @@ struct FilledCollection {
     bool beard_off = false;                // The look of the Clean Shaven tile: no beard goes in
     uint32_t held_tile = 0;                // A booked remove tile put in first: a pick only if more tiles follow
     uint64_t filled_ms = 0;                // when the game last put a kit into it
-    uint32_t first_kit = 0;                // the style the shop put in first (the tile the look is for)
+    uint32_t first_kit = 0;                // the kit the shop put in first (the tile the look is for, or underwear)
+    StyleOfLook made_for;                  // the style the look is for, also behind underwear
     std::vector<uint32_t> kept_in;         // kept styles the mod put in last and that are still in
     uint32_t hairstyle = 0;                // the hairstyle a tile brings whose own item is no hair
     std::vector<uint32_t> after_hairstyle; // the kits the shop put in after it
