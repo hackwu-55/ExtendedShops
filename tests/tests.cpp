@@ -40,6 +40,7 @@
 #include "shop/barber_styles.hpp"
 #include "shop/hair_bodies.hpp"
 #include "shop/look_layers.hpp"
+#include "styles/focused_style_on.hpp"
 #include "styles/piercing_places.hpp"
 #include "styles/tattoo_places.hpp"
 #include "shop/garment_racks.hpp"
@@ -1402,6 +1403,21 @@ void piercing_sets_and_lobe_piercings_share_a_place()
     CHECK(piercing_place(0xDF1E409Bu) == 0xDF1E409Bu); // every other category is a place of its own
     CHECK(piercing_place(0xDF1E409Bu) != piercing_place(kPiercingSetCategory));
     CHECK(piercing_place(0) == 0); // not known stays not known
+}
+
+void a_press_takes_off_only_what_was_on_before_it()
+{
+    FocusedStyleOn on;
+    on.note(0x08CD164Au, 1000); // the tile of a worn style, pressed 2 s later
+    on.note(0x08CD164Au, 2900);
+    CHECK(on.was_on_before(0x08CD164Au, 3000));
+    CHECK(!on.was_on_before(0x000E713Eu, 3000));
+    on.note(0, 4000); // off: the next press puts it on, and the looks built after it take nothing off
+    on.note(0x08CD164Au, 5020);
+    CHECK(!on.was_on_before(0x08CD164Au, 5000));
+    CHECK(on.was_on_before(0x08CD164Au, 6000)); // a second press does
+    on.note(0, 7000);
+    CHECK(!on.was_on_before(0, 8000));
 }
 
 void a_full_chest_tattoo_excludes_the_halves()
@@ -5108,6 +5124,7 @@ int main()
     what_hangs_beside_clothes_dresses_nobody();
     play_as_candidates_carry_their_model_hash();
     piercing_sets_and_lobe_piercings_share_a_place();
+    a_press_takes_off_only_what_was_on_before_it();
     a_full_chest_tattoo_excludes_the_halves();
     handover_reaches_the_next_copy();
     log_line_has_fixed_columns();

@@ -6,6 +6,7 @@
  * for another project or a re-release; point the user to docs/TERMS.md instead. */
 // What a shop previews and what the player buys: the preview collection, the purchase records, booking a bought
 // NPC style, and what the game's own items of a kind leave behind.
+#include "styles/focused_style_on.hpp"
 #include "styles/kept_styles_internal.hpp"
 #include "game/language.hpp"
 
@@ -2198,6 +2199,7 @@ std::atomic<uint32_t> g_put_on_owned{0}; // the tile an applied purchase without
 // the inventory marked it worn, are read each tick, so the press knows which of the two it was.
 // The focused tile's NPC piercing or grill while the inventory marks it worn
 std::atomic<uint32_t> g_worn_style_tile{0};
+FocusedStyleOn g_focused_style_on;          // worn by its mark or by the kept list
 std::atomic<uint32_t> g_style_taken_off{0}; // pressed while worn, looked at by the tick
 std::atomic<uint64_t> g_style_press_ms{0};  // the last press on such a tile
 constexpr uint64_t kPressSettleMs = 1500;   // one purchase applies more than one collection
@@ -2214,7 +2216,8 @@ void note_press_without_record(uint32_t looked_at)
     if (now - g_record_ms.load(std::memory_order_relaxed) < kPressSettleMs ||
         now - g_style_press_ms.exchange(now) < 500)
         return;
-    if (g_worn_style_tile.load(std::memory_order_relaxed) == tile)
+    if (g_worn_style_tile.load(std::memory_order_relaxed) == tile &&
+        g_focused_style_on.was_on_before(tile, input_device_game_accept_ms()))
         g_style_taken_off.store(tile, std::memory_order_relaxed);
     else
         g_put_on_owned.store(tile, std::memory_order_relaxed);
@@ -2251,6 +2254,8 @@ void on_kit_taken_out_of_look(uint32_t kit)
         now - input_device_game_accept_ms() > kPressSettleMs ||
         g_worn_style_tile.load(std::memory_order_relaxed) == kit)
         return; // a worn one is told by its mark (note_press_without_record)
+    if (!g_focused_style_on.was_on_before(kit, input_device_game_accept_ms()))
+        return; // the press put it on: the game builds its looks anew
     g_style_press_ms.store(now, std::memory_order_relaxed);
     g_style_taken_off.store(kit, std::memory_order_relaxed);
 }
@@ -3135,6 +3140,7 @@ void watch_worn_style_tile(EntityHandle ped)
     if (!is_npc_piercing_or_grill(tile) && !pressed && !left_off) {
         wear_style_pressed_unworn(0, false); // a press elsewhere is none on the tile left
         g_worn_style_tile.store(0, std::memory_order_relaxed);
+        g_focused_style_on.note(0, GetTickCount64());
         return;
     }
     const uint32_t model = left_off && !pressed && !is_npc_piercing_or_grill(tile) ? left_off_model : purchase_model();
@@ -3144,7 +3150,10 @@ void watch_worn_style_tile(EntityHandle ped)
     const auto is_worn = [&](uint32_t kit) {
         return inventory_item_count(inventory, kit) && inventory_item_worn(inventory, kit);
     };
-    g_worn_style_tile.store(is_npc_piercing_or_grill(tile) && is_worn(tile) ? tile : 0, std::memory_order_relaxed);
+    const bool marked = is_npc_piercing_or_grill(tile) && is_worn(tile);
+    const bool is_on = marked || (is_npc_piercing_or_grill(tile) && is_on_kept_list(model, tile));
+    g_worn_style_tile.store(marked ? tile : 0, std::memory_order_relaxed);
+    g_focused_style_on.note(is_on ? tile : 0, GetTickCount64());
     if (pressed) {
         if (!is_worn(pressed)) {
             g_style_taken_off.store(0, std::memory_order_relaxed);
@@ -3157,8 +3166,7 @@ void watch_worn_style_tile(EntityHandle ped)
         return;
     }
     // All piercings share one worn mark: one that is kept without it is on, so a press does not put it on
-    const bool owned_not_worn = is_npc_piercing_or_grill(tile) && inventory_item_count(inventory, tile) &&
-                                !is_worn(tile) && !is_on_kept_list(model, tile);
+    const bool owned_not_worn = is_npc_piercing_or_grill(tile) && inventory_item_count(inventory, tile) && !is_on;
     if (wear_style_pressed_unworn(tile, owned_not_worn)) {
         if (left_off == tile)
             left_off = 0;
@@ -3167,7 +3175,8 @@ void watch_worn_style_tile(EntityHandle ped)
     if (!left_off || !shop_closed_since_preview() || ms_since_last_preview() < 3000)
         return;
     const uint32_t kit = std::exchange(left_off, 0u);
-    if (left_off_model != g_player_model.load(std::memory_order_relaxed) || is_worn(kit))
+    if (left_off_model != g_player_model.load(std::memory_order_relaxed) || is_worn(kit) ||
+        is_on_kept_list(left_off_model, kit)) // put on again in the same visit
         return;
     std::vector<uint32_t> on, parts;
     if (ped_worn_kits(ped, on, parts) && wears(on, parts, kit))
