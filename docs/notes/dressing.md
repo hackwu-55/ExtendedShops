@@ -750,6 +750,10 @@ because the other brings its kits, and those kits stay when it is taken off (`of
   a bought hairstyle is left out, and NPC clothes, whose kits leave the store at the load and are back 1 to 7 s later. The
   mod puts them on behind the screen, once the game has put its looks on and as soon as the kits are in, and dresses the
   lead again as the screen goes, for what is still missing (`styles/load_settle.hpp`).
+- In a load while playing the lead stands there first in the game's default clothes (`18CD978D DAF6AC13 6539DB49 4F4A1246`);
+  the clothes of the save come up to 8 s later, the game's counted looks after them. Until 2026-12-28 the looks of an
+  earlier load counted for the next one, so the mod copied the lead too early, and its look took the trousers of the save
+  off again (`AF27CFAB`, jeans in their place; the next autosave kept them). A cold start was right: no look before it.
 - Sleeping and loading take masks off, the game's own too. So the mask of a save is not put back after a load
   (`without_masks_but`): the mod had it on for 8 s then (2026-12-26). One pressed since the load stays.
 
