@@ -363,22 +363,35 @@ fn slot_between(slot: usize, a: &[u8], b: &[u8]) -> Vec<u8> {
     }
 }
 
-/// Where a geometry's buffers are described: vertex buffer, its layout, index buffer (places in the file).
+/// Where a geometry's buffers are described: vertex buffer, its layout, the counts of what is drawn, index buffer
+/// (places in the file).
 struct Buffers {
     vertices: usize,
     layout: usize,
+    counts: usize,
     indices: usize,
 }
 
 fn buffers(d: &[u8], virt: usize, geometry: usize) -> Result<Buffers> {
     let r = Res { d, virt };
     let g = 0x5000_0000 | geometry as u64;
-    let vb = r.q(g, 8)?;
+    let (vb, drawn) = (r.q(g, 8)?, r.q(g, 0x40)?);
     Ok(Buffers {
         vertices: r.at(vb)?,
         layout: r.at(r.q(vb, 0x40)?)?,
-        indices: r.at(r.q(r.q(g, 0x40)?, 0)?)?,
+        counts: r.at(drawn)? + 8,
+        indices: r.at(r.q(drawn, 0)?)?,
     })
+}
+
+/// The counts the geometry names beside its index data: meshlets, triangles, and the vertex list's length above 8 other
+/// bits. The game draws by these: with the old ones a polo was torn into spikes (2026-12-28).
+fn counts_of(indices: &[u8], before: u32) -> [u32; 2] {
+    let meshlets = u32_in(indices, 0) & 0xFFFF;
+    [
+        meshlets | u32_in(indices, 4) << 16,
+        before & 0xFF | u32_in(indices, 8) << 8,
+    ]
 }
 
 /// The vertex data of a stream with new vertices, each between two before it (`parents`), and the normals `normals`.
@@ -506,6 +519,7 @@ fn index_data(old: &[u8], made: &[Vec<[usize; 3]>], before: &[Vec<[usize; 3]>]) 
         }
     }
     ensure!(meshlets < 0x800, "too many meshlets");
+    ensure!(triangles.len() / 4 < 0x1_0000, "too many triangles");
     let mut out = (meshlets as u16).to_le_bytes().to_vec();
     out.extend_from_slice(&old[2..4]);
     out.extend((triangles.len() as u32 / 4).to_le_bytes());
@@ -668,6 +682,9 @@ pub fn press(d: &mut Vec<u8>, virt: usize) -> Result<(f64, f64)> {
         d[b.layout..b.layout + layout.len()].copy_from_slice(&layout);
         put_u32(d, b.vertices + 8, vertices.len() as u32 / 4);
         put_u32(d, b.indices + 8, indices.len() as u32 / 4);
+        let counts = counts_of(&indices, u32_in(d, b.counts + 4));
+        put_u32(d, b.counts, counts[0]);
+        put_u32(d, b.counts + 4, counts[1]);
         new.insert(s.base - virt, vertices);
         new.insert(at - virt, indices);
     }
@@ -773,6 +790,19 @@ mod tests {
             back.extend(triangles.iter().map(|t| t.map(|k| list[k])));
         }
         assert_eq!(back, strip);
+    }
+
+    #[test]
+    fn the_counts_beside_the_index_data_are_the_new_ones() {
+        let mut old = vec![0u8; 28];
+        old[0] = 1;
+        old[2..4].copy_from_slice(&0x8000u16.to_le_bytes());
+        let strip: Vec<[usize; 3]> = (0..300).map(|i| [i, i + 1, i + 2]).collect();
+        let made = index_data(&old, &[strip.clone()], &[vec![[0, 1, 2]]]).unwrap();
+        let list: usize = split_meshlet(&strip).iter().map(|x| x.0.len()).sum();
+        let meshlets = split_meshlet(&strip).len() as u32;
+        let counts = counts_of(&made, 0x0100_0025);
+        assert_eq!(counts, [300 << 16 | meshlets, (list as u32) << 8 | 0x25]);
     }
 
     #[test]

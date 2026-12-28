@@ -10,6 +10,10 @@ Part of the [modding notes](../modding-notes.md). Read off the game's garment mo
   of the header in.
 - **Index data**, in this order: the number of meshlets (u16), `0x8000`, the number of triangles (u32), the length of the
   vertex list (u32), 16 bytes per meshlet, the triangles, the vertex list.
+- **The geometry's counts.** What a geometry points to at +0x40 names the index buffer at +0 and, from +8, the number of
+  meshlets (u16), of triangles (u16) and the vertex list's length (24 bits, above 8 bits that are 0). They are the same
+  numbers as in the index data (all 114 geometries looked at). With the old ones left in place the game drew a polo torn
+  into spikes from the chest down (2026-12-28).
 - **A meshlet**: half-float (not understood), half-float radius, start in the vertex list, first triangle, the middle
   (three times 12 bits, `floor((x + 128) / 256 * 4095)`), a 20-bit cone for culling (0: never culled). At most 128
   vertices and 128 triangles.
