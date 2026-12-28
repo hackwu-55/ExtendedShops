@@ -7,6 +7,7 @@
 // What a shop previews and what the player buys: the preview collection, the purchase records, booking a bought
 // NPC style, and what the game's own items of a kind leave behind.
 #include "styles/focused_style_on.hpp"
+#include "styles/worn_answer.hpp"
 #include "styles/kept_styles_internal.hpp"
 #include "game/language.hpp"
 
@@ -2321,6 +2322,18 @@ void on_kit_taken_out_of_look(uint32_t kit)
         return; // the press put it on: the game builds its looks anew
     g_style_press_ms.store(now, std::memory_order_relaxed);
     g_style_taken_off.store(kit, std::memory_order_relaxed);
+}
+
+bool lead_wears_for_shop(EntityHandle ped, uint32_t kit, bool on_ped)
+{
+    const uint32_t model = shop_lead_model();
+    if (!is_npc_piercing_or_grill(kit) || !in_style_shop() || !(ped == current_player_ped()) ||
+        model != g_player_model.load(std::memory_order_relaxed))
+        return on_ped;
+    const std::vector<uint32_t> removed = styles_removed_in_shop();
+    const bool taken_off = g_style_taken_off.load(std::memory_order_relaxed) == kit ||
+                           std::find(removed.begin(), removed.end(), kit) != removed.end();
+    return answer_worn({kit, on_ped, taken_off}, kept_styles_for_look(model), takes_same_place);
 }
 
 void note_booked_purchase()

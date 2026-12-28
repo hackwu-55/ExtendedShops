@@ -1939,6 +1939,11 @@ void note_menu_names_its_list(const NativeCallContext* c)
     // 2026-12-18 12:18:43, grill EAD5F724 on Lucia): asked again with the own kits.
     if (I == g_using_component && c->arg_count >= 3 && c->args && c->result)
         call_again_for_own_kits(I, c, 2, OwnKitCall::FirstYes);
+    if (I == g_using_component && c->arg_count >= 3 && c->args && c->result && !is_own_code(caller)) {
+        const bool on_ped = (c->result[0] & 0xFF) != 0;
+        if (const bool worn = lead_wears_for_shop({c->args[0], c->args[1]}, low(c->args[2]), on_ped); worn != on_ped)
+            c->result[0] = worn ? 1 : 0;
+    }
     // The same for a script that takes a kit off: UNEQUIP on a worn piercing takes the game's kit out of the tile's look.
     // The own kit stayed in, went back on and brought the worn mark back (Jason's piercing 08CD164A, worn as 77876A5F,
     // 2026-12-26 16:54).
