@@ -183,8 +183,10 @@ uint32_t stored_outfit_of_lead(uint32_t model)
 
 // Shops fill the lead's look from the stored appearance: a make-up used up or replaced there came back with the next
 // purchase beside another mod's face, whose look the mod does not store anew (2026-12-28). Hair stays until another takes
-// its place, or the lead would be bald. Where brows or lashes go, the lead's own come back; another face brings its own.
-void take_out_of_stored_appearance(uint32_t model, const std::vector<uint32_t>& kits)
+// its place, or the lead would be bald. The lead's own brows and lashes go in where nothing draws any: the game took them
+// out for a make-up of its own, and the NPC make-up bought in its place brings none. Another face brings its own.
+void take_out_of_stored_appearance(uint32_t model, const std::vector<uint32_t>& kits,
+                                   const std::vector<uint32_t>& bought)
 {
     const uint32_t stored = is_lead_model(model) ? stored_outfit_in(character_of_model(model), kAppearanceOutfit) : 0;
     if (!stored)
@@ -193,24 +195,25 @@ void take_out_of_stored_appearance(uint32_t model, const std::vector<uint32_t>& 
     for (const uint64_t entry : entries_of_look(stored, true)) {
         const auto kit = static_cast<uint32_t>(entry);
         const bool goes = std::find(kits.begin(), kits.end(), kit) != kits.end() && !is_hair_kit(kit);
-        (goes ? gone : left).push_back(kit);
+        if (goes)
+            gone.push_back(kit);
+        else
+            left.push_back(kit_of_entry(entry));
     }
-    if (gone.empty())
-        return;
+    if (gone.empty() && left.empty())
+        return; // the game's scripts copy the ped then
     for (const uint32_t kit : gone)
         remove_collection_item(stored, kit);
-    std::vector<uint32_t> own = base_face_kits_for(model, gone);
-    const std::vector<uint32_t> covered = base_face_kits_for(model, left);
-    const uint32_t head = worn_head_kit(ped_of_lead(model));
-    std::erase_if(own, [&](uint32_t kit) {
-        return (head && head != own_head_of(lead_of_model(model))) ||
-               std::find(covered.begin(), covered.end(), kit) != covered.end() ||
-               std::find(left.begin(), left.end(), kit) != left.end();
-    });
+    left.insert(left.end(), bought.begin(), bought.end());
+    std::vector<uint32_t> own;
+    if (const uint32_t head = worn_head_kit(ped_of_lead(model)); !head || head == own_head_of(lead_of_model(model)))
+        own = own_face_look_lacks(model, left);
+    if (gone.empty() && own.empty())
+        return;
     for (const uint32_t kit : own)
         insert_kit_with_tag(stored, kit, kKitRefTag);
-    log("stored appearance of model %08X: taken out: %s; the lead's own put in for them: %s", model,
-        keys_text(gone).c_str(), keys_text(own).c_str());
+    log("stored appearance of model %08X: taken out: %s; the lead's own put in: %s", model, keys_text(gone).c_str(),
+        keys_text(own).c_str());
 }
 
 void take_out_of_stored_appearance(uint32_t model, uint32_t kit)
