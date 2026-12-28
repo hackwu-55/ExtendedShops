@@ -266,19 +266,21 @@ before that build.
   keys is paired by it (`twins_of`). Trunk, hips and thighs are up to 13 cm apart, hands and feet are the same. Measured on
   21 garments (far models, rest pose): 50 to 99 % of the vertices lay inside the body, fitted mostly under 3 %; the
   man's backpack `bagstrapbackpack_mr1_000` keeps 15 %. The female base head has no `cau` in its name.
-- Cloth that spans a fold of the body (2026-12-28, not tried in the game yet): a vertex moves with the skin nearest to
+- Cloth that spans a fold of the body (2026-12-28, tried in the game): a vertex moves with the skin nearest to
   it, in a fold that is the fold itself. On `fo1` a T-shirt stood 187 mm in front of the middle at the breast, 169 in the
   fold and 203 on the belly; the game's own `tshirtscoop_fo1_000` runs 190, 191, 200. esconvert 1324 (body fit 14,
   `reskin/drape.rs`) fills every dip a garment did not have on the lead, seen strip by strip in upright cuts through the
   trunk: 188, 188, 201. Tight cloth, sleeves, the back and a garment's lower edge keep their place. On `fb1` and `mb1` it
   is 2 to 9 mm, on `mo1` next to nothing. Read from the triangles, not the vertices: the far models are too coarse.
   On `fr1` nothing is moved: there jackets lie up to 9 mm nearer under a bigger breast than with the game's own bones.
-- Layers over a fold (2026-12-28, not tried in the game yet): a garment took its skin on the big body. In the armpit of
-  `fo1` arm and breast touch, so a T-shirt hung on the arm and the blazer over it on the breast, and the swinging arm
-  brought the shirt out through the blazer: shirt and blazer differed by up to 63 % of their weights there (90 %
-  limit), on the lead by 21. esconvert 1339 (body fit 26) gives a garment its skin before it is moved, on the lead's body
-  with the weights of the big one (`lead_in_their_skin`): 22 %, and in five poses fewer edges are pulled long (`fo1` blazer
-  118 -> 59).
+- Layers over a fold (2026-12-28, tried in the game: shirt under a blazer, jeans, tight tops; not while crouching): a
+  garment took its skin on the big body. In the armpit of `fo1` arm and breast touch, so a T-shirt hung on the arm and
+  the blazer over it on the breast, and the swinging arm brought the shirt out through the blazer: shirt and blazer
+  differed by up to 63 % of their weights there (90 % limit), on the lead by 21. esconvert 1339 (body fit 26) gives a
+  garment its skin before it is moved, on the lead's body with the weights of the big one (`lead_in_their_skin`): 22 %,
+  and in five poses fewer edges are pulled long (`fo1` blazer 118 -> 59). Still open: on `fo1` the right sock shows up
+  to 3 mm through the front of a slim trouser hem at rest: the shape, not the bones (the sock moves out 5.4 mm there,
+  the trousers 3.9 mm).
 - Collars and neck bands (2026-12-28): the neck belongs to the head model. Garments were kept outside the neck of the
   body's base head only; Raina's own head has a neck 2.3 mm thicker on average, 8.6 at most, and the band of top
   `8E90803F` lay in it with 147 of 987 points. esconvert 1337 (body fit 24, `reskin/necks.rs`) keeps them outside the
@@ -576,7 +578,10 @@ before that build.
 - The clips come from the set (0x04F8C00): the personality's (traits component of the ped's id, 0x4E59150, [+0x88]
   +0x64), else the one given to the ped (+0x124), else the model's (+0x1FC). The motion component (0x4D9F7C0) keeps the
   chosen one at +0x2120 and chooses anew when +0x63C9 is set. A change of personality (0xC7FC50) writes +0x124 and
-  +0x63C9, but turns some peds away, the player most likely. `game/ped_walk_set.*` writes the same two; not tried yet.
+  +0x63C9, but turns some peds away, the player most likely. `game/ped_walk_set.*` writes the same two.
+  Tried on Shanese (2026-12-28): at once and without loading anything, hands 28 -> 35 cm from the trunk's axis standing,
+  31 -> 40 walking; it outlived an arrest. The leads have their own set in +0x124 from the start. Play as gives it with
+  the height (`walk_as`), and leaves a set alone that no character has: the game's own for the moment.
 - `tools/play_as_walk_styles.txt` holds what was read, `styles/walk_styles.cpp` answers for a character. Test:
   [walk style test](../walk-style-test.md).
 

@@ -447,7 +447,7 @@ and people from missions, close to 2,000 kinds.
   again to become another one. The save keeps exactly that person
 - **Not in the list:** children, animals and shop mannequins
 - **What changes:** face, skin, brows and lashes. If **Body shape and height** is on (default), the body changes as
-  well and your clothes are fitted to it
+  well, your clothes are fitted to it, and you stand, walk and run the way the character does
 - **What does not change:** clothes, hair, bought styles, weapons, money, save and voice. Your styles are fitted to
   the new face
 - **Only characters you have met:** if this setting is on, the list only contains characters you have already met in
