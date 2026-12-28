@@ -78,6 +78,7 @@
 #include "shop/virtual_items.hpp"
 #include "styles/hair_length_odds.hpp"
 #include "styles/body_compare.hpp"
+#include "styles/contact_scenes.hpp"
 #include "styles/kept_lists.hpp"
 #include "styles/look_backup_file.hpp"
 #include "game/own_save_blobs.hpp"
@@ -5232,6 +5233,25 @@ void only_collars_cover_the_lower_neck()
     CHECK(!covers_lower_neck({entry(0x15793985, {124, 129})}) && !covers_lower_neck({}));   // zones of another layer
 }
 
+void a_contact_test_is_asked_for_in_words()
+{
+    const ContactRequest all = read_contact_request({"all"});
+    CHECK(all.scenes.empty() && all.ways.empty() && !all.watch && !all.stop);
+    const ContactRequest some = read_contact_request({"hug", "shifted", "hands", "lead_height"});
+    CHECK(some.scenes == std::vector<std::string>({"hug", "hands"}));
+    CHECK(some.ways == std::vector<ContactWay>({ContactWay::Shifted, ContactWay::LeadHeight}));
+    CHECK(read_contact_request({"watch"}).watch);
+    CHECK(read_contact_request({"stop"}).stop);
+}
+
+void two_people_share_the_missing_height()
+{
+    // Lucia (0.942) as somebody of 1.000: her mouth is 9.3 cm too high, she goes down by half of it
+    CHECK(std::fabs(contact_shift(1.000f, 0.942f, 1.60f) + 0.0464f) < 0.0005f);
+    CHECK(contact_shift(0.945f, 1.027f, 1.60f) > 0.0f); // Jason as somebody smaller goes up
+    CHECK(contact_shift(1.027f, 1.027f, 1.60f) == 0.0f);
+}
+
 int main()
 {
     only_collars_cover_the_lower_neck();
@@ -5395,6 +5415,8 @@ int main()
     a_skipped_version_is_not_asked_about_again();
     clothes_are_fitted_to_the_body_a_lead_has();
     a_moved_body_control_is_told_from_the_leads_own();
+    a_contact_test_is_asked_for_in_words();
+    two_people_share_the_missing_height();
     std::printf("%d checks, %d failed\n", g_checks, g_failed);
     return g_failed;
 }

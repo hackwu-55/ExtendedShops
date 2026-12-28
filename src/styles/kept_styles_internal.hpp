@@ -522,6 +522,15 @@ std::string learnt_kits_not_drawn(EntityHandle lead, uint32_t model);
 bool play_as_body_is_on(uint32_t model);
 std::string character_kits_not_drawn(EntityHandle lead, uint32_t model, EntityHandle character);
 void play_as_body_check_tick(const vise::Host& host, EntityHandle player, uint32_t model, bool loading);
+// For the developer test of scenes of two people (kept_styles_contact_test.cpp): the height factors of the character the
+// lead plays as and of the lead itself; known: false when it plays as nobody or keeps its own body.
+struct PlayAsHeights {
+    float theirs = 1.0f, own = 1.0f;
+    bool known = false;
+};
+PlayAsHeights play_as_heights(uint32_t model);
+void play_as_write_height(EntityHandle ped, uint32_t model, float factor);
+void contact_test_tick(const vise::Host& host, EntityHandle player, uint32_t model, bool loading);
 // the shop's own preview ped of the lead's model gets the played character's body controls and height
 void play_as_shop_ped_tick(const vise::Host& host, uint32_t model, bool loading);
 void met_characters_tick(EntityHandle player,
