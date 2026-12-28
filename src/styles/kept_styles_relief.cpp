@@ -3,6 +3,7 @@
 // there is dressed anew in place. The store builds the looks of the tiles beside the focused one ahead and puts such a look
 // on as it is: a top stood there smooth until the player came back to it (2026-12-28).
 #include "fit/copies.hpp"
+#include "shop/native_aliases.hpp"
 #include "shop/npc_garments.hpp"
 #include "shop/rack_colours.hpp"
 #include "shop/rack_overview.hpp"
@@ -90,7 +91,7 @@ void reliefs_tick()
 {
     using namespace kept_styles_parts;
     static RackReliefs rack;
-    copies_set_worn_pair(kept_styles_active_of_model(kLuciaModel));
+    copies_set_worn_pair(kept_styles_active_of_model(kLuciaModel), shop_menu_open() && !rack_kit_asked_for());
     // each step that can end this one (dev.4413: nothing told why no rack was made ahead)
     static std::tuple<uint32_t, bool, bool, uint32_t> told;
     if (const auto now =

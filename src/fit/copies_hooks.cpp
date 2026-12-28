@@ -2156,6 +2156,23 @@ bool is_piercing_under_clothes(uint32_t store, uint32_t kit)
     });
 }
 
+std::atomic<uint32_t> g_worn_pair{0};           // the pair the female lead wears (copies_set_worn_pair)
+std::atomic<bool> g_looks_may_lack_pair{false}; // no tile of a studio is open, whose looks leave a pair out on purpose
+
+// The kits of the look being built, and the pair it lacks because it was copied from the lead's ped, which does not list a
+// covered one: the figure in the wardrobe's overview wore Lucia's top smooth (2026-12-28). Her looks name her own head,
+// also while she plays someone else.
+std::vector<uint32_t> kits_of_look_with_pair()
+{
+    std::vector<uint32_t> kits = kits_of_look(t_look);
+    const uint32_t pair = g_worn_pair.load(std::memory_order_relaxed);
+    if (pair && g_looks_may_lack_pair.load(std::memory_order_relaxed) &&
+        std::none_of(kits.begin(), kits.end(), &is_breast_piercing) &&
+        look_lists_leads_kit(t_look, own_head_of(Lead::Lucia), 1))
+        kits.push_back(pair);
+    return kits;
+}
+
 // The shape of the breast piercing among the worn kits, if any
 std::optional<PiercingShape> shape_worn(uint32_t store, const std::vector<uint32_t>& worn)
 {
@@ -2193,7 +2210,7 @@ int pressed_rig_in_look(const CopyList& list, uint32_t store, uint32_t kit, int 
 {
     if (!first_pressed_rig(rig) || !shows_piercing(store, kit))
         return 0;
-    const std::optional<PiercingShape> shape = shape_that_shows(store, kits_of_look(t_look));
+    const std::optional<PiercingShape> shape = shape_that_shows(store, kits_of_look_with_pair());
     if (!shape)
         return 0;
     const int pressed = rig_over_piercing(rig, *shape);
@@ -2909,8 +2926,6 @@ bool is_name_for_other_mesh(uint32_t drawn, uint32_t game)
 } // namespace
 
 namespace {
-std::atomic<uint32_t> g_worn_pair{0}; // copies_set_worn_pair
-
 // What the female lead on this ped draws and the pair under it: the game takes a kit with no piece in sight off the ped's
 // list, so a covered pair is not among the drawn ones (37 kits read, none of them the pair, 2026-12-28).
 std::vector<uint32_t> with_the_worn_pair(std::vector<uint32_t> kits, int lead_rig)
@@ -2922,8 +2937,9 @@ std::vector<uint32_t> with_the_worn_pair(std::vector<uint32_t> kits, int lead_ri
 }
 } // namespace
 
-void copies_set_worn_pair(const std::vector<uint32_t>& styles)
+void copies_set_worn_pair(const std::vector<uint32_t>& styles, bool in_studio)
 {
+    g_looks_may_lack_pair.store(!in_studio, std::memory_order_relaxed);
     const auto pair = std::find_if(styles.begin(), styles.end(), &is_breast_piercing);
     g_worn_pair.store(pair == styles.end() ? 0 : *pair, std::memory_order_relaxed);
 }

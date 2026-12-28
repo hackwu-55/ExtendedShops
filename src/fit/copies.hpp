@@ -138,7 +138,8 @@ bool copies_lead_wears_unfitted(int lead_rig, uint64_t ped_lo, uint64_t ped_hi);
 // the list to be asked for again. Game thread.
 void copies_make_reliefs(uint64_t ped_lo, uint64_t ped_hi, std::vector<uint32_t>& garments);
 // The styles the female lead wears, every tick: a pair under clothes is not on her ped's list. Game thread.
-void copies_set_worn_pair(const std::vector<uint32_t>& styles);
+// `in_studio`: a tattoo studio shows its tiles, whose looks leave a pair out on purpose.
+void copies_set_worn_pair(const std::vector<uint32_t>& styles, bool in_studio);
 // A shop has shown a tile of a breast piercing: the same for the clothes `ped` wears, for every kind of jewellery. Game thread.
 void copies_make_reliefs_of_worn(uint64_t ped_lo, uint64_t ped_hi);
 // The name under which `kit` shows the breast piercing on `ped`, where the ped draws it without though that copy is ready;
