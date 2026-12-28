@@ -1111,7 +1111,10 @@ size_t take_off_unowned_npc_styles(uint32_t model, const std::vector<uint32_t>& 
             log("dev: dressing: NPC style %08X on model %08X not kept: own inventory %u, other lead kept %d, "
                 "inventory %u",
                 k, model, own_count, int(has(other_kept, k)), other_count);
-        if (own_count && !g_rolled.count(k)) // a random look's comes off again (kept_styles_look_backup.cpp)
+        // A random look's comes off again (kept_styles_look_backup.cpp); another mod's character brings make-up of its
+        // own, which the game books as owned: kept as bought, it came back after every removal (2026-12-28 22:18:13)
+        if (is_style_lost_from_kept_list(own_count > 0, g_rolled.count(k) != 0,
+                                         wears_look_of_another_mod(ped_of_lead(model), model)))
             keep_owned_style_again(model, k);
         // Jason has no shop for nails: a pair no list names is a leftover of Lucia's (issue 878)
         const bool stray_nails =
@@ -1364,6 +1367,7 @@ void start_dressing(EntityHandle ped, uint32_t model, bool refresh)
         step("ped copied");
         for (uint32_t kit : take_off)
             remove_collection_item(coll, kit);
+        name_kits_for_another_mods_face(ped, coll);
         for (uint32_t kit : put_extra)
             if (!insert_as_worn(coll, model, kit)) {
                 // The studio bikini bottom (t9) never went on: a kit in its slot blocks it, that one goes

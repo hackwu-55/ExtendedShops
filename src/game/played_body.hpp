@@ -63,9 +63,26 @@ constexpr Lead other_lead(Lead lead)
 {
     return lead == Lead::Jason ? Lead::Lucia : lead == Lead::Lucia ? Lead::Jason : Lead::None;
 }
-// The leads' own head kits (category 378AD10C, docs/notes/dressing.md); a look mod's face is another head kit
+// A person's own head (docs/notes/dressing.md): the leads' and that of the named characters; a look mod's face is
+// another kit of it
 constexpr uint32_t kHeadKitCategory = 0x378AD10Cu;
-constexpr uint32_t kOtherHeadKitCategory = 0xF87BA513u; // the heads of other people
+// A general head kit many people share (ADB206B7 on Shanese, Raina, Vicki ...), worn beside the own one or alone
+constexpr uint32_t kOtherHeadKitCategory = 0xF87BA513u;
+
+// The kit that tells whose head it is, 0 without one: the person's own, the general one only where no own one is worn
+template <class CategoryOf>
+uint32_t head_among(const std::vector<uint32_t>& kits, CategoryOf category_of)
+{
+    uint32_t general = 0;
+    for (uint32_t kit : kits) {
+        const uint32_t category = category_of(kit);
+        if (category == kHeadKitCategory)
+            return kit;
+        if (category == kOtherHeadKitCategory)
+            general = kit;
+    }
+    return general;
+}
 constexpr uint32_t kJasonOwnHead = 0x1FFA54DCu;
 constexpr uint32_t kLuciaOwnHead =
     0x144E6EE3u; // the head Lucia wears in the game (not E76EE9CC, a woman of the story with the same base head)

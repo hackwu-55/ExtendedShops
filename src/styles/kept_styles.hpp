@@ -244,6 +244,8 @@ void kept_styles_set_options(const KeptStylesOptions& o);
 // After a script copied a lead's appearance into look `look`: beside another mod's face the copy names the game's kits
 // instead of the mod's fitted copies (shop/appearance_copy.hpp).
 void name_kits_for_another_mods_face(EntityHandle ped, uint32_t look);
+// The same for a look the mod itself copied from the ped of the lead served now, before it is put on.
+void name_kits_in_own_look(EntityHandle ped, uint32_t look);
 
 // Observers on the game's natives (native_aliases.cpp).
 void on_style_tile_shown(uint32_t kit);                        // a menu shows the tile of an NPC style

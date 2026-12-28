@@ -114,6 +114,7 @@
 #include "fit/convert_files.hpp"
 #include "fit/hair_shapes.hpp"
 #include "fit/strand_list.hpp"
+#include "fit/strandless_parts.hpp"
 #include "fit/waited_copies.hpp"
 #include "fit/quiet_fits.hpp"
 #include "fit/face_files.hpp"
@@ -433,6 +434,9 @@ void all_worn_garments_come_back()
     CHECK(kept_off_by_swapped_look({kVickisTop, kBracelet}, {kVickisTop, kBracelet}, {kMandysTop, kMandysTrousers}) ==
           Garments{kVickisTop});
     CHECK(kept_off_by_swapped_look({kVickisTop}, {}, {kMandysTop}).empty());
+    // Mandy's own make-up is in the save's inventory too: no purchase of the player's (2026-12-28)
+    CHECK(!is_style_lost_from_kept_list(true, false, true));
+    CHECK(is_style_lost_from_kept_list(true, false, false) && !is_style_lost_from_kept_list(true, true, false));
     CHECK(kept_off_by_swapped_look({kVickisTop}, {kVickisTop}, {kMandysTrousers}).empty()); // the slot is empty
 
     // Saved without a top, or without trousers and shoes: what the game puts there is not worn
@@ -2758,8 +2762,24 @@ void pieces_on_the_face_are_told_by_their_model()
 {
     CHECK(is_face_piece_model("piercinginvlipmulti_fr1_001_regular_base_full"));
     CHECK(is_face_piece_model("beardbox_mr1_000_curly_l02_m_full"));
-    CHECK(!is_face_piece_model("cs_kiara_piercingshoop_fr1_002_nose_c_ws01_full")); // esconvert does not fit it so
+    CHECK(is_face_piece_model("mustachechevron_mr1_000_straight_l04_p_full"));
+    CHECK(is_face_piece_model("chingoatee_mr1_000_straight_l02_n_full"));
+    CHECK(is_face_piece_model("cs_kiara_piercingshoop_fr1_002_nose_c_ws01_full")); // named after a character
+    CHECK(is_face_piece_model("cs_brian_heder_eyebrowsangle_mr1_000_long_m_full"));
+    CHECK(!is_face_piece_model("cs_cal_hairmullet_mr1_000_full"));
+    CHECK(!is_face_piece_model("bodypiercingnavel_fr1_000_full"));
+    CHECK(!is_face_piece_model(""));
     CHECK(!is_face_piece_model("hairafro_fr1_000_full"));
+}
+
+// A hairstyle with a headband waited for the copy of a part that holds no strands (STYL-W28 at every look, 12-28)
+void a_part_without_strands_is_told_by_the_converters_list()
+{
+    CHECK(!is_strandless_part(0xBB713DECE1422553u));
+    CHECK(note_strandless_part("nostrands BB713DECE1422553\r\n"));
+    CHECK(is_strandless_part(0xBB713DECE1422553u) && !is_strandless_part(0x5CAB0E3A6677B434u));
+    CHECK(!note_strandless_part("copyt 88 5CAB0E3A6677B434 0000000000000001 1 converted\\r1\\a.strands"));
+    CHECK(!note_strandless_part("nostrands ") && !note_strandless_part(""));
 }
 
 void body_fit_crash_tells_a_converted_file_from_elsewhere()
@@ -2831,6 +2851,20 @@ void played_body_comes_from_the_lead_or_the_ped()
     CHECK(body_of_model(0x1545B75Du) == kMaleBody && body_of_model(0x3F959856u, 1) == kFemaleBody);
     CHECK(body_of_model(0x12345678u, 1) == kMaleBody && body_of_model(0x12345678u, 0) == kFemaleBody);
     CHECK(body_of_model(0x12345678u) == kNoBody && body_of_model(0, 1) == kNoBody);
+}
+
+// A head kit many people share is worn beside a person's own one, in any order: taken for the person's face, Shanese,
+// Raina and Vicki would have shared one set of fitted styles
+void a_persons_own_head_goes_before_the_general_one()
+{
+    constexpr uint32_t kGeneral = 0xADB206B7u, kVicki = 0xE76EE9CCu, kEyes = 0x9B098D4Eu;
+    const auto category = [](uint32_t kit) {
+        return kit == kGeneral ? kOtherHeadKitCategory : kit == kVicki ? kHeadKitCategory : 0xEA24B45Eu;
+    };
+    CHECK(head_among({kEyes, kVicki, kGeneral}, category) == kVicki);
+    CHECK(head_among({kGeneral, kVicki, kEyes}, category) == kVicki);
+    CHECK(head_among({kEyes, kGeneral}, category) == kGeneral); // people without an own one
+    CHECK(head_among({kEyes}, category) == 0 && head_among({}, category) == 0);
 }
 
 // Mandy's ReLove and Protagonist Swap ("Body: theirs") build a lead from another character's model
@@ -5155,16 +5189,21 @@ void own_kits_of_clothes_leave_the_appearance()
 void a_copy_of_the_appearance_names_the_games_kits()
 {
     constexpr uint32_t kLashes = 0x8EE41E40, kOwnLashes = 0xFF32FDF7, kHead = 0xDA41B1AE;
-    constexpr uint32_t kCharacterHead = 0x22222222;
+    constexpr uint32_t kCharacterHead = 0x22222222, kTop = 0x3AFB1023, kOwnTop = 0x24A9D004;
     constexpr uint64_t kTag = 0x44E21C90ull << 32, kOtherTag = 0x1E2F0834ull << 32;
     const auto game_kit_of = [](uint32_t kit) {
-        return kit == kOwnLashes ? kLashes : kit == kCharacterHead ? 0x144E6EE3u : kit == kLashes ? kLashes : 0u;
+        return kit == kOwnLashes       ? kLashes
+               : kit == kCharacterHead ? 0x144E6EE3u
+               : kit == kLashes        ? kLashes
+               : kit == kOwnTop        ? kTop
+                                       : 0u;
     };
     const auto draws_character = [](uint32_t kit) { return kit == kCharacterHead; };
+    const auto is_put_on = [](uint32_t kit) { return kit == kTop; };
     using Entries = std::vector<uint64_t>;
     const auto names = extshops::own_kits_to_name_as_the_game(
-        Entries{kTag | kHead, kOtherTag | kOwnLashes, kTag | kCharacterHead, kTag | kLashes}, game_kit_of,
-        draws_character);
+        Entries{kTag | kHead, kOtherTag | kOwnLashes, kTag | kCharacterHead, kTag | kLashes, kTag | kOwnTop},
+        game_kit_of, draws_character, is_put_on);
     CHECK(names.size() == 1);
     CHECK(names.size() == 1 && names[0].own == (kOtherTag | kOwnLashes) && names[0].game == (kOtherTag | kLashes));
 }
@@ -5848,8 +5887,10 @@ int main()
     old_files_move_into_the_mod_folders();
     converter_files_move_together_or_stay();
     pieces_on_the_face_are_told_by_their_model();
+    a_part_without_strands_is_told_by_the_converters_list();
     body_fit_crash_tells_a_converted_file_from_elsewhere();
     played_body_comes_from_the_lead_or_the_ped();
+    a_persons_own_head_goes_before_the_general_one();
     a_model_in_a_leads_place_counts_as_the_lead();
     mod_api_answers_and_hands_over_after_a_reload();
     play_as_picks_round_trip();

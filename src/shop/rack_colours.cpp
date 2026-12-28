@@ -339,6 +339,7 @@ uint32_t look_with(EntityHandle ped, uint32_t was, uint32_t kit, bool load, uint
     const bool marked = mark_own_collection_calls(true);
     bool ok = copy_ped_to_collection(ped, coll);
     if (ok) {
+        name_kits_in_own_look(ped, coll); // else the swap mod put its default look over the tile (2026-12-28 22:39:53)
         for (const uint32_t out : {was, also_out})
             if (out && out != kit)
                 remove_collection_item(coll, out);

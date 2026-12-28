@@ -1126,9 +1126,7 @@ PlayedFace play_as_face(uint32_t model)
     // the look draws the character and its face shape is written (settle_look): before that the face is the lead's
     if (!look_of(model).drawn || g_settle_model == model || p->pairs.empty())
         return face;
-    for (uint32_t k : p->face)
-        if (place_of(k) == kHeadCategory)
-            face.head = k;
+    face.head = head_among(p->face, kit_category);
     return face;
 }
 
@@ -1399,9 +1397,8 @@ bool play_as_keep_shown(uint32_t model)
         Played& p = it->second;
         p.tried_on = false;
         heads_of_other_mods(model).clear(); // from now on such a head is the mod's own
-        for (uint32_t k : p.face)
-            if (place_of(k) == kHeadCategory)
-                face_sets_teach_name(k, p.name);
+        if (const uint32_t head = head_among(p.face, kit_category))
+            face_sets_teach_name(head, p.name);
         log("play as: model %08X plays as %s (%016llX, person %08X): %zu face kits, %zu body kits%s, %zu controls, "
             "height factor %s",
             model, p.name.c_str(), static_cast<unsigned long long>(p.character), p.person, p.face.size(), p.body.size(),

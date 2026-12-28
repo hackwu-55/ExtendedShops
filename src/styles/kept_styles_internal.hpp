@@ -311,8 +311,10 @@ void worn_look_picked(uint32_t model, uint32_t kit);            // put on at a r
 void worn_look_picked_after_load(uint32_t model, uint32_t kit); // in the wheel, before the dressing after the load
 void worn_look_taken_off(uint32_t model, const std::vector<uint32_t>& kits);
 void worn_look_brought_by_save(bool brought); // whether the save just loaded holds what its leads wear
-void worn_look_swapped(uint32_t model);       // another mod made the lead another character while the game ran
-void worn_look_load_begins();                 // every look round of a loading screen
+// A face that is neither the lead's own nor that of the character the mod plays as.
+bool wears_look_of_another_mod(EntityHandle ped, uint32_t model);
+void worn_look_swapped(uint32_t model); // another mod made the lead another character while the game ran
+void worn_look_load_begins();           // every look round of a loading screen
 // The dressing after a load: `garments` (what the inventory marks worn) becomes what the lead wore in that save.
 void add_worn_look_of_save(EntityHandle ped, uint32_t model, std::vector<uint32_t>& garments);
 // Behind the loading screen: the NPC garments of the save the game's look lacks, also those whose kit is not in yet. None
