@@ -43,10 +43,10 @@ entry of their own: what they change waits under [Unreleased] for the next relea
 
 ### Tattoo Studio
 
-- <details><summary>Added belly button and nipple piercings, 15 for each lead</summary>
-  <sub><i>New tab Body Piercings: 5 for the belly button and 10 pairs for the nipples, until now only worn by NPCs. You
-  can wear one of each. Clothes cover nipple piercings; under Lucia's tight tops, bikinis and swimsuits they press
-  through the fabric. Two of the pairs were sold as face piercings before; if you bought one, you keep it.</i></sub>
+- <details><summary>Added body piercings: 5 for the belly button for each lead, 10 pairs for Jason's nipples</summary>
+  <sub><i>New tab Body Piercings, until now only worn by NPCs. You can wear one of each; clothes cover the nipple
+  piercings. Two pairs that were sold as face piercings are gone from there (one of them is Jason's pair 8 now); if you
+  bought one, you keep it.</i></sub>
   </details>
 
 ### Play as

@@ -28,7 +28,7 @@ namespace {
 
 // A kit record: +0 kit, +4 base kit, +8 and +0xC part count, +0x10 parts, +0x18 kit category, +0x1C colour field, +0x20
 // three tint bytes, +0x30 properties, +0x38 their count, +0x54 a field the store fills for templates (0 on the kits made from them)
-constexpr size_t kRecordSize = 0x58, kKitAt = 0, kBaseAt = 4, kPartCountAt = 8, kPartsAt = 0x10, kCategoryAt = 0x18,
+constexpr size_t kRecordSize = 0x58, kKitAt = 0, kPartCountAt = 8, kPartsAt = 0x10, kCategoryAt = 0x18,
                  kColourFieldAt = 0x1C, kTintsAt = 0x20, kPropertiesAt = 0x30, kPropertyCountAt = 0x38,
                  kStoreFieldAt = 0x54;
 // A property: +0 key, +8 how many values, +0x10 the values (32 bits each)
@@ -41,6 +41,7 @@ constexpr size_t kPartSize = 184, kModelAt = 8, kMaterialsAt = 0x10, kLayerAt = 
 constexpr size_t kHideEntrySize = 36;
 constexpr uint32_t kMaxParts = 32, kMaxHideEntries = 64;
 constexpr uint32_t kPlainWay = 0x44E21C90u;
+constexpr uint32_t kPiecesLayer = 0x275822C4u; // the pieces of a piercing model are zones of this layer
 
 using Record = std::array<uint8_t, kRecordSize>;
 using Part = std::array<uint8_t, kPartSize>;
@@ -187,22 +188,22 @@ uint8_t* make_shown_record(const BodyPiercing& piercing, const Source& source)
     return record;
 }
 
-// The same piercing with nothing to draw: a part without a model and no base to take one from, as the game has them
-void draw_nothing(uint8_t* record, uint32_t name)
+// The same piercing with every piece of its model hidden. It keeps its model: taking a kit whose part has none off a ped
+// never came back (three hangs of dev.4406, 2026-12-28).
+void hide_all_pieces(uint8_t* record, uint32_t name, const Source& source)
 {
     write_field(record + kKitAt, name);
-    write_field(record + kBaseAt, uint32_t{0});
-    uint8_t* const part = record + kRecordSize;
-    write_field(part + kModelAt, uint64_t{0});
-    write_field(part + kHideListAt, static_cast<uint8_t*>(nullptr));
-    write_field(part + kHideCountAt, uint16_t{0});
+    uint8_t* const hides = record + kRecordSize + kPartSize;
+    for (size_t at = 0; at < source.hides.size(); at += kHideEntrySize)
+        if (read_field<uint32_t>(hides + at) == kPiecesLayer)
+            std::fill(hides + at + 4, hides + at + kHideEntrySize, uint8_t{0xFF});
 }
 
 uint8_t* make_record(const BodyPiercing& piercing, const Source& source, uint32_t name)
 {
     uint8_t* const record = make_shown_record(piercing, source);
     if (record && name != piercing.kit)
-        draw_nothing(record, name);
+        hide_all_pieces(record, name, source);
     return record;
 }
 

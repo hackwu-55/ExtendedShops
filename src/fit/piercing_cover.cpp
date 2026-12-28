@@ -12,46 +12,20 @@
 namespace extshops {
 namespace {
 constexpr uint32_t kBodyLayer = 0xB4D9D470u; // the skin of trunk and arms
-// Bras and bikini tops, dresses and bodices, swimsuits, tight shirts, T-shirts and tank tops (kit_settings.zmt)
+// Tight shirts, T-shirts and tank tops, dresses and swimsuits (kit_settings.zmt)
 constexpr uint32_t kOnTheSkin[] = {0x2904DB44u, 0xF272EE21u, 0xE21B4D72u, 0x07429D18u, 0x15793985u};
-constexpr uint32_t kShirtLayer = 0x752A6EBAu;
 // The skin at the piercing's two ends, as bits of a list (one lower than the zone byte of the body's vertices)
-constexpr int kWomansSkin[] = {235, 242};
-constexpr int kMansSkin[] = {18, 20};
-
-bool is_on_the_skin(uint32_t layer)
-{
-    return std::find(std::begin(kOnTheSkin), std::end(kOnTheSkin), layer) != std::end(kOnTheSkin);
-}
-
-template <size_t N>
-bool hides_skin(const std::vector<HiddenZones>& list, const int (&zones)[N])
-{
-    const auto skin =
-        std::find_if(list.begin(), list.end(), [](const HiddenZones& e) { return e.layer == kBodyLayer; });
-    return skin != list.end() && std::any_of(std::begin(zones), std::end(zones),
-                                             [&](int zone) { return skin->zones[size_t(zone) / 8] >> (zone % 8) & 1; });
-}
+constexpr int kSkinThere[] = {18, 20};
 } // namespace
-
-bool covers_womans_breasts(uint32_t own_layer, const std::vector<HiddenZones>& list)
-{
-    return is_on_the_skin(own_layer) || hides_skin(list, kWomansSkin);
-}
 
 bool covers_mans_breasts(uint32_t own_layer, const std::vector<HiddenZones>& list)
 {
-    return is_on_the_skin(own_layer) || hides_skin(list, kMansSkin);
-}
-
-bool shows_breast_piercing(uint32_t own_layer, const std::vector<HiddenZones>& list)
-{
-    return is_on_the_skin(own_layer) || (own_layer == kShirtLayer && hides_skin(list, kWomansSkin));
-}
-
-bool hides_breast_piercing(uint32_t own_layer, const std::vector<HiddenZones>& list)
-{
-    return own_layer && !shows_breast_piercing(own_layer, list) && covers_womans_breasts(own_layer, list);
+    if (std::find(std::begin(kOnTheSkin), std::end(kOnTheSkin), own_layer) != std::end(kOnTheSkin))
+        return true;
+    const auto skin =
+        std::find_if(list.begin(), list.end(), [](const HiddenZones& e) { return e.layer == kBodyLayer; });
+    return skin != list.end() && std::any_of(std::begin(kSkinThere), std::end(kSkinThere),
+                                             [&](int zone) { return skin->zones[size_t(zone) / 8] >> (zone % 8) & 1; });
 }
 
 } // namespace extshops

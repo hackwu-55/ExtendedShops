@@ -1,7 +1,8 @@
 # Model files: vertices, meshlets, index data
 
-Part of the [modding notes](../modding-notes.md). Read off the game's garment models and written anew by esconvert
-(`tools/esconvert/src/reskin/press.rs`, 2026-12-28), for whoever has to change how many vertices a model has.
+Part of the [modding notes](../modding-notes.md). Read off the game's garment models (2026-12-28), for whoever has to change
+how many vertices a model has. A first try (a relief of a piercing in tight tops) wrote files that agree with all of this
+and still came out torn in the game: something is missing here. Moving the vertices a model has is safe.
 
 - **Vertex data.** Its header lies at the start of the block's data: 23 words, one per kind of value, each
   `(offset / 2) << 8 | format`. At +0x60 the position's offset, +0x6C its axis, +0x70 its scale. The buffer's record
@@ -12,13 +13,13 @@ Part of the [modding notes](../modding-notes.md). Read off the game's garment mo
   vertex list (u32), 16 bytes per meshlet, the triangles, the vertex list.
 - **The geometry's counts.** What a geometry points to at +0x40 names the index buffer at +0 and, from +8, the number of
   meshlets (u16), of triangles (u16) and the vertex list's length (24 bits, above 8 bits that are 0). They are the same
-  numbers as in the index data (all 114 geometries looked at). Not what tore the
-  polo (below), but they must agree.
+  numbers as in the index data (all 114 geometries looked at). They
+  must agree.
 - **A meshlet**: its number of vertices less one (7 bits) and of triangles less one (from bit 7 on; right for all 1328
   meshlets looked at), half-float radius, start in the vertex list, first triangle, the middle
   (three times 12 bits, `floor((x + 128) / 256 * 4095)`), a 20-bit cone for culling (0: never culled). At most 128
-  vertices and 128 triangles. Pieces of a split meshlet that kept the sizes of the whole tore a polo into spikes from the
-  chest down (dev.4399 to 4402, 2026-12-28): the game reads on into what follows.
+  vertices and 128 triangles. Each piece of a split meshlet needs its own sizes. That was wrong up to dev.4402; a polo was torn
+  into spikes from the chest down before and after it was put right (dev.4406).
 - **A triangle**: three times 7 bits, the vertices within the meshlet, and the meshlet's number from bit 21 on.
 - **Growing.** The block map's byte +9 says how the physical pages are split: whole 64 KB pages, then the rest. Data up to
   64 KB does not cross a page border.

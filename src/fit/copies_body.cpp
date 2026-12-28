@@ -51,7 +51,7 @@ const char* body_name(int body) { return body > 0 && body < kRigs ? kBodyTags[bo
 
 // The first line of body_copies.txt. Raised when esconvert fits clothes to a body in another way: the copies made
 // before are thrown away and made anew at the next event.
-constexpr const char* kBodyFitHeader = "esconvert body fit 16";
+constexpr const char* kBodyFitHeader = "esconvert body fit 17";
 
 std::atomic<bool> g_fit_ended{false};
 
@@ -187,8 +187,7 @@ void take_run_lines(DWORD code)
     // a run that was cut off told nothing about some models: they are asked for again at the next event. What the
     // list held before stays tried (dev.2073 test: forgotten, every run asked for all models again, without end).
     std::erase_if(g_tried, [&](const std::pair<uint64_t, int>& t) {
-        return t.second == g_run.body ||
-               (g_run.body == kOverTightRig && t.second > g_run.body && t.second < kPressedRig);
+        return t.second == g_run.body || (g_run.body == kOverTightRig && t.second > g_run.body);
     });
     note_tried(before);
     note_tried(added);
@@ -213,7 +212,7 @@ void take_run_lines(DWORD code)
         if (is_character_rig(g_run.body))
             g_fit_ended = true;
     }
-    if (!added.empty() && (g_run.body <= 2 || is_pressed_rig(g_run.body)))
+    if (!added.empty() && g_run.body <= 2)
         g_lead_fit_news = true;
 }
 

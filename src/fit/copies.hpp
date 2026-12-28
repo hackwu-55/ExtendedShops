@@ -127,8 +127,8 @@ bool copies_take_body_copy_waited();
 // the player's look): the game keeps a kit's finished parts from look to look as long as its name stays the same.
 // How many. Game thread.
 size_t copies_ask_clothes_anew(uint32_t coll, int lead_rig, uint64_t ped_lo, uint64_t ped_hi);
-// The lead of `lead_rig` as themselves wears a piece that is drawn as the game has it though its copy is there by now: one
-// made for the other lead, or a tight top over a breast piercing. Game thread.
+// The lead of `lead_rig` as themselves wears a piece made for the other lead that is drawn in the shape it has, though
+// its copy for this lead is there by now. Game thread.
 bool copies_lead_wears_unfitted(int lead_rig, uint64_t ped_lo, uint64_t ped_hi);
 // True once after a run fitted such pieces to a lead, or a look was built before their copies were ready. Any thread.
 bool copies_take_lead_fit_news();

@@ -290,9 +290,8 @@ The mod adds its styles and clothes to the shop menus of the game, as additional
 - **Grillz in more colours:** every grill design of the game (Panels, Bejeweled, Window Frame, Canine Panels, Gem
   Bejeweled, for Jason and Lucia) in White, Gunmetal, Orange, Pink, Cyan, Lime, Red and Beige, 80 grillz, and 32
   two-tone ones (gold with coloured stones, white with gold stones) in the tattoo studio's NPC grillz tab
-- **Body piercings:** belly button and nipple piercings that until now only NPCs wear, 5 and 10 pairs for each lead.
-  You can wear one of each at once. Clothes cover nipple piercings; under Lucia's tight tops, bikinis and swimsuits
-  they press through the fabric
+- **Body piercings:** 5 belly button piercings for each lead and 10 pairs of nipple piercings for Jason that until now
+  only NPCs wear. You can wear one of each at once. Clothes cover the nipple piercings
 - **Variants tab:** NPC hairstyles that use the 3D model of a hairstyle the game sells are in the **Variants** tab.
   The other tabs contain the hairstyles that no shop in the game sells
 - **Gang face tattoos:** the NPC face tattoos in the tattoo studio under Head & Neck

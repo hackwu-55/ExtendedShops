@@ -762,17 +762,18 @@ the lead stands in it after a load, it is the look put back. Whether sleepwear i
 
 ## Breast piercings under clothes (2026-12-28)
 
-- The jewellery stands 4 to 9 mm out of the skin. Lucia's bra and Jason's T-shirt lie closer and it came through; the
-  game has no rule for it, as its NPCs wear these pieces bare or under loose clothes.
-- A look that holds a garment over them leaves them out (`fit/piercing_cover.hpp`). What covers is told by the garment's
-  layer (bras, dresses, swimsuits, tight shirts, T-shirts) or by the skin it hides on the trunk: bits 235 and 242 on the
-  female body, 18 and 20 on the male one.
+- The jewellery stands 4 to 9 mm out of the skin. Jason's T-shirt lies closer and it came through; the game has no rule for
+  it, as its NPCs wear these pieces bare or under loose clothes.
+- A look that holds a garment over them does not draw them (`fit/piercing_cover.hpp`). What covers is told by the garment's
+  layer (tight shirts, T-shirts, tank tops) or by the skin it hides on the trunk: bits 18 and 20 on the male body.
 - On the ped a covered pair stands under its left-out name. `_REMOVE_OUTFIT_KIT_FROM_PED` asks the kit store for the kit
-  first and does nothing for a name it does not know, so the pair could not be taken off (dev.4399). The mod answers that
-  name with a record whose part has no model and hides nothing (`fit/body_piercings.cpp`).
-- A tight top of Lucia shows them as a relief: esconvert 1326 (body fit 16) makes a second copy of it, as body `pr1`, or
-  `pr2` where the top is drawn on the body's skin (`fr1`). Measured on 1261 garment models: all bras, bikinis and
-  swimsuits get one, cloth more than 8.5 mm from the skin gets none. Under a hoodie or closed jacket all stays smooth.
+  first and does nothing for a name it does not know: the pair could not be taken off (dev.4399). A record with a part
+  without a model was worse: the game stood still inside that call and ended itself 30 s later (dev.4406, three of three
+  starts; the last lookup before was the covered name). So the record keeps the model, and its part hides every piece
+  (`fit/body_piercings.cpp`).
+- Lucia has no pairs for sale. She always wears a top, the metal came through it, and a relief in the cloth, made with new
+  vertices and meshlets (dev.4399 to 4407), tore her tight tops; two fixes did not help. What was learned about the
+  files is in [model-files.md](model-files.md).
 
 ## Showing a character at once (Play as rows, 2026-12-28)
 - A hidden ped of a character is there 0.1 to 0.45 s after it is asked for, and its kits, body controls and height are

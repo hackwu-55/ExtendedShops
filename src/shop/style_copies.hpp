@@ -10,7 +10,7 @@
 // and ours"):
 // - proven copies (generated/proven_copies.hpp, tools/gen_identical_styles.py): hair and beard colours,
 //   hairstyles, piercings and nails whose data makes the same look; they are out of the mod for everyone. So are
-//   two face piercings that sit on the breasts and are sold as body piercings (fit/body_piercings.hpp).
+//   a face piercing of Jason's that sits on the breasts and is sold as a body piercing (fit/body_piercings.hpp).
 // - copies marked by the player in the copy check (copy_check.txt beside the ini, groups with the verdict "same"):
 //   the group's first style stays, the others are hidden. Read at start; the shop rows are made once per game, so
 //   a new mark shows after a restart.
@@ -34,10 +34,13 @@ std::vector<uint32_t> npc_styles_in_game_items(); // NPC styles that are a kit o
 // A style whose look the game never finishes loading: nothing to see on its tile, and the next saved game waits for that
 // look behind its loading screen for good.
 bool never_loads(uint32_t kit);
-// Not offered and not rolled: a copy, a game item's own kit, or a style that never loads.
+// A face piercing of 1.3.4 that is a pair for the female lead's breasts. She always wears a top, and the metal comes
+// through it (2026-12-28). Bought before, it stays.
+constexpr uint32_t kPairThroughHerTops = 0x80D01CDEu;
+// Not offered and not rolled: a copy, a game item's own kit, a style that never loads or that pair.
 inline bool is_left_out_copy(uint32_t kit)
 {
-    return original_of_copy(kit) != 0 || game_item_of_kit(kit) != 0 || never_loads(kit);
+    return original_of_copy(kit) != 0 || game_item_of_kit(kit) != 0 || never_loads(kit) || kit == kPairThroughHerTops;
 }
 // The styles left out as copies of `original` (proven and marked). Any thread. A save of an older version can hold
 // one of them where the mod now keeps the original (1.2.2: 90 piercing copies were left out after 1.2.1).

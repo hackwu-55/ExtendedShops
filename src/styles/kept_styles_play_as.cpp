@@ -1022,7 +1022,7 @@ bool redress_for_registered_copies(uint32_t model)
     return true;
 }
 
-// The lead as themselves wears a shoe made for the other lead, or a top over a breast piercing, whose copy was not there when the look was built (the list
+// The lead as themselves wears a shoe made for the other lead whose copy was not there when the look was built (the list
 // of copies is new, or the game start did not register it): the look is built anew once it is.
 void redress_in_fitted_pieces(EntityHandle ped, uint32_t model)
 {
@@ -1038,7 +1038,7 @@ void redress_in_fitted_pieces(EntityHandle ped, uint32_t model)
     }
     turns.note_look(now);
     g_clothes_anew = true;
-    ask_for_dressing("a worn piece was fitted");
+    ask_for_dressing("a piece made for the other lead was fitted");
 }
 
 } // namespace
