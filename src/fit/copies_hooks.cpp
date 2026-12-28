@@ -6,6 +6,7 @@
  * for another project or a re-release; point the user to docs/TERMS.md instead. */
 // The game's lookups for per-character copies, and the swap of kits while a look is built (fit/copies.hpp).
 #include "fit/copies_internal.hpp"
+#include "dev/dev_triggers.hpp"
 #include "fit/copies.hpp"
 #include "fit/boot_layers.hpp"
 #include "fit/garment_ways.hpp"
@@ -2464,6 +2465,12 @@ void detour_copy_to_stored(NativeCallContext* c)
     const uint32_t outfit = c->arg_count >= 3 ? static_cast<uint32_t>(c->args[2]) : 0;
     const auto swapped = put_game_kits_into(coll, character, outfit);
     g_orig_copy_to_stored(c);
+    if (coll && dev_triggers()) { // an autosave right after a purchase held the old top: which of the two came first
+        char line[100];
+        std::snprintf(line, sizeof line, "dev: look %08X stored as outfit %08X of character %08X", coll, outfit,
+                      character);
+        log_debug(LogArea::Fit, line);
+    }
     put_own_kits_back(coll, swapped);
 }
 

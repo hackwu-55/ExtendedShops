@@ -20,6 +20,13 @@
 #include <set>
 
 namespace extshops::kept_styles_parts {
+
+bool wears_look_of_another_mod(EntityHandle ped, uint32_t model)
+{
+    const uint32_t head = worn_head_kit(ped);
+    return head && head != own_head_of(lead_of_model(model)) && !play_as_character(model);
+}
+
 namespace {
 
 constexpr uint64_t kAfterOwnDressingMs = 4000;
@@ -292,13 +299,6 @@ void add_what_the_game_put_on(Garments& in_place, uint32_t model, const Garments
 bool other_clothes_than_saved(uint32_t inv, const Garments& record, const Garments& on)
 {
     return game_dressed_anew(record, on, [&](uint32_t kit) { return inventory_item_worn(inv, kit); });
-}
-
-// A face that is neither the lead's own nor that of the character the mod plays as.
-bool wears_look_of_another_mod(EntityHandle ped, uint32_t model)
-{
-    const uint32_t head = worn_head_kit(ped);
-    return head && head != own_head_of(lead_of_model(model)) && !play_as_character(model);
 }
 
 // The other mod's look keeps its dress where the lead's top alone would replace it: Protagonist Swap's Kat stood there in

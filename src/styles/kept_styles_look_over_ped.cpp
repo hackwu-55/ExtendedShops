@@ -45,6 +45,7 @@ uint32_t changed_look_of(EntityHandle ped, const LookChange& change)
             remove_collection_item(coll, static_cast<uint32_t>(entry));
         for (const uint64_t entry : change.in)
             insert_collection_entry(coll, entry);
+        name_kits_in_own_look(ped, coll); // last: what goes out is named as the ped wears it
         ok = load_outfit_collection(coll);
     }
     g_dressing = was;
