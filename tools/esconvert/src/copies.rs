@@ -46,15 +46,25 @@ fn body_tag(stem: &str) -> Option<(usize, u8)> {
         .min_by_key(|(p, _)| *p)
 }
 
-/// The name of the copy for body `rig`; None when the name has no body tag or already names that body.
+/// The name of the copy for body `rig`; None when the name has no body tag. A piece of the face made for that very body
+/// is fitted to the lead's own head and gets a tag of its own: `piercinghoop_fr1_002` and `piercinghoop_mr1_002` would
+/// share one otherwise.
 pub fn copy_name(stem: &str, rig: u8) -> Option<String> {
     let (at, native) = body_tag(stem)?;
-    if native == rig {
-        return None;
-    }
+    let tag = match (rig, native == rig) {
+        (1, false) => "fx1",
+        (_, false) => "mx1",
+        (1, true) => "fs1",
+        (_, true) => "ms1",
+    };
     let mut s = stem.to_string();
-    s.replace_range(at..at + 3, if rig == 1 { "fx1" } else { "mx1" });
+    s.replace_range(at..at + 3, tag);
     Some(s)
+}
+
+/// Whether the name says that the model or part was made for body `rig` itself.
+fn is_made_for(stem: &str, rig: u8) -> bool {
+    body_tag(stem).is_some_and(|(_, native)| native == rig)
 }
 
 /// Two characters that change with the converter's build (40 builds until one comes again), the letter one of `letters`.
@@ -128,12 +138,8 @@ pub fn made_for_female(stem: &str) -> Option<bool> {
 fn strand_copy_hash(stem: &str, hash: u64, rig: u8) -> Option<u64> {
     let unnamed = stem.len() == 16 && stem.chars().all(|c| c.is_ascii_hexdigit());
     if unnamed || stem.contains("__") {
-        if let Some((_, native)) = body_tag(stem) {
-            if native == rig {
-                return None;
-            }
-        }
-        return Some(name64(&format!("es_copy_r{rig}_{hash:016x}")));
+        let whose = if is_made_for(stem, rig) { "own" } else { "copy" };
+        return Some(name64(&format!("es_{whose}_r{rig}_{hash:016x}")));
     }
     copy_name(stem, rig).map(|n| name64(&n))
 }
@@ -222,7 +228,8 @@ fn write_model_copy(
 }
 
 /// The copy line of one converted.txt line, writing the model's copy file when needed; None for a line that is no
-/// conversion from the other body (or whose copy name a game file already has).
+/// conversion (or whose copy name a game file already has). "copy" / "copyt" are made from the other body for every
+/// look of this one, "copyo" / "copyot" from this body for the lead's own head: only looks with that head draw them.
 pub fn copy_line(
     line: &str,
     out: &Path,
@@ -260,7 +267,8 @@ pub fn copy_line(
                 return None;
             }
             c.models += 1;
-            Some(format!("copy {hash:016X} {ch:016X} {rig} {dst}"))
+            let word = if is_made_for(stem, rig) { "copyo" } else { "copy" };
+            Some(format!("{word} {hash:016X} {ch:016X} {rig} {dst}"))
         }
         Some(&"replacet") if w.len() >= 5 && w[1] == "88" => {
             let (Ok(hash), Ok(rig)) = (u64::from_str_radix(w[2], 16), w[3].parse::<u8>()) else {
@@ -273,7 +281,8 @@ pub fn copy_line(
                 return None;
             }
             c.strands += 1;
-            Some(format!("copyt 88 {hash:016X} {ch:016X} {rig} {}", w[4]))
+            let word = if is_made_for(stem, rig) { "copyot" } else { "copyt" };
+            Some(format!("{word} 88 {hash:016X} {ch:016X} {rig} {}", w[4]))
         }
         _ => None,
     }
@@ -303,6 +312,21 @@ mod tests {
     use super::*;
 
     #[test]
+    fn a_strand_part_of_the_own_body_is_for_the_leads_own_head() {
+        let line = |body: u8| {
+            let stem = "beardfull_mr1_010_straight_l05_m_beard";
+            let l = format!(
+                "replacet 88 {:016X} {body} converted\\r{body}\\{stem}.strands",
+                name64(stem)
+            );
+            copy_line(&l, Path::new(""), &|_| false, &mut Counts::default()).unwrap()
+        };
+        assert!(line(1).starts_with("copyt 88 "));
+        assert!(line(2).starts_with("copyot 88 "));
+        assert!(line(2).ends_with(" 2 converted\\r2\\beardfull_mr1_010_straight_l05_m_beard.strands"));
+    }
+
+    #[test]
     fn names() {
         assert_eq!(
             copy_name("hairbuzzcut_mr1_010_straight_l03_f02_sf_n_full", 1).as_deref(),
@@ -312,7 +336,15 @@ mod tests {
             copy_name("hairbun_fr1_001_x_full+hi", 2).as_deref(),
             Some("hairbun_mx1_001_x_full+hi")
         );
-        assert_eq!(copy_name("hairbun_fr1_001_x_full", 1), None);
+        // the lead's own body: a piece of the face fitted to the lead's own head
+        assert_eq!(
+            copy_name("beardfull_mr1_010_straight_l05_m_full", 2).as_deref(),
+            Some("beardfull_ms1_010_straight_l05_m_full")
+        );
+        assert_eq!(
+            copy_name("piercinghoop_fr1_002_nose_c_full", 1).as_deref(),
+            Some("piercinghoop_fs1_002_nose_c_full")
+        );
         assert_eq!(copy_name("teethmodular_x", 1), None);
         // the proven copy of French Crop (2026-12-16): its key at file offset 0x6C0
         assert_eq!(

@@ -4503,6 +4503,15 @@ void a_face_read_too_early_is_not_used()
     write(L"BBBBBBBB", off); // looked at once only
     look();
     CHECK(fs::exists(faces / L"BBBBBBBB" / L"r2"));
+
+    // sets an older version fitted (no mark, or another one) go, a current one stays
+    write(L"CCCCCCCC", right);
+    mark_face_set_content((faces / L"AAAAAAAA").wstring(), "face set 3");
+    mark_face_set_content((faces / L"CCCCCCCC").wstring(), "face set 2");
+    drop_older_face_sets(faces.wstring() + L"\\", "face set 3", {}, 60000, [](const std::string&) {});
+    CHECK(fs::exists(faces / L"AAAAAAAA" / L"r2" / L"hair.strands"));
+    CHECK(!fs::exists(faces / L"BBBBBBBB"));
+    CHECK(!fs::exists(faces / L"CCCCCCCC"));
     fs::remove_all(faces);
 }
 

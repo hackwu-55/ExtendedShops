@@ -26,6 +26,8 @@ int convert_count(int kind);
 int convert_body_needing_copy(uint64_t model);
 // A listed model made for body `rig` itself that sits on the face: it needs a copy as soon as another face is worn.
 bool convert_is_own_face_piece(uint64_t model, int rig);
+// The converter fits it to the lead's own head too (all of them but piercings)
+bool convert_is_fitted_to_own_face(uint64_t model, int rig);
 uint64_t convert_bytes(int kind);
 bool convert_sizes_real(); // counts/sizes from the last complete run (else the list and an estimate)
 // 1.2.2 (12-19): fitting NPC styles on or off, for every kind together ([Convert] fitting). Off: nothing is
