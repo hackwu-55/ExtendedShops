@@ -1126,8 +1126,10 @@ void copies_tick()
         const uint32_t m = g_queue.front();
         if (m < l->models.size() && register_next_file_of(*l, m))
             continue;
-        if (m < l->models.size() && is_pressed_rig(l->models[m].rig))
-            g_relief_news.store(true, std::memory_order_relaxed);
+        if (m < l->models.size() && is_pressed_rig(l->models[m].rig)) {
+            g_relief_news.store(true, std::memory_order_relaxed);   // the preview of an open shop
+            g_lead_fit_news.store(true, std::memory_order_relaxed); // the lead, wherever the top was put on
+        }
         g_queue.pop_front();
         g_queued.erase(m);
     }
