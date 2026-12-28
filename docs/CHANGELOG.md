@@ -132,6 +132,10 @@ entry of their own: what they change waits under [Unreleased] for the next relea
     <sub><i>The rack's tabs and its list no longer belonged together until the game was started again.</i></sub>
     </details>
 - **Play as**
+  - <details><summary>Fixed hair, beards, brows and piercings being fitted to nearly the lead's own face</summary>
+    <sub><i>They are now fitted to the real face of the character you play as, also with faces of other mods. Styles already
+    fitted to such a face are fitted once more when you wear or look at them.</i></sub>
+    </details>
   - <details><summary>Fixed the character you already play as being selectable again</summary>
     <sub><i>The menu then loaded the same look once more. Its row still shows ACTIVE, selecting it does nothing.</i></sub>
     </details>

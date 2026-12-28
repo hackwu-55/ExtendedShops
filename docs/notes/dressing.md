@@ -176,8 +176,8 @@ before that build.
   save and load (e.g. `E4A0783A`), and the played character stays the lead's (`D058819F` for Lucia).
 - The head kits (category `378AD10C`) of Lucia (`144E6EE3`, the head the game puts on her) and a story woman
   (`E76EE9CC`; taken for Lucia's until 1.2.2-dev.1121) carry the same model
-  `CABDB7BFF241A3EC` = `head_fr1_base_000_m_full`; Jason's (`1FFA54DC`) carries `512D17003DF0721D`. A face is the
-  shared base head, its face and skin parts and the ped's body controls.
+  `CABDB7BFF241A3EC` = `head_fr1_base_000_m_full`; Jason's (`1FFA54DC`) carries `512D17003DF0721D`. The model part is
+  the shared base head only; the character's own shape is a second head model that the kit names (below).
 - Body controls: shape values keyed by hash, about 150 to 190 a ped, read by `ped_body_controls`
   (`src/game/game_calls.cpp`, path through the entity object described there). The value setter is at `0x4F95310`
   (body, control hash, float).
@@ -195,10 +195,21 @@ before that build.
   ped's space, in the same order.
 - A face from a look mod (Modmee, same model, other head kit with the same base head mesh `512D17003DF0721D`)
   changes about 160 bone sizes and 330 bone positions; the values still move for about a second after the switch.
-  Back on the lead's own face they are exactly as before. So the played face is the shared base head deformed by
-  these bones.
+  Back on the lead's own face they are exactly as before. The bones are not the whole shape: about 78 % of the base
+  head's weight hangs on `SKEL_Head`, over 80 saved faces its front moves 0 to 3 mm, all over alike.
+- The shape itself (2026-12-28): the head kit's property `4BFD27DD` is the joaat of the character's own head model
+  (`FCB53480` its `_lod`, `EFE31ADC` `_lod2`, `2138FD87` `_lod3`). Jason's `1FFA54DC` names
+  `player_story000_01_head_mr1_cau_000_m`, Lucia's `144E6EE3` `player_story000_00_head_fr1_lat_000_m`, the models the
+  leads' styles were always fitted to; Cal's `cs_cal_head_mr1_cau_000_m_full`. 592 of 610 head kits have it. Cal's
+  model lies 18 mm (beard) and 23 mm (hair) from Jason's at the 95 % distance. All fr1/mr1 heads share one vertex
+  layout but not its order: pair them by the texture coordinates.
+- 324 of the 1483 fr1/mr1 heads have the base head's front; only 5 of them are used by the characters whose files we
+  can name. `packs/base/facial_identity` (234 entries) is named by none of them.
+- Heads of the XXL bodies (`fo1`, `mo1`) are not in `tools/esconvert/src/head_models.txt`: they are fitted by the
+  bones as before.
 - The mod uses this since 1.2.2-dev.981 (`src/fit/face_sets.cpp`): a head kit other than the lead's own (Jason
-  `1FFA54DC`, Lucia `144E6EE3`) gets a set of the lead's styles fitted to its face (esconvert `--rig --face --face-own`).
+  `1FFA54DC`, Lucia `144E6EE3`) gets a set of the lead's styles fitted to its face (esconvert `--rig --face --face-own --face-head`). Since
+  esconvert 1318 the target is the character's own head model, the bones only where the kit names none.
 - Playing as a character, the look keeps the lead's own head kit and draws the character's (aliases, below), so the
   worn head kit names the lead's own face. Until dev.3912 the face sets took that for the own face: styles stayed
   fitted to Jason's face on Cal, and `faces\own_<rig>.txt` was written with Cal's face shape. Since then the face check

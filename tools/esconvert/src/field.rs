@@ -147,6 +147,18 @@ pub fn paired_distances(a: &Head, b: &Head) -> Vec<f64> {
 }
 
 impl Head {
+    /// Both heads have the same layout: a style can be carried over from one to the other (Field::new).
+    pub fn pairs_with(&self, other: &Head) -> bool {
+        let keys: std::collections::HashSet<&[u8]> =
+            other.keys.iter().map(|k| k.as_slice()).collect();
+        let shared = self
+            .keys
+            .iter()
+            .filter(|k| keys.contains(k.as_slice()))
+            .count();
+        self.pos.len() == other.pos.len() && shared * 20 >= self.keys.len() * 19
+    }
+
     /// This head with every vertex moved as the vertex of the same key moves from `from` to `to` (three heads of
     /// one layout): a lead's head given the change a played face makes to the shared base head (face.rs).
     pub fn moved(&self, from: &Head, to: &Head) -> Head {

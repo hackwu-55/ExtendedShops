@@ -90,8 +90,11 @@ std::wstring own_face_file(int rig) { return faces_dir() + L"own_" + std::to_wst
 
 // What a finished set holds; a set made before (other first line of set_done.txt) is fitted again once, the run
 // reuses every part it has and adds the new ones. 2: the lead's own piercings fitted to the face too (12-17:
-// most piercings did nothing on Modmee's Vicki, they sat in Lucia's face shape)
-constexpr const char* kSetContent = "face set 2";
+// most piercings did nothing on Modmee's Vicki, they sat in Lucia's face shape). 3: fitted to the character's own head
+// model (12-28); a set made before is deleted at the next game start
+constexpr const char* kSetContent = "face set 3";
+// A head kit's property that names its head model (the hash of the name, docs/notes/dressing.md)
+constexpr uint32_t kHeadModelProperty = 0x4BFD27DD;
 // A set that holds only the styles fitted as they were needed: a short run ending well does not make it done
 constexpr const wchar_t* kOnDemandMark = L"on_demand.txt";
 
@@ -352,11 +355,24 @@ long long prio_served(uint32_t head)
     return g_prio_served[head] = file_size(priority_file(head));
 }
 
+// The converter's argument for the character's own head model; empty when the head kit names none
+std::wstring head_model_argument(uint32_t head)
+{
+    uint32_t model = 0;
+    if (!body_fit_kit_property(head, kHeadModelProperty, model) || !model) {
+        log("face " + narrow(hex(head)) + ": its head kit names no head model, fitted by the face's bones");
+        return {};
+    }
+    return L" --face-head " + hex(model);
+}
+
 // only: a short run for the styles reported in a shop (the set stays done, its other files stay as they are);
 // demand: a short run for the styles worn or looked at while the set is not done (fit mode as needed)
 void start_run(int rig, uint32_t head, bool only = false, bool demand = false)
 {
     CreateDirectoryW(set_dir(head).c_str(), nullptr);
+    if (!has_parts(head))
+        mark_face_set_content(set_dir(head), kSetContent);
     if (!only) {
         DeleteFileW((set_dir(head) + L"set_done.txt").c_str());
         DeleteFileW((set_dir(head) + kOnDemandMark).c_str()); // a run of all styles makes the set whole
@@ -370,7 +386,7 @@ void start_run(int rig, uint32_t head, bool only = false, bool demand = false)
     const long long end = file_size(priority_file(head));
     g_run = convert_start_into(set_dir(head),
                                L"--rig " + std::to_wstring(rig) + L" --face \"" + face_file(head) +
-                                   L"\" --face-own \"" + own_face_file(rig) + L"\"" +
+                                   L"\" --face-own \"" + own_face_file(rig) + L"\"" + head_model_argument(head) +
                                    (only ? L" --only-priority --prio-from " + std::to_wstring(from) : std::wstring()));
     if (!g_run)
         return; // another run is going: tried again at the next settled face check
@@ -760,11 +776,12 @@ std::map<int, uint32_t> faces_worn_last()
     return worn;
 }
 
-void repair_misplaced_sets()
+void drop_unusable_sets()
 {
     std::vector<std::wstring> first;
     for (const auto& [rig, head] : faces_worn_last())
         first.push_back(hex(head));
+    drop_older_face_sets(faces_dir(), kSetContent, first, 4000, log);
     drop_misplaced_face_sets(faces_dir(), first, 4000, log);
 }
 
@@ -778,7 +795,7 @@ void face_sets_configure(const std::wstring& converter_dir, void (*log_fn)(const
     read_names();
     put_in_own_faces();
     if (game_start)
-        repair_misplaced_sets();
+        drop_unusable_sets();
     for (const auto& [rig, head] : faces_worn_last())
         if (!head || set_done(head))
             g_active[rig] = head;
