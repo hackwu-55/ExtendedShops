@@ -18,6 +18,7 @@
 use crate::Res;
 use anyhow::{ensure, Context, Result};
 use std::collections::{HashMap, HashSet};
+use std::sync::OnceLock;
 
 pub mod drape;
 mod necks;
@@ -593,10 +594,8 @@ impl Body {
             far =
                 free.max(1.0 - ((common - OTHER_LIMB) / (SAME_LIMB - OTHER_LIMB)).clamp(0.0, 1.0));
             if far < 1.0 {
-                for (&v, share) in self.triangles[b.triangle].iter().zip(b.shares) {
-                    for (h, x) in &self.weights[v] {
-                        *acc.entry(*h).or_default() += x * share * (1.0 - far);
-                    }
+                for (h, x) in self.skin_of_piece(&b) {
+                    acc.insert(h, x * (1.0 - far));
                 }
             }
         }
@@ -609,6 +608,17 @@ impl Body {
             }
         }
         acc
+    }
+
+    /// The blend of the corners' weights at a place of the surface.
+    fn skin_of_piece(&self, at: &Bound) -> HashMap<u32, f64> {
+        let mut skin: HashMap<u32, f64> = HashMap::new();
+        for (&v, share) in self.triangles[at.triangle].iter().zip(at.shares) {
+            for (h, w) in &self.weights[v] {
+                *skin.entry(*h).or_default() += w * share;
+            }
+        }
+        skin
     }
 
     /// The body's weights at a point: inverse-distance blend of the four nearest vertices.
@@ -861,6 +871,7 @@ pub struct Shift {
     drawn: Option<(Body, Surface)>,
     // how much of each vertex of `from` is trunk: only where cloth is to span its folds
     trunk: Option<Vec<f64>>,
+    their_skin: OnceLock<Body>,
 }
 
 /// The game hides the lead's body under its clothes, so a garment may lie under that body's surface; the big body
@@ -1135,11 +1146,11 @@ pub enum Target {
 }
 
 impl Target {
-    /// The body whose skin the garments take.
-    pub fn body(&self) -> &Body {
+    /// The body whose skin the garments take, in the shape they are made for.
+    fn body(&self) -> &Body {
         match self {
             Target::Same(body) => body,
-            Target::Other(shift) => shift.target(),
+            Target::Other(shift) => shift.lead_in_their_skin(),
         }
     }
 }
@@ -1243,6 +1254,7 @@ impl Shift {
             to_surface,
             drawn: None,
             trunk: None,
+            their_skin: OnceLock::new(),
         })
     }
 
@@ -1297,6 +1309,27 @@ impl Shift {
             .collect();
         self.trunk = Some(trunk);
         self
+    }
+
+    /// The lead's body with the skin of the big one: every vertex has the weights of the place it moves to. A garment
+    /// takes its skin here, before it is moved. On the big body itself layers over one place took the skin of different
+    /// ones where its folds touch: in the XXL woman's armpit a shirt hung on the arm and the blazer over it on the
+    /// breast, and the arm swung the shirt out through the blazer (2026-12-28).
+    fn lead_in_their_skin(&self) -> &Body {
+        self.their_skin.get_or_init(|| {
+            let (body, surface) = match &self.drawn {
+                Some((body, surface)) => (body, surface),
+                None => (&self.to, &self.to_surface),
+            };
+            let mut lead = self.from.clone();
+            for (v, by) in self.by.iter().enumerate() {
+                let place = along(&self.from.points[v], by, 1.0);
+                if let Some(under) = surface.bind(body, &place) {
+                    lead.weights[v] = body.skin_of_piece(&under).into_iter().collect();
+                }
+            }
+            lead
+        })
     }
 
     /// The body a garment is moved to.
@@ -1598,7 +1631,8 @@ fn share_of_body(kind: Kind, height: f64, own: f64, neck: f64) -> f64 {
 }
 
 /// Rewrites the weights of a garment so it follows the body's shape bones: every vertex takes the skin of the body
-/// under it as far as it lies over the body (`share_of_body`). `skeleton`: the bones of the ped (others are the garment's own).
+/// under it as far as it lies over the body (`share_of_body`). A garment for another body takes its skin before it is
+/// moved there (`shift`). `skeleton`: the bones of the ped (others are the garment's own).
 ///
 /// The far models of a garment have few palette places (a swimsuit 40, its body there 94 bones). The bones that found
 /// none were left out and their weight went to whatever else moved the vertex: up to 20 mm off at Bailey Moore's
@@ -2092,6 +2126,56 @@ mod tests {
         // a body whose skin is laid out in another way is none that clothes can be moved to
         assert!(twins_of(&from, &keys(0, 2, &[300, 500, 2500])).is_err());
         assert!(twins_of(&from, &keys(1, 2, &[100, 900, 1700])).is_err());
+    }
+
+    /// Two strips beside each other, the trunk (bone 1) and the arm (bone 2); on the big body the arm lies over the trunk.
+    #[test]
+    fn layers_in_a_fold_of_the_big_body_take_the_same_skin() {
+        let strips = |arm: V3| {
+            let mut b = Body::empty();
+            for (bone, left, at) in [(1, -0.10, [0.0; 3]), (2, 0.02, arm)] {
+                let first = b.points.len();
+                for i in 0..10 {
+                    for z in [-0.05, 0.05] {
+                        b.points
+                            .push(along(&[left + 0.01 * i as f64, 0.0, z], &at, 1.0));
+                        b.weights.push(vec![(bone, 1.0)]);
+                        b.keys.push(vec![0]);
+                        b.zones.push(None);
+                    }
+                }
+                for i in (first..first + 18).step_by(2) {
+                    b.triangles
+                        .extend([[i, i + 2, i + 1], [i + 1, i + 2, i + 3]]);
+                }
+            }
+            b.sort_into_grid();
+            b
+        };
+        let arm = [-0.06, -0.012, 0.0];
+        let (from, to) = (strips([0.0; 3]), strips(arm));
+        let by = (0..40).map(|v| if v < 20 { [0.0; 3] } else { arm });
+        let shift = Shift {
+            by: by.collect(),
+            from_surface: Surface::of(&from),
+            to_surface: Surface::of(&to),
+            from,
+            to,
+            drawn: None,
+            trunk: None,
+            their_skin: OnceLock::new(),
+        };
+        let names = [(1, "BM_Spine5"), (2, "BM_L_UpperArm")].map(|(h, n)| (h, n.to_string()));
+        let bones = Skeleton::of(&HashMap::from(names));
+        let of_arm = |body: &Body, y: f64| {
+            let field = Field::of(body, &bones, (FREE_FROM, FREE_AT));
+            let skin = body.skin_at(&field, &[-0.032, y, 0.0], &[0.5, 0.5, 0.0, 0.0, 0.0]);
+            skin.get(&2).copied().unwrap_or(0.0)
+        };
+        let (shirt, jacket) = (-0.003, -0.009);
+        assert!(of_arm(&shift.to, jacket) - of_arm(&shift.to, shirt) > 0.9);
+        let lead = shift.lead_in_their_skin();
+        assert!(of_arm(lead, shirt) < 0.01 && of_arm(lead, jacket) < 0.01);
     }
 
     #[test]

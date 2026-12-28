@@ -216,6 +216,7 @@ impl OtherTorso {
             to_surface,
             drawn: None,
             trunk: None,
+            their_skin: OnceLock::new(),
         };
         if let Some(close) = close {
             by = by.drawn_as(close);

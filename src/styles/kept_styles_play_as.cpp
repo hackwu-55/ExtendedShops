@@ -499,6 +499,15 @@ void write_size(EntityHandle ped, float size, const Played& p)
              height, p.name.c_str());
 }
 
+// The lead that has its own height for the length of a scene (play_as_hold_own_height), 0: none. Whatever writes the
+// height of the played lead asks here: a dressing in the middle of the scene put the character's back (2026-12-28).
+uint32_t g_own_height_model = 0;
+
+const float& height_now(EntityHandle ped, const Played& p)
+{
+    return g_own_height_model && played(g_own_height_model) == &p && ped == current_player_ped() ? p.own_size : p.size;
+}
+
 // The lead's own controls, and every control only the character set back at nothing: a body of the character has
 // controls the lead's own does not list (Cal: 188 against Jason's 175), and they kept Cal's values after the way back
 // (2026-12-19: Jason's cap stayed bigger).
@@ -597,7 +606,7 @@ void settle_look(EntityHandle ped, uint32_t model)
             : set_ped_body_controls(ped, controls_over_others(p.controls, moved_controls(model), p.own_controls));
     log("play as: %d of %zu body controls of %s written to the lead", written, p.controls.size(), p.name.c_str());
     if (p.has_size)
-        write_size(ped, p.size, p);
+        write_size(ped, height_now(ped, p), p);
     if (p.fit_body && !p.tried_on) // whoever is only looked at gets the copies there are, no run of the converter
         copies_fit_clothes_for_body(ped, p.fit_body, p.name);
 }
@@ -1499,10 +1508,11 @@ PlayAsHeights play_as_heights(uint32_t model)
     return {1.0f + p->size, 1.0f + p->own_size, true};
 }
 
-void play_as_write_height(EntityHandle ped, uint32_t model, float factor)
+void play_as_hold_own_height(EntityHandle ped, uint32_t model, bool hold)
 {
-    if (const Played* p = played(model))
-        write_size(ped, factor - 1.0f, *p);
+    g_own_height_model = hold ? model : 0;
+    if (ped.valid() && play_as_heights(model).known)
+        write_size(ped, height_now(ped, *played(model)), *played(model));
 }
 
 bool play_as_body_is_on(uint32_t model)
@@ -1577,6 +1587,7 @@ void write_height_at_spawn(EntityHandle ped, uint32_t model, bool loading)
     static bool owed = true;
     if (loading) {
         owed = true;
+        g_own_height_model = 0; // the scene is gone with the world
         return;
     }
     if (!owed || !ped.valid() || !is_lead_model(model))
@@ -1615,7 +1626,7 @@ size_t write_height_quietly(EntityHandle ped, const Played& p)
         return 0;
     const std::vector<float*> places = size_places(ped);
     for (float* at : places)
-        write_game_memory(at, &p.size, 4);
+        write_game_memory(at, &height_now(ped, p), 4);
     return places.size();
 }
 
