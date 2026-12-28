@@ -1319,6 +1319,9 @@ void start_update_check()
         static_cast<int>(GetPrivateProfileIntW(L"ExtendedShops", L"update_check_minutes", 30, g_ini.c_str())), 0, 1440);
     const bool download = GetPrivateProfileIntW(L"ExtendedShops", L"auto_update", 0, g_ini.c_str()) != 0;
     set_update_test_source();
+    wchar_t skipped[64] = {};
+    GetPrivateProfileStringW(L"ExtendedShops", L"skipped_version", L"", skipped, 64, g_ini.c_str());
+    extshops::auto_update_skip(extshops::narrow(skipped));
     extshops::auto_update_configure(g_dir, kVersion, download, runs_from_hot_copy());
     if (GetPrivateProfileIntW(L"ExtendedShops", L"check_updates", 1, g_ini.c_str()) != 0 || download)
         extshops::update_check_start(kVersion, &log_update);

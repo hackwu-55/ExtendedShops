@@ -996,14 +996,8 @@ extern std::vector<uint32_t> g_kit_back;
 // and R3 itself once a combo button joined it (L3 + R3 together always reach the game); while random mode is on, pad_new and pad_loop (D-pad right / left). pad_hold + pad_toggle (D-pad up)
 // switches random mode on or off (the loop stays as it is: off unless switched on with pad_loop).
 
-using RawStateFn = DWORD(WINAPI*)(DWORD, void*);
 using SetMaskFn = void(WINAPI*)(uint16_t);
 using GetMaskFn = uint32_t(__cdecl*)(void);
-struct PadState {
-    DWORD packet;
-    WORD buttons;
-    BYTE rest[10];
-};
 // The controller thread of the random look (and the purchase guard's keys): stopped and waited for at the unload.
 void pad_thread_stop();
 extern std::atomic<uint32_t> g_camera_pad;

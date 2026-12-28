@@ -77,6 +77,10 @@ entry of their own: what they change waits under [Unreleased] for the next relea
 
 ### Updates and Setup
 
+- <details><summary>The update window has a button "Skip this version"</summary>
+  <sub><i>It then opens again only when a newer version is released. The window also says where to turn it off:
+  Settings > Updates > New versions.</i></sub>
+  </details>
 - The Setup shows Vodka Continued as tested
 
 ### Bug Fixes
@@ -89,6 +93,9 @@ entry of their own: what they change waits under [Unreleased] for the next relea
 - **Mod menu**
   - <details><summary>Fixed the menu opening unseen behind the game on Linux (Wine, Proton)</summary>
     <sub><i>It took keys and buttons, but the fullscreen game covered it.</i></sub>
+    </details>
+  - <details><summary>Fixed the menu and Random look not responding to a controller that is not the first one</summary>
+    <sub><i>For example with a second or virtual controller connected. Any connected controller works now.</i></sub>
     </details>
 - **Shops**
   - <details><summary>Fixed the color and variant key doing nothing when the game showed another key than V</summary>

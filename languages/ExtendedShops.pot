@@ -1448,6 +1448,10 @@ msgid "The update is installed when you close the game. The Setup waits in the b
 msgstr ""
 
 #: src/plugin/plugin_menu.cpp
+msgid "To turn this window off: Settings > Updates > New versions."
+msgstr ""
+
+#: src/plugin/plugin_menu.cpp
 msgid "Downloading"
 msgstr ""
 
@@ -1520,6 +1524,14 @@ msgid "Closes this window. If you do not start the update, the window appears ag
 msgstr ""
 
 #: src/plugin/plugin_menu.cpp
+msgid "Skip this version"
+msgstr ""
+
+#: src/plugin/plugin_menu.cpp
+msgid "Closes this window. It appears again when a newer version than this one is available. Until then, the page Settings still offers this version."
+msgstr ""
+
+#: src/plugin/plugin_menu.cpp
 msgid "Tell me"
 msgstr ""
 
@@ -1536,7 +1548,7 @@ msgid "New versions"
 msgstr ""
 
 #: src/plugin/plugin_menu.cpp
-msgid "Tell me: checks GitHub at game start and shows a message if a newer version is available. Download: also downloads and checks its Setup. Updates are only installed after you confirm. Off: does not check."
+msgid "Tell me: checks GitHub at game start and opens a window if a newer version is available. Download: also downloads and checks its Setup. Updates are only installed after you confirm. Off: does not check and opens no window."
 msgstr ""
 
 #: src/plugin/plugin_menu.cpp

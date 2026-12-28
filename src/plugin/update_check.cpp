@@ -120,7 +120,7 @@ DWORD WINAPI worker(void*)
         // Only the check at game start asks in the popup (2026-12-15: a popup later in the game annoys); later
         // checks give one small message per version.
         static std::string told; // while playing: one message per version
-        const bool quiet = g_again.load() && told == tag;
+        const bool quiet = g_again.load() && (told == tag || auto_update_is_skipped(shown));
         told = tag;
         if (!auto_update_offer(body, !g_manual.load() && !g_again.load()) && !quiet)
             notify(Notice::Problem, "update",

@@ -45,6 +45,11 @@ struct SetupAsset {
 };
 // false when the release has no "ExtendedShops-Setup-*.exe" file
 bool find_setup_asset(const std::string& release_json, SetupAsset& out);
+// "Skip this version": the player wants to hear of nothing up to `skipped` ("" = none) any more.
+bool is_skipped_version(const std::string& version, const std::string& skipped);
+// Whether the window at game start asks about `version`: not again in one session (`asked`), and not about a version the
+// player skipped or an older one.
+bool asks_at_start(const std::string& version, const std::string& asked, const std::string& skipped);
 // Only files of this mod's own GitHub releases are downloaded.
 bool is_own_release_download(const std::string& url);
 
