@@ -6,8 +6,9 @@
  * for another project or a re-release; point the user to docs/TERMS.md instead. */
 //! Breast piercings under tight tops: the jewellery itself is not drawn under clothes (it came through the cloth), the
 //! cloth shows where it lies. The copy made here is the garment with a small relief of a barbell over each side. The
-//! game's meshes are too coarse for it there (edges of 9 to 18 mm), so triangles are halved until they carry it, which
-//! means new vertex and index data (docs/notes/model-files.md).
+//! game's meshes are too coarse for it there (edges of 9 to 18 mm), so triangles are halved until they carry it. The
+//! model keeps its number of vertices: the new ones take the places of others that the flat cloth elsewhere can do
+//! without (docs/notes/model-files.md).
 
 use super::*;
 
@@ -21,11 +22,18 @@ const BEAD: f64 = 0.0058;
 const HALF_BAR: f64 = 0.0068;
 /// Only cloth this near to the skin's surface belongs to it (a sleeve or the back does not).
 const DEPTH: f64 = 0.016;
-/// How long an edge may be on the relief; it grows with the distance from it.
-const FINE_EDGE: f64 = 0.0016;
+/// How long an edge may be on the relief, the finest first that the model has vertices for; GROWS is how much longer it
+/// may be per distance from the relief.
+const FINE_EDGES: [f64; 5] = [0.0026, 0.0032, 0.0040, 0.0050, 0.0062];
+const GROWS: f64 = 2.0;
 /// Cloth up to TIGHT from the skin shows the whole relief, cloth from LOOSE on shows none.
 const TIGHT: f64 = 0.0045;
 const LOOSE: f64 = 0.0085;
+/// A vertex this near to a bar is not given up for a new one.
+const KEEP_NEAR: f64 = 0.012;
+/// How far the cloth may move where a vertex is given up, and how far its direction may turn there (a cosine).
+const MOST_MOVED: f64 = 0.0025;
+const MOST_TURNED: f64 = 0.9;
 /// What a meshlet holds at most.
 const MOST_IN_MESHLET: usize = 128;
 /// Data up to this size does not cross a multiple of it in the physical block.
@@ -146,7 +154,7 @@ struct Triangle {
 }
 
 /// The mesh of all streams of one detail level. Vertices of the same place share a `place` (a seam has several).
-#[derive(Default)]
+#[derive(Clone, Default)]
 struct Mesh {
     points: Vec<V3>,
     normals: Vec<V3>,
@@ -184,7 +192,11 @@ impl Mesh {
             .max_by(|a, b| a.1.total_cmp(&b.1))
             .unwrap()
     }
-    /// How far a triangle lies from a bar.
+    /// Whether a vertex belongs to cloth seen from outside; the lining behind it needs no relief.
+    fn faces_out(&self, v: usize, side: &Side) -> bool {
+        dot(&self.normals[v], &side.out) > 0.0
+    }
+    /// How far a triangle lies from a bar; far for a lining.
     fn from_bars(&self, t: &Triangle, sides: &[Side]) -> f64 {
         let [a, b, c] = self.corners(t);
         let middle = [0, 1, 2].map(|k| (a[k] + b[k] + c[k]) / 3.0);
@@ -199,6 +211,7 @@ impl Mesh {
         ];
         sides
             .iter()
+            .filter(|s| t.v.iter().all(|&v| self.faces_out(v, s)))
             .map(|s| {
                 let on = [-HALF_BAR, 0.0, HALF_BAR].iter().any(|&u| {
                     s.meets(&along(&s.middle, &s.along, u), &[a, b, c])
@@ -215,7 +228,7 @@ impl Mesh {
     }
     /// Halves triangles at their longest edges until those over the bars are fine enough. Both triangles of an edge are
     /// halved together, also across a seam: no gap opens.
-    fn refine(&mut self, sides: &[Side]) {
+    fn refine(&mut self, sides: &[Side], fine: f64) {
         for _ in 0..40 {
             let mut marked: HashSet<Edge> = HashSet::new();
             for t in &self.triangles {
@@ -224,7 +237,7 @@ impl Mesh {
                     continue;
                 }
                 let (k, long) = self.longest(t);
-                if long > 1.35 * (FINE_EDGE + 0.9 * (far - BEAD).max(0.0)) {
+                if long > 1.35 * (fine + GROWS * (far - BEAD).max(0.0)) {
                     marked.insert(self.edge(t, k));
                 }
             }
@@ -269,6 +282,154 @@ impl Mesh {
             }
         }
     }
+    /// The cheapest way to do without a place: the vertices there with those of the neighbour their triangles are drawn to
+    /// (on a seam each keeps to its side), and how far the cloth moves. None at a rim, where a seam would leave its line,
+    /// where a meshlet would reach a vertex it has not (its sphere is the game's) and where the cloth would fold.
+    fn without(&self, place: usize, around: &[Vec<usize>]) -> Option<(Vec<[usize; 2]>, f64)> {
+        let ring: Vec<&Triangle> = around[place].iter().map(|&t| &self.triangles[t]).collect();
+        let places = |t: &Triangle| t.v.map(|v| self.place[v]);
+        let own = |t: &Triangle| t.v.into_iter().find(|&v| self.place[v] == place).unwrap();
+        let mut times: HashMap<usize, usize> = HashMap::new();
+        for q in ring.iter().flat_map(|t| places(t)).filter(|&q| q != place) {
+            *times.entry(q).or_default() += 1;
+        }
+        if ring.is_empty() || times.values().any(|&n| n != 2) {
+            return None;
+        }
+        let of = |place: usize| -> HashSet<(usize, usize)> {
+            let one = |&t: &usize| (self.triangles[t].stream, self.triangles[t].meshlet);
+            around[place].iter().map(one).collect()
+        };
+        let meshlets = of(place);
+        let vertices: HashSet<usize> = ring.iter().map(|t| own(t)).collect();
+        let to = |q: usize| {
+            if !meshlets.is_subset(&of(q)) {
+                return None;
+            }
+            let beside: HashSet<usize> = around[q]
+                .iter()
+                .flat_map(|&t| places(&self.triangles[t]))
+                .filter(|w| *w != q && times.contains_key(w))
+                .collect();
+            if beside.len() != 2 {
+                return None;
+            }
+            let mut pairs: HashMap<usize, usize> = HashMap::new();
+            for t in ring.iter().filter(|t| places(t).contains(&q)) {
+                let u = t.v.into_iter().find(|&u| self.place[u] == q).unwrap();
+                if *pairs.entry(own(t)).or_insert(u) != u {
+                    return None;
+                }
+            }
+            if pairs.len() != vertices.len() {
+                return None;
+            }
+            let mut moved = 0.0f64;
+            for t in ring.iter().filter(|t| !places(t).contains(&q)) {
+                let was = self.corners(t);
+                let now =
+                    t.v.map(|w| self.points[pairs.get(&w).copied().unwrap_or(w)]);
+                let [n, m] = [&was, &now].map(|[a, b, c]| cross(&sub(b, a), &sub(c, a)));
+                let long = (0..3)
+                    .map(|k| length(&sub(&now[k], &now[(k + 1) % 3])))
+                    .fold(0.0, f64::max);
+                if length(&m) < 0.15 * long * long || dot(&unit(&n), &unit(&m)) < MOST_TURNED {
+                    return None;
+                }
+                let v = &self.points[own(t)];
+                moved = moved.max(dot(&unit(&m), &sub(v, &now[0])).abs());
+            }
+            let mut pairs: Vec<[usize; 2]> = pairs.into_iter().map(|(v, u)| [v, u]).collect();
+            pairs.sort_unstable();
+            Some((pairs, moved))
+        };
+        let mut near: Vec<usize> = times.keys().copied().collect();
+        near.sort_unstable();
+        near.into_iter()
+            .filter_map(to)
+            .min_by(|a, b| a.1.total_cmp(&b.1))
+    }
+    /// Gives up the game's vertices (those before `games`) where the cloth changes least, until each stream has as many
+    /// as `many` says. Returns them by stream; None when too many are needed.
+    fn give_up(&mut self, many: &[usize], games: usize, sides: &[Side]) -> Option<Vec<Vec<usize>>> {
+        let mut given = vec![Vec::new(); many.len()];
+        let mut moved = vec![0.0; self.places.len()];
+        let mut bound = vec![false; self.places.len()]; // new ones, and what lies near a bar
+        for v in 0..self.points.len() {
+            let near = |s: &Side| s.from_bar(&self.points[v]) < KEEP_NEAR;
+            bound[self.place[v]] |=
+                v >= games || sides.iter().any(|s| self.faces_out(v, s) && near(s));
+        }
+        while (0..many.len()).any(|i| given[i].len() < many[i]) {
+            let mut around = vec![Vec::new(); self.places.len()];
+            for (i, t) in self.triangles.iter().enumerate() {
+                for v in t.v {
+                    around[self.place[v]].push(i);
+                }
+            }
+            let lacks = |place: usize, given: &[Vec<usize>]| {
+                let stream = |&t: &usize| self.triangles[t].stream;
+                around[place]
+                    .iter()
+                    .map(stream)
+                    .all(|i| given[i].len() < many[i])
+            };
+            let mut ways: Vec<(f64, usize, Vec<[usize; 2]>)> = (0..self.places.len())
+                .filter(|&p| !bound[p] && lacks(p, &given))
+                .filter_map(|p| {
+                    let (pairs, by) = self.without(p, &around)?;
+                    Some((by + moved[p], p, pairs))
+                })
+                .filter(|w| w.0 < MOST_MOVED)
+                .collect();
+            if ways.is_empty() {
+                return None;
+            }
+            ways.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
+            // the cheapest quarter, none beside another; the rest is looked at again
+            ways.truncate((ways.len() / 4).max(8));
+            let mut touched: HashSet<usize> = HashSet::new();
+            let mut gone = HashSet::new();
+            for (by, p, pairs) in ways {
+                let ring: HashSet<usize> = around[p]
+                    .iter()
+                    .flat_map(|&t| self.triangles[t].v)
+                    .map(|v| self.place[v])
+                    .collect();
+                let mut after = given.clone();
+                for [v, _] in &pairs {
+                    let t = around[p].iter().find(|&&t| self.triangles[t].v.contains(v));
+                    after[self.triangles[*t.unwrap()].stream].push(*v);
+                }
+                let too_many = (0..many.len()).any(|i| after[i].len() > many[i]);
+                if too_many || !touched.is_disjoint(&ring) {
+                    continue;
+                }
+                given = after;
+                let new: HashMap<usize, usize> = pairs.iter().map(|&[v, u]| (v, u)).collect();
+                for &t in &around[p] {
+                    let now = self.triangles[t].v.map(|w| *new.get(&w).unwrap_or(&w));
+                    self.triangles[t].v = now;
+                    if (0..3).any(|k| now[k] == now[(k + 1) % 3]) {
+                        gone.insert(t);
+                    }
+                }
+                for &w in &ring {
+                    moved[w] = by.max(moved[w]);
+                }
+                touched.extend(ring);
+            }
+            if touched.is_empty() {
+                return None;
+            }
+            let mut i = 0;
+            self.triangles.retain(|_| {
+                i += 1;
+                !gone.contains(&(i - 1))
+            });
+        }
+        Some(given)
+    }
     /// The normals of the surface the triangles make, by place.
     fn surface_normals(&self) -> Vec<V3> {
         let mut sum = vec![[0.0; 3]; self.places.len()];
@@ -287,7 +448,7 @@ impl Mesh {
         for v in 0..self.points.len() {
             for s in sides {
                 let by = s.relief(&self.points[v]);
-                if by > 0.0 {
+                if by > 0.0 && self.faces_out(v, s) {
                     self.points[v] = along(&self.points[v], &s.out, by * height);
                 }
             }
@@ -363,11 +524,9 @@ fn slot_between(slot: usize, a: &[u8], b: &[u8]) -> Vec<u8> {
     }
 }
 
-/// Where a geometry's buffers are described: vertex buffer, its layout, the counts of what is drawn, index buffer
+/// Where a geometry's buffers are described: the layout of the vertices, the counts of what is drawn, index buffer
 /// (places in the file).
 struct Buffers {
-    geometry: usize,
-    vertices: usize,
     layout: usize,
     counts: usize,
     indices: usize,
@@ -378,27 +537,10 @@ fn buffers(d: &[u8], virt: usize, geometry: usize) -> Result<Buffers> {
     let g = 0x5000_0000 | geometry as u64;
     let (vb, drawn) = (r.q(g, 8)?, r.q(g, 0x40)?);
     Ok(Buffers {
-        geometry,
-        vertices: r.at(vb)?,
         layout: r.at(r.q(vb, 0x40)?)?,
         counts: r.at(drawn)? + 8,
         indices: r.at(r.q(drawn, 0)?)?,
     })
-}
-
-/// Where a geometry names what is in it: a hash of its content, the low byte 0 (all models looked at). Models with the
-/// same content have the same one.
-const CONTENT: usize = 0x30;
-
-/// The name of the geometry's new content. The polo with the relief had kept the name of the game's: the places its new
-/// vertices take in what is moved for a frame lay on others, as if there were room for the game's number of vertices only
-/// (photo of 2026-12-28: torn were the new vertices and the first 350, for which the normals of 722 new ones have the size).
-fn content_name(before: u64, vertices: &[u8], indices: &[u8]) -> u64 {
-    let mut h = 0xCBF2_9CE4_8422_2325u64 ^ before;
-    for b in vertices.iter().chain(indices) {
-        h = (h ^ *b as u64).wrapping_mul(0x0000_0100_0000_01B3);
-    }
-    h & !0xFF
 }
 
 /// The counts the geometry names beside its index data: meshlets, triangles, and the vertex list's length above 8 other
@@ -411,52 +553,38 @@ fn counts_of(indices: &[u8], before: u32) -> [u32; 2] {
     ]
 }
 
-/// The vertex data of a stream with new vertices, each between two before it (`parents`), and the normals `normals`.
-/// Positions and skins of the new ones are left to be written. `layout` gets the slots' new offsets.
-fn vertex_data(
-    d: &[u8],
+/// Writes the new vertices of a stream over those given up. `parents`: for every vertex, the game's first, the two it lies
+/// between; `taken`: the places the new ones take; `normals`: the normal at every place. Positions and skins are left.
+fn write_vertices(
+    d: &mut [u8],
     s: &Stream,
-    layout: &mut [u8],
+    layout: usize,
     parents: &[[usize; 2]],
+    taken: &[usize],
     normals: &[V3],
-) -> Result<Vec<u8>> {
-    let mut slots: Vec<(usize, usize, usize)> = (0..52)
-        .filter(|k| layout[0xD0 + k] != 0)
-        .map(|k| (k, u32_in(layout, 4 * k) as usize, layout[0xD0 + k] as usize))
-        .collect();
-    slots.sort_by_key(|x| x.1);
-    let start = slots[0].1;
-    ensure!(
-        slots[0].0 == 0 && start == 0x80,
-        "vertex data does not begin with positions"
-    );
-    let mut out = d[s.base..s.base + start].to_vec();
-    for &(slot, at, size) in &slots {
-        let to = out.len();
-        for word in 0..23 {
-            // the data names the place of each slot itself: its half above 8 bits of format
-            let w = u32_in(&out, 4 * word);
-            if w != 0 && 2 * (w >> 8) as usize == at {
-                put_u32(&mut out, 4 * word, w & 0xFF | (to as u32 / 2) << 8);
-            }
+) {
+    for slot in 1..52 {
+        let size = d[layout + 0xD0 + slot] as usize;
+        if size == 0 {
+            continue;
         }
-        put_u32(layout, 4 * slot, to as u32);
-        out.extend_from_slice(&d[s.base + at..s.base + at + size * s.n]);
-        for pair in &parents[s.n..] {
-            let [a, b] = pair.map(|p| {
-                let i = to + size * p;
-                out[i..i + size].to_vec()
-            });
-            out.extend(slot_between(slot, &a, &b));
+        let at = s.base + u32_in(d, layout + 4 * slot) as usize;
+        let mut all = d[at..at + size * s.n].to_vec();
+        for [a, b] in &parents[s.n..] {
+            let made = slot_between(slot, &all[size * a..][..size], &all[size * b..][..size]);
+            all.extend(made);
         }
-        if slot == 4 && size == 4 {
+        for (k, to) in taken.iter().enumerate() {
+            all.copy_within(size * (s.n + k)..size * (s.n + k + 1), size * to);
+        }
+        if slot == 4 {
             for (i, normal) in normals.iter().enumerate() {
-                let w = u32_in(&out, to + 4 * i);
-                put_u32(&mut out, to + 4 * i, with_normal(w, normal));
+                let w = u32_in(&all, 4 * i);
+                put_u32(&mut all, 4 * i, with_normal(w, normal));
             }
         }
+        d[at..at + size * s.n].copy_from_slice(&all[..size * s.n]);
     }
-    Ok(out)
 }
 
 /// Splits what a meshlet has become into meshlets of the size the game draws: each the vertices it uses and its
@@ -630,6 +758,64 @@ fn skin_between(a: &[(usize, u8)], b: &[(usize, u8)], most: usize) -> Vec<(usize
         .collect()
 }
 
+/// A mesh fine enough for the relief, with as many vertices in each stream as the game's.
+struct Refined {
+    mesh: Mesh,
+    /// The mesh's vertices of each stream, in its order; and the stream and place of each vertex.
+    lists: Vec<Vec<usize>>,
+    number: Vec<(usize, usize)>,
+    /// For every vertex of a stream, the game's first, then the new ones, the two it lies between.
+    parents: Vec<Vec<[usize; 2]>>,
+    /// The places the new ones take.
+    taken: Vec<Vec<usize>>,
+}
+
+/// None where the flat cloth cannot give up as many vertices as the relief needs with edges of `fine`.
+fn refined(game: &Mesh, lists: &[Vec<usize>], sides: &[Side], fine: f64) -> Option<Refined> {
+    let mut mesh = game.clone();
+    let mut lists = lists.to_vec();
+    let games = mesh.points.len();
+    let counts: Vec<usize> = lists.iter().map(Vec::len).collect();
+    mesh.refine(sides, fine);
+    let mut number: Vec<(usize, usize)> = lists
+        .iter()
+        .enumerate()
+        .flat_map(|(i, l)| (0..l.len()).map(move |k| (i, k)))
+        .collect();
+    for v in games..mesh.points.len() {
+        let stream = number[mesh.parents[v][0]].0;
+        number.push((stream, lists[stream].len()));
+        lists[stream].push(v);
+    }
+    let of_list = |l: &Vec<usize>| {
+        let places = |&v: &usize| mesh.parents[v].map(|p| number[p].1);
+        l.iter().map(places).collect()
+    };
+    let parents = lists.iter().map(of_list).collect();
+    let new: Vec<Vec<usize>> = lists
+        .iter_mut()
+        .zip(&counts)
+        .map(|(list, &n)| list.split_off(n))
+        .collect();
+    let many: Vec<usize> = new.iter().map(Vec::len).collect();
+    let mut taken = Vec::new();
+    for (i, given) in mesh.give_up(&many, games, sides)?.iter().enumerate() {
+        let places: Vec<usize> = given.iter().map(|&v| number[v].1).collect();
+        for (&v, &place) in new[i].iter().zip(&places) {
+            number[v].1 = place;
+            lists[i][place] = v;
+        }
+        taken.push(places);
+    }
+    Some(Refined {
+        mesh,
+        lists,
+        number,
+        parents,
+        taken,
+    })
+}
+
 /// Lets a breast piercing show through a top. Returns the gap between skin and cloth and the height of the relief in
 /// metres; an error for a garment that does not lie on the skin there. What is farther away than the file's nearest
 /// detail level stays as it is: the relief cannot be seen from there.
@@ -671,30 +857,19 @@ pub fn press(d: &mut Vec<u8>, virt: usize) -> Result<(f64, f64)> {
         "it hangs {:.1} mm from the skin",
         gap * 1000.0
     );
-    let games = mesh.points.len();
-    mesh.refine(&sides);
+    let Refined {
+        mut mesh,
+        lists,
+        number,
+        parents,
+        taken,
+    } = FINE_EDGES
+        .iter()
+        .find_map(|&fine| refined(&mesh, &lists, &sides, fine))
+        .context("too few vertices for the relief")?;
     mesh.raise(&sides, height);
 
-    let mut number: Vec<(usize, usize)> = lists
-        .iter()
-        .enumerate()
-        .flat_map(|(i, l)| (0..l.len()).map(move |k| (i, k)))
-        .collect();
-    for v in games..mesh.points.len() {
-        let stream = number[mesh.parents[v][0]].0;
-        number.push((stream, lists[stream].len()));
-        lists[stream].push(v);
-    }
-    let parents: Vec<Vec<[usize; 2]>> = lists
-        .iter()
-        .map(|l| {
-            l.iter()
-                .map(|&v| mesh.parents[v].map(|p| number[p].1))
-                .collect()
-        })
-        .collect();
     let mut new = HashMap::new();
-    let mut sizes = Vec::new(); // of the new vertex data
     for (i, (s, b)) in streams.iter().enumerate() {
         let (at, size) = s.index.context("no index data")?;
         let mut made = vec![Vec::new(); meshlets[i].len()];
@@ -702,36 +877,28 @@ pub fn press(d: &mut Vec<u8>, virt: usize) -> Result<(f64, f64)> {
             made[t.meshlet].push(t.v.map(|v| number[v].1));
         }
         let indices = index_data(&d[at..at + size], &made, &meshlets[i])?;
-        let normals: Vec<V3> = lists[i].iter().map(|&v| mesh.normals[v]).collect();
-        let mut layout = d[b.layout..b.layout + 0xD0 + 52].to_vec();
-        let vertices = vertex_data(d, s, &mut layout, &parents[i], &normals)?;
-        d[b.layout..b.layout + layout.len()].copy_from_slice(&layout);
-        put_u32(d, b.vertices + 8, vertices.len() as u32 / 4);
         put_u32(d, b.indices + 8, indices.len() as u32 / 4);
         let counts = counts_of(&indices, u32_in(d, b.counts + 4));
         put_u32(d, b.counts, counts[0]);
         put_u32(d, b.counts + 4, counts[1]);
-        sizes.push(vertices.len());
-        new.insert(s.base - virt, vertices);
         new.insert(at - virt, indices);
+
+        let normals: Vec<V3> = lists[i].iter().map(|&v| mesh.normals[v]).collect();
+        write_vertices(d, s, b.layout, &parents[i], &taken[i], &normals);
+        let points: Vec<V3> = lists[i].iter().map(|&v| mesh.points[v]).collect();
+        s.place(d, &points);
+        let mut skins: Vec<_> = (0..s.n).map(|v| s.skin(d, v)).collect();
+        for [a, b] in &parents[i][s.n..] {
+            let skin = skin_between(&skins[*a], &skins[*b], 4 * s.pairs.len());
+            skins.push(skin);
+        }
+        for (k, to) in taken[i].iter().enumerate() {
+            s.write(d, *to, &skins[s.n + k]);
+        }
     }
     lay_out(d, virt, new)?;
     for (i, (s, _)) in nearest_level(d, virt)?.iter().enumerate() {
         ensure!(s.n == lists[i].len(), "the new data does not read back");
-        let points: Vec<V3> = lists[i].iter().map(|&v| mesh.points[v]).collect();
-        s.place(d, &points);
-        for (v, [a, b]) in parents[i].iter().enumerate().skip(streams[i].0.n) {
-            let skin = skin_between(&s.skin(d, *a), &s.skin(d, *b), 4 * s.pairs.len());
-            s.write(d, v, &skin);
-        }
-    }
-    for (i, (s, b)) in nearest_level(d, virt)?.iter().enumerate() {
-        let (at, size) = s.index.context("no index data")?;
-        let end = s.base + sizes[i];
-        let place = b.geometry + CONTENT;
-        let before = u64::from_le_bytes(d[place..place + 8].try_into().unwrap());
-        let name = content_name(before, &d[s.base..end], &d[at..at + size]);
-        d[place..place + 8].copy_from_slice(&name.to_le_bytes());
     }
     Ok((gap, height))
 }
@@ -768,7 +935,7 @@ mod tests {
         let mut mesh = sheet(side, 0.003);
         assert!((side.gap(&surface(&mesh)).unwrap() - 0.003).abs() < 1e-9);
         assert!(sides[1].gap(&surface(&mesh)).is_none());
-        mesh.refine(&sides);
+        mesh.refine(&sides, FINE_EDGES[0]);
         mesh.raise(&sides, HEIGHT);
         let highest = |u: f64| {
             let near = |p: &&V3| (side.seen(p)[0] - u).hypot(side.seen(p)[1]) < 0.002;
@@ -841,13 +1008,48 @@ mod tests {
     }
 
     #[test]
-    fn changed_content_has_a_name_of_its_own() {
-        let games = 0x5B25_528A_D100_9E00;
-        let name = content_name(games, &[1, 2, 3], &[4]);
-        assert_ne!(name, games);
-        assert_eq!(name & 0xFF, 0);
-        assert_eq!(name, content_name(games, &[1, 2, 3], &[4])); // the same file each time
-        assert_ne!(name, content_name(games, &[1, 2, 3], &[5]));
+    fn new_vertices_take_the_places_of_others() {
+        // a sheet of 41 by 41 vertices over one side, 10 mm apart
+        let sides = Side::both();
+        let side = &sides[0];
+        let mut mesh = Mesh::default();
+        let at = |i: usize, j: usize| 41 * i + j;
+        for (i, j) in (0..41).flat_map(|i| (0..41).map(move |j| (i, j))) {
+            let [a, b] = [i, j].map(|x| (x as f64 - 20.0) * 0.01);
+            let p = along(&along(&side.middle, &side.along, a), &side.across, b);
+            mesh.add(p, side.out, None);
+        }
+        for (i, j) in (0..40).flat_map(|i| (0..40).map(move |j| (i, j))) {
+            for v in [
+                [at(i, j), at(i + 1, j), at(i + 1, j + 1)],
+                [at(i, j), at(i + 1, j + 1), at(i, j + 1)],
+            ] {
+                mesh.triangles.push(Triangle {
+                    v,
+                    stream: 0,
+                    meshlet: 0,
+                });
+            }
+        }
+        let area = |m: &Mesh| -> f64 {
+            surface(m)
+                .iter()
+                .map(|[a, b, c]| dot(&cross(&sub(b, a), &sub(c, a)), &side.out))
+                .sum()
+        };
+        let (games, triangles, before) = (mesh.points.len(), mesh.triangles.len(), area(&mesh));
+        mesh.refine(&sides[..1], FINE_EDGES[0]);
+        let new = mesh.points.len() - games;
+        assert!(new > 50, "{new}");
+        let given = mesh.give_up(&[new], games, &sides[..1]).unwrap().remove(0);
+        assert_eq!(given.len(), new);
+        assert_eq!(mesh.triangles.len(), triangles);
+        assert!((area(&mesh) - before).abs() < 1e-9); // no hole, no fold
+        let used: HashSet<usize> = mesh.triangles.iter().flat_map(|t| t.v).collect();
+        assert!(given.iter().all(|v| !used.contains(v)));
+        assert!(given
+            .iter()
+            .all(|&v| side.from_bar(&mesh.points[v]) > KEEP_NEAR));
     }
 
     #[test]

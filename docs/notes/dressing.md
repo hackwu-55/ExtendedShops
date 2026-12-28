@@ -776,9 +776,10 @@ the lead stands in it after a load, it is the look put back. Whether sleepwear i
   without a model was worse: the game stood still inside that call and ended itself 30 s later (dev.4406, three of three
   starts; the last lookup before was the covered name). So the record keeps the model, and its part hides every piece
   (`fit/body_piercings.cpp`).
-- A tight top of Lucia shows them as a relief: esconvert 1328 (body fit 18) makes a second copy of it, as body `pr1`, or
-  `pr2` where the top is drawn on the body's skin (`fr1`). Measured on 1261 garment models: all bras, bikinis and
-  swimsuits get one, cloth more than 8.5 mm from the skin gets none. Under a hoodie or closed jacket all stays smooth.
+- A tight top of Lucia shows them as a relief: esconvert 1329 (body fit 19) makes a second copy of it, as body `pr1`, or
+  `pr2` where the top is drawn on the body's skin (`fr1`). Cloth more than 8.5 mm from the skin gets none, nor
+  does a model whose flat cloth cannot give up enough vertices.
+  Under a hoodie or closed jacket all stays smooth.
 
 ## Showing a character at once (Play as rows, 2026-12-28)
 - A hidden ped of a character is there 0.1 to 0.45 s after it is asked for, and its kits, body controls and height are
