@@ -266,14 +266,14 @@ before that build.
   keys is paired by it (`twins_of`). Trunk, hips and thighs are up to 13 cm apart, hands and feet are the same. Measured on
   21 garments (far models, rest pose): 50 to 99 % of the vertices lay inside the body, fitted mostly under 3 %; the
   man's backpack `bagstrapbackpack_mr1_000` keeps 15 %. The female base head has no `cau` in its name.
-- Cloth that spans a fold of the body (2026-12-28, not tried in the game yet): a vertex moves with the skin nearest to
+- Cloth that spans a fold of the body (2026-12-28, tried in the game): a vertex moves with the skin nearest to
   it, in a fold that is the fold itself. On `fo1` a T-shirt stood 187 mm in front of the middle at the breast, 169 in the
   fold and 203 on the belly; the game's own `tshirtscoop_fo1_000` runs 190, 191, 200. esconvert 1324 (body fit 14,
   `reskin/drape.rs`) fills every dip a garment did not have on the lead, seen strip by strip in upright cuts through the
   trunk: 188, 188, 201. Tight cloth, sleeves, the back and a garment's lower edge keep their place. On `fb1` and `mb1` it
   is 2 to 9 mm, on `mo1` next to nothing. Read from the triangles, not the vertices: the far models are too coarse.
   On `fr1` nothing is moved: there jackets lie up to 9 mm nearer under a bigger breast than with the game's own bones.
-- Layers over a fold (2026-12-28, not tried in the game yet): a garment took its skin on the big body. In the armpit of
+- Layers over a fold (2026-12-28, tried in the game: shirt under a blazer, jeans, tight tops; not while crouching): a garment took its skin on the big body. In the armpit of
   `fo1` arm and breast touch, so a T-shirt hung on the arm and the blazer over it on the breast, and the swinging arm
   brought the shirt out through the blazer: shirt and blazer differed by up to 63 % of their weights there (90 %
   limit), on the lead by 21. esconvert 1339 (body fit 26) gives a garment its skin before it is moved, on the lead's body
