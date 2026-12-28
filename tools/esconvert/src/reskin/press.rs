@@ -722,7 +722,7 @@ fn lay_out(d: &mut Vec<u8>, virt: usize, mut new: HashMap<usize, Vec<u8>>) -> Re
     let pointer = |at: usize| u64::from_le_bytes(d[at..at + 8].try_into().unwrap());
     let sites: Vec<(usize, usize)> = (0..virt / 8)
         .map(|k| (8 * k, pointer(8 * k)))
-        .filter(|(_, p)| p >> 28 == 6 && ((p & 0xFFF_FFFF) as usize) < phys.len())
+        .filter(|(_, p)| p >> 28 == 6 && p % 16 == 0 && ((p & 0xFFF_FFFF) as usize) < phys.len())
         .map(|(at, p)| (at, (p & 0xFFF_FFFF) as usize))
         .collect();
     let mut starts: Vec<usize> = sites.iter().map(|x| x.1).collect();
@@ -731,6 +731,7 @@ fn lay_out(d: &mut Vec<u8>, virt: usize, mut new: HashMap<usize, Vec<u8>>) -> Re
     ensure!(new.keys().all(|k| starts.contains(k)), "data nothing names");
     let mut out: Vec<u8> = Vec::new();
     let mut moved = HashMap::new();
+    let mut ends = Vec::new(); // where each piece of data lies
     for (i, &from) in starts.iter().enumerate() {
         let end = starts.get(i + 1).copied().unwrap_or(phys.len());
         let data = new
@@ -743,9 +744,16 @@ fn lay_out(d: &mut Vec<u8>, virt: usize, mut new: HashMap<usize, Vec<u8>>) -> Re
         }
         out.resize(to, 0);
         out.extend(data);
+        ends.push((to, out.len()));
         moved.insert(from, to);
     }
     out.resize(out.len().next_multiple_of(16), 0);
+    // Nothing in the game's files lies across the border between the whole pages and the rest: they are filled up to whole
+    // pages then, as they are read into two places.
+    let rest = out.len() / PHYSICAL_PAGE * PHYSICAL_PAGE;
+    if ends.iter().any(|&(from, to)| from < rest && rest < to) {
+        out.resize(out.len().next_multiple_of(PHYSICAL_PAGE), 0);
+    }
     for (at, from) in sites {
         d[at..at + 8].copy_from_slice(&(0x6000_0000 | moved[&from] as u64).to_le_bytes());
     }
@@ -1091,5 +1099,19 @@ mod tests {
         assert_eq!(d[0x28..0x30], 0x6001_0000u64.to_le_bytes());
         assert_eq!(d[virt + PHYSICAL_PAGE..], [7u8; 0x80]);
         assert_eq!(d[0x19], 2); // a whole page and a rest
+    }
+
+    #[test]
+    fn no_data_lies_across_whole_pages_and_the_rest() {
+        let virt = 0x40;
+        let mut d = vec![0u8; virt + 0x80];
+        d[8..16].copy_from_slice(&0x5000_0010u64.to_le_bytes());
+        d[0x18..0x1A].copy_from_slice(&[1, 1]);
+        d[0x20..0x28].copy_from_slice(&0x6000_0000u64.to_le_bytes());
+        // a page and a half: filled up to two whole pages
+        let long = vec![1u8; PHYSICAL_PAGE * 3 / 2];
+        lay_out(&mut d, virt, HashMap::from([(0, long)])).unwrap();
+        assert_eq!(d.len() - virt, 2 * PHYSICAL_PAGE);
+        assert_eq!(d[0x19], 1);
     }
 }

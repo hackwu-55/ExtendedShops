@@ -776,7 +776,7 @@ the lead stands in it after a load, it is the look put back. Whether sleepwear i
   without a model was worse: the game stood still inside that call and ended itself 30 s later (dev.4406, three of three
   starts; the last lookup before was the covered name). So the record keeps the model, and its part hides every piece
   (`fit/body_piercings.cpp`).
-- A tight top of Lucia shows them as a relief: esconvert 1330 (body fit 20) makes a second copy of it, as body `pr1`, or
+- A tight top of Lucia shows them as a relief: esconvert 1331 (body fit 21) makes a second copy of it, as body `pr1`, or
   `pr2` where the top is drawn on the body's skin (`fr1`). A bra gets one up to 8.5 mm from the skin, a
   top up to 4.6 mm, and none when it hangs loose at the waist (more than 16 mm): the slim polo stays smooth.
   Under a hoodie or closed jacket all stays smooth.

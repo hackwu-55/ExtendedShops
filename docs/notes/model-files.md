@@ -31,6 +31,9 @@ Part of the [modding notes](../modding-notes.md). Read off the game's garment mo
   in the frame of slot 4. Read off 6800 pairs of vertices on a seam with the same normal and another tangent: turned by
   the angle between the tangents they agree to 0.97.
 - **Growing.** The block map's byte +9 says how the physical pages are split: whole 64 KB pages, then the rest. Data up to
-  64 KB does not cross a page border.
+  64 KB does not cross a page border. Nothing lies across the border between the whole pages and the
+  rest either (0 of 35 of the game's files): the game fills such a file up to whole pages.
+  It reads the two into places of their own: a grown crop top whose vertices lay across the border stopped the game as it
+  was drawn ("streamed resource map ... has a pointer ... outside its map", dev.4411, 2026-12-28; 5 of 21 copies).
 - **Hidden skin.** A garment's list of hidden zones counts from 0, the zone byte of the body's vertices from 1: a list's
   bit is one lower than the byte.
