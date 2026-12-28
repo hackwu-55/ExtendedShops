@@ -766,6 +766,18 @@ void leave_out_what_tied_hair_hides(uint32_t model, std::vector<uint32_t>& kits,
 }
 } // namespace
 
+std::vector<uint32_t> own_face_look_lacks(uint32_t model, std::vector<uint32_t> look)
+{
+    if (!is_lead_model(model))
+        return {};
+    for (size_t i = 0, count = look.size(); i < count; ++i)
+        if (const ShopItemKind* kind = shop_item_kind(look[i]); kind && kind->kind == PriceKind::MakeUp) {
+            const std::vector<uint32_t> kits = kits_of_item(look[i]);
+            look.insert(look.end(), kits.begin(), kits.end());
+        }
+    return own_face_lacking(look, style_face_parts(look) | played_character_face_parts(model), is_jason_model(model));
+}
+
 size_t leave_base_face_kits_out(uint32_t coll, uint8_t face)
 {
     size_t out = 0;
