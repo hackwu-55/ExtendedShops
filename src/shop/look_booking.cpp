@@ -112,6 +112,19 @@ size_t leave_removed_styles_out(BookingPlan& plan, const std::vector<uint32_t>& 
     return plan.no_items.size() - before;
 }
 
+size_t leave_stand_in_hair_out(BookingPlan& plan, const std::vector<uint32_t>& look_hair,
+                               const std::vector<uint32_t>& owned_hair, const std::vector<uint32_t>& bought)
+{
+    const auto among = [](const std::vector<uint32_t>& kits) {
+        return [&kits](uint32_t kit) { return std::find(kits.begin(), kits.end(), kit) != kits.end(); };
+    };
+    if (std::none_of(owned_hair.begin(), owned_hair.end(), among(bought)) ||
+        std::any_of(look_hair.begin(), look_hair.end(), among(owned_hair)))
+        return 0;
+    plan.no_items.insert(plan.no_items.end(), look_hair.begin(), look_hair.end());
+    return look_hair.size();
+}
+
 std::vector<uint32_t> bought_styles_drawn(const std::vector<uint32_t>& look, const std::vector<uint32_t>& bought,
                                           int rig, bool (*is_own_kit_for)(uint32_t kit, uint32_t game_kit, int rig))
 {
@@ -155,9 +168,11 @@ void note_load_dresses(const std::vector<uint32_t>& kits)
     g_load_dresses_until.store(GetTickCount64() + kLongestLoadMs, std::memory_order_relaxed);
 }
 
+bool a_load_dresses() { return GetTickCount64() < g_load_dresses_until.load(std::memory_order_relaxed); }
+
 void note_load_over()
 {
-    if (GetTickCount64() < g_load_dresses_until.load(std::memory_order_relaxed))
+    if (a_load_dresses())
         g_load_dresses_until.store(GetTickCount64() + kAfterLoadMs, std::memory_order_relaxed);
 }
 

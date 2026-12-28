@@ -1111,6 +1111,7 @@ void kept_styles_tick(const vise::Host& host, double dt)
     mark_bought_makeup_or_nails_worn(ped, model);
     mark_picked_garment_worn(model);
     tick_step("look: stored look, companion");
+    dev_log_stored_hair();
     store_look_refused_before();
     if (g_store_due && GetTickCount64() >= g_store_due && g_state == Dress::Idle && !shop_menu_open() &&
         !play_as_trying_on(model)) {

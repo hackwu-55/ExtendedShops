@@ -223,6 +223,8 @@ void clear_styles_the_shop_used_up(EntityHandle ped)
         if (const uint32_t stored = stored_outfit_of_lead(used_up_for))
             for (uint32_t kit : used)
                 remove_collection_item(stored, kit);
+        for (uint32_t kit : used)
+            take_out_of_stored_appearance(used_up_for, kit);
         g_dressing = was;
         return;
     }
@@ -242,6 +244,7 @@ void clear_styles_the_shop_used_up(EntityHandle ped)
             }
             if (stored)
                 remove_collection_item(stored, kit);
+            take_out_of_stored_appearance(model, kit);
             {
                 std::lock_guard<SafeMutex> g(g_preview_mutex);
                 g_previewed_ms.erase(kit);
@@ -1501,6 +1504,30 @@ void dev_log_what_player_wears(EntityHandle ped)
                 log("dev: wears:%s", line.substr(i, 162).c_str());
         }
     }
+}
+
+// Developer: the hairstyle in the lead's stored appearance, a line whenever it changes. Shops fill the lead's look from
+// it; it is not written while another mod's face is on (bald in a clothing store beside a swap mod, 2026-12-28).
+void dev_log_stored_hair()
+{
+    if (!g_options.developer || g_state != Dress::Idle || !outfit_calls_ready())
+        return;
+    static std::string last;
+    const uint32_t who = played_character();
+    const uint32_t coll = who ? stored_outfit_in(who, kAppearanceOutfit) : 0;
+    if (!coll)
+        return;
+    const std::vector<uint64_t> entries = entries_of_look(coll, true);
+    std::vector<uint32_t> hair;
+    for (const uint64_t entry : entries)
+        if (kit_category(kit_of_entry(entry)) == kHairKitCategory)
+            hair.push_back(static_cast<uint32_t>(entry));
+    char head[64];
+    std::snprintf(head, sizeof head, "character %08X, %zu entries, hair ", who, entries.size());
+    std::string now = head + keys_text(hair);
+    if (now != last)
+        log("dev: stored appearance of %s", now.c_str());
+    last = std::move(now);
 }
 
 // The shop's ped lost a style after the script put it back on: its look is loaded again, so that what is left
