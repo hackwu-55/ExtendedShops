@@ -167,6 +167,16 @@ Garments kept_off_by_whole_pieces(const Garments& coming, const Garments& on)
     return out;
 }
 
+Garments kept_off_by_swapped_look(const Garments& coming, const Garments& left_behind, const Garments& on)
+{
+    Garments out;
+    std::copy_if(coming.begin(), coming.end(), std::back_inserter(out), [&](uint32_t piece) {
+        return has(left_behind, piece) && !has(on, piece) &&
+               std::any_of(on.begin(), on.end(), [&](uint32_t kit) { return takes_the_place_of(kit, piece); });
+    });
+    return out;
+}
+
 Garments put_on_where_bare(const Garments& record, const Garments& still_missing, const Garments& on)
 {
     Garments out;

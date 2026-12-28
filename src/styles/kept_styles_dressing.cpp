@@ -575,20 +575,35 @@ bool styles_of_one_place(uint32_t a, uint32_t b)
            one.group != StyleGroup::Piercings && place_page(one) == place_page(other);
 }
 
-std::vector<uint64_t> appearance_worn(EntityHandle ped)
+// What the ped wears, under the game's names: its hair and make-up, or with `clothes` the whole look.
+std::vector<uint64_t> entries_worn(EntityHandle ped, bool clothes)
 {
     std::vector<uint64_t> worn;
     const uint32_t coll = request_outfit_collection();
     if (!coll)
         return worn;
     const bool was_dressing = g_dressing.exchange(true); // else the copy counts as a shop's preview
-    if (copy_appearance_to_collection(ped, coll))
-        worn = entries_of_look(coll, true);
+    if (clothes ? copy_ped_to_collection(ped, coll) : copy_appearance_to_collection(ped, coll))
+        worn = entries_of_look(coll, !clothes);
     g_dressing = was_dressing;
     release_outfit_collection(coll);
     for (uint64_t& entry : worn)
         entry = (entry & ~uint64_t(0xFFFFFFFFu)) | kit_of_entry(entry);
     return worn;
+}
+
+void change_stored_outfit(uint32_t character, uint32_t stored, const char* what, const StoredAppearanceChange& change)
+{
+    if (change.put_in.empty() && change.take_out.empty())
+        return;
+    const OwnOutfitCalls own;
+    for (const uint32_t kit : change.take_out)
+        remove_collection_item(stored, kit);
+    std::vector<uint32_t> put, refused;
+    for (const uint64_t entry : change.put_in)
+        (insert_collection_entry(stored, entry) ? put : refused).push_back(static_cast<uint32_t>(entry));
+    log("stored %s of character %08X: bought styles put in: %s; taken out for them: %s; refused: %s", what, character,
+        keys_text(put).c_str(), keys_text(change.take_out).c_str(), keys_text(refused).c_str());
 }
 
 void put_worn_styles_into_stored_appearance(EntityHandle ped, uint32_t model, uint32_t character)
@@ -608,18 +623,24 @@ void put_worn_styles_into_stored_appearance(EntityHandle ped, uint32_t model, ui
         return (std::find(kept.begin(), kept.end(), kit) != kept.end() && !is_put_on_over_appearance(kit)) ||
                (tied_back && is_hair_kit(kit));
     };
-    const StoredAppearanceChange change =
-        stored_appearance_change(appearance_worn(ped), in_it, is_kept, styles_of_one_place);
-    if (change.put_in.empty() && change.take_out.empty())
+    change_stored_outfit(character, stored, "appearance",
+                         stored_appearance_change(entries_worn(ped, false), in_it, is_kept, styles_of_one_place));
+}
+
+// A clothing store takes the clothes worn from the stored outfit. Not stored anew beside another mod's face, it kept the
+// top a bought one had taken the place of, and a necklace bought later brought that top back (Mandy's ReLove, 2026-12-28
+// 18:02:29). Only what the lead owns: the clothes of the other mod's character stay out of the save.
+void put_bought_clothes_into_stored_outfit(EntityHandle ped, uint32_t model, uint32_t character, uint32_t stored)
+{
+    const std::vector<uint64_t> in_it = entries_of_look(stored);
+    const uint32_t inventory = inventory_calls_ready() ? inventory_of_model(model) : 0;
+    if (in_it.empty() || !inventory)
         return;
-    const OwnOutfitCalls own;
-    for (const uint32_t kit : change.take_out)
-        remove_collection_item(stored, kit);
-    std::vector<uint32_t> put, refused;
-    for (const uint64_t entry : change.put_in)
-        (insert_collection_entry(stored, entry) ? put : refused).push_back(static_cast<uint32_t>(entry));
-    log("stored appearance of character %08X: bought styles put in: %s; taken out for them: %s; refused: %s", character,
-        keys_text(put).c_str(), keys_text(change.take_out).c_str(), keys_text(refused).c_str());
+    const auto is_bought = [&](uint32_t kit) {
+        return is_npc_garment(kit) && inventory_item_count(inventory, kit) > 0;
+    };
+    change_stored_outfit(character, stored, "outfit",
+                         stored_appearance_change(entries_worn(ped, true), in_it, is_bought, garments_share_a_place));
 }
 
 } // namespace
@@ -657,10 +678,11 @@ void store_players_look(EntityHandle ped, uint32_t model)
     // A face another mod gave the lead (Modmee) must not become the lead's stored look: that mod's way back to the
     // own face reads it from the game, and the save keeps it (12-17, Jason stuck in another face)
     if (const uint32_t head = worn_head_kit(ped); head && head != own_head_of(lead_of_model(model))) {
-        log("stored outfit: not written while the lead wears another face (head kit %08X), its bought styles alone go "
-            "into the stored appearance",
+        log("stored outfit: not written while the lead wears another face (head kit %08X), only its bought "
+            "styles and clothes go into it",
             head);
         put_worn_styles_into_stored_appearance(ped, model, who);
+        put_bought_clothes_into_stored_outfit(ped, model, who, stored);
         return;
     }
     const bool was_dressing = g_dressing.exchange(true);

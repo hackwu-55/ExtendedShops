@@ -17,6 +17,7 @@
 #include "fit/boot_layers.hpp"
 #include "fit/garment_ways.hpp"
 #include "fit/kit_part_models.hpp"
+#include "fit/kit_property.hpp"
 #include "fit/body_piercings.hpp"
 #include "fit/tied_state.hpp"
 #include "fit/tight_shirt_sleeves.hpp"
@@ -423,6 +424,13 @@ void all_worn_garments_come_back()
     CHECK(kept_off_by_whole_pieces({kCropShirt, kShorts}, {kKatsDress, kKatsSlip}).empty());
     CHECK(kept_off_by_whole_pieces({kCropShirt}, {default_shirt, default_pants}).empty());
     CHECK(kept_off_by_whole_pieces({kCropShirt}, {kKatsSlip}).empty());
+
+    // The lead became Mandy, who wears a top of her own: the one worn before stays off, one bought since does not
+    constexpr uint32_t kVickisTop = 0x040CF6C4, kMandysTop = 0x00F906AE, kMandysTrousers = 0xF7B47268;
+    CHECK(kept_off_by_swapped_look({kVickisTop, kBracelet}, {kVickisTop, kBracelet}, {kMandysTop, kMandysTrousers}) ==
+          Garments{kVickisTop});
+    CHECK(kept_off_by_swapped_look({kVickisTop}, {}, {kMandysTop}).empty());
+    CHECK(kept_off_by_swapped_look({kVickisTop}, {kVickisTop}, {kMandysTrousers}).empty()); // the slot is empty
 
     // Saved without a top, or without trousers and shoes: what the game puts there is not worn
     CHECK(put_on_where_bare({kShorts, kCowboyBoots}, {}, {default_shirt, kShorts, kCowboyBoots}) ==
@@ -5092,6 +5100,24 @@ void own_kits_of_clothes_leave_the_appearance()
     CHECK(extshops::own_kits_to_leave_appearance(Kits{}, game_kit_of, is_put_on).empty());
 }
 
+// A swap mod did not find its character's lipstick, lashes and brows under the names of the fitted copies (2026-12-28)
+void a_copy_of_the_appearance_names_the_games_kits()
+{
+    constexpr uint32_t kLashes = 0x8EE41E40, kOwnLashes = 0xFF32FDF7, kHead = 0xDA41B1AE;
+    constexpr uint32_t kCharacterHead = 0x22222222;
+    constexpr uint64_t kTag = 0x44E21C90ull << 32, kOtherTag = 0x1E2F0834ull << 32;
+    const auto game_kit_of = [](uint32_t kit) {
+        return kit == kOwnLashes ? kLashes : kit == kCharacterHead ? 0x144E6EE3u : kit == kLashes ? kLashes : 0u;
+    };
+    const auto draws_character = [](uint32_t kit) { return kit == kCharacterHead; };
+    using Entries = std::vector<uint64_t>;
+    const auto names = extshops::own_kits_to_name_as_the_game(
+        Entries{kTag | kHead, kOtherTag | kOwnLashes, kTag | kCharacterHead, kTag | kLashes}, game_kit_of,
+        draws_character);
+    CHECK(names.size() == 1);
+    CHECK(names.size() == 1 && names[0].own == (kOtherTag | kOwnLashes) && names[0].game == (kOtherTag | kLashes));
+}
+
 // Beside another mod's face the whole look is not stored; a clothing store then left the lead bald or tied her hair back
 // (2026-12-28).
 void bought_styles_go_into_the_stored_appearance()
@@ -5121,6 +5147,28 @@ void bought_styles_go_into_the_stored_appearance()
     // The other mod's hair and face stay out
     c = extshops::stored_appearance_change(Look{kTheirHead, kOtherHair}, Look{kOwnHead, kHair}, is_kept, one_place);
     CHECK(c.put_in.empty() && c.take_out.empty());
+    // The top bought last takes the place of the one before in the stored outfit, the necklace goes beside it
+    constexpr uint64_t kTop = kTag | 0x01B83DC3, kTopBefore = kTag | 0x028F536D, kNecklace = kTag | 0x061105FD;
+    const auto is_bought = [](uint32_t kit) { return kit == uint32_t(kTop) || kit == uint32_t(kNecklace); };
+    c = extshops::stored_appearance_change(Look{kTheirHead, kTop, kNecklace}, Look{kOwnHead, kTopBefore}, is_bought,
+                                           extshops::garments_share_a_place);
+    CHECK(c.take_out == std::vector<uint32_t>{uint32_t(kTopBefore)});
+    CHECK((c.put_in == Look{kTop, kNecklace}));
+}
+
+// Lucia's head kit 144E6EE3 names its head model only through the kit it is made from (2026-12-28)
+void a_kit_takes_a_property_from_its_base()
+{
+    const auto base_of = [](uint32_t kit) { return kit == 0x144E6EE3u ? 0x202CC73Fu : kit == 1u ? 1u : 0u; };
+    const auto own_value = [](uint32_t kit, uint32_t& value) {
+        if (kit != 0x202CC73Fu)
+            return false;
+        value = 0x1A0130E1u;
+        return true;
+    };
+    uint32_t model = 0;
+    CHECK(extshops::kit_or_base_property(0x144E6EE3u, own_value, base_of, model) && model == 0x1A0130E1u);
+    CHECK(!extshops::kit_or_base_property(1u, own_value, base_of, model)); // its own base: ends
 }
 
 // The game's make-up EA0CE93C took Lucia's brows out of her look, the NPC eyeshadow 063E4C97 in its place brings none
@@ -5619,7 +5667,9 @@ int main()
     looks_of_an_earlier_load_do_not_count_for_the_next_one();
     a_kit_taken_out_of_a_look_takes_its_copies_along();
     own_kits_of_clothes_leave_the_appearance();
+    a_copy_of_the_appearance_names_the_games_kits();
     bought_styles_go_into_the_stored_appearance();
+    a_kit_takes_a_property_from_its_base();
     a_look_never_lacks_brows_or_lashes();
     a_shops_look_leaves_the_clothes_on();
     own_face_and_toenails_stay_no_items();
