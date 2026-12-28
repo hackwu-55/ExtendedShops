@@ -111,7 +111,7 @@ void copies_hide_body_zones(const std::vector<int>& zones);
 // when the run ends. Game thread. False: nothing to fit, or another run is going (ask again at the next event).
 bool copies_fit_clothes_for_body(EntityHandle lead, int body, const std::string& name);
 // The same for garment kits the lead does not wear yet (a clothing rack's tiles while the lead plays as a character of
-// the big body): their kits must be in the kit store. Game thread.
+// the big body, or body 1 / 2: pieces made for the other lead): their kits must be in the kit store. Game thread.
 bool copies_fit_kits_for_body(const std::vector<uint32_t>& kits, int body, const std::string& name);
 // Whether a garment's model was never fitted to that body (nor tried): the next run makes a copy of it. Game thread.
 bool copies_kit_needs_fit(uint32_t kit, int body);
@@ -125,6 +125,11 @@ bool copies_take_body_copy_waited();
 // the player's look): the game keeps a kit's finished parts from look to look as long as its name stays the same.
 // How many. Game thread.
 size_t copies_ask_clothes_anew(uint32_t coll, int lead_rig, uint64_t ped_lo, uint64_t ped_hi);
+// The lead of `lead_rig` as themselves wears a piece made for the other lead that is drawn in the shape it has, though
+// its copy for this lead is there by now. Game thread.
+bool copies_lead_wears_unfitted(int lead_rig, uint64_t ped_lo, uint64_t ped_hi);
+// True once after a run fitted such pieces to a lead, or a look was built before their copies were ready. Any thread.
+bool copies_take_lead_fit_news();
 // Developer research (2026-12-22: a big body's feet stand bare and flat in heels after some dressings): the player's
 // body and clothes as drawn now, the name, the ped's list entry and the state of the copies. Goes once answered.
 void copies_tell_worn_kits();

@@ -44,6 +44,7 @@
 #include "styles/tattoo_places.hpp"
 #include "shop/garment_racks.hpp"
 #include "shop/npc_garments.hpp"
+#include "shop/other_lead_garments.hpp"
 #include "shop/saved_outfits.hpp"
 #include "styles/wheel_press.hpp"
 #include "shop/garment_prices.hpp"
@@ -52,6 +53,7 @@
 #include "generated/garment_groups.hpp"
 #include "generated/garment_racks.hpp"
 #include "generated/npc_garments.hpp"
+#include "generated/other_lead_garments.hpp"
 #include "generated/store_ranges.hpp"
 #include "generated/barber_styles.hpp"
 #include "generated/hair_bodies.hpp"
@@ -108,6 +110,7 @@
 #include "shop/own_kit_calls.hpp"
 #include "styles/load_settle.hpp"
 #include "styles/look_over_ped.hpp"
+#include "styles/redress_turns.hpp"
 #include "styles/worn_look.hpp"
 #include "generated/play_as_people.hpp"
 #include "generated/virtual_hair.hpp"
@@ -1139,6 +1142,111 @@ void garments_without_colour_are_drawn_in_another_way()
     colour.parts.push_back(part(kPlain, 0, -1, {1, 0, 0}));
     base.parts[1] = part(kOpen, 8, 10, {5, 6, 7});
     CHECK(way_with_colour({colour, base}, kPlain) == kPlain);
+}
+
+// Lucia's Rook 5 High (104F0B36) on Jason: a piece without parts, its cut with the model in three ways, and the
+// template with another shoe in every way. Booked the plain way it is still the piece that was bought (issue 406).
+void a_shoe_booked_the_plain_way_keeps_its_model()
+{
+    using namespace copies_parts;
+    constexpr uint32_t kPlain = 0x44E21C90u, kRack = 0x1E2F0834u;
+    constexpr uint64_t kShoe = 0x672D48A32B2817E6u, kTemplate = 0xC463F5D4F6DFCCE2u;
+    KitParts colour, cut, base;
+    for (const uint32_t way : {kRack, 0xC90F7944u, 0x3D26F8C9u}) {
+        WornPart made;
+        made.way = way;
+        made.model = kShoe;
+        made.material = {0x2E67967223889F9Du, 0x3B978DE47BF8601Fu, 0x248238BDBAE1FF8Cu};
+        cut.parts.push_back(made);
+    }
+    for (const uint32_t way : {kPlain, 0x209251C0u, kRack, 0x6FA34840u, 0xC90F7944u, 0x3D26F8C9u}) {
+        WornPart made;
+        made.way = way;
+        made.model = kTemplate;
+        made.hides = 10;
+        made.material = {0xD2288F458AC8C7E2u, 0x13B3A5B916AC7F30u, 0x8DC90D4805245ED9u};
+        base.parts.push_back(made);
+    }
+    const std::vector<KitParts> records = {colour, cut, base};
+    CHECK(worn_in_way(all_parts(records), kPlain).model == kTemplate);
+    CHECK(worn_in_way(all_parts(records), way_with_colour(records, kPlain)).model == kShoe);
+    CHECK(way_with_colour(records, kRack) == kRack);
+}
+
+// Lucia came back from playing as someone 55 s after the look before had asked: the word must not be lost (issue 406)
+void a_late_copy_gets_its_look_within_the_same_minute()
+{
+    RedressTurns turns;
+    uint64_t now = 1000000;
+    CHECK(!turns.is_due(now));
+    turns.note_word(now);
+    CHECK(!turns.is_due(now));
+    CHECK(turns.is_due(now += 1500));
+    turns.note_all_fitted();
+    CHECK(!turns.is_due(now += 1500));
+    turns.note_word(now += 52000);
+    CHECK(turns.is_due(now += 1500));
+    // A copy the game never takes: a word with every look, six looks a minute, the rest once the minute is over
+    int looks = 0;
+    const uint64_t from = now += 100000;
+    for (turns.note_word(now); now < from + 60000; now += 100)
+        if (turns.is_due(now)) {
+            turns.note_look(now);
+            turns.note_word(now);
+            ++looks;
+        }
+    CHECK(looks == 6);
+    CHECK(turns.is_due(now + 5000));
+}
+
+// A shirt of Jason's stays on in his wardrobe though the last store's rack was Lucia's
+void a_wardrobe_leaves_no_garment_out_for_the_last_stores_lead()
+{
+    constexpr uint32_t kFemaleStore = 0x9D28EA9Cu, kJasonsShirt = 0x2827BD5Cu;
+    CHECK(npc_garment_body(kJasonsShirt) == 2);
+    CHECK(is_garment_of_other_body_at(kJasonsShirt, kFemaleStore, false));
+    CHECK(!is_garment_of_other_body_at(kJasonsShirt, kFemaleStore, true));
+}
+
+void other_leads_garments_hang_at_the_right_racks()
+{
+    constexpr uint32_t kFemale = 0x9D28EA9Cu, kMale = 0x39C5D33Fu;
+    constexpr uint32_t kRook5High = 0x104F0B36u; // Lucia's
+    CHECK(other_lead_garment_body(kRook5High) == 1 && other_lead_garment_body(0x12345678u) == 0);
+    CHECK(is_made_for_other_lead(kRook5High, 2) && !is_made_for_other_lead(kRook5High, 1));
+    CHECK(!is_made_for_other_lead(kRook5High, 6)); // as a character: that body's own copies
+    CHECK(is_other_leads_at(kRook5High, kMale) && !is_other_leads_at(kRook5High, kFemale));
+
+    size_t on_no_rack = 0, not_sold = 0, sold_at_own_racks = 0, no_game_garment = 0;
+    std::unordered_set<uint32_t> offered[2];
+    for (const RackShelf& rack : kRackShelves)
+        for (uint32_t kit : other_lead_garments_for_rack(rack.female ? kFemale : kMale, rack.rack))
+            offered[rack.female ? 1 : 0].insert(kit);
+    set_garment_settings({true, true});
+    for (const OtherLeadGarment& g : kOtherLeadGarments) {
+        on_no_rack += offered[g.female ? 0 : 1].count(g.kit) ? 0 : 1;
+        not_sold += other_lead_garment_sold_here(g.kit, g.female ? kMale : kFemale) == 1 ? 0 : 1;
+        sold_at_own_racks += other_lead_garment_sold_here(g.kit, g.female ? kFemale : kMale) == -1 ? 0 : 1;
+        no_game_garment += is_game_garment(g.kit) && is_game_garment(g.like) ? 0 : 1;
+    }
+    CHECK(on_no_rack == 0 && not_sold == 0 && sold_at_own_racks == 0);
+    CHECK(no_game_garment == 0);
+
+    // With its own range a store sells the cuts it has for the other lead
+    set_garment_settings({true, false});
+    size_t rows_not_sold = 0;
+    for (const OtherLeadStock& s : kOtherLeadStock)
+        for (const OtherLeadGarment& g : kOtherLeadGarments)
+            if (g.cut == s.cut)
+                rows_not_sold += other_lead_garment_sold_here(g.kit, s.list) == 1 ? 0 : 1;
+    CHECK(rows_not_sold == 0);
+    CHECK(other_lead_garment_sold_here(kRook5High, kMale, 0, 0x0059FB7Fu) == 0);
+
+    set_other_lead_garments(false);
+    CHECK(other_lead_garment_sold_here(kRook5High, kMale) == 0);
+    CHECK(is_made_for_other_lead(kRook5High, 2)); // a bought one stays fitted
+    set_other_lead_garments(true);
+    set_garment_settings({true, true});
 }
 
 void npc_garments_follow_the_range_of_their_rack()
@@ -3670,7 +3778,12 @@ void wardrobe_groups_get_a_shelf_for_the_npc_garments()
     const Node& own = *shirts.children[2];
     CHECK(shirts.children[0] == &casual && shirts.children[1] == &hawaiian);
     CHECK(own.kind == 5 && own.flags == 6 && own.child_count == 0);
-    CHECK(own.list.count == garments && is_npc_garment(own.list.items[0].item) && own.list.items[0].fields[0] == 7);
+    // Lucia's jerseys that hang beside the Hawaiian shirt come after the garments; the racks get them when they open
+    const auto pairs = other_lead_wardrobe_pairs();
+    const auto jerseys = static_cast<size_t>(
+        std::count_if(pairs.begin(), pairs.end(), [](const OtherLeadShelfPair& g) { return g.like == kHawaiian; }));
+    CHECK(own.list.count == garments + jerseys && is_npc_garment(own.list.items[0].item) &&
+          own.list.items[0].fields[0] == 7);
     CHECK(wardrobe_shelf_title(own.key) && std::string(wardrobe_shelf_title(own.key)) == "ExtendedShops");
     CHECK(!wardrobe_shelf_title(casual.key));
     CHECK(casual.list.count == 2 && hawaiian.list.count == 2 && hawaiian.list.items[1].item == kHawaiian);
@@ -4979,8 +5092,12 @@ int main()
     npc_garments_take_the_category_of_their_kind();
     a_piece_of_a_whole_outfit_undresses_nobody();
     garments_without_colour_are_drawn_in_another_way();
+    a_shoe_booked_the_plain_way_keeps_its_model();
+    a_late_copy_gets_its_look_within_the_same_minute();
+    a_wardrobe_leaves_no_garment_out_for_the_last_stores_lead();
     a_stand_in_colour_holds_no_npc_style();
     a_hairstyle_has_its_own_tied_state();
+    other_leads_garments_hang_at_the_right_racks();
     a_body_piercing_is_one_way_of_the_games_kit();
     a_navel_and_a_breast_piercing_have_a_category_and_a_layer_of_their_own();
     body_piercings_are_styles_with_an_outfit_to_load();

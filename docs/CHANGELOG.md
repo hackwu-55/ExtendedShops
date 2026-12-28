@@ -11,6 +11,10 @@ entry of their own: what they change waits under [Unreleased] for the next relea
 
 ### Clothing Stores
 
+- <details><summary>Jason can wear Lucia's flat shoes and baseball jerseys, and Lucia can wear Jason's</summary>
+  <sub><i>Sneakers, boots, loafers, sandals and jerseys of the other lead are on the racks, fitted to the body. The first
+  look at a piece takes a few seconds. Setting "Shoes and jerseys of the other lead" on the menu page Shops.</i></sub>
+  </details>
 - <details><summary>Costumes are no longer on the clothing racks</summary>
   <sub><i>Animal, demon and hero costumes and their parts hung with the hoodies and bodysuits, and some were drawn
   without a material. The clothes of ghosts from story scenes, which are partly invisible, went with them. They come
@@ -94,6 +98,7 @@ entry of their own: what they change waits under [Unreleased] for the next relea
   - Fixed wrong numbers on the tiles of a clothing rack after a purchase, putting on an owned piece, a jump to its last
     page or a visit to another store
   - Fixed worn NPC trousers missing in the preview of belts and holsters
+  - Fixed an NPC top going off in the wardrobe when the last clothing store was visited with the other lead
   - Fixed the hospital gown ending at the hips under a hoodie or jacket
   - Fixed Jason and Lucia standing at the rack without clothes in a chest guard or other motocross gear, or without
     trousers in socks, badges and other gear from the trouser racks

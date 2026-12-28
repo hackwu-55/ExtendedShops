@@ -536,6 +536,10 @@ before that build.
   crash of issue 864 (NPC mask `C961C1DE`, 2026-12-24) fits that: the script interpreter read address 0x8 (game
   +0x3DE915C) while that script ran, about 10 s after the mask came on. 158 of 498 NPC masks have no list; they get the one of a game mask with `44E21C90` alone
   (`answer_ways_of_garment`). Read from the crash log, the scripts and the kit files; not yet seen in the game.
+- The game books all clothes the plain way (`44E21C90`), its racks wear shoes as `1E2F0834`. The Rook 5 High (`104F0B36`) has
+  its model (`672D48A32B2817E6`) in `1E2F0834`, `C90F7944` and `3D26F8C9` only; in the other ten ways its template draws a
+  white shoe (`C463F5D4F6DFCCE2`) with the unset material. A piece of the other lead is therefore drawn in the way that
+  has its colour (`way_of_other_leads_garment`; Jason had the wrong shoe after a change of clothes or a load, 2026-12-27).
 - The material of a part is 24 bytes at +0x10 (three u64, each taken from the first record of the chain that sets it).
   `D2288F458AC8C7E2 13B3A5B916AC7F30 8DC90D4805245ED9` is the unset one the templates carry: the piece shows without
   its colours or not at all. No garment of the game is worn in a way with it; 872 NPC garments were (122 T-shirts, 112

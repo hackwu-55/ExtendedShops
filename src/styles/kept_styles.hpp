@@ -337,10 +337,15 @@ uint64_t ms_since_last_preview();
 // kept_styles_fit_wait.cpp: the style is being fitted to the played body right now; looks leave it out until then, so no
 // shop shows the unfitted shape. False once it fits, or once it is known that nothing fits it. Any thread.
 bool style_waits_for_fit(uint32_t kit);
+// A garment the lead whose rack is open wears as a copy fitted to its body. Script thread.
+bool is_garment_to_fit(uint32_t kit);
 // The same for a clothing rack's garment while the lead plays as a character of the big body. Script thread.
 bool garment_waits_for_fit(uint32_t kit);
 // Such a garment's preview was held back: it goes on in place once it is fitted. Script thread.
 void hold_garment_until_fitted(uint32_t kit);
+// A rack is about to build the preview of a garment that has its fitted copy: the copy is made ready for the game first,
+// or the look draws the game's own model until the rack is opened again. Script thread.
+void prepare_garment_preview(uint32_t kit);
 // Those of `kits` the ped wears now, each with its way of wearing (kept_styles_worn_ways.cpp). Script thread.
 std::vector<std::pair<uint32_t, uint32_t>> ways_worn_now(EntityHandle ped, const std::vector<uint32_t>& kits);
 

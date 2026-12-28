@@ -65,6 +65,10 @@ const std::vector<TabItem>* rack_list_holding(uint32_t item, size_t* index);
 uint32_t rack_list_asks();
 uint32_t rack_type_asked_last(); // the shop type of the rack whose list the game asked for last, 0: none yet
 
+// A tile the mod put on the rack asked for last: an NPC's garment, or a piece of the game's made for the other lead (in
+// its own lead's store that is a tile of the game's). Any thread.
+bool is_mods_rack_garment(uint32_t kit);
+
 // The list a rack of the mod asked for last (nullptr: none yet), and whether an address lies in one of the mod's
 // answered lists. Script thread.
 const std::vector<TabItem>* rack_list_asked_last();

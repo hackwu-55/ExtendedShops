@@ -46,7 +46,7 @@ std::set<std::pair<uint64_t, int>> g_tried; // (model, body) asked this session 
 
 std::string body_dir() { return copies_dir() + "body\\"; }
 
-const char* body_name(int body) { return body > 2 && body < kRigs ? kBodyTags[body] : nullptr; }
+const char* body_name(int body) { return body > 0 && body < kRigs ? kBodyTags[body] : nullptr; }
 
 // The first line of body_copies.txt. Raised when esconvert fits clothes to a body in another way: the copies made
 // before are thrown away and made anew at the next event.
@@ -57,7 +57,7 @@ std::atomic<bool> g_fit_ended{false};
 // The copies of an older fit: their files go, the list starts anew.
 void drop_old_fit()
 {
-    for (int rig = 3; rig < kRigs; ++rig) {
+    for (int rig = 1; rig < kRigs; ++rig) {
         const char* const body = kBodyTags[rig];
         const std::wstring dir = wide(body_dir() + "copies\\" + body + "\\");
         WIN32_FIND_DATAW found{};
@@ -206,8 +206,11 @@ void take_run_lines(DWORD code)
                      added.size() == 1 ? tr("1 piece")
                                        : tr("{count} pieces", {{"count", std::to_string(added.size())}}),
                      6.0f, kProgressKey, OverlayTone::Done);
-        g_fit_ended = true;
+        if (is_character_rig(g_run.body))
+            g_fit_ended = true;
     }
+    if (!added.empty() && g_run.body <= 2)
+        g_lead_fit_news = true;
 }
 
 // Starts esconvert for these models, each for a body, and the zone map of the body `zones` ("" for none)
@@ -253,7 +256,8 @@ bool models_to_fit(const QuietFit& fit, std::vector<std::pair<uint64_t, int>>& w
     return true;
 }
 
-// The copies looks asked for on their own (want_copies_quietly), one kit a run: many share their models
+// The copies looks asked for on their own (want_copies_quietly), one kit a run: many share their models, and a kit
+// alone is there soonest
 void start_quiet_run()
 {
     static uint64_t next_try = 0;
@@ -284,6 +288,8 @@ void start_quiet_run()
 }
 
 } // namespace
+
+std::atomic<bool> g_lead_fit_news{false};
 
 void want_copies_quietly(uint32_t kit, int first, int last)
 {
@@ -359,8 +365,9 @@ int copies_fit_body_of_kit(uint32_t kit)
 }
 
 bool copies_take_body_fit_ended() { return g_fit_ended.exchange(false); }
+bool copies_take_lead_fit_news() { return g_lead_fit_news.exchange(false); }
 // The lead's own body type numbers its zones as the garments expect: it needs no map.
-bool copies_body_zones_known(int body) { return body > 4 || body_zone_map_known(body); }
+bool copies_body_zones_known(int body) { return (body != 3 && body != 4) || body_zone_map_known(body); }
 bool copies_body_fit_running() { return g_run.process != nullptr; }
 
 bool copies_fit_clothes_for_body(EntityHandle lead, int body, const std::string& name)

@@ -544,7 +544,11 @@ Tattoostudio ab (**Remove All Tattoos**, **Remove All Piercings**). Du behältst
 
 NPC-Kleidung hängt an den Ständern der Kleidungsgeschäfte, zusammen mit den Teilen des Ladens von derselben Art
 (Schalter `npc_clothing`). NPC-Poloshirts hängen zum Beispiel am T-Shirt-Ständer und NPC-Helme am Army-Cap-Ständer.
-Jasons und Lucias Ständer enthalten nur Teile, die für ihren Körper gemacht sind.
+Jasons und Lucias Ständer enthalten nur NPC-Teile, die für ihren Körper gemacht sind.
+
+An den Ständern hängen auch die flachen Schuhe und Baseball-Trikots der anderen Hauptfigur (Schalter
+`other_lead_clothing`): Lucias Sneaker für Jason, Jasons Loafer für Lucia. Der Konverter passt ein Teil an den Körper
+an, wenn du es zum ersten Mal ansiehst, das dauert ein paar Sekunden. Hohe Absätze sind nicht dabei.
 
 - **Accessoires** (Taschen, Handschuhe, Hüte, Brillen, Schmuck, Uhren, Masken) stehen in der ersten Tabelle jeder
   Figur. Sie nennt für jede Art den Ständer und die Läden, die ihn haben. Arten, für die das Spiel keinen Ständer hat,
@@ -1007,6 +1011,7 @@ an, `0` bedeutet aus. Änderungen an der Datei gelten ab dem nächsten Spielstar
 | `partner_tab` | 1 | Mit `missing_tabs`: die Styles der anderen Figur stehen in einem eigenen Tab (**Jason** / **Lucia**) statt zwischen deinen eigenen Styles |
 | `npc_styles` | 1 | NPC-Styles als zusätzliche Shop-Artikel |
 | `npc_clothing` | 1 | Die Kleidungsgeschäfte verkaufen Kleidung, die nur NPCs tragen, an den Ständern derselben Art und nur für die Figur, deren Körper sie passt. Hat ein Ständer ein eigenes Sortiment (`all_styles_everywhere` `0` oder `own_range_tabs`), verkauft ein Laden nur Teile, die zu seinem Stil und seiner Marke passen. Deaktiviert, solange Leonida Outfitters (Wardrobe Studio) geladen ist |
+| `other_lead_clothing` | 1 | Die Kleidungsgeschäfte verkaufen Lucias flache Schuhe und Baseball-Trikots auch an Jason und Jasons an Lucia, an den Körper angepasst. Mit `0` bieten die Läden sie nicht mehr an, gekaufte Teile bleiben. Deaktiviert, solange Leonida Outfitters (Wardrobe Studio) geladen ist |
 | `clothing_sort_by_cut` | 1 | Sortiert die NPC-Kleidung an einem Ständer so, dass alle Farben und Muster eines Teils nebeneinander stehen |
 | `clothing_colours_in_tile` | 1 | Alle Farben und Muster eines Teils der NPC-Kleidung teilen sich eine Kachel. V (Controller: View) oder Bild ab zeigt die nächste, Umschalt + V (Controller: R3 + View) oder Bild auf die vorige; gedrückt gehalten läuft es schnell durch |
 | `clothing_look_tabs` | 0 | Die Ständer mit der meisten NPC-Kleidung bekommen Tabs: All (die Teile des Ladens, dann alle NPC-Teile), Casual, Sport, Swim, Going Out, Work, Street und Story. Der Tab richtet sich nach den NPCs, die das Teil tragen. Braucht einen Neustart des Spiels |

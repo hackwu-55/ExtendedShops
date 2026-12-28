@@ -21,6 +21,7 @@
 #include "game/safe_lock.hpp"
 #include "game/state_file.hpp"
 #include "game/text.hpp"
+#include "shop/other_lead_garments.hpp"
 
 #include <map>
 #include <windows.h>
@@ -54,7 +55,7 @@ void log_line(const std::string& text)
 }
 
 // "copy <original> <copy> <rig> <path>", "copyt 88 <original> <copy> <rig> <path>" (a strand part) or
-// "copyb <original> <copy> fb1|mb1|fr1|mr1|ov1|ov2|ov3 <path>"
+// "copyb <original> <copy> lf1|lm1|fb1|mb1|fr1|mr1|ov1|ov2|ov3 <path>"
 bool parse_copy_line(const char* line, CopyEntry& c, uint32_t& type)
 {
     ListLine l(line);
@@ -342,7 +343,7 @@ uint8_t* copy_model_data(const CopyList& l, const CopyEntry& c)
     // a garment for another body: its list names its cloth parts (particles and springs in the shape of the lead's
     // body, which pull the garment back under the bigger body's skin: the skin under a T-shirt's collar on a big
     // body, 2026-12-18); the copy hangs on the body's bones alone
-    if (c.rig > 2)
+    if (c.is_garment())
         std::memset(own_list, 0, 4);
     const uint64_t own_list_at = reinterpret_cast<uintptr_t>(own_list);
     std::memcpy(object + 0x10, &own_list_at, 8);
@@ -407,7 +408,7 @@ bool register_model(const CopyList& l, uint32_t idx, int depth)
     own[1] = value[1] ? detail_copy_of(l, value[1], c.rig) : 0;
     own[2] = value[2] ? detail_copy_of(l, value[2], c.rig) : 0;
     own[3] = value[3];
-    if (c.rig > 2 && log_wants(LogLevel::Debug, LogArea::Fit)) {
+    if (c.is_garment() && log_wants(LogLevel::Debug, LogArea::Fit)) {
         // developer research (2026-12-18: a T-shirt under a jacket keeps the lead's shape on a big body): which
         // far and close-up models the copy hands out; goes once the cause is in docs/notes/dressing.md
         char line[320];
@@ -430,7 +431,7 @@ bool lacks_listed_strands(const CopyList& l, uint32_t model)
 {
     const CopyEntry& c = l.models[model];
     const uint8_t* const object = l.model_state[model].data.load(std::memory_order_acquire);
-    if (!object || c.rig > 2)
+    if (!object || c.is_garment())
         return false;
     uint64_t list = 0;
     std::memcpy(&list, object + 0x10, 8);
@@ -982,7 +983,8 @@ void copies_want_kits(const std::vector<uint32_t>& kits, int rig, bool worn)
             continue;
         queue_models(models);
         // a collar stays on: its next look draws the copy. Taken off to be put on again it would leave the chest bare.
-        if (worn && rig_that_draws(kit, rig) == rig && g_worn_waiting.size() < 64)
+        // The other lead's shoes stay on too: the look is built anew once they are fitted (kept_styles_play_as.cpp).
+        if (worn && rig_that_draws(kit, rig) == rig && !is_made_for_other_lead(kit, rig) && g_worn_waiting.size() < 64)
             g_worn_waiting.push_back({kit, std::move(models)});
     }
 }

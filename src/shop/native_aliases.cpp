@@ -20,6 +20,7 @@
 #include "shop/rack_overview.hpp"
 #include "shop/remove_prompt.hpp"
 #include "shop/saved_outfits.hpp"
+#include "shop/shop_menu_kind.hpp"
 #include "game/game_call_mark.hpp"
 #include "game/hook_count.hpp"
 #include "game/log.hpp"
@@ -333,9 +334,14 @@ void note_rack_dresses_lead(const NativeCallContext* c)
         g_rack_dressed_lead.store(true, std::memory_order_relaxed);
 }
 
+// Whether a preview call's item names a garment the mod looks after: with the plain way of wearing, or one drawn from a
+// fitted copy in whatever way. The game names its own shoes with another one (1E2F0834), and Jason's on Lucia were
+// neither held back until they were fitted nor drawn from the copy at once (issue 406, 2026-12-27).
+bool names_watched_garment(uint64_t item) { return (item >> 32) == kKitRefTag || is_garment_to_fit(low(item)); }
+
 void note_rack_preview_ped(const NativeCallContext* c)
 {
-    if (c->arg_count < 4 || !c->args || (c->args[1] >> 32) != kKitRefTag)
+    if (c->arg_count < 4 || !c->args || !names_watched_garment(c->args[1]))
         return;
     g_rack_ped_lo.store(c->args[2], std::memory_order_relaxed);
     g_rack_ped_hi.store(c->args[3], std::memory_order_relaxed);
@@ -518,14 +524,28 @@ void keep_worn_pieces_meanwhile(const NativeCallContext* c, uint32_t garment)
     mark_own_collection_calls(marked);
 }
 
+// The way of wearing the open rack or wardrobe named a garment with last (its first one, or what "Wear style" picked).
+SafeMutex g_rack_ways_mutex;
+std::unordered_map<uint32_t, uint32_t> g_rack_ways;
+
+void note_rack_way(uint32_t kit, uint32_t way)
+{
+    std::lock_guard<SafeMutex> g(g_rack_ways_mutex);
+    g_rack_ways[kit] = way;
+}
+
 bool hold_garment_preview_without_kit(NativeCallContext* c)
 {
-    if (c->arg_count < 2 || !c->args || (c->args[1] >> 32) != kKitRefTag)
+    if (c->arg_count < 2 || !c->args || !names_watched_garment(c->args[1]))
         return false;
     const uint32_t kit = low(c->args[1]);
+    if ((c->args[1] >> 32) != kKitRefTag)
+        note_rack_way(kit, static_cast<uint32_t>(c->args[1] >> 32)); // put on in place in the same way later
     const bool unfitted = garment_waits_for_fit(kit);
     if (unfitted)
         hold_garment_until_fitted(kit);
+    else
+        prepare_garment_preview(kit);
     if (!is_npc_garment(kit) || !npc_clothing_on() || kit_in_store_now(kit)) {
         if (unfitted && c->result)
             c->result[0] = 1;
@@ -539,16 +559,6 @@ bool hold_garment_preview_without_kit(NativeCallContext* c)
     if (c->result)
         c->result[0] = 1;
     return true;
-}
-
-// The way of wearing the open rack or wardrobe named a garment with last (its first one, or what "Wear style" picked).
-SafeMutex g_rack_ways_mutex;
-std::unordered_map<uint32_t, uint32_t> g_rack_ways;
-
-void note_rack_way(uint32_t kit, uint32_t way)
-{
-    std::lock_guard<SafeMutex> g(g_rack_ways_mutex);
-    g_rack_ways[kit] = way;
 }
 
 // A bare template bought before the racks left it out never gets onto a ped (hospital gown 640582EB in the wardrobe,
@@ -588,8 +598,7 @@ bool refuse_garment_of_other_body(const NativeCallContext* c)
     if (c->arg_count < 2 || !c->args || !rack_kit_asked_for())
         return false;
     const uint32_t kit = low(c->args[1]);
-    const int body = npc_garment_body(kit), lead = clothing_shop_body(rack_type_asked_last());
-    if (!body || !lead || body == lead)
+    if (!is_garment_of_other_body_at(kit, rack_type_asked_last(), menu_is_wardrobe()))
         return false;
     if (c->result)
         c->result[0] = 1;
@@ -1880,7 +1889,7 @@ void note_menu_names_its_list(const NativeCallContext* c)
     if (I == g_apply_with_overrides) {
         note_look_overrides(c);
         note_rack_preview_ped(c);
-        if (c->arg_count >= 2 && c->args && (c->args[1] >> 32) == kKitRefTag)
+        if (c->arg_count >= 2 && c->args && names_watched_garment(c->args[1]))
             g_rack_asked_kit.store(low(c->args[1]), std::memory_order_relaxed);
         if (hold_garment_preview_without_kit(c))
             return;

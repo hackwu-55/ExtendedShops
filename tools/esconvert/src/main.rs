@@ -190,7 +190,7 @@ fn is_footwear(model: &str) -> bool {
 
 // Raised with every change of what the converter writes (the mod and the copies' names follow it). What changed
 // when is in the commits.
-const CONVERTER_BUILD: u32 = 1312;
+const CONVERTER_BUILD: u32 = 1316;
 // 1.2.2-dev.2091 (fit styles on demand, nobody waits at the start): a full run stops while the player is in a
 // shop menu or when the mod wants a style fitted while the strand pass runs, with this exit code; started again it goes
 // on where it stopped (journal, convert_running.txt). Meanwhile short runs fit the styles the player wears or looks at.
@@ -1424,16 +1424,19 @@ fn over_trousers_group(body: &str) -> Option<&'static str> {
     }
 }
 
-/// The copies of thigh-high boots whose shaft fits over a group of tight trousers (reskin/shaft.rs), as lines of
-/// reskin.txt: the model, its close-up and far models, each measured against the trousers' of the same kind.
-fn boots_over_trousers(
+/// Reads a model of the game by its name.
+type ReadModel<'a> = &'a dyn Fn(&str) -> Result<(Vec<u8>, usize)>;
+
+/// The copies of a model for `body` as lines of reskin.txt: the model, its close-up and far models (`+hi`, `+lo`), each
+/// changed by `fit`, which is given the file, the size of its virtual block and which of the three it is, and says what
+/// it did.
+fn fitted_copies(
     model: &str,
     body: &str,
-    group: &str,
-    read: &dyn Fn(&str) -> Result<(Vec<u8>, usize)>,
+    read: ReadModel,
     out: &Path,
+    fit: &dyn Fn(&mut Vec<u8>, &mut usize, &str) -> Result<String>,
 ) -> Result<Vec<String>> {
-    ensure!(is_footwear(model), "no footwear");
     let copy = copies::body_copy_name(model, body).context("no lead body tag in the name")?;
     let mut made = Vec::new();
     for s in ["", "+hi", "+lo"] {
@@ -1441,6 +1444,33 @@ fn boots_over_trousers(
             ensure!(!s.is_empty(), "no file of the model");
             continue;
         };
+        let told = fit(&mut d, &mut virt, s)?;
+        let (names, _) = copies::patch_name(&mut d, model, &copy);
+        ensure!(names > 0, "the model's own name was not found in its file");
+        let path = out.join("copies").join(body).join(format!("{copy}{s}.zdd"));
+        std::fs::create_dir_all(path.parent().unwrap())?;
+        write_whole(&path, &rsc8(virt, d.len() - virt), &d)?;
+        eprintln!("{model}{s} -> {copy}{s}: {told}");
+        made.push(format!(
+            "copyb {:016X} {:016X} {body} copies\\{body}\\{copy}{s}.zdd",
+            name64(&format!("{model}{s}")),
+            name64(&format!("{copy}{s}"))
+        ));
+    }
+    Ok(made)
+}
+
+/// The copies of thigh-high boots whose shaft fits over a group of tight trousers (reskin/shaft.rs), each measured
+/// against the trousers' model of the same kind.
+fn boots_over_trousers(
+    model: &str,
+    body: &str,
+    group: &str,
+    read: ReadModel,
+    out: &Path,
+) -> Result<Vec<String>> {
+    ensure!(is_footwear(model), "no footwear");
+    fitted_copies(model, body, read, out, &|d, virt, s| {
         let mut trousers = Vec::new();
         for name in reskin::shaft::trousers_of(group) {
             let file = read(&format!("{name}{s}")).or_else(|_| read(name));
@@ -1449,24 +1479,124 @@ fn boots_over_trousers(
                 Err(e) => eprintln!("{name}{s}: not read ({e:#})"),
             }
         }
-        let (far, rep) = reskin::shaft::fit_over(&mut d, &mut virt, &trousers)?;
-        let (names, _) = copies::patch_name(&mut d, model, &copy);
-        ensure!(names > 0, "the model's own name was not found in its file");
-        let path = out.join("copies").join(body).join(format!("{copy}{s}.zdd"));
-        std::fs::create_dir_all(path.parent().unwrap())?;
-        write_whole(&path, &rsc8(virt, d.len() - virt), &d)?;
-        eprintln!(
-            "{model}{s} -> {copy}{s}: over {} {group} trousers, moved up to {:.1} mm, {rep:?}",
+        let (far, rep) = reskin::shaft::fit_over(d, virt, &trousers)?;
+        Ok(format!(
+            "over {} {group} trousers, moved up to {:.1} mm, {rep:?}",
             trousers.len(),
             far * 1000.0
-        );
-        made.push(format!(
-            "copyb {:016X} {:016X} {body} copies\\{body}\\{copy}{s}.zdd",
-            name64(&format!("{model}{s}")),
-            name64(&format!("{copy}{s}"))
-        ));
+        ))
+    })
+}
+
+/// A body with its neck, which belongs to the head: the big bodies' base head and the leads' (a head whose file only
+/// names its close-up model is read from that one); without a head the torso alone counts.
+fn whole_body(rig: &str, head: &str, detail: &str, read: ReadModel) -> Result<reskin::Body> {
+    let (t, tv) = read(&format!("hand_{rig}_000_nude_cull{detail}"))?;
+    let (g, gv) = read(&format!("feet_{rig}_000_nude_cull{detail}"))?;
+    let parts = [(t.as_slice(), tv), (g.as_slice(), gv)];
+    for name in [head.to_string(), format!("{head}+hi")] {
+        let Ok((h, hv)) = read(&name) else { continue };
+        if let Ok(b) = reskin::Body::read(&parts, Some((&h, hv))) {
+            return Ok(b);
+        }
     }
-    Ok(made)
+    eprintln!("{head}: no neck read, the torso alone counts");
+    reskin::Body::read(&parts, None)
+}
+
+/// A line of reskin.txt: which zones of the body a garment is made for lie under each zone of `body`.
+fn zones_line(body: &str, map: &[(u8, u8, u32)]) -> String {
+    let map: Vec<String> = map.iter().map(|(t, f, n)| format!("{t}:{f}:{n}")).collect();
+    format!("zones {body} {}", map.join(" "))
+}
+
+/// What brings pieces of the other lead onto this one.
+enum OtherLead {
+    Feet(reskin::other_feet::OtherFeet),
+    Torso(reskin::other_torso::OtherTorso),
+}
+
+/// Which pieces of the other lead can be brought over: `Some(true)` a top, `Some(false)` a flat shoe.
+fn other_lead_piece(model: &str) -> Option<bool> {
+    if reskin::other_feet::is_flat_shoe(model) {
+        return Some(false);
+    }
+    reskin::other_torso::is_top(model).then_some(true)
+}
+
+/// What brings the other lead's tops or flat shoes onto the female or male lead.
+fn other_lead(for_female: bool, top: bool, read: ReadModel) -> Result<OtherLead> {
+    let bones = |name: &str| -> Result<HashMap<u32, String>> {
+        let (d, virt) = read(name)?;
+        Ok(skeleton_full(&d, virt)?.1)
+    };
+    let (female, male) = (bones("ambient_femalebody")?, bones("ambient_malebody")?);
+    let (theirs, own, their_bones, own_bones) = if for_female {
+        ("mr1", "fr1", &male, &female)
+    } else {
+        ("fr1", "mr1", &female, &male)
+    };
+    let part = |rig: &str, detail: &str| -> Result<reskin::Body> {
+        if top {
+            return whole_body(rig, &format!("head_{rig}_base_000_m_full"), detail, read);
+        }
+        let (d, virt) = read(&format!("feet_{rig}_000_nude_cull{detail}"))?;
+        reskin::Body::read(&[(&d, virt)], None)
+    };
+    let close = part(own, "+hi")
+        .inspect_err(|e| eprintln!("{own}: no close-up body ({e:#}), the far one alone counts"))
+        .ok();
+    let (from, to) = (part(theirs, "")?, part(own, "")?);
+    Ok(if top {
+        OtherLead::Torso(reskin::other_torso::OtherTorso::between(
+            from, to, close, own_bones,
+        )?)
+    } else {
+        OtherLead::Feet(reskin::other_feet::OtherFeet::between(
+            from,
+            to,
+            close,
+            their_bones,
+            own_bones,
+        )?)
+    })
+}
+
+/// The copies of a piece of the other lead for `body`; `then`: the body of a character the lead plays as, which the
+/// piece goes on to from the lead's.
+fn piece_of_other_lead(
+    model: &str,
+    body: &str,
+    by: &OtherLead,
+    then: Option<&(reskin::Skeleton, reskin::Target)>,
+    read: ReadModel,
+    out: &Path,
+) -> Result<Vec<String>> {
+    fitted_copies(model, body, read, out, &|d, virt, _| {
+        let (far, rep) = match by {
+            OtherLead::Feet(feet) => feet.fit(d, virt)?,
+            OtherLead::Torso(torso) => torso.fit(d, virt)?,
+        };
+        let further = match then {
+            Some((_, reskin::Target::Other(shift))) => {
+                let further = reskin::shift(d, *virt, shift)?;
+                if let OtherLead::Torso(_) = by {
+                    reskin::other_torso::make_room_on(d, *virt, shift)?;
+                }
+                further
+            }
+            _ => 0.0,
+        };
+        // a top takes the skin of the body it ends on, a shoe stays on the bones of the foot
+        if let (Some((bones, target)), OtherLead::Torso(_)) = (then, by) {
+            reskin::reskin(d, virt, target, bones, reskin::Kind::Cloth)?;
+        }
+        Ok(format!(
+            "onto the other lead, moved up to {:.1} mm and {:.1} mm further, {rep:?}",
+            far * 1000.0,
+            further * 1000.0
+        ))
+    })
 }
 
 fn open_converter_window() -> Result<()> {
@@ -2434,8 +2564,11 @@ fn run() -> Result<()> {
         // the character's hips, 2026-12-26); each model gets a copy named for that body (copies::body_copy_name)
         // whose vertices on garment bones hang on the body bones under them (reskin.rs). reskin.txt lists them:
         //   copyb <original> <copy> <body> copies\<body>\<copy>.zdd
+        // Body lf1 / lm1 is the female / male lead as themselves, for flat shoes and tops of the other lead
+        // (reskin/other_feet.rs, other_torso.rs); on any other body such a piece goes to that body's lead first.
         let mut lines = Vec::new();
         let mut bodies: HashMap<String, (reskin::Skeleton, reskin::Target)> = HashMap::new();
+        let mut other_leads: HashMap<(bool, bool), OtherLead> = HashMap::new(); // for the female lead, for tops
         let (mut failed, mut garments) = (0usize, 0usize);
         for l in std::fs::read_to_string(&rl)?.lines() {
             let w: Vec<&str> = l.split_whitespace().collect();
@@ -2478,7 +2611,25 @@ fn run() -> Result<()> {
                 }
                 continue;
             }
-            if !bodies.contains_key(body) {
+            let as_themselves = matches!(body, "lf1" | "lm1");
+            let for_female = body.starts_with('f') || body == "lf1";
+            let crossing = other_lead_piece(model)
+                .filter(|_| copies::made_for_female(model).is_some_and(|f| f != for_female));
+            if let Some(top) = crossing {
+                if !other_leads.contains_key(&(for_female, top)) {
+                    match other_lead(for_female, top, &read) {
+                        Ok(by) => {
+                            if let OtherLead::Torso(torso) = &by {
+                                let lead = if for_female { "lf1" } else { "lm1" };
+                                lines.push(zones_line(lead, &torso.zone_map()));
+                            }
+                            other_leads.insert((for_female, top), by);
+                        }
+                        Err(e) => eprintln!("{body}: the leads' bodies were not read ({e:#})"),
+                    }
+                }
+            }
+            if !as_themselves && !bodies.contains_key(body) {
                 let made = (|| -> Result<(reskin::Skeleton, reskin::Target)> {
                     let (k, kv) = read(if body.starts_with('f') {
                         "ambient_femalebody"
@@ -2488,22 +2639,8 @@ fn run() -> Result<()> {
                     let bones = reskin::Skeleton::of(&skeleton_full(&k, kv)?.1);
                     // the lead's own body of that kind: what the garment was made around
                     let lead = if body.starts_with('f') { "fr1" } else { "mr1" };
-                    // a body with its neck, which belongs to the head: the big bodies' base head and the leads' (a
-                    // head whose file only names its close-up model is read from that one); without a head the
-                    // torso alone counts
-                    let whole = |rig: &str, head: &str, detail: &str| -> Result<reskin::Body> {
-                        let (t, tv) = read(&format!("hand_{rig}_000_nude_cull{detail}"))?;
-                        let (g, gv) = read(&format!("feet_{rig}_000_nude_cull{detail}"))?;
-                        let parts = [(t.as_slice(), tv), (g.as_slice(), gv)];
-                        for name in [head.to_string(), format!("{head}+hi")] {
-                            let Ok((h, hv)) = read(&name) else { continue };
-                            if let Ok(b) = reskin::Body::read(&parts, Some((&h, hv))) {
-                                return Ok(b);
-                            }
-                        }
-                        eprintln!("{head}: no neck read, the torso alone counts");
-                        reskin::Body::read(&parts, None)
-                    };
+                    let whole =
+                        |rig: &str, head: &str, detail: &str| whole_body(rig, head, detail, &read);
                     let lead_head = format!("head_{lead}_base_000_m_full");
                     if body == lead {
                         // the same mesh: the garment keeps its place and only takes the skin
@@ -2534,12 +2671,7 @@ fn run() -> Result<()> {
                         // which of the lead's body zones lie under each zone of the big body: the mod hides the
                         // big body's zones by it under the lead's garments
                         if let reskin::Target::Other(shift) = &by {
-                            let map: Vec<String> = shift
-                                .zone_map()
-                                .iter()
-                                .map(|(t, f, n)| format!("{t}:{f}:{n}"))
-                                .collect();
-                            lines.push(format!("zones {body} {}", map.join(" ")));
+                            lines.push(zones_line(body, &shift.zone_map()));
                         }
                         bodies.insert(body.to_string(), (bones, by));
                     }
@@ -2548,6 +2680,27 @@ fn run() -> Result<()> {
             }
             if given == "zones" {
                 continue; // the body (and its zone map) alone was asked for
+            }
+            if as_themselves || crossing.is_some() {
+                let made = (|| {
+                    let top = crossing.context("no piece of the other lead that can be fitted")?;
+                    let by = other_leads
+                        .get(&(for_female, top))
+                        .context("no body to fit it to")?;
+                    piece_of_other_lead(model, body, by, bodies.get(body), &read, &out)
+                })();
+                match made {
+                    Ok(made) => {
+                        garments += 1;
+                        lines.extend(made);
+                    }
+                    Err(e) => {
+                        failed += 1;
+                        eprintln!("{model} for {body}: {e:#}");
+                        lines.push(format!("noneb {:016X} {body}", name64(model)));
+                    }
+                }
+                continue;
             }
             let res = (|| -> Result<Vec<String>> {
                 ensure!(bodies.contains_key(body), "no body {body}");

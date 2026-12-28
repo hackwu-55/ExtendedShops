@@ -2395,6 +2395,18 @@ msgid "Clothing stores also sell clothing that only NPCs wear, on the racks of t
 msgstr "Les magasins vendent aussi les vêtements que seuls les PNJ portent, dans les rayons correspondants. Désactivé tant que Wardrobe Studio est chargé."
 
 #: src/plugin/plugin_shops_page.cpp
+#, fuzzy
+#| msgid "None of the others"
+msgid "Shoes and jerseys of the other lead"
+msgstr "Aucun des autres"
+
+#: src/plugin/plugin_shops_page.cpp
+#, fuzzy
+#| msgid "Clothing stores also sell clothing that only NPCs wear, on the racks of the same kind. Disabled while Wardrobe Studio is loaded."
+msgid "Clothing stores also sell Lucia's flat shoes and baseball jerseys to Jason and Jason's to Lucia, fitted to the body. Bought ones stay when this is off. Disabled while Wardrobe Studio is loaded."
+msgstr "Les magasins vendent aussi les vêtements que seuls les PNJ portent, dans les rayons correspondants. Désactivé tant que Wardrobe Studio est chargé."
+
+#: src/plugin/plugin_shops_page.cpp
 msgid "Racks with tabs"
 msgstr "Rayons avec onglets"
 

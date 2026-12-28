@@ -18,6 +18,7 @@
 // A character is learnt from its ped (play_as_keep): the PLAY AS page's pick (kept_styles_play_as_pick.cpp) or the
 // developer probe ("look_as_keep.request") hands one over.
 #include "styles/kept_styles_internal.hpp"
+#include "styles/redress_turns.hpp"
 #include "game/language.hpp"
 
 #include "fit/convert.hpp"
@@ -34,6 +35,7 @@
 #include "game/saved_state.hpp"
 #include "shop/garment_models.hpp"
 #include "shop/npc_garments.hpp"
+#include "shop/other_lead_garments.hpp"
 #include "shop/rack_colours.hpp"
 #include "styles/hair_variants.hpp"
 #include "styles/npc_outfits.hpp"
@@ -914,14 +916,32 @@ bool redress_for_registered_copies(uint32_t model)
     if (!due_at || now < due_at || g_state != Dress::Idle || g_dressing.load() || shop_menu_open())
         return false;
     due_at = 0;
-    const Played* p = played(model);
-    if (!p || !p->fit_body || p->leaving)
+    if (const Played* p = played(model); !p || !p->fit_body || p->leaving)
         return false;
     if (now - window_from > kWindowMs) {
         window_from = now;
         in_window = 0;
     }
     return ++in_window <= kMostPerWindow;
+}
+
+// The lead as themselves wears a shoe made for the other lead whose copy was not there when the look was built (the list
+// of copies is new, or the game start did not register it): the look is built anew once it is.
+void redress_in_fitted_pieces(EntityHandle ped, uint32_t model)
+{
+    static RedressTurns turns;
+    const uint64_t now = GetTickCount64();
+    if (copies_take_lead_fit_news())
+        turns.note_word(now);
+    if (!turns.is_due(now) || g_state != Dress::Idle || g_dressing.load() || shop_menu_open())
+        return;
+    if (!copies_lead_wears_unfitted(lead_rig_of(model), ped.lo, ped.hi)) {
+        turns.note_all_fitted();
+        return;
+    }
+    turns.note_look(now);
+    g_clothes_anew = true;
+    ask_for_dressing("a piece made for the other lead was fitted");
 }
 
 } // namespace
@@ -1588,33 +1608,55 @@ uint64_t g_fit_queue_ms = 0;
 constexpr size_t kMostQueuedFits = 32;
 constexpr uint64_t kGatherFitsMs = 1500;
 std::vector<uint32_t> g_being_fitted;   // the garments that had no copy yet when the run under way began
+int g_fitted_to = 0;                    // the body of that run
 std::vector<uint32_t> g_never_fitted;   // garments a run ended without: shown as they are from then on
 std::vector<uint32_t> g_held_until_fit; // garments whose preview was held back meanwhile
+// Those held back since the menu opened. The store keeps the looks it built ahead without them and puts such a look on
+// again whenever the player comes back to the tile: the lead stood there in its own shoes (2026-12-27).
+std::vector<uint32_t> g_looks_without;
 
-void fit_queued_garments(uint32_t model)
+// The body a rack's garment is fitted to before the lead whose rack is open wears it: the played character's, else the
+// lead's own for a piece made for the other lead. 0: it is drawn as it is.
+int body_to_fit(uint32_t kit)
 {
-    const Played* p = played(model);
+    const uint32_t lead = rack_lead_model();
+    const Played* const p = played(lead);
+    if (p && p->leaving)
+        return 0;
+    if (p && p->fit_body && g_options.play_as_body)
+        return p->fit_body;
+    const int rig = lead_rig_of(lead);
+    return is_made_for_other_lead(kit, rig) ? rig : 0;
+}
+
+// Whose clothes the notice of a run for this body names
+std::string wearer_of_body(int body)
+{
+    const Played* const p = body > 2 ? played(rack_lead_model()) : nullptr;
+    return p ? p->name : body == 1 ? "Lucia" : "Jason";
+}
+
+void fit_queued_garments()
+{
     std::vector<uint32_t> ready;
+    int body = 0; // one a run
     {
         std::lock_guard<SafeMutex> g(g_fit_queue_mutex);
-        if (g_fit_queue.empty())
-            return;
-        if (!p || !p->fit_body || !g_options.play_as_body || p->leaving) {
-            g_fit_queue.clear();
-            return;
-        }
-        if (GetTickCount64() - g_fit_queue_ms < kGatherFitsMs || copies_body_fit_running())
+        std::erase_if(g_fit_queue, [](uint32_t kit) { return !body_to_fit(kit); });
+        if (g_fit_queue.empty() || GetTickCount64() - g_fit_queue_ms < kGatherFitsMs || copies_body_fit_running())
             return;
         std::erase_if(g_fit_queue, [&](uint32_t kit) {
-            if (!kit_in_store_now(kit))
+            if (!kit_in_store_now(kit) || (body && body_to_fit(kit) != body))
                 return false;
+            body = body_to_fit(kit);
             ready.push_back(kit);
             return true;
         });
     }
-    std::erase_if(ready, [&](uint32_t kit) { return !copies_kit_needs_fit(kit, p->fit_body); });
-    if (!ready.empty() && copies_fit_kits_for_body(ready, p->fit_body, p->name)) {
-        log("play as: %zu clothing rack garments are fitted to the body before they are worn", ready.size());
+    std::erase_if(ready, [&](uint32_t kit) { return !copies_kit_needs_fit(kit, body); });
+    if (!ready.empty() && copies_fit_kits_for_body(ready, body, wearer_of_body(body))) {
+        log("%zu clothing rack garments are fitted to the body before they are worn", ready.size());
+        g_fitted_to = body;
         g_being_fitted = std::move(ready);
     } else if (!ready.empty() && esconvert_running_elsewhere()) {
         for (uint32_t kit : ready) // another run is going: asked again after it
@@ -1626,37 +1668,41 @@ void fit_queued_garments(uint32_t model)
 
 // A run ended: what it could not fit is shown as it is. The garments' looks loaded ahead were made without the copies:
 // made anew.
-void note_garment_run_ended(int fit_body)
+void note_garment_run_ended()
 {
     for (uint32_t kit : std::exchange(g_being_fitted, {}))
-        if (copies_kit_needs_fit(kit, fit_body))
+        if (copies_kit_needs_fit(kit, g_fitted_to))
             g_never_fitted.push_back(kit);
     release_garment_models();
 }
 
 // The garment of the tile looked at was held back while it was fitted: put on the preview in place, the focus stays (one
 // tile hop until 2026-12-26).
-void show_preview_with_new_copies(uint32_t model)
+void show_preview_with_new_copies()
 {
-    const Played* p = played(model);
     if (!g_being_fitted.empty() && !copies_body_fit_running())
-        note_garment_run_ended(p ? p->fit_body : 0);
+        note_garment_run_ended();
+    static uint32_t last = 0;
     if (!shop_menu_open()) {
         g_held_until_fit.clear();
+        g_looks_without.clear();
+        last = 0;
         return;
     }
+    const uint32_t focused = focused_tile_this_tick();
+    if (focused && std::exchange(last, focused) != focused && has(g_looks_without, focused) &&
+        !has(g_held_until_fit, focused))
+        g_held_until_fit.push_back(focused);
     if (g_held_until_fit.empty())
         return;
-    const uint32_t focused = focused_tile_this_tick();
     const auto held = std::find(g_held_until_fit.begin(), g_held_until_fit.end(), focused);
     if (held == g_held_until_fit.end() || garment_waits_for_fit(focused) || !kit_in_store_now(focused))
         return;
-    if (p && p->fit_body)
-        copies_prepare_preview(focused, p->fit_body);
+    prepare_garment_preview(focused);
     if (!rack_show_in_place(focused))
         return; // another garment is being put on: the next tick
     g_held_until_fit.erase(held);
-    log("play as: garment %08X is fitted, it is put on the preview in place", focused);
+    log("garment %08X is fitted, it is put on the preview in place", focused);
 }
 
 } // namespace
@@ -1676,14 +1722,23 @@ void want_garment_fitted(uint32_t kit)
 
 bool garment_waits_for_fit(uint32_t kit)
 {
-    const Played* p = played(g_player_model.load(std::memory_order_relaxed));
-    if (!kit || !p || !p->fit_body || !g_options.play_as_body || p->leaving ||
-        std::find(g_never_fitted.begin(), g_never_fitted.end(), kit) != g_never_fitted.end())
+    const int body = kit ? body_to_fit(kit) : 0;
+    if (!body || std::find(g_never_fitted.begin(), g_never_fitted.end(), kit) != g_never_fitted.end())
         return false;
     if (std::find(g_being_fitted.begin(), g_being_fitted.end(), kit) != g_being_fitted.end())
         return true;
-    return (is_npc_garment(kit) || is_game_garment(kit)) && kit_in_store_now(kit) &&
-           copies_kit_needs_fit(kit, p->fit_body);
+    return (is_npc_garment(kit) || is_game_garment(kit)) && kit_in_store_now(kit) && copies_kit_needs_fit(kit, body);
+}
+
+bool is_garment_to_fit(uint32_t kit)
+{
+    return kit && (is_npc_garment(kit) || is_game_garment(kit)) && body_to_fit(kit);
+}
+
+void prepare_garment_preview(uint32_t kit)
+{
+    if (const int body = kit ? body_to_fit(kit) : 0)
+        copies_prepare_preview(kit, body);
 }
 
 void hold_garment_until_fitted(uint32_t kit)
@@ -1691,6 +1746,8 @@ void hold_garment_until_fitted(uint32_t kit)
     want_garment_fitted(kit);
     if (std::find(g_held_until_fit.begin(), g_held_until_fit.end(), kit) == g_held_until_fit.end())
         g_held_until_fit.push_back(kit);
+    if (!has(g_looks_without, kit))
+        g_looks_without.push_back(kit);
 }
 
 namespace {
@@ -1816,8 +1873,9 @@ void play_as_tick(EntityHandle ped, uint32_t model, bool loading)
         if (const Played* p = played(model); p && p->fit_body && g_options.play_as_body && !p->leaving)
             copies_fit_clothes_for_body(ped, p->fit_body, p->name);
     }
-    fit_queued_garments(model);
-    show_preview_with_new_copies(model);
+    fit_queued_garments();
+    show_preview_with_new_copies();
+    redress_in_fitted_pieces(ped, model);
     // new copies for the big body: the look is built anew so that it draws them
     if (g_state == Dress::Idle && !g_dressing.load() && !shop_menu_open() && copies_take_body_fit_ended() &&
         played(model)) {

@@ -19,6 +19,8 @@ use crate::Res;
 use anyhow::{ensure, Context, Result};
 use std::collections::{HashMap, HashSet};
 
+pub mod other_feet;
+pub mod other_torso;
 pub mod shaft;
 
 type V3 = [f64; 3];
@@ -386,6 +388,7 @@ fn in_common(a: &Limbs, b: &Limbs) -> f64 {
 }
 
 /// The nude body of a rig: its vertices with their weights by bone hash, and a grid to find the nearest ones.
+#[derive(Clone)]
 pub struct Body {
     points: Vec<V3>,
     weights: Vec<Vec<(u32, f64)>>,
@@ -1439,6 +1442,8 @@ pub fn hangs_on_shape_bones(d: &[u8], virt: usize, skeleton: &Skeleton) -> Resul
 pub enum Kind {
     Cloth,
     Footwear,
+    /// A shoe of the other lead: every bone of its own gives way to the foot's skin.
+    OtherLeadsShoe,
 }
 
 /// Footwear keeps its own bones below `ANKLE` and takes the body's skin for them wholly from `SHAFT` on (metres, in
@@ -1461,6 +1466,7 @@ fn share_of_body(kind: Kind, height: f64, own: f64, neck: f64) -> f64 {
         // the nude body stands flat: its nearest skin is that of another part of the foot (high heels were pulled out of
         // shape, 2026-12-26)
         Kind::Footwear => own * ((height - ANKLE) / (SHAFT - ANKLE)).clamp(0.0, 1.0),
+        Kind::OtherLeadsShoe => own,
     }
 }
 
@@ -1520,8 +1526,8 @@ pub fn reskin(
                 // what it keeps: of footwear only bones of its own give way
                 for (h, w) in &old {
                     let keeps = match kind {
-                        Kind::Footwear if skeleton.contains(h) => 1.0,
-                        Kind::Footwear => 1.0 - share / own,
+                        Kind::Footwear | Kind::OtherLeadsShoe if skeleton.contains(h) => 1.0,
+                        Kind::Footwear | Kind::OtherLeadsShoe => 1.0 - share / own,
                         Kind::Cloth => 1.0 - share,
                     };
                     if keeps > 0.0 {

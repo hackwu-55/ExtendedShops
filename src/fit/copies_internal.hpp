@@ -48,11 +48,12 @@ constexpr const char* body_word(int rig)
                                            "loose-trousered"};
     return kWords[rig > 0 && rig < kRigs ? rig : 0];
 }
-// The body a "copyb" line and esconvert's --reskin-list name: rig 3 to 9, 0 for no such word
-constexpr const char* kBodyTags[kRigs] = {"", "", "", "fb1", "mb1", "fr1", "mr1", "ov1", "ov2", "ov3"};
+// The body a "copyb" line and esconvert's --reskin-list name, 0 for no such word. lf1 and lm1 are the leads as
+// themselves: what is made for the other one is fitted to them (shop/other_lead_garments.hpp).
+constexpr const char* kBodyTags[kRigs] = {"", "lf1", "lm1", "fb1", "mb1", "fr1", "mr1", "ov1", "ov2", "ov3"};
 constexpr int body_of_tag(std::string_view tag)
 {
-    for (int rig = 3; rig < kRigs; ++rig)
+    for (int rig = 1; rig < kRigs; ++rig)
         if (tag == kBodyTags[rig])
             return rig;
     return 0;
@@ -64,6 +65,8 @@ struct CopyEntry {
     uint64_t original = 0, copy = 0;
     uint8_t rig = 0;
     std::string path; // relative to the folder of converted.txt
+    // A garment fitted to another body ("copyb"): it hangs on the bones alone
+    bool is_garment() const { return path.rfind("body\\", 0) == 0; }
 };
 
 // What a model copy hands to the game (lasting memory, see lasting_bytes) once it is registered.
@@ -109,6 +112,7 @@ bool body_zone_map_known(int rig); // rig 3 / 4
 // The kit's copies for the rigs `first` to `last` are made, without a word to the player, once a session unless they
 // are listed. Any thread.
 void want_copies_quietly(uint32_t kit, int first, int last);
+extern std::atomic<bool> g_lead_fit_news; // copies_take_lead_fit_news
 extern uintptr_t g_base;
 extern std::atomic<uint32_t> g_ready_generation; // counts copies that became ready (own kits are made anew)
 

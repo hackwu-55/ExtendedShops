@@ -24,6 +24,7 @@
 #include "shop/look_layers.hpp"
 #include "shop/item_texts.hpp"
 #include "shop/npc_garments.hpp"
+#include "shop/other_lead_garments.hpp"
 #include "shop/rack_memory.hpp"
 #include "shop/rack_overview.hpp"
 #include "shop/shop_ranges.hpp"
@@ -637,12 +638,12 @@ void answer_clothing_rack(NativeCallContext* c, uint32_t type, uint32_t node)
     struct Made {
         const SetEntry* from = nullptr;
         uint32_t from_count = 0;
-        bool on = false;
+        int on = 0; // which of the mod's garments are in it
         std::vector<SetEntry> list;
         ULONGLONG told = 0;
     };
     static std::unordered_map<uint64_t, Made> made;
-    const bool on = npc_clothing_on();
+    const int on = (npc_clothing_on() ? 1 : 0) + (other_lead_garments_on() ? 2 : 0);
     std::lock_guard<SafeMutex> g(g_merged_mutex);
     Made& m = made[(static_cast<uint64_t>(type) << 32) | node];
     if (developer() && g_log && GetTickCount64() - m.told >= 1000) { // when racks ask (once on opening, 1.2.2-dev.4051)
@@ -656,6 +657,8 @@ void answer_clothing_rack(NativeCallContext* c, uint32_t type, uint32_t node)
         for (uint32_t i = 0; i < span->count; ++i)
             items[i] = span->entries[i].item;
         std::vector<uint32_t> garments = garments_for_rack(type, node, items.data(), items.size());
+        const std::vector<uint32_t> other_leads = other_lead_garments_for_rack(type, node);
+        garments.insert(garments.end(), other_leads.begin(), other_leads.end());
         std::vector<SetEntry> list(span->entries, span->entries + span->count);
         list.reserve(list.size() + garments.size());
         const std::unordered_set<uint32_t> listed(items.begin(), items.end()); // wardrobe_shelves.cpp adds some too
@@ -669,8 +672,8 @@ void answer_clothing_rack(NativeCallContext* c, uint32_t type, uint32_t node)
         if (g_log && (developer() || m.from == nullptr)) {
             char line[160];
             std::snprintf(line, sizeof line,
-                          "clothing rack node %08X of %08X: %u items of its own list, +%zu NPC garments", node, type,
-                          span->count, list.size() - span->count);
+                          "clothing rack node %08X of %08X: %u items of its own list, +%zu garments of the mod's", node,
+                          type, span->count, list.size() - span->count);
             g_log(line);
         }
         g_retired_lists.push_back(std::move(m.list)); // the game may still read the span it was given

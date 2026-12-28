@@ -2395,6 +2395,14 @@ msgid "Clothing stores also sell clothing that only NPCs wear, on the racks of t
 msgstr "Kleidungsläden verkaufen auch Kleidung, die nur NPCs tragen, an den Ständern derselben Art. Deaktiviert, solange Wardrobe Studio geladen ist."
 
 #: src/plugin/plugin_shops_page.cpp
+msgid "Shoes and jerseys of the other lead"
+msgstr "Schuhe und Trikots der anderen Hauptfigur"
+
+#: src/plugin/plugin_shops_page.cpp
+msgid "Clothing stores also sell Lucia's flat shoes and baseball jerseys to Jason and Jason's to Lucia, fitted to the body. Bought ones stay when this is off. Disabled while Wardrobe Studio is loaded."
+msgstr "Kleidungsläden verkaufen Lucias flache Schuhe und Baseball-Trikots auch an Jason und Jasons an Lucia, an den Körper angepasst. Gekaufte bleiben, wenn das aus ist. Deaktiviert, solange Wardrobe Studio geladen ist."
+
+#: src/plugin/plugin_shops_page.cpp
 msgid "Racks with tabs"
 msgstr "Ständer mit Tabs"
 
