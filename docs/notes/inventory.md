@@ -72,6 +72,8 @@ item list holds pointers only, no item key; the item being bought is the one las
   Piercings share slot `5F8D7725`: of a face set and a body piercing on Lucia only one had the mark, by turns (2026-12-27).
   The studio reads "Applied" off the ped, so UNEQUIP works on one without the mark too, but then no purchase is applied:
   only the script's `_REMOVE_OUTFIT_COLLECTION_ITEM(look, kit)` tells (`on_kit_taken_out_of_look`).
+  The script also takes a face set just put on out of two looks, 0.4 s after the press, and its mark is gone then
+  (2026-12-28 02:00:43): only a style that was on before the press was taken off by it (`styles/focused_style_on.hpp`).
 - `INVENTORY_GET_CHILDREN_IN_SLOT_COUNT(inventory, parent*, slot)` / `_INVENTORY_GET_CHILDREN_IN_SLOT_ITEM(inventory,
   parent*, slot, index, out)`: 64-byte record, +0 the instance, +0x10 the item, +0x14 the parent, +0x24 the slot,
   +0x28 equipped (1/0).

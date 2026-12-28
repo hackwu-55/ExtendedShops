@@ -220,6 +220,10 @@ written as `<model base>__<hash>.strands` when a known part of that model covers
   while a face set that leaves those (`08CD164A`) was worn. So the breast designs are on `036191EA`, one of the 64 layers of
   `kit_settings.zmt` that no part of the game has or hides (counted over all kit files). Beside each layer the file
   lists the kit categories on it (`8FF4334D`: `1B2AE76C`, `BC768C55`: `800930D2`).
+- `_COPY_APPEARANCE_OF_PED_TO_OUTFIT_COLLECTION` leaves face sets out of its copy (jewellery), but takes `800930D2` and
+  `1D6C8B51` in. In the tattoo studio the look of a tile is filled from that copy and the tile's own look, and the copy's kit of
+  a category wins: with a pair worn every pair's tile showed the worn one (game test 2026-12-28; the tile's own look was
+  right). The mod takes body piercings out of the copy (`shop/appearance_copy.hpp`).
 - `copies_hooks` detours the kit lookup `0x65FB0`: a check of its bytes after that sees the mod's own jump. NPC
   piercings stayed black because the step that gives them their metal was switched off by such a check (2026-12-23).
 - NPC piercing sets have templates too (2026-12-18): 25 NPC piercings draw with the palette set `D2288F45` and a

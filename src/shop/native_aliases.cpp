@@ -45,6 +45,7 @@
 #include "generated/appearance_items.hpp"
 #include "generated/shop_item_kinds.hpp"
 #include "shop/virtual_items.hpp"
+#include "fit/body_piercings.hpp"
 #include "fit/copies.hpp"
 #include "fit/grill_colours.hpp"
 
@@ -701,7 +702,9 @@ void take_put_on_kits_out_of_appearance(EntityHandle ped, uint32_t look)
     std::vector<uint32_t> worn, parts;
     if (!look || !ped_drawn_kits(ped, worn, parts))
         return;
-    for (const uint32_t kit : own_kits_to_leave_appearance(worn, copies_game_kit_of, is_put_on_over_appearance))
+    const auto is_body_piercing = [](uint32_t kit) { return body_piercing_of(kit) != nullptr; };
+    for (const uint32_t kit :
+         kits_to_leave_appearance(worn, copies_game_kit_of, is_put_on_over_appearance, is_body_piercing))
         remove_collection_item(look, kit);
 }
 
