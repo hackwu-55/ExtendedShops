@@ -2197,6 +2197,7 @@ void keep_clothes_fitted(EntityHandle ped, uint32_t model)
     }
     fit_queued_garments();
     show_preview_with_new_copies();
+    reliefs_tick();
     redress_in_fitted_pieces(ped, model);
     // new copies for the big body: the look is built anew so that it draws them
     if (g_state == Dress::Idle && !g_dressing.load() && !shop_menu_open() && copies_take_body_fit_ended() &&

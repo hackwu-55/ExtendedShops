@@ -130,6 +130,17 @@ size_t copies_ask_clothes_anew(uint32_t coll, int lead_rig, uint64_t ped_lo, uin
 // The lead of `lead_rig` as themselves wears a piece that is drawn as the game has it though its copy is there by now: one
 // made for the other lead, or a tight top over a breast piercing. Game thread.
 bool copies_lead_wears_unfitted(int lead_rig, uint64_t ped_lo, uint64_t ped_hi);
+// The played or served female lead `ped` wears a breast piercing: the copies through which it shows are made and
+// registered for those of `garments` that are tight, before a shop shows them. What is not in the kit store yet stays in
+// the list to be asked for again. Game thread.
+void copies_make_reliefs(uint64_t ped_lo, uint64_t ped_hi, std::vector<uint32_t>& garments);
+// A shop has shown a tile of a breast piercing: the same for the clothes `ped` wears, for every kind of jewellery. Game thread.
+void copies_make_reliefs_of_worn(uint64_t ped_lo, uint64_t ped_hi);
+// The name under which `kit` shows the breast piercing on `ped`, where the ped draws it without though that copy is ready;
+// else 0. `worn`: the ped draws the garment at all by now. Game thread.
+uint32_t copies_relief_missing(uint64_t ped_lo, uint64_t ped_hi, uint32_t kit, bool& worn);
+// True once after such copies were registered.
+bool copies_take_relief_news();
 // True once after a run fitted such pieces to a lead, or a look was built before their copies were ready. Any thread.
 bool copies_take_lead_fit_news();
 // Developer research (2026-12-22: a big body's feet stand bare and flat in heels after some dressings): the player's

@@ -200,8 +200,9 @@ void set_worn_kit_original(uint32_t (*original_of)(uint32_t));
 // The other way: the own kits that stand for a game kit in looks (one per body: female, male, and the leads playing as
 // a character), so that taking the game's kit off a ped or out of a look also takes its copy (set by
 // fit/body_fit). Returns how many it wrote.
-constexpr int kMostOwnKits =
-    16; // one per body, three for boots over tight trousers, two for tops over a piercing, two for the leads' own faces, and the name of a style left out while it is fitted (fit/left_out_name.hpp)
+// one per body, three for boots over tight trousers, twelve for tops over a piercing, two for the leads' own faces, and
+// the name of a style left out while it is fitted (fit/left_out_name.hpp)
+constexpr int kMostOwnKits = 26;
 void set_own_kits_of(int (*own_kits_of)(uint32_t kit, uint32_t (&own)[kMostOwnKits]));
 // The peds the game's scanner of this ped knows (what PED::GET_PED_NEARBY_PEDS lists, up to 24). False: none read.
 bool nearby_peds(EntityHandle ped, std::vector<EntityHandle>& out);

@@ -5435,6 +5435,28 @@ void clothes_cover_a_breast_piercing()
     CHECK(!extshops::hides_breast_piercing(kTShirt, {chest}));
 }
 
+// 2026-12-28: every kind of jewellery shows as itself through cloth; told by the pieces its part leaves in sight.
+void a_piercings_pieces_tell_its_shape()
+{
+    using extshops::PiercingShape;
+    constexpr uint32_t kSevenPairs = 0x41B72B4D, kThreePairs = 0x80D01CDE;
+    const auto only = [](std::initializer_list<int> shown) {
+        extshops::HiddenZones hidden{0x275822C4, {}};
+        for (auto& byte : hidden.zones)
+            byte = 0xFF;
+        for (const int piece : shown)
+            hidden.zones[size_t(piece) / 8] &= uint8_t(~(1u << (piece % 8)));
+        return std::vector<extshops::HiddenZones>{hidden};
+    };
+    CHECK(extshops::shape_of_piercing(kSevenPairs, only({0, 1})) == PiercingShape::UprightBar);
+    CHECK(extshops::shape_of_piercing(kSevenPairs, only({2, 3})) == PiercingShape::Bar);
+    CHECK(extshops::shape_of_piercing(kSevenPairs, only({8, 9})) == PiercingShape::Ring);
+    CHECK(extshops::shape_of_piercing(kSevenPairs, only({12, 13})) == PiercingShape::Bar);
+    CHECK(extshops::shape_of_piercing(kThreePairs, only({0})) == PiercingShape::Ring);
+    CHECK(extshops::shape_of_piercing(kThreePairs, only({2})) == PiercingShape::Bar);
+    CHECK(extshops::shape_of_piercing(kSevenPairs, {}) == PiercingShape::Bar);
+}
+
 // 2026-12-27: Jason's skin came through the side of a turtleneck's collar.
 void only_collars_cover_the_lower_neck()
 {
@@ -5487,6 +5509,7 @@ int main()
 {
     only_collars_cover_the_lower_neck();
     clothes_cover_a_breast_piercing();
+    a_piercings_pieces_tell_its_shape();
     one_pair_of_a_tight_shirts_sleeves_shows();
     a_gown_stays_a_gown_under_a_jacket();
     a_tight_shirts_hem_ends_above_a_t_shirts();

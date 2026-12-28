@@ -49,6 +49,26 @@ bool shows_breast_piercing(uint32_t own_layer, const std::vector<HiddenZones>& l
     return is_on_the_skin(own_layer) || (own_layer == kShirtLayer && hides_skin(list, kWomansSkin));
 }
 
+PiercingShape shape_of_piercing(uint32_t source, const std::vector<HiddenZones>& list)
+{
+    constexpr uint32_t kPiecesLayer = 0x275822C4u;
+    constexpr uint32_t kThreePairs = 0x80D01CDEu; // piercingsmulti_fr1_026: a ring and two bars
+    using enum PiercingShape;
+    // bodypiercingsmulti_fr1_000 has two pieces a pair (looked at in the model's vertices, 2026-12-28)
+    constexpr PiercingShape kPairs[] = {UprightBar, Bar, Ring, Ring, Ring, Ring, Bar};
+    const auto pieces =
+        std::find_if(list.begin(), list.end(), [](const HiddenZones& e) { return e.layer == kPiecesLayer; });
+    if (pieces == list.end())
+        return Bar;
+    const auto is_shown = [&](size_t piece) { return !(pieces->zones[piece / 8] >> (piece % 8) & 1); };
+    if (source == kThreePairs)
+        return is_shown(0) ? Ring : Bar;
+    for (size_t pair = 0; pair < std::size(kPairs); ++pair)
+        if (is_shown(2 * pair) || is_shown(2 * pair + 1))
+            return kPairs[pair];
+    return Bar;
+}
+
 bool hides_breast_piercing(uint32_t own_layer, const std::vector<HiddenZones>& list)
 {
     return own_layer && !shows_breast_piercing(own_layer, list) && covers_womans_breasts(own_layer, list);

@@ -58,7 +58,7 @@ void log_line(const std::string& text)
 
 // "copy <original> <copy> <rig> <path>", "copyt 88 <original> <copy> <rig> <path>" (a strand part), the same with
 // "copyo" and "copyot" for a piece of the face of the lead's own body (own_face_rig) or
-// "copyb <original> <copy> lf1|lm1|fb1|mb1|fr1|mr1|ov1|ov2|ov3|pr1|pr2 <path>"
+// "copyb <original> <copy> lf1|lm1|fb1|mb1|fr1|mr1|ov1|ov2|ov3|pr1|... <path>"
 bool parse_copy_line(const char* line, CopyEntry& c, uint32_t& type)
 {
     ListLine l(line);
@@ -523,6 +523,11 @@ std::vector<uint32_t> copies_drawn_for(const CopyList& l, uint64_t model, int ri
     for (int over = kOverTightRig; rig == 1 && over < kOverTightRig + kShaftWidths; ++over)
         if (const auto it = l.model_of_original[over].find(model); it != l.model_of_original[over].end())
             out.push_back(it->second);
+    // a collar of the lead as themselves is drawn on the body's skin: both
+    for (const int body : {rig, rig == 1 ? body_skin_rig(1) : 0})
+        for (int first = first_pressed_rig(body), top = first; first && top < first + kPiercingShapes; ++top)
+            if (const auto it = l.model_of_original[top].find(model); it != l.model_of_original[top].end())
+                out.push_back(it->second);
     if (const int own = own_face_rig(base_rig(rig)); own != rig)
         if (const auto it = l.model_of_original[own].find(model); it != l.model_of_original[own].end())
             out.push_back(it->second);
@@ -1072,6 +1077,9 @@ void copies_early()
                  (failed ? ", " + std::to_string(failed) + " could not be" : ""));
 }
 
+std::atomic<bool> copies_parts::g_relief_news{false};
+bool copies_take_relief_news() { return g_relief_news.exchange(false); }
+
 void copies_tick()
 {
     body_copies_tick();
@@ -1101,6 +1109,8 @@ void copies_tick()
         const uint32_t m = g_queue.front();
         if (m < l->models.size() && register_next_file_of(*l, m))
             continue;
+        if (m < l->models.size() && is_pressed_rig(l->models[m].rig))
+            g_relief_news.store(true, std::memory_order_relaxed);
         g_queue.pop_front();
         g_queued.erase(m);
     }

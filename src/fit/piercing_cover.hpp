@@ -24,4 +24,10 @@ bool shows_breast_piercing(uint32_t own_layer, const std::vector<HiddenZones>& l
 // Thick cloth over it all: hoodies, closed jackets, armor. Nothing shows, and the clothes below stay smooth too.
 bool hides_breast_piercing(uint32_t own_layer, const std::vector<HiddenZones>& list);
 
+// What the jewellery looks like through cloth: esconvert makes a relief for each (reskin/press.rs, Shape).
+enum class PiercingShape { Bar, UprightBar, Ring };
+// The shape of a breast piercing of the female lead, from the pieces its part hides of the model of the template kit
+// `source` it is made from (generated/body_piercings.hpp). A bar where the list tells nothing.
+PiercingShape shape_of_piercing(uint32_t source, const std::vector<HiddenZones>& list);
+
 } // namespace extshops

@@ -34,8 +34,8 @@ const BESIDE: f64 = 0.0068;
 /// How long an edge may be on the relief; it grows with the distance from it.
 const FINE_EDGE: f64 = 0.0016;
 /// Cloth up to the first distance from the skin shows the whole relief, cloth from the second on shows none. A bra (no
-/// cloth BELOW the breasts) is padded and still lies on the skin.
-const TOP_LIMITS: [f64; 2] = [0.0034, 0.0046];
+/// cloth BELOW the breasts) is padded and still lies on the skin. A sports swimsuit has 5.7 mm, a slim polo 7.2.
+const TOP_LIMITS: [f64; 2] = [0.0045, 0.0075];
 const BRA_LIMITS: [f64; 2] = [0.0045, 0.0085];
 /// The skin below the breasts and at the waist, seen from the front. A top farther than LOOSE_WAIST from the skin there
 /// is a loose one that only touches the breasts (a slim polo has 25 mm, a dress or tank top 10).
@@ -1073,7 +1073,7 @@ mod tests {
         };
         assert_eq!(share_of(0.003, &wall(0.050, 0.0)), 0.0); // touches the breasts, loose at the waist
         assert_eq!(share_of(0.003, &wall(0.050, 0.1)), 1.0); // ends above the waist
-        assert_eq!(share_of(0.0048, &wall(0.050, 0.1)), 0.0);
+        assert_eq!(share_of(0.0076, &wall(0.050, 0.1)), 0.0);
         assert!(share_of(0.0048, &wall(0.050, 0.2)) > 0.9); // a bra
     }
 

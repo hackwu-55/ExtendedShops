@@ -35,5 +35,8 @@ Part of the [modding notes](../modding-notes.md). Read off the game's garment mo
   rest either (0 of 35 of the game's files): the game fills such a file up to whole pages.
   It reads the two into places of their own: a grown crop top whose vertices lay across the border stopped the game as it
   was drawn ("streamed resource map ... has a pointer ... outside its map", dev.4411, 2026-12-28; 5 of 21 copies).
+  Behind the map's counts the file has exactly 8 bytes a piece (map + 0x10 + 8 for each virtual and physical piece). A file
+  that grew from one physical piece to two made the game write the second over what lies behind and crash when it was read
+  (dev.4412, 2026-12-28): a grown file keeps its pieces, one with a single physical piece is filled up to whole pages.
 - **Hidden skin.** A garment's list of hidden zones counts from 0, the zone byte of the body's vertices from 1: a list's
   bit is one lower than the byte.

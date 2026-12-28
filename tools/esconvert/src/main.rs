@@ -194,7 +194,7 @@ fn is_footwear(model: &str) -> bool {
 
 // Raised with every change of what the converter writes (the mod and the copies' names follow it). What changed
 // when is in the commits.
-const CONVERTER_BUILD: u32 = 1332;
+const CONVERTER_BUILD: u32 = 1333;
 // 1.2.2-dev.2091 (fit styles on demand, nobody waits at the start): a full run stops while the player is in a
 // shop menu or when the mod wants a style fitted while the strand pass runs, with this exit code; started again it goes
 // on where it stopped (journal, convert_running.txt). Meanwhile short runs fit the styles the player wears or looks at.
@@ -1754,6 +1754,13 @@ fn on_threads<T: Sync, R: Send>(items: &[T], job: impl Fn(&T) -> R + Sync) -> Ve
     done.into_iter().map(|(_, r)| r).collect()
 }
 
+/// The kind of piece `model` is where it was made for the other lead than the body `body` is of, and is not pressed
+fn crossing_piece(model: &str, body: &str, tag: &str) -> Option<bool> {
+    let for_female = body.starts_with('f') || body == "lf1";
+    other_lead_piece(model)
+        .filter(|_| tag == body && copies::made_for_female(model).is_some_and(|f| f != for_female))
+}
+
 /// Every archive of the game folder and those nested in them (ped models lie in several), packs.rpf first, each archive
 /// before what it holds. The first bytes of every entry are read for that, which is most of a short run's time: done on
 /// several threads (a top tried on waited 5 s for its copy, 2026-12-28).
@@ -2469,70 +2476,33 @@ fn run() -> Result<()> {
         let mut lines = Vec::new();
         let mut bodies: HashMap<String, (reskin::Skeleton, reskin::Target)> = HashMap::new();
         let mut other_leads: HashMap<(bool, bool), OtherLead> = HashMap::new(); // for the female lead, for tops
-        let (mut failed, mut garments) = (0usize, 0usize);
-        for l in std::fs::read_to_string(&rl)?.lines() {
-            let w: Vec<&str> = l.split_whitespace().collect();
-            let [given, tag] = w[..] else { continue };
-            let pressed = pressed_tag(tag);
-            let body = pressed.map_or(tag, |(body, _)| body);
-            let shape = pressed.map(|(_, shape)| shape);
-            // the mod knows a worn model by its hash only: the name (for the copy's name) comes from its file
-            let model = if given.len() == 16 && given.chars().all(|c| c.is_ascii_hexdigit()) {
-                let h = u64::from_str_radix(given, 16).unwrap_or(0);
-                let name = index.get(&h).and_then(|f| {
-                    let a = &arcs[f.arc];
-                    a.read(&exe, &a.entries[f.entry])
-                        .ok()
-                        .and_then(|b| drawable_name(&b, h))
-                });
-                let Some(name) = name else {
-                    // strands, cloth data and other files a kit names beside its models have no drawable
-                    failed += 1;
-                    eprintln!(
-                        "{given}: no drawable of that hash (in the game files: {})",
-                        index.contains_key(&h)
-                    );
-                    lines.push(format!("noneb {h:016X} {tag}"));
-                    continue;
-                };
-                name
-            } else {
-                given.to_lowercase()
-            };
-            let model = model.as_str();
-            if let Some(group) = over_trousers_group(body) {
-                match boots_over_trousers(model, body, group, &read, &out) {
-                    Ok(made) => {
-                        garments += 1;
-                        lines.extend(made);
-                    }
-                    Err(e) => {
-                        failed += 1;
-                        eprintln!("{model} over {group} trousers: {e:#}");
-                        lines.push(format!("noneb {:016X} {body}", name64(model)));
-                    }
-                }
-                continue;
+        let text = std::fs::read_to_string(&rl)?;
+        let asked: Vec<[&str; 2]> = text
+            .lines()
+            .filter_map(|l| l.split_whitespace().collect::<Vec<_>>().try_into().ok())
+            .collect();
+        // the mod knows a worn model by its hash only: the name (for the copy's name) comes from its file. None: strands,
+        // cloth data and other files a kit names beside its models have no drawable
+        let names = on_threads(&asked, |[given, _]| {
+            if given.len() != 16 || !given.chars().all(|c| c.is_ascii_hexdigit()) {
+                return Some(given.to_lowercase());
             }
-            if let (Some(shape), "") = (shape, body) {
-                match top_over_piercing(model, tag, shape, &read, &out) {
-                    Ok(made) => {
-                        garments += 1;
-                        lines.extend(made);
-                    }
-                    Err(e) => {
-                        failed += 1;
-                        eprintln!("{model} over a piercing: {e:#}");
-                        lines.push(format!("noneb {:016X} {tag}", name64(model)));
-                    }
-                }
+            let h = u64::from_str_radix(given, 16).ok()?;
+            let f = index.get(&h)?;
+            let a = &arcs[f.arc];
+            drawable_name(&a.read(&exe, &a.entries[f.entry]).ok()?, h)
+        });
+        // What the garments are fitted to is read first, each body once; the garments then go on several threads (a
+        // rack of tops for another body took 10 s, 2026-12-28).
+        for ([_, tag], model) in asked.iter().zip(&names) {
+            let body = pressed_tag(tag).map_or(*tag, |(body, _)| body);
+            let Some(model) = model else { continue };
+            if body.is_empty() || over_trousers_group(body).is_some() {
                 continue;
             }
             let as_themselves = matches!(body, "lf1" | "lm1");
             let for_female = body.starts_with('f') || body == "lf1";
-            let crossing = other_lead_piece(model).filter(|_| {
-                tag == body && copies::made_for_female(model).is_some_and(|f| f != for_female)
-            });
+            let crossing = crossing_piece(model, body, tag);
             if let Some(top) = crossing {
                 if !other_leads.contains_key(&(for_female, top)) {
                     match other_lead(for_female, top, &read) {
@@ -2597,144 +2567,187 @@ fn run() -> Result<()> {
                     Err(e) => eprintln!("{body}: the body was not read ({e:#})"),
                 }
             }
-            if given == "zones" {
-                continue; // the body (and its zone map) alone was asked for
-            }
-            if as_themselves || crossing.is_some() {
-                let made = (|| {
-                    let top = crossing.context("no piece of the other lead that can be fitted")?;
-                    let by = other_leads
-                        .get(&(for_female, top))
-                        .context("no body to fit it to")?;
-                    piece_of_other_lead(model, body, by, bodies.get(body), &read, &out)
-                })();
-                match made {
-                    Ok(made) => {
-                        garments += 1;
-                        lines.extend(made);
-                    }
-                    Err(e) => {
-                        failed += 1;
-                        eprintln!("{model} for {body}: {e:#}");
-                        lines.push(format!("noneb {:016X} {body}", name64(model)));
-                    }
+        }
+        let fitted = on_threads(
+            &asked.iter().zip(&names).collect::<Vec<_>>(),
+            |(asked, model)| {
+                let [given, tag] = **asked;
+                if given == "zones" {
+                    return None; // the body (and its zone map) alone was asked for
                 }
-                continue;
-            }
-            let res = (|| -> Result<Vec<String>> {
-                ensure!(bodies.contains_key(body), "no body {body}");
-                let (bones, by) = &bodies[body];
-                let copy =
-                    copies::body_copy_name(model, tag).context("no lead body tag in the name")?;
-                ensure!(
-                    !is_head_piece(model) || is_body_piercing(model),
-                    "a piece of the head (no body copy)"
-                );
-                // the model, then its close-up and far models (+hi, +lo: files of their own that keep the model's name
-                // inside). Without copies of those the game draws its own +hi model close up: the garment looked
-                // unchanged on the lead however its copy was made (rounds 21 and 22, 2026-12-18)
-                let mut made = Vec::new();
-                let mut kind = None;
-                for s in ["", "+hi", "+lo"] {
-                    let Ok((mut d, mut virt)) = read(&format!("{model}{s}")) else {
-                        ensure!(!s.is_empty(), "no file of the model");
-                        continue;
-                    };
-                    // cloth or not is told on the model as the game has it. Cloth goes to the big body's surface and
-                    // takes that body's skin there. What hangs on the ped's bones alone (a bikini, a watch, a hat)
-                    // only moves with the surface and keeps its skin: a rigid piece stays rigid. Without its copy the
-                    // game draws such a piece in the lead's own shape (the bikini's straps lay in the big back, round 25
-                    // of 2026-12-19)
-                    // Jewellery has bones of its own too (about half a watch's weight), but they are what holds it
-                    // at the wrist or neck: reskinned to the body's surface, Lucia's watch on Raina's big body lay at
-                    // the ped's root between the feet (LarpCity 2026-12-21). It keeps its skin like a rigid piece.
-                    if s.is_empty()
-                        && !is_jewellery(model)
-                        && !is_body_piercing(model)
-                        && reskin::hangs_on_own_bones(&d, virt, bones)?
-                    {
-                        kind = Some(if is_footwear(model) {
-                            reskin::Kind::Footwear
-                        } else {
-                            reskin::Kind::Cloth
-                        });
-                    }
-                    // A swimsuit or corset hangs on the ped's shape bones as its maker painted them, not as the body
-                    // does: on Bailey Moore it stood 1.4 mm farther out than a fitted jacket allows for and showed
-                    // through it (swimsuit 07A0507C under blazer 07F3FE2B, 2026-12-27). It takes the body's skin like
-                    // the clothes over it. On a big body it is moved with the surface and keeps its skin.
-                    if s.is_empty()
-                        && kind.is_none()
-                        && matches!(by, reskin::Target::Same(_))
-                        && !is_jewellery(model)
-                        && !is_footwear(model)
-                        && !is_body_piercing(model)
-                        && reskin::hangs_on_shape_bones(&d, virt, bones)?
-                    {
-                        kind = Some(reskin::Kind::Cloth);
-                    }
-                    // Told on the garment as it lies on the lead: the relief moves to the other body with the cloth
-                    if let Some(shape) = shape {
-                        ensure!(
-                            copies::made_for_female(model) == Some(true),
-                            "no garment of the female lead"
-                        );
-                        eprintln!("{model}{s}: {}", press_through(&mut d, virt, s, shape)?);
-                    }
-                    let far = match by {
-                        reskin::Target::Other(shift) if is_body_piercing(model) => {
-                            reskin::shift_pieces(&mut d, virt, shift)?
-                        }
-                        reskin::Target::Other(shift) => reskin::shift(&mut d, virt, shift)?,
-                        reskin::Target::Same(_) => {
-                            ensure!(
-                                kind.is_some() || shape.is_some(),
-                                "hangs on the body's bones alone, follows its shape as it is"
-                            );
-                            0.0
-                        }
-                    };
-                    let rep = if let Some(kind) = kind {
-                        let rep = reskin::reskin(&mut d, &mut virt, by, bones, kind)?;
-                        // a boot on a big body was moved to it at least
-                        let shifted_boot = matches!(by, reskin::Target::Other(_))
-                            && kind == reskin::Kind::Footwear;
-                        ensure!(
-                            rep.moved > 0 || shifted_boot || !s.is_empty() || shape.is_some(),
-                            "takes nothing of the body's skin, the game places it as it is"
-                        );
-                        rep
-                    } else {
-                        reskin::Report::default()
-                    };
-                    let (names, _) = copies::patch_name(&mut d, model, &copy);
-                    ensure!(names > 0, "the model's own name was not found in its file");
-                    let rel = format!("copies\\{tag}\\{copy}{s}.zdd");
-                    let path = out.join("copies").join(tag).join(format!("{copy}{s}.zdd"));
-                    std::fs::create_dir_all(path.parent().unwrap())?;
-                    write_whole(&path, &rsc8(virt, d.len() - virt), &d)?;
+                let pressed = pressed_tag(tag);
+                let body = pressed.map_or(tag, |(body, _)| body);
+                let shape = pressed.map(|(_, shape)| shape);
+                let Some(model) = model.as_deref() else {
+                    let h = u64::from_str_radix(given, 16).unwrap_or(0);
                     eprintln!(
-                        "{model}{s} -> {copy}{s}: moved up to {:.1} mm, {rep:?}",
-                        far * 1000.0
+                        "{given}: no drawable of that hash (in the game files: {})",
+                        index.contains_key(&h)
                     );
-                    made.push(format!(
-                        "copyb {:016X} {:016X} {tag} {rel}",
-                        name64(&format!("{model}{s}")),
-                        name64(&format!("{copy}{s}"))
-                    ));
+                    return Some(Err(format!("noneb {h:016X} {tag}")));
+                };
+                if let Some(group) = over_trousers_group(body) {
+                    return match boots_over_trousers(model, body, group, &read, &out) {
+                        Ok(made) => Some(Ok(made)),
+                        Err(e) => {
+                            eprintln!("{model} over {group} trousers: {e:#}");
+                            Some(Err(format!("noneb {:016X} {body}", name64(model))))
+                        }
+                    };
                 }
-                Ok(made)
-            })();
-            match res {
-                Ok(x) => {
+                if let (Some(shape), "") = (shape, body) {
+                    return match top_over_piercing(model, tag, shape, &read, &out) {
+                        Ok(made) => Some(Ok(made)),
+                        Err(e) => {
+                            eprintln!("{model} over a piercing: {e:#}");
+                            Some(Err(format!("noneb {:016X} {tag}", name64(model))))
+                        }
+                    };
+                }
+                let as_themselves = matches!(body, "lf1" | "lm1");
+                let for_female = body.starts_with('f') || body == "lf1";
+                let crossing = crossing_piece(model, body, tag);
+                if as_themselves || crossing.is_some() {
+                    let made = (|| {
+                        let top =
+                            crossing.context("no piece of the other lead that can be fitted")?;
+                        let by = other_leads
+                            .get(&(for_female, top))
+                            .context("no body to fit it to")?;
+                        piece_of_other_lead(model, body, by, bodies.get(body), &read, &out)
+                    })();
+                    return match made {
+                        Ok(made) => Some(Ok(made)),
+                        Err(e) => {
+                            eprintln!("{model} for {body}: {e:#}");
+                            Some(Err(format!("noneb {:016X} {body}", name64(model))))
+                        }
+                    };
+                }
+                let res = (|| -> Result<Vec<String>> {
+                    ensure!(bodies.contains_key(body), "no body {body}");
+                    let (bones, by) = &bodies[body];
+                    let copy = copies::body_copy_name(model, tag)
+                        .context("no lead body tag in the name")?;
+                    ensure!(
+                        !is_head_piece(model) || is_body_piercing(model),
+                        "a piece of the head (no body copy)"
+                    );
+                    // the model, then its close-up and far models (+hi, +lo: files of their own that keep the model's name
+                    // inside). Without copies of those the game draws its own +hi model close up: the garment looked
+                    // unchanged on the lead however its copy was made (rounds 21 and 22, 2026-12-18)
+                    let mut made = Vec::new();
+                    let mut kind = None;
+                    for s in ["", "+hi", "+lo"] {
+                        let Ok((mut d, mut virt)) = read(&format!("{model}{s}")) else {
+                            ensure!(!s.is_empty(), "no file of the model");
+                            continue;
+                        };
+                        // cloth or not is told on the model as the game has it. Cloth goes to the big body's surface and
+                        // takes that body's skin there. What hangs on the ped's bones alone (a bikini, a watch, a hat)
+                        // only moves with the surface and keeps its skin: a rigid piece stays rigid. Without its copy the
+                        // game draws such a piece in the lead's own shape (the bikini's straps lay in the big back, round 25
+                        // of 2026-12-19)
+                        // Jewellery has bones of its own too (about half a watch's weight), but they are what holds it
+                        // at the wrist or neck: reskinned to the body's surface, Lucia's watch on Raina's big body lay at
+                        // the ped's root between the feet (LarpCity 2026-12-21). It keeps its skin like a rigid piece.
+                        if s.is_empty()
+                            && !is_jewellery(model)
+                            && !is_body_piercing(model)
+                            && reskin::hangs_on_own_bones(&d, virt, bones)?
+                        {
+                            kind = Some(if is_footwear(model) {
+                                reskin::Kind::Footwear
+                            } else {
+                                reskin::Kind::Cloth
+                            });
+                        }
+                        // A swimsuit or corset hangs on the ped's shape bones as its maker painted them, not as the body
+                        // does: on Bailey Moore it stood 1.4 mm farther out than a fitted jacket allows for and showed
+                        // through it (swimsuit 07A0507C under blazer 07F3FE2B, 2026-12-27). It takes the body's skin like
+                        // the clothes over it. On a big body it is moved with the surface and keeps its skin.
+                        if s.is_empty()
+                            && kind.is_none()
+                            && matches!(by, reskin::Target::Same(_))
+                            && !is_jewellery(model)
+                            && !is_footwear(model)
+                            && !is_body_piercing(model)
+                            && reskin::hangs_on_shape_bones(&d, virt, bones)?
+                        {
+                            kind = Some(reskin::Kind::Cloth);
+                        }
+                        // Told on the garment as it lies on the lead: the relief moves to the other body with the cloth
+                        if let Some(shape) = shape {
+                            ensure!(
+                                copies::made_for_female(model) == Some(true),
+                                "no garment of the female lead"
+                            );
+                            eprintln!("{model}{s}: {}", press_through(&mut d, virt, s, shape)?);
+                        }
+                        let far = match by {
+                            reskin::Target::Other(shift) if is_body_piercing(model) => {
+                                reskin::shift_pieces(&mut d, virt, shift)?
+                            }
+                            reskin::Target::Other(shift) => reskin::shift(&mut d, virt, shift)?,
+                            reskin::Target::Same(_) => {
+                                ensure!(
+                                    kind.is_some() || shape.is_some(),
+                                    "hangs on the body's bones alone, follows its shape as it is"
+                                );
+                                0.0
+                            }
+                        };
+                        let rep = if let Some(kind) = kind {
+                            let rep = reskin::reskin(&mut d, &mut virt, by, bones, kind)?;
+                            // a boot on a big body was moved to it at least
+                            let shifted_boot = matches!(by, reskin::Target::Other(_))
+                                && kind == reskin::Kind::Footwear;
+                            ensure!(
+                                rep.moved > 0 || shifted_boot || !s.is_empty() || shape.is_some(),
+                                "takes nothing of the body's skin, the game places it as it is"
+                            );
+                            rep
+                        } else {
+                            reskin::Report::default()
+                        };
+                        let (names, _) = copies::patch_name(&mut d, model, &copy);
+                        ensure!(names > 0, "the model's own name was not found in its file");
+                        let rel = format!("copies\\{tag}\\{copy}{s}.zdd");
+                        let path = out.join("copies").join(tag).join(format!("{copy}{s}.zdd"));
+                        std::fs::create_dir_all(path.parent().unwrap())?;
+                        write_whole(&path, &rsc8(virt, d.len() - virt), &d)?;
+                        eprintln!(
+                            "{model}{s} -> {copy}{s}: moved up to {:.1} mm, {rep:?}",
+                            far * 1000.0
+                        );
+                        made.push(format!(
+                            "copyb {:016X} {:016X} {tag} {rel}",
+                            name64(&format!("{model}{s}")),
+                            name64(&format!("{copy}{s}"))
+                        ));
+                    }
+                    Ok(made)
+                })();
+                match res {
+                    Ok(x) => Some(Ok(x)),
+                    Err(e) => {
+                        // told to the mod too: it does not ask for this model again
+                        eprintln!("{model} for {tag}: {e:#}");
+                        Some(Err(format!("noneb {:016X} {tag}", name64(model))))
+                    }
+                }
+            },
+        );
+        let (mut failed, mut garments) = (0usize, 0usize);
+        for one in fitted.into_iter().flatten() {
+            match one {
+                Ok(made) => {
                     garments += 1;
-                    lines.extend(x);
+                    lines.extend(made);
                 }
-                Err(e) => {
-                    // told to the mod too: it does not ask for this model again
+                Err(none) => {
                     failed += 1;
-                    eprintln!("{model} for {tag}: {e:#}");
-                    lines.push(format!("noneb {:016X} {tag}", name64(model)));
+                    lines.push(none);
                 }
             }
         }

@@ -522,6 +522,7 @@ bool play_as_keep_shown(uint32_t model); // Select: it plays as the one it shows
 bool play_as_keep(EntityHandle lead, uint32_t model, EntityHandle character, uint64_t character_model,
                   const std::string& name);
 void play_as_tick(EntityHandle ped, uint32_t model, bool loading);
+void reliefs_tick(); // breast piercings show through the tight tops of an open rack
 // The body the lead of `model` has while it plays as nobody (kept_styles_present_body.cpp). note: true when its clothes
 // are to be fitted to another one from now on; forget: a character is played, whose body counts instead.
 bool note_present_body(EntityHandle ped, uint32_t model);
