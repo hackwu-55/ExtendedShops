@@ -51,6 +51,8 @@
 #include <unordered_set>
 
 namespace extshops::copies_parts {
+std::atomic<bool> g_body_copy_missing{false};
+
 namespace {
 
 // The asset registry: lookup 0x257FE90 (groups, table, hash) -> 32 B value {drawable, lo, hi, u32, u32}; the table
@@ -168,8 +170,7 @@ constexpr int kLeads = 2;
 std::atomic<uint32_t> g_lead_marker[kLeads]{};
 std::atomic<int> g_lead_bodies[kLeads]{};
 std::atomic<int> g_lead_body{0}; // the big body of either lead (0: none), for the checks that only ask "any"
-std::atomic<bool> g_body_copy_missing{false}; // a look of the lead's big body held a model without a copy
-std::atomic<bool> g_body_copy_waited{false};  // ... or one whose copy was listed and not registered yet
+std::atomic<bool> g_body_copy_waited{false}; // ... or one whose copy was listed and not registered yet
 // A lead plays as a character (copies_set_lead_aliases): a look that asks for one of the lead's own face or body
 // kits gets the character's kit object in its place. The look's list and the save keep the lead's own kits.
 struct LeadAliases {
