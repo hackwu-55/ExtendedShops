@@ -223,6 +223,8 @@ void clear_styles_the_shop_used_up(EntityHandle ped)
         if (const uint32_t stored = stored_outfit_of_lead(used_up_for))
             for (uint32_t kit : used)
                 remove_collection_item(stored, kit);
+        for (uint32_t kit : used)
+            take_out_of_stored_appearance(used_up_for, kit);
         g_dressing = was;
         return;
     }
@@ -242,6 +244,7 @@ void clear_styles_the_shop_used_up(EntityHandle ped)
             }
             if (stored)
                 remove_collection_item(stored, kit);
+            take_out_of_stored_appearance(model, kit);
             {
                 std::lock_guard<SafeMutex> g(g_preview_mutex);
                 g_previewed_ms.erase(kit);

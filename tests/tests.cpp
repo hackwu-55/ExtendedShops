@@ -2305,6 +2305,19 @@ void the_kits_of_a_worn_makeup_are_not_booked_from_a_look()
     CHECK(extshops::leave_removed_styles_out(fitted_off, fitted_look, {kNpcBrows}) == 0);
     CHECK(fitted_off.renamed.size() == 1 && fitted_off.renamed[0].kit == kFittedPiercing);
 
+    // A load beside another mod's character: that character's hair stands in for the bought one, not in the store yet
+    constexpr uint32_t kBoughtHair = 0x068EA7FAu, kTheirHair = 0x4F8B73EBu;
+    using Kits = std::vector<uint32_t>;
+    extshops::BookingPlan loads;
+    CHECK(extshops::leave_stand_in_hair_out(loads, {kTheirHair}, {kBoughtHair}, {kBoughtHair}) == 1);
+    CHECK(loads.no_items == Kits{kTheirHair});
+    loads = {};
+    CHECK(extshops::leave_stand_in_hair_out(loads, {kBoughtHair}, {kBoughtHair}, {kBoughtHair}) == 0); // it is drawn
+    CHECK(extshops::leave_stand_in_hair_out(loads, {kTheirHair}, {kTheirHair}, {kBoughtHair}) ==
+          0); // not worn any more
+    CHECK(extshops::leave_stand_in_hair_out(loads, {}, {kBoughtHair}, {kBoughtHair}) == 0);
+    CHECK(loads.no_items.empty());
+
     // A load asks before the inventory can name the worn make-up: every one's kits count, none is cut off
     const std::vector<uint32_t> all = extshops::npc_styles_in_game_items();
     CHECK(all.size() <= extshops::kMostKitsHiddenByALoad);

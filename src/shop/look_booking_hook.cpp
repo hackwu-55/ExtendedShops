@@ -211,26 +211,49 @@ void add_bought_styles(const std::vector<uint32_t>& look, std::vector<uint32_t>&
     }
 }
 
+std::string kits_text(const std::vector<uint32_t>& kits)
+{
+    std::string text;
+    for (const uint32_t kit : kits) {
+        char one[12];
+        std::snprintf(one, sizeof one, " %08X", kit);
+        text += one;
+    }
+    return text.empty() ? std::string(" none") : text;
+}
+
+std::vector<uint32_t> hair_among(const std::vector<uint32_t>& kits)
+{
+    const auto kit_record = reinterpret_cast<uintptr_t (*)(uint32_t, uint32_t)>(g_base + kKitLookupRva);
+    std::vector<uint32_t> hair;
+    std::copy_if(kits.begin(), kits.end(), std::back_inserter(hair), [&](uint32_t kit) {
+        const uintptr_t record = kit ? kit_record(0, kit) : 0;
+        return record && value_at<uint32_t>(record + kCategoryInRecord) == kHairCategory;
+    });
+    return hair;
+}
+
+// `kits`: the look's, `owned`: the inventory's with the bought styles the look draws.
+void keep_bought_hair_through_a_load(BookingPlan& plan, std::vector<uint32_t> kits, const std::vector<uint32_t>& owned)
+{
+    for (const RenamedKit& r : plan.renamed)
+        kits[r.index] = r.kit;
+    std::vector<uint32_t> bought = kept_styles_of_model(kLuciaModel);
+    const std::vector<uint32_t> jasons = kept_styles_of_model(kJasonModel);
+    bought.insert(bought.end(), jasons.begin(), jasons.end());
+    const std::vector<uint32_t> look_hair = hair_among(kits), owned_hair = hair_among(owned);
+    if (leave_stand_in_hair_out(plan, look_hair, owned_hair, bought))
+        log_text<LogArea::Shop>("load: a look is booked with the hair" + kits_text(look_hair) +
+                                " in place of the bought hairstyle" + kits_text(owned_hair) + ": not booked");
+}
+
 // Developer: which hairstyle a booked look shows and which the inventory holds. A bought one gone from the inventory was
 // booked away here, or no look with it was booked again (beside another mod's look, 2026-12-28).
 void tell_hair_booked(uint32_t index, const std::vector<uint32_t>& look, const std::vector<uint32_t>& owned)
 {
-    const auto hair_of = [](const std::vector<uint32_t>& kits) {
-        const auto kit_record = reinterpret_cast<uintptr_t (*)(uint32_t, uint32_t)>(g_base + kKitLookupRva);
-        std::string text;
-        for (uint32_t kit : kits) {
-            const uintptr_t record = kit ? kit_record(0, kit) : 0;
-            if (!record || value_at<uint32_t>(record + kCategoryInRecord) != kHairCategory)
-                continue;
-            char one[12];
-            std::snprintf(one, sizeof one, " %08X", kit);
-            text += one;
-        }
-        return text.empty() ? std::string(" none") : text;
-    };
     log_debug(LogArea::Shop, "dev: a look of ped " + std::to_string(index) +
-                                 " is booked: " + std::to_string(look.size()) + " kits, hair" + hair_of(look) +
-                                 "; owned hair" + hair_of(owned));
+                                 " is booked: " + std::to_string(look.size()) + " kits, hair" +
+                                 kits_text(hair_among(look)) + "; owned hair" + kits_text(hair_among(owned)));
 }
 
 void* look_to_book(uint32_t index)
@@ -252,6 +275,8 @@ void* look_to_book(uint32_t index)
     if (const size_t left_out = leave_removed_styles_out(plan, kits, styles_removed_in_shop()))
         log_text<LogArea::Shop>("a look is booked that still draws " + std::to_string(left_out) +
                                 " styles the shop's remove took off: not booked");
+    if (a_load_dresses())
+        keep_bought_hair_through_a_load(plan, kits, owned.kits);
     t_no_items = plan.no_items;
     if (plan.renamed.empty())
         return reinterpret_cast<void*>(look);

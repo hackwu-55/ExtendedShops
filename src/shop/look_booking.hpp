@@ -25,6 +25,7 @@ constexpr size_t kMostKitsHiddenByALoad = 64;
 // A save is loading: the game books no item for `kits` out of its look until the loading screen is over (note_load_over).
 void note_load_dresses(const std::vector<uint32_t>& kits);
 void note_load_over();
+bool a_load_dresses(); // between the two, and a moment after
 // The questions of the item lookups (native_hooks.cpp). `caller_rva`: the code that asks.
 bool is_hidden_kit_of_worn_game_item(uint32_t key);
 bool load_books_kit_of_game_item(uint32_t key, uintptr_t caller_rva);
@@ -65,5 +66,12 @@ std::vector<uint32_t> bought_styles_drawn(const std::vector<uint32_t>& look, con
 // and an own kit of one keeps its name. Answers how many of them the look draws under the game's name.
 size_t leave_removed_styles_out(BookingPlan& plan, const std::vector<uint32_t>& look,
                                 const std::vector<uint32_t>& removed);
+
+// While a save loads, a bought hairstyle whose kit is not in the store yet is missing from the look, and another mod's
+// character (Mandy's ReLove, 2026-12-28) gets that character's hair in its place. Booked, it would take the bought one
+// out of the inventory, which holds one hairstyle. So it is no item for that booking. `look_hair` and `owned_hair`: the
+// hairstyles the look draws, under the game's names, and those the inventory holds. Answers how many were left out.
+size_t leave_stand_in_hair_out(BookingPlan& plan, const std::vector<uint32_t>& look_hair,
+                               const std::vector<uint32_t>& owned_hair, const std::vector<uint32_t>& bought);
 
 } // namespace extshops
