@@ -98,6 +98,7 @@ entry of their own: what they change waits under [Unreleased] for the next relea
   - Fixed wrong numbers on the tiles of a clothing rack after a purchase, putting on an owned piece, a jump to its last
     page or a visit to another store
   - Fixed worn NPC trousers missing in the preview of belts and holsters
+  - Fixed an NPC top going off in the wardrobe when the last clothing store was visited with the other lead
   - Fixed the hospital gown ending at the hips under a hoodie or jacket
   - Fixed Jason and Lucia standing at the rack without clothes in a chest guard or other motocross gear, or without
     trousers in socks, badges and other gear from the trouser racks
