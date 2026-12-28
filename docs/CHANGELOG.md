@@ -57,6 +57,7 @@ entry of their own: what they change waits under [Unreleased] for the next relea
   person. With "Only characters you have met" on, only story characters appear.</i></sub>
   </details>
 - Clothes are fitted to characters with a very large body too
+- Fixed outfits picked in the wardrobe staying unfitted for up to a minute while playing as someone
 
 ### Other Mods
 

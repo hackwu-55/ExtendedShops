@@ -271,6 +271,9 @@ before that build.
   skin under it. A shape once seen counts until another head or torso is worn, because each look sets some controls
   back for a moment. A mesh the game does not have is left alone. The mod's dressing took every head of other people off
   a lead; now only one it knows as its own leftover (`is_leftover_head`).
+  A person Play as was used for before counts as another mod's look too when `dress_after_look_swap` saw the head come
+  while the game ran (`is_look_of_another_mod`). At a load nothing tells the two apart: such a look is then taken for a
+  leftover until the other mod puts it on again.
 - Body piercings sit right on Lucia's, Jason's and the big female body as they are (under 1 mm off, measured on the
   models). On the big male body they lay 2 to 4 cm inside; moved vertex by vertex they came out a third to a half too
   big. esconvert 1312 (body fit 10) moves each navel or nipple as one piece, turned with the skin (`shift_pieces`). They

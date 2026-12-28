@@ -41,7 +41,7 @@ void* convert_start_into(const std::wstring& out_dir, const std::wstring& extra)
 // The first line(s) of a run's progress message: "120 of 5000 models, 40 MB" and the time left (from `time`, which
 // this feeds), or "reading the game files" before the run converts. Shared by the full runs and the face runs.
 std::string fitting_progress_line(bool have, const ConvertProgress& p, TimeLeft& time);
-bool esconvert_running_elsewhere(); // an esconvert of this or an earlier copy of the mod is at work
+bool esconvert_running_elsewhere(); // an esconvert of this or an earlier copy of the mod is at work or starting
 // 1.2.2-dev.2091 (fit styles on demand): the kit's models that are not fitted to the played body yet are fitted
 // next (worn styles, the tile looked at in a shop), before the rest of a full run. Any thread. False when nothing will
 // fit them: fitting is off for their kind, the setting "Fitted to your body" is off or the game folder is unknown.
