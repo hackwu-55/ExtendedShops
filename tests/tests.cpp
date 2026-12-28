@@ -432,6 +432,9 @@ void all_worn_garments_come_back()
     CHECK(kept_off_by_swapped_look({kVickisTop, kBracelet}, {kVickisTop, kBracelet}, {kMandysTop, kMandysTrousers}) ==
           Garments{kVickisTop});
     CHECK(kept_off_by_swapped_look({kVickisTop}, {}, {kMandysTop}).empty());
+    // Mandy's own make-up is in the save's inventory too: no purchase of the player's (2026-12-28)
+    CHECK(!is_style_lost_from_kept_list(true, false, true));
+    CHECK(is_style_lost_from_kept_list(true, false, false) && !is_style_lost_from_kept_list(true, true, false));
     CHECK(kept_off_by_swapped_look({kVickisTop}, {kVickisTop}, {kMandysTrousers}).empty()); // the slot is empty
 
     // Saved without a top, or without trousers and shoes: what the game puts there is not worn

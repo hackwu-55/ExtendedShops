@@ -75,6 +75,12 @@ Garments kept_off_by_whole_pieces(const Garments& coming, const Garments& on);
 // before the change (`left_behind`) and has something else of `on` in its place now.
 Garments kept_off_by_swapped_look(const Garments& coming, const Garments& left_behind, const Garments& on);
 
+// A worn style of the mod that is on no list: a bought one lost from it (`owned` in the save) goes back onto it.
+constexpr bool is_style_lost_from_kept_list(bool owned, bool rolled, bool look_of_another_mod)
+{
+    return owned && !rolled && !look_of_another_mod;
+}
+
 // What the game put on where the record leaves the body bare (no top over NPC trousers): its garments that dress a part
 // of the body none of the record dresses. What stands in for one of `still_missing` is not among them.
 Garments put_on_where_bare(const Garments& record, const Garments& still_missing, const Garments& on);
