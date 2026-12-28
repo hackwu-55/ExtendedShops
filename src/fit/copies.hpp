@@ -123,8 +123,8 @@ bool copies_kit_needs_fit(uint32_t kit, int body);
 // True once after a look of the lead's big body was built with a garment that has no copy for that body (drawn in
 // the lead's own shape meanwhile): the worn clothes are to be fitted. Any thread.
 bool copies_take_body_copy_missing();
-// True once after a look of a big body held a garment whose copy was listed and not registered yet (it drew the
-// game's own model): the look is built anew a moment later, when the tick has registered the copy.
+// True once when a copy is registered that a look of a character's body had to do without (it drew the game's own
+// model): the look is built anew.
 bool copies_take_body_copy_waited();
 // The player's clothes drawn for another body, or before their copies were ready, are named anew in `coll` (a copy of
 // the player's look): the game keeps a kit's finished parts from look to look as long as its name stays the same.

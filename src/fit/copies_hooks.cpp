@@ -17,11 +17,12 @@
 #include "fit/tied_state.hpp"
 #include "fit/collar_zones.hpp"
 #include "fit/tight_shirt_sleeves.hpp"
+#include "fit/hair_shapes.hpp"
 #include "fit/stand_ins.hpp"
+#include "fit/waited_copies.hpp"
 #include "fit/body_fit.hpp"
 #include "fit/face_sets.hpp"
 
-#include "dev/hair_shape_test.hpp"
 #include "game/game_call_mark.hpp"
 #include "game/game_calls.hpp"
 #include "game/game_image.hpp"
@@ -171,7 +172,17 @@ constexpr int kLeads = 2;
 std::atomic<uint32_t> g_lead_marker[kLeads]{};
 std::atomic<int> g_lead_bodies[kLeads]{};
 std::atomic<int> g_lead_body{0}; // the big body of either lead (0: none), for the checks that only ask "any"
-std::atomic<bool> g_body_copy_waited{false}; // ... or one whose copy was listed and not registered yet
+SafeMutex g_waited_mutex;
+WaitedCopies g_waited_copies; // what looks of a character's body lacked (fit/waited_copies.hpp)
+
+void note_waited_copy(uint64_t model, int rig)
+{
+    if (!is_character_rig(rig))
+        return;
+    std::lock_guard<SafeMutex> g(g_waited_mutex);
+    g_waited_copies.note(model, rig);
+}
+
 // A lead plays as a character (copies_set_lead_aliases): a look that asks for one of the lead's own face or body
 // kits gets the character's kit object in its place. The look's list and the save keep the lead's own kits.
 struct LeadAliases {
@@ -412,6 +423,7 @@ bool draw_layered_model_from_copy(const CopyList& list, uint8_t* part, uint64_t 
     }
     const CopyEntry* const copy = list.ready_model(model, rig);
     if (!copy) {
+        note_waited_copy(model, rig);
         waiting = true;
         return false;
     }
@@ -890,8 +902,10 @@ uint8_t* make_own_record(const CopyList& list, uint32_t store, uint32_t kit, int
             if (!drawn_model && has_copy) {
                 if (const CopyEntry* c = list.ready_model(model, rig))
                     drawn_model = c->copy;
-                else
+                else {
+                    note_waited_copy(model, rig);
                     waiting = true;
+                }
             }
             if (drawn_model) {
                 uint8_t* const part = own_parts.data() + size_t(i) * kPartSize;
@@ -1039,8 +1053,6 @@ uint8_t* own_record_locked(const CopyList& list, uint32_t store, uint32_t kit, i
         std::memcpy(own, game, kRecordSize);
         const uint32_t own_name = own_kit_hash(kit, rig);
         std::memcpy(own, &own_name, 4);
-        if (is_character_rig(rig))
-            g_body_copy_waited.store(true, std::memory_order_relaxed);
     }
     OwnKit& e = g_own[key];
     e.game = game;
@@ -1185,12 +1197,8 @@ uint32_t own_kit_for(const CopyList& list, uint32_t store, uint32_t kit, int rig
         std::lock_guard<SafeMutex> g(g_own_mutex);
         made = own_record_locked(list, store, kit, rig, 0, &waiting) != nullptr;
     }
-    if (waiting) {
+    if (waiting)
         note_kit_waiting(kit, rig);
-        // a look of the big body drew the game's own garment: play as builds it anew once the copy is registered
-        if (is_character_rig(rig))
-            g_body_copy_waited.store(true, std::memory_order_relaxed);
-    }
     if (tell_kit_outcome(kit, rig, made, waiting))
         tell_kit_parts(list, store, kit, rig);
     return made ? own_kit_hash(kit, rig) : 0;
@@ -1352,10 +1360,21 @@ uint8_t* model_data_for_the_game(uint64_t hash, uint32_t flags)
     return g_orig_model_data(hash, flags);
 }
 
+// The model a copy was made from, any other model itself
+uint64_t original_of_model(uint64_t model)
+{
+    const CopyList* const list = list_now();
+    if (!list)
+        return model;
+    const auto it = list->model_of_copy.find(model);
+    return it != list->model_of_copy.end() ? list->models[it->second].original : model;
+}
+
 uint8_t* detour_model_data(uint64_t hash, uint32_t flags)
 {
     GameCallMark mark("fit", "copies: model data");
-    return hair_shape_test_data(hash, model_data_for_the_game(hash, flags));
+    uint8_t* const data = model_data_for_the_game(hash, flags);
+    return any_hair_has_shapes() ? hair_data_with_shapes(original_of_model(hash), data) : data;
 }
 
 // A copy's LODs are the original's LODs, each replaced by its own copy where that is ready, by the copy itself where
@@ -2197,6 +2216,23 @@ uint32_t kit_drawn_from_special_copy(uint32_t store, uint32_t kit, int look_rig)
     return 0;
 }
 
+// A look draws `kit`: hair is told which body it falls on, right before the game asks for its strand parts.
+void note_body_of_hair(uint32_t store, uint32_t kit, int rig)
+{
+    constexpr uint32_t kCategoryAt = 0x18, kHairCategory = 0x864B03AEu;
+    if (rig <= 0 || (!is_other_mesh_rig(rig) && !any_hair_has_shapes()))
+        return;
+    uint8_t record[kRecordSize];
+    uint32_t category = 0;
+    kit = game_kit_of_own(store, kit);
+    if (!read_record(game_record(store, kit), sizeof record, record))
+        return;
+    std::memcpy(&category, record + kCategoryAt, sizeof category);
+    std::vector<uint64_t> models;
+    if (category == kHairCategory && kit_models(kit, models))
+        hair_drawn_on_body(models, rig);
+}
+
 uint64_t detour_fill_kit_object(uint32_t store, uint32_t kit, uint32_t part, uint8_t* kit_object)
 {
     GameCallMark mark("fit", "copies: fill kit object");
@@ -2235,6 +2271,8 @@ uint64_t detour_fill_kit_object(uint32_t store, uint32_t kit, uint32_t part, uin
             return g_orig_fill_kit_object(store, left_out_name(kit), kit_part, kit_object);
         kit = instead; // named in the built look as an own kit is (below); the tile's collection keeps its style
     }
+    if (t_look)
+        note_body_of_hair(store & 0xFF, kit, t_look_rig);
     // on the way back from a character the lead's kits are drawn as the game holds them again
     bool drawn = false;
     const bool plain = lead_alias_of(kit, &drawn) && !drawn;
@@ -2876,7 +2914,15 @@ void copies_tell_worn_kits()
 
 bool copies_take_body_copy_missing() { return copies_parts::g_body_copy_missing.exchange(false); }
 
-bool copies_take_body_copy_waited() { return copies_parts::g_body_copy_waited.exchange(false); }
+bool copies_take_body_copy_waited()
+{
+    const copies_parts::CopyList* const list = copies_parts::list_now();
+    if (!list)
+        return false;
+    std::lock_guard<SafeMutex> g(copies_parts::g_waited_mutex);
+    return copies_parts::g_waited_copies.take_ready(
+        [list](uint64_t model, int rig) { return list->ready_model(model, rig) != nullptr; });
+}
 
 void copies_set_lead_body(int lead_rig, uint32_t marker_kit, int body)
 {
