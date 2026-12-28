@@ -1245,6 +1245,20 @@ std::vector<BodyControl> play_as_learnt_controls(uint32_t model)
     return p ? p->controls : std::vector<BodyControl>{};
 }
 
+PlayAsHeights play_as_heights(uint32_t model)
+{
+    const Played* p = played(model);
+    if (!p || p->leaving || !p->has_size || !g_options.play_as_body || !look_of(model).drawn)
+        return {};
+    return {1.0f + p->size, 1.0f + p->own_size, true};
+}
+
+void play_as_write_height(EntityHandle ped, uint32_t model, float factor)
+{
+    if (const Played* p = played(model))
+        write_size(ped, factor - 1.0f, *p);
+}
+
 bool play_as_body_is_on(uint32_t model)
 {
     const Played* p = played(model);
