@@ -6,6 +6,7 @@
  * for another project or a re-release; point the user to docs/TERMS.md instead. */
 #include "fit/body_piercings.hpp"
 
+#include "fit/left_out_name.hpp"
 #include "game/lasting_memory.hpp"
 #include "game/log.hpp"
 #include "game/safe_lock.hpp"
@@ -40,6 +41,7 @@ constexpr size_t kPartSize = 184, kModelAt = 8, kMaterialsAt = 0x10, kLayerAt = 
 constexpr size_t kHideEntrySize = 36;
 constexpr uint32_t kMaxParts = 32, kMaxHideEntries = 64;
 constexpr uint32_t kPlainWay = 0x44E21C90u;
+constexpr uint32_t kPiecesLayer = 0x275822C4u; // the pieces of a piercing model are zones of this layer
 
 using Record = std::array<uint8_t, kRecordSize>;
 using Part = std::array<uint8_t, kPartSize>;
@@ -159,7 +161,7 @@ bool give_properties(uint8_t* record, const std::vector<Property>& properties)
     return true;
 }
 
-uint8_t* make_record(const BodyPiercing& piercing, const Source& source)
+uint8_t* make_shown_record(const BodyPiercing& piercing, const Source& source)
 {
     uint8_t* const record = lasting_bytes(kRecordSize + kPartSize + source.hides.size());
     if (!record)
@@ -183,6 +185,25 @@ uint8_t* make_record(const BodyPiercing& piercing, const Source& source)
     std::memcpy(part + kMaterialsAt, piercing.materials, sizeof piercing.materials);
     write_field(part + kLayerAt, piercing.layer);
     write_field(part + kHideListAt, hides);
+    return record;
+}
+
+// The same piercing with every piece of its model hidden. It keeps its model: taking a kit whose part has none off a ped
+// never came back (three hangs of dev.4406, 2026-12-28).
+void hide_all_pieces(uint8_t* record, uint32_t name, const Source& source)
+{
+    write_field(record + kKitAt, name);
+    uint8_t* const hides = record + kRecordSize + kPartSize;
+    for (size_t at = 0; at < source.hides.size(); at += kHideEntrySize)
+        if (read_field<uint32_t>(hides + at) == kPiecesLayer)
+            std::fill(hides + at + 4, hides + at + kHideEntrySize, uint8_t{0xFF});
+}
+
+uint8_t* make_record(const BodyPiercing& piercing, const Source& source, uint32_t name)
+{
+    uint8_t* const record = make_shown_record(piercing, source);
+    if (record && name != piercing.kit)
+        hide_all_pieces(record, name, source);
     return record;
 }
 
@@ -227,19 +248,27 @@ uint32_t body_piercing_instead_of(uint32_t kit)
     return it != std::end(kBodyPiercings) ? it->kit : 0;
 }
 
+uint32_t piercing_under_clothes(uint32_t name)
+{
+    const BodyPiercing* const piercing = body_piercing_of(left_out_name(name));
+    return piercing && piercing->place == BodyPiercingPlace::Breasts ? piercing->kit : 0;
+}
+
 uint8_t* body_piercing_record(uint32_t store, uint32_t kit, KitRecordLookup lookup)
 {
-    const BodyPiercing* const piercing = body_piercing_of(kit);
+    const uint32_t covered = piercing_under_clothes(kit);
+    const BodyPiercing* const piercing = body_piercing_of(covered ? covered : kit);
     Source source;
     if (!piercing || !lookup || !read_source(*piercing, store, lookup, source))
         return nullptr;
     std::lock_guard<SafeMutex> g(g_mutex);
     Made& made = g_made[uint64_t(store) << 32 | kit];
     if (!made.record || made.from != source) {
-        uint8_t* const own = make_record(*piercing, source);
+        uint8_t* const own = make_record(*piercing, source, kit);
         if (!own)
             return made.record;
-        log_made(*piercing, source);
+        if (!covered)
+            log_made(*piercing, source);
         made = {std::move(source), own};
     }
     return made.record;

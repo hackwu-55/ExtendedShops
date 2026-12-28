@@ -12,6 +12,7 @@
 // made for him (2026-12-28).
 #pragma once
 
+#include <algorithm>
 #include <cstdint>
 
 namespace extshops {
@@ -21,7 +22,20 @@ public:
     void note_word(uint64_t now)
     {
         looks_left_ = 2;
-        next_at_ = now + kApartMs;
+        next_at_ = look_is_on_at_ = now + kApartMs;
+    }
+    // The copies are all there: nothing to wait for but a look just asked for. One top took 3.3 s from its copy to the
+    // look (2026-12-28).
+    void note_ready(uint64_t now)
+    {
+        looks_left_ = 2;
+        next_at_ = std::max(now, asked_at_ ? asked_at_ + kApartMs : 0);
+    }
+    // The lead gets what was picked in the shop only now
+    void note_shop_closed(uint64_t now)
+    {
+        asked_at_ = now;
+        note_word(now);
     }
     bool is_due(uint64_t now)
     {
@@ -35,15 +49,24 @@ public:
     {
         --looks_left_;
         ++in_minute_;
+        asked_at_ = now;
         next_at_ = now + kApartMs;
     }
-    void note_all_fitted() { looks_left_ = 0; }
+    // A look that gave its word may not be on the lead yet: looked at once more when it is.
+    void note_all_fitted(uint64_t now)
+    {
+        if (now < look_is_on_at_)
+            next_at_ = look_is_on_at_;
+        else
+            looks_left_ = 0;
+    }
 
 private:
     static constexpr uint64_t kApartMs = 1500, kMinuteMs = 60000;
     static constexpr int kMostInMinute = 6;
     int looks_left_ = 0, in_minute_ = 0;
-    uint64_t next_at_ = 0, minute_from_ = 0;
+    uint64_t next_at_ = 0, minute_from_ = 0, look_is_on_at_ = 0;
+    uint64_t asked_at_ = 0; // the mod's last look, or the shop's end
 };
 
 // When a look of a character's body is built anew because its copies were listed and not registered yet: once for each

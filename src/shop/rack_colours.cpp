@@ -6,6 +6,7 @@
  * for another project or a re-release; point the user to docs/TERMS.md instead. */
 #include "shop/rack_colours.hpp"
 #include "shop/rack_looks.hpp"
+#include "fit/copies.hpp"
 #include "game/language.hpp"
 #include "game/game_call_mark.hpp"
 #include "game/game_calls.hpp"
@@ -355,9 +356,16 @@ uint32_t look_with(EntityHandle ped, uint32_t was, uint32_t kit, bool load, uint
                 if (k != kit && (is_main_top(k) || is_tank_top(k)))
                     remove_collection_item(coll, k);
         put_missing_pieces_in(coll, ped, {tile, was, also_out}, kit);
+        // A tight top whose copy showing the piercing came after its look: under that copy's name, as the game keeps a
+        // kit's finished parts from look to look while its name stays
+        bool on = false;
+        const uint32_t relief = copies_relief_missing(ped.lo, ped.hi, kit, on);
+        if (relief)
+            remove_collection_item(coll, kit);
         // In the way the rack shows it: put in the plain way, the wear style changed a moment after the tile opened and
         // a shirt lost the body under it (Raul's Shirt 1, 0AC04512, in the wardrobe, 2026-12-22).
-        ok = insert_kit_with_tag(coll, kit, rack_way_of(kit, was)) && (!load || load_outfit_collection(coll));
+        ok = insert_kit_with_tag(coll, relief ? relief : kit, rack_way_of(kit, was)) &&
+             (!load || load_outfit_collection(coll));
     }
     mark_own_collection_calls(marked);
     if (!ok) {

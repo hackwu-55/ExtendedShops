@@ -22,6 +22,7 @@
 #include "fit/tied_state.hpp"
 #include "fit/tight_shirt_sleeves.hpp"
 #include "fit/collar_zones.hpp"
+#include "fit/piercing_cover.hpp"
 #include "game/language.hpp"
 #include "game/language_files.hpp"
 #include "game/ped_ground_height.hpp"
@@ -115,6 +116,7 @@
 #include "fit/strand_list.hpp"
 #include "fit/strandless_parts.hpp"
 #include "fit/waited_copies.hpp"
+#include "fit/quiet_fits.hpp"
 #include "fit/face_files.hpp"
 #include "generated/own_faces.hpp"
 #include "fit/list_line.hpp"
@@ -1100,6 +1102,47 @@ void a_body_piercing_is_one_way_of_the_games_kit()
     CHECK(body_piercing_record(0, kSecondNavel, look_up_piercing) == nullptr);
 }
 
+// Under clothes a breast piercing stands on the ped under another name. Taking a kit off a ped asks the kit store for it
+// first: without an answer the piercing could not be taken off any more, and with a part that had no model the game hung
+// while it took it off (dev.4399 and dev.4406, 2026-12-28).
+void a_breast_piercing_under_clothes_keeps_its_model_and_hides_every_piece()
+{
+    PiercingStore store;
+    g_piercing_store = &store;
+    constexpr uint32_t kNavel = 0xE57D6802u, kBreasts = 0xE57D6829u;
+    const BodyPiercing* const piercing = body_piercing_of(kBreasts);
+    CHECK(piercing != nullptr);
+    if (piercing) {
+        PiercingStore::put(store.record, piercing->source);
+        PiercingStore::put(store.parts[1], piercing->way);
+    }
+    const auto look_up = [](uint32_t, uint32_t kit) -> uint8_t* {
+        const BodyPiercing* const wanted = body_piercing_of(kBreasts);
+        return wanted && kit == wanted->source ? g_piercing_store->record : nullptr;
+    };
+    const uint32_t covered = left_out_name(kBreasts);
+    CHECK(piercing_under_clothes(covered) == kBreasts);
+    CHECK(piercing_under_clothes(kBreasts) == 0 && piercing_under_clothes(left_out_name(kNavel)) == 0);
+    const uint8_t* const shown = body_piercing_record(0, kBreasts, look_up);
+    const uint8_t* const record = body_piercing_record(0, covered, look_up);
+    CHECK(shown && record && shown != record);
+    CHECK(body_piercing_record(0, left_out_name(kNavel), look_up) == nullptr);
+    if (shown && record) {
+        CHECK(at_offset<uint32_t>(record, 0) == covered);
+        CHECK(at_offset<uint32_t>(record, 0x18) == at_offset<uint32_t>(shown, 0x18));
+        const auto* const part = at_offset<const uint8_t*>(record, 0x10);
+        const auto* const shown_part = at_offset<const uint8_t*>(shown, 0x10);
+        CHECK(at_offset<uint64_t>(part, 8) != 0 && at_offset<uint64_t>(part, 8) == at_offset<uint64_t>(shown_part, 8));
+        CHECK(at_offset<uint16_t>(part, 0x68) == 1);
+        const auto* const hides = at_offset<const uint8_t*>(part, 0x60);
+        CHECK(at_offset<uint32_t>(hides, 0) == PiercingStore::kBodyLayer);
+        CHECK(std::all_of(hides + 4, hides + 36, [](uint8_t zones) { return zones == 0xFF; }));
+        CHECK(at_offset<const uint8_t*>(shown_part, 0x60)[4] == 0x11); // the one shown keeps its list
+        CHECK(body_piercing_record(0, covered, look_up) == record);    // made once
+    }
+    g_piercing_store = nullptr;
+}
+
 // The game wears one kit of these categories at a time: in one category the second piercing pushed the first off. And it
 // hides the same pieces for all parts on a layer: on one layer only one of the two was drawn.
 void a_navel_and_a_breast_piercing_have_a_category_and_a_layer_of_their_own()
@@ -1260,7 +1303,7 @@ void a_late_copy_gets_its_look_within_the_same_minute()
     turns.note_word(now);
     CHECK(!turns.is_due(now));
     CHECK(turns.is_due(now += 1500));
-    turns.note_all_fitted();
+    turns.note_all_fitted(now);
     CHECK(!turns.is_due(now += 1500));
     turns.note_word(now += 52000);
     CHECK(turns.is_due(now += 1500));
@@ -1275,6 +1318,29 @@ void a_late_copy_gets_its_look_within_the_same_minute()
         }
     CHECK(looks == 6);
     CHECK(turns.is_due(now + 5000));
+}
+
+// The relief of a top came 3.3 s after its copy was there (2026-12-28)
+void a_ready_copy_gets_its_look_at_once()
+{
+    RedressTurns turns;
+    uint64_t now = 1000000;
+    turns.note_word(now); // a look with the top is being built
+    turns.note_ready(now += 700);
+    CHECK(turns.is_due(now));
+    turns.note_all_fitted(now); // that look is not on the lead yet
+    CHECK(!turns.is_due(now += 100));
+    CHECK(turns.is_due(now += 700));
+    turns.note_look(now);
+    turns.note_ready(now += 100); // not in the middle of the look just asked for
+    CHECK(!turns.is_due(now));
+    CHECK(turns.is_due(now += 1400));
+    turns.note_all_fitted(now);
+    CHECK(!turns.is_due(now += 5000));
+    turns.note_shop_closed(now);
+    turns.note_ready(now += 30);
+    CHECK(!turns.is_due(now));
+    CHECK(turns.is_due(now += 1470));
 }
 
 // Jason as Abel: the looks before the converter was done used up the turns of the minute, and the look with the new copies
@@ -1313,6 +1379,25 @@ void a_copy_that_never_comes_asks_for_no_look()
     CHECK(!waited.take_ready(first)); // told once
     waited.note(2, 7);
     CHECK(!waited.take_ready(first));
+}
+
+// A garment is asked for once, but stays in line while its base is out of the store, and keeps all its rigs when a look
+// asks for one of them
+void a_garment_waits_in_line_with_all_its_rigs()
+{
+    extshops::QuietFits line;
+    CHECK(line.want({1, 12, 14}, false));
+    CHECK(line.want({2, 12, 14}, false));
+    CHECK(line.want({2, 13, 13}, true)); // a look needs it now
+    CHECK(line.size() == 2);
+    const extshops::QuietFit now = line.take();
+    CHECK(now.kit == 2 && now.first_rig == 12 && now.last_rig == 14);
+    line.put_back(now); // its base was not there
+    CHECK(!line.want({2, 12, 14}, false));
+    CHECK(line.take().kit == 1);
+    CHECK(line.take().kit == 2);
+    CHECK(!line.want({2, 13, 13}, true)); // made: not asked for again
+    CHECK(line.size() == 0);
 }
 
 // Hair keeps off a big body by the game's shapes of that size; the leads' own bodies have theirs already
@@ -1543,6 +1628,22 @@ void a_tiles_piece_replaces_the_worn_one_in_the_studios_copy()
     CHECK(goes_back_into_copy(Kits{kNavel}, kPair1, same_place));
     CHECK(!goes_back_into_copy(Kits{kPair2}, kPair1, same_place));
     CHECK(!goes_back_into_copy(Kits{kPair1}, kPair1, same_place));
+}
+
+// 2026-12-28: after "Remove Mod Piercings" the tile of a removed set showed nothing
+void the_style_a_look_is_made_for_can_follow_underwear()
+{
+    constexpr uint32_t kBra = 0xB2613700, kBriefs = 0xB86D267C, kShoes = 1, kSet = 0xAAEDA8F8, kOther = 0xA6E3A5E0;
+    const auto made_for = [](std::vector<std::pair<uint32_t, bool>> kits, uint32_t asked) {
+        extshops::StyleOfLook look;
+        for (const auto& [kit, garment] : kits)
+            look.note(kit, garment);
+        return look.is(asked);
+    };
+    CHECK(made_for({{kBra, true}, {kBriefs, true}, {kSet, false}}, kSet));
+    CHECK(made_for({{kSet, false}, {kBra, true}}, kSet));
+    CHECK(!made_for({{kBra, true}, {kBriefs, true}, {kOther, false}, {kSet, false}}, kSet)); // worn before, now removed
+    CHECK(!made_for({{kBra, true}, {kBriefs, true}, {kShoes, true}, {kSet, false}}, kSet));  // the worn look
 }
 
 void a_style_shop_visit_lasts_as_long_as_the_shops_ped()
@@ -5544,6 +5645,51 @@ void a_shirt_under_short_sleeves_keeps_its_own()
     CHECK(!extshops::complete_shirt_zones(0xA9E764EB, hood_up = {entry(kTee, {9, 11, 13, 15, 17, 19}), short_sleeves}));
 }
 
+// 2026-12-28: the metal of a breast piercing came through a bra and a T-shirt.
+void clothes_cover_a_breast_piercing()
+{
+    constexpr uint32_t kBra = 0x2904DB44, kTShirt = 0x15793985, kShirt = 0x752A6EBA, kJacket = 0x8DCE12C6,
+                       kBody = 0xB4D9D470, kTrousers = 0x64B4D967;
+    extshops::HiddenZones chest{kBody, {}}, belly{kBody, {}};
+    for (const int zone : {17, 18, 19, 20, 234, 235, 241, 242})
+        chest.zones[size_t(zone) / 8] |= uint8_t(1u << (zone % 8));
+    belly.zones[4] = 0xFF;
+    // a bra hides no skin, its layer tells it
+    CHECK(extshops::covers_womans_breasts(kBra, {}) && extshops::covers_womans_breasts(kTShirt, {belly}));
+    CHECK(extshops::covers_womans_breasts(kShirt, {chest}) && !extshops::covers_womans_breasts(kJacket, {belly}));
+    CHECK(!extshops::covers_womans_breasts(kTrousers, {}));
+    // an open shirt leaves his chest bare
+    CHECK(extshops::covers_mans_breasts(kTShirt, {chest}) && !extshops::covers_mans_breasts(kShirt, {belly}));
+    CHECK(!extshops::covers_mans_breasts(kShirt, {}));
+    // thin cloth shows it, a closed jacket keeps all below it smooth, an open one does not
+    CHECK(extshops::shows_breast_piercing(kBra, {}) && extshops::shows_breast_piercing(kShirt, {chest}));
+    CHECK(!extshops::shows_breast_piercing(kShirt, {belly}) && !extshops::shows_breast_piercing(kJacket, {chest}));
+    CHECK(extshops::hides_breast_piercing(kJacket, {chest}) && !extshops::hides_breast_piercing(kJacket, {belly}));
+    CHECK(!extshops::hides_breast_piercing(kTShirt, {chest}));
+}
+
+// 2026-12-28: every kind of jewellery shows as itself through cloth; told by the pieces its part leaves in sight.
+void a_piercings_pieces_tell_its_shape()
+{
+    using extshops::PiercingShape;
+    constexpr uint32_t kSevenPairs = 0x41B72B4D, kThreePairs = 0x80D01CDE;
+    const auto only = [](std::initializer_list<int> shown) {
+        extshops::HiddenZones hidden{0x275822C4, {}};
+        for (auto& byte : hidden.zones)
+            byte = 0xFF;
+        for (const int piece : shown)
+            hidden.zones[size_t(piece) / 8] &= uint8_t(~(1u << (piece % 8)));
+        return std::vector<extshops::HiddenZones>{hidden};
+    };
+    CHECK(extshops::shape_of_piercing(kSevenPairs, only({0, 1})) == PiercingShape::UprightBar);
+    CHECK(extshops::shape_of_piercing(kSevenPairs, only({2, 3})) == PiercingShape::Bar);
+    CHECK(extshops::shape_of_piercing(kSevenPairs, only({8, 9})) == PiercingShape::Ring);
+    CHECK(extshops::shape_of_piercing(kSevenPairs, only({12, 13})) == PiercingShape::Bar);
+    CHECK(extshops::shape_of_piercing(kThreePairs, only({0})) == PiercingShape::Ring);
+    CHECK(extshops::shape_of_piercing(kThreePairs, only({2})) == PiercingShape::Bar);
+    CHECK(extshops::shape_of_piercing(kSevenPairs, {}) == PiercingShape::Bar);
+}
+
 // 2026-12-27: Jason's skin came through the side of a turtleneck's collar.
 void only_collars_cover_the_lower_neck()
 {
@@ -5620,6 +5766,8 @@ void only_a_characters_walk_gives_way_to_another()
 int main()
 {
     only_collars_cover_the_lower_neck();
+    clothes_cover_a_breast_piercing();
+    a_piercings_pieces_tell_its_shape();
     one_pair_of_a_tight_shirts_sleeves_shows();
     a_gown_stays_a_gown_under_a_jacket();
     a_tight_shirts_hem_ends_above_a_t_shirts();
@@ -5675,14 +5823,17 @@ int main()
     garments_without_colour_are_drawn_in_another_way();
     a_shoe_booked_the_plain_way_keeps_its_model();
     a_late_copy_gets_its_look_within_the_same_minute();
+    a_ready_copy_gets_its_look_at_once();
     a_look_with_new_copies_gets_its_turn();
     a_copy_that_never_comes_asks_for_no_look();
+    a_garment_waits_in_line_with_all_its_rigs();
     only_bigger_bodies_get_hair_shapes();
     a_wardrobe_leaves_no_garment_out_for_the_last_stores_lead();
     a_stand_in_colour_holds_no_npc_style();
     a_hairstyle_has_its_own_tied_state();
     other_leads_garments_hang_at_the_right_racks();
     a_body_piercing_is_one_way_of_the_games_kit();
+    a_breast_piercing_under_clothes_keeps_its_model_and_hides_every_piece();
     a_navel_and_a_breast_piercing_have_a_category_and_a_layer_of_their_own();
     body_piercings_are_styles_with_an_outfit_to_load();
     piercings_on_the_breasts_are_no_face_piercings();
@@ -5693,6 +5844,7 @@ int main()
     play_as_candidates_carry_their_model_hash();
     piercing_sets_and_lobe_piercings_share_a_place();
     a_tiles_piece_replaces_the_worn_one_in_the_studios_copy();
+    the_style_a_look_is_made_for_can_follow_underwear();
     a_style_shop_visit_lasts_as_long_as_the_shops_ped();
     a_shop_hears_what_the_lead_wears_not_what_a_preview_left_on();
     a_press_takes_off_only_what_was_on_before_it();

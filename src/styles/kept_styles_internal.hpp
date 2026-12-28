@@ -33,6 +33,7 @@
 #include "styles/npc_outfits.hpp"
 #include "shop/item_tables.hpp"
 #include "shop/look_layers.hpp"
+#include "shop/look_sources.hpp"
 #include "ui/alert_dialog.hpp"
 #include "game/game_image.hpp"
 #include "shop/mod_actions.hpp"
@@ -526,6 +527,7 @@ bool play_as_keep_shown(uint32_t model); // Select: it plays as the one it shows
 bool play_as_keep(EntityHandle lead, uint32_t model, EntityHandle character, uint64_t character_model,
                   const std::string& name);
 void play_as_tick(EntityHandle ped, uint32_t model, bool loading);
+void reliefs_tick(); // breast piercings show through the tight tops of an open rack
 // The body the lead of `model` has while it plays as nobody (kept_styles_present_body.cpp). note: true when its clothes
 // are to be fitted to another one from now on; forget: a character is played, whose body counts instead.
 bool note_present_body(EntityHandle ped, uint32_t model);
@@ -609,7 +611,8 @@ struct FilledCollection {
     bool beard_off = false;                // The look of the Clean Shaven tile: no beard goes in
     uint32_t held_tile = 0;                // A booked remove tile put in first: a pick only if more tiles follow
     uint64_t filled_ms = 0;                // when the game last put a kit into it
-    uint32_t first_kit = 0;                // the style the shop put in first (the tile the look is for)
+    uint32_t first_kit = 0;                // the kit the shop put in first (the tile the look is for, or underwear)
+    StyleOfLook made_for;                  // the style the look is for, also behind underwear
     std::vector<uint32_t> kept_in;         // kept styles the mod put in last and that are still in
     uint32_t hairstyle = 0;                // the hairstyle a tile brings whose own item is no hair
     std::vector<uint32_t> after_hairstyle; // the kits the shop put in after it

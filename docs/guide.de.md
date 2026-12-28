@@ -302,7 +302,8 @@ Der Mod ergänzt die Shop-Menüs des Spiels um eigene Tabs und Kacheln mit seine
   Bejeweled, für Jason und Lucia) in White, Gunmetal, Orange, Pink, Cyan, Lime, Red und Beige, 80 Grillz, und 32
   zweifarbige (Gold mit farbigen Steinen, Weiß mit goldenen) im NPC-Tab der Grillz im Tattoostudio
 - **Körperpiercings:** Bauchnabel- und Brustpiercings, die bisher nur NPCs tragen, 5 und 10 Paare je Hauptfigur. Du
-  kannst von beiden eins gleichzeitig tragen
+  kannst von beiden eins gleichzeitig tragen. Brustpiercings verschwinden unter Kleidung; unter Lucias engen Oberteilen,
+  Bikinis und Badeanzügen zeichnen sie sich durch den Stoff ab
 - **Tab für Varianten:** NPC-Frisuren, die das 3D-Modell einer Frisur aus dem Shop nutzen, stehen im Tab **Variants**.
   Die anderen Tabs enthalten die Frisuren, die kein Shop des Spiels verkauft
 - **Gang-Gesichtstattoos:** die Gesichtstattoos der NPCs im Tattoostudio unter Kopf & Hals

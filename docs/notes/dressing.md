@@ -831,6 +831,39 @@ the day clothes again, at getting up and at a load. NPC clothing among them has 
 Jason stood there barefoot. `KeptLists::look_before` holds the last look with NPC clothing that was replaced whole; when
 the lead stands in it after a load, it is the look put back. Whether sleepwear is on stays the game's business.
 
+## Breast piercings under clothes (2026-12-28)
+
+- The jewellery stands 4 to 9 mm out of the skin. Lucia's bra and Jason's T-shirt lie closer and it came through; the
+  game has no rule for it, as its NPCs wear these pieces bare or under loose clothes.
+- A look that holds a garment over them leaves them out (`fit/piercing_cover.hpp`). What covers is told by the garment's
+  layer (bras, dresses, swimsuits, tight shirts, T-shirts) or by the skin it hides on the trunk: bits 235 and 242 on the
+  female body, 18 and 20 on the male one.
+- The ped's own list of kits (`ped_drawn_kits`) does not hold a covered pair at all: a kit with no piece in sight is not
+  listed (37 kits read on Lucia and on the rack's ped, 2026-12-28). Whether one is worn is told by the mod's list of
+  worn styles (`copies_set_worn_pair`); dev.4413 asked the ped, and no rack was made ahead and no preview renewed.
+  A look copied from the ped lacks the pair as well (the figure in the wardrobe's overview): it is added there, but for
+  the tiles that take styles off.
+- A shop builds the looks of the tiles beside the focused one ahead, and a studio's figure wears a bikini of its own
+  (`B2613700`): looks built before the copies of it were there stayed smooth (2.7 s late at the first pair, dev.4415).
+  `FigureRelief` compares what the figure draws with the pair of its tile and puts the right copy on in place. The studio's
+  figure is `shown_shop_ped`: `store_ped_shown` only knows the ped of the call the racks and the wardrobe use.
+- In the look a covered pair stands under its left-out name. `_REMOVE_OUTFIT_KIT_FROM_PED` asks the kit store for the kit
+  first and does nothing for a name it does not know: the pair could not be taken off (dev.4399). A record with a part
+  without a model was worse: the game stood still inside that call and ended itself 30 s later (dev.4406, three of three
+  starts; the last lookup before was the covered name). So the record keeps the model, and its part hides every piece
+  (`fit/body_piercings.cpp`).
+- A tight top of Lucia shows them as a relief: esconvert 1336 (body fit 23) makes a second copy of it, one for each kind of
+  jewellery: `pr` a bar, `pu` an upright bar, `po` a ring (`shape_of_piercing`). The digit is the body: 1 the garment as
+  the game has it, 2 drawn on the body's skin (`fr1`, other breast sizes), 3 the big body (`fb1`), 4 XXL (`fo1`). The
+  relief is pressed on Lucia's body and goes to the other one with the cloth: 2 to 3 mm beside the jewellery there.
+- A bra gets one up to 8.5 mm from the skin, a top up to 10 mm, and none when it hangs loose at the waist (more than
+  16 mm, a tank top 25.5): the slim polo stays smooth. Under a hoodie or closed jacket all stays smooth.
+- A copy took 5 s until 2026-12-28, nearly all of it the converter's start (looking up every kit's model). Now 0.7 s for
+  one top and 1.4 s for thirty, so an opened rack has all its tops made at once (`kept_styles_relief.cpp`).
+- The store builds the looks of the tiles beside the focused one ahead. A top whose copy came after that stood there smooth
+  until the tile was left and entered again; it is put on anew in place, once, under the copy's own name (with the game's
+  name the finished parts stay).
+
 ## Showing a character at once (Play as rows, 2026-12-28)
 - A hidden ped of a character is there 0.1 to 0.45 s after it is asked for, and its kits, body controls and height are
   complete about 0.1 s later: read then and after 4 s they were the same (developer log "read ... ms after its ped was

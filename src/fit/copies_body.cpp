@@ -16,6 +16,7 @@
 
 #include "fit/convert.hpp"
 #include "fit/convert_files.hpp"
+#include "fit/quiet_fits.hpp"
 #include "game/log.hpp"
 #include "game/safe_lock.hpp"
 #include "game/text.hpp"
@@ -27,7 +28,6 @@
 #include <cstdio>
 #include <cstring>
 #include <algorithm>
-#include <deque>
 #include <set>
 
 namespace extshops::copies_parts {
@@ -37,10 +37,11 @@ constexpr const char* kProgressKey = "body_clothes";
 
 struct BodyRun {
     HANDLE process = nullptr;
-    int body = 0;       // kOverTightRig: boots over tight trousers, all widths
-    bool quiet = false; // nothing is said to the player
-    size_t asked = 0;
-    std::string name; // the character, for the notices
+    int body = 0;                                // kOverTightRig: boots over tight trousers, all widths
+    bool quiet = false;                          // nothing is said to the player
+    std::vector<std::pair<uint64_t, int>> asked; // models, each for a rig
+    std::vector<std::pair<uint32_t, int>> kits;  // each for a rig: registered as soon as it ends
+    std::string name;                            // the character, for the notices
 };
 BodyRun g_run;                              // game thread
 std::set<std::pair<uint64_t, int>> g_tried; // (model, body) asked this session or listed in body_copies.txt
@@ -51,7 +52,7 @@ const char* body_name(int body) { return body > 0 && body < kRigs ? kBodyTags[bo
 
 // The first line of body_copies.txt. Raised when esconvert fits clothes to a body in another way: the copies made
 // before are thrown away and made anew at the next event.
-constexpr const char* kBodyFitHeader = "esconvert body fit 26";
+constexpr const char* kBodyFitHeader = "esconvert body fit 27";
 
 std::atomic<bool> g_fit_ended{false};
 
@@ -186,9 +187,8 @@ void take_run_lines(DWORD code)
     }
     // a run that was cut off told nothing about some models: they are asked for again at the next event. What the
     // list held before stays tried (dev.2073 test: forgotten, every run asked for all models again, without end).
-    std::erase_if(g_tried, [&](const std::pair<uint64_t, int>& t) {
-        return t.second == g_run.body || (g_run.body == kOverTightRig && t.second > g_run.body);
-    });
+    for (const auto& one : g_run.asked)
+        g_tried.erase(one);
     note_tried(before);
     note_tried(added);
     note_tried(none);
@@ -201,7 +201,7 @@ void take_run_lines(DWORD code)
     if (code != 0)
         log_warn(LogArea::Convert, "CONV-W06", "fitting the lead's clothes to another body stopped with an error",
                  {{"code", std::to_string(code)}, {"fitted", std::to_string(added.size())}});
-    copies_log(std::to_string(added.size()) + " copies made of " + std::to_string(g_run.asked) +
+    copies_log(std::to_string(added.size()) + " copies made of " + std::to_string(g_run.asked.size()) +
                " garment models, fitted to the " + body_word(g_run.body) + " body, " + std::to_string(none.size()) +
                " get no copy");
     if (!added.empty() && for_character) {
@@ -212,7 +212,10 @@ void take_run_lines(DWORD code)
         if (is_character_rig(g_run.body))
             g_fit_ended = true;
     }
-    if (!added.empty() && g_run.body <= 2)
+    for (const auto& [kit, rig] : std::exchange(g_run.kits, {}))
+        note_kit_waiting(kit, rig);
+    if (!added.empty() && std::any_of(g_run.asked.begin(), g_run.asked.end(),
+                                      [](const auto& one) { return one.second <= 2 || is_pressed_rig(one.second); }))
         g_lead_fit_news = true;
 }
 
@@ -237,73 +240,101 @@ bool start_run(const std::vector<std::pair<uint64_t, int>>& models, const std::s
     g_run.process = convert_start_into(wide(body_dir()), L"--reskin-list \"" + wide(list) + L"\"");
     if (!g_run.process)
         return false;
-    g_run.asked = models.size();
+    g_run.asked = models;
     g_tried.insert(models.begin(), models.end());
     return true;
 }
 
-struct QuietFit {
-    uint32_t kit;
-    int first_rig, last_rig;
-};
 SafeMutex g_quiet_mutex;
-std::deque<QuietFit> g_quiet_wanted;
+QuietFits g_quiet_wanted;
 
-// The models of a kit that have not been tried for its rigs; false: the kit is not in the kit store at the moment
+// Why a garment looks asked for is not fitted now, once a garment and reason
+void tell_quiet_fit(const QuietFit& fit, const std::string& why)
+{
+    static std::set<std::pair<uint32_t, std::string>> told;
+    if (!log_wants(LogLevel::Debug, LogArea::Fit) || told.size() >= 400 || !told.insert({fit.kit, why}).second)
+        return;
+    char kit[12];
+    std::snprintf(kit, sizeof kit, "%08X", fit.kit);
+    log_write(LogLevel::Debug, LogArea::Fit, nullptr, ("dev: copies: " + std::string(kit) + " " + why).c_str());
+}
+
+// The models of a kit that have not been tried for its rigs; false: the kit or one it is based on is not in the kit
+// store at the moment. Most garments of the game have their models in the base alone.
 bool models_to_fit(const QuietFit& fit, std::vector<std::pair<uint64_t, int>>& wanted)
 {
     std::vector<uint64_t> models;
-    if (!kit_models(fit.kit, models))
+    bool whole = false;
+    if (!kit_models(fit.kit, models, &whole) || !whole) {
+        tell_quiet_fit(fit, "waits for its fit, it or its base is not in the store");
         return false;
+    }
+    const size_t before = wanted.size();
     for (uint64_t m : models)
         for (int rig = fit.first_rig; rig <= fit.last_rig; ++rig)
             if (!g_tried.count({m, rig}))
                 wanted.emplace_back(m, rig);
+    if (wanted.size() == before)
+        tell_quiet_fit(fit, "needs no new fit to the " + std::string(body_word(fit.first_rig)) + " body, " +
+                                std::to_string(models.size()) + " models were tried before");
     return true;
 }
 
-// The copies looks asked for on their own (want_copies_quietly), one kit a run: many share their models, and a kit
-// alone is there soonest
+// The copies looks asked for on their own (want_copies_quietly). As many kits a run as are wanted: starting one takes
+// longer than the models of a whole rack (0.1 s a model, 2026-12-28).
+constexpr size_t kMostQuietModels = 80;
+
 void start_quiet_run()
 {
     static uint64_t next_try = 0;
     if (g_run.process || !list_now() || GetTickCount64() < next_try)
         return;
+    std::vector<std::pair<uint64_t, int>> wanted;
+    std::vector<QuietFit> taken;
     std::lock_guard<SafeMutex> g(g_quiet_mutex);
-    for (size_t left = g_quiet_wanted.size(); left; --left) {
-        const QuietFit fit = g_quiet_wanted.front();
-        g_quiet_wanted.pop_front();
-        std::vector<std::pair<uint64_t, int>> wanted;
-        const bool in_store = models_to_fit(fit, wanted);
-        if (in_store && wanted.empty())
-            continue; // all tried
-        if (!in_store || !start_run(wanted, {})) {
-            g_quiet_wanted.push_back(fit); // not in the store, or another run is going: asked again
-            next_try = GetTickCount64() + (in_store ? 5000 : 500);
-            if (in_store)
-                return;
-            continue;
-        }
-        g_run.body = fit.first_rig;
-        g_run.quiet = true;
-        char line[100];
-        std::snprintf(line, sizeof line, "kit %08X is fitted to the %s body", fit.kit, body_word(fit.first_rig));
-        copies_log(line);
+    for (size_t left = g_quiet_wanted.size(); left && wanted.size() < kMostQuietModels; --left) {
+        const QuietFit fit = g_quiet_wanted.take();
+        const size_t before = wanted.size();
+        if (!models_to_fit(fit, wanted))
+            g_quiet_wanted.put_back(fit); // asked again
+        else if (wanted.size() > before)
+            taken.push_back(fit);
+    }
+    if (wanted.empty()) {
+        next_try = GetTickCount64() + 500;
         return;
     }
+    std::sort(wanted.begin(), wanted.end()); // colours of a garment share its model
+    wanted.erase(std::unique(wanted.begin(), wanted.end()), wanted.end());
+    if (!start_run(wanted, {})) {
+        g_quiet_wanted.put_back_first(taken); // another run is going
+        next_try = GetTickCount64() + 500;
+        return;
+    }
+    g_run.body = taken.front().first_rig;
+    g_run.quiet = true;
+    g_run.kits.clear();
+    std::string names;
+    for (const QuietFit& fit : taken) {
+        for (int rig = fit.first_rig; rig <= fit.last_rig; ++rig)
+            g_run.kits.emplace_back(fit.kit, rig);
+        char word[12];
+        std::snprintf(word, sizeof word, " %08X", fit.kit);
+        names += word;
+    }
+    copies_log(std::to_string(wanted.size()) + " garment models are fitted, first to the " +
+               body_word(taken.front().first_rig) + " body, kits" + names);
 }
 
 } // namespace
 
 std::atomic<bool> g_lead_fit_news{false};
 
-void want_copies_quietly(uint32_t kit, int first, int last)
+void want_copies_quietly(uint32_t kit, int first, int last, Wanted when)
 {
-    // each kit once: its models do not change
-    static std::set<std::pair<uint32_t, int>> asked;
     std::lock_guard<SafeMutex> g(g_quiet_mutex);
-    if (asked.insert({kit, first}).second)
-        g_quiet_wanted.push_back({kit, first, last});
+    // what a look is being built with now goes before the rest of a rack
+    g_quiet_wanted.want({kit, first, last}, when == Wanted::Now);
 }
 
 void body_copies_tick()
@@ -402,27 +433,33 @@ bool copies_fit_kits_for_body(const std::vector<uint32_t>& kits, int body, const
     const char* const word = body_name(body);
     if (!word || g_run.process || !list_now())
         return false;
-    std::set<uint64_t> wanted;
+    // With the copies a breast piercing shows through: in a run of their own they cost another dressing
+    std::set<std::pair<uint64_t, int>> wanted;
+    std::vector<std::pair<uint32_t, int>> fits;
     for (uint32_t kit : kits) {
+        fits.emplace_back(kit, body);
+        if (const int pressed = pressed_rig_of_worn(kits, kit, body))
+            fits.emplace_back(kit, pressed);
+    }
+    for (const auto& [kit, rig] : fits) {
         std::vector<uint64_t> models;
         if (kit_models(kit, models))
             for (uint64_t m : models)
-                if (!g_tried.count({m, body}))
-                    wanted.insert(m);
+                if (!g_tried.count({m, rig}))
+                    wanted.insert({m, rig});
     }
     // the map of the lead's body zones onto this body (esconvert 1300 on): asked once a session with the next run
     static bool zones_asked[kRigs] = {};
     const bool want_zones = !zones_asked[body] && !copies_body_zones_known(body);
     if (wanted.empty() && !want_zones)
         return false; // all fitted (or tried) already
-    std::vector<std::pair<uint64_t, int>> models;
-    for (uint64_t m : wanted)
-        models.emplace_back(m, body);
+    const std::vector<std::pair<uint64_t, int>> models(wanted.begin(), wanted.end());
     if (!start_run(models, want_zones ? word : ""))
         return false; // another run is going: asked again at the next event
     zones_asked[body] = zones_asked[body] || want_zones;
     g_run.body = body;
     g_run.quiet = false;
+    g_run.kits = std::move(fits);
     g_run.name = name;
     copies_log("fitting " + std::to_string(wanted.size()) + " garment models to the " + body_word(body) + " body");
     overlay_busy(kProgressKey, tr("Fitting clothes for {name}", {{"name", name}}), tr("You can keep playing"));
