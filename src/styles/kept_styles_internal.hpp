@@ -15,6 +15,7 @@
 
 #include "game/safe_lock.hpp"
 #include "game/state_file.hpp"
+#include "styles/played_character.hpp"
 #include "styles/kept_lists.hpp"
 #include "styles/kept_styles.hpp"
 #include "styles/load_settle.hpp"
@@ -68,6 +69,8 @@
 #include <vector>
 
 namespace extshops {
+
+using kept_styles_parts::Played;
 
 bool shop_menu_open();
 bool tied_hair_blocks_store(EntityHandle ped, uint32_t model);
@@ -502,6 +505,17 @@ bool play_as_takes_head_change(uint32_t model, uint32_t head);
 // when its kits could not be read or another mod swaps the lead's look.
 // Why a pick cannot go into the loaded save now (VISE too old, a save being read), nullptr when it can. Script thread.
 const char* play_as_save_refusal();
+// The PLAY AS page's rows (kept_styles_play_as_pick.cpp): the lead shows a character while the player looks at its row,
+// and plays as it only from play_as_keep_shown on. Until then no save, file or converter run hears of it, and
+// play_as_name / play_as_character go on naming whom the lead really plays as.
+bool play_as_read(uint32_t model, EntityHandle character, uint64_t character_model, const std::string& name,
+                  Played& out);               // out: what the character's ped has on; false: no face to be read
+bool play_as_kits_are_there(const Played& p); // all its kits are in the kit store
+bool play_as_try_on(EntityHandle lead, uint32_t model, Played p); // read by play_as_read
+bool play_as_try_on_self(uint32_t model);                         // the lead shows itself; false when it does already
+void play_as_put_back(uint32_t model);                            // it shows whom it plays as again
+bool play_as_trying_on(uint32_t model);  // shows a character that was not picked, or is on the way back from one
+bool play_as_keep_shown(uint32_t model); // Select: it plays as the one it shows
 bool play_as_keep(EntityHandle lead, uint32_t model, EntityHandle character, uint64_t character_model,
                   const std::string& name);
 void play_as_tick(EntityHandle ped, uint32_t model, bool loading);
@@ -530,6 +544,8 @@ void met_characters_tick(EntityHandle player,
 void play_as_pick_tick(const vise::Host& host, EntityHandle player, uint32_t model, bool loading);
 void play_as_pick_hand_over(std::vector<uint64_t>& out);
 size_t play_as_pick_take_over(const std::vector<uint64_t>& in);
+void play_as_shown_hand_over(std::vector<uint64_t>& out); // a character shown and not picked (kept_styles_play_as.cpp)
+size_t play_as_shown_take_over(const std::vector<uint64_t>& in);
 extern std::vector<uint32_t> g_put_on_anew; // taken off and put on anew by the dressing that g_verify_at looks at
 extern uint64_t g_verify_at;
 void load_backup_file();

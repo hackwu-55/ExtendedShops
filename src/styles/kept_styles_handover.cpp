@@ -69,6 +69,7 @@ void shop_visit_state(std::map<std::string, std::vector<uint64_t>>& out)
     skin_probe_hand_over(out["skin_probe"]);
     look_as_hand_over(out["look_as"]);
     play_as_pick_hand_over(out["play_as_pick"]);
+    play_as_shown_hand_over(out["play_as_shown"]);
     parked_underwear_hand_over(out["parked_underwear"]);
     held_kits_hand_over(out["held_kits"]);
     late_garments_hand_over(out["late_garments"]);
@@ -138,7 +139,8 @@ std::string take_shop_visit_state(const std::map<std::string, std::vector<uint64
     const size_t without_kit = tiles_without_kit_take_over(list("tiles_without_kit"));
     const size_t skin_probe = skin_probe_take_over(list("skin_probe"));
     const size_t look_as = look_as_take_over(list("look_as"));
-    const size_t play_as_pick = play_as_pick_take_over(list("play_as_pick"));
+    const size_t play_as_pick =
+        play_as_pick_take_over(list("play_as_pick")) + play_as_shown_take_over(list("play_as_shown"));
     const size_t parked = parked_underwear_take_over(list("parked_underwear"));
     shop_menu_kind_take_over(list("menu_kind"));
     char line[1000];

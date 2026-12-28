@@ -455,6 +455,9 @@ std::string play_as_person_name(uint64_t model);
 // dressing or shop is busy, a ped of it is made that nobody sees, its look is read and the lead plays as it from the
 // next dressing on. A pick while one runs takes its place. A crowd model picked again is another person of it.
 void play_as_pick(uint64_t character, const std::string& name);
+// Every tick while the page is open: its row under the cursor and those around it (rows_to_prepare), empty else. The lead
+// shows the first one as soon as it is ready, those after it are made ready ahead.
+void play_as_look_at(std::vector<struct PlayAsRow> rows);
 uint64_t play_as_picking(); // the character being picked now, 0 when none
 
 } // namespace extshops
