@@ -608,9 +608,15 @@ before that build.
 - `characters_secondary_motion_asset_map` gives each model its parts (the list in the model data object). 164 hoods, hats,
   masks and one wig name a shape there, always in the second group (header >> 3). A hairstyle can name one the same way
   (game, dev.4418, `59A05B59`): with `mo1_shoulder` + `mb1_body` it lies on Shanese's nape, back and shoulders, with
-  `fb1_shoulder` + `fb1_lowerbody` close on Raina's. `mb1_body` alone leaves Shanese's nape open and holds the hair off
+  `fb1_shoulder` + `fb1_lowerbody` close on Raina's nape. `mb1_body` alone leaves Shanese's nape open and holds the hair off
   Raina's chest like a cape. `src/fit/hair_shapes.cpp` does it for each hairstyle a look of such a body draws. The men's
-  bodies get the game's shapes of their size, not looked at in the game.
+  bodies get the game's shapes of their size; seen on Abel over a jacket only.
+- `fb1_lowerbody` is waist and hips, no arms: strands of `E5B081A3` and `59A05B59` sank into Raina's shoulders (game,
+  dev.4424). Measured offline, each body's skin in its bind pose above the breast against the capsules on the bones of
+  `ambient_femalebody`: `fr1` with its own shapes has 12 % of the skin more than 20 mm outside them, `fb1` with
+  `fb1_shoulder` + `fb1_lowerbody` 49 %, with `fb1_shoulder` + `fr1_body` 14 %. `mb1` with `mb1_body` 10 %, with
+  `mr1_shoulder` added 3 %. For `fo1` and `mo1` nothing the game has fits better than what they get (17 and 8 %).
+  Shapes of two files can carry the same key; what the game does then is unknown, so no body gets such a pair.
 - The strand parts are asked for by the first word of the registry's value (278D69A -> 278C190 -> 694620), not by the
   model the kit names: an entry that only points to the game's own drawable cannot bring other parts along.
 - Shape file: count +28h, shapes +30h, 90h bytes each: position +0, quaternion +10h, bone and weight up to 4 times +28h,
