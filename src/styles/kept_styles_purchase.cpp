@@ -2068,25 +2068,46 @@ void before_ped_dressed(uint32_t coll) { tie_hair_in_look(coll, true); }
 
 namespace {
 
-// Bought hairstyles were gone 0.1 to 0.2 s later, paid, right after the shop put a look on the player (010C8F9C and
-// D5DC5561, 2026-12-28). The engine wears every item a look holds: which hairstyles this one holds tells the cause.
-void tell_hair_of_look_after_purchase(uint32_t coll)
+std::vector<uint32_t> hair_of_look(uint32_t coll)
 {
-    const uint32_t bought = g_record_booked.load(std::memory_order_relaxed);
-    const uint64_t age = GetTickCount64() - g_record_booked_ms.load(std::memory_order_relaxed);
-    if (age > 5000 || !log_wants(LogLevel::Debug, LogArea::Styles) || !is_hair_kit(bought))
-        return;
-    std::string held;
-    char text[140];
+    std::vector<uint32_t> hair;
     for (const uint64_t entry : kept_styles_parts::entries_of_look(coll, true))
-        if (const uint32_t kit = kept_styles_parts::kit_of_entry(entry); is_hair_kit(kit)) {
-            std::snprintf(text, sizeof text, " %08X", kit);
-            held += text;
+        if (const uint32_t kit = kept_styles_parts::kit_of_entry(entry); is_hair_kit(kit))
+            hair.push_back(kit);
+    return hair;
+}
+
+// The shop builds a tile's look as the tile comes near. Built while the kit of an NPC hairstyle was still on its way it
+// held the hairstyle worn before, and that look goes on the player at the purchase: the game books every item a look
+// holds, so the old hairstyle took the place of the one just paid (010C8F9C over 59A05B59, 2026-12-28: gone after
+// 0.15 s). The look is completed here, as put_chosen_variant_in does for a hairstyle with variants.
+void put_bought_hair_in(uint32_t coll)
+{
+    constexpr uint64_t kPurchasePutsOnMs = 1000; // the shop dresses the player 0.1 and 0.3 s after it
+    const uint32_t item = g_record_booked.load(std::memory_order_relaxed);
+    const uint64_t age = GetTickCount64() - g_record_booked_ms.load(std::memory_order_relaxed);
+    if (!coll || !item || age > kPurchasePutsOnMs || !is_virtual_item(item) || is_reset_item(item) ||
+        g_dressing.load(std::memory_order_relaxed) || !outfit_calls_ready())
+        return;
+    const uint32_t bought = hair_variant_chosen(item);
+    if (!is_hair_kit(bought) || !kit_in_store_now(bought))
+        return;
+    const std::vector<uint32_t> held = hair_of_look(coll);
+    if (held == std::vector<uint32_t>{bought})
+        return;
+    const bool was = g_dressing.exchange(true);
+    std::string out;
+    for (const uint32_t kit : held)
+        if (kit != bought && remove_collection_item(coll, kit)) {
+            char word[12];
+            std::snprintf(word, sizeof word, " %08X", kit);
+            out += word;
         }
-    std::snprintf(text, sizeof text,
-                  "dev: look %08X put on the player %llu ms after hairstyle %08X was bought holds the hairstyles:",
-                  coll, static_cast<unsigned long long>(age), bought);
-    log_debug(LogArea::Styles, text + (held.empty() ? " none" : held));
+    const bool in = insert_kit(coll, bought);
+    g_dressing = was;
+    log("look %08X the game puts on the player %llu ms after the purchase of hairstyle %08X lacked it: put in%s, "
+        "taken out:%s",
+        coll, static_cast<unsigned long long>(age), bought, in ? "" : " REFUSED", out.empty() ? " none" : out.c_str());
 }
 
 } // namespace
@@ -2107,7 +2128,7 @@ void before_player_dressed(uint64_t ped_lo, uint64_t ped_hi, uint32_t coll)
         log("look %08X the game puts on the player %llu ms after the purchase of %08X: no other NPC style of its kind "
             "in it (%zu looked for)",
             coll, static_cast<unsigned long long>(age), in, n);
-    tell_hair_of_look_after_purchase(coll);
+    put_bought_hair_in(coll);
 }
 
 namespace {

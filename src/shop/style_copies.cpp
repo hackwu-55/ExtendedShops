@@ -86,6 +86,9 @@ constexpr uint32_t kNpcStylesInGameMakeup[] = {
     0xDC1FC815u, 0xDE1AA885u, 0xEF252E09u, 0xF0ABA826u, 0xFCB22A2Fu, 0xFEA19074u,
 };
 
+// The hair of the game's hairstyles with a pin or clip of their own (DF486839 and D5DC5561, 2026-12-28).
+constexpr uint32_t kNpcStylesInGameHair[] = {0x61EE1141u};
+
 // Named by the garment check with the word "styles" (docs/garment-check.md), sorted. Only what was asked for twice with
 // its kit in the store goes in here. 8FD8C03B: looked at once, the next load hung, twice out of two (2026-12-25).
 constexpr uint32_t kStylesThatNeverLoad[] = {
@@ -113,6 +116,7 @@ std::vector<uint32_t> npc_styles_in_game_items()
     for (const KitOfGameItem& k : kKitsOfGameItems)
         kits.push_back(k.kit);
     kits.insert(kits.end(), std::begin(kNpcStylesInGameMakeup), std::end(kNpcStylesInGameMakeup));
+    kits.insert(kits.end(), std::begin(kNpcStylesInGameHair), std::end(kNpcStylesInGameHair));
     return kits;
 }
 
