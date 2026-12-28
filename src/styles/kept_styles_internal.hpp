@@ -1389,6 +1389,7 @@ void redress_companion_when_style_is_back(const vise::Host& host, uint32_t model
 bool dress_companion_when_due(const vise::Host& host);
 bool dress_once_things_are_quiet(EntityHandle ped, uint32_t model);
 void dev_log_what_player_wears(EntityHandle ped);
+void dev_log_stored_hair();
 bool reload_shop_peds_look_after_removal(EntityHandle ped, uint32_t model);
 bool check_look_after_dressing(EntityHandle ped, uint32_t model);
 

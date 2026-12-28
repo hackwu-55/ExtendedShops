@@ -1500,6 +1500,30 @@ void dev_log_what_player_wears(EntityHandle ped)
     }
 }
 
+// Developer: the hairstyle in the lead's stored appearance, a line whenever it changes. Shops fill the lead's look from
+// it; it is not written while another mod's face is on (bald in a clothing store beside a swap mod, 2026-12-28).
+void dev_log_stored_hair()
+{
+    if (!g_options.developer || g_state != Dress::Idle || !outfit_calls_ready())
+        return;
+    static std::string last;
+    const uint32_t who = played_character();
+    const uint32_t coll = who ? stored_outfit_in(who, kAppearanceOutfit) : 0;
+    if (!coll)
+        return;
+    const std::vector<uint64_t> entries = entries_of_look(coll);
+    std::vector<uint32_t> hair;
+    for (const uint64_t entry : entries)
+        if (kit_category(kit_of_entry(entry)) == kHairKitCategory)
+            hair.push_back(static_cast<uint32_t>(entry));
+    char head[64];
+    std::snprintf(head, sizeof head, "character %08X, %zu entries, hair ", who, entries.size());
+    std::string now = head + keys_text(hair);
+    if (now != last)
+        log("dev: stored appearance of %s", now.c_str());
+    last = std::move(now);
+}
+
 // The shop's ped lost a style after the script put it back on: its look is loaded again, so that what is left
 // of the style (a hairstyle's stubble on the scalp) goes too and the ped looks like the tile's preview.
 bool reload_shop_peds_look_after_removal(EntityHandle ped, uint32_t model)
