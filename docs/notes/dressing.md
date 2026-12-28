@@ -107,6 +107,12 @@ copy's hash. What the game asks of a copy, each answered by a hook in `src/fit/c
   kit showed the base's parts, dev.233). The kit store's lookup 0x65FB0 answers it when the game's lookup misses.
   Never put an own kit into the store's slots: the store rebuilds its record array when NPC outfits come and go, and
   a slot's record index then points into nothing (dev.341 crash at 0x3E47955).
+- A piece of the face made for the lead's own body (beard, brow, lash, grill; piercings only for a foreign head) is
+  fitted to the lead's head too. Until esconvert 1322 it had only a "replace" line, which nothing draws since 1.1.3:
+  male beards kept the base head's shape on Jason and on everyone he plays. Its copy (`_fs1_` / `_ms1_`, lines "copyo"
+  and "copyot") has rigs of its own (`own_face_rig`), because rig 1 and 2 are drawn on every NPC of that body as well:
+  only a look that shows the head it was fitted to gets it (`look_shows_the_fitted_head`: the lead's own head kit, or
+  the head of the face set in use). An older list gets the copies with the first short run that a wanted piece starts.
 - The original model's slots keep the game's file from the start of the game; marking them later came too late once
   a look held the slot (dev.341).
 - Worn-kit reads map an own kit back to the game kit (`copies_game_kit_of`), or the mod's own-hair rule dressed the

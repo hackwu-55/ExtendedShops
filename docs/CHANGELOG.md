@@ -139,6 +139,10 @@ entry of their own: what they change waits under [Unreleased] for the next relea
     <sub><i>They are now fitted to the real face of the character you play as, also with faces of other mods. Styles already
     fitted to such a face are fitted once more when you wear or look at them.</i></sub>
     </details>
+  - <details><summary>Fixed NPC beards, brows and lashes of the own body not being fitted at all</summary>
+    <sub><i>A man's beard on Jason or on a man he plays as, or a woman's brows on Lucia, kept a neutral shape. Jason and
+    Lucia as themselves get the fitted shape too, other people keep their own.</i></sub>
+    </details>
   - <details><summary>Fixed the character you already play as being selectable again</summary>
     <sub><i>The menu then loaded the same look once more. Its row still shows ACTIVE, selecting it does nothing.</i></sub>
     </details>

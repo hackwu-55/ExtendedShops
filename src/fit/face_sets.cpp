@@ -92,7 +92,7 @@ std::wstring own_face_file(int rig) { return faces_dir() + L"own_" + std::to_wst
 // reuses every part it has and adds the new ones. 2: the lead's own piercings fitted to the face too (12-17:
 // most piercings did nothing on Modmee's Vicki, they sat in Lucia's face shape). 3: fitted to the character's own head
 // model (12-28); a set made before is deleted at the next game start
-constexpr const char* kSetContent = "face set 3";
+constexpr const char* kSetContent = "face set 4";
 // A head kit's property that names its head model (the hash of the name, docs/notes/dressing.md)
 constexpr uint32_t kHeadModelProperty = 0x4BFD27DD;
 // A set that holds only the styles fitted as they were needed: a short run ending well does not make it done
@@ -172,10 +172,10 @@ std::string own_copy_hash(const std::string& word, uint32_t head)
     return out;
 }
 
-// The words of a strand copy line: copyt 88 <model> <copy> <rig> <path>
+// The words of a strand copy line: copyt|copyot 88 <model> <copy> <rig> <path>
 std::string with_own_copy_hash(const std::string& s, uint32_t head)
 {
-    if (s.rfind("copyt 88 ", 0) != 0)
+    if (s.rfind("copyt 88 ", 0) != 0 && s.rfind("copyot 88 ", 0) != 0)
         return s;
     const int copy_word = 3;
     size_t from = 0;
@@ -205,6 +205,8 @@ bool face_line(std::string s, int rig, uint32_t head, const std::string& prefix,
 }
 
 } // namespace
+
+uint32_t face_sets_used_head(int rig) { return rig == 1 || rig == 2 ? g_active[rig].load() : 0; }
 
 uint32_t worn_head_kit(EntityHandle ped)
 {

@@ -19,6 +19,7 @@
 #include "fit/tight_shirt_sleeves.hpp"
 #include "fit/stand_ins.hpp"
 #include "fit/body_fit.hpp"
+#include "fit/face_sets.hpp"
 
 #include "game/game_call_mark.hpp"
 #include "game/game_calls.hpp"
@@ -100,8 +101,9 @@ constexpr uint8_t kFillKitObjectCode[] = {0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x
 constexpr size_t kRecordSize = 0x58, kPartSize = kKitPartSize; // a kit record and one of its parts (model at part +8)
 // An own kit's hash is the game kit's hash with these bits flipped, per body: whatever copy of the mod runs (a hot
 // reload) finds the game kit again from it without a list.
-constexpr uint32_t kOwnKitBits[kRigs] = {0,           0x9E3779B9u, 0x7F4A7C15u, 0x2545F491u, 0x6C8E9CF5u, 0x5BD1E995u,
-                                         0x1B873593u, 0x94D049BBu, 0xA0761D65u, 0x38B34AE5u, 0x4CF5AD43u, 0x52DCE729u};
+constexpr uint32_t kOwnKitBits[kRigs] = {0,           0x9E3779B9u, 0x7F4A7C15u, 0x2545F491u, 0x6C8E9CF5u,
+                                         0x5BD1E995u, 0x1B873593u, 0x94D049BBu, 0xA0761D65u, 0x38B34AE5u,
+                                         0x4CF5AD43u, 0x52DCE729u, 0x71D6E3B7u, 0xE4A95C1Du};
 
 using AssetSearch = uint64_t* (*)(uint64_t, uint32_t, void*); // hash, groups, table
 using ModelData = uint8_t* (*)(uint64_t, uint32_t);
@@ -127,6 +129,12 @@ FillKitObject g_orig_fill_kit_object = nullptr;
 
 thread_local uint8_t* t_look = nullptr; // the look the game builds on this thread
 thread_local int t_look_rig = -1;       // its rig, read at the kit objects until the look names its body
+// look_shows_the_fitted_head's answer in this build, and the lengths of the look's lists it was read from
+struct FittedHead {
+    bool shown = false;
+    uint64_t read_at = ~0ull;
+};
+thread_local FittedHead t_fitted_head;
 
 struct Counts {
     std::atomic<uint32_t> asset{0}, data{0}, lods{0}, own_answers{0}, own_made{0}, female{0}, male{0}, list{0},
@@ -867,7 +875,8 @@ uint8_t* make_own_record(const CopyList& list, uint32_t store, uint32_t kit, int
         bool other_body = false;
         for (uint32_t i = 0; i < count && !other_body; ++i) {
             const uint64_t model = model_at(i);
-            other_body = is_other_body_part(model, base_rig(rig), list.copy_rig(model, rig) != 0);
+            const int copy = list.copy_rig(model, rig);
+            other_body = is_other_body_part(model, base_rig(rig), copy && !is_own_face_rig(copy));
         }
         for (uint32_t i = 0; i < count; ++i) {
             const uint64_t model = model_at(i);
@@ -1367,16 +1376,16 @@ bool answer_copy_lods(const CopyList& list, uint32_t idx, StrandLodList* out)
         return false;
     bool all_ready = true;
     for (uint32_t i = 0; i < n; ++i) {
-        const auto it = list.strand_of_original[c.rig].find(lods[i]);
-        if (it == list.strand_of_original[c.rig].end()) {
+        const uint32_t* const strand = list.strand_copy(lods[i], c.rig);
+        if (!strand) {
             lods[i] = c.copy; // a LOD under a name the converter does not know: the whole part has the right shape
             continue;
         }
-        if (it->second == idx)
+        if (*strand == idx)
             continue;
-        const CopyState state = list.strand_state[it->second].state.load(std::memory_order_acquire);
+        const CopyState state = list.strand_state[*strand].state.load(std::memory_order_acquire);
         if (state == CopyState::Ready)
-            lods[i] = list.strands[it->second].copy;
+            lods[i] = list.strands[*strand].copy;
         else if (state == CopyState::NotYet) {
             all_ready = false;
             note_strand_waiting(lods[i], c.rig);
@@ -1642,10 +1651,12 @@ void detour_look_build(void* look)
     const int rig_before = t_look_rig;
     t_look = static_cast<uint8_t*>(look);
     t_look_rig = -1;
+    const FittedHead fitted_head_before = std::exchange(t_fitted_head, {});
     wear_listed_garments_with_a_part(t_look);
     g_orig_look_build(look);
     t_look = before;
     t_look_rig = rig_before;
+    t_fitted_head = fitted_head_before;
     note_recent_look(static_cast<uint8_t*>(look)); // after the build: it names its body then
 }
 
@@ -2102,11 +2113,42 @@ bool has_ready_copy(const CopyList& list, uint32_t kit, int rig)
            });
 }
 
+// Whether the look being built shows the head the copies of own_face_rig are fitted to: the lead's own, or the one of the
+// face set in use, which the look names itself or draws in place of the lead's own (Play as). Everybody else of that
+// body has another head. Asked at every kit object of every look: read anew only while it is not so and the look's lists
+// have grown.
+bool look_shows_the_fitted_head(int lead_rig)
+{
+    const uint64_t lengths = uint64_t(*reinterpret_cast<const uint32_t*>(t_look + 0x350)) << 32 |
+                             *reinterpret_cast<const uint32_t*>(t_look + 0x18C);
+    if (t_fitted_head.shown || std::exchange(t_fitted_head.read_at, lengths) == lengths)
+        return t_fitted_head.shown;
+    const uint32_t own = own_head_of(lead_rig == 1 ? Lead::Lucia : Lead::Jason);
+    const uint32_t fitted_to = face_sets_used_head(lead_rig);
+    bool aliased = false;
+    const bool plays_someone = lead_alias_of(own, &aliased) && aliased;
+    t_fitted_head.shown = (fitted_to && look_lists_kit(t_look, fitted_to)) ||
+                          (plays_someone == (fitted_to != 0) && look_lists_leads_kit(t_look, own, lead_rig));
+    return t_fitted_head.shown;
+}
+
+// The kit is a piece of the face made for the look's own body and has a copy fitted to the head this look shows
+bool is_drawn_for_the_fitted_head(const CopyList& list, uint32_t kit)
+{
+    const int own = own_face_rig(base_rig(t_look_rig));
+    std::vector<uint64_t> models;
+    return !list.model_of_original[own].empty() && look_shows_the_fitted_head(base_rig(t_look_rig)) &&
+           kit_models(kit, models) &&
+           std::any_of(models.begin(), models.end(), [&](uint64_t m) { return list.copy_rig(m, own) == own; });
+}
+
 // The rig whose copies draw `kit` in the look being built: a collar on the lead as themselves is drawn from the copy with
 // the body's skin (rig_that_draws), and thigh-high boots worn with tight trousers get the shaft that
 // fits over them, once that copy is there. Big bodies keep their own boots.
 int copy_rig_in_look(const CopyList& list, uint32_t store, uint32_t kit)
 {
+    if (is_drawn_for_the_fitted_head(list, kit))
+        return own_face_rig(base_rig(t_look_rig)); // not registered yet: own_kit_for notes it as waiting
     // A shoe made for the other lead: fitted when a look holds it, without a word, unless a shop had it fitted before
     if (is_made_for_other_lead(kit, t_look_rig)) {
         want_copies_quietly(kit, t_look_rig, t_look_rig);
@@ -2122,7 +2164,7 @@ int copy_rig_in_look(const CopyList& list, uint32_t store, uint32_t kit)
     }
     if (base_rig(t_look_rig) != 1 || is_other_mesh_rig(t_look_rig) || !are_thigh_high_boots(store, kit))
         return t_look_rig;
-    want_copies_quietly(kit, kOverTightRig, kRigs - 1);
+    want_copies_quietly(kit, kOverTightRig, kOverTightRig + kShaftWidths - 1);
     int shaft = -1;
     for (const uint32_t worn : kits_of_look(t_look))
         if (shaft = shaft_over_kit(game_kit_of_own(store, worn)); shaft >= 0)
@@ -2142,7 +2184,7 @@ uint32_t kit_drawn_from_special_copy(uint32_t store, uint32_t kit, int look_rig)
 {
     if (const uint32_t collar = kit ^ kOwnKitBits[body_skin_rig(look_rig)]; has_a_collar(store, collar))
         return collar;
-    for (int rig = kOverTightRig; look_rig == 1 && rig < kRigs; ++rig)
+    for (int rig = kOverTightRig; look_rig == 1 && rig < kOverTightRig + kShaftWidths; ++rig)
         if (are_thigh_high_boots(store, kit ^ kOwnKitBits[rig]))
             return kit ^ kOwnKitBits[rig];
     return 0;

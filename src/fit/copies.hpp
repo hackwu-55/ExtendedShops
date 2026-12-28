@@ -41,6 +41,8 @@ std::vector<uint64_t> copies_strand_parts(uint64_t model);
 std::vector<uint64_t> copies_unfitted_strands(uint64_t model, int rig);
 // The copy of `model` for `rig` comes from the set of a face another mod gave the lead (fit/face_sets.hpp)
 bool copies_copy_is_from_face_set(uint64_t model, int rig);
+// A piece of the face made for the lead's own body has a copy fitted to the lead's head
+bool copies_has_own_face_copy(uint64_t model, int rig);
 // Styles the characters wear or keep (game thread): their copies are registered by copies_tick.
 // worn: the played character's ped wears them; once their copies are ready they come back from copies_take_ready.
 void copies_want_kits(const std::vector<uint32_t>& kits, int rig, bool worn);

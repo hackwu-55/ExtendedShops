@@ -494,6 +494,13 @@ bool convert_is_own_face_piece(uint64_t model, int rig)
     return needs_copy && needs_copy != rig && g_face_pieces.count(model) != 0;
 }
 
+bool convert_is_fitted_to_own_face(uint64_t model, int rig)
+{
+    const auto kind = g_model_kind_of_hash.find(model);
+    return convert_is_own_face_piece(model, rig) && kind != g_model_kind_of_hash.end() &&
+           kind->second != kConvPiercings;
+}
+
 int convert_count(int k)
 {
     if (k < 0 || k >= kConvKinds)

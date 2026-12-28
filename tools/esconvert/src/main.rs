@@ -193,7 +193,7 @@ fn is_footwear(model: &str) -> bool {
 
 // Raised with every change of what the converter writes (the mod and the copies' names follow it). What changed
 // when is in the commits.
-const CONVERTER_BUILD: u32 = 1319;
+const CONVERTER_BUILD: u32 = 1322;
 // 1.2.2-dev.2091 (fit styles on demand, nobody waits at the start): a full run stops while the player is in a
 // shop menu or when the mod wants a style fitted while the strand pass runs, with this exit code; started again it goes
 // on where it stopped (journal, convert_running.txt). Meanwhile short runs fit the styles the player wears or looks at.
@@ -1399,7 +1399,7 @@ fn rig_of_body(body: u8) -> u8 {
 /// Whether a line of converted.txt lists a file of this model (not of its strand parts) for this body
 fn is_model_line_of(line: &str, model: u64, rig: u8) -> bool {
     let w: Vec<&str> = line.split_whitespace().collect();
-    matches!(w.first(), Some(&"replace" | &"copy"))
+    matches!(w.first(), Some(&"replace" | &"copy" | &"copyo"))
         && w.get(1).and_then(|h| u64::from_str_radix(h, 16).ok()) == Some(model)
         && w.len() >= 4
         && w[w.len() - 2].parse::<u8>() == Ok(rig)
