@@ -598,8 +598,15 @@ void put_worn_styles_into_stored_appearance(EntityHandle ped, uint32_t model, ui
     if (in_it.empty())
         return; // the game's scripts copy the ped then
     const std::vector<uint32_t> kept = kept_styles_of_model(model);
+    // The studio's tied-back hair is the mod's doing: any hairstyle worn takes its place, one of the game's too
+    std::vector<uint32_t> stored_hair;
+    for (const uint64_t entry : in_it)
+        if (is_hair_kit(static_cast<uint32_t>(entry)))
+            stored_hair.push_back(static_cast<uint32_t>(entry));
+    const bool tied_back = is_tied_back_hairstyle(model, stored_hair);
     const auto is_kept = [&](uint32_t kit) {
-        return std::find(kept.begin(), kept.end(), kit) != kept.end() && !is_put_on_over_appearance(kit);
+        return (std::find(kept.begin(), kept.end(), kit) != kept.end() && !is_put_on_over_appearance(kit)) ||
+               (tied_back && is_hair_kit(kit));
     };
     const StoredAppearanceChange change =
         stored_appearance_change(appearance_worn(ped), in_it, is_kept, styles_of_one_place);
