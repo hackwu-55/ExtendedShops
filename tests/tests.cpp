@@ -5085,16 +5085,21 @@ void own_kits_of_clothes_leave_the_appearance()
 void a_copy_of_the_appearance_names_the_games_kits()
 {
     constexpr uint32_t kLashes = 0x8EE41E40, kOwnLashes = 0xFF32FDF7, kHead = 0xDA41B1AE;
-    constexpr uint32_t kCharacterHead = 0x22222222;
+    constexpr uint32_t kCharacterHead = 0x22222222, kTop = 0x3AFB1023, kOwnTop = 0x24A9D004;
     constexpr uint64_t kTag = 0x44E21C90ull << 32, kOtherTag = 0x1E2F0834ull << 32;
     const auto game_kit_of = [](uint32_t kit) {
-        return kit == kOwnLashes ? kLashes : kit == kCharacterHead ? 0x144E6EE3u : kit == kLashes ? kLashes : 0u;
+        return kit == kOwnLashes       ? kLashes
+               : kit == kCharacterHead ? 0x144E6EE3u
+               : kit == kLashes        ? kLashes
+               : kit == kOwnTop        ? kTop
+                                       : 0u;
     };
     const auto draws_character = [](uint32_t kit) { return kit == kCharacterHead; };
+    const auto is_put_on = [](uint32_t kit) { return kit == kTop; };
     using Entries = std::vector<uint64_t>;
     const auto names = extshops::own_kits_to_name_as_the_game(
-        Entries{kTag | kHead, kOtherTag | kOwnLashes, kTag | kCharacterHead, kTag | kLashes}, game_kit_of,
-        draws_character);
+        Entries{kTag | kHead, kOtherTag | kOwnLashes, kTag | kCharacterHead, kTag | kLashes, kTag | kOwnTop},
+        game_kit_of, draws_character, is_put_on);
     CHECK(names.size() == 1);
     CHECK(names.size() == 1 && names[0].own == (kOtherTag | kOwnLashes) && names[0].game == (kOtherTag | kLashes));
 }

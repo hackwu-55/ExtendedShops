@@ -333,7 +333,11 @@ written as `<model base>__<hash>.strands` when a known part of that model covers
   Mandy's ReLove takes an outfit as its character's only while two thirds of her pieces are in it (26 of 39), known by
   the kits' names. Under the names of the mod's fitted copies four of them were missing, so it put her whole default
   look over the tile (after a cold start, 2026-12-28 17:11:48). Beside another mod's face the copy of the appearance
-  names the game's kits (`name_kits_for_another_mods_face`).
+  names the game's kits (`name_kits_for_another_mods_face`), and so do the looks the mod copies from the ped itself: a
+  cap put on the preview in place showed the default look for a moment (2026-12-28 22:39:53, 25 of 39). These inserts
+  count as the mod's own, else the shop's look takes the first of them for the style looked at.
+  That mod's character brings make-up, brows and lashes of its own, some of them NPC styles the shops sell, and the
+  game books them in the lead's inventory: owned and worn is no sign of a purchase there.
   Every game make-up brings brows and lashes, so the game takes the lead's own out for it and never puts them back by
   itself. An NPC make-up brings none: after EA0CE93C the tile of `063E4C97` and the lead who bought it had no brows
   (2026-12-28). `complete_own_face_of_look` puts the own ones into a finished shop look that has the lead's own head and
