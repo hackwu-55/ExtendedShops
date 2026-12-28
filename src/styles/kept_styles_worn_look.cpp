@@ -293,6 +293,25 @@ bool other_clothes_than_saved(uint32_t inv, const Garments& record, const Garmen
     return game_dressed_anew(record, on, [&](uint32_t kit) { return inventory_item_worn(inv, kit); });
 }
 
+// A face that is neither the lead's own nor that of the character the mod plays as.
+bool wears_look_of_another_mod(EntityHandle ped, uint32_t model)
+{
+    const uint32_t head = worn_head_kit(ped);
+    return head && head != own_head_of(lead_of_model(model)) && !play_as_character(model);
+}
+
+// The other mod's look keeps its dress where the lead's top alone would replace it: Protagonist Swap's Kat stood there in
+// a top and underwear (2026-12-28 09:48:38). The top keeps its worn mark and comes back with the next look it fits.
+void leave_whole_pieces_on(Garments& come, const Garments& on)
+{
+    const Garments stay_off = kept_off_by_whole_pieces(come, on);
+    if (stay_off.empty())
+        return;
+    log("worn garments:%s stay off, another mod's look wears one piece for the whole body",
+        keys_text(stay_off).c_str());
+    std::erase_if(come, [&](uint32_t kit) { return has(stay_off, kit); });
+}
+
 // The kit of a garment worn in the save came after the dressing that waited for it.
 bool put_late_garments_on(EntityHandle ped, uint32_t model, LeadLook& l)
 {
@@ -449,6 +468,10 @@ size_t put_garments_on_with_dressing(EntityHandle ped, uint32_t model, const std
     if (g_underwear_on || come.empty())
         return missing.size();
     const bool read = ped_worn_kits(ped, on, parts);
+    if (read && wears_look_of_another_mod(ped, model))
+        leave_whole_pieces_on(come, on);
+    if (come.empty())
+        return missing.size();
     Garments in_place;
     // Only for garments of the record: it knows what else was on
     if (read && std::all_of(come.begin(), come.end(), [&](uint32_t kit) { return has(record, kit); })) {
