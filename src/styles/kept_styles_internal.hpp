@@ -743,6 +743,7 @@ void remove_styles(const vise::Host& host, EntityHandle ped, uint32_t model, uin
 // kept_styles_beard_parts.cpp: stubble, side whiskers and chin hair some game beards bring beside their hair
 std::vector<uint32_t> beard_parts_of(uint32_t item); // of a game beard, or of the ones an NPC style is a kit of
 bool is_part_of_a_game_beard(uint32_t kit);
+bool is_a_beard(uint32_t item); // to buy, the game's shave item among them (kept_styles_purchase.cpp)
 const ShopItemKind* shop_item_kind(uint32_t item); // the price table's entry of a game item, null: none
 void note_replaced_beard(uint32_t out, uint32_t in);
 std::vector<uint32_t> parts_of_replaced_beard(); // by the last purchase, without what the new beard brings

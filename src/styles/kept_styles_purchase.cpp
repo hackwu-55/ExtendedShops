@@ -176,7 +176,6 @@ bool is_leftover_of_group(uint32_t model, uint32_t kit, uint32_t groups, int sub
 bool was_bought_just_now(uint32_t inventory, uint32_t item);
 bool was_bought_last(uint32_t item);
 bool is_kept_for(uint32_t model, uint32_t kit);
-bool is_a_beard(uint32_t item);
 
 // 0.32.232 (07:52: going through the NPC beards, the beard worn so far showed together with the new one): the
 // other direction of 0.32.230. The game item of that kind the player wears (asked of the inventory, kept 2 s) and
@@ -1625,14 +1624,6 @@ bool bought_kind(uint32_t in, uint32_t& groups, int& sub)
     return groups != 0;
 }
 
-// A beard to buy, the game's shave item among them
-bool is_a_beard(uint32_t item)
-{
-    uint32_t groups = 0;
-    int sub = -1;
-    return bought_kind(item, groups, sub) && groups == group_bit(StyleGroup::FacialHair) && sub == 3;
-}
-
 // An NPC beard colour is worn beside a kept moustache colour and the other way round. One no list holds came with the
 // game's colour worn before and goes with it: left in the shop's look, it took the inventory's one place back from the
 // colour just bought (2026-12-23, D78B3D56 of 0F893530 over 0025EDAB: paid, count 0 after 0.14 s).
@@ -1644,6 +1635,14 @@ bool stays_beside_bought_colour(uint32_t model, uint32_t bought, uint32_t kit)
 }
 
 } // namespace
+
+// A beard to buy, the game's shave item among them
+bool is_a_beard(uint32_t item)
+{
+    uint32_t groups = 0;
+    int sub = -1;
+    return bought_kind(item, groups, sub) && groups == group_bit(StyleGroup::FacialHair) && sub == 3;
+}
 
 // 0.32.234 (08:07 / 08:23: the tick comes and goes, also among the game's own make-ups; log 08:22:45: after a
 // game make-up was bought the inventory showed NPC make-up 18C412D7 worn and DC1FC815 held, both on the ped, neither

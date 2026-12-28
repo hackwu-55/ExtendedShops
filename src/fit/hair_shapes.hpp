@@ -15,22 +15,23 @@
 namespace extshops {
 
 // Files of type 88, "haircollisions_<name>"
-constexpr uint64_t kBigFemaleShoulder = 0x1439EDCA0BA3A73Bull;  // fb1_shoulder
-constexpr uint64_t kBigFemaleLowerBody = 0xEE5D780B65E0CB8Eull; // fb1_lowerbody
-constexpr uint64_t kBigMaleBody = 0xEBFE02A5FE0DB51Dull;        // mb1_body
-constexpr uint64_t kXxlMaleShoulder = 0x25B10DBDFE5DA9ECull;    // mo1_shoulder
+constexpr uint64_t kBigFemaleShoulderShapes = 0x1439EDCA0BA3A73Bull; // fb1_shoulder
+constexpr uint64_t kFemaleBodyShapes = 0xBE2DCE78A5014DB1ull;        // fr1_body
+constexpr uint64_t kMaleShoulderShapes = 0x6F898BBEE3DE9211ull;      // mr1_shoulder
+constexpr uint64_t kBigMaleBodyShapes = 0xEBFE02A5FE0DB51Dull;       // mb1_body
+constexpr uint64_t kXxlMaleShoulderShapes = 0x25B10DBDFE5DA9ECull;   // mo1_shoulder
 
 // The shapes hair gets on a body, by its rig as in fit/copies_internal.hpp; none for the leads' own
 inline std::vector<uint64_t> hair_shapes_of_body(int rig)
 {
     switch (rig) {
     case 3:
-        return {kBigFemaleShoulder, kBigFemaleLowerBody}; // the big male body holds hair off her chest like a cape
+        return {kBigFemaleShoulderShapes, kFemaleBodyShapes}; // the big male body holds hair off her chest like a cape
     case 4:
-        return {kBigMaleBody};
+        return {kMaleShoulderShapes, kBigMaleBodyShapes};
     case 7: // the game has only a head for the XXL female body; with these two her hair lies on nape and back
     case 8:
-        return {kXxlMaleShoulder, kBigMaleBody};
+        return {kXxlMaleShoulderShapes, kBigMaleBodyShapes};
     default:
         return {};
     }

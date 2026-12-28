@@ -126,6 +126,7 @@ entry of their own: what they change waits under [Unreleased] for the next relea
     <sub><i>The mod always used V, also when the key was changed in the game's settings.</i></sub>
     </details>
   - Fixed the key symbol of a hairstyle with variants covering the tile counter: it stands beside the last row now
+  - Fixed the preview of a beard still showing the old one after the new one was fitted
   - Fixed gaps in the numbers on the tiles of a clothing rack when a store sells only what suits it
   - Fixed wrong numbers on the tiles of a clothing rack after a purchase, putting on an owned piece, a jump to its last
     page or a visit to another store
