@@ -16,6 +16,7 @@
 
 #include "fit/convert.hpp"
 #include "fit/convert_files.hpp"
+#include "fit/quiet_fits.hpp"
 #include "game/log.hpp"
 #include "game/safe_lock.hpp"
 #include "game/text.hpp"
@@ -27,7 +28,6 @@
 #include <cstdio>
 #include <cstring>
 #include <algorithm>
-#include <deque>
 #include <set>
 
 namespace extshops::copies_parts {
@@ -245,23 +245,38 @@ bool start_run(const std::vector<std::pair<uint64_t, int>>& models, const std::s
     return true;
 }
 
-struct QuietFit {
-    uint32_t kit;
-    int first_rig, last_rig;
-};
 SafeMutex g_quiet_mutex;
-std::deque<QuietFit> g_quiet_wanted;
+QuietFits g_quiet_wanted;
 
-// The models of a kit that have not been tried for its rigs; false: the kit is not in the kit store at the moment
+// Why a garment looks asked for is not fitted now, once a garment and reason
+void tell_quiet_fit(const QuietFit& fit, const std::string& why)
+{
+    static std::set<std::pair<uint32_t, std::string>> told;
+    if (!log_wants(LogLevel::Debug, LogArea::Fit) || told.size() >= 400 || !told.insert({fit.kit, why}).second)
+        return;
+    char kit[12];
+    std::snprintf(kit, sizeof kit, "%08X", fit.kit);
+    log_write(LogLevel::Debug, LogArea::Fit, nullptr, ("dev: copies: " + std::string(kit) + " " + why).c_str());
+}
+
+// The models of a kit that have not been tried for its rigs; false: the kit or one it is based on is not in the kit
+// store at the moment. Most garments of the game have their models in the base alone.
 bool models_to_fit(const QuietFit& fit, std::vector<std::pair<uint64_t, int>>& wanted)
 {
     std::vector<uint64_t> models;
-    if (!kit_models(fit.kit, models))
+    bool whole = false;
+    if (!kit_models(fit.kit, models, &whole) || !whole) {
+        tell_quiet_fit(fit, "waits for its fit, it or its base is not in the store");
         return false;
+    }
+    const size_t before = wanted.size();
     for (uint64_t m : models)
         for (int rig = fit.first_rig; rig <= fit.last_rig; ++rig)
             if (!g_tried.count({m, rig}))
                 wanted.emplace_back(m, rig);
+    if (wanted.size() == before)
+        tell_quiet_fit(fit, "needs no new fit to the " + std::string(body_word(fit.first_rig)) + " body, " +
+                                std::to_string(models.size()) + " models were tried before");
     return true;
 }
 
@@ -278,19 +293,11 @@ void start_quiet_run()
     std::vector<QuietFit> taken;
     std::lock_guard<SafeMutex> g(g_quiet_mutex);
     for (size_t left = g_quiet_wanted.size(); left && wanted.size() < kMostQuietModels; --left) {
-        const QuietFit fit = g_quiet_wanted.front();
-        g_quiet_wanted.pop_front();
+        const QuietFit fit = g_quiet_wanted.take();
         const size_t before = wanted.size();
-        if (!models_to_fit(fit, wanted)) {
-            g_quiet_wanted.push_back(fit); // not in the store: asked again
-            static std::set<uint32_t> told;
-            if (log_wants(LogLevel::Debug, LogArea::Fit) && told.size() < 200 && told.insert(fit.kit).second) {
-                char line[96];
-                std::snprintf(line, sizeof line, "dev: copies: %08X waits for its fit, its kit is not in the store",
-                              fit.kit);
-                log_write(LogLevel::Debug, LogArea::Fit, nullptr, line);
-            }
-        } else if (wanted.size() > before)
+        if (!models_to_fit(fit, wanted))
+            g_quiet_wanted.put_back(fit); // asked again
+        else if (wanted.size() > before)
             taken.push_back(fit);
     }
     if (wanted.empty()) {
@@ -300,7 +307,7 @@ void start_quiet_run()
     std::sort(wanted.begin(), wanted.end()); // colours of a garment share its model
     wanted.erase(std::unique(wanted.begin(), wanted.end()), wanted.end());
     if (!start_run(wanted, {})) {
-        g_quiet_wanted.insert(g_quiet_wanted.begin(), taken.begin(), taken.end()); // another run is going
+        g_quiet_wanted.put_back_first(taken); // another run is going
         next_try = GetTickCount64() + 500;
         return;
     }
@@ -325,21 +332,9 @@ std::atomic<bool> g_lead_fit_news{false};
 
 void want_copies_quietly(uint32_t kit, int first, int last, Wanted when)
 {
-    // each kit once: its models do not change
-    static std::set<std::pair<uint32_t, int>> asked;
     std::lock_guard<SafeMutex> g(g_quiet_mutex);
-    bool is_new = false;
-    for (int rig = first; rig <= last; ++rig)
-        is_new = asked.insert({kit, rig}).second || is_new;
     // what a look is being built with now goes before the rest of a rack
-    const auto queued = std::find_if(g_quiet_wanted.begin(), g_quiet_wanted.end(), [&](const QuietFit& fit) {
-        return fit.kit == kit && fit.first_rig <= first && fit.last_rig >= last;
-    });
-    if (when == Wanted::Now && queued != g_quiet_wanted.end())
-        g_quiet_wanted.erase(queued);
-    else if (!is_new)
-        return;
-    g_quiet_wanted.insert(when == Wanted::Now ? g_quiet_wanted.begin() : g_quiet_wanted.end(), {kit, first, last});
+    g_quiet_wanted.want({kit, first, last}, when == Wanted::Now);
 }
 
 void body_copies_tick()

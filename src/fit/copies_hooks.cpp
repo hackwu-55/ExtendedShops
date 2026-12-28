@@ -2718,7 +2718,7 @@ bool kit_models(uint32_t kit, std::vector<uint64_t>& models, bool* whole)
                     models.push_back(m);
         }
         const bool has_base = base && base != kit;
-        if (whole && !has_base)
+        if (whole && (!has_base || depth == 3)) // no more are read
             *whole = true;
         rec = has_base ? look_up_game_kit(0, base) : nullptr;
     }

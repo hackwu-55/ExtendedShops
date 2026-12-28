@@ -115,6 +115,7 @@
 #include "fit/hair_shapes.hpp"
 #include "fit/strand_list.hpp"
 #include "fit/waited_copies.hpp"
+#include "fit/quiet_fits.hpp"
 #include "fit/face_files.hpp"
 #include "generated/own_faces.hpp"
 #include "fit/list_line.hpp"
@@ -1374,6 +1375,25 @@ void a_copy_that_never_comes_asks_for_no_look()
     CHECK(!waited.take_ready(first)); // told once
     waited.note(2, 7);
     CHECK(!waited.take_ready(first));
+}
+
+// A garment is asked for once, but stays in line while its base is out of the store, and keeps all its rigs when a look
+// asks for one of them
+void a_garment_waits_in_line_with_all_its_rigs()
+{
+    extshops::QuietFits line;
+    CHECK(line.want({1, 12, 14}, false));
+    CHECK(line.want({2, 12, 14}, false));
+    CHECK(line.want({2, 13, 13}, true)); // a look needs it now
+    CHECK(line.size() == 2);
+    const extshops::QuietFit now = line.take();
+    CHECK(now.kit == 2 && now.first_rig == 12 && now.last_rig == 14);
+    line.put_back(now); // its base was not there
+    CHECK(!line.want({2, 12, 14}, false));
+    CHECK(line.take().kit == 1);
+    CHECK(line.take().kit == 2);
+    CHECK(!line.want({2, 13, 13}, true)); // made: not asked for again
+    CHECK(line.size() == 0);
 }
 
 // Hair keeps off a big body by the game's shapes of that size; the leads' own bodies have theirs already
@@ -5767,6 +5787,7 @@ int main()
     a_ready_copy_gets_its_look_at_once();
     a_look_with_new_copies_gets_its_turn();
     a_copy_that_never_comes_asks_for_no_look();
+    a_garment_waits_in_line_with_all_its_rigs();
     only_bigger_bodies_get_hair_shapes();
     a_wardrobe_leaves_no_garment_out_for_the_last_stores_lead();
     a_stand_in_colour_holds_no_npc_style();
