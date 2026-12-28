@@ -25,9 +25,17 @@ namespace extshops {
 
 bool is_face_piece_model(const std::string& name)
 {
-    constexpr const char* kStarts[] = {"beard", "brows", "lashes", "teethaccsgrills", "piercing"};
-    return std::any_of(std::begin(kStarts), std::end(kStarts),
-                       [&](const char* start) { return name.starts_with(start); });
+    // a word of the name, so that a character's own piece counts too ("cs_cal_beardstubble_mr1_...")
+    constexpr const char* kStarts[] = {"beard",    "mustache", "chingoatee",      "brows",
+                                       "eyebrows", "lashes",   "teethaccsgrills", "piercing"};
+    for (size_t at = 0; at < name.size(); at = name.find('_', at) + 1) {
+        if (std::any_of(std::begin(kStarts), std::end(kStarts),
+                        [&](const char* start) { return name.compare(at, std::strlen(start), start) == 0; }))
+            return true;
+        if (name.find('_', at) == std::string::npos)
+            break;
+    }
+    return false;
 }
 
 bool named_mutex_exists(const wchar_t* name)
@@ -161,7 +169,7 @@ std::vector<std::string> converted_list_lines(const std::wstring& dir)
         return lines;
     char line[512];
     while (fgets(line, sizeof line, f))
-        if (!strncmp(line, "replace", 7) || !strncmp(line, "copy", 4))
+        if (!strncmp(line, "replace", 7) || !strncmp(line, "copy", 4) || !strncmp(line, "nostrands", 9))
             lines.emplace_back(line);
     fclose(f);
     return lines;

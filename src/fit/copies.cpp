@@ -18,6 +18,7 @@
 #include "game/log.hpp"
 #include "fit/list_line.hpp"
 #include "fit/strand_list.hpp"
+#include "fit/strandless_parts.hpp"
 #include "game/safe_lock.hpp"
 #include "game/state_file.hpp"
 #include "game/text.hpp"
@@ -858,12 +859,12 @@ void copies_load_list(const std::wstring& file)
     // the copies of a face set (fit/face_sets.hpp) come first: a copy listed twice keeps its first line
     std::vector<std::string> lines;
     for (std::string& line : face_set_lines())
-        if (!std::strncmp(line.c_str(), "copy", 4))
+        if (!note_strandless_part(line.c_str()) && !std::strncmp(line.c_str(), "copy", 4))
             lines.push_back(std::move(line));
     if (FILE* f = _wfopen(file.c_str(), L"r")) {
         char line[512];
         while (fgets(line, sizeof line, f))
-            if (!std::strncmp(line, "copy", 4))
+            if (!note_strandless_part(line) && !std::strncmp(line, "copy", 4))
                 lines.emplace_back(line);
         fclose(f);
     }
@@ -889,7 +890,7 @@ void copies_add_lines(const std::vector<std::string>& lines)
 {
     std::vector<std::string> mine;
     for (const std::string& x : lines)
-        if (!x.compare(0, 4, "copy"))
+        if (!note_strandless_part(x.c_str()) && !x.compare(0, 4, "copy"))
             mine.push_back(x);
     if (mine.empty())
         return;
@@ -961,7 +962,7 @@ std::vector<uint64_t> copies_unfitted_strands(uint64_t model, int rig)
     if (!copies_has_copy(model, 4, rig))
         return {};
     std::vector<uint64_t> parts = copies_strand_parts(model);
-    std::erase_if(parts, [&](uint64_t part) { return copies_has_copy(part, 88, rig); });
+    std::erase_if(parts, [&](uint64_t part) { return copies_has_copy(part, 88, rig) || is_strandless_part(part); });
     return parts;
 }
 

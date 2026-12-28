@@ -107,12 +107,24 @@ copy's hash. What the game asks of a copy, each answered by a hook in `src/fit/c
   kit showed the base's parts, dev.233). The kit store's lookup 0x65FB0 answers it when the game's lookup misses.
   Never put an own kit into the store's slots: the store rebuilds its record array when NPC outfits come and go, and
   a slot's record index then points into nothing (dev.341 crash at 0x3E47955).
-- A piece of the face made for the lead's own body (beard, brow, lash, grill; piercings only for a foreign head) is
+- A piece of the face made for the lead's own body (beard, moustache, brow, lash, grill; piercings only for a foreign head) is
   fitted to the lead's head too. Until esconvert 1322 it had only a "replace" line, which nothing draws since 1.1.3:
   male beards kept the base head's shape on Jason and on everyone he plays. Its copy (`_fs1_` / `_ms1_`, lines "copyo"
   and "copyot") has rigs of its own (`own_face_rig`), because rig 1 and 2 are drawn on every NPC of that body as well:
   only a look that shows the head it was fitted to gets it (`look_shows_the_fitted_head`: the lead's own head kit, or
   the head of the face set in use). An older list gets the copies with the first short run that a wanted piece starts.
+- Which head a face piece was modelled on (measured 2026-12-28, median distance of the strand roots to the skin):
+  general beards, brows, lashes and hair lie on the shared base head (0.08 to 0.26 mm). Of 27 beards named after a
+  character 23 lie on that character's own head (Cal's stubble 0.05 mm against 5.0 from the base head) and 4 on the
+  base head (Billy, Doug, Kordell, Tower Able). 9 of the 10 general moustaches and chin goatees are made for Jason's
+  head (0.6 to 0.76 mm against 1.7 to 2.9; `mustachechevron_mr1_002` on the base head): fitted from the base head they
+  sank 2 mm under his skin. So are 14 other general beards (`beardstubble_mr1_003` to `_007`, `beardgoatee_mr1_019`
+  ...), and 5 women's brows lie on Lucia's head (`browsround_fr1_000` to `_002`, `browsflat_fr1_007`, `_008`). The hair of named characters lies about as near to both. Since esconvert 1341 the converter
+  measures it for every beard, brow and lash (`made_on.rs`: base head, the lead's, the named character's) and fits the
+  piece from the head it lies on.
+- 19,936 of the game's 39,938 strand files (type 88) have no physical part and no points; what they hold is unknown. A
+  style can list one beside its real parts (`BB713DECE1422553` in Isabella's headband hair, kit `0226B5BE`). It gets no
+  copy; the converter's list names it (`nostrands <hash>`), so that the style counts as fitted without it.
 - The original model's slots keep the game's file from the start of the game; marking them later came too late once
   a look held the slot (dev.341).
 - Worn-kit reads map an own kit back to the game kit (`copies_game_kit_of`), or the mod's own-hair rule dressed the
@@ -245,7 +257,9 @@ before that build.
 ## Playing as another character (2026-12-18 and 19, 1.2.2-dev.1941 to dev.2311)
 
 - The lead keeps its model, character, inventory and save; only kits change. A character's face is its eyes kit
-  (category `EA24B45E`), head kit (`F87BA513`; the leads' heads are `378AD10C`), brows and lashes; its body is the
+  (category `EA24B45E`), head kits (its own of category `378AD10C`, like the leads', and beside it often a
+  general one of `F87BA513` that many people share, `ADB206B7` on Shanese, Raina and Vicki: `head_among` takes the own
+  one, the general one names no head model), brows and lashes; its body is the
   hands kit (`3817131D`, torso and arms) and the feet kit (`44925BFD`, legs). With the body kits of a big character
   the lead's skeleton grows from 617 to 934 bones: the body shape comes with the kits, the body controls refine it.
 - Big bodies: the skeleton fragment in `metapeds.zmt` (+0x10 of a model's 384-byte record, the name hash of
