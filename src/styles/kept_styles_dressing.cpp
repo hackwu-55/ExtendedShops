@@ -1434,8 +1434,10 @@ void start_dressing(EntityHandle ped, uint32_t model, bool refresh)
     g_waited = 0.0;
     g_state = Dress::Loading;
     note_worn_as_look_was_copied(ped);
-    log("%s: %zu kept NPC styles put on for model %08X (%zu already on, %zu put on anew as the look is applied)",
-        refresh ? "look loaded again" : "dressing again", put_on, model, worn, g_renew_now.size());
+    log("%s: %zu kept NPC styles put on for model %08X (%zu already on, %zu put on anew as the look is applied), "
+        "reason: %s",
+        refresh ? "look loaded again" : "dressing again", put_on, model, worn, g_renew_now.size(),
+        why ? why : "not noted");
     // Which ones, in a line of their own (the log cuts long lines): a style put on again and again shows here.
     if (put_on && g_options.developer)
         if (g_log)
@@ -1631,11 +1633,10 @@ void poll_dressing(double dt)
         if (g_dress_why && ok && g_dress_put_on) {
             const std::string n = std::to_string(g_dress_put_on);
             const std::string why = g_dress_why;
-            log("kept NPC styles: %s",
-                (why == "after-load"  ? n + " NPC styles were set after loading"
-                 : why == "companion" ? n + " styles of the other character were set"
-                                      : n + " NPC styles were taken off by the game and put back on")
-                    .c_str());
+            log("kept NPC styles: %s", (why == "after-load"  ? n + " NPC styles were set after loading"
+                                        : why == "companion" ? n + " styles of the other character were set"
+                                                             : n + " NPC styles were put on (" + why + ")")
+                                           .c_str());
         }
         g_dress_why = nullptr;
         // A moment later: which kept styles the game left off, and whether the head is bare (player only)
