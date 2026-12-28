@@ -7,7 +7,8 @@
 // Developer test (docs/contact-test.md, issue 1028): do hands and faces meet in scenes of two people while a lead plays
 // as somebody taller or smaller? "contact_test.request" plays the game's own clips of Lucia and Jason on the two leads,
 // each in three ways (contact_scenes.hpp), and writes where mouths, hands and chests are to dev\contact_test.tsv. The
-// word "watch" plays nothing and writes down what the game itself plays, to learn how such scenes are told.
+// word "watch" plays nothing and writes the same places to dev\contact_watch.tsv while the game itself plays a scene or
+// the two leads touch; with "lead_height" beside it the played lead has its own height as long as such a scene runs.
 //
 // How a clip is played on two people from one spot, and that a height only counts with gravity and the legs' ground
 // fitting off, was worked out by ViceNet (MIT, docs/THIRD_PARTY_NOTICES.md); this is the mod's own implementation.
@@ -57,6 +58,8 @@ constexpr int kTheirHandFlag = 745, kMyHandFlag = 927;
 
 constexpr uint64_t kLoadGiveUpMs = 10000, kLongestSceneMs = 9000, kHandHoldMs = 10000, kRestMs = 1500;
 constexpr uint64_t kSampleEveryMs = 50, kWatchEveryMs = 200;
+constexpr uint64_t kLongestWatchedMs = 60000; // a night in bed is one scene too
+constexpr float kHandsTouch = 0.25f, kMouthsTouch = 0.35f;
 constexpr float kFarthestPartner = 12.0f;
 constexpr float kDegrees = 57.29578f;
 
@@ -75,6 +78,30 @@ constexpr ContactScene kScenes[] = {
     {"fist_bump", EXTSHOPS_WITH_JASON "paired_fist_bump@var02", 0.0f, 0.0f, 1.15f},
     {"hands", nullptr, 0.0f, 0.0f, 0.85f},
 };
+
+// What the game itself plays on the two when they greet: told by its clip. Names only, listed by ViceNet (MIT)
+struct WatchedClip {
+    const char* name;
+    const char* dict;
+    const char *lucia, *jason;
+};
+#define EXTSHOPS_WATCHED(name, dict)                                                                                   \
+    {                                                                                                                  \
+        name, EXTSHOPS_WITH_JASON dict, "lucia_0_intro_action", "jason_0_intro_action"                                 \
+    }
+constexpr WatchedClip kWatchedClips[] = {
+    EXTSHOPS_WATCHED("kiss", "kissing@tender_kiss"),
+    EXTSHOPS_WATCHED("long_kiss", "kissing@passionate_kiss"),
+    EXTSHOPS_WATCHED("held_kiss", "hold@kissing@passionate_kiss@var01"),
+    EXTSHOPS_WATCHED("hug", "hold@hugging@var01"),
+    EXTSHOPS_WATCHED("playful_hug", "playful_hugging@var01"),
+    EXTSHOPS_WATCHED("supportive_hug", "supportive_hug@var01"),
+    EXTSHOPS_WATCHED("short_fist_bump", "paired_fist_bump"),
+    EXTSHOPS_WATCHED("fist_bump", "paired_fist_bump@var02"),
+    EXTSHOPS_WATCHED("celebrate", "celebrate@var01"),
+    {"play_around", EXTSHOPS_WITH_JASON "playful@var_a", "lucia_0_action", "jason_0_action"},
+};
+#undef EXTSHOPS_WATCHED
 #undef EXTSHOPS_WITH_JASON
 constexpr const char* kLuciasClip = "lucia_0_intro_action";
 constexpr const char* kJasonsClip = "jason_0_intro_action";
@@ -82,30 +109,7 @@ constexpr const char* kJasonsClip = "jason_0_intro_action";
 // Where contact is read: the mouth, both hands, the chest, both feet
 constexpr std::array<const char*, 6> kBones = {"fb_teeth_main_top", "skel_l_hand", "skel_r_hand",
                                                "skel_spine3",       "skel_l_foot", "skel_r_foot"};
-constexpr size_t kMouth = 0, kLeftHand = 1, kRightHand = 2;
-
-struct Round {
-    const ContactScene* scene;
-    ContactWay way;
-};
-
-enum class Step { Idle, Loading, Playing, Resting };
-
-struct Test {
-    Step step = Step::Idle;
-    std::vector<Round> rounds;
-    size_t next = 0;
-    uint32_t model = 0;
-    EntityHandle lead{}, partner{};
-    vise::Vec3 spot{};
-    float heading = 0.0f, ground = 0.0f; // degrees; the height of the ground
-    PlayAsHeights heights;
-    uint64_t since = 0, sampled = 0;
-    bool loose = false; // both without gravity: owed back
-    float nearest_mouths = 0.0f, nearest_hands = 0.0f, mouths_up = 0.0f, hands_up = 0.0f;
-};
-Test g_test;
-bool g_watching = false;
+constexpr size_t kMouth = 0, kLeftHand = 1, kRightHand = 2, kLeftFoot = 4, kRightFoot = 5;
 
 uint32_t name_hash(const char* text) { return frontend_sound_hash(text, false); } // the game hashes every name this way
 
@@ -148,6 +152,46 @@ float distance(const vise::Vec3& a, const vise::Vec3& b)
 
 using Points = std::array<vise::Vec3, kBones.size()>;
 
+// How near mouths and hands of the two came, and how much higher the lead's were then
+struct Nearest {
+    float mouths = 99.0f, hands = 99.0f, mouths_up = 0.0f, hands_up = 0.0f;
+    void note(const Points& lead, const Points& partner)
+    {
+        if (const float d = distance(lead[kMouth], partner[kMouth]); d < mouths) {
+            mouths = d;
+            mouths_up = lead[kMouth].z - partner[kMouth].z;
+        }
+        for (const size_t mine : {kLeftHand, kRightHand})
+            for (const size_t theirs : {kLeftHand, kRightHand})
+                if (const float d = distance(lead[mine], partner[theirs]); d < hands) {
+                    hands = d;
+                    hands_up = lead[mine].z - partner[theirs].z;
+                }
+    }
+};
+
+struct Round {
+    const ContactScene* scene;
+    ContactWay way;
+};
+
+enum class Step { Idle, Loading, Playing, Resting };
+
+struct Test {
+    Step step = Step::Idle;
+    std::vector<Round> rounds;
+    size_t next = 0;
+    uint32_t model = 0;
+    EntityHandle lead{}, partner{};
+    vise::Vec3 spot{};
+    float heading = 0.0f, ground = 0.0f; // degrees; the height of the ground
+    PlayAsHeights heights;
+    uint64_t since = 0, sampled = 0;
+    bool loose = false; // both without gravity: owed back
+    Nearest nearest;
+};
+Test g_test;
+
 bool read_points(const vise::Host& host, EntityHandle e, Points& out)
 {
     for (size_t i = 0; i < kBones.size(); ++i) {
@@ -174,9 +218,12 @@ bool read_points(const vise::Host& host, EntityHandle e, Points& out)
 
 // ---- the file --------------------------------------------------------------------------------------------------------
 
-void begin_table()
+constexpr const wchar_t* kTestTable = L"contact_test.tsv";
+constexpr const wchar_t* kWatchTable = L"contact_watch.tsv";
+
+void begin_table(const wchar_t* table)
 {
-    if (std::FILE* f = _wfopen(mod_file(ModPlace::Dev, L"contact_test.tsv").c_str(), L"w")) {
+    if (std::FILE* f = _wfopen(mod_file(ModPlace::Dev, table).c_str(), L"w")) {
         std::fprintf(f, "scene\tway\tms\tclip\twho");
         for (const char* bone : kBones)
             std::fprintf(f, "\t%s_x\t%s_y\t%s_z", bone, bone, bone);
@@ -185,12 +232,16 @@ void begin_table()
     }
 }
 
-void write_row(const char* scene, const char* way, uint64_t ms, float clip, const Points& lead, const Points& partner)
+// `partner` may be null: the lead is alone in the scene
+void write_row(const wchar_t* table, const char* scene, const char* way, uint64_t ms, float clip, const Points& lead,
+               const Points* partner)
 {
-    std::FILE* f = _wfopen(mod_file(ModPlace::Dev, L"contact_test.tsv").c_str(), L"a");
+    std::FILE* f = _wfopen(mod_file(ModPlace::Dev, table).c_str(), L"a");
     if (!f)
         return;
-    for (const auto* who : {&lead, &partner}) {
+    for (const Points* who : {&lead, partner}) {
+        if (!who)
+            continue;
         std::fprintf(f, "%s\t%s\t%llu\t%.3f\t%s", scene, way, static_cast<unsigned long long>(ms), clip,
                      who == &lead ? "lead" : "partner");
         for (const vise::Vec3& p : *who)
@@ -323,8 +374,7 @@ void begin_round(const vise::Host& host, uint64_t now)
                               : 0.0f);
     else
         take_hands(host, true);
-    t.nearest_mouths = t.nearest_hands = 99.0f;
-    t.mouths_up = t.hands_up = 0.0f;
+    t.nearest = {};
     t.step = Step::Playing;
     t.since = now;
     t.sampled = 0;
@@ -338,21 +388,6 @@ float clip_time(const vise::Host& host)
     c.push_u32(name_hash(this_round().scene->dict));
     c.push_u32(name_hash(clip_of(lead_is_lucia())));
     return run(host, kAnimTime, c) ? c.return_f32() : 0.0f;
-}
-
-void note_nearest(const Points& lead, const Points& partner)
-{
-    Test& t = g_test;
-    if (const float d = distance(lead[kMouth], partner[kMouth]); d < t.nearest_mouths) {
-        t.nearest_mouths = d;
-        t.mouths_up = lead[kMouth].z - partner[kMouth].z;
-    }
-    for (const size_t mine : {kLeftHand, kRightHand})
-        for (const size_t theirs : {kLeftHand, kRightHand})
-            if (const float d = distance(lead[mine], partner[theirs]); d < t.nearest_hands) {
-                t.nearest_hands = d;
-                t.hands_up = lead[mine].z - partner[theirs].z;
-            }
 }
 
 // Everything a round changed goes back: also when the test is ended in the middle of one.
@@ -389,14 +424,14 @@ void play_on(const vise::Host& host, uint64_t now)
     const float clip = clip_time(host);
     Points lead{}, partner{};
     if (read_points(host, t.lead, lead) && read_points(host, t.partner, partner)) {
-        note_nearest(lead, partner);
-        write_row(r.scene->name, contact_way_name(r.way), now - t.since, clip, lead, partner);
+        t.nearest.note(lead, partner);
+        write_row(kTestTable, r.scene->name, contact_way_name(r.way), now - t.since, clip, lead, &partner);
     }
     if (clip < 0.97f && now - t.since < (r.scene->dict ? kLongestSceneMs : kHandHoldMs))
         return;
     say("%s, %s: mouths %.0f mm apart (lead's %+.0f mm), hands %.0f mm (lead's %+.0f mm), clip at %.2f after %llu ms",
-        r.scene->name, contact_way_name(r.way), t.nearest_mouths * 1000.0f, t.mouths_up * 1000.0f,
-        t.nearest_hands * 1000.0f, t.hands_up * 1000.0f, clip, static_cast<unsigned long long>(now - t.since));
+        r.scene->name, contact_way_name(r.way), t.nearest.mouths * 1000.0f, t.nearest.mouths_up * 1000.0f,
+        t.nearest.hands * 1000.0f, t.nearest.hands_up * 1000.0f, clip, static_cast<unsigned long long>(now - t.since));
     end_round(host);
     ++t.next;
     t.step = Step::Resting;
@@ -425,35 +460,67 @@ void wait_for_clip(const vise::Host& host, uint64_t now)
     begin_round(host, now);
 }
 
+float ground_below(const vise::Host& host, const vise::Vec3& p)
+{
+    alignas(16) float ground[4] = {}, normal[4] = {};
+    vise::NativeCall c;
+    c.push_vec3({p.x, p.y, p.z + 0.3f});
+    c.push_u64(reinterpret_cast<uintptr_t>(ground));
+    c.push_u64(reinterpret_cast<uintptr_t>(normal));
+    const bool found = run(host, kGroundBelow, c) && c.return_bool() && std::fabs(ground[0] - (p.z - 1.0f)) < 0.35f;
+    return found ? ground[0] : p.z - 1.0f;
+}
+
 // ---- what the game itself plays --------------------------------------------------------------------------------------
 
 struct Seen {
-    bool anim_scene = false, scripted_scene = false, touching = false;
-    int clip = -1; // index into kScenes
+    bool anim_scene = false, scripted_scene = false, hands = false, mouths = false;
+    int clip = -1; // index into kWatchedClips
     bool operator==(const Seen&) const = default;
+    bool in_scene() const { return anim_scene || scripted_scene || clip >= 0; }
+    bool anything() const { return in_scene() || hands || mouths; }
 };
+
+struct Watch {
+    bool on = false, own_height = false; // own_height: the lead has its own while a scene runs
+    Seen seen;
+    EntityHandle lead{};
+    uint32_t model = 0;
+    bool height_owed = false; // the lead has its own height now: the character's goes back on
+    uint64_t looked = 0, sampled = 0, since = 0;
+    std::string scene, way; // as the table names them
+    float ground = 0.0f, lowest_foot = 0.0f, highest_foot = 0.0f;
+    Nearest nearest;
+};
+Watch g_watch;
+
+float watched_clip_time(const vise::Host& host, EntityHandle who, bool lucia, const WatchedClip& w)
+{
+    vise::NativeCall c = call_on(who);
+    c.push_u32(name_hash(w.dict));
+    c.push_u32(name_hash(lucia ? w.lucia : w.jason));
+    return run(host, kAnimTime, c) ? c.return_f32() : 0.0f;
+}
 
 int own_clip_playing(const vise::Host& host, EntityHandle who, bool lucia)
 {
-    for (size_t i = 0; i < std::size(kScenes); ++i) {
-        if (!kScenes[i].dict)
-            continue;
-        vise::NativeCall c = call_on(who);
-        c.push_u32(name_hash(kScenes[i].dict));
-        c.push_u32(name_hash(clip_of(lucia)));
-        if (run(host, kAnimTime, c) && c.return_f32() > 0.0f)
+    for (size_t i = 0; i < std::size(kWatchedClips); ++i)
+        if (watched_clip_time(host, who, lucia, kWatchedClips[i]) > 0.0f)
             return static_cast<int>(i);
-    }
     return -1;
 }
 
-void watch(const vise::Host& host, EntityHandle player, uint32_t model, uint64_t now)
+bool read_partner(const vise::Host& host, EntityHandle player, Points& out)
 {
-    static uint64_t last = 0;
-    static Seen before;
-    if (now - last < kWatchEveryMs)
-        return;
-    last = now;
+    uint32_t model = 0;
+    const EntityHandle partner = companion_ped(model);
+    return !(partner == player) && exists(host, partner) &&
+           distance(place_of_entity(host, player), place_of_entity(host, partner)) < kFarthestPartner &&
+           read_points(host, partner, out);
+}
+
+Seen look(const vise::Host& host, EntityHandle player, uint32_t model, const Nearest& now_apart)
+{
     Seen seen;
     vise::NativeCall scene = call_on(player);
     scene.push_u32(31); // as the game's scripts ask
@@ -462,22 +529,128 @@ void watch(const vise::Host& host, EntityHandle player, uint32_t model, uint64_t
     vise::NativeCall any = call_on(player);
     seen.scripted_scene = run(host, kInScriptedScene, any) && any.return_bool();
     seen.clip = own_clip_playing(host, player, is_lucia_model(model));
-    uint32_t partners_model = 0;
-    const EntityHandle partner = companion_ped(partners_model);
-    Points mine{}, theirs{};
-    float hands = 99.0f;
-    if (!(partner == player) && exists(host, partner) && read_points(host, player, mine) &&
-        read_points(host, partner, theirs))
-        for (const size_t a : {kLeftHand, kRightHand})
-            for (const size_t b : {kLeftHand, kRightHand})
-                hands = std::min(hands, distance(mine[a], theirs[b]));
-    seen.touching = hands < 0.25f;
-    if (seen == before)
+    seen.hands = now_apart.hands < kHandsTouch;
+    seen.mouths = now_apart.mouths < kMouthsTouch;
+    return seen;
+}
+
+void give_height_back(const vise::Host& host)
+{
+    Watch& w = g_watch;
+    if (!std::exchange(w.height_owed, false) || !exists(host, w.lead))
         return;
-    before = seen;
-    say("watch: anim scene %s, scripted scene %s, clip %s, hands %s", seen.anim_scene ? "yes" : "no",
-        seen.scripted_scene ? "yes" : "no", seen.clip < 0 ? "none" : kScenes[seen.clip].name,
-        seen.touching ? "together" : "apart");
+    if (const PlayAsHeights heights = play_as_heights(w.model); heights.known)
+        play_as_write_height(w.lead, w.model, heights.theirs);
+}
+
+void begin_watched(const vise::Host& host, uint64_t now)
+{
+    Watch& w = g_watch;
+    SYSTEMTIME t;
+    GetLocalTime(&t);
+    char text[64];
+    std::snprintf(text, sizeof text, "%02u%02u%02u.%03u", t.wHour, t.wMinute, t.wSecond, t.wMilliseconds);
+    w.scene = text;
+    const PlayAsHeights heights = play_as_heights(w.model);
+    std::snprintf(text, sizeof text, "%s %.3f",
+                  contact_way_name(w.own_height ? ContactWay::LeadHeight : ContactWay::AsItIs), heights.theirs);
+    w.way = heights.known ? text : "as_itself";
+    const vise::Vec3 at = place_of_entity(host, w.lead);
+    w.ground = ground_below(host, at);
+    w.lowest_foot = 99.0f;
+    w.highest_foot = -99.0f;
+    w.nearest = {};
+    w.since = now;
+    say("watch: %s (%s) begins at %.2f %.2f %.2f, ground %.3f", w.scene.c_str(), w.way.c_str(), at.x, at.y, at.z,
+        w.ground);
+}
+
+void end_watched(uint64_t now)
+{
+    const Watch& w = g_watch;
+    if (w.lowest_foot > 90.0f)
+        return;
+    say("watch: %s ends after %llu ms: mouths %.0f mm apart (lead's %+.0f mm), hands %.0f mm (lead's %+.0f mm), lead's "
+        "lower foot %.0f to %.0f mm above the ground of its start",
+        w.scene.c_str(), static_cast<unsigned long long>(now - w.since), w.nearest.mouths * 1000.0f,
+        w.nearest.mouths_up * 1000.0f, w.nearest.hands * 1000.0f, w.nearest.hands_up * 1000.0f, w.lowest_foot * 1000.0f,
+        w.highest_foot * 1000.0f);
+}
+
+void take_what_is_seen(const vise::Host& host, const Seen& seen, uint64_t now)
+{
+    Watch& w = g_watch;
+    if (seen == w.seen)
+        return;
+    const Seen before = std::exchange(w.seen, seen);
+    say("watch: anim scene %s, scripted scene %s, clip %s, hands %s, mouths %s", seen.anim_scene ? "yes" : "no",
+        seen.scripted_scene ? "yes" : "no", seen.clip < 0 ? "none" : kWatchedClips[seen.clip].name,
+        seen.hands ? "together" : "apart", seen.mouths ? "together" : "apart");
+    if (seen.anything() && !before.anything())
+        begin_watched(host, now);
+    if (!seen.anything())
+        end_watched(now);
+    if (!seen.in_scene())
+        give_height_back(host);
+    else if (const PlayAsHeights heights = play_as_heights(w.model); w.own_height && !w.height_owed && heights.known) {
+        play_as_write_height(w.lead, w.model, heights.own);
+        w.height_owed = true;
+    }
+}
+
+void end_watch(const vise::Host& host, uint64_t now)
+{
+    if (g_watch.on && g_watch.seen.anything())
+        end_watched(now);
+    give_height_back(host);
+    g_watch = {};
+}
+
+void begin_watch(EntityHandle player, uint32_t model, bool own_height)
+{
+    g_watch.on = true;
+    g_watch.own_height = own_height;
+    g_watch.lead = player;
+    g_watch.model = model;
+    // added to, never begun anew: the runs of an evening are compared with each other
+    if (GetFileAttributesW(mod_file(ModPlace::Dev, kWatchTable).c_str()) == INVALID_FILE_ATTRIBUTES)
+        begin_table(kWatchTable);
+    say("watching%s", own_height ? ", the lead has its own height while a scene runs" : "");
+}
+
+void watch(const vise::Host& host, EntityHandle player, uint32_t model, uint64_t now)
+{
+    Watch& w = g_watch;
+    if (now - w.sampled < (w.seen.anything() ? kSampleEveryMs : kWatchEveryMs))
+        return;
+    w.sampled = now;
+    if (!(player == w.lead)) { // the other lead is played now
+        const bool own_height = w.own_height;
+        end_watch(host, now);
+        begin_watch(player, model, own_height);
+        g_watch.sampled = now;
+    }
+    Points mine{}, theirs{};
+    if (!read_points(host, player, mine))
+        return;
+    const bool two = read_partner(host, player, theirs);
+    Nearest now_apart;
+    if (two)
+        now_apart.note(mine, theirs);
+    if (now - w.looked >= kWatchEveryMs) {
+        w.looked = now;
+        take_what_is_seen(host, look(host, player, model, now_apart), now);
+    }
+    if (!w.seen.anything() || now - w.since > kLongestWatchedMs)
+        return;
+    if (two)
+        w.nearest.note(mine, theirs);
+    const float foot = std::min(mine[kLeftFoot].z, mine[kRightFoot].z) - w.ground;
+    w.lowest_foot = std::min(w.lowest_foot, foot);
+    w.highest_foot = std::max(w.highest_foot, foot);
+    const float clip =
+        w.seen.clip < 0 ? 0.0f : watched_clip_time(host, player, is_lucia_model(model), kWatchedClips[w.seen.clip]);
+    write_row(kWatchTable, w.scene.c_str(), w.way.c_str(), now - w.since, clip, mine, two ? &theirs : nullptr);
 }
 
 // ---- the request -----------------------------------------------------------------------------------------------------
@@ -497,17 +670,6 @@ std::vector<std::string> take_words()
     if (words.empty())
         words.emplace_back("all");
     return words;
-}
-
-float ground_below(const vise::Host& host, const vise::Vec3& p)
-{
-    alignas(16) float ground[4] = {}, normal[4] = {};
-    vise::NativeCall c;
-    c.push_vec3({p.x, p.y, p.z + 0.3f});
-    c.push_u64(reinterpret_cast<uintptr_t>(ground));
-    c.push_u64(reinterpret_cast<uintptr_t>(normal));
-    const bool found = run(host, kGroundBelow, c) && c.return_bool() && std::fabs(ground[0] - (p.z - 1.0f)) < 0.35f;
-    return found ? ground[0] : p.z - 1.0f;
 }
 
 bool asked_for(const std::vector<std::string>& scenes, const char* name)
@@ -549,7 +711,7 @@ void begin_test(const vise::Host& host, const ContactRequest& r, EntityHandle pl
         t.heights.known ? "" : " (plays as itself)");
     if (t.rounds.empty())
         return;
-    begin_table();
+    begin_table(kTestTable);
     t.step = Step::Loading;
     t.since = now;
     g_test = t;
@@ -575,7 +737,9 @@ void take_request(const vise::Host& host, EntityHandle player, uint32_t model, u
     const ContactRequest r = read_contact_request(words);
     if (g_test.step != Step::Idle)
         end_test(host, "ended by a new request");
-    g_watching = r.watch;
+    end_watch(host, now);
+    if (r.watch && !r.stop)
+        begin_watch(player, model, std::find(r.ways.begin(), r.ways.end(), ContactWay::LeadHeight) != r.ways.end());
     if (!r.stop && !r.watch)
         begin_test(host, r, player, model, now);
 }
@@ -590,11 +754,13 @@ void contact_test_tick(const vise::Host& host, EntityHandle player, uint32_t mod
     const uint64_t now = GetTickCount64();
     if (loading) {
         t = Test{}; // both peds of the round are gone with the world they stood in
+        g_watch.seen = {};
+        g_watch.height_owed = false; // the load gives the lead the character's height anew
         return;
     }
     const GameCallMark mark("styles", "contact test");
     take_request(host, player, model, now);
-    if (g_watching)
+    if (g_watch.on)
         watch(host, player, model, now);
     if (t.step == Step::Idle)
         return;

@@ -1769,12 +1769,17 @@ void clean_kind_leftovers(EntityHandle ped, uint32_t model)
                 g_dirty = true;
         }
     }
+    std::vector<uint32_t> of_the_kind;
+    for (const AppearanceItem& style : kVirtualStyleKits)
+        if (const AppearanceItem k = look_layer_of(style); k.hash != in && !is_own_kit(k.hash) &&
+                                                           !is_base_face_kit(k.hash) && (groups & group_bit(k.group)) &&
+                                                           is_of_page(k, sub))
+            of_the_kind.push_back(k.hash);
     if (stored)
-        for (const AppearanceItem& style : kVirtualStyleKits)
-            if (const AppearanceItem k = look_layer_of(style); k.hash != in && !is_own_kit(k.hash) &&
-                                                               !is_base_face_kit(k.hash) &&
-                                                               (groups & group_bit(k.group)) && is_of_page(k, sub))
-                remove_collection_item(stored, k.hash);
+        for (const uint32_t kit : of_the_kind)
+            remove_collection_item(stored, kit);
+    // The game stores the look of the bought item by itself, before or after this: its kits count as there
+    take_out_of_stored_appearance(model, of_the_kind, is_virtual_item(in) ? std::vector<uint32_t>{in} : own);
     g_dressing = was;
     if (is_a_beard(in))
         take_beard_parts_off(ped, model, parts_of_replaced_beard());
@@ -1940,6 +1945,37 @@ bool kept_styles_parts::tile_takes_place_of(uint32_t tile, uint32_t kept)
     return category && kit_category(kept) == category;
 }
 
+namespace {
+// Every make-up of the game brings brows and lashes, so the game takes the lead's own out for it, also out of the stored
+// appearance the shops fill their looks from. An NPC make-up brings none: looked at or bought in its place, it left
+// Lucia without brows, outside too (EA0CE93C -> 063E4C97, 2026-12-28 17:36). Only a finished look tells whether another
+// style draws them, so it is asked as the shop hands it over. A look without the lead's own head is a part of one, or
+// that of another character, who has a face of their own.
+void complete_own_face_of_look(uint32_t model, uint32_t coll)
+{
+    std::vector<uint32_t> look;
+    for (const uint64_t entry : kept_styles_parts::entries_of_look(coll, true))
+        look.push_back(kept_styles_parts::kit_of_entry(entry));
+    if (std::find(look.begin(), look.end(), own_head_of(lead_of_model(model))) == look.end())
+        return;
+    const std::vector<uint32_t> own = own_face_look_lacks(model, look);
+    if (own.empty())
+        return;
+    const bool was = g_dressing.exchange(true);
+    size_t in = 0;
+    for (const uint32_t kit : own)
+        in += insert_kit(coll, kit) ? 1 : 0;
+    g_dressing = was;
+    static std::atomic<int> lines{0};
+    if (lines.fetch_add(1) < 40)
+        log("shop look %08X: nothing in it draws the own %s of %s: %zu of %zu kits put in", coll,
+            own.size() == 2            ? "brows and lashes"
+            : is_base_brow_kit(own[0]) ? "brows"
+                                       : "lashes",
+            is_jason_model(model) ? "Jason" : "Lucia", in, own.size());
+}
+} // namespace
+
 // 1.1.3-dev.471 (2026-12-16 15:29): the shop builds the look of each tile once and puts that same look on its
 // ped again whenever the player comes back to the tile (trace 15:29:12.482: _ADD_INVENTORY_ITEM_TO_PED(shop ped,
 // 0136004D) with no fill before it). A look built before a purchase or a removal still held what the player had
@@ -1947,15 +1983,9 @@ bool kept_styles_parts::tile_takes_place_of(uint32_t tile, uint32_t kept)
 // closed, an old hair colour or hairstyle stayed in the previews of other tabs. Right before the game puts such a
 // look on the player or the shop's ped, the styles the player no longer has leave it, and the kept style that took
 // their place goes in - except where the tile looked at is of that kind, as when the look was filled.
-void refresh_shop_look(uint64_t ped_lo, uint64_t ped_hi, uint32_t coll)
+namespace {
+void bring_kept_styles_up_to_date(EntityHandle ped, uint32_t model, uint32_t coll)
 {
-    kept_styles_parts::forget_kits_out_of_look();
-    if (!coll || g_dressing.load(std::memory_order_relaxed) || !in_style_shop() || !outfit_calls_ready())
-        return;
-    const EntityHandle ped{ped_lo, ped_hi};
-    const uint32_t model = lead_model_of_ped(ped);
-    if (!model)
-        return;
     fill_look_for_its_lead(coll, model);
     put_chosen_variant_in(coll);
     std::vector<uint32_t> all;
@@ -2021,6 +2051,21 @@ void refresh_shop_look(uint64_t ped_lo, uint64_t ped_hi, uint32_t coll)
             : ped == g_companion        ? "the lead standing by"
                                         : "the shop's ped",
             out, in);
+}
+} // namespace
+
+void refresh_shop_look(uint64_t ped_lo, uint64_t ped_hi, uint32_t coll)
+{
+    kept_styles_parts::forget_kits_out_of_look();
+    if (!coll || g_dressing.load(std::memory_order_relaxed) || !in_style_shop() || !outfit_calls_ready())
+        return;
+    const EntityHandle ped{ped_lo, ped_hi};
+    const uint32_t model = lead_model_of_ped(ped);
+    if (!model)
+        return;
+    bring_kept_styles_up_to_date(ped, model, coll);
+    if (is_lead_model(model))
+        complete_own_face_of_look(model, coll);
 }
 
 // Any ped the game dresses: in the tattoo studio the look gets the wanted hair first. The studio dresses its ped with

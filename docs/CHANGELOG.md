@@ -142,6 +142,8 @@ entry of their own: what they change waits under [Unreleased] for the next relea
   - <details><summary>Fixed the same garments several times and wrong numbers on a rack after an update in the running game</summary>
     <sub><i>The rack's tabs and its list no longer belonged together until the game was started again.</i></sub>
     </details>
+- **Barber**
+  - Fixed eyebrows and lashes missing when NPC make-up is looked at or bought in place of the game's make-up
 - **Tattoo studio**
   - Fixed worn NPC piercings and grills shown as "Owned" after looking at a tile that removes them
   - Fixed NPC piercings missing from the preview when put on again after removing them in the same visit

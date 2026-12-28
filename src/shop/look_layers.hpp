@@ -14,6 +14,10 @@
 
 #include "generated/appearance_items.hpp"
 
+#include <algorithm>
+#include <cstdint>
+#include <vector>
+
 namespace extshops {
 
 // A lead's own brows and lashes: the kits they wear, and the second one of each that is theirs too. All of them carry the
@@ -59,6 +63,22 @@ constexpr uint32_t kLuciasBrowColours[] = {0x776B20B8, 0x72C83830};
 constexpr bool is_base_face_kit(uint32_t k)
 {
     return is_base_brow_kit(k) || is_base_lash_kit(k) || k == kLuciasBrowColours[0] || k == kLuciasBrowColours[1];
+}
+
+// The lead's own brows and lashes a look has to get so that neither is missing. `drawn`: the lashes (1) and brows (2)
+// its styles bring. The other lead's own set counts for nothing here, it never stays in the look.
+inline std::vector<uint32_t> own_face_lacking(const std::vector<uint32_t>& look, uint8_t drawn, bool jason)
+{
+    const OwnFaceKits& own = own_face_of(jason);
+    const auto holds = [&](uint32_t one, uint32_t other) {
+        return std::any_of(look.begin(), look.end(), [&](uint32_t kit) { return kit == one || kit == other; });
+    };
+    std::vector<uint32_t> lacking;
+    if (!(drawn & 2) && !holds(own.brows, own.second_brows))
+        lacking.push_back(own.brows);
+    if (!(drawn & 1) && !holds(own.lashes, own.second_lashes))
+        lacking.push_back(own.lashes);
+    return lacking;
 }
 
 // Lucia's own toenails, as the outfits the game itself has for her hold them beside her brows and lashes. They are in the

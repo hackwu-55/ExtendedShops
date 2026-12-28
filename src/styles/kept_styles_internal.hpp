@@ -417,6 +417,8 @@ extern bool g_dress_quiet;
 void drop_look_still_loading(const char* by); // before a new look takes g_coll
 bool brows_style_draws_brows(uint32_t k);
 uint8_t style_face_parts(const std::vector<uint32_t>& kits);
+// The lead's own brows and lashes nothing in this look stands in for; a game make-up in it counts with its outfit's kits.
+std::vector<uint32_t> own_face_look_lacks(uint32_t model, std::vector<uint32_t> look);
 // Takes the character's base lashes (face bit 1) and brows (bit 2) out of a look; answers how many were in it
 size_t leave_base_face_kits_out(uint32_t coll, uint8_t face);
 void start_dressing(EntityHandle ped, uint32_t model, bool refresh = false);
@@ -1263,8 +1265,10 @@ uint32_t take_lead_of_closed_rack(); // once after it closed: whose it was, 0: n
 bool closed_rack_was_wardrobe();     // that rack was the wardrobe showing NPC garments
 EntityHandle rack_leads_ped();       // the lead a rack named last, not the ped it shows its looks on
 uint32_t stored_outfit_of_lead(uint32_t model);
-void take_out_of_stored_appearance(uint32_t model,
-                                   uint32_t kit);   // the collection the character's look is stored in, 0: not known
+void take_out_of_stored_appearance(uint32_t model, uint32_t kit);
+// `bought`: the kits of an item bought just now, which the game may not have stored yet
+void take_out_of_stored_appearance(uint32_t model, const std::vector<uint32_t>& kits,
+                                   const std::vector<uint32_t>& bought = {});
 uint32_t inventory_of_lead_or_last(uint32_t model); // a swap mod's model has none: the inventory checked last
 bool is_the_other_leads_ped(EntityHandle ped, uint32_t model);
 bool note_shops_copy_of_other_lead(const vise::Host& host, EntityHandle ped, uint32_t model);

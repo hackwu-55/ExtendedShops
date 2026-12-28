@@ -5123,6 +5123,26 @@ void bought_styles_go_into_the_stored_appearance()
     CHECK(c.put_in.empty() && c.take_out.empty());
 }
 
+// The game's make-up EA0CE93C took Lucia's brows out of her look, the NPC eyeshadow 063E4C97 in its place brings none
+// (2026-12-28).
+void a_look_never_lacks_brows_or_lashes()
+{
+    using Kits = std::vector<uint32_t>;
+    constexpr uint32_t kEyeshadow = 0x063E4C97;
+    const extshops::OwnFaceKits &lucia = extshops::kLuciasFace, &jason = extshops::kJasonsFace;
+    CHECK(extshops::own_face_lacking(Kits{kEyeshadow}, 0, false) == Kits({lucia.brows, lucia.lashes}));
+    CHECK(extshops::own_face_lacking(Kits{kEyeshadow}, 0, true) == Kits({jason.brows, jason.lashes}));
+    // A style that draws one of them: only the other goes in, never two pairs
+    CHECK(extshops::own_face_lacking(Kits{kEyeshadow}, 1, false) == Kits{lucia.brows});
+    CHECK(extshops::own_face_lacking(Kits{kEyeshadow}, 2, false) == Kits{lucia.lashes});
+    CHECK(extshops::own_face_lacking(Kits{kEyeshadow}, 3, false).empty());
+    // The own ones are there, also the second set
+    CHECK(extshops::own_face_lacking(Kits{lucia.brows, lucia.lashes}, 0, false).empty());
+    CHECK(extshops::own_face_lacking(Kits{jason.second_brows, jason.second_lashes}, 0, true).empty());
+    // The other lead's do not stand in for them
+    CHECK(extshops::own_face_lacking(Kits{lucia.brows, lucia.lashes}, 0, true) == Kits({jason.brows, jason.lashes}));
+}
+
 void a_shops_look_leaves_the_clothes_on()
 {
     constexpr uint64_t kTag = 0x44E21C90ull << 32;
@@ -5559,6 +5579,8 @@ void a_contact_test_is_asked_for_in_words()
     CHECK(some.scenes == std::vector<std::string>({"hug", "hands"}));
     CHECK(some.ways == std::vector<ContactWay>({ContactWay::Shifted, ContactWay::LeadHeight}));
     CHECK(read_contact_request({"watch"}).watch);
+    const ContactRequest helped = read_contact_request({"watch", "lead_height"});
+    CHECK(helped.watch && helped.ways == std::vector<ContactWay>({ContactWay::LeadHeight}));
     CHECK(read_contact_request({"stop"}).stop);
 }
 
@@ -5598,6 +5620,7 @@ int main()
     a_kit_taken_out_of_a_look_takes_its_copies_along();
     own_kits_of_clothes_leave_the_appearance();
     bought_styles_go_into_the_stored_appearance();
+    a_look_never_lacks_brows_or_lashes();
     a_shops_look_leaves_the_clothes_on();
     own_face_and_toenails_stay_no_items();
     garment_search_tries_every_outfit();

@@ -329,6 +329,10 @@ written as `<model base>__<hash>.strands` when a known part of that model covers
   another mod's face it did not (that face would get into the save): a clothing store left the lead bald after a load, or
   brought back the tied-back hair the studio had stored (Mandy's ReLove, 2026-12-28 08:35 and 08:45). Then the mod puts
   only its worn styles into the stored outfit (`styles/stored_appearance.hpp`).
+  Every game make-up brings brows and lashes, so the game takes the lead's own out for it and never puts them back by
+  itself. An NPC make-up brings none: after EA0CE93C the tile of `063E4C97` and the lead who bought it had no brows
+  (2026-12-28). `complete_own_face_of_look` puts the own ones into a finished shop look that has the lead's own head and
+  nothing that draws them, `take_out_of_stored_appearance` into the stored outfit at a purchase.
   Five make-ups name Lucia's face set (`2E50B2E8 776B20B8 5305781B 72C83830`) for either lead. In Jason's shop look they
   took the place of his `025F155A` and `5D08BCE5`; `keep_own_face_with_game_makeup` puts his back.
   The shops leave such an NPC style out (`game_item_of_kit`, `shop/style_copies.cpp`); all shop
