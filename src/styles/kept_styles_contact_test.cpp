@@ -79,32 +79,29 @@ constexpr ContactScene kScenes[] = {
     {"hands", nullptr, 0.0f, 0.0f, 0.85f},
 };
 
+constexpr const char* kLuciasClip = "lucia_0_intro_action";
+constexpr const char* kJasonsClip = "jason_0_intro_action";
+
 // What the game itself plays on the two when they greet: told by its clip. Names only, listed by ViceNet (MIT)
 struct WatchedClip {
     const char* name;
     const char* dict;
-    const char *lucia, *jason;
+    const char* lucia = kLuciasClip;
+    const char* jason = kJasonsClip;
 };
-#define EXTSHOPS_WATCHED(name, dict)                                                                                   \
-    {                                                                                                                  \
-        name, EXTSHOPS_WITH_JASON dict, "lucia_0_intro_action", "jason_0_intro_action"                                 \
-    }
 constexpr WatchedClip kWatchedClips[] = {
-    EXTSHOPS_WATCHED("kiss", "kissing@tender_kiss"),
-    EXTSHOPS_WATCHED("long_kiss", "kissing@passionate_kiss"),
-    EXTSHOPS_WATCHED("held_kiss", "hold@kissing@passionate_kiss@var01"),
-    EXTSHOPS_WATCHED("hug", "hold@hugging@var01"),
-    EXTSHOPS_WATCHED("playful_hug", "playful_hugging@var01"),
-    EXTSHOPS_WATCHED("supportive_hug", "supportive_hug@var01"),
-    EXTSHOPS_WATCHED("short_fist_bump", "paired_fist_bump"),
-    EXTSHOPS_WATCHED("fist_bump", "paired_fist_bump@var02"),
-    EXTSHOPS_WATCHED("celebrate", "celebrate@var01"),
+    {"kiss", EXTSHOPS_WITH_JASON "kissing@tender_kiss"},
+    {"long_kiss", EXTSHOPS_WITH_JASON "kissing@passionate_kiss"},
+    {"held_kiss", EXTSHOPS_WITH_JASON "hold@kissing@passionate_kiss@var01"},
+    {"hug", EXTSHOPS_WITH_JASON "hold@hugging@var01"},
+    {"playful_hug", EXTSHOPS_WITH_JASON "playful_hugging@var01"},
+    {"supportive_hug", EXTSHOPS_WITH_JASON "supportive_hug@var01"},
+    {"short_fist_bump", EXTSHOPS_WITH_JASON "paired_fist_bump"},
+    {"fist_bump", EXTSHOPS_WITH_JASON "paired_fist_bump@var02"},
+    {"celebrate", EXTSHOPS_WITH_JASON "celebrate@var01"},
     {"play_around", EXTSHOPS_WITH_JASON "playful@var_a", "lucia_0_action", "jason_0_action"},
 };
-#undef EXTSHOPS_WATCHED
 #undef EXTSHOPS_WITH_JASON
-constexpr const char* kLuciasClip = "lucia_0_intro_action";
-constexpr const char* kJasonsClip = "jason_0_intro_action";
 
 // Where contact is read: the mouth, both hands, the chest, both feet
 constexpr std::array<const char*, 6> kBones = {"fb_teeth_main_top", "skel_l_hand", "skel_r_hand",
