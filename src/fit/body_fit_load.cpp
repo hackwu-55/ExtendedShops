@@ -31,7 +31,8 @@ bool body_fit_configure(uintptr_t image_base, bool on, void (*log)(const std::st
     copies_configure(image_base, log);
     copies_set_on(g_on);
     set_worn_kit_original(&copies_game_kit_of); // own kits in looks are read back as the game's kits
-    set_own_kits_of(&copies_own_kits_of);       // and taken off with the game's kits
+    g_wears_breast_piercing.store(&copies_wears_breast_piercing);
+    set_own_kits_of(&copies_own_kits_of); // and taken off with the game's kits
     return true;
 }
 

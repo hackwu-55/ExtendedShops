@@ -940,6 +940,15 @@ std::vector<uint32_t> kept_styles_for_look(uint32_t model)
     return kits;
 }
 
+bool keeps_style_on(uint32_t character, uint32_t kit)
+{
+    const uint32_t model = model_of(lead_of_character(character));
+    if (!model || is_npc_garment(kit))
+        return false;
+    const std::vector<uint32_t> kits = kept_styles_for_look(model);
+    return std::find(kits.begin(), kits.end(), kit) != kits.end();
+}
+
 namespace {
 // g_filled_mutex held. One by one: with all of them forgotten at once, the tiles already seen no longer had a look the
 // mod knew, so they came back without the variant picked there.

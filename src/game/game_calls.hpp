@@ -206,6 +206,10 @@ inline uint32_t worn_kit_original(uint32_t kit)
     const auto original_of = g_worn_kit_original.load();
     return original_of ? original_of(kit) : 0;
 }
+// The lead `character` wears the breast piercing `kit`, also under clothes, where the ped does not list it (set by fit/body_fit)
+inline std::atomic<bool (*)(uint32_t character, uint32_t kit)> g_wears_breast_piercing{nullptr};
+// The mod keeps the bought style `kit` on the lead `character`, whatever outfit is put on (set by styles/kept_styles)
+inline std::atomic<bool (*)(uint32_t character, uint32_t kit)> g_keeps_style_on{nullptr};
 // The other way: the own kits that stand for a game kit in looks (one per body: female, male, and the leads playing as
 // a character), so that taking the game's kit off a ped or out of a look also takes its copy (set by
 // fit/body_fit). Returns how many it wrote.

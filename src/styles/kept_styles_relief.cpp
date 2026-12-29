@@ -258,6 +258,7 @@ void reliefs_tick()
     static FigureRelief figure;
     static OfferedPairs offered;
     copies_set_worn_pair(kept_styles_for_look(kLuciaModel), is_reset_item(focused_tile_this_tick()));
+    copies_set_worn_pair_of_male_lead(kept_styles_for_look(kJasonModel));
     // each step that can end this one (dev.4413: nothing told why no rack was made ahead)
     static std::tuple<uint32_t, bool, bool, uint32_t> told;
     if (const auto now =

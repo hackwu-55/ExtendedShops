@@ -468,6 +468,14 @@ Part of the [modding notes](../modding-notes.md) (GTA VI 1.0.2.1, RVAs in `game_
   outfit by the game's: with a fitted copy on, nothing matched (2026-12-29, dev.4437, 323 comparisons logged). The way
   tags were the same, the order does not matter. The list the script compares with gets the game's names
   (`is_compared_with_saved_outfit`); every other list of a look keeps the own ones, the looks are built from them.
+- A breast piercing under clothes is not on the ped's list (dressing.md), so it is missing in the base outfit too: a saved
+  outfit with one had 6 entries against 5 and never got its tick (2026-12-29, dev.4440), and one saved with the piercing
+  under the clothes went into the save without it. The script reads the length of the saved list only after the base
+  outfit was listed, so the covered pair goes out of that list just then (`leave_out_entries`), and into the
+  outfit while the wardrobe stores one (`put_covered_pair_into`).
+- An outfit saved without piercings takes the bought ones off, and the mod puts them on again 1 s later, as bought styles
+  stay on whatever is worn. The base outfit has them then and the saved one does not, so it had no tick (dev.4441): what the
+  mod keeps on goes out of the base outfit's list for the comparison, where the saved outfit does not name it.
 - The outfit worn now (`9D26590D`) loses its NPC clothing at a load as well. The lead stands there dressed right, but
   the wardrobe dresses from that outfit: opened before the mod wrote the whole look into it (3 s after its dressing)
   it took top and boots off (2026-12-29 09:12:33). What the lead wears goes back in with the first look at the outfits
