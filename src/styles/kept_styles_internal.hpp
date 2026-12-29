@@ -629,6 +629,7 @@ struct FilledCollection {
 };
 extern SafeMutex g_filled_mutex;
 extern std::unordered_map<uint32_t, FilledCollection> g_filled;
+bool keeps_style_on(uint32_t character, uint32_t kit);      // no garment, one of kept_styles_for_look
 std::vector<uint32_t> kept_styles_for_look(uint32_t model); // those the inventory still holds, none with the switch off
 void forget_in_remove_previews(const std::vector<uint32_t>& replaced);
 void forget_shop_looks(const char* why); // at a loading screen and at a character switch

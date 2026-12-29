@@ -5218,16 +5218,21 @@ void a_piercing_under_clothes_does_not_count_as_a_difference()
     const std::vector<uint64_t> full = {tag | kPair, tag | kHoodie, tag | kNavel};
     const std::vector<uint64_t> bare = {tag | kHoodie, tag | kNavel};
     const auto is_pair = [](uint32_t kit) { return kit == kPair; };
+    const auto nothing = [](uint32_t) { return false; };
     std::vector<uint64_t> saved = script_list(full), entries;
-    CHECK(leave_out_covered_entries(saved.data(), full, script_list(bare).data(), is_pair) == 1);
+    CHECK(leave_out_entries(saved.data(), full, bare, is_pair) == 1);
     CHECK(entries_of_list(saved.data(), entries) && entries == bare);
     // on in sight: listed by the ped too; not worn: a difference; changed since it was listed: left alone
     saved = script_list(full);
-    CHECK(leave_out_covered_entries(saved.data(), full, script_list(full).data(), is_pair) == 0);
-    CHECK(leave_out_covered_entries(saved.data(), full, script_list(bare).data(), [](uint32_t) { return false; }) == 0);
-    CHECK(leave_out_covered_entries(saved.data(), bare, script_list(bare).data(), is_pair) == 0);
-    CHECK(leave_out_covered_entries(nullptr, full, script_list(bare).data(), is_pair) == 0);
+    CHECK(leave_out_entries(saved.data(), full, full, is_pair) == 0);
+    CHECK(leave_out_entries(saved.data(), full, bare, nothing) == 0);
+    CHECK(leave_out_entries(saved.data(), bare, bare, is_pair) == 0);
+    CHECK(leave_out_entries(nullptr, full, bare, is_pair) == 0);
     CHECK(entries_of_list(saved.data(), entries) && entries == full);
+    // the other way round: a bought piercing stays on over an outfit saved without one
+    std::vector<uint64_t> worn = script_list(bare);
+    CHECK(leave_out_entries(worn.data(), bare, {tag | kHoodie}, [](uint32_t kit) { return kit == kNavel; }) == 1);
+    CHECK(entries_of_list(worn.data(), entries) && entries == std::vector<uint64_t>{tag | kHoodie});
 }
 
 // 2026-12-29: a time limit ended the check while the game stood still in the middle of it: the kits left counted as items

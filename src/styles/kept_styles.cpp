@@ -731,6 +731,7 @@ void kept_styles_configure(const KeptStylesOptions& o, const std::wstring& file,
     std::lock_guard<SafeMutex> g(g_mutex);
     g_options = o;
     g_file = file;
+    g_keeps_style_on.store(&keeps_style_on);
     g_log = log_fn;
     load_locked();
     load_backup_file();

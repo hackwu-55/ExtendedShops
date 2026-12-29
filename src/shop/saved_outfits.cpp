@@ -21,6 +21,7 @@
 #include <cstring>
 #include <iterator>
 #include <mutex>
+#include <set>
 #include <string>
 #include <unordered_map>
 #include <utility>
@@ -237,21 +238,21 @@ int name_entries_as_the_game(void* list, uint32_t (*game_kit_of)(uint32_t))
     return named;
 }
 
-int leave_out_covered_entries(void* saved, const std::vector<uint64_t>& listed, const void* worn,
-                              const std::function<bool(uint32_t)>& is_covered)
+int leave_out_entries(void* list, const std::vector<uint64_t>& listed, const std::vector<uint64_t>& other,
+                      const std::function<bool(uint32_t)>& is_no_difference)
 {
-    std::vector<uint64_t> entries, on;
-    if (!entries_of_list(saved, entries) || entries != listed || !entries_of_list(worn, on))
+    std::vector<uint64_t> entries;
+    if (!entries_of_list(list, entries) || entries != listed)
         return 0;
     const size_t before = entries.size();
     std::erase_if(entries, [&](uint64_t entry) {
         const auto kit = static_cast<uint32_t>(entry);
-        return std::none_of(on.begin(), on.end(), [&](uint64_t o) { return static_cast<uint32_t>(o) == kit; }) &&
-               is_covered(kit);
+        return std::none_of(other.begin(), other.end(), [&](uint64_t o) { return static_cast<uint32_t>(o) == kit; }) &&
+               is_no_difference(kit);
     });
     if (entries.size() == before)
         return 0;
-    auto* const head = static_cast<uint8_t*>(saved);
+    auto* const head = static_cast<uint8_t*>(list);
     uint32_t size = 0;
     std::memcpy(&size, head + kEntrySizeAt, 4);
     for (size_t i = 0; i < entries.size(); ++i)
@@ -262,21 +263,41 @@ int leave_out_covered_entries(void* saved, const std::vector<uint64_t>& listed, 
 }
 
 namespace {
+// Once per change: the wardrobe compares its ten outfits at every step
+void tell_comparison(int beside, int covered, const void* worn)
+{
+    static SafeMutex mutex;
+    static std::set<std::string> told;
+    const std::string text = "dev: a saved outfit of" + keys_in(t_saved_list) + " is compared with" + keys_in(worn) +
+                             ": left out " + std::to_string(beside) + " bought styles kept on and " +
+                             std::to_string(covered) + " piercing under the clothes";
+    std::lock_guard<SafeMutex> g(mutex);
+    if (told.size() < 64 && told.insert(text).second)
+        log_write(LogLevel::Debug, LogArea::Shop, nullptr, text);
+}
+
 // The script is about to compare the saved outfit it listed with `worn`, the clothes of the ped
 void make_outfits_comparable(void* worn)
 {
     // The ped wears fitted copies under their own names and the saved outfit holds the game's: the wardrobe took what
     // was just saved for something else, "Outfit not saved" stayed and no outfit was ticked (2026-12-29).
     name_entries_as_the_game(worn, &worn_kit_original);
+    std::vector<uint64_t> on;
+    if (!t_saved_list || !entries_of_list(worn, on))
+        return;
+    // Bought styles stay on over an outfit saved without them (put_back_where_slot_is_empty): that outfit is worn all the
+    // same. It had no tick, and "Outfit not saved" stood there (2026-12-29, dev.4441).
+    const auto keeps = g_keeps_style_on.load();
+    const int beside = keeps ? leave_out_entries(worn, on, t_saved_entries,
+                                                 [&](uint32_t kit) { return keeps(t_saved_character, kit); })
+                             : 0;
     // A breast piercing under clothes is not on the ped's list: an outfit with one never got its tick (2026-12-29)
     const auto wears = g_wears_breast_piercing.load();
-    const int out = wears ? leave_out_covered_entries(t_saved_list, t_saved_entries, worn,
-                                                      [&](uint32_t kit) { return wears(t_saved_character, kit); })
-                          : 0;
-    if (out && log_wants(LogLevel::Debug, LogArea::Shop))
-        log_write(LogLevel::Debug, LogArea::Shop, nullptr,
-                  "dev: a saved outfit is compared without the piercing worn under the clothes:" +
-                      keys_in(t_saved_list));
+    const int covered = wears ? leave_out_entries(t_saved_list, t_saved_entries, on,
+                                                  [&](uint32_t kit) { return wears(t_saved_character, kit); })
+                              : 0;
+    if ((beside || covered) && log_wants(LogLevel::Debug, LogArea::Shop))
+        tell_comparison(beside, covered, worn);
 }
 
 // The saved outfit just listed, for the comparison that may follow
