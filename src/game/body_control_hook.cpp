@@ -121,16 +121,20 @@ void hook_body_controls()
     g_body_control_filter = &filter_set_control;
     hook_code(g_base, kSetControlRva + kSetterStartSize, kSetControlCode, sizeof kSetControlCode, &body_control_stub,
               &g_body_control_rest, "body control setter", details);
-    if (dev_triggers())
-        hook_code(g_base, kRebuildControlsRva, kRebuildControlsCode, sizeof kRebuildControlsCode,
-                  &detour_rebuild_controls, &g_orig_rebuild_controls, "body control table", details);
     enable_late_hooks(details);
     log_info(LogArea::Styles, "play as: " + details.substr(0, details.size() - 1));
 }
 
 } // namespace
 
-void set_body_control_hook_base(uintptr_t image_base) { g_base = image_base; }
+void set_body_control_hook_base(uintptr_t image_base, std::string& details)
+{
+    g_base = image_base;
+    // Not with the setter's hook: its jump covers several instructions, put in later it would stop the whole game.
+    if (dev_triggers())
+        hook_code(g_base, kRebuildControlsRva, kRebuildControlsCode, sizeof kRebuildControlsCode,
+                  &detour_rebuild_controls, &g_orig_rebuild_controls, "body control table", details);
+}
 
 void keep_body_controls_of(size_t place, const void* body, const std::vector<BodyControl>& controls)
 {
