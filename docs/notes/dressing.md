@@ -105,6 +105,10 @@ copy's hash. What the game asks of a copy, each answered by a hook in `src/fit/c
 - An own kit is the game kit's hash XOR `9E3779B9` (female) / `7F4A7C15` (male), its record the game's with the
   copies in its parts and, where the base kit draws one, the own base kit at +4 (a variant drawn with the game's base
   kit showed the base's parts, dev.233). The kit store's lookup 0x65FB0 answers it when the game's lookup misses.
+  Such a name can be a real kit's hash: the NPC glasses `07545FCB` are the game's `5C85B65E` with the bits of body 5. Asked
+  for before their models were in, they were read as its own kit, stored in the worn outfit as `5C85B65E`, and the watch
+  bought next took them off (2026-12-29). A hash in the mod's tables is never an own name (`fit/own_kit_names.hpp`); an own
+  name that would be one gets further bits flipped.
   Never put an own kit into the store's slots: the store rebuilds its record array when NPC outfits come and go, and
   a slot's record index then points into nothing (dev.341 crash at 0x3E47955).
 - A piece of the face made for the lead's own body (beard, moustache, brow, lash, grill; piercings only for a foreign head) is

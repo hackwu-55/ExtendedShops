@@ -430,7 +430,9 @@ Part of the [modding notes](../modding-notes.md) (GTA VI 1.0.2.1, RVAs in `game_
   the script walked it: crash at `+0x3DE5CEA`, script `08D17348` offset `8B45D6` (issue 968, read from the script and the
   reporter's log, not reproduced). Since then the ask for the hash must come right before (`begins_worn_outfit_check`).
 - The passing over ended after 100 ms of wall time up to 1.3.5-dev. A pause of the game in the middle of a check left the
-  other kits as items not owned: outfit emptied, saving locked (2026-12-29, shown by a test, not seen in the game). No
+  other kits as items not owned: outfit emptied, saving locked (2026-12-29, made
+  in the game with a 300 ms pause put into the check and `npc_clothing=0`: three outfits emptied with the limit, none
+  without it). No
   time ends it now, only what follows in the script (read from it): after a failed check of a saved outfit func_76BB79
   asks for its handle again, after the check of the worn one func_6BA60D asks whether `8C5DDAC7` (its tile) is an item,
   and the mod's tick runs on the same thread, never inside a check. Without one of the three hooks nothing is passed

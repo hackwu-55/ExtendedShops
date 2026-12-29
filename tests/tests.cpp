@@ -117,6 +117,7 @@
 #include "fit/hair_shapes.hpp"
 #include "fit/strand_list.hpp"
 #include "fit/strandless_parts.hpp"
+#include "fit/own_kit_names.hpp"
 #include "fit/waited_copies.hpp"
 #include "fit/quiet_fits.hpp"
 #include "fit/face_files.hpp"
@@ -1375,6 +1376,28 @@ void a_ready_copy_gets_its_look_at_once()
     turns.note_ready(now += 30);
     CHECK(!turns.is_due(now));
     CHECK(turns.is_due(now += 1470));
+}
+
+// NPC glasses whose hash is that of a game kit with the bits of body 5: read as that kit's own one, the worn outfit was
+// stored with the wrong kit and the next purchase took the glasses off (2026-12-29 07:17:39).
+void an_npc_kit_is_never_read_as_an_own_kit()
+{
+    using namespace extshops;
+    constexpr uint32_t kGlasses = 0x07545FCBu, kGameKit = 0x5C85B65Eu;
+    const auto any = [](uint32_t) { return true; };
+    CHECK(is_known_kit(kGlasses));
+    for (int rig = 1; rig < copies_parts::kRigs; ++rig)
+        CHECK(!kit_of_own_name(kGlasses, rig, any));
+    CHECK(own_kit_hash(kGameKit, 5) != kGlasses);
+    CHECK(kit_of_own_name(own_kit_hash(kGameKit, 5), 5, [](uint32_t k) { return k == kGameKit; }) == kGameKit);
+    CHECK(own_kit_hash(0x04B4F338u, 1) == (0x04B4F338u ^ 0x9E3779B9u)); // every other name stays as it was
+    int bad = 0;
+    for (const NpcGarment& g : kNpcGarments)
+        for (int rig = 1; rig < copies_parts::kRigs; ++rig) {
+            const uint32_t name = own_kit_hash(g.kit, rig);
+            bad += is_known_kit(name) || kit_of_own_name(name, rig, [&](uint32_t k) { return k == g.kit; }) != g.kit;
+        }
+    CHECK(bad == 0);
 }
 
 // Jason as Abel: the looks before the converter was done used up the turns of the minute, and the look with the new copies
@@ -6026,6 +6049,7 @@ int main()
     a_shoe_booked_the_plain_way_keeps_its_model();
     a_late_copy_gets_its_look_within_the_same_minute();
     a_ready_copy_gets_its_look_at_once();
+    an_npc_kit_is_never_read_as_an_own_kit();
     a_look_with_new_copies_gets_its_turn();
     a_copy_that_never_comes_asks_for_no_look();
     a_garment_waits_in_line_with_all_its_rigs();
