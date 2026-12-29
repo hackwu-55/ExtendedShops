@@ -1524,11 +1524,46 @@ void take_replaced_out_of_copy(uint32_t copy, uint32_t tile_look, const std::vec
     }
 }
 
+// Every make-up of the game brings brows and lashes, so the lead's own are not in the copy of what is worn. An NPC make-up
+// brings none: looked at or bought in its place, it left Lucia without brows (EA0CE93C -> 063E4C97, 2026-12-28 17:36).
+// Only the parts together tell whether another style draws them. Put into the finished look as the shop put it on they
+// were not drawn (2026-12-29 12:26:05): the files of a look are asked for as it is made from its parts.
+void complete_own_face_in_parts(const std::vector<uint32_t>& sources)
+{
+    const uint32_t model = shop_lead_model();
+    if (!is_lead_model(model))
+        return;
+    uint32_t copy = 0; // the part with the lead's own head: a look without it is another character's
+    std::vector<uint32_t> all;
+    for (const uint32_t source : sources)
+        for (const uint64_t entry : kept_styles_parts::entries_of_look(source, true)) {
+            all.push_back(kept_styles_parts::kit_of_entry(entry));
+            if (all.back() == own_head_of(lead_of_model(model)))
+                copy = source;
+        }
+    if (!copy)
+        return;
+    const std::vector<uint32_t> own = own_face_look_lacks(model, all);
+    std::vector<uint32_t> in;
+    for (const uint32_t kit : own)
+        if (insert_kit(copy, kit))
+            in.push_back(kit);
+    static int lines = 0;
+    if (!own.empty() && lines < 40 && ++lines)
+        log("shop look from %08X and the worn look %08X: neither draws the lead's own brows or lashes, put in:%s",
+            sources.front(), copy, kept_styles_parts::keys_text(in).c_str());
+}
+
 } // namespace
 
 void before_tile_look_filled(const std::vector<uint32_t>& sources)
 {
-    if (sources.size() < 2 || g_dressing.load(std::memory_order_relaxed) || !in_style_shop() || !outfit_calls_ready())
+    if (sources.empty() || g_dressing.load(std::memory_order_relaxed) || !in_style_shop() || !outfit_calls_ready())
+        return;
+    g_dressing = true;
+    complete_own_face_in_parts(sources);
+    g_dressing = false;
+    if (sources.size() < 2)
         return;
     const std::vector<uint32_t> tile = piercings_and_grills_in(sources.front());
     g_dressing = true;
@@ -1985,35 +2020,6 @@ bool kept_styles_parts::tile_takes_place_of(uint32_t tile, uint32_t kept)
 }
 
 namespace {
-// Every make-up of the game brings brows and lashes, so the game takes the lead's own out for it, also out of the stored
-// appearance the shops fill their looks from. An NPC make-up brings none: looked at or bought in its place, it left
-// Lucia without brows, outside too (EA0CE93C -> 063E4C97, 2026-12-28 17:36). Only a finished look tells whether another
-// style draws them, so it is asked as the shop hands it over. A look without the lead's own head is a part of one, or
-// that of another character, who has a face of their own.
-void complete_own_face_of_look(uint32_t model, uint32_t coll)
-{
-    std::vector<uint32_t> look;
-    for (const uint64_t entry : kept_styles_parts::entries_of_look(coll, true))
-        look.push_back(kept_styles_parts::kit_of_entry(entry));
-    if (std::find(look.begin(), look.end(), own_head_of(lead_of_model(model))) == look.end())
-        return;
-    const std::vector<uint32_t> own = own_face_look_lacks(model, look);
-    if (own.empty())
-        return;
-    const bool was = g_dressing.exchange(true);
-    size_t in = 0;
-    for (const uint32_t kit : own)
-        in += insert_kit(coll, kit) ? 1 : 0;
-    g_dressing = was;
-    static std::atomic<int> lines{0};
-    if (lines.fetch_add(1) < 40)
-        log("shop look %08X: nothing in it draws the own %s of %s: %zu of %zu kits put in", coll,
-            own.size() == 2            ? "brows and lashes"
-            : is_base_brow_kit(own[0]) ? "brows"
-                                       : "lashes",
-            is_jason_model(model) ? "Jason" : "Lucia", in, own.size());
-}
-
 // The barber's remove brings the lead's own brows and lashes, also where another mod's character wears hers. The game
 // drew the lead's then, and with three of her own pieces less Mandy's ReLove took the next look for a stranger's: its
 // default look went on and the bought hairstyle was booked away (2026-12-29 09:40:13, 24 of 39).
@@ -2128,7 +2134,6 @@ void refresh_shop_look(uint64_t ped_lo, uint64_t ped_hi, uint32_t coll)
         return;
     if (wears_another_mods_face(ped, model))
         take_leads_face_out_beside_another(coll);
-    complete_own_face_of_look(model, coll);
 }
 
 // Any ped the game dresses: in the tattoo studio the look gets the wanted hair first. The studio dresses its ped with

@@ -114,6 +114,11 @@ Part of the [modding notes](../modding-notes.md) (GTA VI 1.0.2.1, RVAs in `game_
 - The list is read entry by entry, and a log line in between can cost 60 ms: the first entry decides for which tile
   the whole list is read (`shop/slot_list_reading.hpp`). A limit of 50 ms per entry left the worn eyeliner unnamed, so
   the remove took nothing off and it was back after a load (2026-12-29).
+- A purchase reads the same list: it takes the first child out whose item category is that of the bought one (shared.cs
+  around line 1467837), and every make-up of the mod borrows the same one. So an eyeliner took a lipstick, brows or
+  lashes out of the save, one more with each purchase (seen beside Mandy's ReLove, 2026-12-29 10:40:31 to 10:41:32;
+  the lead's own kept ones came back with the next dressing). For a tile of the mod's make-ups the children of
+  other categories are read as no item (`is_makeup_of_another_category`).
 - func_43AD46 sets the prompt only on make-up (`4BDD4939`) and nails (`2610E645`) tiles and returns on any other
   item without touching it. Its UI object: text field +0x98 (`_CREATE_LOCALIZED_TEXT` result, then
   `_EVENTS_UI_NOTIFY_FIELD_CHANGED(&+0x98)`), shown bytes +0x90 and +0x91 (func_29B1BB / func_29B272, each told to
@@ -475,6 +480,9 @@ Part of the [modding notes](../modding-notes.md) (GTA VI 1.0.2.1, RVAs in `game_
   the wardrobe dresses from that outfit: opened before the mod wrote the whole look into it (3 s after its dressing)
   it took top and boots off (2026-12-29 09:12:33). What the lead wears goes back in with the first look at the outfits
   after the load, which no longer waits when a wardrobe opens.
+- The stored appearance (`3DB5F65A`) loses the bought hair, beard and other styles at that load too. An outfit put on
+  before the mod wrote the look came with "hair none": Jason stood without hair and beard for 1.5 s, 2 of 2
+  (2026-12-29 14:00:59). The styles worn go back into it at the same moment as the clothes.
 
 ## Remove tiles the game does not book: their price (2026-12-21, 1.2.2-dev.4197 to dev.4198)
 

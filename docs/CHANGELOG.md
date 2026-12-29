@@ -42,6 +42,7 @@ entry of their own: what they change waits under [Unreleased] for the next relea
   update if you play with it. The setting is grey while "Everything in every shop" is on.</i></sub>
   </details>
 - Fixed removed make-up that could come back after loading a save
+- Fixed buying NPC make-up using up make-up of another category
 
 ### Tattoo Studio
 
@@ -72,6 +73,7 @@ entry of their own: what they change waits under [Unreleased] for the next relea
   under the clothes
 - Fixed an outfit picked in the wardrobe right after loading a save being replaced by the clothes of the save
 - Fixed NPC clothing coming off in a wardrobe opened right after loading a save
+- Fixed bought hair and beard coming off for a moment when you change outfits right after loading a save
 - Fixed outfits picked in the wardrobe staying unfitted for up to a minute while playing as someone
 
 ### Other Mods

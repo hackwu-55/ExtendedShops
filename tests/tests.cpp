@@ -2657,6 +2657,37 @@ void a_wait_while_a_slot_list_is_read_loses_no_entry()
     CHECK(reading.info_for_entry(1, 2063, 12) == 0);
 }
 
+// Mandy's ReLove, 2026-12-29 10:41:32: an eyeliner bought took her lipstick out of the inventory
+void an_npc_makeup_replaces_only_one_of_its_category()
+{
+    constexpr int kLipstick = 11, kEyeliner = 13, kGameMakeup = 0, kNoMakeup = -1;
+    CHECK(extshops::is_makeup_of_another_category(kEyeliner, kLipstick));
+    CHECK(!extshops::is_makeup_of_another_category(kEyeliner, kEyeliner));
+    CHECK(!extshops::is_makeup_of_another_category(kEyeliner, kGameMakeup)); // a whole look gives way
+    CHECK(!extshops::is_makeup_of_another_category(kGameMakeup, kLipstick)); // and takes every category's place
+    CHECK(!extshops::is_makeup_of_another_category(kEyeliner, kNoMakeup));
+}
+
+void makeup_a_visit_left_off_is_owed_while_the_save_holds_it()
+{
+    constexpr uint32_t kLips = 0xB88E9961, kBlush = 0x4EDE6DA6, kUsedUp = 0x5821A41A, kSocks = 0x12510F45;
+    const auto is_owned_makeup = [](uint32_t kit) { return kit == kLips || kit == kBlush; };
+    CHECK(extshops::makeup_lost_in_visit({kLips, kBlush, kUsedUp, kSocks}, {kBlush}, is_owned_makeup) ==
+          std::vector<uint32_t>{kLips});
+    CHECK(extshops::makeup_lost_in_visit({}, {kBlush}, is_owned_makeup).empty());
+}
+
+// Mandy's ReLove, 2026-12-29 12:33:38: 5A8E7E54 of the make-up 6F7E211C stayed on her, and her lipstick off for it
+void what_a_swap_mod_leaves_of_a_makeup_looked_at_goes()
+{
+    constexpr uint32_t kLeft = 0x5A8E7E54, kOther = 0x21BBB052, kBrows = 0x2E50B2E8, kBought = 0xA250BA49;
+    const extshops::OwnStyles own{{}, {kBrows}, {}};
+    CHECK(extshops::parts_left_of_shown_makeups({kBrows, kLeft, kOther, kLeft}, {}, own) ==
+          (std::vector<uint32_t>{kLeft, kOther}));
+    CHECK(extshops::parts_left_of_shown_makeups({kLeft, kBought}, {kBought}, own) == std::vector<uint32_t>{kLeft});
+    CHECK(extshops::parts_left_of_shown_makeups({}, {kBought}, own).empty());
+}
+
 // Mandy's ReLove, 2026-12-29 09:40:13: after a remove in the barber the look had Lucia's face set beside Mandy's
 void the_leads_brows_and_lashes_leave_a_look_with_a_swap_mods_own()
 {
@@ -6158,6 +6189,9 @@ int main()
     only_the_garment_bought_last_of_a_place_is_owed();
     a_wait_while_a_slot_list_is_read_loses_no_entry();
     the_leads_brows_and_lashes_leave_a_look_with_a_swap_mods_own();
+    an_npc_makeup_replaces_only_one_of_its_category();
+    makeup_a_visit_left_off_is_owed_while_the_save_holds_it();
+    what_a_swap_mod_leaves_of_a_makeup_looked_at_goes();
     a_swap_mods_own_piece_keeps_the_games_name_when_clothes_are_drawn_anew();
     a_breast_piercing_under_clothes_keeps_its_model_and_hides_every_piece();
     a_navel_and_a_breast_piercing_have_a_category_and_a_layer_of_their_own();

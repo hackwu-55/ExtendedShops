@@ -121,6 +121,21 @@ void remove_prompt_on_slot_child(uint32_t slot, uint32_t index, uint8_t* record)
         return;
     uint32_t item = 0;
     std::memcpy(&item, record + 0x10, 4);
+    if (is_makeup_of_another_category(page, makeup_page_of(item))) {
+        // No item: the script passes over it, for the prompt as for a purchase
+        constexpr uint32_t kNoItem = 0;
+        std::memcpy(record + 0x10, &kNoItem, 4);
+        record[kWornByte] = 0;
+        static std::atomic<int> passed{0};
+        if (passed.fetch_add(1) < 40) {
+            char line[160];
+            std::snprintf(line, sizeof line,
+                          "make-up tile %08X (category page %d): %08X of another category passed over", tile, page,
+                          item);
+            log_info(LogArea::Shop, line);
+        }
+        return;
+    }
     const uint32_t wanted = kept_makeup_of_page(page);
     const bool worn = item && item == wanted;
     if ((record[kWornByte] != 0) == worn)

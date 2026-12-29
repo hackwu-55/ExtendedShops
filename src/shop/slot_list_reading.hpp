@@ -39,4 +39,13 @@ private:
     uint32_t reading_for_ = 0;
 };
 
+// Every make-up lies in one slot, and a purchase takes the first item of that slot out that is a make-up too. The mod's
+// make-ups are worn one of each category (`tile_page`, 0: a make-up of the game, a whole look), so one of another
+// category is no answer: an eyeliner took Mandy's brows, lashes, brow colour and lipstick, one with each purchase
+// (Mandy's ReLove, 2026-12-29 10:40:31 to 10:41:32).
+constexpr bool is_makeup_of_another_category(int tile_page, int item_page)
+{
+    return tile_page > 0 && item_page > 0 && tile_page != item_page;
+}
+
 } // namespace extshops

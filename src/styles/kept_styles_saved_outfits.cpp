@@ -154,7 +154,7 @@ void first_look_after_load()
     for (const uint32_t model : {kJasonModel, kLuciaModel})
         look_at_outfits_of(character_of_model(model), g_give_back);
     if (g_give_back)
-        give_worn_clothes_back_to_stored_outfit();
+        give_worn_look_back_to_stored_outfits();
     g_give_back = false;
     g_ask_until = GetTickCount64() + kAskForKitsMs;
     log("saved outfits read: %zu with kits of the mod, %zu wait for pieces the load dropped", g_record.size(),

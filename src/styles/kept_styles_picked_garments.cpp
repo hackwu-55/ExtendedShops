@@ -350,10 +350,12 @@ bool put_owed_garments_on(EntityHandle ped, uint32_t model)
     if (g_after_load || g_state != Dress::Idle || g_dressing.load() || g_underwear_on || now < owed.next_ms ||
         !ped_worn_kits(ped, on, parts))
         return false;
-    // Taken off or replaced since, it is no longer marked worn
+    // Taken off or replaced since, it is no longer marked worn. A make-up is not marked at all, it is used up then.
     const uint32_t inv = inventory_calls_ready() ? inventory_of_model(model) : 0;
     std::erase_if(owed.kits, [&](uint32_t kit) {
-        return wears(on, parts, kit) || !inv || inventory_item_equipped(inv, kit) != 1;
+        const bool is_garment = is_npc_garment(kit) || is_game_garment(kit);
+        return wears(on, parts, kit) || !inv ||
+               (is_garment ? inventory_item_equipped(inv, kit) != 1 : !inventory_item_count(inv, kit));
     });
     still_owed(owed.kits);
     if (owed.kits.empty() || !std::all_of(owed.kits.begin(), owed.kits.end(), kit_in_store_now))
@@ -363,8 +365,7 @@ bool put_owed_garments_on(EntityHandle ped, uint32_t model)
         ++g_owed.tries;
         g_owed.next_ms = now + kBetweenTriesMs;
     }
-    log("garments bought and marked worn that the other mod's look left out are put on:%s",
-        keys_text(owed.kits).c_str());
+    log("what the other mod's look left out although the save holds it is put on:%s", keys_text(owed.kits).c_str());
     take_off_what_gives_way(inv, on, owed.kits);
     g_put_on_extra.insert(g_put_on_extra.end(), owed.kits.begin(), owed.kits.end());
     start_dressing(ped, model, true);
