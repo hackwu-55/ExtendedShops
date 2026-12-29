@@ -57,7 +57,7 @@ std::wstring with_slash(std::wstring g)
         g += L'\\';
     return g;
 }
-std::wstring find_game_on_drives()
+std::wstring find_game_on_drives(std::vector<std::wstring>* looked_in)
 {
     // 1.0.22: a game folder right on a drive was not found (outside report 2026-12-14, drive Z:)
     const wchar_t* places[] = {L"Grand Theft Auto VI\\game\\",
@@ -74,7 +74,10 @@ std::wstring find_game_on_drives()
         if (!(drives & (1u << d)))
             continue;
         const std::wstring root = std::wstring(1, wchar_t(L'A' + d)) + L":\\";
-        if (GetDriveTypeW(root.c_str()) != DRIVE_FIXED)
+        const bool fixed = GetDriveTypeW(root.c_str()) == DRIVE_FIXED;
+        if (looked_in)
+            looked_in->push_back(root + (fixed ? L" (usual install folders)" : L" (skipped: not a fixed drive)"));
+        if (!fixed)
             continue;
         for (const wchar_t* p : places)
             if (has_packs(root + p))
@@ -85,10 +88,12 @@ std::wstring find_game_on_drives()
 
 // A runner in a folder of its own under the game (report 2026-12-17: G:\GTAVI\Grand Theft Auto VI\larpmod\bin\larp.exe):
 // the game is some folders above it, which the places on the drives miss.
-std::wstring find_game_above(const std::wstring& file)
+std::wstring find_game_above(const std::wstring& file, std::vector<std::wstring>* looked_in)
 {
     std::wstring dir = file.substr(0, file.find_last_of(L"\\/") + 1);
     for (int up = 0; up < 5 && dir.size() > 3; ++up) {
+        if (looked_in)
+            looked_in->push_back(dir);
         if (has_packs(dir))
             return dir;
         if (has_packs(dir + L"game\\"))
