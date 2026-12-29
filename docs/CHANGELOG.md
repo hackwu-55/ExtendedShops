@@ -137,6 +137,10 @@ entry of their own: what they change waits under [Unreleased] for the next relea
   - Fixed wrong numbers on the tiles of a clothing rack after a purchase, putting on an owned piece, a jump to its last
     page or a visit to another store
   - Fixed saved outfits being emptied when the game hangs for a moment while the wardrobe is opened
+  - <details><summary>Fixed some NPC glasses, clothes and tattoos coming off by themselves</summary>
+    <sub><i>For example a pair of round glasses that was gone as soon as you put on a watch. The mod mixed up a few NPC
+    pieces with pieces of the game. If one of yours is missing in a saved outfit, save the outfit once more.</i></sub>
+    </details>
   - Fixed worn NPC trousers missing in the preview of belts and holsters
   - Fixed an NPC top going off in the wardrobe when the last clothing store was visited with the other lead
   - Fixed the hospital gown ending at the hips under a hoodie or jacket
