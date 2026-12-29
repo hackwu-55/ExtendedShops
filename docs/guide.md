@@ -1429,6 +1429,7 @@ ExtendedShops was tested with Mandy's ReLove 1.5.1 on Larp More Better, with bot
 - **Clothes change after a purchase:** with `lucia_body = own`, Mandy's ReLove can put its own clothes on Mandy once you
   have replaced most of her make-up, brows and nails. Put your clothes on again in the wardrobe.
 - **Blush and brow make-up** from ExtendedShops may not stay on.
+- **Mandy's own lipstick** can disappear after a visit to the barber.
 - **Before you remove Mandy's ReLove**, follow its own instructions. Its saves contain Mandy's body, and without the mod
   Lucia can be invisible in them.
 
