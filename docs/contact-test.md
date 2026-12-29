@@ -79,11 +79,13 @@ to 18 mm lower (why, is not known).
 Tried with dev.4424 (2026-12-29, Bailey Moore, the bed): the height holds for the whole scene, also through a dressing;
 the start falls into the cut of the camera, the growing at the end is hardly seen. Car and salon chair are no scene.
 
+Tried with dev.4446 (2026-12-29, Shanese and Bailey Moore): the game's scripts ask for five kinds of anim scene at once
+(31). The bed and the mirror are kind 1 from start to end. A held Ctrl makes the lead strike a pose (standing, leaning
+on a railing, sitting at a pool): kind 4 for some seconds, then kind 1 inside a scenario, over only when the lead walks.
+So kind 4 and whatever runs in a scenario are no scene here (`contact_scenes.hpp`), the lead keeps the character's height
+in a pose. No scene at all: the phone, a rack in a store, freshening up at the basin.
+
 Still open:
 
-- The game calls more a scene than it should be here: a held Ctrl in the street was one three times (as Shanese), the last
-  one until the next load four minutes later, and the lead was seen to shrink. Every scene now writes `scene height: in the
-  scene: control ..., phone task ..., ...`, and again whenever one of these signs changes. Wanted: the lines of the bed and
-  of a held Ctrl in one session, to find the sign that tells them apart. Every way out of a scene has a line too.
-- Clothing store, greeting, kiss, a scene with an object.
+- Greeting, kiss: Jason was not met in any round.
 - Somebody much taller or smaller than the lead.
