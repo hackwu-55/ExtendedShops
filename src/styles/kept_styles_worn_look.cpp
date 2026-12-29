@@ -107,7 +107,8 @@ bool garment_is_being_marked()
 
 // The game marks worn what it finds in the look it books (shop/look_booking.hpp). A style the lead wears without its mark
 // cannot be taken off on its tile and is gone after the next load, so one is told of, once per style. Make-up and
-// tattoos are left out: they share one mark, or have none.
+// tattoos are left out: they share one mark, or have none. All piercings share one as well (slot 5F8D7725): a lead with a
+// face set and one on the body was told of for no fault (2026-12-29).
 void tell_of_missing_marks(uint32_t inv, uint32_t model, const Garments& worn, const Garments& on)
 {
     static std::set<uint32_t> told; // script thread
@@ -122,9 +123,16 @@ void tell_of_missing_marks(uint32_t inv, uint32_t model, const Garments& worn, c
                 return describe_layer(kit, a) && (a.group == StyleGroup::Piercings || a.group == StyleGroup::Grills);
             });
     }
+    const auto is_piercing_on = [&](uint32_t kit) {
+        AppearanceItem a{};
+        return has(on, kit) && describe_layer(kit, a) && a.group == StyleGroup::Piercings;
+    };
+    const bool piercing_marked = std::any_of(unmarked.begin(), unmarked.end(), [&](uint32_t kit) {
+        return is_piercing_on(kit) && inventory_item_worn(inv, kit);
+    });
     std::erase_if(unmarked, [&](uint32_t kit) {
-        return (!is_npc_garment(kit) && !is_virtual_item(kit)) || !has(on, kit) || !inventory_item_count(inv, kit) ||
-               inventory_item_worn(inv, kit);
+        return (piercing_marked && is_piercing_on(kit)) || (!is_npc_garment(kit) && !is_virtual_item(kit)) ||
+               !has(on, kit) || !inventory_item_count(inv, kit) || inventory_item_worn(inv, kit);
     });
     if (const uint32_t beard = owned_beard_on_without_mark(model, inv, on))
         unmarked.push_back(beard);
