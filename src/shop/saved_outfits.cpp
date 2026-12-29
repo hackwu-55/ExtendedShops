@@ -16,7 +16,6 @@
 #include <windows.h>
 
 #include <algorithm>
-#include <atomic>
 #include <cstdio>
 #include <cstring>
 #include <iterator>
@@ -39,11 +38,9 @@ constexpr uint32_t kMostEntries = 512;
 // one cell: the key, then its tag; 4 bytes without the tag are read too.
 constexpr size_t kEntryCountAt = 0x08, kEntrySizeAt = 0x10, kEntriesAt = 0x28;
 constexpr uint32_t kEntrySize = 8, kEntrySizeNoTag = 4;
-// The script checks the entries right after it listed them, in one go. Time alone must not end the check: where the
-// game stood still for a moment in the middle of it, the kits left counted as clothes the player does not own, and the
-// wardrobe emptied the outfit. So it is over once the time is up and a new tick of the game has begun.
-constexpr uint64_t kCheckMs = 100;
-std::atomic<uint32_t> g_ticks{0};
+// What the wardrobe calls its tile "Current Outfit". The page behind it (func_6BA60D) asks for this name right after its
+// check of the worn outfit, whichever way that went.
+constexpr uint32_t kCurrentOutfitTile = 0x8C5DDAC7;
 
 // The script asks for the outfit's handle, its entries and each entry in one go on one thread.
 thread_local uint32_t t_slot = 0, t_handle = 0, t_character = 0;
@@ -51,8 +48,6 @@ thread_local bool t_is_worn_outfit = false; // t_slot is the outfit worn now, no
 thread_local uint32_t t_asked_character = 0, t_asked_outfit = 0; // the worn outfit a script just asked for
 thread_local bool t_own_calls = false;
 thread_local std::vector<uint32_t> t_pass_over;
-thread_local uint64_t t_pass_over_until = 0;
-thread_local uint32_t t_listed_at_tick = 0;
 thread_local uint32_t t_first_entry = 0;
 thread_local bool t_check_began = false;
 
@@ -208,24 +203,21 @@ int saved_outfit_listed(const void* list, uint32_t* count, bool saved)
             t_pass_over.push_back(key);
     if (saved)
         note_garments(t_pass_over);
-    t_pass_over_until = GetTickCount64() + kCheckMs;
-    t_listed_at_tick = g_ticks.load(std::memory_order_relaxed);
     if (count)
         *count = static_cast<uint32_t>(entries.size());
     return static_cast<int>(t_pass_over.size());
 }
 
-void saved_outfits_note_tick() { g_ticks.fetch_add(1, std::memory_order_relaxed); }
+void end_outfit_check() { t_pass_over.clear(); }
 
 bool saved_outfit_check_passes_over(bool asks_for_validity, uint32_t key)
 {
     t_asked_outfit = 0;
     if (t_pass_over.empty())
         return false;
-    const bool is_over =
-        GetTickCount64() > t_pass_over_until && g_ticks.load(std::memory_order_relaxed) != t_listed_at_tick;
-    if (is_over || (!t_check_began && !(asks_for_validity && key == t_first_entry))) {
-        t_pass_over.clear();
+    const bool worn_check_is_over = asks_for_validity && key == kCurrentOutfitTile;
+    if (worn_check_is_over || (!t_check_began && !(asks_for_validity && key == t_first_entry))) {
+        end_outfit_check();
         return false;
     }
     t_check_began = true;
