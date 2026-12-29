@@ -322,6 +322,11 @@ bool tidy_old_makeup_and_nails(uint32_t model)
                 if (const auto it = g_kept.find(model); it != g_kept.end())
                     kept = it->second;
             }
+            // A swap mod's character brings make-up of its own, which the game books without a mark: used up, it was gone
+            // from the stored outfit, and the mod had to put it on anew over each of the shop's looks (Mandy's lashes
+            // and lips, 2026-12-29). What the lead has on is no leftover.
+            std::vector<uint32_t> on, parts;
+            ped_worn_kits(ped_of_lead(model), on, parts);
             // the look before a random look counts as kept too while its backup is held
             if (std::vector<uint32_t> before, off; backup_lists_of(model, before, off))
                 kept.insert(kept.end(), before.begin(), before.end());
@@ -366,7 +371,8 @@ bool tidy_old_makeup_and_nails(uint32_t model)
                 }
                 // Make-ups of the other categories (dev.100) and toenails beside fingernails (1.1.3) are worn beside
                 // the one the inventory marks worn: the kept list says which.
-                if (inventory_item_worn(inv, v.hash) || is_kept(v.hash) || is_kept_copy(v.hash)) {
+                if (inventory_item_worn(inv, v.hash) || is_kept(v.hash) || is_kept_copy(v.hash) ||
+                    std::find(on.begin(), on.end(), v.hash) != on.end()) {
                     ++worn;
                     continue;
                 }
