@@ -1468,6 +1468,8 @@ void forget_worn_garments_read_before()
 
 bool dress_once_things_are_quiet(EntityHandle ped, uint32_t model)
 {
+    if (g_state == Dress::Settling && g_after_load && shop_menu_open())
+        worn_look_shop_before_dressing(ped, model);
     if (g_state == Dress::Settling && g_waited >= kSettleSeconds && shop_menu_open()) {
         g_waited = kSettleSeconds - kAfterDressSeconds; // still in a shop: wait until it is quiet
         // The marks read before change in it: boots changed 25 s after a load were off, the old ones on again

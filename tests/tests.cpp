@@ -509,6 +509,13 @@ void all_worn_garments_come_back()
           (Garments{default_shirt, default_pants}));
     CHECK(worn_look_after_wardrobe({glasses->kit, kBracelet}, {}, {kGlasses}) == (Garments{kBracelet, kGlasses}));
     CHECK(worn_look_after_wardrobe(record, {}, {}) == record);
+    // A wardrobe opened before the dressing after the load: an outfit put on in it stays, stand-ins from before are no pick
+    const Garments stand_ins = {default_shirt, default_pants};
+    CHECK(worn_look_after_early_visit(worn, stand_ins, stand_ins, all) == worn);
+    CHECK(worn_look_after_early_visit({kTankTop, kShorts}, {jacket}, stand_ins, all) == stand_ins);
+    CHECK(worn_look_after_early_visit({kTankTop, kShorts}, {jacket}, stand_ins, none) == (Garments{kTankTop, kShorts}));
+    CHECK(worn_look_after_early_visit({kTankTop, kShorts}, {default_pants}, stand_ins, all) ==
+          (Garments{kShorts, default_shirt}));
     // The item wheel: glasses taken off leave the record, not while their kit is awaited; clothes are none of the wheel's
     CHECK(worn_look_after_wheel(record, {kBracelet, kTankTop, kCowboyBoots}, all) ==
           (Garments{kBracelet, kTankTop, kShorts, kCowboyBoots}));

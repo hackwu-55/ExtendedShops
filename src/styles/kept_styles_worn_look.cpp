@@ -50,6 +50,7 @@ struct LeadLook {
     uint32_t picked_mask = 0;      // since the load, before the dressing after it
     std::vector<uint32_t> late;    // worn, but the kit is not there yet: put on once it is
     std::map<uint32_t, int> tries; // of those: how often a dressing left one off since the load
+    Garments at_early_visit;       // worn as a shop opened before the dressing after the load, empty: none did
     Garments left_behind;          // worn when another mod made the lead another character (since the load)
     std::set<uint32_t> marked;     // garments whose worn mark was seen last time
     size_t next_mark = 0;
@@ -427,6 +428,14 @@ void worn_look_load_begins()
     g_last_event = "a load";
 }
 
+void worn_look_shop_before_dressing(EntityHandle ped, uint32_t model)
+{
+    LeadLook& l = look_of(model);
+    Garments on, parts;
+    if (is_lead_model(model) && l.put_back && l.at_early_visit.empty() && ped_worn_kits(ped, on, parts))
+        l.at_early_visit = std::move(on);
+}
+
 std::vector<uint32_t> garments_the_load_left_off(EntityHandle ped, uint32_t model)
 {
     const Garments record = worn_look_of(model), before = look_before_of(model);
@@ -451,6 +460,17 @@ void add_worn_look_of_save(EntityHandle ped, uint32_t model, std::vector<uint32_
     garments = without_masks_but(garments, l.picked_mask);
     if (!g_from_save || record.empty() || !inv || !inventory_calls_ready())
         return;
+    if (!l.at_early_visit.empty() && ped_worn_kits(ped, on, parts)) {
+        // An outfit put on in a wardrobe opened right after the load was gone again as it closed (2026-12-29 11:02:32)
+        const Garments picked = worn_look_after_early_visit(record, l.at_early_visit, on, kit_in_store_now);
+        if (picked != record) {
+            log("after the load: clothes were picked before the dressing: worn now:%s (the save's:%s)",
+                keys_text(picked).c_str(), keys_text(record).c_str());
+            set_worn_look(model, picked);
+            record = picked;
+        }
+        l.at_early_visit.clear();
+    }
     if (const Garments before = look_before_of(model);
         !before.empty() && ped_worn_kits(ped, on, parts) && wears_look_before(before, record, on)) {
         log("after the load: the game dressed the lead in the look before%s: worn again:%s", keys_text(record).c_str(),
