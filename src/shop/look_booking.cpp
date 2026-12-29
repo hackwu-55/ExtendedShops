@@ -120,6 +120,18 @@ size_t leave_removed_styles_out(BookingPlan& plan, const std::vector<uint32_t>& 
     return plan.no_items.size() - before;
 }
 
+size_t leave_only_shown_styles_out(BookingPlan& plan, const std::vector<uint32_t>& look,
+                                   const std::vector<uint32_t>& owned, const std::vector<uint32_t>& shown)
+{
+    const auto is_in = [](const std::vector<uint32_t>& kits, uint32_t kit) {
+        return std::find(kits.begin(), kits.end(), kit) != kits.end();
+    };
+    const size_t before = plan.no_items.size();
+    std::copy_if(look.begin(), look.end(), std::back_inserter(plan.no_items),
+                 [&](uint32_t kit) { return is_in(shown, kit) && !is_in(owned, kit); });
+    return plan.no_items.size() - before;
+}
+
 size_t leave_stand_in_hair_out(BookingPlan& plan, const std::vector<uint32_t>& look_hair,
                                const std::vector<uint32_t>& owned_hair, const std::vector<uint32_t>& bought)
 {

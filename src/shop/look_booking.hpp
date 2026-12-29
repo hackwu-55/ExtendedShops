@@ -67,6 +67,14 @@ std::vector<uint32_t> bought_styles_drawn(const std::vector<uint32_t>& look, con
 size_t leave_removed_styles_out(BookingPlan& plan, const std::vector<uint32_t>& look,
                                 const std::vector<uint32_t>& removed);
 
+// Workaround, the cause is in the other mod: with her own look on, Mandy's ReLove puts each look of the shop's preview ped
+// on the player too, and the game books it. Each NPC style only looked at went into the inventory that way: owned, so it
+// could not be bought, and one just taken off came back as the shop closed (2026-12-29, 5 make-ups). A purchase puts its
+// item in before the look is booked. So a style of `shown` (by the shop, not bought) the inventory lacks is no item for
+// that booking. It can go once that mod tells the two peds apart. Answers how many were left out.
+size_t leave_only_shown_styles_out(BookingPlan& plan, const std::vector<uint32_t>& look,
+                                   const std::vector<uint32_t>& owned, const std::vector<uint32_t>& shown);
+
 // While a save loads, a bought hairstyle whose kit is not in the store yet is missing from the look, and another mod's
 // character (Mandy's ReLove, 2026-12-28) gets that character's hair in its place. Booked, it would take the bought one
 // out of the inventory, which holds one hairstyle. So it is no item for that booking. `look_hair` and `owned_hair`: the

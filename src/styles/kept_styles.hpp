@@ -372,6 +372,8 @@ std::vector<uint32_t> kept_style_kits();
 std::vector<uint32_t> kept_styles_of_model(uint32_t model);
 // The styles taken off in the shop visit going on and not bought again since (any thread, no game calls).
 std::vector<uint32_t> styles_removed_in_shop();
+// The NPC styles the shops put into a preview in the last minutes and the player did not buy as the last of their kind
+std::vector<uint32_t> styles_only_shown_in_shop();
 // For the mod API too (any thread, no game calls): the bought styles the mod puts on in the save loaded now (without
 // slots another mod's look took), a style's ES_STATE_* flags, whether two kits take the same place on the body, and
 // a count that goes up whenever any of that may have changed.

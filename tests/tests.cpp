@@ -2562,6 +2562,17 @@ void the_kits_of_a_worn_makeup_are_not_booked_from_a_look()
     CHECK(std::none_of(all.begin(), all.end(), extshops::is_base_face_kit)); // the leads' own brows are theirs
 }
 
+// Mandy's ReLove, 2026-12-29 03:22:19: an eyeliner taken off came back with a look of the shop's preview ped
+void styles_only_looked_at_are_not_booked()
+{
+    constexpr uint32_t kLookedAt = 5, kBought = 6, kOther = 7;
+    extshops::BookingPlan plan;
+    CHECK(extshops::leave_only_shown_styles_out(plan, {kLookedAt, kBought, kOther}, {kBought}, {kLookedAt, kBought}) ==
+          1);
+    CHECK(plan.no_items == std::vector<uint32_t>{kLookedAt});
+    CHECK(extshops::leave_only_shown_styles_out(plan, {kBought, kOther}, {kBought}, {kLookedAt, kBought}) == 0);
+}
+
 // Mandy's ReLove, 2026-12-29 03:40:34: the top just bought was booked while the ped still wore the one before
 void clothes_another_mod_brings_later_are_booked_as_asked_for()
 {
@@ -5882,6 +5893,7 @@ int main()
     a_body_piercing_is_one_way_of_the_games_kit();
     a_single_piercing_is_not_on_the_sets_layer();
     clothes_another_mod_brings_later_are_booked_as_asked_for();
+    styles_only_looked_at_are_not_booked();
     a_breast_piercing_under_clothes_keeps_its_model_and_hides_every_piece();
     a_navel_and_a_breast_piercing_have_a_category_and_a_layer_of_their_own();
     body_piercings_are_styles_with_an_outfit_to_load();

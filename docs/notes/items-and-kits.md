@@ -342,6 +342,10 @@ written as `<model base>__<hash>.strands` when a known part of that model covers
   booked as not worn and the one before as worn (2026-12-29 03:40:34 and 03:42:56; with the files there already it went
   right). Workaround, as that mod cannot be made to wait: a booking within 300 ms of such a dressing reads the owned
   garments from the look asked for (`clothes_on_the_way`). It can go once the mod dresses before it answers.
+  With Mandy's own look on, that mod puts the looks of the shop's preview ped on the player too, and they are booked:
+  each make-up only looked at was owned from then on, so its tile could not be bought, and an eyeliner just taken off
+  was back 1.1 s after the shop closed (2026-12-29 03:22:19). `leave_only_shown_styles_out` keeps those out.
+  `STYL-W01` beside that mod says it answered a dressing before its own look was loaded; the next try 1.5 s later takes.
   `_REMOVE_OUTFIT_COLLECTION_ITEM` always answers 1, also for a kit that is not in the look (1093 of 1093 calls,
   2026-12-29): whether one was there has to be read from the look first (`kits_in_look`). Into its shop looks the game
   copies what the ped wears by its own name, so beside a swap mod's face our fitted copies come in as pieces of their
