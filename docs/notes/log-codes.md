@@ -22,6 +22,7 @@ The same table is in `src/game/log_codes.hpp`.
 | `CORE-W11` | a part of the mod's data in the loaded save could not be read: it stays there as it is | the runner's save files are damaged or in use (only where the mod reads saves without VISE) | `src/game/own_save_writer.cpp` |
 | `CORE-W12` | a part of the mod's data could not be written into a save: the save keeps the older one | the runner refused it (only where the mod writes saves without VISE) | `src/game/own_save_writer.cpp` |
 | `CORE-W13` | a new game was begun, the mod's data of the save played before stays in it | VISE did not drop it (a VISE without that call, or it answered an error) | `src/game/save_data.cpp` |
+| `CORE-W14` | the game's file loading waited 5 s for its work buffer, the game may stop now | a character swap mod loads a character's files at once while another thread keeps the buffer | `src/game/file_load_turn.cpp` |
 | `SHOP-W01` | a style asks the shop for its own kits in a loop | how that style is sorted in the game's tables | `src/shop/native_aliases.cpp` |
 | `SHOP-W02` | the mod's logo was dropped from the game's picture store | memory pressure in the game | `src/plugin/plugin_main.cpp` |
 | `SHOP-W03` | no longer written (up to 1.2.2-dev.4264: the shop menu could not be moved off a tile) | kept so the code is never used again | - |

@@ -20,6 +20,7 @@
 #include "dev/shop_trigger_probe.hpp"
 #include "dev/test_state.hpp"
 #include "game/frontend_sound.hpp"
+#include "game/file_load_turn.hpp"
 #include "game/mod_files.hpp"
 #include "game/other_mods.hpp"
 #include "game/own_save_writer.hpp"
@@ -765,6 +766,7 @@ void VISE_CALL on_tick(void*, double dt)
     extshops::set_rack_settings({s.clothing_sort_by_cut, s.clothing_colours_in_tile, s.clothing_look_tabs});
     extshops::item_marks_research(s.developer, &log_shop);
     extshops::other_mods_tick();
+    extshops::file_load_turn_tick(g_image_base);
     extshops::garments_tick(&log_styles);
     give_npc_piercings_their_metal(s, npc_styles, dt);
     extshops::tick_step("kept styles");

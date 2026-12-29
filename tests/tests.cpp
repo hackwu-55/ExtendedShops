@@ -106,6 +106,7 @@
 #include "game/log_codes.hpp"
 #include "game/mod_files.hpp"
 #include "game/other_mods.hpp"
+#include "game/file_load_turn.hpp"
 #include "game/pause_row_name.hpp"
 #include "game/played_body.hpp"
 #include "game/stand_in_model.hpp"
@@ -827,6 +828,20 @@ void own_range_survives_the_ini()
     save_switches(ini, s);
     CHECK(count_range(load_settings(ini, none), {}).is_none());
     DeleteFileW(ini.c_str());
+}
+
+// A character swap mod's file loading met the game's work buffer in use and the game stopped (2026-12-29)
+void file_loading_waits_for_its_turn()
+{
+    using Step = FileLoadTurn::Step;
+    FileLoadTurn turn;
+    CHECK(turn.next(false, 1000) == Step::Run);
+    CHECK(turn.next(true, 1010) == Step::LeaveOutFirst);
+    CHECK(turn.next(true, 1020) == Step::LeaveOut);
+    CHECK(turn.next(false, 1030) == Step::Run);
+    CHECK(turn.next(true, 9000) == Step::LeaveOutFirst); // a new hold counts from its own start
+    CHECK(turn.next(true, 9000 + FileLoadTurn::kLongestHoldMs) == Step::LeaveOut);
+    CHECK(turn.next(true, 9001 + FileLoadTurn::kLongestHoldMs) == Step::RunGivenUp);
 }
 
 void other_mods_are_told_by_their_modules()
@@ -5930,6 +5945,7 @@ int main()
     the_unlock_check_hook_leaves_the_first_bytes();
     a_face_read_too_early_is_not_used();
     the_ground_height_is_the_peds_own();
+    file_loading_waits_for_its_turn();
     other_mods_are_told_by_their_modules();
     wardrobe_studio_is_told_by_its_mark();
     a_held_colour_key_runs_and_counts_no_press_twice();
