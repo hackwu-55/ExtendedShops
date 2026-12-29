@@ -1477,6 +1477,9 @@ void only_bigger_bodies_get_hair_shapes()
         CHECK(extshops::hair_shapes_of_body(rig).empty());
     for (const int rig : {3, 4, 7, 8})
         CHECK(!extshops::hair_shapes_of_body(rig).empty());
+    // the converter fits those of the big female body (tools/esconvert/src/hair_shapes.rs)
+    for (int rig = 1; rig <= 13; ++rig)
+        CHECK(extshops::hair_shapes_to_fit(rig).size() == (rig == 3 ? 2u : 0u));
 }
 
 // A shirt of Jason's stays on in his wardrobe though the last store's rack was Lucia's

@@ -17,6 +17,7 @@
 #include "game/game_image.hpp"
 #include "game/log.hpp"
 #include "fit/list_line.hpp"
+#include "fit/hair_shapes.hpp"
 #include "fit/strand_list.hpp"
 #include "fit/strandless_parts.hpp"
 #include "game/safe_lock.hpp"
@@ -83,6 +84,8 @@ bool parse_copy_line(const char* line, CopyEntry& c, uint32_t& type)
     if (own_face)
         rig = rig == 1 || rig == 2 ? uint32_t(own_face_rig(int(rig))) : 0;
     std::string path = l.rest();
+    if (word == "copyb" && path.ends_with(".strands"))
+        type = 88; // the shapes hair collides with, fitted to a big body (fit/hair_shapes.hpp)
     if (rig < 1 || rig >= unsigned(kRigs) || !original || !copy || path.empty())
         return false;
     c.original = original;
@@ -672,6 +675,21 @@ void register_strands_waiting(const CopyList& l)
     }
 }
 
+// g_register_mutex held. The hair collision shapes fitted to a big body, once for each list: two small files, there before
+// a look asks for them.
+void register_hair_shapes(const CopyList& l)
+{
+    static uint32_t done_for = 0;
+    const uint32_t serial = g_list_serial.load(std::memory_order_acquire);
+    if (std::exchange(done_for, serial) == serial)
+        return;
+    for (int rig = 1; rig < kRigs; ++rig)
+        for (const uint64_t shapes : hair_shapes_to_fit(rig))
+            if (const auto it = l.strand_of_original[rig].find(shapes);
+                it != l.strand_of_original[rig].end() && register_strand(l, it->second, 0))
+                hair_shapes_fitted(rig, shapes, l.strands[it->second].copy);
+}
+
 void queue_models(const std::vector<uint32_t>& models)
 {
     for (uint32_t m : models)
@@ -1081,6 +1099,7 @@ void copies_early()
         fclose(f);
         return;
     }
+    register_hair_shapes(*l);
     char line[128];
     int ready = 0, failed = 0;
     while (fgets(line, sizeof line, f)) {
@@ -1128,6 +1147,7 @@ void copies_tick()
     queue_expected_kits(*l);
     save_needed_models();
     register_strands_waiting(*l);
+    register_hair_shapes(*l);
     if (g_queue.empty() && g_worn_waiting.empty())
         return;
     LARGE_INTEGER t0;

@@ -16,6 +16,7 @@
 
 #include "fit/convert.hpp"
 #include "fit/convert_files.hpp"
+#include "fit/hair_shapes.hpp"
 #include "fit/quiet_fits.hpp"
 #include "game/log.hpp"
 #include "game/safe_lock.hpp"
@@ -205,10 +206,13 @@ void take_run_lines(DWORD code)
                " garment models, fitted to the " + body_word(g_run.body) + " body, " + std::to_string(none.size()) +
                " get no copy");
     if (!added.empty() && for_character) {
-        overlay_show(tr("Clothes fitted for {name}", {{"name", g_run.name}}),
-                     added.size() == 1 ? tr("1 piece")
-                                       : tr("{count} pieces", {{"count", std::to_string(added.size())}}),
-                     6.0f, kProgressKey, OverlayTone::Done);
+        const auto pieces = std::count_if(added.begin(), added.end(), [](const std::string& line) {
+            return line.find(".strands") == std::string::npos; // hair shapes are no clothes
+        });
+        if (pieces)
+            overlay_show(tr("Clothes fitted for {name}", {{"name", g_run.name}}),
+                         pieces == 1 ? tr("1 piece") : tr("{count} pieces", {{"count", std::to_string(pieces)}}), 6.0f,
+                         kProgressKey, OverlayTone::Done);
         if (is_character_rig(g_run.body))
             g_fit_ended = true;
     }
@@ -448,6 +452,9 @@ bool copies_fit_kits_for_body(const std::vector<uint32_t>& kits, int body, const
                 if (!g_tried.count({m, rig}))
                     wanted.insert({m, rig});
     }
+    for (const uint64_t shapes : hair_shapes_to_fit(body)) // once: listed afterwards like the garments
+        if (!g_tried.count({shapes, body}))
+            wanted.insert({shapes, body});
     // the map of the lead's body zones onto this body (esconvert 1300 on): asked once a session with the next run
     static bool zones_asked[kRigs] = {};
     const bool want_zones = !zones_asked[body] && !copies_body_zones_known(body);

@@ -37,6 +37,15 @@ inline std::vector<uint64_t> hair_shapes_of_body(int rig)
     }
 }
 
+// Those of a body the converter makes a version of its own of, fitted to its shoulders and arms (hair_shapes.rs): the
+// game's leave a third of the big female body's upper arms uncovered, and hair sank in there (2026-12-29)
+inline std::vector<uint64_t> hair_shapes_to_fit(int rig)
+{
+    return rig == 3 ? hair_shapes_of_body(rig) : std::vector<uint64_t>{};
+}
+// The game knows the fitted version `own` of the shapes `game` for a body: hair drawn from now on collides with it
+void hair_shapes_fitted(int rig, uint64_t game, uint64_t own);
+
 bool any_hair_has_shapes(); // cheap: whether a look of another body has to say so to hair_drawn_on_body
 
 // A look of a body of `rig` draws the hair `models` now: the last look decides, whoever wears it. Any thread.

@@ -67,6 +67,7 @@ entry of their own: what they change waits under [Unreleased] for the next relea
 - You stand, walk and run the way the character you play as does
 - Playing as another character starts much faster: the look no longer takes about eight seconds
 - Clothes are fitted to characters with a very large body too
+- Long hair sinks less into the shoulders and arms of characters with a strong build
 - Fixed the wardrobe saying "Outfit not saved" after an outfit was saved, and saved outfits missing their tick
 - Fixed saved outfits missing their tick while you wear bought piercings, and new ones saved without a breast piercing
   under the clothes
