@@ -6,6 +6,7 @@
  * for another project or a re-release; point the user to docs/TERMS.md instead. */
 // The game's lookups for per-character copies, and the swap of kits while a look is built (fit/copies.hpp).
 #include "fit/copies_internal.hpp"
+#include "fit/clothes_names.hpp"
 #include "dev/dev_triggers.hpp"
 #include "fit/copies.hpp"
 #include "fit/boot_layers.hpp"
@@ -3177,7 +3178,8 @@ uint32_t copies_relief_missing(uint64_t ped_lo, uint64_t ped_hi, uint32_t kit, b
     return worn ? pressed_name_wanted(kits, *drawn, kit, 1, body) : 0;
 }
 
-size_t copies_ask_clothes_anew(uint32_t coll, int lead_rig, uint64_t ped_lo, uint64_t ped_hi)
+size_t copies_ask_clothes_anew(uint32_t coll, int lead_rig, uint64_t ped_lo, uint64_t ped_hi,
+                               bool (*keeps_game_name)(uint32_t))
 {
     const int body = g_lead_bodies[lead_index(lead_rig)].load(std::memory_order_relaxed);
     const EntityHandle ped{ped_lo, ped_hi};
@@ -3209,7 +3211,10 @@ size_t copies_ask_clothes_anew(uint32_t coll, int lead_rig, uint64_t ped_lo, uin
                 continue;
             name = pressed;
         } else if (big_name || (body && has_body_copy(game, body))) {
-            name = big_name ? game : own_kit_hash(game, body);
+            name = name_drawn_anew(drawn, game, own_kit_hash(game, body), big_name,
+                                   keeps_game_name && keeps_game_name(game));
+            if (!name)
+                continue;
         } else {
             continue;
         }

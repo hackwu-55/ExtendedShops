@@ -367,6 +367,7 @@ bool tile_look_lacks_kit(uint32_t tile)
 
 void forget_tile_look(uint32_t coll)
 {
+    std::lock_guard<SafeMutex> g(g_tile_without_kit_mutex);
     auto& tiles = g_tiles_without_kit;
     tiles.erase(std::remove_if(tiles.begin(), tiles.end(), [&](const TileWithoutKit& t) { return t.coll == coll; }),
                 tiles.end());
@@ -591,13 +592,15 @@ bool shop_visit_goes_on() { return shop_menu_open() || in_style_shop(); }
 void show_tile_again_once_its_kit_is_in(const vise::Host& host, EntityHandle player)
 {
     want_focused_garment(host, player);
-    std::lock_guard<SafeMutex> g(g_tile_without_kit_mutex);
+    // Not held over the steps that build a look or put one on: the hooks they run through ask for it too (2026-12-29)
+    std::unique_lock<SafeMutex> g(g_tile_without_kit_mutex);
     if (g_tiles_without_kit.empty() && !g_renewal.tile.coll)
         return;
     if (!shop_visit_goes_on() || g_in_loading) {
         g_tiles_without_kit.clear();
-        leave_renewal();
         g_shown_coll = 0;
+        g.unlock();
+        leave_renewal();
         clear_busy(kBusyKey);
         return;
     }
@@ -609,9 +612,11 @@ void show_tile_again_once_its_kit_is_in(const vise::Host& host, EntityHandle pla
                                    return now - t.since_ms > kGiveUpMs && !can_be_shown(hair_variant_chosen(t.kit));
                                }),
                 tiles.end());
+    g.unlock();
     const uint32_t focused = player.valid() ? focused_tile(host, player) : 0;
     if (finish_renewal(focused))
         return;
+    g.lock();
     const TileWithoutKit* t = shown_tile_without_kit(focused);
     if (!t) {
         clear_busy(kBusyKey);
@@ -629,6 +634,7 @@ void show_tile_again_once_its_kit_is_in(const vise::Host& host, EntityHandle pla
     clear_busy(kBusyKey);
     const TileWithoutKit tile = *t;
     const EntityHandle ped = tile.coll == g_shown_coll && g_shown_ped.valid() ? g_shown_ped : shown_shop_ped();
+    g.unlock();
     // Asked of a look that was not loaded, the game names no request (0, FF......), and the notice stayed for a minute
     LookOverPed over;
     if (!load_outfit_collection(tile.coll) || !outfit_request(tile.coll).lo ||
@@ -1998,6 +2004,27 @@ void complete_own_face_of_look(uint32_t model, uint32_t coll)
                                        : "lashes",
             is_jason_model(model) ? "Jason" : "Lucia", in, own.size());
 }
+
+// The barber's remove brings the lead's own brows and lashes, also where another mod's character wears hers. The game
+// drew the lead's then, and with three of her own pieces less Mandy's ReLove took the next look for a stranger's: its
+// default look went on and the bought hairstyle was booked away (2026-12-29 09:40:13, 24 of 39).
+void take_leads_face_out_beside_another(uint32_t coll)
+{
+    std::vector<uint32_t> look;
+    for (const uint64_t entry : kept_styles_parts::entries_of_look(coll, true))
+        look.push_back(kept_styles_parts::kit_of_entry(entry));
+    const std::vector<uint32_t> out = leads_face_beside_another(look, kit_category);
+    if (out.empty())
+        return;
+    const bool was = g_dressing.exchange(true);
+    for (const uint32_t kit : out)
+        remove_collection_item(coll, kit);
+    g_dressing = was;
+    static std::atomic<int> lines{0};
+    if (lines.fetch_add(1) < 40)
+        log("shop look %08X: another mod's character has brows and lashes of its own in it, the lead's left out:%s",
+            coll, kept_styles_parts::keys_text(out).c_str());
+}
 } // namespace
 
 // 1.1.3-dev.471 (2026-12-16 15:29): the shop builds the look of each tile once and puts that same look on its
@@ -2088,8 +2115,11 @@ void refresh_shop_look(uint64_t ped_lo, uint64_t ped_hi, uint32_t coll)
     if (!model)
         return;
     bring_kept_styles_up_to_date(ped, model, coll);
-    if (is_lead_model(model))
-        complete_own_face_of_look(model, coll);
+    if (!is_lead_model(model))
+        return;
+    if (wears_another_mods_face(ped, model))
+        take_leads_face_out_beside_another(coll);
+    complete_own_face_of_look(model, coll);
 }
 
 // Any ped the game dresses: in the tattoo studio the look gets the wanted hair first. The studio dresses its ped with

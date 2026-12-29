@@ -1138,6 +1138,8 @@ void kept_styles_tick(const vise::Host& host, double dt)
         return;
     if (put_picked_garments_on(ped, model))
         return;
+    if (put_owed_garments_on(ped, model))
+        return;
     dev_log_what_player_wears(ped);
     watch_removal(ped);
     if (check_look_after_dressing(ped, model))

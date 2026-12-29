@@ -21,6 +21,7 @@
 #include "shop/shop_menu_kind.hpp"
 #include "shop/style_copies.hpp"
 #include "styles/npc_outfits.hpp"
+#include "styles/own_styles.hpp"
 
 namespace extshops {
 
@@ -301,8 +302,8 @@ void swap_used_up_makeup_for_own_face(EntityHandle ped)
 
 namespace {
 
-// The kits the player wore as the shop visit began: read every second while no style shown in a shop counts as
-// shown any more (kVisitMs), kept as they were from the first preview on, so a preview still on as the shop closes
+// The kits the player wore as the shop visit began: read every second outside a shop while nothing only looked at is
+// left on the player (take_off_unbought_previews), kept as they were from the first preview on, so a preview still on as the shop closes
 // is not taken for one worn before. The shop puts the whole look into every preview, so another mod's make-up or nails worn before
 // the visit counted as shown and not bought: Vicki's nails 614A8CEF (put on by another mod) were taken off the
 // player and the shop's ped every 2 s, which put the ped's look on anew and left every hairstyle tile of the
@@ -318,9 +319,16 @@ namespace {
 // How long after the shop showed a style it still counts as shown in that visit
 constexpr uint64_t kVisitMs = 10 * 60 * 1000;
 
-bool was_worn_before_visit(uint32_t kit)
+void note_worn_outside_shops(EntityHandle ped)
 {
-    return std::find(g_worn_before_visit.begin(), g_worn_before_visit.end(), kit) != g_worn_before_visit.end();
+    static uint64_t read = 0;
+    const uint64_t now = GetTickCount64();
+    std::vector<uint32_t> on, parts;
+    if (now - read < 1000)
+        return;
+    read = now;
+    if (ped_worn_kits(ped, on, parts))
+        g_worn_before_visit = std::move(on);
 }
 
 // The NPC make-ups and nails a shop showed in this visit that were not bought, and are not among the styles it shows
@@ -347,15 +355,12 @@ std::vector<uint32_t> unbought_npc_previews(uint32_t model, bool shop_still_show
         for (const auto& [kit, at] : g_previewed_ms)
             latest = std::max(latest, at);
     }
-    std::lock_guard<SafeMutex> g(g_mutex);
-    const auto kept = g_kept.find(model);
+    const OwnStyles own{kept_styles_of_model(model), g_worn_before_visit, styles_not_held_now(model)};
     for (const auto& [kit, at] : shown) {
         if (shop_still_showing && at + kBurstMs >= latest)
             continue; // the tile the player is on
         if (is_bought_look_style(kit) || kit == g_bought_makeup.load(std::memory_order_relaxed) ||
-            kit == g_bought_nails.load(std::memory_order_relaxed) || was_worn_before_visit(kit))
-            continue;
-        if (kept != g_kept.end() && std::find(kept->second.begin(), kept->second.end(), kit) != kept->second.end())
+            kit == g_bought_nails.load(std::memory_order_relaxed) || own.has(kit))
             continue;
         out.push_back(kit);
     }
@@ -386,12 +391,8 @@ void take_off_unbought_previews(EntityHandle ped, uint32_t model)
 {
     static uint64_t checked = 0;
     const uint64_t now = GetTickCount64();
-    if (static uint64_t read = 0; ms_since_last_preview() >= kVisitMs && now - read >= 1000 && ped.valid()) {
-        read = now;
-        std::vector<uint32_t> on, parts;
-        if (ped_worn_kits(ped, on, parts))
-            g_worn_before_visit = std::move(on);
-    }
+    if (ms_since_last_preview() >= kVisitMs && ped.valid())
+        note_worn_outside_shops(ped);
     if (g_state != Dress::Idle || now - checked < 300 || !model || !ped.valid())
         return;
     checked = now;
@@ -408,8 +409,13 @@ void take_off_unbought_previews(EntityHandle ped, uint32_t model)
         const std::vector<uint32_t> worn = kits_of_worn_game_items(model);
         std::erase_if(unbought, [&](uint32_t kit) { return std::find(worn.begin(), worn.end(), kit) != worn.end(); });
     }
-    if (unbought.empty())
+    if (unbought.empty()) {
+        // Between two visits as well: read only ten minutes after the last one, the list lacked the brows and lashes a
+        // swap mod's character had brought by then, and the next visit took them off (2026-12-29 04:47:40)
+        if (!showing && !shop_menu_open())
+            note_worn_outside_shops(ped);
         return;
+    }
     const EntityHandle other = shop_ped();
     std::vector<EntityHandle> peds{ped};
     if (other.valid() && !(other == ped))
@@ -427,6 +433,8 @@ void take_off_unbought_previews(EntityHandle ped, uint32_t model)
                     off.push_back(kit);
             }
     }
+    if (off.empty() && !showing && !shop_menu_open())
+        note_worn_outside_shops(ped);
     if (!off.empty())
         if (const uint32_t stored = stored_outfit_of_lead(model))
             for (uint32_t kit : off)

@@ -342,6 +342,9 @@ written as `<model base>__<hash>.strands` when a known part of that model covers
   booked as not worn and the one before as worn (2026-12-29 03:40:34 and 03:42:56; with the files there already it went
   right). Workaround, as that mod cannot be made to wait: a booking within 300 ms of such a dressing reads the owned
   garments from the look asked for (`clothes_on_the_way`). It can go once the mod dresses before it answers.
+  Booked as worn is not on the lead yet: the game refuses that look, and the previews that follow end the other mod's
+  second try (2026-12-29 04:36:37, three tops of three). The garments are owed then and go on once the menu is closed
+  (`put_owed_garments_on`), as long as the inventory still marks them worn.
   With Mandy's own look on, that mod puts the looks of the shop's preview ped on the player too, and they are booked:
   each make-up only looked at was owned from then on, so its tile could not be bought, and an eyeliner just taken off
   was back 1.1 s after the shop closed (2026-12-29 03:22:19). `leave_only_shown_styles_out` keeps those out.
@@ -356,6 +359,20 @@ written as `<model base>__<hash>.strands` when a known part of that model covers
   names the game's kits (`name_kits_for_another_mods_face`), and so do the looks the mod copies from the ped itself: a
   cap put on the preview in place showed the default look for a moment (2026-12-28 22:39:53, 25 of 39). These inserts
   count as the mod's own, else the shop's look takes the first of them for the style looked at.
+  Of the lead's own clothes none is among her pieces, so their names do not matter; her toenails are (`F2399373`). Ten or
+  eleven of the 39 are her clothes, so 28 or 29 are left with the lead's on, and bought make-up, brows or nails take the
+  place of more. With 26 left one own name was one too many: a remove in the barber gave 25, her default look and then
+  that mod's "everyday clothes" went on, and the lead's trousers and jewellery were booked away (2026-12-29 07:54:48,
+  the figure's look with a piercing's relief). So nails keep the game's name when worn clothes get their other name
+  (`fit/clothes_names.hpp`), and looks copied from the shop's ped are named as the game's too. Taking worn clothes off
+  the ped instead, to have them drawn anew under the same name, loses them: that mod asks for its own look in between
+  (socks and trousers, two cold starts, 2026-12-29).
+  Three more pieces went after a remove in the barber: the game brings the lead's own brows, brow colour and lashes for
+  it (`2E50B2E8 776B20B8 5305781B`), the look had hers of the same categories too, and the lead's were drawn. The next
+  look copied from that ped had 24 (2026-12-29 09:40:13, the bought hairstyle was booked away). The lead's go out of
+  such a look (`leads_face_beside_another`).
+  Once the player's purchases alone leave fewer than 26, no name helps. A bought brow make-up is put on by the mod and
+  taken off again by that mod within a second: it puts its composed look on anew, with her own brows (10:05:21).
   That mod's character brings make-up, brows and lashes of its own, some of them NPC styles the shops sell, and the
   game books them in the lead's inventory: owned and worn is no sign of a purchase there.
   Every game make-up brings brows and lashes, so the game takes the lead's own out for it and never puts them back by

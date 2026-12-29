@@ -25,6 +25,7 @@ entry of their own: what they change waits under [Unreleased] for the next relea
   sell more versions of the clothes they already have, and tactical gear is sold at gun stores and thrift stores. Until now the location of the
   store decided.</i></sub>
   </details>
+- Fixed clothing not going on when you buy it while it is still being fitted
 
 ### Colors and Variants
 
@@ -40,6 +41,7 @@ entry of their own: what they change waits under [Unreleased] for the next relea
   mullets where mullets are cut. Every hairstyle is still sold somewhere. On in the preset Immersive, also after an
   update if you play with it. The setting is grey while "Everything in every shop" is on.</i></sub>
   </details>
+- Fixed removed make-up that could come back after loading a save
 
 ### Tattoo Studio
 

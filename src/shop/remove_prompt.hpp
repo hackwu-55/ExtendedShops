@@ -28,10 +28,11 @@
 namespace extshops {
 
 // Hook side (game's script thread, called from native_aliases.cpp).
-void remove_prompt_note_item_info(uint32_t key);                  // ITEMDATABASE_FILLOUT_ITEM_INFO asked for key
-void remove_prompt_on_slot_child(uint32_t slot, uint8_t* record); // after _INVENTORY_GET_CHILDREN_IN_SLOT_ITEM
-void remove_prompt_on_text_made(uint32_t label, uint64_t text);   // after HUD::_CREATE_LOCALIZED_TEXT
-void remove_prompt_on_field_notified(uint64_t field);             // before UIEVENTS::_EVENTS_UI_NOTIFY_FIELD_CHANGED
+void remove_prompt_note_item_info(uint32_t key); // ITEMDATABASE_FILLOUT_ITEM_INFO asked for key
+void remove_prompt_on_slot_child(uint32_t slot, uint32_t index,
+                                 uint8_t* record);              // after _INVENTORY_GET_CHILDREN_IN_SLOT_ITEM
+void remove_prompt_on_text_made(uint32_t label, uint64_t text); // after HUD::_CREATE_LOCALIZED_TEXT
+void remove_prompt_on_field_notified(uint64_t field);           // before UIEVENTS::_EVENTS_UI_NOTIFY_FIELD_CHANGED
 
 // Styles side.
 void remove_prompt_on_tile_looked_at(uint32_t kit, bool hair_kit); // the first kit of a shop look (tile looked at)
