@@ -1654,6 +1654,13 @@ void dev_log_stored_hair()
     char head[64];
     std::snprintf(head, sizeof head, "character %08X, %zu entries, hair ", who, entries.size());
     std::string now = head + keys_text(hair);
+    if (const uint32_t makeup = held_game_makeup_bought(g_player_model.load(std::memory_order_relaxed))) {
+        std::vector<uint32_t> lacks = kits_of_item(makeup);
+        std::erase_if(lacks, [&](uint32_t kit) {
+            return std::any_of(entries.begin(), entries.end(), [&](uint64_t e) { return kit_of_entry(e) == kit; });
+        });
+        now += ", of the bought make-up it lacks " + keys_text(lacks);
+    }
     if (now != last)
         log("dev: stored appearance of %s", now.c_str());
     last = std::move(now);
