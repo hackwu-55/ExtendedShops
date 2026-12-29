@@ -27,9 +27,15 @@ Part of the [modding notes](../modding-notes.md). Read off the game's garment mo
   "Building an Orthonormal Basis, Revisited"; 0.2 degrees off the tangent of the texture in slot 30). These axes jump
   where the normal's z changes its sign, right at the breasts: a changed normal needs its angle counted anew.
 - **Slots 9 and 11**: tangents of the other textures, unit vectors of three times 10 bits, across the normal.
-- **Slot 33**: how light reaches the place: a u16, then 7 pairs of bytes (3 in the farthest level; 128 is 0), each a vector
-  in the frame of slot 4. Read off 6800 pairs of vertices on a seam with the same normal and another tangent: turned by
-  the angle between the tangents they agree to 0.97.
+- **Slot 33**: how fast each weight of the vertex (slots 16, 17) grows along the surface, for turning its normal when the
+  bones move apart: the scale (half float), then a pair of bytes for each weight but the first, 7 or in the farthest
+  level 3. `(byte / 255 - 1/2) * |scale|` is the growth per metre along the tangent and along the third direction. The
+  mean of the triangles around the vertex, by size and by how much they face its way, gives the game's values to 5 %
+  (median, 14 models). The scale's sign is a mark of unknown meaning, on 1 to 20 % of the vertices of some levels.
+  Whatever changes weights, their order or the places has to work these out anew (`reskin/slopes.rs`). With the old
+  ones beside new weights 50 of 668 sleeve vertices of the T-shirt `1DA98913` faced inwards on the body mb1 (computed
+  with bones recorded in the game): black spots, seen there 2026-12-29. A garment without the slot is turned by its
+  bones alone.
 - **Growing.** The block map's byte +9 says how the physical pages are split: whole 64 KB pages, then the rest. Data up to
   64 KB does not cross a page border. Nothing lies across the border between the whole pages and the
   rest either (0 of 35 of the game's files): the game fills such a file up to whole pages.
