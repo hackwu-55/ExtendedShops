@@ -26,6 +26,7 @@ pub mod other_feet;
 pub mod other_torso;
 pub mod press;
 pub mod shaft;
+mod slopes;
 
 type V3 = [f64; 3];
 
@@ -48,6 +49,10 @@ struct Stream {
     index: Option<(usize, usize)>,
     // slot 26: its first byte is the body zone of the vertex (garments hide the body by zones)
     zone: Option<usize>,
+    // slot 4: how the vertex's shading is turned (`press::Frame`)
+    frames: Option<usize>,
+    // slot 33 (offset, bytes a vertex): the slopes of the weights (`slopes`), for 4 weights 8 bytes, for 8 weights 16
+    slopes: Option<(usize, usize)>,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -160,6 +165,8 @@ fn stream(r: &Res, g: u64) -> Result<Stream> {
     Ok(Stream {
         index,
         zone: (sizes[26] == 4).then_some(offs[26]),
+        frames: (sizes[4] == 4).then_some(offs[4]),
+        slopes: (sizes[33] as usize == 8 * pairs.len()).then_some((offs[33], 8 * pairs.len())),
         base: r.at(data)?,
         pos: offs[0],
         n: (next - offs[0]) / 8,
@@ -917,6 +924,14 @@ fn unit_normal(a: &V3, b: &V3, c: &V3) -> V3 {
     [n[0] / len, n[1] / len, n[2] / len]
 }
 
+fn cross(a: &V3, b: &V3) -> V3 {
+    [
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0],
+    ]
+}
+
 /// The rotation (its rows) that turns direction `a` into direction `b` the short way (Rodrigues).
 fn turn_between(a: &V3, b: &V3) -> [V3; 3] {
     let unit = |v: &V3| {
@@ -1552,6 +1567,7 @@ fn move_vertices(
             s.place(d, &moved);
         }
     }
+    slopes::renew(d, virt)?;
     Ok(farthest)
 }
 
@@ -1783,7 +1799,7 @@ fn put_skins(
             }
         }
     }
-    Ok(())
+    slopes::renew(d, *virt)
 }
 
 /// The size of a virtual page of a resource file.
