@@ -1456,6 +1456,7 @@ void write_log_header(const vise_host_api_v1* host, const extshops::RuleSettings
         {"game", describe_game_image()},
         {"character", "written as soon as the game says (line \"played character\")"},
         {"log", std::string("level ") + extshops::log_level_name(ls.level) + (s.developer ? ", developer=1" : "") +
+                    (extshops::log_is_first_start() ? ", debug logs on for the first start with this version" : "") +
                     "; areas in plugins\\ExtendedShops\\logs, codes in docs/logging.md"},
         {"switches", switches},
         {"ini", "body_fit=" + std::to_string(g_body_fit) + " self_test=" + std::to_string(g_self_test)},

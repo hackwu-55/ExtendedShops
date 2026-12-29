@@ -14,11 +14,12 @@ ExtendedShops writes its logs to `bin\plugins\ExtendedShops\` (since 1.0.35):
 | `dev\ExtendedShops_ui_trees.txt` | Developer menu trees (`developer=1`): every menu layout tree the game reads, to find the shop's tile row ([ui-trees.md](ui-trees.md)) |
 | `converter\faces\face_<head kit>.txt`, `own_1.txt` / `own_2.txt` | A face another mod gave a lead and the leads' own faces (Lucia 1, Jason 2): every body bone in the ped's space, the converter's input for a face set (`src/fit/face_sets.cpp`) |
 | `converter\faces\<head kit>\` | The set of the lead's styles fitted to that face (its own converted.txt, converted\, copies\, journal, progress, `set_done.txt` once its run ended well, `fitted_to.txt` what it was fitted to: a set of an older version is deleted at the game start); `faces\worn.txt` names the set each lead wore last; `faces\names.txt` the name of a face (`<head kit> <name>`, read from Modmee's character file) |
-| `logs\install_check.txt` | The install check of this game start (also on the menu's **Install** page): VISE, the mod's files, the fitted styles, mods known to clash (the setup's `tools/installer/conflicts.ini`, built into the mod), the other mods VISE and the runner loaded. Written again by **Check again** |
+| `logs\install_check.txt` | The install check of this game start (also on the menu's **Install** page; its list of other mods is the line `other mods:` in `ExtendedShops.log` too): VISE, the mod's files, the fitted styles, mods known to clash (the setup's `tools/installer/conflicts.ini`, built into the mod), the other mods VISE and the runner loaded. Written again by **Check again** |
 | `data\install_check_seen.txt` | The clashing files already told in a message; a new one is told once |
 | `*.previous.log`, `logs\summary.previous.txt` | The same of the session before (at the next game start they go to the archive) |
 | `logs\archive\` | Files that grew too big (4 MB main, 2 MB a part) and older sessions; deleted after 14 days or above 64 MB (oldest first), checked at every game start |
-| `logs\version.txt` | The version that last cleaned up: the first start of a new version removes log files nothing writes any more (`copy_check.log`, `hot_reload.log`, `AllStyles*.log`, area files of areas that are gone) |
+| `logs\first_start\` | The logs of the first game start with this version: at that start every part writes as with `debug_log=1` until the game closes, and each line goes here as well (at most 2 MB for `ExtendedShops.log`, 1 MB a part: the beginning is kept), with that session's `summary.txt`. No clean-up and neither log button of the menu touches it; the first start of the next version replaces it. A version hot reloaded into the running game has its first start at the next game start. The report zip holds the folder |
+| `logs\version.txt` | The version that has had its first start: the first start of a new version removes log files nothing writes any more (`copy_check.log`, `hot_reload.log`, `AllStyles*.log`, area files of areas that are gone) |
 
 ## Reading a session quickly
 
@@ -58,7 +59,7 @@ or the name of a native the mod answers for). A native called through VISE shows
 |---|---|
 | `ERROR` | always: a feature does not work |
 | `WARN` | always: something went wrong, the mod went on |
-| `INFO` | `core`, `update` and `install` always, the other parts only with `debug_log=1` (menu: Help > Debug logs) or `developer=1` (ini `[Log] level=warn` or `error` leaves them out) |
+| `INFO` | `core`, `update` and `install` always, the other parts only with `debug_log=1` (menu: Help > Debug logs), `developer=1` or at the first start with a version (ini `[Log] level=warn` or `error` leaves them out) |
 | `DEBUG` | only with `developer=1`, for the parts in `[Log] debug_areas` (default `all`) |
 | `TRACE` | only with `developer=1`, for the parts in `[Log] trace_areas` (default none) |
 

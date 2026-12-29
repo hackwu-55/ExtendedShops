@@ -3225,6 +3225,71 @@ void mod_api_answers_and_hands_over_after_a_reload()
     SetEnvironmentVariableA(ES_API_ENV, nullptr);
 }
 
+void first_start_of_a_version_keeps_its_logs()
+{
+    const std::wstring dir = temp_folder() + L"first_start_log\\";
+    const std::wstring kept = dir + L"logs\\first_start\\";
+    CreateDirectoryW(dir.c_str(), nullptr);
+    CreateDirectoryW((dir + L"logs").c_str(), nullptr);
+    CreateDirectoryW(kept.c_str(), nullptr);
+    DeleteFileW((dir + L"logs\\version.txt").c_str());
+    DeleteFileW((kept + L"styles.log").c_str());
+    write_text(kept + L"shop.log", "of the version before");
+    LogSettings s;
+    s.folder = dir;
+    s.version = "1.0.0";
+    s.every_area = false; // debug_log=0
+    s.first_start_area_bytes = 600;
+    log_open(s);
+    CHECK(log_is_first_start());
+    CHECK(!exists(kept + L"shop.log")); // only the newest set stays
+    log_set_levels(s);                  // the ini is read after the log is open
+    log_info(LogArea::Styles, "a styles line");
+    log_debug(LogArea::Styles, "a research line");
+    log_close(true);
+    // a copy hot reloaded into the first start goes on with it, up to the size limit
+    s.hot_reload = true;
+    log_open(s);
+    CHECK(log_is_first_start());
+    for (int i = 0; i < 40; ++i)
+        log_info(LogArea::Styles, "line " + std::to_string(i) + " after the hot reload");
+    log_close(true);
+    const std::string styles = read_all(kept + L"styles.log");
+    CHECK(styles.find("a styles line") != std::string::npos);
+    CHECK(styles.find("a research line") == std::string::npos);
+    CHECK(styles.find("line 1 after the hot reload") != std::string::npos);
+    CHECK(styles.find("line 39 after the hot reload") == std::string::npos);
+    CHECK(styles.find("this copy is full") != std::string::npos);
+    CHECK(styles.size() < 800);
+    CHECK(read_all(dir + L"logs\\styles.log").find("line 39 after the hot reload") != std::string::npos);
+    CHECK(read_all(kept + L"ExtendedShops.log").find("first game start with this version") != std::string::npos);
+    CHECK(read_all(kept + L"summary.txt").find("ended: clean") != std::string::npos);
+
+    // The second start: the player's setting counts, the set stays through the clean-ups
+    s.hot_reload = false;
+    log_open(s);
+    CHECK(!log_is_first_start());
+    CHECK(!log_wants(LogLevel::Info, LogArea::Styles));
+    log_warn(LogArea::Styles, "STYL-W01", "of the second start");
+    log_remove_old();
+    log_clear_all();
+    bool listed = false;
+    for (const LogFileInfo& f : log_files())
+        listed = listed || (f.first_start && f.name == "logs\\first_start\\styles.log");
+    CHECK(listed);
+    log_close(true);
+    CHECK(read_all(kept + L"styles.log") == styles);
+
+    // A new version: its first start replaces the set
+    s.version = "1.0.1";
+    log_open(s);
+    CHECK(log_is_first_start());
+    CHECK(!exists(kept + L"styles.log"));
+    log_close(true);
+    log_open(s); // no first start any more, for the tests after this one
+    log_close(true);
+}
+
 void game_folder_is_found_above_the_runner()
 {
     // like G:\GTAVI\Grand Theft Auto VI\larpmod\bin\larp.exe: the game two folders above the runner
@@ -3242,6 +3307,9 @@ void game_folder_is_found_above_the_runner()
     CHECK(find_game_above(top + L"runner\\bin\\larp.exe") == top + L"game\\");
     DeleteFileW((top + L"game\\packs.rpf").c_str());
     CHECK(find_game_above(L"larp.exe").empty());
+    std::vector<std::wstring> looked_in; // for the log line that says the game was not found
+    CHECK(find_game_above(top + L"runner\\bin\\larp.exe", &looked_in).empty());
+    CHECK(looked_in.size() == 5 && looked_in[0] == top + L"runner\\bin\\" && looked_in[2] == top);
 }
 
 // 1.2.2 (12-19): one switch for every kind; an earlier ini's per-kind keys move over once, a missing ini stays
@@ -5922,6 +5990,7 @@ int main()
     setup_tells_a_script_hook_from_a_runner();
     hook_count_stub_counts_and_passes_on();
     log_files_split_rotate_and_summarise();
+    first_start_of_a_version_keeps_its_logs();
     the_areas_logs_stay_quiet_without_debug_log();
     versions_are_ordered_by_semver();
     list_line_reads_words_numbers_and_the_rest();
