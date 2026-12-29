@@ -23,6 +23,7 @@
 #include "game/game_calls.hpp"
 
 #include <cstdint>
+#include <functional>
 #include <vector>
 
 namespace extshops {
@@ -75,6 +76,10 @@ bool is_compared_with_saved_outfit();
 // The own kits in the array object get the names of the game's kits they stand for (`game_kit_of`, 0: none). Returns how
 // many. The array is the script's own, the look it was read from stays as it is.
 int name_entries_as_the_game(void* list, uint32_t (*game_kit_of)(uint32_t));
+// The entries of the array object `list` that `other` lacks and `is_no_difference` names go out of it. `listed`: what
+// `list` held as it was handed out; anything else there now and it is left alone. Returns how many went.
+int leave_out_entries(void* list, const std::vector<uint64_t>& listed, const std::vector<uint64_t>& other,
+                      const std::function<bool(uint32_t)>& is_no_difference);
 // The next item native on this thread: true when it is the check asking whether one of those entries is an item, once
 // per entry. Listing an outfit is not enough, the wardrobe also lists it to compare it with what is worn: only when the
 // very next item native asks about the first entry has the check begun. Else an owned NPC shirt that is also in a saved

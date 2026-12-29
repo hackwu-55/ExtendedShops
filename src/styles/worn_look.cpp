@@ -104,6 +104,25 @@ bool shares_clothes(const Garments& look, const Garments& now)
 }
 } // namespace
 
+EarlyVisit worn_look_after_early_visit(const Garments& record, const Garments& on_before, const Garments& on_now,
+                                       const std::function<bool(uint32_t)>& in_store)
+{
+    Garments picked;
+    std::copy_if(on_now.begin(), on_now.end(), std::back_inserter(picked), [&](uint32_t kit) {
+        return !has(on_before, kit) && !has(record, kit) && belongs_into_worn_look(kit);
+    });
+    EarlyVisit now;
+    std::partition_copy(record.begin(), record.end(), std::back_inserter(now.worn), std::back_inserter(now.taken_over),
+                        [&](uint32_t kit) {
+                            return has(on_now, kit) || !in_store(kit) ||
+                                   std::none_of(picked.begin(), picked.end(),
+                                                [&](uint32_t p) { return takes_the_place_of(p, kit); });
+                        });
+    if (!now.taken_over.empty())
+        now.worn.insert(now.worn.end(), picked.begin(), picked.end());
+    return now;
+}
+
 bool is_whole_other_look(const Garments& before, const Garments& now)
 {
     return std::any_of(before.begin(), before.end(), dresses_the_body) &&

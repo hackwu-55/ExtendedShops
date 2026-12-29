@@ -326,6 +326,8 @@ std::vector<uint32_t> garments_the_load_left_off(EntityHandle ped, uint32_t mode
 size_t put_garments_on_with_dressing(EntityHandle ped, uint32_t model, const std::vector<uint32_t>& garments);
 void worn_look_after_own_dressing(uint32_t model);
 void worn_look_after_shop(uint32_t model, bool style_shop, bool wardrobe);
+// A shop or the wardrobe is open while the dressing after a load still waits: what is put on in it stays
+void worn_look_shop_before_dressing(EntityHandle ped, uint32_t model);
 // The item wheel put something on or took it off (kept_styles_picked_garments.cpp); any thread
 void worn_look_wheel_used(uint32_t model);
 // kept_styles_character_steps.cpp: `kit` in place of what the dressing after a load was to put on there
@@ -627,6 +629,7 @@ struct FilledCollection {
 };
 extern SafeMutex g_filled_mutex;
 extern std::unordered_map<uint32_t, FilledCollection> g_filled;
+bool keeps_style_on(uint32_t character, uint32_t kit);      // no garment, one of kept_styles_for_look
 std::vector<uint32_t> kept_styles_for_look(uint32_t model); // those the inventory still holds, none with the switch off
 void forget_in_remove_previews(const std::vector<uint32_t>& replaced);
 void forget_shop_looks(const char* why); // at a loading screen and at a character switch

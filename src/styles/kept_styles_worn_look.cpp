@@ -50,6 +50,7 @@ struct LeadLook {
     uint32_t picked_mask = 0;      // since the load, before the dressing after it
     std::vector<uint32_t> late;    // worn, but the kit is not there yet: put on once it is
     std::map<uint32_t, int> tries; // of those: how often a dressing left one off since the load
+    Garments at_early_visit;       // worn as a shop opened before the dressing after the load, empty: none did
     Garments left_behind;          // worn when another mod made the lead another character (since the load)
     std::set<uint32_t> marked;     // garments whose worn mark was seen last time
     size_t next_mark = 0;
@@ -107,7 +108,8 @@ bool garment_is_being_marked()
 
 // The game marks worn what it finds in the look it books (shop/look_booking.hpp). A style the lead wears without its mark
 // cannot be taken off on its tile and is gone after the next load, so one is told of, once per style. Make-up and
-// tattoos are left out: they share one mark, or have none.
+// tattoos are left out: they share one mark, or have none. All piercings share one as well (slot 5F8D7725): a lead with a
+// face set and one on the body was told of for no fault (2026-12-29).
 void tell_of_missing_marks(uint32_t inv, uint32_t model, const Garments& worn, const Garments& on)
 {
     static std::set<uint32_t> told; // script thread
@@ -122,9 +124,16 @@ void tell_of_missing_marks(uint32_t inv, uint32_t model, const Garments& worn, c
                 return describe_layer(kit, a) && (a.group == StyleGroup::Piercings || a.group == StyleGroup::Grills);
             });
     }
+    const auto is_piercing_on = [&](uint32_t kit) {
+        AppearanceItem a{};
+        return has(on, kit) && describe_layer(kit, a) && a.group == StyleGroup::Piercings;
+    };
+    const bool piercing_marked = std::any_of(unmarked.begin(), unmarked.end(), [&](uint32_t kit) {
+        return is_piercing_on(kit) && inventory_item_worn(inv, kit);
+    });
     std::erase_if(unmarked, [&](uint32_t kit) {
-        return (!is_npc_garment(kit) && !is_virtual_item(kit)) || !has(on, kit) || !inventory_item_count(inv, kit) ||
-               inventory_item_worn(inv, kit);
+        return (piercing_marked && is_piercing_on(kit)) || (!is_npc_garment(kit) && !is_virtual_item(kit)) ||
+               !has(on, kit) || !inventory_item_count(inv, kit) || inventory_item_worn(inv, kit);
     });
     if (const uint32_t beard = owned_beard_on_without_mark(model, inv, on))
         unmarked.push_back(beard);
@@ -419,6 +428,14 @@ void worn_look_load_begins()
     g_last_event = "a load";
 }
 
+void worn_look_shop_before_dressing(EntityHandle ped, uint32_t model)
+{
+    LeadLook& l = look_of(model);
+    Garments on, parts;
+    if (is_lead_model(model) && l.put_back && l.at_early_visit.empty() && ped_worn_kits(ped, on, parts))
+        l.at_early_visit = std::move(on);
+}
+
 std::vector<uint32_t> garments_the_load_left_off(EntityHandle ped, uint32_t model)
 {
     const Garments record = worn_look_of(model), before = look_before_of(model);
@@ -443,6 +460,23 @@ void add_worn_look_of_save(EntityHandle ped, uint32_t model, std::vector<uint32_
     garments = without_masks_but(garments, l.picked_mask);
     if (!g_from_save || record.empty() || !inv || !inventory_calls_ready())
         return;
+    if (!l.at_early_visit.empty() && ped_worn_kits(ped, on, parts)) {
+        // An outfit put on in a wardrobe opened right after the load was gone again as it closed (2026-12-29 11:02:32)
+        const EarlyVisit visit = worn_look_after_early_visit(record, l.at_early_visit, on, kit_in_store_now);
+        if (!visit.taken_over.empty()) {
+            log("after the load: clothes were picked before the dressing: worn now:%s (the save's:%s)",
+                keys_text(visit.worn).c_str(), keys_text(record).c_str());
+            set_worn_look(model, visit.worn);
+            record = visit.worn;
+            // A top kept its mark under the hoodie put on over it, and came back by that (dev.4442)
+            std::erase_if(garments, [&](uint32_t kit) { return has(visit.taken_over, kit); });
+            for (uint32_t kit : visit.taken_over)
+                if (inventory_item_worn(inv, kit))
+                    take_off_inventory_item(inv, kit);
+            stop_marking_garment_if_among(model, visit.taken_over);
+        }
+        l.at_early_visit.clear();
+    }
     if (const Garments before = look_before_of(model);
         !before.empty() && ped_worn_kits(ped, on, parts) && wears_look_before(before, record, on)) {
         log("after the load: the game dressed the lead in the look before%s: worn again:%s", keys_text(record).c_str(),
