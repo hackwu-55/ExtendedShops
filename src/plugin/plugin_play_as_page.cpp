@@ -335,10 +335,11 @@ void add_what_changes_rows(extshops::GuiPage& page, const std::string& own)
     scenes.kind = extshops::GuiKind::Toggle;
     scenes.id = "play_as_scene_height";
     scenes.label = tr("Usual height in scenes");
-    scenes.help = tr("On: while you hug someone, lie in a bed or stand at a mirror, you have {name}'s usual height, so "
-                     "hands and faces meet. Afterwards the height changes back slowly. Off: you always keep the height "
-                     "of the character. Only matters while Body shape and height is on.",
-                     {{"name", own}});
+    scenes.help =
+        tr("On: while you hug someone, lie in a bed or stand at a mirror, you have {name}'s usual height, so "
+           "hands and faces meet. Afterwards the height changes back while you walk. Off: you always keep the height "
+           "of the character. Only matters while Body shape and height is on.",
+           {{"name", own}});
     scenes.on = s.play_as_scene_height;
     scenes.recommended = tr("On");
     scenes.changed = !s.play_as_scene_height;

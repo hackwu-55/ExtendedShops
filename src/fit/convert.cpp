@@ -270,9 +270,13 @@ HANDLE launch(const std::wstring& extra, bool wait, DWORD* exit_code = nullptr, 
     si.hStdError = err;
     PROCESS_INFORMATION pi{};
     std::wstring line = cmd;
+    const uint64_t from = GetTickCount64();
     const BOOL ok = CreateProcessW(nullptr, line.data(), nullptr, nullptr, TRUE,
                                    CREATE_NO_WINDOW | BELOW_NORMAL_PRIORITY_CLASS | CREATE_SUSPENDED, nullptr,
                                    g_dir.c_str(), &si, &pi);
+    if (const uint64_t took = GetTickCount64() - from; took > 20)
+        log_write(LogLevel::Debug, LogArea::Convert, nullptr,
+                  ("dev: starting esconvert.exe held the game for " + std::to_string(took) + " ms").c_str());
     if (err != INVALID_HANDLE_VALUE)
         CloseHandle(err);
     if (!ok) {
