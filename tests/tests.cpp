@@ -126,6 +126,7 @@
 #include "styles/outfit_record.hpp"
 #include "shop/appearance_copy.hpp"
 #include "shop/own_kit_calls.hpp"
+#include "shop/slot_list_reading.hpp"
 #include "styles/load_settle.hpp"
 #include "styles/look_over_ped.hpp"
 #include "styles/present_body.hpp"
@@ -2600,6 +2601,21 @@ void only_the_garment_bought_last_of_a_place_is_owed()
     CHECK((owed == std::vector<uint32_t>{kShoes, kNextTop}));
     extshops::owe_garments(owed, {kNextTop}, share_a_place);
     CHECK((owed == std::vector<uint32_t>{kShoes, kNextTop}));
+}
+
+// 2026-12-29 06:29:00: the log line of the first entry took 63 ms, the worn eyeliner after it was no longer answered
+void a_wait_while_a_slot_list_is_read_loses_no_entry()
+{
+    constexpr uint32_t kEyelinerTile = 1, kOtherTile = 2;
+    extshops::SlotListReading reading;
+    CHECK(reading.info_for_entry(0, 1000, 5) == 0); // nothing asked yet
+    reading.info_asked(kEyelinerTile, 1000, 5);
+    CHECK(reading.info_for_entry(0, 1000, 5) == kEyelinerTile);
+    CHECK(reading.info_for_entry(1, 1063, 6) == kEyelinerTile);
+    reading.info_asked(kOtherTile, 2000, 9);
+    CHECK(reading.info_for_entry(0, 2063, 9) == kOtherTile); // a wait before the first entry, still the same tick
+    CHECK(reading.info_for_entry(0, 2063, 12) == 0);         // another call that reads the slot later
+    CHECK(reading.info_for_entry(1, 2063, 12) == 0);
 }
 
 // Mandy's ReLove, 2026-12-29 04:51:36: under own names four of her pieces were not found
@@ -6006,6 +6022,7 @@ int main()
     styles_only_looked_at_are_not_booked();
     a_style_taken_off_is_no_longer_the_leads_own();
     only_the_garment_bought_last_of_a_place_is_owed();
+    a_wait_while_a_slot_list_is_read_loses_no_entry();
     a_garment_drawn_anew_beside_a_swap_mod_keeps_the_games_name();
     a_breast_piercing_under_clothes_keeps_its_model_and_hides_every_piece();
     a_navel_and_a_breast_piercing_have_a_category_and_a_layer_of_their_own();

@@ -111,6 +111,9 @@ Part of the [modding notes](../modding-notes.md) (GTA VI 1.0.2.1, RVAs in `game_
   one marked worn (shared.cs func_60592A). The focus and press paths ask `ITEMDATABASE_FILLOUT_ITEM_INFO` of the
   tile right before; the confirm asks it of `184FA700`. The game's dressing asks the same slot with the kit
   category in the slot argument's high half.
+- The list is read entry by entry, and a log line in between can cost 60 ms: the first entry decides for which tile
+  the whole list is read (`shop/slot_list_reading.hpp`). A limit of 50 ms per entry left the worn eyeliner unnamed, so
+  the remove took nothing off and it was back after a load (2026-12-29).
 - func_43AD46 sets the prompt only on make-up (`4BDD4939`) and nails (`2610E645`) tiles and returns on any other
   item without touching it. Its UI object: text field +0x98 (`_CREATE_LOCALIZED_TEXT` result, then
   `_EVENTS_UI_NOTIFY_FIELD_CHANGED(&+0x98)`), shown bytes +0x90 and +0x91 (func_29B1BB / func_29B272, each told to
