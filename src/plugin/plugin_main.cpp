@@ -359,6 +359,25 @@ void run_npc_outfits(const extshops::RuleSettings& s, bool npc_styles, double dt
     extshops::npc_outfits_tick(g_image_base, dt, wishes, &log_styles);
 }
 
+// The first round at once, then one line for all rounds of ten minutes: a round comes with every outfit loaded, and a
+// line for each filled ExtendedShops.log (issue 1059, 2026-12-29).
+void log_piercing_metal(size_t changed, size_t in_store)
+{
+    constexpr uint64_t kEveryMs = 10 * 60 * 1000;
+    static uint64_t last_line = 0;
+    static size_t rounds = 0, changes = 0;
+    ++rounds;
+    changes += changed;
+    const uint64_t now = GetTickCount64();
+    if (last_line && now - last_line < kEveryMs)
+        return;
+    log_line("NPC piercings: " + std::to_string(changes) +
+             " changes for silver as their metal or the game's colouring in " + std::to_string(rounds) +
+             " rounds since the last such line (" + std::to_string(in_store) + " NPC piercings in the kit store)");
+    last_line = now;
+    rounds = changes = 0;
+}
+
 // NPC piercings get a metal once their kits are in the store. The game builds a kit's record anew from its file each
 // time an outfit loads (metal 0 again), so this is redone, but only when a piercing may be seen: the mod's outfits
 // changed the store (a shop tab's tiles), a piercing is previewed, or a kept style came back into the store.
@@ -392,9 +411,7 @@ void give_npc_piercings_their_metal(const extshops::RuleSettings& s, bool npc_st
         return;
     walking = false;
     if (changed)
-        log_line("NPC piercings: " + std::to_string(changed) +
-                 " changes for silver as their metal or the game's colouring (" + std::to_string(in_store) +
-                 " NPC piercings in the kit store)");
+        log_piercing_metal(changed, in_store);
 }
 
 void log_whether_own_window_is_up(double dt)
