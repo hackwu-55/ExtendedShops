@@ -41,8 +41,12 @@ Garments worn_look_after_pick(const Garments& record, uint32_t kit);
 // The record of a save, after a visit to the wardrobe that began before the dressing after the load (`on_before`: worn as it
 // opened, `on_now`: worn since it closed). What the player put on takes the place of the record's pieces; what stood in for
 // them before the visit is no pick, nor is what is on where a piece could not be drawn (`in_store`).
-Garments worn_look_after_early_visit(const Garments& record, const Garments& on_before, const Garments& on_now,
-                                     const std::function<bool(uint32_t)>& in_store);
+struct EarlyVisit {
+    Garments worn;       // the record now
+    Garments taken_over; // its pieces that gave way: a worn mark one of them kept is no pick either
+};
+EarlyVisit worn_look_after_early_visit(const Garments& record, const Garments& on_before, const Garments& on_now,
+                                       const std::function<bool(uint32_t)>& in_store);
 
 // The record as the wardrobe closes: without the pieces that lost their worn mark in it (`unmarked`), and with those
 // that are on and marked (`marked_on`), each in place of an older one of its kind.

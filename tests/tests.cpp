@@ -511,11 +511,17 @@ void all_worn_garments_come_back()
     CHECK(worn_look_after_wardrobe(record, {}, {}) == record);
     // A wardrobe opened before the dressing after the load: an outfit put on in it stays, stand-ins from before are no pick
     const Garments stand_ins = {default_shirt, default_pants};
-    CHECK(worn_look_after_early_visit(worn, stand_ins, stand_ins, all) == worn);
-    CHECK(worn_look_after_early_visit({kTankTop, kShorts}, {jacket}, stand_ins, all) == stand_ins);
-    CHECK(worn_look_after_early_visit({kTankTop, kShorts}, {jacket}, stand_ins, none) == (Garments{kTankTop, kShorts}));
-    CHECK(worn_look_after_early_visit({kTankTop, kShorts}, {default_pants}, stand_ins, all) ==
+    CHECK(worn_look_after_early_visit(worn, stand_ins, stand_ins, all).taken_over.empty());
+    const EarlyVisit outfit = worn_look_after_early_visit({kTankTop, kShorts}, {jacket}, stand_ins, all);
+    CHECK(outfit.worn == stand_ins && outfit.taken_over == (Garments{kTankTop, kShorts}));
+    CHECK(worn_look_after_early_visit({kTankTop, kShorts}, {jacket}, stand_ins, none).worn ==
+          (Garments{kTankTop, kShorts}));
+    CHECK(worn_look_after_early_visit({kTankTop, kShorts}, {default_pants}, stand_ins, all).worn ==
           (Garments{kShorts, default_shirt}));
+    // A hoodie put on over the save's top (dev.4442): the top is gone with it, though its worn mark alone would keep it
+    constexpr uint32_t kSavesTop = 0x04B4F338, kHoodie = 0x00EB36E5;
+    CHECK(worn_look_after_early_visit({kSavesTop}, {default_shirt}, {kHoodie}, all).taken_over == Garments{kSavesTop});
+    CHECK(garments_to_put_back({kSavesTop}, {kHoodie}, all) == Garments{kSavesTop});
     // The item wheel: glasses taken off leave the record, not while their kit is awaited; clothes are none of the wheel's
     CHECK(worn_look_after_wheel(record, {kBracelet, kTankTop, kCowboyBoots}, all) ==
           (Garments{kBracelet, kTankTop, kShorts, kCowboyBoots}));
@@ -5213,7 +5219,7 @@ void worn_copies_compare_as_the_games_kits()
 // 2026-12-29: a breast piercing under a hoodie is not on the ped's list, so an outfit saved with one never got its tick.
 void a_piercing_under_clothes_does_not_count_as_a_difference()
 {
-    constexpr uint32_t kHoodie = 0x06679F2E, kPair = 0xE57D680B, kNavel = 0xE57D6802;
+    constexpr uint32_t kHoodie = 0x00EB36E5, kPair = 0xE57D680B, kNavel = 0xE57D6802;
     const uint64_t tag = uint64_t(kKitRefTag) << 32;
     const std::vector<uint64_t> full = {tag | kPair, tag | kHoodie, tag | kNavel};
     const std::vector<uint64_t> bare = {tag | kHoodie, tag | kNavel};

@@ -462,12 +462,18 @@ void add_worn_look_of_save(EntityHandle ped, uint32_t model, std::vector<uint32_
         return;
     if (!l.at_early_visit.empty() && ped_worn_kits(ped, on, parts)) {
         // An outfit put on in a wardrobe opened right after the load was gone again as it closed (2026-12-29 11:02:32)
-        const Garments picked = worn_look_after_early_visit(record, l.at_early_visit, on, kit_in_store_now);
-        if (picked != record) {
+        const EarlyVisit visit = worn_look_after_early_visit(record, l.at_early_visit, on, kit_in_store_now);
+        if (!visit.taken_over.empty()) {
             log("after the load: clothes were picked before the dressing: worn now:%s (the save's:%s)",
-                keys_text(picked).c_str(), keys_text(record).c_str());
-            set_worn_look(model, picked);
-            record = picked;
+                keys_text(visit.worn).c_str(), keys_text(record).c_str());
+            set_worn_look(model, visit.worn);
+            record = visit.worn;
+            // A top kept its mark under the hoodie put on over it, and came back by that (dev.4442)
+            std::erase_if(garments, [&](uint32_t kit) { return has(visit.taken_over, kit); });
+            for (uint32_t kit : visit.taken_over)
+                if (inventory_item_worn(inv, kit))
+                    take_off_inventory_item(inv, kit);
+            stop_marking_garment_if_among(model, visit.taken_over);
         }
         l.at_early_visit.clear();
     }
