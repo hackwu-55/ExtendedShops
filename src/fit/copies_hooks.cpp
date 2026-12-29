@@ -34,6 +34,7 @@
 #include "game/played_body.hpp"
 #include "game/log.hpp"
 #include "game/safe_lock.hpp"
+#include "shop/saved_outfits.hpp"
 #include "shop/virtual_items.hpp"
 #include "shop/native_hooks.hpp"
 #include "shop/npc_garments.hpp"
@@ -2178,6 +2179,8 @@ bool is_piercing_under_clothes(uint32_t store, uint32_t kit)
 }
 
 std::atomic<uint32_t> g_worn_pair{0}; // the pair the female lead wears (copies_set_worn_pair)
+std::atomic<uint32_t> g_worn_pair_male{
+    0}; // the male lead's: under his clothes it is left out as well, without a relief
 std::atomic<bool> g_looks_may_lack_pair{
     false}; // no tile that takes styles off is open, whose look lacks a pair on purpose
 
@@ -2583,6 +2586,28 @@ std::vector<std::pair<uint32_t, uint32_t>> put_game_kits_into(uint32_t coll, uin
     return swapped;
 }
 
+// The ped does not list a breast piercing under clothes, so an outfit saved in the wardrobe was without it, while one worn
+// in sight went in (2026-12-29). Returns the pair put into the collection, 0: none.
+uint32_t put_covered_pair_into(uint32_t coll, uint32_t character, uint32_t outfit)
+{
+    const Lead lead = lead_of_character(character);
+    if (!coll || !is_saved_outfit_slot(outfit) || lead == Lead::None ||
+        lead != lead_of_model(g_player_model.load(std::memory_order_relaxed)))
+        return 0;
+    std::vector<uint32_t> kits, parts;
+    const EntityHandle player{g_player_lo.load(std::memory_order_relaxed), g_player_hi.load(std::memory_order_relaxed)};
+    const uint32_t pair = copies_worn_pair_of(character);
+    if (!pair || !player.valid() || !ped_drawn_kits(player, kits, parts) ||
+        std::any_of(kits.begin(), kits.end(), &is_breast_piercing) ||
+        !insert_kit_with_tag(coll, pair, own_kit_tag(pair)))
+        return 0;
+    char line[120];
+    std::snprintf(line, sizeof line, "copies: saved outfit %08X gets the piercing %08X worn under the clothes", outfit,
+                  pair);
+    copies_log(line);
+    return pair;
+}
+
 void put_own_kits_back(uint32_t coll, const std::vector<std::pair<uint32_t, uint32_t>>& swapped)
 {
     for (const auto& [own, game] : swapped) {
@@ -2607,6 +2632,7 @@ void detour_copy_to_stored(NativeCallContext* c)
     }
     const uint32_t outfit = c->arg_count >= 3 ? static_cast<uint32_t>(c->args[2]) : 0;
     const auto swapped = put_game_kits_into(coll, character, outfit);
+    const uint32_t covered_pair = put_covered_pair_into(coll, character, outfit);
     g_orig_copy_to_stored(c);
     if (coll && dev_triggers()) { // an autosave right after a purchase held the old top: which of the two came first
         char line[100];
@@ -2614,6 +2640,8 @@ void detour_copy_to_stored(NativeCallContext* c)
                       character);
         log_debug(LogArea::Fit, line);
     }
+    if (covered_pair)
+        remove_collection_item(coll, covered_pair);
     put_own_kits_back(coll, swapped);
 }
 
@@ -3016,6 +3044,26 @@ int copies_parts::pressed_rig_of_worn(const std::vector<uint32_t>& worn, uint32_
 }
 
 bool copies_is_breast_piercing(uint32_t kit) { return is_breast_piercing(kit); }
+
+uint32_t copies_worn_pair_of(uint32_t character)
+{
+    const Lead lead = lead_of_character(character);
+    return lead == Lead::Lucia   ? g_worn_pair.load(std::memory_order_relaxed)
+           : lead == Lead::Jason ? g_worn_pair_male.load(std::memory_order_relaxed)
+                                 : 0;
+}
+
+bool copies_wears_breast_piercing(uint32_t character, uint32_t kit)
+{
+    const uint32_t inv = inventory_of(lead_of_character(character));
+    return is_breast_piercing(kit) && inv && (copies_worn_pair_of(character) == kit || inventory_item_worn(inv, kit));
+}
+
+void copies_set_worn_pair_of_male_lead(const std::vector<uint32_t>& styles)
+{
+    const auto pair = std::find_if(styles.begin(), styles.end(), &is_breast_piercing);
+    g_worn_pair_male.store(pair == styles.end() ? 0 : *pair, std::memory_order_relaxed);
+}
 
 void copies_set_worn_pair(const std::vector<uint32_t>& styles, bool left_out)
 {

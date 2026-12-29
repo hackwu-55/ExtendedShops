@@ -67,6 +67,7 @@ entry of their own: what they change waits under [Unreleased] for the next relea
 - Playing as another character starts much faster: the look no longer takes about eight seconds
 - Clothes are fitted to characters with a very large body too
 - Fixed the wardrobe saying "Outfit not saved" after an outfit was saved, and saved outfits missing their tick
+- Fixed saved outfits with a breast piercing under the clothes missing their tick, and new ones saved without it
 - Fixed NPC clothing coming off in a wardrobe opened right after loading a save
 - Fixed outfits picked in the wardrobe staying unfitted for up to a minute while playing as someone
 

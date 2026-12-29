@@ -141,6 +141,10 @@ void copies_make_reliefs(uint64_t ped_lo, uint64_t ped_hi, std::vector<uint32_t>
 // The styles the female lead wears, every tick: a pair under clothes is not on her ped's list. Game thread.
 // `left_out`: a shop shows a tile that takes styles off, whose look lacks a pair on purpose.
 void copies_set_worn_pair(const std::vector<uint32_t>& styles, bool left_out);
+void copies_set_worn_pair_of_male_lead(const std::vector<uint32_t>& styles);
+uint32_t copies_worn_pair_of(uint32_t character); // that lead's, also under clothes; 0: none
+// `kit` is a breast piercing that lead wears: by the mod's list, or by its worn mark where an outfit was just put on
+bool copies_wears_breast_piercing(uint32_t character, uint32_t kit);
 bool copies_is_breast_piercing(uint32_t kit);
 // True once after a shop has shown a tile of a breast piercing. Game thread.
 bool copies_take_piercings_offered();

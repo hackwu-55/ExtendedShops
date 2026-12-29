@@ -5203,6 +5203,26 @@ void worn_copies_compare_as_the_games_kits()
     end_outfit_check();
 }
 
+// 2026-12-29: a breast piercing under a hoodie is not on the ped's list, so an outfit saved with one never got its tick.
+void a_piercing_under_clothes_does_not_count_as_a_difference()
+{
+    constexpr uint32_t kHoodie = 0x06679F2E, kPair = 0xE57D680B, kNavel = 0xE57D6802;
+    const uint64_t tag = uint64_t(kKitRefTag) << 32;
+    const std::vector<uint64_t> full = {tag | kPair, tag | kHoodie, tag | kNavel};
+    const std::vector<uint64_t> bare = {tag | kHoodie, tag | kNavel};
+    const auto is_pair = [](uint32_t kit) { return kit == kPair; };
+    std::vector<uint64_t> saved = script_list(full), entries;
+    CHECK(leave_out_covered_entries(saved.data(), full, script_list(bare).data(), is_pair) == 1);
+    CHECK(entries_of_list(saved.data(), entries) && entries == bare);
+    // on in sight: listed by the ped too; not worn: a difference; changed since it was listed: left alone
+    saved = script_list(full);
+    CHECK(leave_out_covered_entries(saved.data(), full, script_list(full).data(), is_pair) == 0);
+    CHECK(leave_out_covered_entries(saved.data(), full, script_list(bare).data(), [](uint32_t) { return false; }) == 0);
+    CHECK(leave_out_covered_entries(saved.data(), bare, script_list(bare).data(), is_pair) == 0);
+    CHECK(leave_out_covered_entries(nullptr, full, script_list(bare).data(), is_pair) == 0);
+    CHECK(entries_of_list(saved.data(), entries) && entries == full);
+}
+
 // 2026-12-29: a time limit ended the check while the game stood still in the middle of it: the kits left counted as items
 // the player does not own, which empties the outfit. Only what follows a check in the script ends it.
 void only_the_script_ends_the_check_of_an_outfit()
@@ -6224,6 +6244,7 @@ int main()
     a_saved_outfit_is_checked_without_the_mods_kits();
     only_the_script_ends_the_check_of_an_outfit();
     worn_copies_compare_as_the_games_kits();
+    a_piercing_under_clothes_does_not_count_as_a_difference();
     only_the_check_of_the_worn_outfit_begins_one();
     saved_outfits_get_their_entries_back();
     a_beard_and_a_moustache_share_one_place();
