@@ -31,6 +31,7 @@
 namespace extshops {
 
 struct KeptStylesOptions {
+    bool mod_on = true;   // enabled: off, the mod puts nothing on anybody
     bool remember = true; // note bought NPC styles
     bool redress_after_load = true;
     bool developer = false;                 // log what the inventory holds of the kept styles

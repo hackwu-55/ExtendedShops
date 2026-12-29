@@ -1206,6 +1206,11 @@ void start_dressing(EntityHandle ped, uint32_t model, bool refresh)
 {
     const char* why = g_dress_why; // only for this dressing, and only once it really runs
     g_dress_why = nullptr;
+    if (!g_options.mod_on) { // whoever asked: the switched off mod dresses nobody (2026-12-29)
+        g_take_off.clear();
+        g_put_on_extra.clear();
+        return;
+    }
     if (is_the_other_leads_ped(ped, model)) {
         g_take_off.clear();
         g_put_on_extra.clear();
