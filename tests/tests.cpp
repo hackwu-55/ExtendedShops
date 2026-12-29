@@ -2697,6 +2697,16 @@ void only_the_garment_bought_last_of_a_place_is_owed()
     CHECK((owed == std::vector<uint32_t>{kShoes, kNextTop}));
 }
 
+// Mandy's ReLove, 2026-12-29 23:02:19: a blazer from the wardrobe, booked as worn before it was on
+void a_garment_is_owed_until_it_is_worn_or_the_save_drops_it()
+{
+    constexpr uint32_t kTop = 20, kBlazer = 21, kTakenOff = 22;
+    const auto owed = extshops::garments_still_owed(
+        {kTop, kBlazer, kTakenOff}, [](uint32_t kit) { return kit == kTop; },
+        [](uint32_t kit) { return kit != kTakenOff; });
+    CHECK((owed == std::vector<uint32_t>{kBlazer}));
+}
+
 // 2026-12-29 06:29:00: the log line of the first entry took 63 ms, the worn eyeliner after it was no longer answered
 void a_wait_while_a_slot_list_is_read_loses_no_entry()
 {
@@ -6287,6 +6297,7 @@ int main()
     a_kit_put_into_a_look_has_its_name_where_the_booking_reads_it();
     another_mods_hair_over_a_tile_is_not_the_leads();
     only_the_garment_bought_last_of_a_place_is_owed();
+    a_garment_is_owed_until_it_is_worn_or_the_save_drops_it();
     a_wait_while_a_slot_list_is_read_loses_no_entry();
     the_leads_brows_and_lashes_leave_a_look_with_a_swap_mods_own();
     an_npc_makeup_replaces_only_one_of_its_category();

@@ -1304,6 +1304,8 @@ void start_dressing(EntityHandle ped, uint32_t model, bool refresh)
     const bool plays_as = players && (!play_as_name(model).empty() || play_as_trying_on(model));
     if ((kits.empty() && !refresh && !plays_as && !g_renew_on_apply.count(model)) || !outfit_calls_ready())
         return;
+    if (players)
+        bring_owed_garments_along(ped, model);
     std::vector<uint32_t> renew;
     if (const auto it = g_renew_on_apply.find(model); it != g_renew_on_apply.end()) {
         renew = std::move(it->second);
