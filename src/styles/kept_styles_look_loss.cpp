@@ -342,6 +342,12 @@ void note_player_look_event(const char* what, const char* by)
 
 uint32_t kept_styles_parts::looks_put_on_the_player() { return g_game_looks.load(std::memory_order_relaxed); }
 
+bool is_players_ped(uint64_t lo, uint64_t hi)
+{
+    return (lo || hi) && lo == g_player_lo.load(std::memory_order_relaxed) &&
+           hi == g_player_hi.load(std::memory_order_relaxed);
+}
+
 void on_player_look_call(const char* native, const uint64_t* args, int count, const char* by)
 {
     if (g_dressing.load(std::memory_order_relaxed) || !args)

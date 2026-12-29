@@ -535,6 +535,12 @@ void note_rack_way(uint32_t kit, uint32_t way)
     g_rack_ways[kit] = way;
 }
 
+// The look goes on the player: worn from now on, no preview.
+bool is_look_for_the_player(const NativeCallContext* c)
+{
+    return c->arg_count >= 4 && is_players_ped(c->args[2], c->args[3]);
+}
+
 bool hold_garment_preview_without_kit(NativeCallContext* c)
 {
     if (c->arg_count < 2 || !c->args || !names_watched_garment(c->args[1]))
@@ -542,7 +548,10 @@ bool hold_garment_preview_without_kit(NativeCallContext* c)
     const uint32_t kit = low(c->args[1]);
     if ((c->args[1] >> 32) != kKitRefTag)
         note_rack_way(kit, static_cast<uint32_t>(c->args[1] >> 32)); // put on in place in the same way later
-    const bool unfitted = garment_waits_for_fit(kit);
+    // Bought while it was still being fitted, the garment was kept out of the purchase's look for the player and the top
+    // worn before went back in: the game booked that one as worn (A3D061D4, 2026-12-29 04:58:35). Worn, it goes on as
+    // it is; the dressing after the fitting run puts the fitted one on.
+    const bool unfitted = !is_look_for_the_player(c) && garment_waits_for_fit(kit);
     if (unfitted)
         hold_garment_until_fitted(kit);
     else
