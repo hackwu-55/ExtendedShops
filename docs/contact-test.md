@@ -16,6 +16,8 @@ second it is read and deleted. The file holds words, an empty one means `all`:
 | `lead_height` | the played lead has its own height as long as the scene runs |
 | `watch` | plays nothing, keeps the character's height (see "The lead's own height during a scene"); measures whenever the game itself plays a scene with the player, one of the greetings of the two leads, or hands or mouths of the two come together |
 | `watch lead_height` | the same, with the lead's own height during the scene (not for a mere touch) |
+| `bring` | puts the other lead before the player, face to face, for the game's own greeting; a watch goes on. Use it indoors: it does not look for ground, on a balcony it puts him behind the railing |
+| `bring stay` | the same, and it stands still for a minute |
 | `stop` | ends the test or the watch |
 
 Without a scene or a way named, all of them run one after the other, about two minutes. A lead that plays as nobody gets
@@ -92,3 +94,13 @@ Still open:
 
 - Greeting, kiss: Jason was not met in any round.
 - Somebody much taller or smaller than the lead.
+
+## Starting the game's own greeting
+
+It needs a pad (a virtual one works), the right mouse button does nothing. With the other lead near: hold LT. The first
+time it offers "Hang out" (Y), press it once; from then on LT offers the heart (B), Talk (X) and Hold hands (RT). Hold LT
+and B together for about 1.2 s: hug and kiss come in turns. RT held is holding hands, also while walking. The game tells
+hug and kiss only as an anim scene, without a clip name, and holding hands not at all.
+
+Measured on 2026-12-29 (played as somebody 6 % taller, own height off / on, the lead herself): hug, mouth above the
+other's 54 / 6 / 14 mm; kiss, closest mouths 14 / 21 / 16 mm (the game brings them together itself); hands need nothing.

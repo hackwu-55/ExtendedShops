@@ -613,16 +613,13 @@ void change_stored_outfit(uint32_t character, uint32_t stored, const char* what,
         keys_text(put).c_str(), keys_text(change.take_out).c_str(), keys_text(refused).c_str());
 }
 
-void put_worn_styles_into_stored_appearance(EntityHandle ped, uint32_t model, uint32_t character)
+void put_styles_into_stored_appearance(uint32_t model, uint32_t character, const std::vector<uint32_t>& kept,
+                                       const std::vector<uint64_t>& worn)
 {
     const uint32_t stored = stored_outfit_in(character, kAppearanceOutfit);
     const std::vector<uint64_t> in_it = stored ? entries_of_look(stored, true) : std::vector<uint64_t>{};
     if (in_it.empty())
         return; // the game's scripts copy the ped then
-    // Without those this save no longer holds: an eyeliner taken off in the shop, drawn once more by the other mod, went
-    // into the stored appearance and was back 16 s later (2026-12-29 04:47:47)
-    std::vector<uint32_t> kept = kept_styles_of_model(model);
-    filter_by_last_check(model, kept);
     // The studio's tied-back hair is the mod's doing: any hairstyle worn takes its place, one of the game's too
     std::vector<uint32_t> stored_hair;
     for (const uint64_t entry : in_it)
@@ -634,7 +631,16 @@ void put_worn_styles_into_stored_appearance(EntityHandle ped, uint32_t model, ui
                (tied_back && is_hair_kit(kit));
     };
     change_stored_outfit(character, stored, "appearance",
-                         stored_appearance_change(entries_worn(ped, false), in_it, is_kept, styles_of_one_place));
+                         stored_appearance_change(worn, in_it, is_kept, styles_of_one_place));
+}
+
+void put_worn_styles_into_stored_appearance(EntityHandle ped, uint32_t model, uint32_t character)
+{
+    // Without those this save no longer holds: an eyeliner taken off in the shop, drawn once more by the other mod, went
+    // into the stored appearance and was back 16 s later (2026-12-29 04:47:47)
+    std::vector<uint32_t> kept = kept_styles_of_model(model);
+    filter_by_last_check(model, kept);
+    put_styles_into_stored_appearance(model, character, kept, entries_worn(ped, false));
 }
 
 // A clothing store takes the clothes worn from the stored outfit. Not stored anew beside another mod's face, it kept the
@@ -672,6 +678,26 @@ void give_worn_look_back_to_stored_outfits()
     put_worn_styles_into_stored_appearance(ped, model, who);
     if (stored && !is_saved_outfit_slot(outfit)) // a saved outfit gets back what the save's record names
         put_bought_clothes_into_stored_outfit(ped, model, who, stored);
+}
+
+// The game dresses the lead it switches to from the stored appearance as well: at the first switch after a load Jason
+// stood bald and without his beard for 3.5 s, until the mod's own dressing (2026-12-29 16:06:09, "hair none"). Nobody
+// can be looked at yet, so what the mod keeps on this lead in this save counts as worn.
+void give_kept_look_back_to_stored_appearance(uint32_t model, uint32_t character)
+{
+    if (!g_options.mod_on || !g_options.redress_after_load || !play_as_name(model).empty() ||
+        !inventory_calls_ready() || !inventory_of_model(model))
+        return; // a character the lead plays as brings its own hair and face
+    std::vector<uint32_t> kept = kept_styles_of_model(model);
+    filter_by_save(model, kept, false);
+    // Breast piercings go on by a look of their own (fit/body_piercings.cpp)
+    std::erase_if(kept, [](uint32_t kit) {
+        return is_npc_garment(kit) || copies_is_breast_piercing(kit) || !kit_in_store_now(kit);
+    });
+    std::vector<uint64_t> worn;
+    for (const uint32_t kit : kept)
+        worn.push_back(uint64_t{kKitRefTag} << 32 | kit);
+    put_styles_into_stored_appearance(model, character, kept, worn);
 }
 
 void store_players_look(EntityHandle ped, uint32_t model)
