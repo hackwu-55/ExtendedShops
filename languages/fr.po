@@ -871,8 +871,8 @@ msgid "Debug logs"
 msgstr "Journaux de débogage"
 
 #: src/plugin/plugin_log_pages.cpp
-msgid "On: every part of the mod writes its own log. Turn it on before you reproduce a problem for a bug report. Off: only the start, warnings and errors are written, so the logs stay small."
-msgstr "Activé : chaque partie du mod écrit son propre journal. Activez-le avant de reproduire un problème pour un rapport de bug. Désactivé : seuls le démarrage, les avertissements et les erreurs sont écrits, les journaux restent donc petits."
+msgid "On: every part of the mod writes its own log. Turn it on before you reproduce a problem for a bug report. Off: only the start, warnings and errors are written, so the logs stay small. The first game start with a new version always writes them, in the folder logs\\first_start."
+msgstr "Activé : chaque partie du mod écrit son propre journal. Activez-le avant de reproduire un problème pour un rapport de bug. Désactivé : seuls le démarrage, les avertissements et les erreurs sont écrits, les journaux restent donc petits. Le premier lancement du jeu avec une nouvelle version les écrit toujours, dans le dossier logs\\first_start."
 
 #: src/plugin/plugin_log_pages.cpp
 msgid "Newest log lines"
@@ -903,8 +903,8 @@ msgid "Clear all logs"
 msgstr "Vider tous les journaux"
 
 #: src/plugin/plugin_log_pages.cpp
-msgid "Clears this session's logs and deletes all older ones. Use it before you reproduce a problem for a bug report, so that the logs only contain this problem."
-msgstr "Vide les journaux de cette session et supprime les anciens. À utiliser avant de reproduire un problème à signaler, pour que les journaux ne contiennent que ce problème."
+msgid "Clears this session's logs and deletes all older ones. Use it before you reproduce a problem for a bug report, so that the logs only contain this problem. The logs of the first start with this version are kept."
+msgstr "Vide les journaux de cette session et supprime les anciens. À utiliser avant de reproduire un problème à signaler, pour que les journaux ne contiennent que ce problème. Les journaux du premier lancement avec cette version sont conservés."
 
 #: src/plugin/plugin_log_pages.cpp
 msgid "Remove old logs"
@@ -3668,8 +3668,7 @@ msgstr "Monter / descendre (ordre modifié)"
 msgid "Move up / down"
 msgstr "Monter / descendre"
 
-#: src/styles/kept_styles_fit_wait.cpp src/styles/kept_styles_play_as.cpp
-#: src/styles/kept_styles_play_as_pick.cpp
+#: src/styles/kept_styles_fit_wait.cpp src/styles/kept_styles_play_as_pick.cpp
 msgid "this character"
 msgstr "ce personnage"
 
@@ -3965,7 +3964,7 @@ msgstr "Ajustement de ce style pour {name}..."
 msgid "Loading hairstyle..."
 msgstr "Chargement de la coiffure..."
 
-#: src/styles/kept_styles_purchase.cpp
+#: src/styles/kept_styles_purchase.cpp src/styles/kept_styles_tile_hair.cpp
 msgid "Loading style..."
 msgstr "Chargement du style..."
 

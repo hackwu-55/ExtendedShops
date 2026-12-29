@@ -34,10 +34,11 @@ bool is_face_piece_model(const std::string& name);
 // The game folder (holds packs.rpf), with the backslash
 bool has_packs(const std::wstring& game);
 std::wstring with_slash(std::wstring g);
+// Both searches below add where they looked to `looked_in` when it is given, for the log.
 // The usual install places on every fixed drive; empty when none holds the game
-std::wstring find_game_on_drives();
+std::wstring find_game_on_drives(std::vector<std::wstring>* looked_in = nullptr);
 // The folder of `file` and up to four folders above it, each also with game\ under it; empty when none holds the game
-std::wstring find_game_above(const std::wstring& file);
+std::wstring find_game_above(const std::wstring& file, std::vector<std::wstring>* looked_in = nullptr);
 // The game folder for a folder the player picked: the folder itself, its game\ or a folder up to four above it
 // (a runner's folder under the game was picked); empty when none holds the game
 std::wstring game_folder_of_pick(const std::wstring& picked);
