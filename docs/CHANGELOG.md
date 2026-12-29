@@ -105,6 +105,10 @@ entry of their own: what they change waits under [Unreleased] for the next relea
   Settings > Updates > New versions.</i></sub>
   </details>
 - The Setup shows Vodka Continued as tested
+- <details><summary>The full logs of the first game start with a version are kept for bug reports</summary>
+  <sub><i>At this start every part of the mod writes its log until the game closes, also with "Debug logs" off. The copy
+  is in the folder logs\first_start and in the zip of "Report a problem".</i></sub>
+  </details>
 
 ### Bug Fixes
 

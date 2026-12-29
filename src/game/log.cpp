@@ -53,6 +53,9 @@ struct LogFile {
     uint64_t bytes = 0, cap = 0;
     LogRepeat repeat;
     std::string repeat_time; // of the last line counted as a repeat
+    // The copy in logs\first_start\, only during the first game start with a version
+    HANDLE first_handle = INVALID_HANDLE_VALUE;
+    uint64_t first_bytes = 0, first_cap = 0;
     std::wstring path() const { return folder + base + L".log"; }
     std::wstring previous() const { return folder + base + L".previous.log"; }
 };
@@ -64,6 +67,7 @@ std::atomic<int> g_level{static_cast<int>(LogLevel::Info)};
 std::atomic<unsigned> g_debug_areas{0}, g_trace_areas{0};
 std::atomic<bool> g_every_area{true}; // Info lines of every area (LogSettings::every_area)
 std::atomic<bool> g_developer{false};
+std::atomic<bool> g_first_start{false}; // the first game start with this version: every area writes, copies are kept
 bool g_open = false;
 std::vector<std::pair<int, std::string>> g_early; // lines before log_open: file index, whole line
 
@@ -91,6 +95,7 @@ std::atomic<bool> g_crash_seen{false}; // on_crash ran in this session
 
 std::wstring logs_dir() { return g_settings.folder + L"logs\\"; }
 std::wstring archive_dir() { return logs_dir() + L"archive\\"; }
+std::wstring first_start_dir() { return logs_dir() + L"first_start\\"; }
 
 void time_now(char (&out)[16], SYSTEMTIME* at = nullptr)
 {
@@ -111,14 +116,53 @@ std::string date_text(const SYSTEMTIME& t)
 
 bool exists(const std::wstring& p) { return GetFileAttributesW(p.c_str()) != INVALID_FILE_ATTRIBUTES; }
 
+// Opens `path` to write on at its end; `bytes` is what it holds already.
+HANDLE open_at_end(const std::wstring& path, uint64_t& bytes)
+{
+    bytes = 0;
+    const HANDLE h = CreateFileW(path.c_str(), GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_DELETE, nullptr, OPEN_ALWAYS,
+                                 FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (h != INVALID_HANDLE_VALUE) {
+        LARGE_INTEGER end{};
+        SetFilePointerEx(h, end, &end, FILE_END);
+        bytes = static_cast<uint64_t>(end.QuadPart);
+    }
+    return h;
+}
+
+uint64_t write_to(HANDLE h, const std::string& line)
+{
+    const std::string out = line + "\r\n";
+    DWORD written = 0;
+    WriteFile(h, out.data(), static_cast<DWORD>(out.size()), &written, nullptr);
+    return written;
+}
+
+// The line's copy in logs\first_start\. At its cap the file ends with a line that says so (the beginning is what
+// counts); a copy hot reloaded into the session finds it full and leaves it.
+void write_first_start_copy(LogFile& f, const std::string& line)
+{
+    if (f.first_bytes >= f.first_cap)
+        return;
+    if (f.first_handle == INVALID_HANDLE_VALUE) {
+        f.first_handle = open_at_end(first_start_dir() + f.base + L".log", f.first_bytes);
+        if (f.first_handle == INVALID_HANDLE_VALUE)
+            f.first_bytes = f.first_cap; // cannot be written: not tried again at every line
+        if (f.first_bytes >= f.first_cap)
+            return;
+    }
+    f.first_bytes += write_to(f.first_handle, line);
+    if (f.first_bytes >= f.first_cap)
+        write_to(f.first_handle, "(this copy is full: the log of the first start is kept up to here)");
+}
+
 void write_raw(LogFile& f, const std::string& line)
 {
     if (f.handle == INVALID_HANDLE_VALUE)
         return;
-    const std::string out = line + "\r\n";
-    DWORD written = 0;
-    WriteFile(f.handle, out.data(), static_cast<DWORD>(out.size()), &written, nullptr);
-    f.bytes += written;
+    f.bytes += write_to(f.handle, line);
+    if (g_first_start.load(std::memory_order_relaxed))
+        write_first_start_copy(f, line);
 }
 
 // The file's place in the archive, named for when it was last written.
@@ -143,14 +187,7 @@ void open_file(LogFile& f, int index)
     if (f.handle != INVALID_HANDLE_VALUE)
         return;
     CreateDirectoryW(f.folder.c_str(), nullptr);
-    f.handle = CreateFileW(f.path().c_str(), GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_DELETE, nullptr, OPEN_ALWAYS,
-                           FILE_ATTRIBUTE_NORMAL, nullptr);
-    f.bytes = 0;
-    if (f.handle != INVALID_HANDLE_VALUE) {
-        LARGE_INTEGER end{};
-        SetFilePointerEx(f.handle, end, &end, FILE_END); // a hot reload goes on where the last copy stopped
-        f.bytes = static_cast<uint64_t>(end.QuadPart);
-    }
+    f.handle = open_at_end(f.path(), f.bytes); // a hot reload goes on where the last copy stopped
     if (index != 0 && f.bytes == 0) {
         SYSTEMTIME t;
         GetLocalTime(&t);
@@ -164,6 +201,13 @@ void close_file(LogFile& f)
     if (f.handle != INVALID_HANDLE_VALUE)
         CloseHandle(f.handle);
     f.handle = INVALID_HANDLE_VALUE;
+}
+
+void close_first_start_copy(LogFile& f)
+{
+    if (f.first_handle != INVALID_HANDLE_VALUE)
+        CloseHandle(f.first_handle);
+    f.first_handle = INVALID_HANDLE_VALUE;
 }
 
 void delete_old_archives(); // below
@@ -256,17 +300,23 @@ std::string summary_text(const char* ended, const std::string& last_call)
     return s;
 }
 
+void write_text_file(const std::wstring& path, const std::string& text)
+{
+    if (std::FILE* f = open_new_version(path)) {
+        std::fwrite(text.data(), 1, text.size(), f);
+        put_new_version(f, path);
+    }
+}
+
 void write_summary(const char* ended, const std::string& last_call = {})
 {
     if (!g_open)
         return;
     CreateDirectoryW(logs_dir().c_str(), nullptr);
-    const std::wstring path = logs_dir() + L"summary.txt";
-    if (std::FILE* f = open_new_version(path)) {
-        const std::string text = summary_text(ended, last_call);
-        std::fwrite(text.data(), 1, text.size(), f);
-        put_new_version(f, path);
-    }
+    const std::string text = summary_text(ended, last_call);
+    write_text_file(logs_dir() + L"summary.txt", text);
+    if (g_first_start.load())
+        write_text_file(first_start_dir() + L"summary.txt", text);
 }
 
 // The "ended:" and "last game call:" lines of last session's summary.
@@ -327,20 +377,48 @@ void delete_old_archives()
 void list_folder(const std::wstring& folder, const std::string& shown_prefix, const wchar_t* pattern,
                  std::vector<LogFileInfo>& out); // below, beside the Logs tab's file list
 
-// Once after the mod's version changed: log files of earlier builds that nothing writes any more (copy_check.log,
-// hot_reload.log, the AllStyles logs, area files of areas that are gone). logs\version.txt holds the version that
-// last cleaned up, so a normal start costs one small read.
-size_t remove_logs_of_earlier_versions()
+// logs\version.txt holds the version whose first game start has been: another one there, or none, and this is the
+// first start of this version.
+std::wstring version_marker() { return logs_dir() + L"version.txt"; }
+
+bool version_has_started_before()
 {
-    const std::wstring marker = logs_dir() + L"version.txt";
     char was[64] = {};
-    if (std::FILE* f = _wfopen(marker.c_str(), L"rb")) {
+    if (std::FILE* f = _wfopen(version_marker().c_str(), L"rb")) {
         const size_t n = std::fread(was, 1, sizeof was - 1, f);
         std::fclose(f);
         was[n] = 0;
-        if (g_settings.version == std::string(was).substr(0, std::string(was).find_first_of("\r\n")))
-            return 0;
     }
+    const std::string text = was;
+    return g_settings.version == text.substr(0, text.find_first_of("\r\n"));
+}
+
+// Whether this session is the first game start with this version. The answer is an environment variable for a copy
+// of the mod hot reloaded into the session: it lives as long as the game's process.
+bool find_out_first_start()
+{
+    static constexpr wchar_t kFirstStartMark[] = L"EXTENDEDSHOPS_FIRST_START";
+    if (g_settings.hot_reload)
+        return GetEnvironmentVariableW(kFirstStartMark, nullptr, 0) > 0;
+    const bool first = !version_has_started_before();
+    SetEnvironmentVariableW(kFirstStartMark, first ? L"1" : nullptr);
+    return first;
+}
+
+// An empty logs\first_start\ for this version's first start: the set of the version before goes.
+void begin_first_start_folder()
+{
+    CreateDirectoryW(first_start_dir().c_str(), nullptr);
+    std::vector<LogFileInfo> earlier;
+    list_folder(first_start_dir(), "", L"*", earlier);
+    for (const LogFileInfo& f : earlier)
+        DeleteFileW(f.path.c_str());
+}
+
+// At the first start of a version: log files of earlier builds that nothing writes any more (copy_check.log,
+// hot_reload.log, the AllStyles logs, area files of areas that are gone). Then the version is noted as started.
+size_t remove_logs_of_earlier_versions()
+{
     size_t removed = 0;
     auto remove = [&](const std::wstring& path) { removed += DeleteFileW(path.c_str()) ? 1 : 0; };
     for (const wchar_t* name : {L"copy_check.log", L"hot_reload.log", L"hot_reload.previous.log", L"AllStyles.log",
@@ -362,10 +440,7 @@ size_t remove_logs_of_earlier_versions()
         if (!known)
             remove(f.path);
     }
-    if (std::FILE* f = open_new_version(marker)) {
-        std::fputs(g_settings.version.c_str(), f);
-        put_new_version(f, marker);
-    }
+    write_text_file(version_marker(), g_settings.version);
     return removed;
 }
 
@@ -565,7 +640,7 @@ void log_set_levels(const LogSettings& s)
     g_level.store(static_cast<int>(s.level));
     g_debug_areas.store(s.developer ? s.debug_areas : 0);
     g_trace_areas.store(s.developer ? s.trace_areas : 0);
-    g_every_area.store(s.every_area);
+    g_every_area.store(s.every_area || g_first_start.load());
     g_developer.store(s.developer);
 }
 
@@ -576,6 +651,8 @@ constexpr bool always_written(LogArea area)
     return area == LogArea::Core || area == LogArea::Update || area == LogArea::Install;
 }
 } // namespace
+
+bool log_is_first_start() { return g_first_start.load(); }
 
 bool log_wants(LogLevel level, LogArea area)
 {
@@ -600,19 +677,26 @@ void log_open(const LogSettings& s)
 {
     Held held;
     g_settings = s;
-    log_set_levels(s);
     GetLocalTime(&g_started);
     for (int i = 0; i < kLogAreaCount; ++i) {
         g_files[i].folder = i == 0 ? s.folder : logs_dir();
         g_files[i].base = i == 0 ? std::wstring(L"ExtendedShops") : wide(kAreaNames[i]);
         g_files[i].cap = i == 0 ? s.main_bytes : s.area_bytes;
+        g_files[i].first_cap = i == 0 ? s.first_start_main_bytes : s.first_start_area_bytes;
+        g_files[i].first_bytes = 0;
     }
     CreateDirectoryW(s.folder.c_str(), nullptr);
     CreateDirectoryW(logs_dir().c_str(), nullptr);
+    const bool first_start = find_out_first_start();
+    g_first_start.store(first_start);
+    log_set_levels(s);
     size_t earlier_logs_removed = 0;
     if (!s.hot_reload) {
         put_last_session_aside();
-        earlier_logs_removed = remove_logs_of_earlier_versions();
+        if (first_start) {
+            begin_first_start_folder();
+            earlier_logs_removed = remove_logs_of_earlier_versions();
+        }
     }
     g_open = true;
     open_file(g_files[0], 0);
@@ -625,6 +709,9 @@ void log_open(const LogSettings& s)
     if (!s.hot_reload && !g_previous_end.empty() && g_previous_end.rfind("clean", 0) != 0)
         log_warn(LogArea::Core, "CORE-W03", "the last game session did not end normally (crash or killed)",
                  {{"last_summary", g_previous_end}, {"last_call", g_previous_last_call}});
+    if (first_start && !s.hot_reload)
+        log_info(LogArea::Core, "first game start with this version: every part of the mod writes its log until the "
+                                "game closes, a copy stays in logs\\first_start");
     if (earlier_logs_removed)
         log_info(LogArea::Core, "log files of earlier versions removed",
                  {{"files", std::to_string(earlier_logs_removed)}});
@@ -651,8 +738,10 @@ void log_close(bool clean)
             FlushFileBuffers(f.handle);
     }
     write_summary(clean ? (std::string("clean at ") + std::string(t, 8)).c_str() : "unloaded");
-    for (LogFile& f : g_files)
+    for (LogFile& f : g_files) {
         close_file(f);
+        close_first_start_copy(f);
+    }
     g_open = false;
 }
 
@@ -984,6 +1073,10 @@ std::vector<LogFileInfo> log_files()
     list_folder(g_settings.folder, "", L"*.log", out);
     list_folder(logs_dir(), "logs\\", L"*.log", out);
     list_folder(logs_dir(), "logs\\", L"summary*.txt", out);
+    const size_t before_first_start = out.size();
+    list_folder(first_start_dir(), "logs\\first_start\\", L"*", out);
+    for (size_t i = before_first_start; i < out.size(); ++i)
+        out[i].first_start = true;
     std::vector<LogFileInfo> archived;
     list_folder(archive_dir(), "", L"*", archived);
     if (!archived.empty()) {

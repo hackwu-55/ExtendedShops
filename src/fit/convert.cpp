@@ -175,22 +175,36 @@ void ini_set(const wchar_t* key, const std::wstring& v)
 }
 bool exists(const std::wstring& p) { return GetFileAttributesW(p.c_str()) != INVALID_FILE_ATTRIBUTES; }
 
+std::vector<std::wstring> g_game_looked_in; // where the last search looked, for CONV-E02
+
 // The game folder (holds packs.rpf): [Convert] game_folder, else the folder of the module the game image came
 // from or of the runner's exe and the folders above them, else the usual install places on every drive.
 std::wstring find_game(uintptr_t base)
 {
+    g_game_looked_in.clear();
     wchar_t buf[MAX_PATH] = {};
     GetPrivateProfileStringW(L"Convert", L"game_folder", L"", buf, MAX_PATH, g_ini.c_str());
     if (std::wstring g = with_slash(buf); has_packs(g))
         return g;
+    else if (!g.empty())
+        g_game_looked_in.push_back(g + L" ([Convert] game_folder)");
     // the game image's module first (0: none known, then that entry asks the exe as well), then the runner's exe
     for (const HMODULE module : {reinterpret_cast<HMODULE>(base), HMODULE{nullptr}}) {
         wchar_t m[MAX_PATH] = {};
         if (GetModuleFileNameW(module, m, MAX_PATH))
-            if (std::wstring g = find_game_above(m); !g.empty())
+            if (std::wstring g = find_game_above(m, &g_game_looked_in); !g.empty())
                 return g;
     }
-    return find_game_on_drives();
+    return find_game_on_drives(&g_game_looked_in);
+}
+
+void log_game_not_found(const char* what_now)
+{
+    std::string places;
+    for (const std::wstring& place : g_game_looked_in)
+        places += (places.empty() ? "" : "; ") + narrow(place);
+    log_error(LogArea::Convert, "CONV-E02", std::string("game folder (packs.rpf) not found: ") + what_now,
+              {{"looked_in", places}});
 }
 
 // The run started last: esconvert takes its mutex only once it has read the game's file list, seconds after its start.
@@ -502,8 +516,7 @@ void convert_configure(const std::wstring& dir, const std::wstring& ini, uintptr
         std::to_string(g_count[1]) + ", grillz " + std::to_string(g_count[2]) + ", make-up/brows/nails/beards " +
         std::to_string(g_count[3]));
     if (g_game.empty())
-        log_error(LogArea::Convert, "CONV-E02",
-                  "game folder not found: the player picks it when fitting starts ([Convert] game_folder=)");
+        log_game_not_found("the player picks it when fitting starts ([Convert] game_folder=)");
     else if (!g_bytes[0] || !g_bytes[1] || !g_bytes[2] || !g_bytes[3])
         measure_all();
 }
@@ -620,7 +633,7 @@ void convert_start(bool fresh)
         g_game = find_game(g_base);
     if (g_game.empty()) {
         // 12-17: the mod window asks for the folder; the run starts once it is picked
-        log_error(LogArea::Convert, "CONV-E02", "game folder not found: the player is asked to pick it");
+        log_game_not_found("the player is asked to pick it");
         g_folder_question = true;
         g_run_after_pick = true;
         g_fresh_after_pick = fresh;

@@ -9,7 +9,8 @@ most expensive step, so everything a log, the code or an existing build can answ
    and since which version. A gap in it is the first thing to look up, in the logs before asking anyone.
 2. **Check the basics.** Many searches run in the wrong place. The header of `ExtendedShops.log` names version, runner,
    VISE, game build and settings; `logs\install_check.txt` the other mods and clashes; `logs\reload.log` a hot reload
-   before the bug. Without `debug_log=1` or `developer=1` a missing line proves nothing.
+   before the bug. Without `debug_log=1` or `developer=1` a missing line proves nothing
+   (`logs\first_start\` has every part's lines of the first start with the version).
 3. **Look for what is known already:** `docs/notes/`, [log-codes.md](notes/log-codes.md), open and closed issues, and
    `git log -S"<name>" origin/dev` for when a piece of code came or went.
 4. **Read the log before the code, and the first odd line before the last.** Start with `tools/logsum.py`, then read

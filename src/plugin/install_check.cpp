@@ -345,6 +345,16 @@ void write_file()
     put_new_version(f, path);
 }
 
+// The other mods in one line of ExtendedShops.log: often the only file a report comes with
+void log_other_mods()
+{
+    std::string mods;
+    for (const InstallFinding& x : g_report.mods)
+        if (x.ok) // the others are error lines of vise.log
+            mods += (mods.empty() ? "" : "; ") + x.label + ": " + x.value;
+    log_info(LogArea::Core, "other mods: " + (mods.empty() ? std::string("none found") : mods));
+}
+
 void log_result()
 {
     for (const InstallFinding& x : g_report.checks)
@@ -436,6 +446,7 @@ void install_check_tick()
         g_stage = 3;
         write_file();
         log_result();
+        log_other_mods();
         alert_old_vise();
         alert_new_conflicts();
     }
