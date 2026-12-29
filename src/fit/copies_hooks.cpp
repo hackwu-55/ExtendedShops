@@ -12,6 +12,7 @@
 #include "fit/garment_ways.hpp"
 #include "fit/body_piercings.hpp"
 #include "fit/grill_colours.hpp"
+#include "fit/own_kit_names.hpp"
 #include "fit/own_kits.hpp"
 #include "fit/kit_part_models.hpp"
 #include "fit/left_out_name.hpp"
@@ -106,12 +107,6 @@ constexpr uint32_t kFillKitObjectRva = 0x3E4AB30;
 constexpr uint8_t kFillKitObjectCode[] = {0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x55, 0x53};
 
 constexpr size_t kRecordSize = 0x58, kPartSize = kKitPartSize; // a kit record and one of its parts (model at part +8)
-// An own kit's hash is the game kit's hash with these bits flipped, per body: whatever copy of the mod runs (a hot
-// reload) finds the game kit again from it without a list.
-constexpr uint32_t kOwnKitBits[kRigs] = {
-    0,           0x9E3779B9u, 0x7F4A7C15u, 0x2545F491u, 0x6C8E9CF5u, 0x5BD1E995u, 0x1B873593u, 0x94D049BBu, 0xA0761D65u,
-    0x38B34AE5u, 0x4CF5AD43u, 0x52DCE729u, 0x7A3D70A1u, 0x4C6C4CEFu, 0xF23D538Cu, 0xA0BFF3B8u, 0x1E52C027u, 0x1F83D9ABu,
-    0xC7AB881Au, 0x72BBA508u, 0x4566CC26u, 0x49DF2D33u, 0x818C729Eu, 0x8412BA89u, 0x71D6E3B7u, 0xE4A95C1Du};
 
 using AssetSearch = uint64_t* (*)(uint64_t, uint32_t, void*); // hash, groups, table
 using ModelData = uint8_t* (*)(uint64_t, uint32_t);
@@ -247,8 +242,6 @@ bool look_lists_kit(const uint8_t* look, uint32_t kit)
             return true;
     return false;
 }
-
-uint32_t own_kit_hash(uint32_t kit, int rig) { return kit ^ kOwnKitBits[rig]; }
 
 // A look built from what the ped wears names a lead's kit under the own hash of the body it was drawn for last. After
 // a change between a character of the lead's body type and one of the big body that is the other body's hash: Raina
@@ -1593,8 +1586,9 @@ uint8_t* answer_kit_lookup(uint32_t store, uint32_t hash)
     const CopyList* list = list_now(); // nullptr: converted styles are off, own kits looks still name are plain
     store &= 0xFF;
     for (int rig = 1; rig < kRigs; ++rig) {
-        const uint32_t kit = hash ^ kOwnKitBits[rig];
-        const uint8_t* const game = game_record(store, kit);
+        const uint8_t* game = nullptr;
+        const uint32_t kit =
+            kit_of_own_name(hash, rig, [&](uint32_t k) { return (game = game_record(store, k)) != nullptr; });
         if (!game)
             continue;
         bool first_plain = false;
@@ -1719,8 +1713,8 @@ uint32_t game_kit_of_own(uint32_t store, uint32_t kit)
     if (game_record(store, kit))
         return kit;
     for (int rig = 1; rig < kRigs; ++rig)
-        if (game_record(store, kit ^ kOwnKitBits[rig]))
-            return kit ^ kOwnKitBits[rig];
+        if (const uint32_t game = kit_of_own_name(kit, rig, [&](uint32_t k) { return game_record(store, k); }))
+            return game;
     return kit;
 }
 
@@ -2345,14 +2339,16 @@ int copy_rig_in_look(const CopyList& list, uint32_t store, uint32_t kit)
 // piercing, a collar with the body's skin; 0 for any other kit.
 uint32_t kit_drawn_from_special_copy(uint32_t store, uint32_t kit, int look_rig)
 {
-    if (const uint32_t collar = kit ^ kOwnKitBits[body_skin_rig(look_rig)]; has_a_collar(store, collar))
+    if (const uint32_t collar =
+            kit_of_own_name(kit, body_skin_rig(look_rig), [&](uint32_t k) { return has_a_collar(store, k); }))
         return collar;
     for (int rig = kOverTightRig; look_rig == 1 && rig < kPressedRig; ++rig)
-        if (are_thigh_high_boots(store, kit ^ kOwnKitBits[rig]))
-            return kit ^ kOwnKitBits[rig];
+        if (const uint32_t boots =
+                kit_of_own_name(kit, rig, [&](uint32_t k) { return are_thigh_high_boots(store, k); }))
+            return boots;
     for (int rig = kPressedRig; look_rig == 1 && is_pressed_rig(rig); ++rig)
-        if (shows_piercing(store, kit ^ kOwnKitBits[rig]))
-            return kit ^ kOwnKitBits[rig];
+        if (const uint32_t top = kit_of_own_name(kit, rig, [&](uint32_t k) { return shows_piercing(store, k); }))
+            return top;
     return 0;
 }
 
@@ -2887,9 +2883,9 @@ uint32_t copies_game_kit_of(uint32_t kit)
     if (!g_base)
         return 0;
     for (int rig = 1; rig < kRigs; ++rig) {
-        const uint32_t game = kit ^ kOwnKitBits[rig];
         std::vector<uint64_t> models;
-        if (!kit_models(game, models))
+        const uint32_t game = kit_of_own_name(kit, rig, [&](uint32_t k) { return kit_models(k, models); });
+        if (!game)
             continue;
         if (copies_parts::lead_alias_of(game))
             return game; // the lead's kit that draws the character it plays as
