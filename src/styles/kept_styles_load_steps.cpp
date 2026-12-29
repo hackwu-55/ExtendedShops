@@ -7,6 +7,7 @@
 // Tick steps around loads and the game start: settling after a load, timers, make-up and nails left over,
 // parking styles of the old shape, the own hair.
 #include "styles/kept_styles_internal.hpp"
+#include "styles/refit_pieces.hpp"
 
 #include "game/mod_files.hpp"
 #include "game/game_call_mark.hpp"
@@ -489,7 +490,10 @@ void drop_styles_of_the_other_lead(std::vector<uint32_t>& due, EntityHandle ped,
 
 } // namespace
 
-// body fit: worn styles whose grill parts were fixed or whose copies came only now go off and on again
+// body fit: worn styles whose grill parts were fixed or whose copies came only now are put on anew. They stay on until the
+// look holding them is applied: taken off first, the game booked the ped without them and answered with a look of its
+// own, which came now 10 ms before the mod's look and now 90 ms after it. Then the lips of a bought make-up were gone
+// (2026-12-29 17:38:03 and 19:52:47).
 bool refit_worn_styles(EntityHandle ped, uint32_t model, double dt)
 {
     static std::vector<uint32_t> due;
@@ -509,11 +513,14 @@ bool refit_worn_styles(EntityHandle ped, uint32_t model, double dt)
     tick_step("look: refit: dress again, park");
     drop_styles_of_the_other_lead(due, ped, model);
     if (!due.empty() && g_state == Dress::Idle && !shop_menu_open() && ms_since_last_preview() >= 6000) {
-        for (uint32_t kit : due)
-            take_style_off_ped(ped, kit);
-        g_put_on_extra.insert(g_put_on_extra.end(), due.begin(), due.end());
-        log("body fit: %zu worn styles taken off to be put on again with their fitted parts", due.size());
-        due.clear();
+        std::vector<uint32_t> on, parts;
+        ped_worn_kits(ped, on, parts);
+        const RefitPieces pieces = refit_pieces(std::exchange(due, {}), on, parts);
+        std::vector<uint32_t>& renew = g_renew_on_apply[model];
+        renew.insert(renew.end(), pieces.renew.begin(), pieces.renew.end());
+        g_put_on_extra.insert(g_put_on_extra.end(), pieces.put_on.begin(), pieces.put_on.end());
+        log("body fit: %zu worn styles are put on anew with their fitted parts, %zu more go on", pieces.renew.size(),
+            pieces.put_on.size());
         start_dressing(ped, model, true);
         return true;
     }

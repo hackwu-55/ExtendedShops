@@ -132,6 +132,7 @@
 #include "styles/look_over_ped.hpp"
 #include "styles/present_body.hpp"
 #include "styles/redress_turns.hpp"
+#include "styles/refit_pieces.hpp"
 #include "fit/clothes_names.hpp"
 #include "styles/owed_garments.hpp"
 #include "shop/game_look_items.hpp"
@@ -6138,8 +6139,18 @@ void only_a_characters_walk_gives_way_to_another()
     CHECK(walk_set_to_give(kLuciaWalkStyle, 0) == 0);
 }
 
+// A worn style whose fitted parts came stays on until the look holding it is applied (2026-12-29 19:52:47)
+static void a_worn_style_stays_on_until_it_is_put_on_anew()
+{
+    const auto pieces = extshops::refit_pieces({0xBB0A7FD4, 0x8E90803F, 0xE57D680B}, {0x8E90803F, 0xBB0A7FD4}, {});
+    CHECK((pieces.renew == std::vector<uint32_t>{0xBB0A7FD4, 0x8E90803F}));
+    CHECK((pieces.put_on == std::vector<uint32_t>{0xE57D680B}));
+    CHECK((extshops::refit_pieces({0x1}, {}, {0x1}).renew == std::vector<uint32_t>{0x1}));
+}
+
 int main()
 {
+    a_worn_style_stays_on_until_it_is_put_on_anew();
     only_collars_cover_the_lower_neck();
     clothes_cover_a_breast_piercing();
     a_piercings_pieces_tell_its_shape();

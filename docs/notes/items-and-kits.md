@@ -329,6 +329,12 @@ written as `<model base>__<hash>.strands` when a known part of that model covers
   off 1.6 s later, 4 ms after the mod had taken the brows before them off her: the count went to 0, and 23 ms later it was
   1 again and worn (2026-12-26 18:44:44.536 to .577), as she still had them on in the look booked then. What a shop's
   remove took off is no item for a booking until it is bought again or the visit ends (`leave_removed_styles_out`).
+  So a worn kit that only has to be drawn anew is never taken off first: the game answers that booking with a look of its
+  own, 10 ms before or 90 ms after the mod's, and the later one stays. The lips `BB0A7FD4` of a bought make-up went that
+  way after a cold start beside Mandy's ReLove (2026-12-29 17:38:03, 19:52:47). They are renewed as the look goes on
+  (`g_renew_on_apply`, `refit_pieces`).
+  Mandy's ReLove puts Mandy's brows and lashes in place of those of a game make-up, so that make-up is never complete
+  there and the game takes its worn mark away: its tile has no tick beside that mod.
   `MISC::_GET_ELEMENTS_OF_OUTFIT` with a last argument of 0 does not list hair and make-up, though the outfit holds them.
   With 1 it does.
   A shop takes the lead's appearance from the stored outfit `3DB5F65A` and copies the ped only when that is empty (shared
