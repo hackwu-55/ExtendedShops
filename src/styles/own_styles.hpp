@@ -29,4 +29,17 @@ struct OwnStyles {
     }
 };
 
+// Make-up of a swap mod's character that a shop visit left off although the save still holds it: neither removed nor
+// replaced by a purchase, both use the item up.
+template <class IsOwnedMakeup>
+std::vector<uint32_t> makeup_lost_in_visit(const std::vector<uint32_t>& before, const std::vector<uint32_t>& now,
+                                           IsOwnedMakeup is_owned_makeup)
+{
+    std::vector<uint32_t> lost;
+    for (const uint32_t kit : before)
+        if (std::find(now.begin(), now.end(), kit) == now.end() && is_owned_makeup(kit))
+            lost.push_back(kit);
+    return lost;
+}
+
 } // namespace extshops
