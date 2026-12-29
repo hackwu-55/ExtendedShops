@@ -141,6 +141,12 @@ bool insert_as_worn(uint32_t coll, uint32_t model, uint32_t kit)
 
 namespace extshops {
 
+bool wears_another_mods_face(EntityHandle ped, uint32_t model)
+{
+    const uint32_t head = is_lead_model(model) ? kept_styles_parts::kit_of_entry(worn_head_kit(ped)) : 0;
+    return head && head != own_head_of(lead_of_model(model));
+}
+
 std::vector<std::pair<uint32_t, uint32_t>> ways_worn_now(EntityHandle ped, const std::vector<uint32_t>& kits)
 {
     std::vector<std::pair<uint32_t, uint32_t>> worn;
@@ -157,8 +163,7 @@ namespace {
 // looked at, gave the look the hairstyle of that tile and threw the bought one out (2026-12-28 22:20:24).
 void name_kits_in_look_of_lead(EntityHandle ped, uint32_t model, uint32_t look)
 {
-    const uint32_t head = is_lead_model(model) ? kept_styles_parts::kit_of_entry(worn_head_kit(ped)) : 0;
-    if (!head || head == own_head_of(lead_of_model(model)))
+    if (!wears_another_mods_face(ped, model))
         return;
     const OwnOutfitCalls own_calls;
     const bool marked = mark_own_collection_calls(true);

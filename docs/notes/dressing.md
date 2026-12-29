@@ -476,7 +476,8 @@ before that build.
   (2026-12-22: no kit object asked after a switch between two characters): clothes made for the body before, or while
   their copy was not registered, stay as they are. When the body drawn changes or copies come, the worn clothes with
   a body copy get their other name in the look (`copies_ask_clothes_anew`: the game's kit instead of the big body's
-  own one, or the other way round), with the tag of the way they are worn.
+  own one, or the other way round), with the tag of the way they are worn. Not beside another mod's face: that mod counts
+  the game's names ([items and kits](items-and-kits.md)).
 - After a hot reload the body copies are listed, but not registered for some seconds. A garment asked for in that
   time gets a placeholder record with its own name (it stays on, drawn as the game has it); a placeholder is never
   answered from the cache, own hashes of a big-body look are asked as their game kits, and once the copies are

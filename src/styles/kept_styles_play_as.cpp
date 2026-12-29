@@ -1131,15 +1131,19 @@ PlayedFace play_as_face(uint32_t model)
 }
 
 namespace {
-size_t ask_clothes_of(EntityHandle ped, uint32_t model, uint32_t coll)
+size_t ask_clothes_of(EntityHandle ped, uint32_t model, uint32_t coll, std::vector<uint32_t>* take_off_first = nullptr)
 {
-    return copies_ask_clothes_anew(coll, lead_rig_of(model), ped.lo, ped.hi);
+    return copies_ask_clothes_anew(coll, lead_rig_of(model), ped.lo, ped.hi, take_off_first);
 }
 } // namespace
 
-size_t play_as_ask_clothes_anew(uint32_t model, uint32_t coll)
+size_t play_as_ask_clothes_anew(uint32_t model, uint32_t coll, std::vector<uint32_t>& take_off_first)
 {
-    return std::exchange(g_clothes_anew, false) ? ask_clothes_of(current_player_ped(), model, coll) : 0;
+    if (!std::exchange(g_clothes_anew, false))
+        return 0;
+    const EntityHandle ped = current_player_ped();
+    const bool other_mods = !played(model) && wears_another_mods_face(ped, model);
+    return ask_clothes_of(ped, model, coll, other_mods ? &take_off_first : nullptr);
 }
 
 // The other lead, standing by, plays as a character too. Its kits are drawn only once the character's are in the kit

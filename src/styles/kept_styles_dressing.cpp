@@ -1372,6 +1372,7 @@ void start_dressing(EntityHandle ped, uint32_t model, bool refresh)
         leave_lead_covered(model, on_ped, take_off, std::move(coming));
     }
     size_t clothes_anew = 0;
+    std::vector<uint32_t> clothes_off_first;
     if (coll && copy_ped_to_collection(ped, coll)) {
         copied = true;
         step("ped copied");
@@ -1387,7 +1388,7 @@ void start_dressing(EntityHandle ped, uint32_t model, bool refresh)
                     in2 ? "in after its slot was cleared" : "still not in (not loaded?)");
             }
         if (players)
-            clothes_anew = play_as_ask_clothes_anew(model, coll);
+            clothes_anew = play_as_ask_clothes_anew(model, coll, clothes_off_first);
         else if (other_char.on && ped == g_companion)
             clothes_anew = play_as_ask_companion_anew(model, ped, coll);
         // A kit renewed in this load goes into the look anew (it is taken off the ped right before it is applied)
@@ -1397,6 +1398,7 @@ void start_dressing(EntityHandle ped, uint32_t model, bool refresh)
             remove_collection_item(coll, kit);
             return !insert_as_worn(coll, model, kit);
         });
+        renew.insert(renew.end(), clothes_off_first.begin(), clothes_off_first.end()); // in the look as they are
         free_newest_makeup_mark(kits, model, players);
         // dev.191: one line with all styles instead of one per style (~36 lines a dressing, ~800 in a copy check
         // run); a freeze inside the loop is named by the game call marks of the insert / remove calls.
@@ -1651,6 +1653,29 @@ void note_worn_as_look_was_copied(EntityHandle ped)
     ped_worn_kits(ped, g_worn_as_copied, parts);
 }
 
+namespace {
+
+// The game refused a look for which worn kits had just come off the player (beside a swap mod: its own look in place of
+// it was not loaded): they go into the next one, or the lead stands there without them.
+std::vector<uint32_t> g_off_since_refused;
+constexpr double kAfterRefusalSeconds = 0.5;
+int g_refused_in_a_row = 0;
+
+// True: the next dressing is owed.
+bool dress_again_after_refusal(const std::vector<uint32_t>& came_off)
+{
+    constexpr int kMostInARow = 5;
+    g_off_since_refused.insert(g_off_since_refused.end(), came_off.begin(), came_off.end());
+    if (g_off_since_refused.empty() || ++g_refused_in_a_row > kMostInARow)
+        return false;
+    log("the look was refused after worn kits had come off for it, they go into the next one:%s",
+        keys_text(g_off_since_refused).c_str());
+    g_put_on_extra.insert(g_put_on_extra.end(), g_off_since_refused.begin(), g_off_since_refused.end());
+    return true;
+}
+
+} // namespace
+
 void poll_dressing(double dt)
 {
     g_waited += dt;
@@ -1692,6 +1717,11 @@ void poll_dressing(double dt)
                             g_dress_ped.hi == g_player_hi.load(std::memory_order_relaxed);
         g_verify_at = ok && player ? GetTickCount64() + 400 : 0;
         g_put_on_anew = ok && player ? g_renew_now : std::vector<uint32_t>{};
+        if (ok && player) {
+            g_off_since_refused.clear();
+            g_refused_in_a_row = 0;
+        }
+        const bool again = !ok && player && dress_again_after_refusal(g_renew_now);
         if (ok && !player) {
             play_as_note_companion_dressed(g_dress_ped);
             portrait_refresh_redraw(1);
@@ -1702,7 +1732,10 @@ void poll_dressing(double dt)
             mark_newest_makeup_after_own_dressing(g_player_model.load(std::memory_order_relaxed));
             look_at_newest_garment_after_own_dressing(g_player_model.load(std::memory_order_relaxed));
         }
+        g_after_load = g_after_load || again;
         finish_dressing();
+        if (again)
+            g_waited = kSettleSeconds - kAfterRefusalSeconds;
         return;
     }
     if (g_waited > kLoadGiveUpSeconds) {
