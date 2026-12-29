@@ -74,7 +74,10 @@ int saved_outfit_listed(const void* list, uint32_t* count = nullptr, bool saved 
 // very next item native asks about the first entry has the check begun. Else an owned NPC shirt that is also in a saved
 // outfit was no item for the shelves built right after.
 bool saved_outfit_check_passes_over(bool asks_for_validity, uint32_t key);
-void saved_outfits_note_tick(); // a tick of the game begins: a check listed before it can be over
+// The script thread is at work on something else, so a check listed before is over: the script goes through an outfit in
+// one go. The mod's tick runs on that thread, never in the middle of a check. No time limit: a pause of the game in the
+// middle of one left its other kits as clothes the player does not own (2026-12-29).
+void end_outfit_check();
 
 // The NPC garments of the saved outfits a wardrobe has listed this session: the game leaves a garment out when its kit
 // is not in the kit store as the outfit is put on (issue 839). `listed_ms`: when one was listed last. Any thread.

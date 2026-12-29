@@ -760,7 +760,7 @@ void VISE_CALL on_tick(void*, double dt)
     extshops::hook_times_tick(dt, &log_dev); // before the timer below: this tick is in the next second's line
     const extshops::HookTimer timer(extshops::Timed::Tick);
     extshops::tick_began();
-    extshops::saved_outfits_note_tick();
+    extshops::end_outfit_check();
     struct TickEnd {
         ~TickEnd() { extshops::tick_ended(); }
     } tick_end;
