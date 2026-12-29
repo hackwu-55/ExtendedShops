@@ -264,6 +264,42 @@ void detour_saved_outfit_handle(NativeCallContext* c)
     t_character = t_slot ? character : 0;
 }
 
+// PROBE: what the script compares a listed saved outfit with (the ped's base outfit, asked for right after it)
+std::string with_tags(const std::vector<uint64_t>& entries)
+{
+    std::string text;
+    for (uint64_t e : entries) {
+        char part[24];
+        std::snprintf(part, sizeof part, " %08X:%08X", static_cast<uint32_t>(e), static_cast<uint32_t>(e >> 32));
+        text += part;
+    }
+    return text;
+}
+
+void probe_elements(uint32_t handle, uint32_t slot, const void* list)
+{
+    static thread_local uint32_t saved_slot = 0, saved_handle = 0;
+    static thread_local std::string saved_text;
+    static thread_local std::unordered_map<uint32_t, std::string> told;
+    std::vector<uint64_t> entries;
+    if (!entries_of_list(list, entries))
+        return;
+    if (slot) {
+        saved_slot = slot;
+        saved_handle = handle;
+        saved_text = with_tags(entries);
+        return;
+    }
+    if (!saved_slot || handle == saved_handle)
+        return;
+    const std::string line = "saved" + saved_text + " | base" + with_tags(entries);
+    if (std::exchange(told[saved_slot], line) == line)
+        return;
+    char head[64];
+    std::snprintf(head, sizeof head, "dev: PROBE outfit %08X compared: ", saved_slot);
+    log_write(LogLevel::Info, LogArea::Shop, nullptr, head + line);
+}
+
 void detour_outfit_elements(NativeCallContext* c)
 {
     const GameCallMark mark("shop hook", "detour_outfit_elements");
@@ -274,6 +310,8 @@ void detour_outfit_elements(NativeCallContext* c)
         return;
     t_pass_over.clear();
     const uint32_t slot = std::exchange(t_slot, 0);
+    if (out && c->result && (c->result[0] & 0xFF) && readable_now(out, sizeof *out))
+        probe_elements(handle, slot, reinterpret_cast<const void*>(out[0]));
     if (!slot || !out || handle != t_handle || !c->result || !(c->result[0] & 0xFF) || !readable_now(out, sizeof *out))
         return;
     const void* list = reinterpret_cast<const void*>(out[0]);
