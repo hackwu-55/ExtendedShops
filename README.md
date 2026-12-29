@@ -44,20 +44,28 @@
 
 **ExtendedShops** adds styles to the shops that only NPCs or the other lead wear in GTA VI, or that are tied to
 editions and story chapters. You buy them at the barber, tattoo studio, nail salon or clothing store, and they are
-saved with your game. You can also play as one of over 200 story characters.
+saved with your game. You can also play as one of over 200 story characters or as almost anyone else in the game.
 
 | Shop | What the mod adds |
 |---|---|
 | **Barber** | NPC hairstyles, beards, hair colours, make-up, brows and lashes, sorted into tabs |
-| **Tattoo studio** | NPC tattoos for every body zone, gang tattoos, piercings, grillz in more colours |
+| **Tattoo studio** | NPC tattoos for every body zone, gang tattoos, face and body piercings, grillz in more colours |
 | **Nail salon** | NPC nails for fingers and toes |
-| **Clothing&nbsp;stores** | Over 27,700 pieces that only NPCs wear ([which rack, which store](https://github.com/iMex6K/ExtendedShops/wiki/NPC-clothing-racks)) |
+| **Clothing&nbsp;stores** | Over 27,700 pieces that only NPCs wear ([which rack, which store](https://github.com/iMex6K/ExtendedShops/wiki/NPC-clothing-racks)), and the other character's flat shoes and baseball jerseys |
 | **Every shop** | Styles from magazines, chapters, editions and packs are unlocked. The other character's styles are in a separate tab |
 
-**New in version 1.3**
+**New in version 1.3.5**
+
+- **Play as almost anyone in the game:** search close to 2,000 kinds of people, with a preview in the list
+- **Belly button and nipple piercings** in the tattoo studio, 15 for each character
+- **Flat shoes and baseball jerseys** of the other character, fitted to the body
+- **Better fit** of clothes, hair and beards on characters with a bigger body and on faces of other mods
+- **Works together with [Mandy's ReLove](https://github.com/iMex6K/ExtendedShops/wiki/Mandys-ReLove)**
+
+**New since version 1.3**
 
 - **NPC clothing** in the clothing stores, on the racks of its kind
-- **[Play as](https://github.com/iMex6K/ExtendedShops/wiki/Features#play-as)** one of more than 200 story characters or almost anyone else in the game: their face and body, your clothes, styles, money and save
+- **[Play as](https://github.com/iMex6K/ExtendedShops/wiki/Features#play-as)** one of more than 200 story characters: their face and body, your clothes, styles, money and save
 - **A new menu** with your character in the middle, a page for what each shop sells, and keys you can change
 - **Shop tiles in a 3 x 3 grid**, and names like "Wavy Lob" instead of "NPC Hairstyle 17"
 - **Brows and lashes** of all NPCs, and two-tone grillz in 8 colour combinations
@@ -185,12 +193,14 @@ another mod gives your character.
   save and load once. The shops do not work with **Own body: On**. In older versions the menu opens with **F5** and the
   setting is **Body: Lucia's own** (or Jason's own).
   [More](https://github.com/iMex6K/ExtendedShops/wiki/Protagonist-Swap)
+- **Mandy's ReLove:** Mandy wears the hairstyles, brows, tattoos, piercings and clothes you buy. Tested with version
+  1.5.1. [More](https://github.com/iMex6K/ExtendedShops/wiki/Mandys-ReLove)
 - **Modmee Character Editor:** not fully supported yet. Modmee can remove styles you bought when it applies its own
   look. This requires an update of Modmee. [More](https://github.com/iMex6K/ExtendedShops/wiki/Modmee)
 - **Kerosene:** uses another mod loader, so you use it at your own risk. Its Body Shape sliders have little or no effect
   while you use Play as. [More](https://github.com/iMex6K/ExtendedShops/wiki/Kerosene)
 - **Leonida Outfitters** (formerly Wardrobe Studio): NPC clothing is disabled while it is loaded. [More](https://github.com/iMex6K/ExtendedShops/wiki/Wardrobe-Studio)
-- **Play as** is disabled while Protagonist Swap or Modmee is loaded.
+- **Play as** is disabled while Protagonist Swap, Mandy's ReLove or Modmee is loaded.
 - **Without further settings:** PandaMart, SkipPlayerSelect, FlyingCars and vi-vignette.
 - **All other mods:** [Other mods in the wiki](https://github.com/iMex6K/ExtendedShops/wiki/Other-mods)
 
@@ -253,7 +263,7 @@ reports](https://github.com/iMex6K/ExtendedShops/wiki/Report-a-bug)
 | **[Settings](https://github.com/iMex6K/ExtendedShops/wiki/Settings)** | The mod's menu page by page, every ini switch, texts, files, logs |
 | **[Screenshots](https://github.com/iMex6K/ExtendedShops/wiki/Screenshots)** | Pictures from the game |
 | **[Troubleshooting](https://github.com/iMex6K/ExtendedShops/wiki/Troubleshooting)** | Menu does not open, tab is empty, style is missing, restoring a save |
-| **[Other mods](https://github.com/iMex6K/ExtendedShops/wiki/Other-mods)** | How ExtendedShops works with every other mod, and a page each for [Protagonist Swap](https://github.com/iMex6K/ExtendedShops/wiki/Protagonist-Swap), [Modmee](https://github.com/iMex6K/ExtendedShops/wiki/Modmee), [Kerosene](https://github.com/iMex6K/ExtendedShops/wiki/Kerosene) and [Leonida Outfitters](https://github.com/iMex6K/ExtendedShops/wiki/Wardrobe-Studio) |
+| **[Other mods](https://github.com/iMex6K/ExtendedShops/wiki/Other-mods)** | How ExtendedShops works with every other mod, and a page each for [Protagonist Swap](https://github.com/iMex6K/ExtendedShops/wiki/Protagonist-Swap), [Mandy's ReLove](https://github.com/iMex6K/ExtendedShops/wiki/Mandys-ReLove), [Modmee](https://github.com/iMex6K/ExtendedShops/wiki/Modmee), [Kerosene](https://github.com/iMex6K/ExtendedShops/wiki/Kerosene) and [Leonida Outfitters](https://github.com/iMex6K/ExtendedShops/wiki/Wardrobe-Studio) |
 | **[Sort the styles](https://github.com/iMex6K/ExtendedShops/wiki/Help-sort-styles)** | Put styles into the right tabs, find copies, send in your sorting |
 | **[Translate the mod](https://github.com/iMex6K/ExtendedShops/wiki/Translate-the-mod)** | Add your language to the menu, no programming needed |
 | **[For modders](https://github.com/iMex6K/ExtendedShops/wiki/For-modders)** | How it works, [modding notes](docs/modding-notes.md), [mod API](https://github.com/iMex6K/ExtendedShops/wiki/Mod-API), [all styles](docs/styles), building |

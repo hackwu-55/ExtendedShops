@@ -9,47 +9,46 @@ entry of their own: what they change waits under [Unreleased] for the next relea
 
 ## [Unreleased]
 
+### Highlights
+
+- Play as almost anyone in the game: close to 2,000 kinds of people, with a preview in the list
+- Belly button and nipple piercings in the tattoo studio
+- Jason and Lucia can wear each other's flat shoes and baseball jerseys
+- Clothes, hair and beards fit better on characters with a bigger body and on faces of other mods
+- Bought styles and clothes work together with Mandy's ReLove
+- Fixed saved outfits that were emptied, shown as not saved or replaced after loading a save
+
+Restart needed: yes
+
 ### Clothing Stores
 
 - <details><summary>Jason can wear Lucia's flat shoes and baseball jerseys, and Lucia can wear Jason's</summary>
   <sub><i>Sneakers, boots, loafers, sandals and jerseys of the other lead are on the racks, fitted to the body. The first
   look at a piece takes a few seconds. Setting "Shoes and jerseys of the other lead" on the menu page Shops.</i></sub>
   </details>
+- <details><summary>Stores with their own range only sell NPC clothing that matches their style and brand</summary>
+  <sub><i>For example in the preset Immersive. Eris only sells Eris designs and plain sportswear, gift shops sell more
+  versions of the clothes they already have, and tactical gear is sold at gun stores and thrift stores. Until now the
+  location of the store decided.</i></sub>
+  </details>
 - <details><summary>Costumes are no longer on the clothing racks</summary>
   <sub><i>Animal, demon and hero costumes and their parts hung with the hoodies and bodysuits, and some were drawn
   without a material. The clothes of ghosts from story scenes, which are partly invisible, went with them. They come
   back once there is a fitting store for them. Pieces you already bought stay yours.</i></sub>
   </details>
-- <details><summary>Stores with their own range only sell NPC clothing that matches their style and brand</summary>
-  <sub><i>For example in the preset Immersive. Eris only sells Eris designs and plain sportswear, gift shops
-  sell more versions of the clothes they already have, and tactical gear is sold at gun stores and thrift stores. Until now the location of the
-  store decided.</i></sub>
-  </details>
-- Fixed clothing not going on when you buy it while it is still being fitted
+- Shower caps moved to the hats, shoulder lights to the bomber jackets
 
-### Colors and Variants
-
-- <details><summary>Hold the color key to run through colors and hairstyle variants, and step back with Shift or R3</summary>
-  <sub><i>V or your own key, on a controller View: a short press shows the next one, holding runs through them. Together
-  with Shift, or R3 on a controller, it goes back. Both can be changed on the page Controls.</i></sub>
-  </details>
-
-### Barber
-
-- <details><summary>Barbers with their own range can sell the NPC hairstyles and beards that match their own cuts</summary>
-  <sub><i>New setting "Barbers sell matching hair" on the menu page Shops: braids are sold at the braiding salons,
-  mullets where mullets are cut. Every hairstyle is still sold somewhere. On in the preset Immersive, also after an
-  update if you play with it. The setting is grey while "Everything in every shop" is on.</i></sub>
-  </details>
-- Fixed removed make-up that could come back after loading a save
-- Fixed buying NPC make-up using up make-up of another category
-
-### Tattoo Studio
+### Barber and Tattoo Studio
 
 - <details><summary>Added belly button and nipple piercings, 15 for each lead</summary>
   <sub><i>New tab Body Piercings: 5 for the belly button and 10 pairs for the nipples, until now only worn by NPCs. You
   can wear one of each. Clothes cover nipple piercings; under Lucia's tight tops, bikinis and swimsuits they press
   through the fabric. Two of the pairs were sold as face piercings before; if you bought one, you keep it.</i></sub>
+  </details>
+- <details><summary>Barbers with their own range can sell the NPC hairstyles and beards that match their own cuts</summary>
+  <sub><i>New setting "Barbers sell matching hair" on the menu page Shops: braids are sold at the braiding salons,
+  mullets where mullets are cut. Every hairstyle is still sold somewhere. On in the preset Immersive, also after an
+  update if you play with it. The setting is grey while "Everything in every shop" is on.</i></sub>
   </details>
 
 ### Play as
@@ -68,46 +67,33 @@ entry of their own: what they change waits under [Unreleased] for the next relea
 - Playing as another character starts much faster: the look no longer takes about eight seconds
 - Clothes are fitted to characters with a very large body too
 - Long hair sinks less into the shoulders and arms of characters with a strong build
-- Fixed the wardrobe saying "Outfit not saved" after an outfit was saved, and saved outfits missing their tick
-- Fixed saved outfits missing their tick while you wear bought piercings, and new ones saved without a breast piercing
-  under the clothes
-- Fixed an outfit picked in the wardrobe right after loading a save being replaced by the clothes of the save
-- Fixed NPC clothing coming off in a wardrobe opened right after loading a save
-- Fixed bought hair and beard coming off for a moment when you change outfits right after loading a save
-- Fixed the other lead standing there without bought hair and beard at the first switch after loading a save
-- Fixed a clothing rack loading its preview over and over at NPC clothing you already wear
-- Fixed outfits picked in the wardrobe staying unfitted for up to a minute while playing as someone
-
-### Other Mods
-
-- <details><summary>Clothes, hair and other styles are fitted to a body or face that another mod gave Jason or Lucia</summary>
-  <sub><i>For example a big body or changed body sliders. The first time takes a few seconds, then the clothes follow the
-  sliders.</i></sub>
-  </details>
-- <details><summary>Bought styles and clothes work together with Mandy's ReLove</summary>
-  <sub><i>Mandy wears the hairstyles, brows, tattoos, piercings and clothes you buy. Play as is disabled beside it. Tested with
-  version 1.5.1.</i></sub>
-  </details>
-- Fixed crashes when you pick another character in Protagonist Swap
-- Fixed nose, lip and upper ear piercings staying invisible on characters of a swap mod who bring their own piercings
-
-### Languages
-
-- <details><summary>The names of NPC styles and NPC clothing can be translated, German is complete</summary>
-  <sub><i>"Bank Aviator Glasses" reads "Pilotenbrille (Bank)" in German. Names without a translation stay English.
-  A new language shows in the shops after a restart.</i></sub>
-  </details>
 
 ### Mod Menu
 
+- <details><summary>Hold the color key to run through colors and hairstyle variants, and step back with Shift or R3</summary>
+  <sub><i>V, on a controller View: a short press shows the next one, holding runs through them. Together with Shift, or
+  R3 on a controller, it goes back. On the page Controls you can add a key of your own for each direction, a letter or
+  F1 to F12, and choose the controller button for going back.</i></sub>
+  </details>
 - <details><summary>Added buttons that take off NPC clothing, all of it or one kind</summary>
   <sub><i>Page Styles, "NPC clothing": tops, jackets, trousers and skirts, dresses, shoes, underwear, headwear, masks,
   glasses, jewelry, or bags and gear. Clothes of the game that you own go on in place of tops, trousers and shoes. You
   keep the pieces you bought.</i></sub>
   </details>
-- <details><summary>Added a key of your own for the next color or hairstyle variant</summary>
-  <sub><i>Page Controls, "Next color or variant": a letter or F1 to F12. The line under the name shows your key beside
-  the game's.</i></sub>
+- <details><summary>The names of NPC styles and NPC clothing can be translated, German is complete</summary>
+  <sub><i>"Bank Aviator Glasses" reads "Pilotenbrille (Bank)" in German. Names without a translation stay English.
+  A new language shows in the shops after a restart.</i></sub>
+  </details>
+
+### Other Mods
+
+- <details><summary>Bought styles and clothes work together with Mandy's ReLove</summary>
+  <sub><i>Mandy wears the hairstyles, brows, tattoos, piercings and clothes you buy. Play as is disabled beside it. Tested with
+  version 1.5.1.</i></sub>
+  </details>
+- <details><summary>Clothes, hair and other styles are fitted to a body or face that another mod gave Jason or Lucia</summary>
+  <sub><i>For example a big body or changed body sliders. The first time takes a few seconds, then the clothes follow the
+  sliders.</i></sub>
   </details>
 
 ### Updates and Setup
@@ -116,24 +102,95 @@ entry of their own: what they change waits under [Unreleased] for the next relea
   <sub><i>It then opens again only when a newer version is released. The window also says where to turn it off:
   Settings > Updates > New versions.</i></sub>
   </details>
-- The Setup shows Vodka Continued as tested
 - <details><summary>The full logs of the first game start with a version are kept for bug reports</summary>
   <sub><i>At this start every part of the mod writes its log until the game closes, also with "Debug logs" off. The copy
   is in the folder logs\first_start and in the zip of "Report a problem".</i></sub>
   </details>
+- The Setup shows Vodka Continued as tested
 
 ### Bug Fixes
 
 - **General**
-  - <details><summary>Fixed the mod still dressing both leads after a game start with the ini setting enabled=0</summary>
-    <sub><i>Switched off, it now puts nothing on and takes nothing off any more.</i></sub>
-    </details>
-  - Fixed the menu cursor ending up on another row when rows were added or removed above it
   - <details><summary>Fixed the last save not loading by itself when the game took long to start</summary>
     <sub><i>The game said that the save could not be loaded, and it had to be picked by hand.</i></sub>
     </details>
   - <details><summary>Fixed wrong clothes after loading a save while playing</summary>
     <sub><i>For example jeans instead of the trousers of the save. Loading after a game start was not affected.</i></sub>
+    </details>
+  - <details><summary>Fixed bought hair and beard being off for a few seconds after loading a save</summary>
+    <sub><i>On the other lead at the first switch, and on your own character when you changed outfits right after
+    loading.</i></sub>
+    </details>
+  - <details><summary>Fixed the mod still dressing both leads after a game start with the ini setting enabled=0</summary>
+    <sub><i>Switched off, it now puts nothing on and takes nothing off any more.</i></sub>
+    </details>
+- **Wardrobe**
+  - Fixed saved outfits being emptied when the game hangs for a moment while the wardrobe is opened
+  - <details><summary>Fixed the wardrobe saying "Outfit not saved" after an outfit was saved</summary>
+    <sub><i>Saved outfits also had no tick while fitted clothes or bought piercings were worn.</i></sub>
+    </details>
+  - Fixed an outfit picked right after loading a save being replaced by the clothes of the save
+  - Fixed NPC clothing coming off in a wardrobe opened right after loading a save
+  - Fixed an NPC top going off in the wardrobe when the last clothing store was visited with the other lead
+- **Clothing stores**
+  - <details><summary>Fixed some NPC glasses, clothes and tattoos coming off by themselves</summary>
+    <sub><i>For example a pair of round glasses that was gone as soon as you put on a watch. The mod mixed up a few NPC
+    pieces with pieces of the game. If one of yours is missing in a saved outfit, save the outfit once more.</i></sub>
+    </details>
+  - Fixed clothing not going on when you buy it while it is still being fitted
+  - <details><summary>Fixed garments showing through or losing parts when worn together</summary>
+    <sub><i>Tight shirts under waistcoats, turtlenecks and uniform shirts, T-shirts under uniform shirts, the neck in the
+    collar of a turtleneck, long sleeves under a short-sleeved hoodie, and the hospital gown under a hoodie or
+    jacket.</i></sub>
+    </details>
+  - <details><summary>Fixed Jason and Lucia standing at the rack without clothes in single pieces of gear</summary>
+    <sub><i>In a chest guard or other motocross gear, and without trousers in socks, badges and other gear from the
+    trouser racks.</i></sub>
+    </details>
+  - Fixed worn NPC trousers missing in the preview of belts and holsters
+  - <details><summary>Fixed gaps and wrong numbers on the tiles of a clothing rack</summary>
+    <sub><i>When a store sells only what suits it, after a purchase, after putting on an owned piece, after a jump to the
+    last page and after a visit to another store.</i></sub>
+    </details>
+  - <details><summary>Fixed the same garments several times on a rack after an update in the running game</summary>
+    <sub><i>The rack's tabs and its list no longer belonged together until the game was started again.</i></sub>
+    </details>
+  - Fixed a clothing rack loading its preview over and over at NPC clothing you already wear
+- **Barber**
+  - <details><summary>Fixed a hairstyle being paid and gone again right after the purchase</summary>
+    <sub><i>It happened now and then with NPC hairstyles, and each time with Wavy Side Part & Gold Pin.</i></sub>
+    </details>
+  - Fixed removed make-up that could come back after loading a save
+  - Fixed buying NPC make-up using up make-up of another category
+  - Fixed eyebrows and lashes missing when NPC make-up is looked at or bought in place of the game's make-up
+  - Fixed the preview of a beard still showing the old one after the new one was fitted
+  - Fixed the key symbol of a hairstyle with variants covering the tile counter: it stands beside the last row now
+- **Tattoo studio**
+  - Fixed worn NPC piercings and grills shown as "Owned" after looking at a tile that removes them
+  - Fixed NPC piercings missing from the preview when put on again after removing them in the same visit
+- **Play as**
+  - <details><summary>Fixed hair, beards, brows and piercings not being fitted to the real face of the character</summary>
+    <sub><i>They were fitted to nearly the lead's own face, also with faces of other mods, and several women such as
+    Shanese were taken for the same person. Styles already fitted to such a face are fitted once more when you wear or
+    look at them.</i></sub>
+    </details>
+  - <details><summary>Fixed NPC beards, brows and lashes sitting a few millimetres off</summary>
+    <sub><i>Those of the own body, such as a man's beard on Jason, were not fitted at all, on Jason and Lucia as themselves
+    too. Most beards made for one character, such as Cal's stubble, and most moustaches were fitted from the wrong
+    head.</i></sub>
+    </details>
+  - Fixed some hairstyles never counting as fitted, for example one with a headband
+  - <details><summary>Fixed clothes on characters with a bigger body</summary>
+    <sub><i>Shirts and jackets were drawn into the fold under the breast, collars and neck bands sank into the neck, shirts
+    showed through jackets at the armpit, and some T-shirts had dark spots, mostly on the sleeves.</i></sub>
+    </details>
+  - Fixed long hair going through the neck and back of characters with a bigger body
+  - Fixed outfits picked in the wardrobe staying unfitted for up to a minute
+  - <details><summary>Fixed the character you already play as being selectable again</summary>
+    <sub><i>The menu then loaded the same look once more. Its row still shows ACTIVE, selecting it does nothing.</i></sub>
+    </details>
+  - <details><summary>Fixed the message "VISE is too old" when VISE is up to date but cannot store the character in saves</summary>
+    <sub><i>It now says so. On native runners such as Tequila an update to VISE 1.2.0 can fix it.</i></sub>
     </details>
 - **Mod menu**
   - <details><summary>Fixed the menu opening unseen behind the game on Linux (Wine, Proton)</summary>
@@ -142,74 +199,15 @@ entry of their own: what they change waits under [Unreleased] for the next relea
   - <details><summary>Fixed the menu and Random look not responding to a controller that is not the first one</summary>
     <sub><i>For example with a second or virtual controller connected. Any connected controller works now.</i></sub>
     </details>
-- **Shops**
   - <details><summary>Fixed the color and variant key doing nothing when the game showed another key than V</summary>
     <sub><i>The mod always used V, also when the key was changed in the game's settings.</i></sub>
     </details>
-  - Fixed the key symbol of a hairstyle with variants covering the tile counter: it stands beside the last row now
-  - Fixed the preview of a beard still showing the old one after the new one was fitted
-  - Fixed gaps in the numbers on the tiles of a clothing rack when a store sells only what suits it
-  - Fixed wrong numbers on the tiles of a clothing rack after a purchase, putting on an owned piece, a jump to its last
-    page or a visit to another store
-  - Fixed saved outfits being emptied when the game hangs for a moment while the wardrobe is opened
-  - <details><summary>Fixed some NPC glasses, clothes and tattoos coming off by themselves</summary>
-    <sub><i>For example a pair of round glasses that was gone as soon as you put on a watch. The mod mixed up a few NPC
-    pieces with pieces of the game. If one of yours is missing in a saved outfit, save the outfit once more.</i></sub>
-    </details>
-  - Fixed worn NPC trousers missing in the preview of belts and holsters
-  - Fixed an NPC top going off in the wardrobe when the last clothing store was visited with the other lead
-  - Fixed the hospital gown ending at the hips under a hoodie or jacket
-  - Fixed Jason and Lucia standing at the rack without clothes in a chest guard or other motocross gear, or without
-    trousers in socks, badges and other gear from the trouser racks
-  - Fixed shower caps hanging with the swimsuits (now with the hats) and shoulder lights with the hats (now with the
-    bomber jackets)
-  - Fixed the sleeves of a tight shirt standing out under a waistcoat, and the shirt or its hem showing through a turtleneck
-  - Fixed T-shirts and tight shirts showing through a uniform shirt or hanging out under it
-  - Fixed the neck showing through the collar of a turtleneck
-  - Fixed a long-sleeved shirt losing its sleeves, and the forearms with them, under a short-sleeved hoodie
-  - <details><summary>Fixed the same garments several times and wrong numbers on a rack after an update in the running game</summary>
-    <sub><i>The rack's tabs and its list no longer belonged together until the game was started again.</i></sub>
-    </details>
-- **Barber**
-  - <details><summary>Fixed a hairstyle being paid and gone again right after the purchase</summary>
-    <sub><i>It happened now and then with NPC hairstyles, and each time with Wavy Side Part & Gold Pin.</i></sub>
-    </details>
-  - Fixed eyebrows and lashes missing when NPC make-up is looked at or bought in place of the game's make-up
-- **Tattoo studio**
-  - Fixed worn NPC piercings and grills shown as "Owned" after looking at a tile that removes them
-  - Fixed NPC piercings missing from the preview when put on again after removing them in the same visit
-- **Play as**
-  - <details><summary>Fixed hair, beards, brows and piercings being fitted to nearly the lead's own face</summary>
-    <sub><i>They are now fitted to the real face of the character you play as, also with faces of other mods. Styles already
-    fitted to such a face are fitted once more when you wear or look at them.</i></sub>
-    </details>
-  - <details><summary>Fixed beards of certain characters sitting a few millimetres off</summary>
-    <sub><i>Most beards made for one character, such as Cal's stubble, and most moustaches were fitted as if they
-    were made for the game's neutral head.</i></sub>
-    </details>
-  - Fixed some hairstyles never counting as fitted, for example one with a headband
-  - <details><summary>Fixed hair and piercings of several women sharing one face when you play as them</summary>
-    <sub><i>Shanese and others were taken for the same person, so their styles were not fitted to their own head.</i></sub>
-    </details>
-  - <details><summary>Fixed NPC beards, brows and lashes of the own body not being fitted at all</summary>
-    <sub><i>A man's beard on Jason or on a man he plays as, or a woman's brows on Lucia, kept a neutral shape. Jason and
-    Lucia as themselves get the fitted shape too, other people keep their own.</i></sub>
-    </details>
-  - <details><summary>Fixed the character you already play as being selectable again</summary>
-    <sub><i>The menu then loaded the same look once more. Its row still shows ACTIVE, selecting it does nothing.</i></sub>
-    </details>
-  - Fixed shirts and jackets being drawn into the fold under the breast on characters with a bigger body
-  - Fixed dark spots on some T-shirts, mostly on the sleeves, on characters with a bigger body
-  - Fixed collars and neck bands sinking into the neck of characters with a bigger body
-  - Fixed shirts showing through jackets at the armpit on characters with a bigger body
-  - Fixed long hair going through the neck and back of characters with a bigger body
-  - <details><summary>Fixed the message "VISE is too old" when VISE is up to date but cannot store the character in saves</summary>
-    <sub><i>It now says so. On native runners such as Tequila an update to VISE 1.2.0 can fix it.</i></sub>
-    </details>
+  - Fixed the menu cursor ending up on another row when rows were added or removed above it
 - **Other mods**
-  - <details><summary>Fixed some NPC piercings being invisible on a character from Protagonist Swap or Modmee</summary>
-    <sub><i>They sat in the shape of the lead's own face and lay under the skin. The first look at one takes a few
-    seconds.</i></sub>
+  - Fixed a crash that could happen when you pick another character in Protagonist Swap
+  - <details><summary>Fixed some NPC piercings being invisible on characters from Protagonist Swap or Modmee</summary>
+    <sub><i>They sat in the shape of the lead's own face and lay under the skin, or the character brought piercings of its
+    own. The first look at one takes a few seconds.</i></sub>
     </details>
   - <details><summary>Fixed a bought top taking the dress off a character from Protagonist Swap</summary>
     <sub><i>The character stood there in the top and underwear. The dress stays on now, the top is back with the next

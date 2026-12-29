@@ -77,8 +77,9 @@ PAGES = {
 }
 # pages listed below another one, indented in the sidebar and on the home page
 UNDER = {
-    "Other-mods": ("Protagonist-Swap", "Modmee", "Kerosene", "Wardrobe-Studio"),
-    "Andere-Mods": ("Mit-Protagonist-Swap", "Mit-Modmee", "Mit-Kerosene", "Mit-Wardrobe-Studio"),
+    "Other-mods": ("Protagonist-Swap", "Mandys-ReLove", "Modmee", "Kerosene", "Wardrobe-Studio"),
+    "Andere-Mods": ("Mit-Protagonist-Swap", "Mit-Mandys-ReLove", "Mit-Modmee", "Mit-Kerosene",
+                    "Mit-Wardrobe-Studio"),
 }
 HOME = {"docs/guide.md": "Home", "docs/guide.de.md": "Startseite"}
 NOTE = "<!-- Written by tools/sync_wiki.py from {src}. Edit that file in the repository, not this page. -->\n"
