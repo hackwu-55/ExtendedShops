@@ -480,6 +480,9 @@ Part of the [modding notes](../modding-notes.md) (GTA VI 1.0.2.1, RVAs in `game_
   the wardrobe dresses from that outfit: opened before the mod wrote the whole look into it (3 s after its dressing)
   it took top and boots off (2026-12-29 09:12:33). What the lead wears goes back in with the first look at the outfits
   after the load, which no longer waits when a wardrobe opens.
+- The stored appearance (`3DB5F65A`) loses the bought hair, beard and other styles at that load too. An outfit put on
+  before the mod wrote the look came with "hair none": Jason stood without hair and beard for 1.5 s, 2 of 2
+  (2026-12-29 14:00:59). The styles worn go back into it at the same moment as the clothes.
 
 ## Remove tiles the game does not book: their price (2026-12-21, 1.2.2-dev.4197 to dev.4198)
 
