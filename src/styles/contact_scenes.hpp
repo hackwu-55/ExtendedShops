@@ -25,6 +25,8 @@ struct ContactRequest {
     std::vector<ContactWay> ways;    // empty: every way
     bool watch = false; // only measure what the game itself plays (with LeadHeight: at the lead's own height)
     bool stop = false;
+    bool bring = false; // put the other lead before the player, for the game's own greeting; a watch goes on
+    bool stay = false;  // with bring: and let it stand there
 };
 
 inline ContactRequest read_contact_request(const std::vector<std::string>& words)
@@ -35,6 +37,10 @@ inline ContactRequest read_contact_request(const std::vector<std::string>& words
             r.watch = true;
         else if (w == "stop")
             r.stop = true;
+        else if (w == "bring")
+            r.bring = true;
+        else if (w == "stay")
+            r.stay = true;
         else if (w == "as_it_is")
             r.ways.push_back(ContactWay::AsItIs);
         else if (w == "shifted")

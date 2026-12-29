@@ -16,6 +16,8 @@ second it is read and deleted. The file holds words, an empty one means `all`:
 | `lead_height` | the played lead has its own height as long as the scene runs |
 | `watch` | plays nothing, keeps the character's height (see "The lead's own height during a scene"); measures whenever the game itself plays a scene with the player, one of the greetings of the two leads, or hands or mouths of the two come together |
 | `watch lead_height` | the same, with the lead's own height during the scene (not for a mere touch) |
+| `bring` | puts the other lead before the player, face to face, for the game's own greeting; a watch goes on |
+| `bring stay` | the same, and it stands still for a minute |
 | `stop` | ends the test or the watch |
 
 Without a scene or a way named, all of them run one after the other, about two minutes. A lead that plays as nobody gets
