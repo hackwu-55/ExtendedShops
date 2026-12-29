@@ -130,6 +130,9 @@
 #include "styles/look_over_ped.hpp"
 #include "styles/present_body.hpp"
 #include "styles/redress_turns.hpp"
+#include "fit/clothes_names.hpp"
+#include "styles/owed_garments.hpp"
+#include "styles/own_styles.hpp"
 #include "styles/stored_appearance.hpp"
 #include "styles/worn_look.hpp"
 #include "generated/play_as_people.hpp"
@@ -2572,6 +2575,44 @@ void styles_only_looked_at_are_not_booked()
           1);
     CHECK(plan.no_items == std::vector<uint32_t>{kLookedAt});
     CHECK(extshops::leave_only_shown_styles_out(plan, {kBought, kOther}, {kBought}, {kLookedAt, kBought}) == 0);
+}
+
+// Mandy's ReLove, 2026-12-29 04:47:39: an eyeliner taken off in the shop stayed on, the character's own brows came off
+void a_style_taken_off_is_no_longer_the_leads_own()
+{
+    constexpr uint32_t kEyeliner = 0x07FACF5B, kLipstick = 0x07C023A4, kTheirBrows = 0x7733F39E, kLookedAt = 5;
+    const extshops::OwnStyles own{{kEyeliner, kLipstick}, {kEyeliner, kTheirBrows}, {kEyeliner}};
+    CHECK(!own.has(kEyeliner));
+    CHECK(own.has(kLipstick) && own.has(kTheirBrows));
+    CHECK(!own.has(kLookedAt));
+}
+
+// Mandy's ReLove, 2026-12-29 04:36:37 to 04:37:39: three tops bought one after the other, none of them on the lead
+void only_the_garment_bought_last_of_a_place_is_owed()
+{
+    constexpr uint32_t kTop = 20, kNextTop = 21, kShoes = 30;
+    const auto share_a_place = [](uint32_t a, uint32_t b) { return a / 10 == b / 10; };
+    std::vector<uint32_t> owed;
+    extshops::owe_garments(owed, {kTop}, share_a_place);
+    extshops::owe_garments(owed, {kShoes}, share_a_place);
+    CHECK((owed == std::vector<uint32_t>{kTop, kShoes}));
+    extshops::owe_garments(owed, {kNextTop}, share_a_place);
+    CHECK((owed == std::vector<uint32_t>{kShoes, kNextTop}));
+    extshops::owe_garments(owed, {kNextTop}, share_a_place);
+    CHECK((owed == std::vector<uint32_t>{kShoes, kNextTop}));
+}
+
+// Mandy's ReLove, 2026-12-29 04:51:36: under own names four of her pieces were not found
+void a_garment_drawn_anew_beside_a_swap_mod_keeps_the_games_name()
+{
+    constexpr uint32_t kGame = 0xAF27CFAB, kOwn = 0xF4F6263E;
+    const auto alone = extshops::garment_anew(kGame, kGame, kOwn, false, false);
+    CHECK(alone.name == kOwn && !alone.taken_off);
+    CHECK(extshops::garment_anew(kOwn, kGame, kOwn, true, false).name == kGame);
+    const auto beside = extshops::garment_anew(kGame, kGame, kOwn, false, true);
+    CHECK(beside.name == kGame && beside.taken_off);
+    const auto renamed = extshops::garment_anew(kOwn, kGame, kOwn, false, true);
+    CHECK(renamed.name == kGame && !renamed.taken_off);
 }
 
 // Mandy's ReLove, 2026-12-29 03:40:34: the top just bought was booked while the ped still wore the one before
@@ -5963,6 +6004,9 @@ int main()
     a_single_piercing_is_not_on_the_sets_layer();
     clothes_another_mod_brings_later_are_booked_as_asked_for();
     styles_only_looked_at_are_not_booked();
+    a_style_taken_off_is_no_longer_the_leads_own();
+    only_the_garment_bought_last_of_a_place_is_owed();
+    a_garment_drawn_anew_beside_a_swap_mod_keeps_the_games_name();
     a_breast_piercing_under_clothes_keeps_its_model_and_hides_every_piece();
     a_navel_and_a_breast_piercing_have_a_category_and_a_layer_of_their_own();
     body_piercings_are_styles_with_an_outfit_to_load();
