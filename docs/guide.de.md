@@ -1478,6 +1478,8 @@ ExtendedShops wurde mit Mandy's ReLove 1.5.1 auf Larp More Better getestet, mit 
   anziehen, sobald du den Großteil ihres Make-ups, ihrer Brauen und Nägel ersetzt hast. Zieh deine Kleidung in der
   Garderobe wieder an.
 - **Rouge und Brauen-Make-up** aus ExtendedShops halten unter Umständen nicht.
+- **Make-ups des Spiels:** Verlasse den Friseur direkt nach dem Kauf. Schaust du dir vorher noch ein anderes an, kann
+  Mandy's ReLove wieder Mandys eigenes Make-up auftragen.
 - **Bevor du Mandy's ReLove entfernst**, folge dessen eigener Anleitung. Seine Spielstände enthalten Mandys Körper, und
   ohne den Mod kann Lucia darin unsichtbar sein.
 

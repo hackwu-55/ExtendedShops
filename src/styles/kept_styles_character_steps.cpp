@@ -339,7 +339,7 @@ void owe_makeup_the_visit_left_off(EntityHandle ped, uint32_t model)
     const uint32_t inv = inventory_calls_ready() ? inventory_of_model(model) : 0;
     std::vector<uint32_t> on, parts;
     // A game make-up bought is a whole look: nothing goes on over it
-    if (!inv || g_bought_makeup.load(std::memory_order_relaxed) == 0xFFFFFFFFu ||
+    if (!inv || g_bought_makeup.load(std::memory_order_relaxed) == kBoughtFromTheGame ||
         !wears_another_mods_face(ped, model) || !ped_worn_kits(ped, on, parts))
         return;
     const std::vector<uint32_t> lost = makeup_lost_in_visit(g_worn_before_visit, on, [&](uint32_t kit) {
@@ -387,6 +387,23 @@ std::vector<uint32_t> unbought_npc_previews(uint32_t model, bool shop_still_show
         out.push_back(kit);
     }
     return out;
+}
+
+// Beside a swap mod's character the game never marks a game make-up as worn after its purchase, the mark goes to one of
+// her own: the lashes it brought counted as looked at and came off 11 s later (BB0A7FD4 of D7286217, 2026-12-29
+// 13:20:07). So the held ones count for as long as a game make-up is the one bought last.
+std::vector<uint32_t> kits_of_game_makeup_bought_last(uint32_t model)
+{
+    const uint32_t inv = inventory_calls_ready() ? inventory_of_model(model) : 0;
+    if (!inv || g_bought_makeup.load(std::memory_order_relaxed) != kBoughtFromTheGame)
+        return {};
+    std::vector<uint32_t> kits;
+    for (const ShopItemKind& k : kShopItemKinds)
+        if (k.kind == PriceKind::MakeUp && !is_virtual_item(k.item) && inventory_item_count(inv, k.item) > 0) {
+            const std::vector<uint32_t> brought = kits_of_item(k.item);
+            kits.insert(kits.end(), brought.begin(), brought.end());
+        }
+    return kits;
 }
 
 // WORKAROUND, the cause is in the other mod: Mandy's ReLove leaves one kit of a game make-up looked at on the player
@@ -489,7 +506,9 @@ void take_off_unbought_previews(EntityHandle ped, uint32_t model)
                        unbought.end());
     // The brows and lashes of a game make-up worn have no item of their own: they came with it, not with a tile
     if (!unbought.empty()) {
-        const std::vector<uint32_t> worn = kits_of_worn_game_items(model);
+        std::vector<uint32_t> worn = kits_of_worn_game_items(model);
+        const std::vector<uint32_t> bought = kits_of_game_makeup_bought_last(model);
+        worn.insert(worn.end(), bought.begin(), bought.end());
         std::erase_if(unbought, [&](uint32_t kit) { return std::find(worn.begin(), worn.end(), kit) != worn.end(); });
     }
     if (unbought.empty()) {

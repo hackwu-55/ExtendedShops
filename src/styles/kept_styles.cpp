@@ -483,9 +483,9 @@ void note_bought(uint32_t model, uint32_t kit, bool rolled)
         // up his bought C1F078D6), only the kept list changes (the backup puts it back)
         if (!rolled) {
             if (a.group == StyleGroup::Makeup) {
-                note_bought_makeup(npc ? kit : 0xFFFFFFFFu);
+                note_bought_makeup(npc ? kit : kBoughtFromTheGame);
             } else
-                note_bought_nails(npc ? kit : 0xFFFFFFFFu);
+                note_bought_nails(npc ? kit : kBoughtFromTheGame);
             g_bought_look_ms = GetTickCount64();
         }
         if (npc && !rolled) {
