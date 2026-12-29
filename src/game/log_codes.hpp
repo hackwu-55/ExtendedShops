@@ -53,6 +53,8 @@ inline constexpr LogCode kLogCodes[] = {
      "the runner refused it (only where the mod writes saves without VISE)", "game/own_save_writer.cpp"},
     {"CORE-W13", "a new game was begun, the mod's data of the save played before stays in it", "VISE did not drop it",
      "game/save_data.cpp"},
+    {"CORE-W14", "the game's file loading waited 5 s for its work buffer, the game may stop now",
+     "a character swap mod loads a character's files at once", "game/file_load_turn.cpp"},
     {"SHOP-W01", "a style asks the shop for its own kits in a loop", "how that style is sorted in the game's tables",
      "shop/native_aliases.cpp"},
     {"SHOP-W02", "the mod's logo was dropped from the game's picture store", "memory pressure in the game",

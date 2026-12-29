@@ -76,6 +76,7 @@ entry of their own: what they change waits under [Unreleased] for the next relea
   <sub><i>Mandy wears the hairstyles, brows, tattoos, piercings and clothes you buy. Play as is disabled beside it. Tested with
   version 1.5.1.</i></sub>
   </details>
+- Fixed crashes when you pick another character in Protagonist Swap
 
 ### Languages
 

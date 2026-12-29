@@ -864,6 +864,22 @@ the lead stands in it after a load, it is the look put back. Whether sleepwear i
   until the tile was left and entered again; it is put on anew in place, once, under the copy's own name (with the game's
   name the finished parts stay).
 
+## A character swap mod loads files at once (2026-12-29)
+
+Protagonist Swap and Mandy's ReLove call the game's look loader +5BAFA20 with "wait" set when the player picks another
+character. If a file of the look is not loaded yet, the game waits in +59634C0 -> +1C82B20: a loop over one loading step
+(+9D8EC0 -> +9D9030) until nothing is left. The step takes the one work buffer of the game (record at [+764B400], byte
++0xC = taken; taken at +9D9C10, given back at +5DF6F0). Taken already: `int3` at +9D9C1F, the game ends. The other user
+is +1EB80E0, which takes files out of memory and holds the buffer until its jobs are done.
+
+- Seen four times beside Protagonist Swap 3.1.1 (picks of another character while a shop was open or our dressing after
+  the change ran), never with Protagonist Swap alone (19 picks) or with fitted styles off (23 picks). The character is
+  taken inside the first call to dress, build or put together a look after the pick, so any call of ours or of a game
+  script in that moment starts the wait. Who held the buffer is not known; the log line names it.
+- The loader leaves a step out by itself while files are taken out ([+764B240]+0x16989 = 0).
+- `game/file_load_turn.cpp` (a workaround, the wait is the other mod's) does the same while the buffer is taken: the
+  loop comes back to it. After 5 s the step runs as before.
+
 ## Showing a character at once (Play as rows, 2026-12-28)
 - A hidden ped of a character is there 0.1 to 0.45 s after it is asked for, and its kits, body controls and height are
   complete about 0.1 s later: read then and after 4 s they were the same (developer log "read ... ms after its ped was
