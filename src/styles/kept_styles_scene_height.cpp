@@ -31,8 +31,14 @@ constexpr uint64_t kPhoneTask = 0x7D0DA88AD501AD08ull;     // PED::IS_PED_RUNNIN
 constexpr uint64_t kPhoneActive = 0x7030AF245D52AA90ull;   // MOBILE::_IS_PED_MOBILE_PHONE_ACTIVE(p)
 constexpr uint64_t kInScenario = 0x7F07AEBCA854B5CFull;    // PED::IS_PED_USING_ANY_SCENARIO(p, i32)
 constexpr uint64_t kGameplayCam = 0xB7CB1BED799F158Eull;   // CAMERA::IS_GAMEPLAY_CAM_RENDERING()
+constexpr uint64_t kCutscene = 0x5729033625EDA6F2ull;      // ANIMSCENE::_IS_CUTSCENE_PLAYING()
+constexpr uint64_t kItemTask = 0x0742F4121381B7F0ull;      // TASK::IS_PED_RUNNING_TASK_ITEM_INTERACTION(p, i32)
+constexpr uint64_t kInItem = 0xDEE7A3A2EA5A5AD9ull;        // ENTITY::_IS_ENTITY_IN_ITEM_INTERACTION(e)
+constexpr uint64_t kItemProp = 0x58EB2497FA5FEFF1ull;      // TASK::_GET_ITEM_INTERACTION_PROP_ENTITY(p, i32) -> e
+constexpr uint64_t kInteraction = 0xDFE5F354C7FB0E05ull;   // PLAYER::_GET_LOCAL_PLAYER_INTERACTION_ACTIVE(player)
 constexpr uint64_t kEntityCoords = 0x6C660BB25792A0F9ull;  // ENTITY::GET_ENTITY_COORDS(e, alive) -> vec3
 constexpr uint64_t kLookEveryMs = 100;
+constexpr uint32_t kEveryKind = 31; // as the game's scripts ask
 constexpr float kSameHeight = 0.003f;
 
 // What the game itself plays on the two when they greet: told by its clip. Names only, listed by ViceNet (MIT)
@@ -74,6 +80,8 @@ bool run(const vise::Host& host, uint64_t native, vise::NativeCall& c)
 // is to be read from the log.
 struct Signs {
     bool control = false, phone_task = false, phone_active = false, scenario = false, gameplay_cam = false;
+    bool cutscene = false, item_task = false, in_item = false, item_prop = false, interaction = false;
+    uint32_t kinds = 0; // the bits of the 31 the scripts ask with that say yes when asked alone
     bool operator==(const Signs&) const = default;
 };
 
@@ -93,13 +101,22 @@ bool says_yes(const vise::Host& host, uint64_t native, vise::NativeCall c)
     return run(host, native, c) && c.return_bool();
 }
 
+bool in_anim_scene(const vise::Host& host, EntityHandle ped, uint32_t kinds)
+{
+    vise::NativeCall c = call_on(ped);
+    c.push_u32(kinds);
+    c.push_handle({});
+    return says_yes(host, kInAnimScene, c);
+}
+
 Signs read_signs(const vise::Host& host, EntityHandle player)
 {
     Signs signs;
-    vise::NativeCall index, control;
+    vise::NativeCall index, of_player;
     if (run(host, kPlayerIndex, index)) {
-        control.push_i32(index.return_i32());
-        signs.control = says_yes(host, kPlayerControl, control);
+        of_player.push_i32(index.return_i32());
+        signs.control = says_yes(host, kPlayerControl, of_player);
+        signs.interaction = says_yes(host, kInteraction, of_player);
     }
     vise::NativeCall flagged = call_on(player);
     flagged.push_i32(0); // as the game's scripts ask
@@ -107,6 +124,13 @@ Signs read_signs(const vise::Host& host, EntityHandle player)
     signs.scenario = says_yes(host, kInScenario, flagged);
     signs.phone_active = says_yes(host, kPhoneActive, call_on(player));
     signs.gameplay_cam = says_yes(host, kGameplayCam, {});
+    signs.cutscene = says_yes(host, kCutscene, {});
+    signs.item_task = says_yes(host, kItemTask, flagged);
+    signs.in_item = says_yes(host, kInItem, call_on(player));
+    vise::NativeCall prop = flagged;
+    signs.item_prop = run(host, kItemProp, prop) && prop.return_handle().valid();
+    for (uint32_t bit = 1; bit < kEveryKind; bit <<= 1)
+        signs.kinds |= in_anim_scene(host, player, bit) ? bit : 0;
     return signs;
 }
 
@@ -115,9 +139,10 @@ void say_signs(const vise::Host& host, EntityHandle player, const Signs& signs)
     vise::NativeCall c = call_on(player);
     c.push_bool(false);
     const vise::Vec3 at = run(host, kEntityCoords, c) ? c.return_vec3() : vise::Vec3{};
-    log("scene height: in the scene: control %d, phone task %d, phone active %d, scenario %d, gameplay camera %d, at "
-        "%.2f %.2f %.2f",
-        signs.control, signs.phone_task, signs.phone_active, signs.scenario, signs.gameplay_cam, at.x, at.y, at.z);
+    log("scene height: in the scene: control %d, phone task %d, phone active %d, scenario %d, gameplay camera %d, "
+        "cutscene %d, item task %d, in item %d, item prop %d, interaction %d, kinds %u, at %.2f %.2f %.2f",
+        signs.control, signs.phone_task, signs.phone_active, signs.scenario, signs.gameplay_cam, signs.cutscene,
+        signs.item_task, signs.in_item, signs.item_prop, signs.interaction, signs.kinds, at.x, at.y, at.z);
 }
 
 void begin_scene(const PlayedScene& scene, const PlayAsHeights& heights)
@@ -171,10 +196,7 @@ float greeting_time(const vise::Host& host, EntityHandle ped, bool lucia, int gr
 PlayedScene played_scene(const vise::Host& host, EntityHandle ped, bool lucia)
 {
     PlayedScene seen;
-    vise::NativeCall scene = call_on(ped);
-    scene.push_u32(31); // as the game's scripts ask
-    scene.push_handle({});
-    seen.anim_scene = run(host, kInAnimScene, scene) && scene.return_bool();
+    seen.anim_scene = in_anim_scene(host, ped, kEveryKind);
     vise::NativeCall any = call_on(ped);
     seen.scripted_scene = run(host, kInScriptedScene, any) && any.return_bool();
     for (int i = 0; i < static_cast<int>(std::size(kGreetings)) && seen.greeting < 0; ++i)
