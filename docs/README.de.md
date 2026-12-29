@@ -45,20 +45,29 @@
 **ExtendedShops** bringt Styles in die Shops, die in GTA VI nur NPCs oder die andere Hauptfigur tragen oder die an
 Editionen und Story-Kapitel gebunden sind. Du kaufst sie beim Friseur, im Tattoostudio, im Nagelstudio oder im
 Kleidungsgeschäft, und sie werden mit deinem Spielstand gespeichert. Außerdem kannst du als eine von über 200
-Story-Figuren spielen.
+Story-Figuren oder als fast jeder andere im Spiel spielen.
 
 | Shop | Was der Mod ergänzt |
 |---|---|
 | **Friseur** | Frisuren, Bärte, Haarfarben, Make-up, Brauen und Wimpern der NPCs |
-| **Tattoostudio** | NPC-Tattoos für jede Körperzone, Gang-Tattoos, Piercings, Grillz in mehr Farben |
+| **Tattoostudio** | NPC-Tattoos für jede Körperzone, Gang-Tattoos, Piercings für Gesicht und Körper, Grillz in mehr Farben |
 | **Nagelstudio** | NPC-Nägel für Finger und Zehen |
-| **Kleidungsgeschäfte** | Über 27.700 Teile, die nur NPCs tragen ([welcher Ständer, welcher Laden](https://github.com/iMex6K/ExtendedShops/wiki/NPC-Kleidung-Staender)) |
+| **Kleidungsgeschäfte** | Über 27.700 Teile, die nur NPCs tragen ([welcher Ständer, welcher Laden](https://github.com/iMex6K/ExtendedShops/wiki/NPC-Kleidung-Staender)), dazu die flachen Schuhe und Baseball-Trikots der anderen Figur |
 | **Alle Shops** | Styles aus Magazinen, Kapiteln, Editionen und Packs sind freigeschaltet. Die Styles der anderen Figur stehen in einem eigenen Tab |
 
-**Neu in Version 1.3**
+**Neu in Version 1.3.5**
+
+- **Als fast jeder im Spiel spielen:** Du kannst knapp 2.000 Arten von Leuten suchen und siehst sie in der Liste als
+  Vorschau
+- **Bauchnabel- und Brustpiercings** im Tattoostudio, 15 je Figur
+- **Flache Schuhe und Baseball-Trikots** der anderen Figur, an den Körper angepasst
+- **Kleidung, Haare und Bärte passen besser** an Figuren mit größerem Körper und an Gesichter aus anderen Mods
+- **Funktioniert zusammen mit [Mandy's ReLove](https://github.com/iMex6K/ExtendedShops/wiki/Mit-Mandys-ReLove)**
+
+**Neu seit Version 1.3**
 
 - **NPC-Kleidung** in den Kleidungsgeschäften, an den Ständern ihrer Art
-- **[Play as](https://github.com/iMex6K/ExtendedShops/wiki/Funktionen#play-as):** Spiel als eine von über 200 Story-Figuren oder fast jeder andere im Spiel, mit ihrem Gesicht und Körper, aber deiner Kleidung,
+- **[Play as](https://github.com/iMex6K/ExtendedShops/wiki/Funktionen#play-as):** Spiel als eine von über 200 Story-Figuren, mit ihrem Gesicht und Körper, aber deiner Kleidung,
   deinen Styles, deinem Geld und deinem Spielstand
 - **Ein neues Menü** mit deiner Figur in der Mitte, einer Seite für das Sortiment jedes Shops und Tasten, die du ändern kannst
 - **Shop-Kacheln im 3-x-3-Raster** und Namen wie "Wavy Lob" statt "NPC Hairstyle 17"
@@ -191,13 +200,15 @@ keinen Look, den ein anderer Mod deiner Figur gibt.
   einstellen, dann einmal speichern und laden. Mit **Own body: On** funktionieren die Shops nicht. In älteren Versionen
   öffnet **F5** das Menü, und die Einstellung heißt **Body: Lucia's own** (oder Jason's own).
   [Mehr](https://github.com/iMex6K/ExtendedShops/wiki/Mit-Protagonist-Swap)
+- **Mandy's ReLove:** Mandy trägt die Frisuren, Brauen, Tattoos, Piercings und Kleidung, die du kaufst. Getestet mit
+  Version 1.5.1. [Mehr](https://github.com/iMex6K/ExtendedShops/wiki/Mit-Mandys-ReLove)
 - **Modmee Character Editor:** noch nicht vollständig unterstützt. Modmee kann gekaufte Styles entfernen, wenn es
   seinen eigenen Look anlegt. Dafür ist ein Update von Modmee nötig.
   [Mehr](https://github.com/iMex6K/ExtendedShops/wiki/Mit-Modmee)
 - **Kerosene:** nutzt einen anderen Mod-Loader, du verwendest es also auf eigene Gefahr. Seine Regler unter Body Shape
   haben kaum oder keine Wirkung, solange du Play as nutzt. [Mehr](https://github.com/iMex6K/ExtendedShops/wiki/Mit-Kerosene)
 - **Leonida Outfitters** (früher Wardrobe Studio): NPC-Kleidung ist deaktiviert, solange es geladen ist. [Mehr](https://github.com/iMex6K/ExtendedShops/wiki/Mit-Wardrobe-Studio)
-- **Play as** ist deaktiviert, solange Protagonist Swap oder Modmee geladen ist.
+- **Play as** ist deaktiviert, solange Protagonist Swap, Mandy's ReLove oder Modmee geladen ist.
 - **Ohne weitere Einstellungen:** PandaMart, SkipPlayerSelect, FlyingCars und vi-vignette.
 - **Alle anderen Mods:** [Andere Mods im Wiki](https://github.com/iMex6K/ExtendedShops/wiki/Andere-Mods)
 
@@ -261,7 +272,7 @@ Fehlerberichten](https://github.com/iMex6K/ExtendedShops/wiki/Fehler-melden)
 | **[Einstellungen](https://github.com/iMex6K/ExtendedShops/wiki/Einstellungen)** | Das Menü des Mods Seite für Seite, jeder ini-Schalter, Texte, Dateien, Logs |
 | **[Bilder](https://github.com/iMex6K/ExtendedShops/wiki/Bilder)** | Bilder aus dem Spiel |
 | **[Hilfe&nbsp;bei&nbsp;Problemen](https://github.com/iMex6K/ExtendedShops/wiki/Hilfe-bei-Problemen)** | Menü öffnet sich nicht, Tab ist leer, Style fehlt, Spielstand zurückholen |
-| **[Andere Mods](https://github.com/iMex6K/ExtendedShops/wiki/Andere-Mods)** | Wie sich ExtendedShops mit jedem anderen Mod verhält, und je eine Seite für [Protagonist Swap](https://github.com/iMex6K/ExtendedShops/wiki/Mit-Protagonist-Swap), [Modmee](https://github.com/iMex6K/ExtendedShops/wiki/Mit-Modmee), [Kerosene](https://github.com/iMex6K/ExtendedShops/wiki/Mit-Kerosene) und [Wardrobe Studio](https://github.com/iMex6K/ExtendedShops/wiki/Mit-Wardrobe-Studio) |
+| **[Andere Mods](https://github.com/iMex6K/ExtendedShops/wiki/Andere-Mods)** | Wie sich ExtendedShops mit jedem anderen Mod verhält, und je eine Seite für [Protagonist Swap](https://github.com/iMex6K/ExtendedShops/wiki/Mit-Protagonist-Swap), [Mandy's ReLove](https://github.com/iMex6K/ExtendedShops/wiki/Mit-Mandys-ReLove), [Modmee](https://github.com/iMex6K/ExtendedShops/wiki/Mit-Modmee), [Kerosene](https://github.com/iMex6K/ExtendedShops/wiki/Mit-Kerosene) und [Wardrobe Studio](https://github.com/iMex6K/ExtendedShops/wiki/Mit-Wardrobe-Studio) |
 | **[Styles sortieren](https://github.com/iMex6K/ExtendedShops/wiki/Styles-sortieren-helfen)** | Styles in die richtigen Tabs sortieren, Kopien finden, Sortierung einschicken |
 | **[Mod übersetzen](https://github.com/iMex6K/ExtendedShops/wiki/Mod-uebersetzen)** | Füge dem Menü deine Sprache hinzu, ohne Programmieren |
 | **[Für Modder](https://github.com/iMex6K/ExtendedShops/wiki/Für-Modder)** | Wie es funktioniert, [Modding-Notizen](modding-notes.md) (englisch), [Mod-API](https://github.com/iMex6K/ExtendedShops/wiki/Mod-Schnittstelle), [alle Styles](styles), Bauen |
