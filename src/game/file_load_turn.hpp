@@ -27,22 +27,30 @@ public:
     // then and ends as it would without the mod.
     static constexpr uint64_t kLongestHoldMs = 5000;
 
-    enum class Step : uint8_t { Run, LeaveOutFirst, LeaveOut, RunGivenUp };
-    // `taken`: another thread holds the buffer at `now_ms`. LeaveOutFirst: the first step left out for this hold.
+    static constexpr uint64_t kLongHoldMs = 1000;
+
+    enum class Step : uint8_t { Run, LeaveOutFirst, LeaveOut, LeaveOutLong, RunGivenUp };
+    // `taken`: another thread holds the buffer at `now_ms`. LeaveOutFirst: the first step left out for this hold,
+    // LeaveOutLong: once, when the hold lasts longer than any loading step does.
     Step next(bool taken, uint64_t now_ms)
     {
         if (!taken) {
             m_taken_since.store(0, std::memory_order_relaxed);
+            m_long_told.store(false, std::memory_order_relaxed);
             return Step::Run;
         }
         uint64_t since = 0;
         if (m_taken_since.compare_exchange_strong(since, now_ms, std::memory_order_relaxed))
             return Step::LeaveOutFirst;
-        return now_ms - since > kLongestHoldMs ? Step::RunGivenUp : Step::LeaveOut;
+        if (now_ms - since > kLongestHoldMs)
+            return Step::RunGivenUp;
+        const bool tell = now_ms - since > kLongHoldMs && !m_long_told.exchange(true, std::memory_order_relaxed);
+        return tell ? Step::LeaveOutLong : Step::LeaveOut;
     }
 
 private:
     std::atomic<uint64_t> m_taken_since{0}; // 0: the buffer was free at the last step
+    std::atomic<bool> m_long_told{false};
 };
 
 // The plugin's tick: hooks the loading step once a mod that loads this way is there; costs a flag test after that.

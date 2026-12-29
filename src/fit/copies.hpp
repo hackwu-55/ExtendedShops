@@ -128,8 +128,9 @@ bool copies_take_body_copy_missing();
 bool copies_take_body_copy_waited();
 // The player's clothes drawn for another body, or before their copies were ready, are named anew in `coll` (a copy of
 // the player's look): the game keeps a kit's finished parts from look to look as long as its name stays the same.
-// How many. Game thread.
-size_t copies_ask_clothes_anew(uint32_t coll, int lead_rig, uint64_t ped_lo, uint64_t ped_hi);
+// How many. `keeps_game_name` tells the kits a swap mod looks for by the game's name (fit/clothes_names.hpp). Game thread.
+size_t copies_ask_clothes_anew(uint32_t coll, int lead_rig, uint64_t ped_lo, uint64_t ped_hi,
+                               bool (*keeps_game_name)(uint32_t) = nullptr);
 // The lead of `lead_rig` as themselves wears a piece that is drawn as the game has it though its copy is there by now: one
 // made for the other lead, or a tight top over a breast piercing. Game thread.
 bool copies_lead_wears_unfitted(int lead_rig, uint64_t ped_lo, uint64_t ped_hi);

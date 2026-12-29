@@ -1474,10 +1474,11 @@ Mandy's ReLove geladen ist, weil beide Mods Lucia einen anderen Look geben.
 ExtendedShops wurde mit Mandy's ReLove 1.5.1 auf Larp More Better getestet, mit beiden Werten der Einstellung
 `lucia_body`.
 
-- **Frisur in Kleiderläden:** Mit `lucia_body = own` kann eine gekaufte NPC-Frisur fehlen, nachdem du ein Oberteil
-  gekauft hast. Sie ist wieder da, wenn du den Laden verlässt. Mit der Voreinstellung `lucia_body = theirs` passiert das
-  nicht.
-- **Rouge** aus ExtendedShops hält unter Umständen nicht.
+- **Kleidung wechselt nach einem Kauf:** Mit `lucia_body = own` kann Mandy's ReLove Mandy seine eigene Kleidung
+  anziehen, sobald du den Großteil ihres Make-ups, ihrer Brauen und Nägel ersetzt hast. Zieh deine Kleidung in der
+  Garderobe wieder an.
+- **Rouge und Brauen-Make-up** aus ExtendedShops halten unter Umständen nicht.
+- **Mandys eigener Lippenstift** kann nach einem Besuch beim Friseur verschwinden.
 - **Bevor du Mandy's ReLove entfernst**, folge dessen eigener Anleitung. Seine Spielstände enthalten Mandys Körper, und
   ohne den Mod kann Lucia darin unsichtbar sein.
 

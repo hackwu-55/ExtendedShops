@@ -479,6 +479,13 @@ void note_not_held_now(uint32_t model, uint32_t kit)
         gone.push_back(kit);
 }
 
+std::vector<uint32_t> styles_not_held_now(uint32_t model)
+{
+    std::lock_guard<SafeMutex> g(g_not_held_mutex);
+    const auto it = g_not_held.find(model);
+    return it != g_not_held.end() ? it->second : std::vector<uint32_t>{};
+}
+
 void note_held_again(uint32_t model, uint32_t kit)
 {
     std::lock_guard<SafeMutex> g(g_not_held_mutex);
@@ -612,7 +619,10 @@ void put_worn_styles_into_stored_appearance(EntityHandle ped, uint32_t model, ui
     const std::vector<uint64_t> in_it = stored ? entries_of_look(stored, true) : std::vector<uint64_t>{};
     if (in_it.empty())
         return; // the game's scripts copy the ped then
-    const std::vector<uint32_t> kept = kept_styles_of_model(model);
+    // Without those this save no longer holds: an eyeliner taken off in the shop, drawn once more by the other mod, went
+    // into the stored appearance and was back 16 s later (2026-12-29 04:47:47)
+    std::vector<uint32_t> kept = kept_styles_of_model(model);
+    filter_by_last_check(model, kept);
     // The studio's tied-back hair is the mod's doing: any hairstyle worn takes its place, one of the game's too
     std::vector<uint32_t> stored_hair;
     for (const uint64_t entry : in_it)

@@ -65,6 +65,22 @@ constexpr bool is_base_face_kit(uint32_t k)
     return is_base_brow_kit(k) || is_base_lash_kit(k) || k == kLuciasBrowColours[0] || k == kLuciasBrowColours[1];
 }
 
+// The leads' own face set in a look that has another kit of the same category too: both cannot be drawn. Asked where
+// another mod gave the lead a character with brows and lashes of its own.
+inline std::vector<uint32_t> leads_face_beside_another(const std::vector<uint32_t>& look,
+                                                       uint32_t (*category_of)(uint32_t))
+{
+    std::vector<uint32_t> out;
+    for (const uint32_t kit : look) {
+        const uint32_t category = is_base_face_kit(kit) ? category_of(kit) : 0;
+        if (category && std::any_of(look.begin(), look.end(), [&](uint32_t other) {
+                return !is_base_face_kit(other) && category_of(other) == category;
+            }))
+            out.push_back(kit);
+    }
+    return out;
+}
+
 // The lead's own brows and lashes a look has to get so that neither is missing. `drawn`: the lashes (1) and brows (2)
 // its styles bring. The other lead's own set counts for nothing here, it never stays in the look.
 inline std::vector<uint32_t> own_face_lacking(const std::vector<uint32_t>& look, uint8_t drawn, bool jason)

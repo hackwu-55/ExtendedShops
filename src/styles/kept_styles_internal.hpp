@@ -285,6 +285,7 @@ bool wears(const std::vector<uint32_t>& on, const std::vector<uint32_t>& parts, 
 extern std::atomic<bool> g_grill_previewed;
 extern std::atomic<uint64_t> g_grill_check_since;
 void filter_by_last_check(uint32_t model, std::vector<uint32_t>& kits);
+std::vector<uint32_t> styles_not_held_now(uint32_t model); // what filter_by_last_check leaves out
 // A kept style this save no longer holds (replaced by a purchase or used up): left out of every look from now on, not
 // only after the next check of the inventory.
 void note_not_held_now(uint32_t model, uint32_t kit);
@@ -356,6 +357,10 @@ void hold_garments_of_the_wheel();
 bool put_picked_garments_on(EntityHandle ped, uint32_t model); // every look round; true: a dressing began
 void picked_garments_hand_over(std::vector<uint64_t>& out);
 size_t picked_garments_take_over(const std::vector<uint64_t>& in);
+// True: garments the other mod's look left out are being put on, the tick ends
+bool put_owed_garments_on(EntityHandle ped, uint32_t model);
+void owed_garments_hand_over(std::vector<uint64_t>& out);
+size_t owed_garments_take_over(const std::vector<uint64_t>& in);
 // kept_styles_masks.cpp: the game leaves one of the two off where a look holds a mask that covers the ears and a
 // piercing set or an ear lobe piercing: the one put in first.
 bool is_piercing(uint32_t kit);
@@ -500,6 +505,7 @@ void play_as_note_dressed(EntityHandle ped);
 void play_as_note_companion_dressed(EntityHandle ped);
 // The look `coll` (a copy of the player's) asks for its clothes anew when the body drawn changed or copies came.
 size_t play_as_ask_clothes_anew(uint32_t model, uint32_t coll);
+bool wears_another_mods_face(EntityHandle ped, uint32_t model);
 // The other lead standing by draws the character it plays as; false while that character's kits are not loaded yet.
 bool play_as_ready_for_companion(uint32_t model);
 size_t play_as_ask_companion_anew(uint32_t model, EntityHandle ped, uint32_t coll);

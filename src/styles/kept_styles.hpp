@@ -275,6 +275,9 @@ void on_ped_dressed(uint64_t ped_lo, uint64_t ped_hi, const char* other_mod);
 // A native that puts a look on a ped (or takes kits off one) ran: when its arguments name the player and the mod is
 // not dressing, the event is noted for the "why did the bought styles leave the look" line
 // (kept_styles_look_loss.cpp). `by`: another mod's file name, null for the game. Any thread, no game calls.
+// Booked as worn and not on the lead, another mod's look left them out (kept_styles_picked_garments.cpp). Any thread.
+void note_garments_owed(const std::vector<uint32_t>& kits);
+bool is_players_ped(uint64_t lo, uint64_t hi); // a native's two cells of a ped handle
 void on_player_look_call(const char* native, const uint64_t* args, int count, const char* by);
 // Another mod is about to put look `collection` on a ped (MISC::_FORCE_APPLY_OUTFIT_..., `args` as the native got
 // them, `by` its file name): when that is the player, the bought styles it leaves out go into its look where it left
