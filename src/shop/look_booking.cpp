@@ -145,6 +145,38 @@ size_t leave_stand_in_hair_out(BookingPlan& plan, const std::vector<uint32_t>& l
     return look_hair.size();
 }
 
+MissingMakeupKits makeup_kits_left_out(const std::vector<uint32_t>& look, const std::vector<GameItemKits>& items,
+                                       bool (*is_makeup)(uint32_t item), bool (*is_style)(uint32_t kit),
+                                       bool (*is_own_kit_of)(uint32_t kit, uint32_t game_kit))
+{
+    for (const GameItemKits& item : items) {
+        if (!is_makeup(item.item))
+            continue;
+        MissingMakeupKits missing;
+        for (const uint32_t kit : item.kits) {
+            const auto shown = std::find_if(look.begin(), look.end(),
+                                            [&](uint32_t on) { return on == kit || is_own_kit_of(on, kit); });
+            if (shown == look.end())
+                missing.kits.push_back(kit);
+            else if (!is_style(kit)) {
+                missing.item = item.item;
+                missing.like = static_cast<size_t>(shown - look.begin());
+            }
+        }
+        if (missing.item && !missing.kits.empty())
+            return missing;
+    }
+    return {};
+}
+
+void leave_swapped_face_out(BookingPlan& plan, const std::vector<uint32_t>& look, const std::vector<uint32_t>& bought,
+                            bool (*is_style)(uint32_t kit))
+{
+    std::copy_if(look.begin(), look.end(), std::back_inserter(plan.no_items), [&](uint32_t kit) {
+        return is_style(kit) && std::find(bought.begin(), bought.end(), kit) == bought.end();
+    });
+}
+
 ClothesOnTheWay clothes_on_the_way(const std::vector<uint32_t>& look, const std::vector<Garment>& asked,
                                    const std::vector<uint32_t>& owned, bool (*is_garment)(uint32_t kit))
 {

@@ -13,8 +13,11 @@
 #include "game/hook_code.hpp"
 #include "game/log.hpp"
 #include "game/played_body.hpp"
+#include "shop/game_look_items.hpp"
 #include "shop/look_booking.hpp"
+#include "shop/look_layers.hpp"
 #include "shop/npc_garments.hpp"
+#include "shop/style_copies.hpp"
 #include "styles/kept_styles.hpp"
 #include <windows.h>
 
@@ -220,6 +223,59 @@ void tell_renamed(const std::vector<uint32_t>& kits, const std::vector<RenamedKi
     log_info(LogArea::Shop, text);
 }
 
+// Puts a kit worn `way` behind the look's. False: it is not in the store, or the look is full.
+bool put_in(size_t& count, uint32_t kit, uint32_t way)
+{
+    const auto kit_record = reinterpret_cast<uintptr_t (*)(uint32_t, uint32_t)>(g_base + kKitLookupRva);
+    const uintptr_t record = kit_record(0, kit);
+    if (!record || count >= kMostKits)
+        return false;
+    WornState& state = t_look.states[count];
+    state = {};
+    state.way = way;
+    t_look.entries[count] = {};
+    t_look.entries[count].kit = record;
+    t_look.entries[count++].state = reinterpret_cast<uintptr_t>(&state);
+    return true;
+}
+
+bool is_makeup_or_brow_style(uint32_t kit)
+{
+    AppearanceItem a{};
+    return describe_style(kit, a) && look_layer_of(a).group == StyleGroup::Makeup;
+}
+
+bool is_style_too(uint32_t kit)
+{
+    static const std::vector<uint32_t> in_game_items = npc_styles_in_game_items();
+    AppearanceItem a{};
+    return describe_style(kit, a) || std::find(in_game_items.begin(), in_game_items.end(), kit) != in_game_items.end();
+}
+
+// The kits of the lead's game make-up another mod's character took the place of go into the look read
+// (makeup_kits_left_out), and into `kits`, its names. True: some did.
+bool put_makeup_left_out_in(size_t& count, std::vector<uint32_t>& kits, const OwnedItems& owned)
+{
+    const MissingMakeupKits missing =
+        makeup_kits_left_out(kits, owned.with_several_kits, &is_game_makeup, &is_style_too, &copies_is_own_kit_of);
+    if (!missing.item)
+        return false;
+    const auto way = value_at<uint32_t>(t_look.entries[missing.like].state + offsetof(WornState, way));
+    std::vector<uint32_t> in;
+    for (const uint32_t kit : missing.kits)
+        if (put_in(count, kit, way)) {
+            kits.push_back(kit);
+            in.push_back(kit);
+        }
+    static std::atomic<int> lines{0};
+    if (!in.empty() && lines.fetch_add(1, std::memory_order_relaxed) < 20)
+        log_text<LogArea::Shop>(
+            "a look is booked in which another mod's character has taken the place of a part of the "
+            "make-up" +
+            kits_text({missing.item}) + ": booked with" + kits_text(in));
+    return !in.empty();
+}
+
 // The clothes a swap mod's look brings a moment later go into the look read (clothes_on_the_way). Answers the number of
 // its kits, `count` when nothing is on the way.
 size_t put_clothes_on_the_way_in(size_t count, const std::vector<uint32_t>& kits, const std::vector<uint32_t>& owned)
@@ -233,20 +289,10 @@ size_t put_clothes_on_the_way_in(size_t count, const std::vector<uint32_t>& kits
             kit = game_kit;
     const ClothesOnTheWay clothes = clothes_on_the_way(
         names, asked, owned, [](uint32_t kit) { return is_game_garment(kit) || is_npc_garment(kit); });
-    const auto kit_record = reinterpret_cast<uintptr_t (*)(uint32_t, uint32_t)>(g_base + kKitLookupRva);
     std::vector<uint32_t> in;
-    for (const Garment& garment : clothes.worn) {
-        const uintptr_t record = kit_record(0, garment.kit);
-        if (!record || count >= kMostKits)
-            continue;
-        WornState& state = t_look.states[count];
-        state = {};
-        state.way = garment.way;
-        t_look.entries[count] = {};
-        t_look.entries[count].kit = record;
-        t_look.entries[count++].state = reinterpret_cast<uintptr_t>(&state);
-        in.push_back(garment.kit);
-    }
+    for (const Garment& garment : clothes.worn)
+        if (put_in(count, garment.kit, garment.way))
+            in.push_back(garment.kit);
     if (in.empty())
         return count;
     std::vector<uint32_t> out;
@@ -296,15 +342,38 @@ void add_bought_styles(const std::vector<uint32_t>& look, std::vector<uint32_t>&
     }
 }
 
-// `kits`: the look's, `owned`: the inventory's with the bought styles the look draws.
-void keep_bought_hair_through_a_load(BookingPlan& plan, std::vector<uint32_t> kits, const std::vector<uint32_t>& owned)
+// The look's kits, own ones under the names the booking reads
+std::vector<uint32_t> names_booked(const BookingPlan& plan, std::vector<uint32_t> kits)
 {
     for (const RenamedKit& r : plan.renamed)
         kits[r.index] = r.kit;
+    return kits;
+}
+
+std::vector<uint32_t> bought_by_both_leads()
+{
     std::vector<uint32_t> bought = kept_styles_of_model(kLuciaModel);
     const std::vector<uint32_t> jasons = kept_styles_of_model(kJasonModel);
     bought.insert(bought.end(), jasons.begin(), jasons.end());
-    const std::vector<uint32_t> look_hair = hair_among(kits), owned_hair = hair_among(owned);
+    return bought;
+}
+
+// Beside a swap mod: what a shop only showed, or that mod's own look put on over a tile, is none of the lead's.
+void leave_looks_of_the_shop_out(BookingPlan& plan, const std::vector<uint32_t>& kits,
+                                 const std::vector<uint32_t>& owned)
+{
+    const std::vector<uint32_t> shown = styles_only_shown_in_shop();
+    if (const size_t left_out = leave_only_shown_styles_out(plan, kits, owned, shown))
+        log_text<LogArea::Shop>("a look is booked with " + std::to_string(left_out) +
+                                " styles the shop only showed: not booked");
+}
+
+// `kits`: the look's, `owned`: the inventory's with the bought styles the look draws.
+void keep_bought_hair_through_a_load(BookingPlan& plan, const std::vector<uint32_t>& kits,
+                                     const std::vector<uint32_t>& owned)
+{
+    const std::vector<uint32_t> bought = bought_by_both_leads();
+    const std::vector<uint32_t> look_hair = hair_among(names_booked(plan, kits)), owned_hair = hair_among(owned);
     if (leave_stand_in_hair_out(plan, look_hair, owned_hair, bought))
         log_text<LogArea::Shop>("load: a look is booked with the hair" + kits_text(look_hair) +
                                 " in place of the bought hairstyle" + kits_text(owned_hair) + ": not booked");
@@ -360,18 +429,21 @@ void* look_to_book(uint32_t index)
         tell_hair_booked(index, kits, owned.kits);
         tell_marks_booked(index, kits, owned.with_several_kits);
     }
+    const bool swap_mod = other_mod_loaded(OtherMod::ProtagonistSwap) || other_mod_loaded(OtherMod::MandysReLove);
+    size_t filled = count;
+    const bool makeup_filled = swap_mod && put_makeup_left_out_in(filled, kits, owned);
     BookingPlan plan = plan_look_booking(kits, owned.with_several_kits, owned.kits, &copies_is_own_kit_of);
+    if (makeup_filled)
+        leave_swapped_face_out(plan, kits, bought_by_both_leads(), &is_makeup_or_brow_style);
     if (const size_t left_out = leave_removed_styles_out(plan, kits, styles_removed_in_shop()))
         log_text<LogArea::Shop>("a look is booked that still draws " + std::to_string(left_out) +
                                 " styles the shop's remove took off: not booked");
-    if (other_mod_loaded(OtherMod::ProtagonistSwap) || other_mod_loaded(OtherMod::MandysReLove))
-        if (const size_t left_out = leave_only_shown_styles_out(plan, kits, owned.kits, styles_only_shown_in_shop()))
-            log_text<LogArea::Shop>("a look is booked with " + std::to_string(left_out) +
-                                    " styles the shop only showed: not booked");
+    if (swap_mod)
+        leave_looks_of_the_shop_out(plan, kits, owned.kits);
     if (a_load_dresses())
         keep_bought_hair_through_a_load(plan, kits, owned.kits);
     t_no_items = plan.no_items;
-    const size_t with_clothes = put_clothes_on_the_way_in(count, kits, owned.kits);
+    const size_t with_clothes = put_clothes_on_the_way_in(filled, kits, owned.kits);
     if (plan.renamed.empty() && with_clothes == count)
         return reinterpret_cast<void*>(look);
     if (!plan.renamed.empty())

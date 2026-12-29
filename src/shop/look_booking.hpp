@@ -82,6 +82,24 @@ size_t leave_only_shown_styles_out(BookingPlan& plan, const std::vector<uint32_t
 size_t leave_stand_in_hair_out(BookingPlan& plan, const std::vector<uint32_t>& look_hair,
                                const std::vector<uint32_t>& owned_hair, const std::vector<uint32_t>& bought);
 
+// Workaround, the cause is in the other mod: Mandy's ReLove puts its character's brows and lashes in place of those of a
+// game make-up. The look then never shows the make-up in full: the game takes the worn mark away, books the kits left as
+// styles of their own, and the save drops the colours, which are none (D7286217, 2026-12-29 20:46:23 to 20:49:43). So the
+// booking reads the kits missing as well, once the look shows one that only the make-up brings: `is_style` tells the
+// kits that are NPC styles too. It can go once that mod keeps the kits of a make-up.
+struct MissingMakeupKits {
+    uint32_t item = 0;          // 0: none
+    size_t like = 0;            // place in the look of the kit that shows it
+    std::vector<uint32_t> kits; // of the make-up, not in the look
+};
+MissingMakeupKits makeup_kits_left_out(const std::vector<uint32_t>& look, const std::vector<GameItemKits>& items,
+                                       bool (*is_makeup)(uint32_t item), bool (*is_style)(uint32_t kit),
+                                       bool (*is_own_kit_of)(uint32_t kit, uint32_t game_kit));
+// The brows and make-up of the other mod's character in such a look are no items either: they share the make-up's place
+// in the inventory and would take its mark. Those in `bought` stay.
+void leave_swapped_face_out(BookingPlan& plan, const std::vector<uint32_t>& look, const std::vector<uint32_t>& bought,
+                            bool (*is_style)(uint32_t kit));
+
 // Workaround, the cause is in the other mod: Mandy's ReLove and Protagonist Swap put a look of their own in place of the
 // one the game asks for. Its files are not loaded, so it goes on a moment later, but the game's scripts book the lead's
 // clothes 10 ms after the dressing. They read the look worn before: the top just bought lost its mark, the old one kept
