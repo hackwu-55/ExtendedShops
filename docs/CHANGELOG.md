@@ -11,7 +11,10 @@ entry of their own: what they change waits under [Unreleased] for the next relea
 
 ### Highlights
 
-- Play as almost anyone in the game: close to 2,000 kinds of people, with a preview in the list
+- Play as is no longer limited to about 200 story characters: passers-by, staff and gang members are new, close to
+  2,000 kinds of people
+- New preview in the Play as list: you see a character before you select it
+- Hugs, beds and mirrors fit when you play as someone taller or shorter
 - Belly button and nipple piercings in the tattoo studio
 - Jason and Lucia can wear each other's flat shoes and baseball jerseys
 - Clothes, hair and beards fit better on characters with a bigger body and on faces of other mods
@@ -53,17 +56,18 @@ Restart needed: yes
 
 ### Play as
 
-- <details><summary>You can search for almost any person in the game and play as them, close to 2,000 kinds</summary>
-  <sub><i>Page Play as: type two letters of a name or a model name, or pick a group such as "Gangs" in the row "Show".
-  Passers-by and staff have many faces: select the same row again to become someone else. Your save keeps the exact
-  person. With "Only characters you have met" on, only story characters appear.</i></sub>
+- <details><summary>New to play as: passers-by, staff, gang members and other people, close to 2,000 kinds</summary>
+  <sub><i>Until now there were only the story characters, a little over 200. Page Play as: type two letters of a name
+  or a model name, or pick a group such as "Gangs" in the row "Show". Passers-by and staff have many faces: select the
+  same row again to become someone else. Your save keeps the exact person. With "Only characters you have met" on,
+  only story characters appear.</i></sub>
   </details>
-- <details><summary>You see every character at once while you move through the list, with your clothes and your hair</summary>
-  <sub><i>Page Play as: Jason or Lucia shows the character of the selected row, and only selecting it makes you play as
-  them. Leave the row or close the menu and you are back to who you were. Not over the pause menu, where the game
-  stands still.</i></sub>
+- <details><summary>New preview: you see a character while you move through the list, with your clothes and your hair</summary>
+  <sub><i>Until now you had to select a character to see it. Page Play as: Jason or Lucia shows the
+  character of the selected row, and only selecting it makes you play as them. Leave the row or close the
+  menu and you are back to who you were. Not over the pause menu, where the game stands still.</i></sub>
   </details>
-- You stand, walk and run the way the character you play as does
+- You now stand, walk and run the way the character you play as does, no longer like Jason or Lucia
 - <details><summary>Hugs, beds and mirrors fit when you play as someone taller or shorter</summary>
   <sub><i>These scenes are made for the height of Jason and Lucia. While one plays you have their usual height, afterwards
   it changes back while you walk. Setting "Usual height in scenes" on the page Play as.</i></sub>

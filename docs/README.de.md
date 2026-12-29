@@ -57,8 +57,9 @@ Story-Figuren oder als fast jeder andere im Spiel spielen.
 
 **Neu in Version 1.3.5**
 
-- **Als fast jeder im Spiel spielen:** Du kannst knapp 2.000 Arten von Leuten suchen und siehst sie in der Liste als
-  Vorschau
+- **Mehr Leute für Play as:** Passanten, Personal und Gangmitglieder, knapp 2.000 Arten, nicht mehr nur die Figuren der
+  Story
+- **Play as zeigt eine Vorschau**, während du durch die Liste gehst, und du gehst und rennst wie die Figur
 - **Bauchnabel- und Brustpiercings** im Tattoostudio, 15 je Figur
 - **Flache Schuhe und Baseball-Trikots** der anderen Figur, an den Körper angepasst
 - **Kleidung, Haare und Bärte passen besser** an Figuren mit größerem Körper und an Gesichter aus anderen Mods

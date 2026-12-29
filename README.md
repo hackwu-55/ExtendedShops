@@ -56,7 +56,8 @@ saved with your game. You can also play as one of over 200 story characters or a
 
 **New in version 1.3.5**
 
-- **Play as almost anyone in the game:** search close to 2,000 kinds of people, with a preview in the list
+- **More people to play as:** passers-by, staff and gang members, close to 2,000 kinds, not only the story characters
+- **Play as shows a preview** while you move through the list, and you walk and run the way the character does
 - **Belly button and nipple piercings** in the tattoo studio, 15 for each character
 - **Flat shoes and baseball jerseys** of the other character, fitted to the body
 - **Better fit** of clothes, hair and beards on characters with a bigger body and on faces of other mods
