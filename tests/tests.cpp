@@ -19,6 +19,7 @@
 #include "fit/kit_part_models.hpp"
 #include "fit/kit_property.hpp"
 #include "fit/body_piercings.hpp"
+#include "fit/single_piercings.hpp"
 #include "fit/tied_state.hpp"
 #include "fit/tight_shirt_sleeves.hpp"
 #include "fit/collar_zones.hpp"
@@ -1115,6 +1116,19 @@ void a_body_piercing_is_one_way_of_the_games_kit()
     CHECK(body_piercing_record(0, kSecondNavel, look_up_piercing) == nullptr);
     g_piercing_store = nullptr;
     CHECK(body_piercing_record(0, kSecondNavel, look_up_piercing) == nullptr);
+}
+
+// The pieces a worn set hides count for every part on its layer: a single lip piercing is not on it any more
+void a_single_piercing_is_not_on_the_sets_layer()
+{
+    uint8_t part[184] = {};
+    PiercingStore::put(part + 0x40, 0x8FF4334Du);
+    PiercingStore::put(part + 0x44, 7u);
+    CHECK(take_off_sets_layer(part));
+    CHECK(at_offset<uint32_t>(part, 0x40) == 0x4B46CDA3u && at_offset<uint32_t>(part, 0x44) == 7);
+    CHECK(!take_off_sets_layer(part));   // once
+    PiercingStore::put(part + 0x40, 0u); // a kit that takes the layer from the one it is made from
+    CHECK(!take_off_sets_layer(part));
 }
 
 // Under clothes a breast piercing stands on the ped under another name. Taking a kit off a ped asks the kit store for it
@@ -5848,6 +5862,7 @@ int main()
     a_hairstyle_has_its_own_tied_state();
     other_leads_garments_hang_at_the_right_racks();
     a_body_piercing_is_one_way_of_the_games_kit();
+    a_single_piercing_is_not_on_the_sets_layer();
     a_breast_piercing_under_clothes_keeps_its_model_and_hides_every_piece();
     a_navel_and_a_breast_piercing_have_a_category_and_a_layer_of_their_own();
     body_piercings_are_styles_with_an_outfit_to_load();

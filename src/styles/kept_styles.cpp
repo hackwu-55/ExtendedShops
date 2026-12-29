@@ -24,6 +24,7 @@
 #include "fit/copies.hpp"
 #include "fit/face_sets.hpp"
 #include "fit/kit_templates.hpp"
+#include "fit/single_piercings.hpp"
 #include "shop/npc_garments.hpp"
 #include "shop/saved_outfits.hpp"
 #include "shop/style_copies.hpp"
@@ -986,6 +987,8 @@ void kept_styles_tick(const vise::Host& host, double dt)
     copies_tick();
     tick_step("kit templates");
     make_template_kits_wearable();
+    tick_step("single piercings");
+    keep_single_piercings_apart();
     watch_worn_style_tile(current_player_ped());
     if (g_since_watch < 0.5)
         return;

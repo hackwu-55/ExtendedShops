@@ -220,6 +220,13 @@ written as `<model base>__<hash>.strands` when a known part of that model covers
   while a face set that leaves those (`08CD164A`) was worn. So the breast designs are on `036191EA`, one of the 64 layers of
   `kit_settings.zmt` that no part of the game has or hides (counted over all kit files). Beside each layer the file
   lists the kit categories on it (`8FF4334D`: `1B2AE76C`, `BC768C55`: `800930D2`).
+- The same between a set and the single piercings, which have the sets' layer too (2026-12-29). An NPC wears a set in a way that
+  hides most of its pieces: Vicki's `222A479C` shows only ear rings and hides piece 31 in most of its ways. Nearly all nose
+  piercings and the lip piercing `B2327D3B` are zone 31, so a lip piercing bought as Protagonist Swap's Vicki was never drawn, in
+  its fitted copy, drawn out to a 13 mm pin or as the game holds it. Lucia wears the same set in the plain way, which leaves 31, and shows
+  both. Zones of the single models: nose 31 (`nosehoop_fr1_004` 0), lip 31, 36 and 0, upper ear 0, 2 and 12, lobe 1 and 11, brow 21,
+  26 and 27. `fit/single_piercings.cpp` puts those of nose, lip and the upper ear ones of zone 2 and 12 on layer `4B46CDA3`, which
+  no part has or hides. Headgear hides 0, 1, 10, 11, 20, 25, 26, 27, 30 and 35 of the sets' layer, so the others stay on it.
 - A tattoo studio fills a tile's look from the tile's own look and a copy of the lead that lasts the whole visit (look trail
   2026-12-28, dev.4386). The mod's kept styles were in that copy, and the fill takes both body piercings of a place (`E57D682A`
   and the worn `E57D6829`); the ped then shows the worn one on every tile. So a piercing or grill leaves the copy once a tile's

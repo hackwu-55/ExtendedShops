@@ -77,6 +77,7 @@ entry of their own: what they change waits under [Unreleased] for the next relea
   version 1.5.1.</i></sub>
   </details>
 - Fixed crashes when you pick another character in Protagonist Swap
+- Fixed nose, lip and upper ear piercings staying invisible on characters of a swap mod who bring their own piercings
 
 ### Languages
 
