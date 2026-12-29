@@ -337,6 +337,19 @@ written as `<model base>__<hash>.strands` when a known part of that model covers
   brought back the tied-back hair the studio had stored (Mandy's ReLove, 2026-12-28 08:35 and 08:45). Then the mod puts
   only its worn styles into the stored outfit (`styles/stored_appearance.hpp`), and the bought clothes into the stored
   outfit of clothes: a necklace bought later brought the top worn before back (2026-12-28 18:02:29).
+  The look a dressing asks for is not always on the ped when that booking comes: beside Mandy's ReLove the mod answers with
+  a new look of its own at a purchase and waits for its files, while the script books 10 ms later. The top just bought was
+  booked as not worn and the one before as worn (2026-12-29 03:40:34 and 03:42:56; with the files there already it went
+  right). Workaround, as that mod cannot be made to wait: a booking within 300 ms of such a dressing reads the owned
+  garments from the look asked for (`clothes_on_the_way`). It can go once the mod dresses before it answers.
+  With Mandy's own look on, that mod puts the looks of the shop's preview ped on the player too, and they are booked:
+  each make-up only looked at was owned from then on, so its tile could not be bought, and an eyeliner just taken off
+  was back 1.1 s after the shop closed (2026-12-29 03:22:19). `leave_only_shown_styles_out` keeps those out.
+  `STYL-W01` beside that mod says it answered a dressing before its own look was loaded; the next try 1.5 s later takes.
+  `_REMOVE_OUTFIT_COLLECTION_ITEM` always answers 1, also for a kit that is not in the look (1093 of 1093 calls,
+  2026-12-29): whether one was there has to be read from the look first (`kits_in_look`). Into its shop looks the game
+  copies what the ped wears by its own name, so beside a swap mod's face our fitted copies come in as pieces of their
+  own; `style_named_as_the_games` puts the game's kit in their place.
   Mandy's ReLove takes an outfit as its character's only while two thirds of her pieces are in it (26 of 39), known by
   the kits' names. Under the names of the mod's fitted copies four of them were missing, so it put her whole default
   look over the tile (after a cold start, 2026-12-28 17:11:48). Beside another mod's face the copy of the appearance

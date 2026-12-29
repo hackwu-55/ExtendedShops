@@ -363,6 +363,18 @@ std::vector<uint32_t> unbought_npc_previews(uint32_t model, bool shop_still_show
 }
 } // namespace
 
+std::vector<uint32_t> styles_only_shown_in_shop()
+{
+    std::vector<uint32_t> out;
+    const uint64_t now = GetTickCount64();
+    std::lock_guard<SafeMutex> g(g_preview_mutex);
+    for (const auto& [kit, at] : g_previewed_ms)
+        if (now - at <= kVisitMs && is_virtual_item(kit) && !is_reset_item(kit) && !is_base_face_kit(kit) &&
+            !is_bought_look_style(kit))
+            out.push_back(kit);
+    return out;
+}
+
 namespace kept_styles_parts {
 
 // 0.32.374 (2026-12-14: an NPC make-up looked at in the barber's list stayed on without a purchase, back in the

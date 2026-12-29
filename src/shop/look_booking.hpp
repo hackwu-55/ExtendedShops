@@ -67,11 +67,40 @@ std::vector<uint32_t> bought_styles_drawn(const std::vector<uint32_t>& look, con
 size_t leave_removed_styles_out(BookingPlan& plan, const std::vector<uint32_t>& look,
                                 const std::vector<uint32_t>& removed);
 
+// Workaround, the cause is in the other mod: with her own look on, Mandy's ReLove puts each look of the shop's preview ped
+// on the player too, and the game books it. Each NPC style only looked at went into the inventory that way: owned, so it
+// could not be bought, and one just taken off came back as the shop closed (2026-12-29, 5 make-ups). A purchase puts its
+// item in before the look is booked. So a style of `shown` (by the shop, not bought) the inventory lacks is no item for
+// that booking. It can go once that mod tells the two peds apart. Answers how many were left out.
+size_t leave_only_shown_styles_out(BookingPlan& plan, const std::vector<uint32_t>& look,
+                                   const std::vector<uint32_t>& owned, const std::vector<uint32_t>& shown);
+
 // While a save loads, a bought hairstyle whose kit is not in the store yet is missing from the look, and another mod's
 // character (Mandy's ReLove, 2026-12-28) gets that character's hair in its place. Booked, it would take the bought one
 // out of the inventory, which holds one hairstyle. So it is no item for that booking. `look_hair` and `owned_hair`: the
 // hairstyles the look draws, under the game's names, and those the inventory holds. Answers how many were left out.
 size_t leave_stand_in_hair_out(BookingPlan& plan, const std::vector<uint32_t>& look_hair,
                                const std::vector<uint32_t>& owned_hair, const std::vector<uint32_t>& bought);
+
+// Workaround, the cause is in the other mod: Mandy's ReLove and Protagonist Swap put a look of their own in place of the
+// one the game asks for. Its files are not loaded, so it goes on a moment later, but the game's scripts book the lead's
+// clothes 10 ms after the dressing. They read the look worn before: the top just bought lost its mark, the old one kept
+// it and was worn again after the next load (2026-12-29, two of four tops). So that booking reads the clothes the
+// scripts asked for. It can go once those mods load their look before they answer the dressing.
+struct Garment {
+    uint32_t kit = 0;
+    uint32_t way = 0; // of wearing it
+};
+struct ClothesOnTheWay {
+    std::vector<size_t> not_worn; // places in the look: garments the dressing takes off
+    std::vector<Garment> worn;    // what it puts on
+};
+// `look`: the look read, under the game's names; `asked`: the garments of the dressing; `owned`: the inventory's kits.
+// Empty when every garment asked for is there.
+ClothesOnTheWay clothes_on_the_way(const std::vector<uint32_t>& look, const std::vector<Garment>& asked,
+                                   const std::vector<uint32_t>& owned, bool (*is_garment)(uint32_t kit));
+// The scripts dress a lead beside such a mod: the garments of that look. The booking right after it asks for them.
+void note_clothes_asked_for(std::vector<Garment> garments);
+std::vector<Garment> clothes_asked_for_just_now();
 
 } // namespace extshops

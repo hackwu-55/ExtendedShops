@@ -10,6 +10,7 @@
 #include "styles/worn_answer.hpp"
 #include "styles/kept_styles_internal.hpp"
 #include "game/language.hpp"
+#include "game/other_mods.hpp"
 
 #include "fit/body_fit.hpp"
 #include "fit/convert.hpp"
@@ -1006,6 +1007,32 @@ void keep_own_face_with_game_makeup(uint32_t coll, uint32_t kit, FilledCollectio
                        : "brows",
             in);
 }
+
+// The game copies what the lead wears into its looks piece by piece, beside a swap mod's character under the names of the
+// mod's own fitted copies. The copy of the bought hairstyle counted as a hairstyle a tile brings and threw the bought
+// one out, itself with it: the barber stored the look without hair, the next clothes were put on over that look, and the
+// inventory lost the hairstyle (2026-12-29 03:32:44 and 03:33:40). So a style goes in as the game's kit.
+uint32_t style_named_as_the_games(uint32_t coll, uint32_t kit)
+{
+    const uint32_t style = copies_game_kit_of(kit);
+    if (!style || !is_virtual_item(style))
+        return kit;
+    const bool was = g_dressing.exchange(true);
+    remove_collection_item(coll, style); // under each of its names
+    const bool in = insert_kit(coll, style);
+    g_dressing = was;
+    return in ? style : kit;
+}
+
+// The kits of `kits` that are in the look. The game's remove answers yes for a kit that is not there, too.
+std::vector<uint32_t> kits_in_look(uint32_t coll, std::span<const uint32_t> kits)
+{
+    std::vector<uint32_t> in;
+    for (const uint64_t entry : entries_of_look(coll, true))
+        if (const uint32_t kit = kit_of_entry(entry); std::find(kits.begin(), kits.end(), kit) != kits.end())
+            in.push_back(kit);
+    return in;
+}
 } // namespace
 
 void on_preview_collection(uint32_t coll, uint32_t kit)
@@ -1050,6 +1077,7 @@ void on_preview_collection(uint32_t coll, uint32_t kit)
                 coll, kit);
         return;
     }
+    kit = style_named_as_the_games(coll, kit);
     constexpr int kOthersOfAWholeLook = 3;
     std::lock_guard<SafeMutex> fg(g_filled_mutex);
     if (g_filled.size() > kFilledLooksKept && !g_filled.count(coll))
@@ -1307,7 +1335,9 @@ void on_preview_collection(uint32_t coll, uint32_t kit)
     if (look_face) {
         g_dressing = true;
         size_t out = 0;
-        for (uint32_t b : kBaseFaceKits) {
+        // Only those that are there: put back into a whole look, the brows and lashes of both leads went into the look
+        // the barber stored (2026-12-29 03:32:44).
+        for (uint32_t b : kits_in_look(coll, kBaseFaceKits)) {
             if (!(((look_face & 1) && is_base_lash_kit(b)) || ((look_face & 2) && is_base_brow_kit(b))))
                 continue;
             if (remove_collection_item(coll, b)) {
@@ -2112,12 +2142,29 @@ void put_bought_hair_in(uint32_t coll)
 
 } // namespace
 
+namespace {
+// Beside a mod that puts looks of its own on a moment later (clothes_on_the_way)
+void note_clothes_of_look(uint32_t coll)
+{
+    if (!other_mod_loaded(OtherMod::ProtagonistSwap) && !other_mod_loaded(OtherMod::MandysReLove))
+        return;
+    std::vector<Garment> garments;
+    for (const uint64_t entry : entries_of_look(coll))
+        if (const uint32_t kit = kit_of_entry(entry); is_game_garment(kit) || is_npc_garment(kit))
+            garments.push_back({kit, static_cast<uint32_t>(entry >> 32)});
+    note_clothes_asked_for(std::move(garments));
+}
+} // namespace
+
 void before_player_dressed(uint64_t ped_lo, uint64_t ped_hi, uint32_t coll)
 {
     // the lead the purchase was for: the player, or the one standing by whom the shop served
     const uint32_t model = lead_model_of_ped({ped_lo, ped_hi});
-    if (is_lead_model(model))
+    if (is_lead_model(model)) {
         hide_kits_of_worn_game_items(model);
+        if (EntityHandle{ped_lo, ped_hi} != shop_ped()) // its previews are not booked
+            note_clothes_of_look(coll);
+    }
     if (!model || model != g_record_model.load(std::memory_order_relaxed))
         return;
     uint32_t in = 0;

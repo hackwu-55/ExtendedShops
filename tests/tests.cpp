@@ -2562,6 +2562,35 @@ void the_kits_of_a_worn_makeup_are_not_booked_from_a_look()
     CHECK(std::none_of(all.begin(), all.end(), extshops::is_base_face_kit)); // the leads' own brows are theirs
 }
 
+// Mandy's ReLove, 2026-12-29 03:22:19: an eyeliner taken off came back with a look of the shop's preview ped
+void styles_only_looked_at_are_not_booked()
+{
+    constexpr uint32_t kLookedAt = 5, kBought = 6, kOther = 7;
+    extshops::BookingPlan plan;
+    CHECK(extshops::leave_only_shown_styles_out(plan, {kLookedAt, kBought, kOther}, {kBought}, {kLookedAt, kBought}) ==
+          1);
+    CHECK(plan.no_items == std::vector<uint32_t>{kLookedAt});
+    CHECK(extshops::leave_only_shown_styles_out(plan, {kBought, kOther}, {kBought}, {kLookedAt, kBought}) == 0);
+}
+
+// Mandy's ReLove, 2026-12-29 03:40:34: the top just bought was booked while the ped still wore the one before
+void clothes_another_mod_brings_later_are_booked_as_asked_for()
+{
+    constexpr uint32_t kHair = 1, kOldTop = 20, kNewTop = 21, kJeans = 22, kShoes = 23, kWay = 0x44E21C90u;
+    const auto is_garment = [](uint32_t kit) { return kit >= 20; };
+    const std::vector<uint32_t> owned = {kHair, kOldTop, kNewTop, kJeans};
+    const std::vector<extshops::Garment> asked = {{kJeans, kWay}, {kNewTop, kWay}};
+    const auto late = extshops::clothes_on_the_way({kHair, kOldTop, kJeans}, asked, owned, is_garment);
+    CHECK(late.worn.size() == 1 && late.worn[0].kit == kNewTop && late.worn[0].way == kWay);
+    CHECK(late.not_worn == std::vector<size_t>{1});
+    // it is on: the look is read as it is, whatever else the other mod put on
+    const auto there = extshops::clothes_on_the_way({kHair, kNewTop, kJeans, kShoes}, asked, owned, is_garment);
+    CHECK(there.worn.empty() && there.not_worn.empty());
+    // a garment the lead does not own is never booked
+    CHECK(extshops::clothes_on_the_way({kOldTop, kJeans}, asked, {kOldTop, kJeans}, is_garment).worn.empty());
+    CHECK(extshops::clothes_on_the_way({kOldTop}, {}, owned, is_garment).not_worn.empty());
+}
+
 // Curtains 1 on Jason (2026-12-26): the game's list names six strand parts, the converter knew the names of two.
 void a_models_strand_parts_are_read_from_the_games_list()
 {
@@ -5863,6 +5892,8 @@ int main()
     other_leads_garments_hang_at_the_right_racks();
     a_body_piercing_is_one_way_of_the_games_kit();
     a_single_piercing_is_not_on_the_sets_layer();
+    clothes_another_mod_brings_later_are_booked_as_asked_for();
+    styles_only_looked_at_are_not_booked();
     a_breast_piercing_under_clothes_keeps_its_model_and_hides_every_piece();
     a_navel_and_a_breast_piercing_have_a_category_and_a_layer_of_their_own();
     body_piercings_are_styles_with_an_outfit_to_load();
