@@ -330,7 +330,11 @@ written as `<model base>__<hash>.strands` when a known part of that model covers
   1 again and worn (2026-12-26 18:44:44.536 to .577), as she still had them on in the look booked then. What a shop's
   remove took off is no item for a booking until it is bought again or the visit ends (`leave_removed_styles_out`).
   So a worn kit that only has to be drawn anew is never taken off first: the game answers that booking with a look of its
-  own, which races the mod's. It is renewed as the look goes on (`g_renew_on_apply`, `refit_pieces`).
+  own, which races the mod's. Taken off in the tick the look goes on it was no better: the answer came 90 to 420 ms later
+  without the pieces and the lashes of a bought make-up were gone (beside Mandy's ReLove, 2026-12-29 22:40:48, 22:51:48
+  and 23:00:31; no such answer after a dressing that took nothing off). It gets another name in the look instead
+  (`copies_name_to_draw_anew`): the game's where the ped draws the fitted copy, the copy's where it draws the game's. Only
+  a piece without a fitted copy (a grill whose parts were changed in place) still comes off (`g_renew_on_apply`).
   Mandy's ReLove puts Mandy's brows and lashes in place of those of a game make-up (`17401627` and `0EE54B75` of D7286217),
   so the look never shows that make-up in full. The booking took its worn mark away 0.2 s after the purchase, the save
   dropped the colours `A250BA49` (no item of their own), and after a cold start the lashes `BB0A7FD4` were booked as the

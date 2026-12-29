@@ -68,10 +68,11 @@ bool g_have_request = false;
 namespace kept_styles_parts {
 
 // Worn kits that must be put on anew to show the right models (body fit changed their parts, the game start drew
-// them before their models were in memory): a kit that stays on keeps its old drawable. They stay on the ped while
-// the look that holds them again loads and only come off right before it is applied, in the same tick: taken off
-// first, the head stood bare for the whole load (game start, dev.65 log 2026-12-15 09:10:00: Jason 1.6 s, Lucia
-// beside him 3.4 s), and for good when the load did not come in time. Script thread only.
+// them before their models were in memory): a kit that stays on under its name keeps its old drawable. The look names
+// it otherwise (copies_name_to_draw_anew), nothing comes off then. Without another name it stays on the ped while the
+// look that holds it again loads and only comes off right before it is applied, in the same tick: taken off first, the
+// head stood bare for the whole load (game start, dev.65 log 2026-12-15 09:10:00: Jason 1.6 s, Lucia beside him 3.4 s),
+// and for good when the load did not come in time. Script thread only.
 std::unordered_map<uint32_t, std::vector<uint32_t>> g_renew_on_apply; // per model, for its next dressing
 } // namespace kept_styles_parts
 
@@ -831,6 +832,20 @@ void renew_worn_kits_fitted_now(const std::vector<uint32_t>& on_ped, const std::
             renew.push_back(kit);
 }
 
+// The game answers a kit taken off the ped with a look of its own that lacks it: 90 ms after the mod's look it took the
+// lashes of a bought make-up away again (beside Mandy's ReLove, 2026-12-29 22:40:48.257). Beside another mod's face what
+// is drawn by the game's name stays so, that mod counts its pieces by it; the lead's bought styles are none of them.
+size_t name_worn_kits_anew(EntityHandle ped, uint32_t model, uint32_t coll, const std::vector<uint32_t>& bought,
+                           std::vector<uint32_t>& renew)
+{
+    if (renew.empty() || !is_lead_model(model))
+        return 0;
+    const bool other_face = wears_another_mods_face(ped, model);
+    return copies_name_to_draw_anew(
+        coll, is_lucia_model(model) ? 1 : 2, ped.lo, ped.hi, !other_face, renew,
+        [&](uint32_t kit) { return other_face && std::find(bought.begin(), bought.end(), kit) == bought.end(); });
+}
+
 // A kept hairstyle this save's inventory does not hold is left out of the look; with no other hairstyle on, the
 // head was bare until never_leave_head_bare put the own hair on 4-8 s later, after every load (Lucia, dev.65 logs
 // 2026-12-15 09:14:19 and 09:44:03: kept 7CD918D8 count 0). The own hairstyle goes into this same load instead.
@@ -1429,7 +1444,7 @@ void start_dressing(EntityHandle ped, uint32_t model, bool refresh)
         coming.insert(coming.end(), put_extra.begin(), put_extra.end());
         leave_lead_covered(model, on_ped, take_off, std::move(coming));
     }
-    size_t clothes_anew = 0;
+    size_t clothes_anew = 0, named_anew = 0;
     if (coll && copy_ped_to_collection(ped, coll)) {
         copied = true;
         step("ped copied");
@@ -1490,6 +1505,7 @@ void start_dressing(EntityHandle ped, uint32_t model, bool refresh)
                 put_on_list += k;
             }
         }
+        named_anew = name_worn_kits_anew(ped, model, coll, kits, renew);
         // A mask went in before the piercings and the glasses, which kept it off. Not over glasses picked after it.
         if (!picked_garments_go_on() && (put_on || !put_extra.empty()))
             put_mask_in_last(coll, model);
@@ -1512,9 +1528,9 @@ void start_dressing(EntityHandle ped, uint32_t model, bool refresh)
     std::erase_if(renew, [](uint32_t kit) {
         return std::find(g_not_streamed.begin(), g_not_streamed.end(), kit) != g_not_streamed.end();
     });
-    const bool taken =
-        (put_on || face_out || played || clothes_anew || tank_top_out || !renew.empty() || (refresh && copied)) &&
-        load_outfit_collection(coll);
+    const bool taken = (put_on || face_out || played || clothes_anew || named_anew || tank_top_out || !renew.empty() ||
+                        (refresh && copied)) &&
+                       load_outfit_collection(coll);
     step("load %s", taken ? "taken" : "not needed or refused");
     g_dressing = false;
     // Kits that are not there yet cannot be inserted: dressed again once one has come (dress_for_awaited_kits).
@@ -1540,9 +1556,9 @@ void start_dressing(EntityHandle ped, uint32_t model, bool refresh)
     g_waited = 0.0;
     g_state = Dress::Loading;
     note_worn_as_look_was_copied(ped);
-    log("%s: %zu kept NPC styles put on for model %08X (%zu already on, %zu put on anew as the look is applied), "
-        "reason: %s",
-        refresh ? "look loaded again" : "dressing again", put_on, model, worn, g_renew_now.size(),
+    log("%s: %zu kept NPC styles put on for model %08X (%zu already on, %zu drawn anew by another name, "
+        "%zu put on anew as the look is applied), reason: %s",
+        refresh ? "look loaded again" : "dressing again", put_on, model, worn, named_anew, g_renew_now.size(),
         why ? why : "not noted");
     // Which ones, in a line of their own (the log cuts long lines): a style put on again and again shows here.
     if (put_on && g_options.developer)

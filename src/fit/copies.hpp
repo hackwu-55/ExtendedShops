@@ -16,6 +16,7 @@
 #include "game/hook_tally.hpp"
 
 #include <cstdint>
+#include <functional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -131,6 +132,11 @@ bool copies_take_body_copy_waited();
 // How many. `keeps_game_name` tells the kits a swap mod looks for by the game's name (fit/clothes_names.hpp). Game thread.
 size_t copies_ask_clothes_anew(uint32_t coll, int lead_rig, uint64_t ped_lo, uint64_t ped_hi,
                                bool (*keeps_game_name)(uint32_t) = nullptr);
+// The worn pieces of `renew` get another name in `coll` (a copy of the ped's look that names them as the game does) than
+// the ped draws them by, so the game draws them anew with nothing taken off. Those are taken out of `renew`; what stays
+// in it has no other name. `own_head`: the ped shows the lead's own head. How many. Game thread.
+size_t copies_name_to_draw_anew(uint32_t coll, int lead_rig, uint64_t ped_lo, uint64_t ped_hi, bool own_head,
+                                std::vector<uint32_t>& renew, const std::function<bool(uint32_t)>& keeps_game_name);
 // The lead of `lead_rig` as themselves wears a piece that is drawn as the game has it though its copy is there by now: one
 // made for the other lead, or a tight top over a breast piercing. Game thread.
 bool copies_lead_wears_unfitted(int lead_rig, uint64_t ped_lo, uint64_t ped_hi);

@@ -2807,6 +2807,18 @@ void a_swap_mods_own_piece_keeps_the_games_name_when_clothes_are_drawn_anew()
     CHECK(extshops::name_drawn_anew(kOwn, kGame, kOwn, true, false) == kGame);
 }
 
+// Mandy's ReLove, 2026-12-29 22:40:48: the lashes came off to be drawn anew, and the game's own look without them won
+void a_worn_piece_is_drawn_anew_by_another_name_and_stays_on()
+{
+    using extshops::Renewal;
+    constexpr uint32_t kGame = 0xBB0A7FD4, kOwn = 0xCADC9C63;
+    CHECK(extshops::renewal_of(kOwn, kGame, 0, true) == Renewal::NamedOtherwise);
+    CHECK(extshops::renewal_of(kOwn, kGame, 0, false) == Renewal::NamedOtherwise);
+    CHECK(extshops::renewal_of(kGame, kGame, kOwn, false) == Renewal::NamedOtherwise);
+    CHECK(extshops::renewal_of(kGame, kGame, kOwn, true) == Renewal::StaysAsDrawn); // that mod counts it by this name
+    CHECK(extshops::renewal_of(kGame, kGame, 0, false) == Renewal::HasToComeOff);   // a grill whose parts changed
+}
+
 // Mandy's ReLove, 2026-12-29 03:40:34: the top just bought was booked while the ped still wore the one before
 void clothes_another_mod_brings_later_are_booked_as_asked_for()
 {
@@ -6305,6 +6317,7 @@ int main()
     makeup_a_visit_left_off_is_owed_while_the_save_holds_it();
     what_a_swap_mod_leaves_of_a_makeup_looked_at_goes();
     a_swap_mods_own_piece_keeps_the_games_name_when_clothes_are_drawn_anew();
+    a_worn_piece_is_drawn_anew_by_another_name_and_stays_on();
     a_breast_piercing_under_clothes_keeps_its_model_and_hides_every_piece();
     a_navel_and_a_breast_piercing_have_a_category_and_a_layer_of_their_own();
     body_piercings_are_styles_with_an_outfit_to_load();
