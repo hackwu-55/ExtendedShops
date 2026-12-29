@@ -357,6 +357,10 @@ bool put_picked_garments_on(EntityHandle ped, uint32_t model); // every look rou
 void picked_garments_hand_over(std::vector<uint64_t>& out);
 size_t picked_garments_take_over(const std::vector<uint64_t>& in);
 // kept_styles_masks.cpp: the game leaves one of the two off where a look holds a mask that covers the ears and a
+// True: garments the other mod's look left out are being put on, the tick ends
+bool put_owed_garments_on(EntityHandle ped, uint32_t model);
+void owed_garments_hand_over(std::vector<uint64_t>& out);
+size_t owed_garments_take_over(const std::vector<uint64_t>& in);
 // piercing set or an ear lobe piercing: the one put in first.
 bool is_piercing(uint32_t kit);
 bool is_piercing_under_masks(uint32_t kit);

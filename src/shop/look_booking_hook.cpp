@@ -256,6 +256,7 @@ size_t put_clothes_on_the_way_in(size_t count, const std::vector<uint32_t>& kits
     }
     log_text<LogArea::Shop>("a look is booked before the other mod has put on the clothes asked for: booked as worn" +
                             kits_text(in) + ", as not worn" + kits_text(out));
+    note_garments_owed(in);
     return count;
 }
 
