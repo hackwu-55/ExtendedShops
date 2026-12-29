@@ -5568,6 +5568,15 @@ void a_copy_of_the_appearance_names_the_games_kits()
         game_kit_of, draws_character, is_put_on);
     CHECK(names.size() == 1);
     CHECK(names.size() == 1 && names[0].own == (kOtherTag | kOwnLashes) && names[0].game == (kOtherTag | kLashes));
+    // Nails, which no list of the look's entries names: from what the ped draws (2026-12-29)
+    constexpr uint32_t kNails = 0xF2399373, kOwnNails = 0xA9E87AE6, kGameNails = 0x8FFBF352;
+    const auto nails = extshops::own_nails_to_name_as_the_game(
+        std::vector<uint32_t>{kHead, kOwnLashes, kOwnNails, kGameNails, kOwnTop},
+        [&](uint32_t kit) { return kit == kOwnNails    ? kNails
+                                   : kit == kGameNails ? kGameNails
+                                                       : game_kit_of(kit); },
+        [](uint32_t kit) { return kit == kNails || kit == kGameNails; });
+    CHECK(nails.size() == 1 && nails[0].own == kOwnNails && nails[0].game == kNails);
 }
 
 // Beside another mod's face the whole look is not stored; a clothing store then left the lead bald or tied her hair back

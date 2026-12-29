@@ -371,6 +371,9 @@ written as `<model base>__<hash>.strands` when a known part of that model covers
   it (`2E50B2E8 776B20B8 5305781B`), the look had hers of the same categories too, and the lead's were drawn. The next
   look copied from that ped had 24 (2026-12-29 09:40:13, the bought hairstyle was booked away). The lead's go out of
   such a look (`leads_face_beside_another`).
+  `_GET_ELEMENTS_OF_OUTFIT` never named nails in the logs, with hair and make-up asked for too: her toenails kept our name in every
+  look the mod copied without naming clothes anew, and a cold start with a bought game make-up (her lipstick, brows and
+  lashes out for it) had 25 (2026-12-29 16:21:49). They are named from the kits the ped draws.
   Once the player's purchases alone leave fewer than 26, no name helps. A bought brow make-up is put on by the mod and
   taken off again by that mod within a second: it puts its composed look on anew, with her own brows (10:05:21).
   That mod's character brings make-up, brows and lashes of its own, some of them NPC styles the shops sell, and the

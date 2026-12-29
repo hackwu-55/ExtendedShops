@@ -179,6 +179,15 @@ void name_kits_in_look_of_lead(EntityHandle ped, uint32_t model, uint32_t look)
         else if (!insert_collection_entry(look, name.own))
             refused.push_back(game);
     }
+    std::vector<uint32_t> drawn, parts;
+    if (ped_drawn_kits(ped, drawn, parts))
+        for (const OwnKitName& name : own_nails_to_name_as_the_game(drawn, copies_game_kit_of, is_nails_kit)) {
+            const auto own = static_cast<uint32_t>(name.own), game = static_cast<uint32_t>(name.game);
+            if (remove_collection_item(look, own) && insert_kit(look, game))
+                named.push_back(game);
+            else
+                refused.push_back(game);
+        }
     mark_own_collection_calls(marked);
     static std::vector<uint32_t> told; // the same for every tile looked at
     if (!refused.empty() || (!named.empty() && named != told))

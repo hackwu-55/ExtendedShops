@@ -509,6 +509,7 @@ void play_as_note_companion_dressed(EntityHandle ped);
 // The look `coll` (a copy of the player's) asks for its clothes anew when the body drawn changed or copies came.
 size_t play_as_ask_clothes_anew(uint32_t model, uint32_t coll);
 bool wears_another_mods_face(EntityHandle ped, uint32_t model);
+bool is_nails_kit(uint32_t kit); // fingernails or toenails, the game's or an NPC's
 // The other lead standing by draws the character it plays as; false while that character's kits are not loaded yet.
 bool play_as_ready_for_companion(uint32_t model);
 size_t play_as_ask_companion_anew(uint32_t model, EntityHandle ped, uint32_t coll);
