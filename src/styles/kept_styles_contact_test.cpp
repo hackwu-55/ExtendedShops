@@ -51,6 +51,10 @@ constexpr uint64_t kConfigFlag = 0x40BE3B9CE6EC01B3ull;       // PED::SET_PED_CO
 constexpr uint64_t kKeepPartner = 0xBFAF3D9680FAF84Aull;      // PED::_SET_PED_KEEP_PARTNER_MOTION(p, b)
 constexpr uint64_t kWalkAndTalk = 0x18C6D4AAB7600333ull;      // TASK::TASK_FOLLOW_AND_CONVERSE_WITH_PED
 
+constexpr uint64_t kSetPlace = 0x53E25C7ADC65CCAEull;   // ENTITY::SET_ENTITY_COORDS_NO_OFFSET(e, vec3, b, b, b, f32)
+constexpr uint64_t kSetHeading = 0xBA3B9AE430D463F9ull; // ENTITY::SET_ENTITY_HEADING(e, f32), radians
+constexpr uint64_t kStandStill = 0x126CE6A66E641EC1ull; // TASK::TASK_STAND_STILL(p, ms)
+
 constexpr uint32_t kHandHoldMode = 0x81038CCAu; // "buddy_hand_holding"
 constexpr int kTheirHandFlag = 745, kMyHandFlag = 927;
 
@@ -660,6 +664,40 @@ void end_test(const vise::Host& host, const char* why)
     say("%s", why);
 }
 
+// The other lead walks about in the flat and out of it: for the game's own greeting it is put before the player, face to
+// face, at an arm's length
+void bring_partner(const vise::Host& host, EntityHandle player, bool stay)
+{
+    constexpr float kArmsLength = 1.2f;
+    constexpr int kStayMs = 60000;
+    uint32_t partners_model = 0;
+    const EntityHandle partner = companion_ped(partners_model);
+    if (partner == player || !exists(host, partner)) {
+        say("bring: the other lead is not here");
+        return;
+    }
+    const vise::Vec3 lead = place_of_entity(host, player), before = place_of_entity(host, partner);
+    vise::NativeCall ask = call_on(player);
+    const float heading = run(host, kEntityHeading, ask) ? ask.return_f32() : 0.0f;
+    vise::NativeCall put = call_on(partner);
+    put.push_vec3({lead.x - std::sin(heading) * kArmsLength, lead.y + std::cos(heading) * kArmsLength, lead.z});
+    for (int i = 0; i < 3; ++i)
+        put.push_bool(false);
+    put.push_f32(0.0f);
+    run(host, kSetPlace, put);
+    vise::NativeCall turn = call_on(partner);
+    turn.push_f32(heading + 180.0f / kDegrees);
+    run(host, kSetHeading, turn);
+    if (stay) {
+        vise::NativeCall stand = call_on(partner);
+        stand.push_i32(kStayMs);
+        run(host, kStandStill, stand);
+    }
+    const vise::Vec3 now = place_of_entity(host, partner);
+    say("bring: the other lead from %.2f %.2f %.2f to %.2f %.2f %.2f, before the player at %.2f %.2f %.2f%s", before.x,
+        before.y, before.z, now.x, now.y, now.z, lead.x, lead.y, lead.z, stay ? ", stays" : "");
+}
+
 void take_request(const vise::Host& host, EntityHandle player, uint32_t model, uint64_t now)
 {
     static uint64_t last = 0;
@@ -670,6 +708,10 @@ void take_request(const vise::Host& host, EntityHandle player, uint32_t model, u
     if (words.empty())
         return;
     const ContactRequest r = read_contact_request(words);
+    if (r.bring) {
+        bring_partner(host, player, r.stay);
+        return;
+    }
     if (g_test.step != Step::Idle)
         end_test(host, "ended by a new request");
     end_watch(now);

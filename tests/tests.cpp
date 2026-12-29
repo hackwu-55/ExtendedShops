@@ -6071,6 +6071,7 @@ void a_contact_test_is_asked_for_in_words()
     const ContactRequest helped = read_contact_request({"watch", "lead_height"});
     CHECK(helped.watch && helped.ways == std::vector<ContactWay>({ContactWay::LeadHeight}));
     CHECK(read_contact_request({"stop"}).stop);
+    CHECK(read_contact_request({"bring", "stay"}).stay && read_contact_request({"bring"}).bring);
 }
 
 void two_people_share_the_missing_height()
