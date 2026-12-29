@@ -1477,7 +1477,7 @@ ExtendedShops wurde mit Mandy's ReLove 1.5.1 auf Larp More Better getestet, mit 
 - **Kleidung wechselt nach einem Kauf:** Mit `lucia_body = own` kann Mandy's ReLove Mandy seine eigene Kleidung
   anziehen, sobald du den Großteil ihres Make-ups, ihrer Brauen und Nägel ersetzt hast. Zieh deine Kleidung in der
   Garderobe wieder an. Mit der Voreinstellung `lucia_body = theirs` passiert das nicht.
-- **Rouge** aus ExtendedShops hält unter Umständen nicht.
+- **Rouge und Brauen-Make-up** aus ExtendedShops halten unter Umständen nicht.
 - **Bevor du Mandy's ReLove entfernst**, folge dessen eigener Anleitung. Seine Spielstände enthalten Mandys Körper, und
   ohne den Mod kann Lucia darin unsichtbar sein.
 

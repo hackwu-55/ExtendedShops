@@ -2641,6 +2641,36 @@ void a_wait_while_a_slot_list_is_read_loses_no_entry()
     CHECK(reading.info_for_entry(1, 2063, 12) == 0);
 }
 
+// Mandy's ReLove, 2026-12-29 09:40:13: after a remove in the barber the look had Lucia's face set beside Mandy's
+void the_leads_brows_and_lashes_leave_a_look_with_a_swap_mods_own()
+{
+    const auto category = [](uint32_t kit) -> uint32_t {
+        switch (kit) {
+        case 0x2E50B2E8:
+        case 0x7733F39E:
+            return 0x7C50AD43; // brows
+        case 0x776B20B8:
+        case 0x0A2D00A2:
+            return 0xBC5D1108; // brow colour
+        case 0x5305781B:
+        case 0x8EE41E40:
+            return 0x83A664E7; // lashes
+        case 0x72C83830:
+            return 0xBB5A1E47; // brow texture, both characters have it
+        default:
+            return 0;
+        }
+    };
+    const std::vector<uint32_t> hers = {0x7733F39E, 0x8EE41E40, 0x0A2D00A2, 0x72C83830, 0x02469F79};
+    CHECK(extshops::leads_face_beside_another(hers, category).empty());
+    std::vector<uint32_t> both = hers;
+    both.insert(both.end(), {0x2E50B2E8, 0x776B20B8, 0x5305781B});
+    CHECK((extshops::leads_face_beside_another(both, category) ==
+           std::vector<uint32_t>{0x2E50B2E8, 0x776B20B8, 0x5305781B}));
+    CHECK(extshops::leads_face_beside_another({0x2E50B2E8, 0x5305781B, 0x8EE41E40}, category) ==
+          std::vector<uint32_t>{0x5305781B}); // her lashes only: the brows are needed
+}
+
 // Mandy's ReLove, 2026-12-29 07:54:48: her toenails under an own name were the one piece too few (25 of 39)
 void a_swap_mods_own_piece_keeps_the_games_name_when_clothes_are_drawn_anew()
 {
@@ -6065,6 +6095,7 @@ int main()
     a_style_taken_off_is_no_longer_the_leads_own();
     only_the_garment_bought_last_of_a_place_is_owed();
     a_wait_while_a_slot_list_is_read_loses_no_entry();
+    the_leads_brows_and_lashes_leave_a_look_with_a_swap_mods_own();
     a_swap_mods_own_piece_keeps_the_games_name_when_clothes_are_drawn_anew();
     a_breast_piercing_under_clothes_keeps_its_model_and_hides_every_piece();
     a_navel_and_a_breast_piercing_have_a_category_and_a_layer_of_their_own();

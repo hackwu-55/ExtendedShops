@@ -367,7 +367,12 @@ written as `<model base>__<hash>.strands` when a known part of that model covers
   (`fit/clothes_names.hpp`), and looks copied from the shop's ped are named as the game's too. Taking worn clothes off
   the ped instead, to have them drawn anew under the same name, loses them: that mod asks for its own look in between
   (socks and trousers, two cold starts, 2026-12-29).
-  Once the player's purchases alone leave fewer than 26, no name helps.
+  Three more pieces went after a remove in the barber: the game brings the lead's own brows, brow colour and lashes for
+  it (`2E50B2E8 776B20B8 5305781B`), the look had hers of the same categories too, and the lead's were drawn. The next
+  look copied from that ped had 24 (2026-12-29 09:40:13, the bought hairstyle was booked away). The lead's go out of
+  such a look (`leads_face_beside_another`).
+  Once the player's purchases alone leave fewer than 26, no name helps. A bought brow make-up is put on by the mod and
+  taken off again by that mod within a second: it puts its composed look on anew, with her own brows (10:05:21).
   That mod's character brings make-up, brows and lashes of its own, some of them NPC styles the shops sell, and the
   game books them in the lead's inventory: owned and worn is no sign of a purchase there.
   Every game make-up brings brows and lashes, so the game takes the lead's own out for it and never puts them back by
