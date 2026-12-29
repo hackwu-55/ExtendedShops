@@ -1410,6 +1410,8 @@ ExtendedShops [fits the styles](#fitted-to-your-body) to it.
 
 These problems are caused by Protagonist Swap, not by ExtendedShops:
 
+- A save made as another character shows Lucia without skin when you load it without Protagonist Swap. Keep a save from
+  before you used it, or keep Protagonist Swap installed for that save.
 - Picking characters quickly in its menu can crash the game. Wait about a second after each pick.
 - With some characters, for example Raul, the previews in the tattoo studio do not show bought styles and grillz.
 

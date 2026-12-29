@@ -1456,6 +1456,8 @@ ein anderes Gesicht, [passt ExtendedShops die Styles daran an](#passend-für-dei
 
 Diese Probleme verursacht Protagonist Swap, nicht ExtendedShops:
 
+- Ein Spielstand, den du als andere Figur gespeichert hast, zeigt Lucia ohne Haut, wenn du ihn ohne Protagonist Swap
+  lädst. Behalte einen Spielstand von vorher, oder lass Protagonist Swap für diesen Spielstand installiert.
 - Wählst du in seinem Menü schnell hintereinander Figuren, kann das Spiel abstürzen. Warte nach jeder Wahl etwa eine Sekunde.
 - Bei einigen Figuren, zum Beispiel Raul, zeigen die Vorschauen im Tattoostudio keine gekauften Styles und Grillz.
 
