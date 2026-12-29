@@ -47,7 +47,7 @@ bool g_settled = false;
 std::set<uint32_t> g_written; // faces written this session (own faces as 1 and 2)
 bool g_face_unread = false;   // the settled face could not be written yet: its skeleton is read again
 std::set<uint32_t> g_failed;  // sets whose run ended with an error this session: not started again
-HANDLE g_run = nullptr;
+std::unique_ptr<ConverterRun> g_run;
 uint32_t g_run_head = 0;
 int g_run_rig = 0;
 bool g_run_only = false;   // the run fits only the styles reported in a shop (the set's convert_priority.txt)
@@ -457,18 +457,16 @@ void tail_live()
         body_fit_add_lines_later(std::move(lines), true);
 }
 
-void finish_run()
+void finish_run(DWORD code)
 {
-    DWORD code = 1;
-    GetExitCodeProcess(g_run, &code);
-    CloseHandle(g_run);
     g_run = nullptr;
     const uint32_t head = g_run_head;
     g_run_head = 0;
     if (code != 0)
         overlay_busy_clear(kProgressKey); // the success message below takes its place otherwise
-    if (code == 3) {
-        log("another esconvert was running: tried again later");
+    if (code == kExitAlreadyRunning || code == kExitNotStarted) {
+        log(code == kExitNotStarted ? "esconvert could not be started: tried again later"
+                                    : "another esconvert was running: tried again later");
         return;
     }
     if (code != 0 && g_run_demand) {
@@ -511,9 +509,7 @@ void stop_run(const char* why, DWORD wait_ms = 1000)
 {
     if (!g_run)
         return;
-    TerminateProcess(g_run, 1);
-    WaitForSingleObject(g_run, wait_ms);
-    CloseHandle(g_run);
+    g_run->stop(wait_ms);
     g_run = nullptr;
     overlay_busy_clear(kProgressKey);
     log("fitting the styles to face " + narrow(hex(g_run_head)) + " stopped: " + why +
@@ -844,8 +840,8 @@ void face_sets_tick(EntityHandle ped, uint32_t model, PlayedFace played)
         return;
     g_last_ms = now;
     if (g_run) {
-        if (WaitForSingleObject(g_run, 0) == WAIT_OBJECT_0) {
-            finish_run();
+        if (DWORD code = 1; g_run->ended(&code)) {
+            finish_run(code);
             g_settled = false; // the face check below picks the new set
         } else if ((g_shown += 1.0) >= 1.0) {
             g_shown = 0.0;
@@ -970,7 +966,7 @@ void face_sets_hand_over(std::vector<uint64_t>& out)
     if (!g_run)
         return;
     // the process handle stays valid in the same game process: the next copy watches the run to its end
-    out = {reinterpret_cast<uint64_t>(g_run),
+    out = {reinterpret_cast<uint64_t>(g_run->hand_over()),
            g_run_head,
            uint64_t(g_run_rig),
            uint64_t(g_live_off),
@@ -984,7 +980,7 @@ size_t face_sets_take_over(const std::vector<uint64_t>& in)
 {
     if (in.size() < 4 || g_run || !in[0])
         return 0;
-    g_run = reinterpret_cast<HANDLE>(in[0]);
+    g_run = ConverterRun::take_over(reinterpret_cast<HANDLE>(in[0]));
     g_run_head = static_cast<uint32_t>(in[1]);
     g_run_rig = static_cast<int>(in[2]);
     g_run_only = in.size() > 4 && in[4];

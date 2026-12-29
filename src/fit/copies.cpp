@@ -1193,6 +1193,7 @@ std::vector<uint32_t> copies_take_ready()
 
 void copies_shutdown()
 {
+    body_copies_shutdown();
     const std::string text = hook_counts_text();
     if (!text.empty())
         log_write(LogLevel::Debug, LogArea::Fit, nullptr, "dev: copies: " + text);
