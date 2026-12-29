@@ -132,8 +132,10 @@
 #include "styles/look_over_ped.hpp"
 #include "styles/present_body.hpp"
 #include "styles/redress_turns.hpp"
+#include "styles/refit_pieces.hpp"
 #include "fit/clothes_names.hpp"
 #include "styles/owed_garments.hpp"
+#include "shop/game_look_items.hpp"
 #include "styles/own_styles.hpp"
 #include "styles/stored_appearance.hpp"
 #include "styles/worn_look.hpp"
@@ -2666,6 +2668,19 @@ void an_npc_makeup_replaces_only_one_of_its_category()
     CHECK(!extshops::is_makeup_of_another_category(kEyeliner, kGameMakeup)); // a whole look gives way
     CHECK(!extshops::is_makeup_of_another_category(kGameMakeup, kLipstick)); // and takes every category's place
     CHECK(!extshops::is_makeup_of_another_category(kEyeliner, kNoMakeup));
+}
+
+// A purchase of the game's Pop Shimmer was not told from any other item, its lashes came off (2026-12-29 16:17:59)
+void the_games_makeups_and_nails_are_known_by_the_price_table_only()
+{
+    constexpr uint32_t kPopShimmer = 0xD7286217, kLashesOfIt = 0xBB0A7FD4, kFrenchNails = 0x007D4C62,
+                       kTattoo = 0x00694392;
+    CHECK(extshops::is_game_makeup(kPopShimmer) && !extshops::is_game_nails(kPopShimmer));
+    CHECK(extshops::is_game_nails(kFrenchNails) && !extshops::is_game_makeup(kFrenchNails));
+    CHECK(!extshops::is_game_makeup(kLashesOfIt) && !extshops::is_game_makeup(kTattoo));
+    CHECK(std::none_of(std::begin(extshops::kAppearanceItems), std::end(extshops::kAppearanceItems), [](const auto& a) {
+        return extshops::is_game_makeup(a.hash) || extshops::is_game_nails(a.hash);
+    }));
 }
 
 void makeup_a_visit_left_off_is_owed_while_the_save_holds_it()
@@ -5554,6 +5569,15 @@ void a_copy_of_the_appearance_names_the_games_kits()
         game_kit_of, draws_character, is_put_on);
     CHECK(names.size() == 1);
     CHECK(names.size() == 1 && names[0].own == (kOtherTag | kOwnLashes) && names[0].game == (kOtherTag | kLashes));
+    // Nails, which no list of the look's entries names: from what the ped draws (2026-12-29)
+    constexpr uint32_t kNails = 0xF2399373, kOwnNails = 0xA9E87AE6, kGameNails = 0x8FFBF352;
+    const auto nails = extshops::own_nails_to_name_as_the_game(
+        std::vector<uint32_t>{kHead, kOwnLashes, kOwnNails, kGameNails, kOwnTop},
+        [&](uint32_t kit) { return kit == kOwnNails    ? kNails
+                                   : kit == kGameNails ? kGameNails
+                                                       : game_kit_of(kit); },
+        [](uint32_t kit) { return kit == kNails || kit == kGameNails; });
+    CHECK(nails.size() == 1 && nails[0].own == kOwnNails && nails[0].game == kNails);
 }
 
 // Beside another mod's face the whole look is not stored; a clothing store then left the lead bald or tied her hair back
@@ -6115,8 +6139,18 @@ void only_a_characters_walk_gives_way_to_another()
     CHECK(walk_set_to_give(kLuciaWalkStyle, 0) == 0);
 }
 
+// A worn style whose fitted parts came stays on until the look holding it is applied (2026-12-29 19:52:47)
+static void a_worn_style_stays_on_until_it_is_put_on_anew()
+{
+    const auto pieces = extshops::refit_pieces({0xBB0A7FD4, 0x8E90803F, 0xE57D680B}, {0x8E90803F, 0xBB0A7FD4}, {});
+    CHECK((pieces.renew == std::vector<uint32_t>{0xBB0A7FD4, 0x8E90803F}));
+    CHECK((pieces.put_on == std::vector<uint32_t>{0xE57D680B}));
+    CHECK((extshops::refit_pieces({0x1}, {}, {0x1}).renew == std::vector<uint32_t>{0x1}));
+}
+
 int main()
 {
+    a_worn_style_stays_on_until_it_is_put_on_anew();
     only_collars_cover_the_lower_neck();
     clothes_cover_a_breast_piercing();
     a_piercings_pieces_tell_its_shape();
@@ -6194,6 +6228,7 @@ int main()
     a_wait_while_a_slot_list_is_read_loses_no_entry();
     the_leads_brows_and_lashes_leave_a_look_with_a_swap_mods_own();
     an_npc_makeup_replaces_only_one_of_its_category();
+    the_games_makeups_and_nails_are_known_by_the_price_table_only();
     makeup_a_visit_left_off_is_owed_while_the_save_holds_it();
     what_a_swap_mod_leaves_of_a_makeup_looked_at_goes();
     a_swap_mods_own_piece_keeps_the_games_name_when_clothes_are_drawn_anew();

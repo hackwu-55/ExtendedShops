@@ -1425,9 +1425,9 @@ void start_dressing(EntityHandle ped, uint32_t model, bool refresh)
     if (coll && copy_ped_to_collection(ped, coll)) {
         copied = true;
         step("ped copied");
+        name_kits_for_another_mods_face(ped, coll); // before anything goes out: it names what the ped draws
         for (uint32_t kit : take_off)
             remove_collection_item(coll, kit);
-        name_kits_for_another_mods_face(ped, coll);
         for (uint32_t kit : put_extra)
             if (!insert_as_worn(coll, model, kit)) {
                 // The studio bikini bottom (t9) never went on: a kit in its slot blocks it, that one goes

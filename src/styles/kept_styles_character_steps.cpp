@@ -339,8 +339,8 @@ void owe_makeup_the_visit_left_off(EntityHandle ped, uint32_t model)
     const uint32_t inv = inventory_calls_ready() ? inventory_of_model(model) : 0;
     std::vector<uint32_t> on, parts;
     // A game make-up bought is a whole look: nothing goes on over it
-    if (!inv || g_bought_makeup.load(std::memory_order_relaxed) == kBoughtFromTheGame ||
-        !wears_another_mods_face(ped, model) || !ped_worn_kits(ped, on, parts))
+    if (!inv || held_game_makeup_bought(model) || !wears_another_mods_face(ped, model) ||
+        !ped_worn_kits(ped, on, parts))
         return;
     const std::vector<uint32_t> lost = makeup_lost_in_visit(g_worn_before_visit, on, [&](uint32_t kit) {
         AppearanceItem a{};
@@ -391,19 +391,12 @@ std::vector<uint32_t> unbought_npc_previews(uint32_t model, bool shop_still_show
 
 // Beside a swap mod's character the game never marks a game make-up as worn after its purchase, the mark goes to one of
 // her own: the lashes it brought counted as looked at and came off 11 s later (BB0A7FD4 of D7286217, 2026-12-29
-// 13:20:07). So the held ones count for as long as a game make-up is the one bought last.
+// 13:20:07). So the one bought last counts for as long as the inventory holds it. Told by g_bought_makeup it was
+// forgotten when the shop closed, half a second before its lashes were looked at (2026-12-29 17:34:36).
 std::vector<uint32_t> kits_of_game_makeup_bought_last(uint32_t model)
 {
-    const uint32_t inv = inventory_calls_ready() ? inventory_of_model(model) : 0;
-    if (!inv || g_bought_makeup.load(std::memory_order_relaxed) != kBoughtFromTheGame)
-        return {};
-    std::vector<uint32_t> kits;
-    for (const ShopItemKind& k : kShopItemKinds)
-        if (k.kind == PriceKind::MakeUp && !is_virtual_item(k.item) && inventory_item_count(inv, k.item) > 0) {
-            const std::vector<uint32_t> brought = kits_of_item(k.item);
-            kits.insert(kits.end(), brought.begin(), brought.end());
-        }
-    return kits;
+    const uint32_t item = held_game_makeup_bought(model);
+    return item ? kits_of_item(item) : std::vector<uint32_t>{};
 }
 
 // WORKAROUND, the cause is in the other mod: Mandy's ReLove leaves one kit of a game make-up looked at on the player
@@ -437,21 +430,35 @@ std::vector<uint32_t> left_of_shown_game_makeups(EntityHandle ped, uint32_t mode
                                        {kept_styles_of_model(model), g_worn_before_visit, styles_not_held_now(model)});
 }
 
+// What only a tile showed leaves both stored outfits: the one worn and the appearance the game stores beside it at a
+// purchase. That copy held an eyeliner a swap mod had put on the lead as the shop showed it, and the next start drew it
+// (135EA001, 2026-12-29 17:37:49).
+void take_shown_styles_out_of_stored(uint32_t model, const std::vector<uint32_t>& shown)
+{
+    if (const uint32_t stored = stored_outfit_of_lead(model))
+        for (const uint32_t kit : shown)
+            remove_collection_item(stored, kit);
+    std::vector<uint32_t> own = kits_of_worn_game_items(model);
+    const std::vector<uint32_t> bought = kits_of_game_makeup_bought_last(model);
+    own.insert(own.end(), bought.begin(), bought.end());
+    take_out_of_stored_appearance(model, shown, own);
+}
+
 void take_off_left_of_shown_game_makeups(EntityHandle ped, uint32_t model, bool shop_still_showing)
 {
     const std::vector<uint32_t> left = left_of_shown_game_makeups(ped, model, shop_still_showing);
     std::vector<uint32_t> on, parts, off;
     if (left.empty() || !ped_worn_kits(ped, on, parts))
         return;
-    const uint32_t inv = inventory_of_model(model), stored = stored_outfit_of_lead(model);
+    const uint32_t inv = inventory_of_model(model);
     const bool was = g_dressing.exchange(true);
     for (const uint32_t kit : left)
         if (wears(on, parts, kit) && !inventory_item_count(inv, kit)) {
             take_style_off_ped(ped, kit);
-            if (stored)
-                remove_collection_item(stored, kit);
             off.push_back(kit);
         }
+    if (!off.empty())
+        take_shown_styles_out_of_stored(model, off);
     g_dressing = was;
     static int lines = 0;
     if (!off.empty() && lines < 40 && ++lines)
@@ -538,9 +545,7 @@ void take_off_unbought_previews(EntityHandle ped, uint32_t model)
     if (off.empty() && !showing && !shop_menu_open())
         note_worn_after_visit();
     if (!off.empty())
-        if (const uint32_t stored = stored_outfit_of_lead(model))
-            for (uint32_t kit : off)
-                remove_collection_item(stored, kit);
+        take_shown_styles_out_of_stored(model, off);
     g_dressing = was;
     static int lines = 0;
     for (uint32_t kit : off)

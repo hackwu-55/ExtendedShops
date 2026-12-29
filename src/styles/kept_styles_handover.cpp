@@ -58,6 +58,7 @@ void shop_visit_state(std::map<std::string, std::vector<uint64_t>>& out)
     visit[kBoughtNails] = g_bought_nails.load();
     visit[kBoughtLookAge] = age_of(g_bought_look_ms.load(), now);
     out["visit"] = std::move(visit);
+    out["game_makeup_bought"] = {g_game_makeup_bought.load()};
     out["style_shop_list"] = {age_of(g_shop_list_ms.load(), now)};
     tied_hair_hand_over(out["tied_hair"]);
     studio_hand_over(out["studio"]);
@@ -117,6 +118,8 @@ std::string take_shop_visit_state(const std::map<std::string, std::vector<uint64
     g_shop_ped_alive_ms = time_of(visit[kShopPedAliveAge], now);
     if (const std::vector<uint64_t>& listed = list("style_shop_list"); !listed.empty())
         g_shop_list_ms = time_of(listed[0], now);
+    if (const std::vector<uint64_t>& bought = list("game_makeup_bought"); !bought.empty())
+        g_game_makeup_bought = static_cast<uint32_t>(bought[0]);
     note_bought_makeup(static_cast<uint32_t>(visit[kBoughtMakeup])); // its category only; the others: the look
     note_bought_nails(static_cast<uint32_t>(visit[kBoughtNails]));   // fingernails or toenails; the other: the look
     g_bought_look_ms = time_of(visit[kBoughtLookAge], now);
@@ -153,7 +156,8 @@ std::string take_shop_visit_state(const std::map<std::string, std::vector<uint64
     std::snprintf(
         line, sizeof line,
         "shop visit: shop ped %016llX %016llX (seen %.1f s ago, -1 = never), last preview %08X %.1f s ago, "
-        "shop ped gone %.1f s ago, bought make-up %08X, nails %08X, %zu taken off by the shop's remove, "
+        "shop ped gone %.1f s ago, bought make-up %08X (the game's: %08X), nails %08X, %zu taken off by the shop's "
+        "remove, "
         "%zu previewed, %zu own hair kits of a tied-back visit, "
         "%zu kits a remove tile's preview took off, %zu own hair kits owed, %zu styles taken off just now, "
         "%zu tile looks built before their kit, %zu tattoo studio list, %zu kits worn as the visit began, "
@@ -168,9 +172,9 @@ std::string take_shop_visit_state(const std::map<std::string, std::vector<uint64
         static_cast<unsigned long long>(visit[kOtherPedLo]), static_cast<unsigned long long>(visit[kOtherPedHi]),
         seconds(visit[kOtherPedAge]), static_cast<unsigned>(visit[kLastKit]), seconds(visit[kLastKitAge]),
         seconds(visit[kShopPedGoneAge]), static_cast<unsigned>(visit[kBoughtMakeup]),
-        static_cast<unsigned>(visit[kBoughtNails]), removed.size(), previewed.size() / 2, own_hair, preview_off, owed,
-        just_off, without_kit, studio, worn_before, skin_probe, look_as, play_as_pick, lost_at_rack, parked, held, late,
-        picked, owed_garments, checked, outfits,
+        static_cast<unsigned>(g_game_makeup_bought.load()), static_cast<unsigned>(visit[kBoughtNails]), removed.size(),
+        previewed.size() / 2, own_hair, preview_off, owed, just_off, without_kit, studio, worn_before, skin_probe,
+        look_as, play_as_pick, lost_at_rack, parked, held, late, picked, owed_garments, checked, outfits,
         menu_is_wardrobe()    ? ", a wardrobe's menu"
         : shop_menu_is_grid() ? ", a grid"
                               : "");
