@@ -85,6 +85,9 @@ on a railing, sitting at a pool): kind 4 for some seconds, then kind 1 inside a 
 So kind 4 and whatever runs in a scenario are no scene here (`contact_scenes.hpp`), the lead keeps the character's height
 in a pose. No scene at all: the phone, a rack in a store, freshening up at the basin.
 
+Checked with dev.4450 (2026-12-29, both characters): poses in the street, at a railing and at a pool write no line, bed
+and mirror one beginning and one end each, also the bed right after a pose (gone to by teleport, not on foot).
+
 Still open:
 
 - Greeting, kiss: Jason was not met in any round.
