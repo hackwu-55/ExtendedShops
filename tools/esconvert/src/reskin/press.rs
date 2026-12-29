@@ -69,14 +69,6 @@ struct Side {
     across: V3,
 }
 
-fn cross(a: &V3, b: &V3) -> V3 {
-    [
-        a[1] * b[2] - a[2] * b[1],
-        a[2] * b[0] - a[0] * b[2],
-        a[0] * b[1] - a[1] * b[0],
-    ]
-}
-
 fn length(a: &V3) -> f64 {
     dot(a, a).sqrt()
 }
@@ -461,14 +453,14 @@ fn with_frame(w: u32, n: &V3, tangent: &V3) -> u32 {
 
 /// How a vertex's shading is turned: its normal, its tangent, and which way the third direction points.
 #[derive(Clone, Copy)]
-struct Frame {
-    normal: V3,
-    tangent: V3,
+pub(super) struct Frame {
+    pub(super) normal: V3,
+    pub(super) tangent: V3,
     hand: f64,
 }
 
 impl Frame {
-    fn of(w: u32) -> Frame {
+    pub(super) fn of(w: u32) -> Frame {
         Frame {
             normal: normal_of(w),
             tangent: tangent_of(w),
@@ -485,32 +477,10 @@ impl Frame {
             hand: a.hand,
         }
     }
-    /// The angle by which a vector counted in `from` is turned when it is counted in this frame.
-    fn turn(&self, from: &Frame) -> f64 {
-        let third = cross(&self.normal, &self.tangent);
-        self.hand * dot(&from.tangent, &third).atan2(dot(&from.tangent, &self.tangent))
+    /// The third direction, across normal and tangent.
+    pub(super) fn third(&self) -> V3 {
+        cross(&self.normal, &self.tangent).map(|x| x * self.hand)
     }
-}
-
-/// Slot 33, how light reaches the place from around: a u16, then pairs of bytes (128 is 0), each a vector counted in the
-/// vertex's frame. That was read off 6800 pairs of vertices on a seam, which have the same place and normal and another
-/// tangent: turned like this they agree to 0.97. Copied from a neighbour as it was, it made a dark spot (2026-12-28).
-fn light_between(to: &Frame, a: (&Frame, &[u8]), b: (&Frame, &[u8])) -> Vec<u8> {
-    let whole = |x: &[u8]| u16::from_le_bytes([x[0], x[1]]) as u32;
-    let mut out = (whole(a.1).midpoint(whole(b.1)) as u16)
-        .to_le_bytes()
-        .to_vec();
-    let turned = |(frame, bytes): (&Frame, &[u8]), at: usize| {
-        let [x, y] = [bytes[at], bytes[at + 1]].map(|v| v as f64 - 128.0);
-        let y = y * frame.hand * to.hand;
-        let (sin, cos) = to.turn(frame).sin_cos();
-        [x * cos - y * sin, x * sin + y * cos]
-    };
-    for at in (2..a.1.len()).step_by(2) {
-        let [p, q] = [turned(a, at), turned(b, at)];
-        out.extend([0, 1].map(|k| ((p[k] + q[k]) / 2.0 + 128.0).round().clamp(0.0, 255.0) as u8));
-    }
-    out
 }
 
 /// Slots 9 and 11: the tangents of the other textures, unit vectors of 10 bits a number.
@@ -558,6 +528,11 @@ fn slot_between(slot: usize, a: &[u8], b: &[u8]) -> Vec<u8> {
                 ((read(a) + read(b)) / 2.0).to_le_bytes()
             })
             .collect(),
+        // the slopes of the weights are worked out at the end, only their mark is taken over where both have it
+        (33, 8 | 16) => {
+            let marked = [a, b].iter().all(|x| x[1] & 0x80 != 0);
+            [&[0, if marked { 0x80 } else { 0 }], &a[2..]].concat()
+        }
         _ => a.to_vec(),
     }
 }
@@ -656,12 +631,10 @@ fn vertex_data(
                 let i = to + size * p;
                 out[i..i + size].to_vec()
             });
-            let [f, g] = pair.map(|p| &frames[p]);
             out.extend(match (slot, size) {
                 (9 | 11, 4) => mean_direction(u32_in(&a, 0), u32_in(&b, 0), &flat[v])
                     .to_le_bytes()
                     .to_vec(),
-                (33, 8 | 16) => light_between(&frames[v], (f, &a), (g, &b)),
                 _ => slot_between(slot, &a, &b),
             });
         }
@@ -963,6 +936,7 @@ pub fn press(d: &mut Vec<u8>, virt: usize, shape: Shape, loose_waist: f64) -> Re
             s.write(d, v, &skin);
         }
     }
+    slopes::renew(d, virt)?;
     Ok((gap, height))
 }
 
@@ -1153,33 +1127,6 @@ mod tests {
         }
         for x in [0.0463, 0.1749, 1.3] {
             assert!(half(half_above(x)) >= x && half(half_above(x)) < 1.002 * x);
-        }
-    }
-
-    #[test]
-    fn light_keeps_its_direction_in_another_frame() {
-        // two vertices whose normals lie on both sides of z = 0, one tangent turned a quarter: the same light on both
-        let normal = |z: f64| unit(&[0.3, -0.9, z]);
-        let tangents = [[1.0, 0.0, 0.0], [0.0, 0.0, 1.0]];
-        let light = unit(&[0.5, 0.0, 0.8]);
-        for hand in [1.0, -1.0] {
-            let [a, b] = [(0.05, 0), (-0.05, 1)].map(|(z, k)| Frame {
-                normal: normal(z),
-                tangent: across(&normal(z), &tangents[k]),
-                hand,
-            });
-            let counted = |f: &Frame| {
-                let third = cross(&f.normal, &f.tangent);
-                [dot(&light, &f.tangent), f.hand * dot(&light, &third)]
-                    .map(|x| (100.0 * x + 128.0).round() as u8)
-            };
-            let of = |f: &Frame| [vec![0, 0x40], counted(f).to_vec()].concat();
-            let middle = Frame::between(&a, &b, normal(0.0));
-            let made = light_between(&middle, (&a, &of(&a)), (&b, &of(&b)));
-            assert_eq!(made[..2], [0, 0x40]);
-            for (x, y) in made[2..].iter().zip(counted(&middle)) {
-                assert!(x.abs_diff(y) <= 6, "{made:?} {:?}", counted(&middle));
-            }
         }
     }
 

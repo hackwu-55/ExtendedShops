@@ -174,6 +174,7 @@ entry of their own: what they change waits under [Unreleased] for the next relea
     <sub><i>The menu then loaded the same look once more. Its row still shows ACTIVE, selecting it does nothing.</i></sub>
     </details>
   - Fixed shirts and jackets being drawn into the fold under the breast on characters with a bigger body
+  - Fixed dark spots on some T-shirts, mostly on the sleeves, on characters with a bigger body
   - Fixed collars and neck bands sinking into the neck of characters with a bigger body
   - Fixed shirts showing through jackets at the armpit on characters with a bigger body
   - Fixed long hair going through the neck and back of characters with a bigger body
