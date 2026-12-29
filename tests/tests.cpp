@@ -841,6 +841,7 @@ void file_loading_waits_for_its_turn()
     CHECK(turn.next(true, 1020) == Step::LeaveOut);
     CHECK(turn.next(false, 1030) == Step::Run);
     CHECK(turn.next(true, 9000) == Step::LeaveOutFirst); // a new hold counts from its own start
+    CHECK(turn.next(true, 9001 + FileLoadTurn::kLongHoldMs) == Step::LeaveOutLong); // told once
     CHECK(turn.next(true, 9000 + FileLoadTurn::kLongestHoldMs) == Step::LeaveOut);
     CHECK(turn.next(true, 9001 + FileLoadTurn::kLongestHoldMs) == Step::RunGivenUp);
 }
