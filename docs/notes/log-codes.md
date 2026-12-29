@@ -36,6 +36,7 @@ The same table is in `src/game/log_codes.hpp`.
 | `SHOP-W11` | wardrobe shelves: the game's shop catalog is not loaded; bought NPC clothing stays out of the wardrobe | the game did not load its catalog (catalog_shop_sp) within two minutes, or a game update changed it | `src/shop/wardrobe_shelves.cpp` |
 | `SHOP-W12` | no longer written (up to 1.3.1-dev.4315: the item lookup hook was not back beside VISE's) | kept so the code is never used again | - |
 | `SHOP-W13` | a hairstyle's variant could not be put on the barber's preview, the tile keeps the one before | the variant's kit or look did not load in time | `src/styles/hair_variants.cpp` |
+| `SHOP-W14` | the wardrobe's check of the outfits is not watched: it may empty saved outfits with NPC pieces or refuse to save the current one | another mod holds one of the three outfit natives; the lines `PERSCHAR::...` and `MISC::_GET_ELEMENTS_OF_OUTFIT` in `ExtendedShops.log` say which | `src/shop/native_hooks.cpp` |
 | `STYL-W01` | kept NPC styles could not be put back on after a load | the character was not ready or the kits were not loaded in time | `src/styles/kept_styles.cpp` |
 | `STYL-W02` | the game's purchase record type was not found | first start without a shop visit yet | `src/styles/kept_styles.cpp` |
 | `STYL-W03` | older NPC make-ups or nails could not be used up | the inventory did not answer | `src/styles/kept_styles.cpp` |
