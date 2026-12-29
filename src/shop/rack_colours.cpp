@@ -319,7 +319,8 @@ void put_missing_pieces_in(uint32_t coll, EntityHandle ped, std::array<uint32_t,
                                 (category && kit_category(piece) == category);
         // The lead's own NPC trousers go back on too: under a belt tile after a trouser tile the ped stood there without
         // (2026-12-27). Without its kit in the store a garment would only hide what is there.
-        if (makes_room || !kit_in_store_now(piece) || std::find(worn.begin(), worn.end(), piece) != worn.end())
+        const auto is_worn = [&](uint32_t k) { return k && std::find(worn.begin(), worn.end(), k) != worn.end(); };
+        if (makes_room || !kit_in_store_now(piece) || is_worn(piece) || is_worn(copies_game_kit_of(piece)))
             continue;
         insert_kit_with_tag(coll, piece, static_cast<uint32_t>(item >> 32));
         char line[120];
@@ -360,8 +361,9 @@ uint32_t look_with(EntityHandle ped, uint32_t was, uint32_t kit, bool load, uint
         // kit's finished parts from look to look while its name stays
         bool on = false;
         const uint32_t relief = copies_relief_missing(ped.lo, ped.hi, kit, on);
-        if (relief)
-            remove_collection_item(coll, kit);
+        // Out in any case: on the ped already, the game refused it a second time and the look was tried anew on every
+        // tick (glasses the lead wore, 312 times in 7 s, 2026-12-29 15:50:00)
+        remove_collection_item(coll, kit);
         // In the way the rack shows it: put in the plain way, the wear style changed a moment after the tile opened and
         // a shirt lost the body under it (Raul's Shirt 1, 0AC04512, in the wardrobe, 2026-12-22).
         ok = insert_kit_with_tag(coll, relief ? relief : kit, rack_way_of(kit, was)) &&
