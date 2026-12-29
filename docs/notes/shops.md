@@ -455,6 +455,15 @@ Part of the [modding notes](../modding-notes.md) (GTA VI 1.0.2.1, RVAs in `game_
   comes where the player had saved nothing: an outfit of NPC trousers and shoes got a top (dev.4315).
 - The list ticks every saved outfit whose entries are exactly what the ped's base outfit holds (func_02B8EE,
   func_00580F), so two outfits with the same content are both ticked, without the mod too.
+- "Outfit not saved" (text `9C5A4851`) stands on "Current Outfit" while none of them is ticked. The ped's base outfit
+  names a fitted copy by its own name (`48D8BFD7` for `04B4F338`, `C2FCCCD0` for the game's top `8E90803F`), the saved
+  outfit by the game's: with a fitted copy on, nothing matched (2026-12-29, dev.4437, 323 comparisons logged). The way
+  tags were the same, the order does not matter. The list the script compares with gets the game's names
+  (`is_compared_with_saved_outfit`); every other list of a look keeps the own ones, the looks are built from them.
+- The outfit worn now (`9D26590D`) loses its NPC clothing at a load as well. The lead stands there dressed right, but
+  the wardrobe dresses from that outfit: opened before the mod wrote the whole look into it (3 s after its dressing)
+  it took top and boots off (2026-12-29 09:12:33). What the lead wears goes back in with the first look at the outfits
+  after the load, which no longer waits when a wardrobe opens.
 
 ## Remove tiles the game does not book: their price (2026-12-21, 1.2.2-dev.4197 to dev.4198)
 

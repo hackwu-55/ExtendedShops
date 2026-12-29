@@ -607,8 +607,6 @@ Wearer wearer_of(EntityHandle ped)
 }
 } // namespace
 
-std::atomic<uint32_t (*)(uint32_t)> g_worn_kit_original{nullptr};
-
 void set_worn_kit_original(uint32_t (*original_of)(uint32_t)) { g_worn_kit_original.store(original_of); }
 
 namespace {

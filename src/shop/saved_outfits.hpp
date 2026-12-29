@@ -69,6 +69,12 @@ std::vector<ListedOutfit> take_listed_outfits();
 // handed the script (`count` gets its length); `saved` is false for the outfit worn now, whose garments are not
 // remembered as those of a saved one. Returns how many entries are the mod's kits, -1 when it cannot be read.
 int saved_outfit_listed(const void* list, uint32_t* count = nullptr, bool saved = true);
+// Whether the array object listed now on this thread is what the script compares the saved outfit it listed just before
+// with (func_02B8EE, func_00580F): nothing but a copy of the ped's clothes was asked for in between. Ends the wait.
+bool is_compared_with_saved_outfit();
+// The own kits in the array object get the names of the game's kits they stand for (`game_kit_of`, 0: none). Returns how
+// many. The array is the script's own, the look it was read from stays as it is.
+int name_entries_as_the_game(void* list, uint32_t (*game_kit_of)(uint32_t));
 // The next item native on this thread: true when it is the check asking whether one of those entries is an item, once
 // per entry. Listing an outfit is not enough, the wardrobe also lists it to compare it with what is worn: only when the
 // very next item native asks about the first entry has the check begun. Else an owned NPC shirt that is also in a saved
