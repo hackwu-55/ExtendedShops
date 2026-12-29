@@ -153,8 +153,13 @@ void first_look_after_load()
     take_listed_outfits(); // listed before anything went back
     for (const uint32_t model : {kJasonModel, kLuciaModel})
         look_at_outfits_of(character_of_model(model), g_give_back);
-    if (g_give_back)
+    if (g_give_back) {
         give_worn_look_back_to_stored_outfits();
+        const uint32_t played = g_player_model.load(std::memory_order_relaxed);
+        for (const uint32_t model : {kJasonModel, kLuciaModel})
+            if (is_lead_model(played) && lead_of_model(model) != lead_of_model(played))
+                give_kept_look_back_to_stored_appearance(model, character_of_model(model));
+    }
     g_give_back = false;
     g_ask_until = GetTickCount64() + kAskForKitsMs;
     log("saved outfits read: %zu with kits of the mod, %zu wait for pieces the load dropped", g_record.size(),

@@ -25,6 +25,7 @@
 #include "fit/face_sets.hpp"
 #include "fit/kit_templates.hpp"
 #include "fit/single_piercings.hpp"
+#include "shop/game_look_items.hpp"
 #include "shop/npc_garments.hpp"
 #include "shop/saved_outfits.hpp"
 #include "shop/style_copies.hpp"
@@ -55,6 +56,7 @@ std::atomic<uint64_t> g_last_kit_ms{0};
 // The NPC make-up and the NPC nails bought last in the open shop menu: the menu builds its tiles again at the
 // purchase, before the shop's ped wears the new style, so its tick would stay one purchase behind.
 std::atomic<uint32_t> g_bought_makeup{0}, g_bought_nails{0};
+std::atomic<uint32_t> g_game_makeup_bought{0};
 namespace {
 
 // rv-8c1d40e7a3b2
@@ -127,6 +129,13 @@ void forget_bought_nails()
 {
     forget_bought_pages(kFingernailsPage, kLastNailsPage);
     g_bought_nails = 0;
+}
+
+uint32_t held_game_makeup_bought(uint32_t model)
+{
+    const uint32_t item = g_game_makeup_bought.load(std::memory_order_relaxed);
+    const uint32_t inv = item && inventory_calls_ready() ? inventory_of_model(model) : 0;
+    return inv && inventory_item_count(inv, item) > 0 ? item : 0;
 }
 
 uint32_t bought_of_page(int page)
@@ -453,6 +462,24 @@ void kept_styles_note_garment_bought(uint32_t kit)
     g_wear_mark = {kit, model, GetTickCount64() + 1000, 0, false, {}};
 }
 
+namespace {
+// A game style bought after an NPC one: no NPC tile of that kind keeps the tick. The game's own make-ups and nails are
+// not in the appearance table, so the purchase below never took them for one: the lashes a game make-up brought counted
+// as looked at only and came off, and a lipstick worn before went back on over it (2026-12-29 16:17:59, beside a swap
+// mod).
+void note_game_makeup_or_nails_bought(uint32_t item)
+{
+    if (is_game_makeup(item)) {
+        note_bought_makeup(kBoughtFromTheGame);
+        g_game_makeup_bought = item;
+    } else if (is_game_nails(item))
+        note_bought_nails(kBoughtFromTheGame);
+    else
+        return;
+    g_bought_look_ms = GetTickCount64();
+}
+} // namespace
+
 void note_bought(uint32_t model, uint32_t kit, bool rolled)
 {
     const uint64_t slot = slot_of(kit);
@@ -469,6 +496,8 @@ void note_bought(uint32_t model, uint32_t kit, bool rolled)
         take_slot_back_from_other_mod(model, kit, slot);
         note_facial_colour_bought(model, kit);
     }
+    if (!npc && !rolled)
+        note_game_makeup_or_nails_bought(kit);
     auto& kits = g_kept[model];
     const size_t before = kits.size();
     // The game does not take an NPC make-up out of the inventory when another is bought (trace of 2026-12-11
@@ -477,15 +506,15 @@ void note_bought(uint32_t model, uint32_t kit, bool rolled)
         slot && g_options.makeup_replace && describe_layer(kit, a) &&
         (a.group == StyleGroup::Makeup || a.group == StyleGroup::Nails)) // nails stack the same way (21:38)
     {
-        // A game style bought after an NPC one: no NPC tile of that kind keeps the tick.
         // 0.32.278 (his own NPC make-up 160 was gone / came back during random): a random roll is no
         // purchase - no tick passes, nothing owned is used up (log 12:53:32: the roll's 8C73BF94 had the game use
         // up his bought C1F078D6), only the kept list changes (the backup puts it back)
         if (!rolled) {
             if (a.group == StyleGroup::Makeup) {
-                note_bought_makeup(npc ? kit : kBoughtFromTheGame);
+                note_bought_makeup(kit);
+                g_game_makeup_bought = 0;
             } else
-                note_bought_nails(npc ? kit : kBoughtFromTheGame);
+                note_bought_nails(kit);
             g_bought_look_ms = GetTickCount64();
         }
         if (npc && !rolled) {
@@ -1029,6 +1058,7 @@ void kept_styles_tick(const vise::Host& host, double dt)
     g_player_hi.store(ped.hi, std::memory_order_relaxed);
     if (loading && g_shop_list_ms.exchange(0, std::memory_order_relaxed)) {
         forget_bought_makeup();
+        g_game_makeup_bought = 0;
         forget_bought_nails();
         log("loading screen: the shop visited before it no longer counts, the looks the game builds now are left as "
             "they are");

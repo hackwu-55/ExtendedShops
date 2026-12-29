@@ -319,6 +319,30 @@ void tell_hair_booked(uint32_t index, const std::vector<uint32_t>& look, const s
                                  kits_text(hair_among(look)) + "; owned hair" + kits_text(hair_among(owned)));
 }
 
+// Developer: a make-up or beard of the game keeps its worn mark only while the look shows all of its kits. After a cold
+// start the mark of D7286217 was gone though all of them were on (2026-12-29 20:08:39): tells each change.
+void tell_marks_booked(uint32_t index, const std::vector<uint32_t>& look, const std::vector<GameItemKits>& items)
+{
+    std::string text;
+    for (const GameItemKits& item : items) {
+        if (item.kits.size() < 2)
+            continue;
+        std::vector<uint32_t> missing;
+        std::copy_if(item.kits.begin(), item.kits.end(), std::back_inserter(missing), [&](uint32_t kit) {
+            return std::none_of(look.begin(), look.end(),
+                                [kit](uint32_t on) { return on == kit || copies_is_own_kit_of(on, kit); });
+        });
+        if (item.worn || missing.size() < item.kits.size())
+            text +=
+                kits_text({item.item}) + (item.worn ? " worn" : " not worn") + ", missing" + kits_text(missing) + ";";
+    }
+    static thread_local std::string told;
+    text = "dev: game items of several kits as a look of ped " + std::to_string(index) + " is booked:" + text;
+    if (text != told)
+        log_debug(LogArea::Shop, text);
+    told = std::move(text);
+}
+
 void* look_to_book(uint32_t index)
 {
     const GameCallMark mark("shop hook", "look_to_book");
@@ -332,8 +356,10 @@ void* look_to_book(uint32_t index)
     std::transform(t_look.entries, t_look.entries + count, kits.begin(),
                    [](const LookEntry& e) { return e.kit ? value_at<uint32_t>(e.kit + kKitHash) : 0; });
     add_bought_styles(kits, owned.kits);
-    if (log_wants(LogLevel::Debug, LogArea::Shop))
+    if (log_wants(LogLevel::Debug, LogArea::Shop)) {
         tell_hair_booked(index, kits, owned.kits);
+        tell_marks_booked(index, kits, owned.with_several_kits);
+    }
     BookingPlan plan = plan_look_booking(kits, owned.with_several_kits, owned.kits, &copies_is_own_kit_of);
     if (const size_t left_out = leave_removed_styles_out(plan, kits, styles_removed_in_shop()))
         log_text<LogArea::Shop>("a look is booked that still draws " + std::to_string(left_out) +

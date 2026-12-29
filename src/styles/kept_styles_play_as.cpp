@@ -1130,7 +1130,6 @@ PlayedFace play_as_face(uint32_t model)
     return face;
 }
 
-namespace {
 // A swap mod's character brings nails of its own, the clothes of the lead are none of its pieces
 bool is_nails_kit(uint32_t kit)
 {
@@ -1139,6 +1138,7 @@ bool is_nails_kit(uint32_t kit)
     return category == kFingernailKitCategory || category == kToenailKitCategory;
 }
 
+namespace {
 size_t ask_clothes_of(EntityHandle ped, uint32_t model, uint32_t coll, bool (*keeps_game_name)(uint32_t) = nullptr)
 {
     return copies_ask_clothes_anew(coll, lead_rig_of(model), ped.lo, ped.hi, keeps_game_name);

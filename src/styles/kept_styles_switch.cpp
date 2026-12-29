@@ -35,6 +35,7 @@ namespace {
 void forget_the_shop_visit()
 {
     forget_bought_makeup();
+    g_game_makeup_bought = 0;
     forget_bought_nails();
     forget_remove_tile_preview();
     forget_what_was_worn_before_the_visit();

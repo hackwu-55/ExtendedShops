@@ -483,6 +483,13 @@ Part of the [modding notes](../modding-notes.md) (GTA VI 1.0.2.1, RVAs in `game_
 - The stored appearance (`3DB5F65A`) loses the bought hair, beard and other styles at that load too. An outfit put on
   before the mod wrote the look came with "hair none": Jason stood without hair and beard for 1.5 s, 2 of 2
   (2026-12-29 14:00:59). The styles worn go back into it at the same moment as the clothes.
+- The same for the lead not played: the game dresses the lead it switches to from that lead's stored appearance. At the
+  first switch after a load Jason was bald and beardless for 3.5 s, until the mod's dressing (2026-12-29 16:06:09). His
+  kept styles go into it at that first look too.
+- `_INSERT_OUTFIT_COLLECTION_ITEM` refuses a kit the collection holds. A look copied from a ped that wears the garment
+  takes it out before it puts it in, else the preview in place was tried anew on every tick.
+- "Buy and wear" can leave NPC glasses off the lead (`198988E7`, first purchase, one of eight in two rounds,
+  2026-12-29 13:40:58): the game's look for the lead came without them. Cause open; they are put on as the shop closes.
 
 ## Remove tiles the game does not book: their price (2026-12-21, 1.2.2-dev.4197 to dev.4198)
 

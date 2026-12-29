@@ -95,6 +95,10 @@ extern void (*g_log)(const std::string&);
 extern std::atomic<uint32_t> g_last_kit;
 extern std::atomic<uint64_t> g_last_kit_ms;
 extern std::atomic<uint32_t> g_bought_makeup, g_bought_nails;
+// The game make-up bought last, 0 once an NPC one was bought after it, the lead switched or a save loaded. g_bought_makeup
+// is only about the visit's ticks and is forgotten the moment the shop closes, before the steps that tidy up after it.
+extern std::atomic<uint32_t> g_game_makeup_bought;
+uint32_t held_game_makeup_bought(uint32_t model);   // the same while that lead's inventory holds it, else 0
 constexpr uint32_t kBoughtFromTheGame = 0xFFFFFFFF; // in them: an item of the game's was bought last
 extern std::atomic<uint32_t> g_focus_kit;
 extern std::atomic<uint64_t>
@@ -509,6 +513,7 @@ void play_as_note_companion_dressed(EntityHandle ped);
 // The look `coll` (a copy of the player's) asks for its clothes anew when the body drawn changed or copies came.
 size_t play_as_ask_clothes_anew(uint32_t model, uint32_t coll);
 bool wears_another_mods_face(EntityHandle ped, uint32_t model);
+bool is_nails_kit(uint32_t kit); // fingernails or toenails, the game's or an NPC's
 // The other lead standing by draws the character it plays as; false while that character's kits are not loaded yet.
 bool play_as_ready_for_companion(uint32_t model);
 size_t play_as_ask_companion_anew(uint32_t model, EntityHandle ped, uint32_t coll);
@@ -1370,6 +1375,7 @@ void leave_out_not_held(KitLists& lists);           // what filter_by_save last 
 uint32_t count_in_save(uint32_t inv, uint32_t kit); // how often the save holds `kit` (or a copy left out for it)
 void store_players_look(EntityHandle ped, uint32_t model);
 void give_worn_look_back_to_stored_outfits(); // the bought styles and NPC clothing a load dropped from them
+void give_kept_look_back_to_stored_appearance(uint32_t model, uint32_t character); // the same for the lead not played
 extern const char* g_dress_why;
 void keep_own_hair_in_the_save(uint32_t model, const std::vector<uint32_t>& own);
 void poll_dressing(double dt);

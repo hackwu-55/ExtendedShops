@@ -248,7 +248,7 @@ The mod adds its styles and clothes to the shop menus of the game, as additional
 | **Barber / hair salon** | Every hairstyle, beard, colour and make-up of the game, the NPC hairstyles by length and style (Short ... Mohawk) and a **Variants** tab, NPC hair colours by colour family, NPC make-up, NPC beards and moustaches and their colours, a **Jason** or **Lucia** tab for the other character's styles, **Remove Mod Styles** in the main list |
 | **Tattoo studio** | Every tattoo, piercing and grillz, an NPC tab for every tattoo zone and for piercings, the gang face tattoos under Head & Neck, NPC grillz, the other character's tattoos, **Remove Mod Tattoos / Piercings / Grillz** beside Grillz |
 | **Nail salon** | Every nail style, plus **Fingernails** and **Toenails** tabs with the NPC nails |
-| **Clothing stores** | The clothes only NPCs wear, on the racks of their kind, in all their colours (see [NPC clothing](#npc-clothing)) |
+| **Clothing stores** | The clothes only NPCs wear, on the racks of their kind, in all their colours, and the other character's flat shoes and baseball jerseys (see [NPC clothing](#npc-clothing)) |
 
 - **Whole shop lists:** every branch sells everything that any shop of its kind sells. With `all_styles_everywhere=0`,
   each shop sells its own fixed part of the new styles instead, as in the original game. You can set this on the menu
@@ -288,8 +288,8 @@ The mod adds its styles and clothes to the shop menus of the game, as additional
   | Tattoo studio, grillz | One tab for the game's own and one for the NPC grillz |
 
 - **Grillz in more colours:** every grill design of the game (Panels, Bejeweled, Window Frame, Canine Panels, Gem
-  Bejeweled, for Jason and Lucia) in White, Gunmetal, Orange, Pink, Cyan, Lime, Red and Beige, 80 grillz, and 32
-  two-tone ones (gold with coloured stones, white with gold stones) in the tattoo studio's NPC grillz tab
+  Bejeweled, for Jason and Lucia) in White, Gunmetal, Orange, Pink, Cyan, Lime, Red and Beige, 80 grillz, and
+  two-tone ones in 8 colour combinations (gold with coloured stones, white with gold stones) in the tattoo studio's NPC grillz tab
 - **Body piercings:** belly button and nipple piercings that until now only NPCs wear, 5 and 10 pairs for each lead.
   You can wear one of each at once. Clothes cover nipple piercings; under Lucia's tight tops, bikinis and swimsuits
   they press through the fabric
@@ -399,6 +399,9 @@ stay on, and the message names the place of the crash.
   and 13,823 for Lucia. Every colour and print is counted, identical copies are not. The pieces are on the racks with
   the store's own clothes of the same kind. [Where to find NPC clothing](#npc-clothing-racks) lists every rack and its
   stores
+- **The other character's clothes:** Jason's stores also sell Lucia's flat shoes and baseball jerseys, and Lucia's stores
+  sell Jason's. They are fitted to the body, which takes a few seconds at the first look. To turn this off, use **Shoes
+  and jerseys of the other lead** on the menu page **Shops**
 - **Colours:** all colours of a piece share one tile. A color wheel in the corner of the tile means that more colours
   are available. Press <kbd>V</kbd> (controller: View) to switch between them, hold it to run
   through them. <kbd>Shift</kbd> + <kbd>V</kbd> (controller: <kbd>R3</kbd> + View) goes back. The line under the name shows the

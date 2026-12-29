@@ -255,7 +255,7 @@ Der Mod ergänzt die Shop-Menüs des Spiels um eigene Tabs und Kacheln mit seine
 | **Friseur / Haarsalon** | Jede Frisur, jeder Bart, jede Farbe und jedes Make-up des Spiels, die NPC-Frisuren nach Länge und Art (Short ... Mohawk) und ein Tab **Variants**, NPC-Haarfarben nach Farbfamilie, NPC-Make-up, NPC-Bärte und -Schnurrbärte mit ihren Farben, ein Tab **Jason** bzw. **Lucia** für die Styles der anderen Figur, **Remove Mod Styles** in der Hauptliste |
 | **Tattoostudio** | Jedes Tattoo, Piercing und Grillz, ein NPC-Tab für jede Tattoo-Zone und für Piercings, die Gang-Gesichtstattoos unter Kopf & Hals, NPC-Grillz, die Tattoos der anderen Figur, **Remove Mod Tattoos / Piercings / Grillz** neben Grillz |
 | **Nagelstudio** | Jeder Nagel-Style, dazu die Tabs **Fingernails** und **Toenails** mit den NPC-Nägeln |
-| **Kleidungsgeschäfte** | Die Kleidung, die nur NPCs tragen, an den Ständern ihrer Art, in allen ihren Farben (siehe [NPC-Kleidung](#npc-kleidung)) |
+| **Kleidungsgeschäfte** | Die Kleidung, die nur NPCs tragen, an den Ständern ihrer Art, in allen ihren Farben, und die flachen Schuhe und Baseball-Trikots der anderen Figur (siehe [NPC-Kleidung](#npc-kleidung)) |
 
 - **Volle Shop-Listen:** Jede Filiale verkauft alles, was irgendein Shop dieser Art verkauft. Mit
   `all_styles_everywhere=0` verkauft jeder Shop stattdessen einen eigenen, festen Teil der neuen Styles, wie im
@@ -299,8 +299,8 @@ Der Mod ergänzt die Shop-Menüs des Spiels um eigene Tabs und Kacheln mit seine
   | Tattoostudio, Grillz | Ein Tab für die des Spiels und einer für die NPC-Grillz |
 
 - **Grillz in mehr Farben:** jedes Grill-Design des Spiels (Panels, Bejeweled, Window Frame, Canine Panels, Gem
-  Bejeweled, für Jason und Lucia) in White, Gunmetal, Orange, Pink, Cyan, Lime, Red und Beige, 80 Grillz, und 32
-  zweifarbige (Gold mit farbigen Steinen, Weiß mit goldenen) im NPC-Tab der Grillz im Tattoostudio
+  Bejeweled, für Jason und Lucia) in White, Gunmetal, Orange, Pink, Cyan, Lime, Red und Beige, 80 Grillz, und
+  zweifarbige in 8 Farbkombinationen (Gold mit farbigen Steinen, Weiß mit goldenen) im NPC-Tab der Grillz im Tattoostudio
 - **Körperpiercings:** Bauchnabel- und Brustpiercings, die bisher nur NPCs tragen, 5 und 10 Paare je Hauptfigur. Du
   kannst von beiden eins gleichzeitig tragen. Brustpiercings verschwinden unter Kleidung; unter Lucias engen Oberteilen,
   Bikinis und Badeanzügen zeichnen sie sich durch den Stoff ab
@@ -414,6 +414,9 @@ Absturzes.
   Jason und 13.823 für Lucia. Jede Farbe und jedes Muster ist mitgezählt, identische Kopien nicht. Die Teile hängen an
   den Ständern bei der Kleidung des Ladens von derselben Art. [Wo du NPC-Kleidung findest](#npc-kleidung-staender)
   zeigt jeden Ständer und seine Läden
+- **Kleidung der anderen Figur:** Jasons Läden verkaufen auch Lucias flache Schuhe und Baseball-Trikots, und Lucias
+  Läden die von Jason. Sie werden an den Körper angepasst, das dauert beim ersten Ansehen ein paar Sekunden. Abschalten
+  kannst du das mit **Schuhe und Trikots der anderen Hauptfigur** auf der Menüseite **Shops**
 - **Farben:** Alle Farben eines Teils teilen sich eine Kachel. Ein Farbrad in der Ecke der Kachel bedeutet, dass es
   weitere Farben gibt. Mit <kbd>V</kbd> (Controller: View) wechselst du zwischen ihnen, gedrückt gehalten läuft
   es schnell durch. <kbd>Umschalt</kbd> + <kbd>V</kbd> (Controller: <kbd>R3</kbd> + View) geht zurück. Die Zeile unter dem Namen
