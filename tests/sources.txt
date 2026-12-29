@@ -21,6 +21,7 @@ src/dev/recorder_filter.cpp
 src/plugin/install_check_lists.cpp
 src/shop/item_lookup_stub.cpp
 src/shop/unlock_check_stub.cpp
+src/shop/text_lookup_stub.cpp
 src/shop/style_copies.cpp
 src/shop/look_booking.cpp
 src/shop/virtual_items.cpp
@@ -41,6 +42,7 @@ src/plugin/folder_migration.cpp
 src/fit/strandless_parts.cpp
 src/fit/body_fit_crash.cpp
 src/fit/convert_files.cpp
+src/fit/converter_run.cpp
 src/fit/face_files.cpp
 src/plugin/mod_api.cpp
 src/styles/play_as_picks.cpp

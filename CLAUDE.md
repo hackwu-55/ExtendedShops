@@ -50,6 +50,10 @@ when the work touches one of them.
   (`game/body_control_stub.cpp`), only once its feature is used and as late as it can. `tools/check_other_mods.py`
   reports a new hook on a function's start; one that has to be there goes under `at_start` in
   `tools/other_mods.json`, and the pull request says why.
+- A hook put in while the game runs goes on one instruction of at least 5 bytes (`enable_late_hooks` in
+  `game/hook_code.hpp`): only then MinHook need not stop every thread of the game, which the player sees as a hitch.
+  Its log line says how long it took. No new process, file walk or other wait for Windows on the script thread
+  (`fit/converter_run.hpp`).
 - A detour made once per entry of a table (a template over the site number) only passes its number and its caller
   on to one shared function; the work is never in the template (190 copies of one body were 2.3 MB and a minute
   of every build).

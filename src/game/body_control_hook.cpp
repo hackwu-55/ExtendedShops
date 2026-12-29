@@ -124,8 +124,7 @@ void hook_body_controls()
     if (dev_triggers())
         hook_code(g_base, kRebuildControlsRva, kRebuildControlsCode, sizeof kRebuildControlsCode,
                   &detour_rebuild_controls, &g_orig_rebuild_controls, "body control table", details);
-    if (const MH_STATUS on = MH_ApplyQueued(); on != MH_OK)
-        details += std::string("enabling failed: ") + MH_StatusToString(on) + "\n";
+    enable_late_hooks(details);
     log_info(LogArea::Styles, "play as: " + details.substr(0, details.size() - 1));
 }
 

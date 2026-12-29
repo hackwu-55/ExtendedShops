@@ -51,6 +51,8 @@ Part of the [modding notes](../modding-notes.md) (GTA VI 1.0.2.1, RVAs in `game_
   `{vtable 0x06501A20, words}`; slot 1 of that vtable (`0x03756770`) hands out the words. Answering labels the game
   does not know gives any number of own texts. `VISE::_SET_TEXT_LABEL` only overrides existing labels (at most 64),
   too few for 1,600 item names. VISE 0.4.0 detours this function itself with an `FF 25` jump: chain after it.
+  The mod's hook sits at `+0x10` (`shop/text_lookup_stub.hpp`), or at the start when another mod's jump is there: Larp
+  More Better has a lookup of its own behind its jump, so the game's rest never runs.
 - **UI data** (names and pictures of an item): object B (`0xABB75A0`) `+0x110` entries (48 bytes, sorted by key),
   `+0x118` count (u16). Entry: `{labels*, u16 count, u16 cap}` at `+0x10`, `{images*, count}` at `+0x20`. A label is
   24 bytes `{u32 type, 0, u32* values, u16 count, u16 cap}`; type `1E32A1BB` is always the name, `73186832` /

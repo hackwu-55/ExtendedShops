@@ -12,6 +12,7 @@
 #include "game/hook_target.hpp"
 
 #include <MinHook.h>
+#include <windows.h>
 
 #include <cstddef>
 #include <cstdint>
@@ -19,6 +20,34 @@
 #include <string>
 
 namespace extshops {
+
+inline double ms_since(const LARGE_INTEGER& from)
+{
+    LARGE_INTEGER now, per_second;
+    QueryPerformanceCounter(&now);
+    QueryPerformanceFrequency(&per_second);
+    return double(now.QuadPart - from.QuadPart) * 1000.0 / double(per_second.QuadPart);
+}
+
+inline std::string took_text(const LARGE_INTEGER& from)
+{
+    char text[32];
+    std::snprintf(text, sizeof text, "%.1f ms", ms_since(from));
+    return text;
+}
+
+// Puts the queued hooks in, for hooks installed while the game runs. MinHook stops every thread of the game for a hook
+// whose jump covers more than one instruction, which the player sees: a hook of this kind goes where one long
+// instruction stands. The line says how long it took.
+inline void enable_late_hooks(std::string& details)
+{
+    LARGE_INTEGER from;
+    QueryPerformanceCounter(&from);
+    const MH_STATUS on = MH_ApplyQueued();
+    if (on != MH_OK)
+        details += std::string("enabling failed: ") + MH_StatusToString(on) + "\n";
+    details += "put in within " + took_text(from) + "\n";
+}
 
 // Places a MinHook hook on a game function once its first bytes are the game's own (or another mod's jump in front of
 // them), queued: MH_ApplyQueued in install_hooks enables every hook at once. A line for `details` either way.
@@ -44,6 +73,8 @@ bool hook_code(uintptr_t base, uint32_t rva, const uint8_t* code, size_t code_si
         return false;
     }
     void* trampoline = nullptr;
+    LARGE_INTEGER from;
+    QueryPerformanceCounter(&from);
     MH_STATUS st = MH_CreateHook(target, hook_counted(reinterpret_cast<void*>(detour), name), &trampoline);
     if (st == MH_OK) {
         *original = reinterpret_cast<Fn>(trampoline);
@@ -51,7 +82,7 @@ bool hook_code(uintptr_t base, uint32_t rva, const uint8_t* code, size_t code_si
     }
     details += std::string(name) + ": " +
                (st == MH_OK ? (foreign ? "hooked (after another mod's hook)" : "hooked") : MH_StatusToString(st)) +
-               "\n";
+               (ms_since(from) >= 5.0 ? " (its way back made in " + took_text(from) + ")" : "") + "\n";
     return st == MH_OK;
 }
 

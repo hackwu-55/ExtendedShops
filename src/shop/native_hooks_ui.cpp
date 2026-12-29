@@ -7,6 +7,7 @@
 // Hooks on the game's UI code: the text lookup (the mod's own labels), the alert's buttons, the mark on the mod's
 // items (UI data copy and data binding), and the layout research.
 #include "shop/native_hooks_internal.hpp"
+#include "shop/text_lookup_stub.hpp"
 
 #include "game/game_call_mark.hpp"
 #include "game/game_image.hpp"
@@ -74,8 +75,6 @@ void note_marked_up_text(uint32_t label, const TextEntry* e)
     std::snprintf(line, sizeof line, "dev: marked-up game text %08X: \"%s\"", label, words);
     g_log(line);
 }
-
-using TextLookupFn = TextEntry* (*)(uint64_t* selector, uint32_t label, bool is_hash, void* unused);
 
 TextLookupFn g_orig_text_lookup = nullptr;
 
@@ -192,10 +191,20 @@ void hook_text_lookup()
     if (!image_base)
         return;
     std::string details;
-    hook_code(image_base, kTextLookupRva, kTextLookupCode, sizeof kTextLookupCode, &detour_text_lookup,
-              &g_orig_text_lookup, "text lookup", details);
-    if (const MH_STATUS on = MH_ApplyQueued(); on != MH_OK)
-        details += std::string("text lookup: enabling failed: ") + MH_StatusToString(on) + "\n";
+    const auto* start = reinterpret_cast<const uint8_t*>(image_base + kTextLookupRva);
+    if (std::memcmp(start, kTextLookupCode, sizeof kTextLookupCode) == 0) {
+        g_orig_text_lookup = &game_text_lookup;
+        g_text_lookup_detour = &detour_text_lookup;
+        hook_code(image_base, kTextLookupRva + kTextLookupStartSize, kTextLookupCode + kTextLookupStartSize,
+                  sizeof kTextLookupCode - kTextLookupStartSize, &text_lookup_stub, &g_text_lookup_rest, "text lookup",
+                  details);
+    } else {
+        // Behind another mod's jump the rest may never run: Larp More Better has a lookup of its own there. That jump is
+        // one instruction too.
+        hook_code(image_base, kTextLookupRva, kTextLookupCode, sizeof kTextLookupCode, &detour_text_lookup,
+                  &g_orig_text_lookup, "text lookup", details);
+    }
+    enable_late_hooks(details);
     g_log(details.substr(0, details.size() - 1));
 }
 
