@@ -1131,19 +1131,27 @@ PlayedFace play_as_face(uint32_t model)
 }
 
 namespace {
-size_t ask_clothes_of(EntityHandle ped, uint32_t model, uint32_t coll, std::vector<uint32_t>* take_off_first = nullptr)
+// A swap mod's character brings nails of its own, the clothes of the lead are none of its pieces
+bool is_nails_kit(uint32_t kit)
 {
-    return copies_ask_clothes_anew(coll, lead_rig_of(model), ped.lo, ped.hi, take_off_first);
+    constexpr uint32_t kFingernailKitCategory = 0xB7F3ECA1u;
+    const uint32_t category = kit_category(kit);
+    return category == kFingernailKitCategory || category == kToenailKitCategory;
+}
+
+size_t ask_clothes_of(EntityHandle ped, uint32_t model, uint32_t coll, bool (*keeps_game_name)(uint32_t) = nullptr)
+{
+    return copies_ask_clothes_anew(coll, lead_rig_of(model), ped.lo, ped.hi, keeps_game_name);
 }
 } // namespace
 
-size_t play_as_ask_clothes_anew(uint32_t model, uint32_t coll, std::vector<uint32_t>& take_off_first)
+size_t play_as_ask_clothes_anew(uint32_t model, uint32_t coll)
 {
     if (!std::exchange(g_clothes_anew, false))
         return 0;
     const EntityHandle ped = current_player_ped();
     const bool other_mods = !played(model) && wears_another_mods_face(ped, model);
-    return ask_clothes_of(ped, model, coll, other_mods ? &take_off_first : nullptr);
+    return ask_clothes_of(ped, model, coll, other_mods ? &is_nails_kit : nullptr);
 }
 
 // The other lead, standing by, plays as a character too. Its kits are drawn only once the character's are in the kit

@@ -504,8 +504,7 @@ PlayedFace play_as_face(uint32_t model);
 void play_as_note_dressed(EntityHandle ped);
 void play_as_note_companion_dressed(EntityHandle ped);
 // The look `coll` (a copy of the player's) asks for its clothes anew when the body drawn changed or copies came.
-// `take_off_first`: those to be taken off the player right before the look goes on (fit/clothes_names.hpp).
-size_t play_as_ask_clothes_anew(uint32_t model, uint32_t coll, std::vector<uint32_t>& take_off_first);
+size_t play_as_ask_clothes_anew(uint32_t model, uint32_t coll);
 bool wears_another_mods_face(EntityHandle ped, uint32_t model);
 // The other lead standing by draws the character it plays as; false while that character's kits are not loaded yet.
 bool play_as_ready_for_companion(uint32_t model);

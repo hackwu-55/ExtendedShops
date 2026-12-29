@@ -197,6 +197,7 @@ void name_kits_for_another_mods_face(EntityHandle ped, uint32_t look)
         return;
     const uint32_t model = ped == kept_styles_parts::ped_of_lead(kLuciaModel)   ? kLuciaModel
                            : ped == kept_styles_parts::ped_of_lead(kJasonModel) ? kJasonModel
+                           : ped == kept_styles_parts::shown_shop_ped()         ? kept_styles_parts::shop_lead_model()
                                                                                 : 0;
     if (model)
         name_kits_in_look_of_lead(ped, model, look);

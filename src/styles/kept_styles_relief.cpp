@@ -184,8 +184,10 @@ private:
             return;
         since_ = GetTickCount64();
         const bool was = g_dressing.exchange(true);
-        const bool ok = copy_ped_to_collection(ped_, coll_) && copies_renew_reliefs(coll_, ped_.lo, ped_.hi, pair) &&
-                        load_outfit_collection(coll_);
+        bool ok = copy_ped_to_collection(ped_, coll_);
+        if (ok)
+            name_kits_in_own_look(ped_, coll_); // else a swap mod may take it for a look that is not its character's
+        ok = ok && copies_renew_reliefs(coll_, ped_.lo, ped_.hi, pair) && load_outfit_collection(coll_);
         g_dressing = was;
         log("dev: the figure %llX on tile %08X stands for pair %08X and draws its top otherwise: %s",
             static_cast<unsigned long long>(ped_.lo), focused_, pair,

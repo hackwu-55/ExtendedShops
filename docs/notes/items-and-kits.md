@@ -359,10 +359,15 @@ written as `<model base>__<hash>.strands` when a known part of that model covers
   names the game's kits (`name_kits_for_another_mods_face`), and so do the looks the mod copies from the ped itself: a
   cap put on the preview in place showed the default look for a moment (2026-12-28 22:39:53, 25 of 39). These inserts
   count as the mod's own, else the shop's look takes the first of them for the style looked at.
-  The same count goes wrong when worn clothes get their other name to be drawn anew (`copies_ask_clothes_anew`): four own
-  names and the bought hairstyle and make-up left 25 of 39, her default look went on and the bought hairstyle was booked
-  away (2026-12-29 04:51:36). Beside another mod's face they keep the game's names and come off the ped right before the
-  look goes on, like a kit that is renewed (`fit/clothes_names.hpp`).
+  Of the lead's own clothes none is among her pieces, so their names do not matter; her toenails are (`F2399373`). Ten or
+  eleven of the 39 are her clothes, so 28 or 29 are left with the lead's on, and bought make-up, brows or nails take the
+  place of more. With 26 left one own name was one too many: a remove in the barber gave 25, her default look and then
+  that mod's "everyday clothes" went on, and the lead's trousers and jewellery were booked away (2026-12-29 07:54:48,
+  the figure's look with a piercing's relief). So nails keep the game's name when worn clothes get their other name
+  (`fit/clothes_names.hpp`), and looks copied from the shop's ped are named as the game's too. Taking worn clothes off
+  the ped instead, to have them drawn anew under the same name, loses them: that mod asks for its own look in between
+  (socks and trousers, two cold starts, 2026-12-29).
+  Once the player's purchases alone leave fewer than 26, no name helps.
   That mod's character brings make-up, brows and lashes of its own, some of them NPC styles the shops sell, and the
   game books them in the lead's inventory: owned and worn is no sign of a purchase there.
   Every game make-up brings brows and lashes, so the game takes the lead's own out for it and never puts them back by

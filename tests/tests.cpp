@@ -2618,17 +2618,15 @@ void a_wait_while_a_slot_list_is_read_loses_no_entry()
     CHECK(reading.info_for_entry(1, 2063, 12) == 0);
 }
 
-// Mandy's ReLove, 2026-12-29 04:51:36: under own names four of her pieces were not found
-void a_garment_drawn_anew_beside_a_swap_mod_keeps_the_games_name()
+// Mandy's ReLove, 2026-12-29 07:54:48: her toenails under an own name were the one piece too few (25 of 39)
+void a_swap_mods_own_piece_keeps_the_games_name_when_clothes_are_drawn_anew()
 {
-    constexpr uint32_t kGame = 0xAF27CFAB, kOwn = 0xF4F6263E;
-    const auto alone = extshops::garment_anew(kGame, kGame, kOwn, false, false);
-    CHECK(alone.name == kOwn && !alone.taken_off);
-    CHECK(extshops::garment_anew(kOwn, kGame, kOwn, true, false).name == kGame);
-    const auto beside = extshops::garment_anew(kGame, kGame, kOwn, false, true);
-    CHECK(beside.name == kGame && beside.taken_off);
-    const auto renamed = extshops::garment_anew(kOwn, kGame, kOwn, false, true);
-    CHECK(renamed.name == kGame && !renamed.taken_off);
+    constexpr uint32_t kGame = 0xF2399373, kOwn = 0xA9E87AE6;
+    CHECK(extshops::name_drawn_anew(kGame, kGame, kOwn, false, true) == 0); // left alone
+    CHECK(extshops::name_drawn_anew(kOwn, kGame, kOwn, false, true) == kGame);
+    CHECK(extshops::name_drawn_anew(kGame, kGame, kOwn, false, false) ==
+          kOwn); // the lead's clothes, and without such a mod
+    CHECK(extshops::name_drawn_anew(kOwn, kGame, kOwn, true, false) == kGame);
 }
 
 // Mandy's ReLove, 2026-12-29 03:40:34: the top just bought was booked while the ped still wore the one before
@@ -6043,7 +6041,7 @@ int main()
     a_style_taken_off_is_no_longer_the_leads_own();
     only_the_garment_bought_last_of_a_place_is_owed();
     a_wait_while_a_slot_list_is_read_loses_no_entry();
-    a_garment_drawn_anew_beside_a_swap_mod_keeps_the_games_name();
+    a_swap_mods_own_piece_keeps_the_games_name_when_clothes_are_drawn_anew();
     a_breast_piercing_under_clothes_keeps_its_model_and_hides_every_piece();
     a_navel_and_a_breast_piercing_have_a_category_and_a_layer_of_their_own();
     body_piercings_are_styles_with_an_outfit_to_load();

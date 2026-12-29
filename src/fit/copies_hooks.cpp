@@ -3183,7 +3183,7 @@ uint32_t copies_relief_missing(uint64_t ped_lo, uint64_t ped_hi, uint32_t kit, b
 }
 
 size_t copies_ask_clothes_anew(uint32_t coll, int lead_rig, uint64_t ped_lo, uint64_t ped_hi,
-                               std::vector<uint32_t>* take_off_first)
+                               bool (*keeps_game_name)(uint32_t))
 {
     const int body = g_lead_bodies[lead_index(lead_rig)].load(std::memory_order_relaxed);
     const EntityHandle ped{ped_lo, ped_hi};
@@ -3215,13 +3215,10 @@ size_t copies_ask_clothes_anew(uint32_t coll, int lead_rig, uint64_t ped_lo, uin
                 continue;
             name = pressed;
         } else if (big_name || (body && has_body_copy(game, body))) {
-            const GarmentAnew garment =
-                garment_anew(drawn, game, own_kit_hash(game, body), big_name, take_off_first != nullptr);
-            if (garment.taken_off) {
-                take_off_first->push_back(drawn);
+            name = name_drawn_anew(drawn, game, own_kit_hash(game, body), big_name,
+                                   keeps_game_name && keeps_game_name(game));
+            if (!name)
                 continue;
-            }
-            name = garment.name;
         } else {
             continue;
         }
