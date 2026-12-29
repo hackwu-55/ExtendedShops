@@ -66,6 +66,8 @@ entry of their own: what they change waits under [Unreleased] for the next relea
 - You stand, walk and run the way the character you play as does
 - Playing as another character starts much faster: the look no longer takes about eight seconds
 - Clothes are fitted to characters with a very large body too
+- Fixed the wardrobe saying "Outfit not saved" after an outfit was saved, and saved outfits missing their tick
+- Fixed NPC clothing coming off in a wardrobe opened right after loading a save
 - Fixed outfits picked in the wardrobe staying unfitted for up to a minute while playing as someone
 
 ### Other Mods
@@ -115,6 +117,9 @@ entry of their own: what they change waits under [Unreleased] for the next relea
 ### Bug Fixes
 
 - **General**
+  - <details><summary>Fixed the mod still dressing both leads after a game start with the ini setting enabled=0</summary>
+    <sub><i>Switched off, it now puts nothing on and takes nothing off any more.</i></sub>
+    </details>
   - Fixed the menu cursor ending up on another row when rows were added or removed above it
   - <details><summary>Fixed the last save not loading by itself when the game took long to start</summary>
     <sub><i>The game said that the save could not be loaded, and it had to be picked by hand.</i></sub>

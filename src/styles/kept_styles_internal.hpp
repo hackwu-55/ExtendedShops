@@ -1365,6 +1365,7 @@ void filter_by_save(uint32_t model, std::vector<uint32_t>& kits, bool tell);
 void leave_out_not_held(KitLists& lists);           // what filter_by_save last found missing in this save's inventory
 uint32_t count_in_save(uint32_t inv, uint32_t kit); // how often the save holds `kit` (or a copy left out for it)
 void store_players_look(EntityHandle ped, uint32_t model);
+void give_worn_clothes_back_to_stored_outfit(); // the NPC clothing a load dropped from the outfit worn now
 extern const char* g_dress_why;
 void keep_own_hair_in_the_save(uint32_t model, const std::vector<uint32_t>& own);
 void poll_dressing(double dt);

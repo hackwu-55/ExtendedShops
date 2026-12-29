@@ -93,7 +93,8 @@ bool g_outfit_repair = false; // [Developer] outfit_repair=1: see kept_styles re
 
 extshops::KeptStylesOptions kept_options(const extshops::RuleSettings& s)
 {
-    return {s.enabled && s.npc_styles,
+    return {s.enabled,
+            s.enabled && s.npc_styles,
             s.enabled && s.redress_after_load,
             s.developer,
             g_mod_name,
@@ -111,8 +112,8 @@ extshops::KeptStylesOptions kept_options(const extshops::RuleSettings& s)
             g_tidy_old_styles,
             g_unworn_grillz,
             g_tattoo_hair,
-            g_tattoo_hair_jason,
-            g_tattoo_hair_lucia,
+            s.enabled ? g_tattoo_hair_jason : 0,
+            s.enabled ? g_tattoo_hair_lucia : 0,
             s.enabled && s.cross_character && s.missing_tabs,
             s.play_as_body,
             s.developer && g_play_as_beside_modmee,

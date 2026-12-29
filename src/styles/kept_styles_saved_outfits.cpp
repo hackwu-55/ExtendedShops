@@ -146,13 +146,15 @@ void look_at_outfits_of(uint32_t character, bool after_load)
 
 void first_look_after_load()
 {
-    if (!g_first_look_due || !g_quiet_since || GetTickCount64() - g_quiet_since < kFirstLookMs ||
-        !current_player_ped().valid())
+    if (!g_first_look_due || !g_quiet_since || !current_player_ped().valid() ||
+        (GetTickCount64() - g_quiet_since < kFirstLookMs && !shop_menu_open())) // the wardrobe reads the outfits itself
         return;
     g_first_look_due = false;
     take_listed_outfits(); // listed before anything went back
     for (const uint32_t model : {kJasonModel, kLuciaModel})
         look_at_outfits_of(character_of_model(model), g_give_back);
+    if (g_give_back)
+        give_worn_clothes_back_to_stored_outfit();
     g_give_back = false;
     g_ask_until = GetTickCount64() + kAskForKitsMs;
     log("saved outfits read: %zu with kits of the mod, %zu wait for pieces the load dropped", g_record.size(),

@@ -655,6 +655,20 @@ void put_bought_clothes_into_stored_outfit(EntityHandle ped, uint32_t model, uin
 
 } // namespace
 
+// The save's worn outfit comes back without its NPC clothing (kits not in the store yet), with a top of the game in its
+// place, while the lead wears the pieces. The wardrobe dresses the lead from that outfit: opened 1 s after the loading
+// screen it showed Lucia without the top and boots she had on (2026-12-29 09:12:33), before the whole look was written.
+void give_worn_clothes_back_to_stored_outfit()
+{
+    const uint32_t model = g_player_model.load(std::memory_order_relaxed);
+    uint32_t who = 0, outfit = 0;
+    const uint32_t stored = stored_outfit_of_player(&who, &outfit);
+    if (!stored || is_saved_outfit_slot(outfit) || g_no_store.load() || !is_lead_model(model) ||
+        lead_of_character(who) != lead_of_model(model))
+        return; // a saved outfit gets back what the save's record names
+    put_bought_clothes_into_stored_outfit(current_player_ped(), model, who, stored);
+}
+
 void store_players_look(EntityHandle ped, uint32_t model)
 {
     if (tied_hair_blocks_store(ped, model))
@@ -1216,6 +1230,11 @@ void start_dressing(EntityHandle ped, uint32_t model, bool refresh)
 {
     const char* why = g_dress_why; // only for this dressing, and only once it really runs
     g_dress_why = nullptr;
+    if (!g_options.mod_on) { // whoever asked: the switched off mod dresses nobody (2026-12-29)
+        g_take_off.clear();
+        g_put_on_extra.clear();
+        return;
+    }
     if (is_the_other_leads_ped(ped, model)) {
         g_take_off.clear();
         g_put_on_extra.clear();

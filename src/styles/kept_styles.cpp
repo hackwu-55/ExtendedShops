@@ -1055,6 +1055,10 @@ void kept_styles_tick(const vise::Host& host, double dt)
     hold_kits(kits_the_leads_need());
     if (settle_after_load_or_new_ped(ped, model, loading))
         return;
+    // Switched off, the mod leaves every look as it is: the steps from here on take kits off, put them on or write into
+    // the stored outfit. Until 2026-12-29 the renewal after a game start still dressed both leads with enabled=0.
+    if (!g_options.mod_on)
+        return;
     dress_after_look_swap(ped, model, loading);
     // Before the steps that can end the tick: the studio's first Head & Neck tile waited ~1 s for the tied hair
     // while the NPC outfit step dressed the player again (2026-12-19 15:56, log 15:55:43.95 tied in the

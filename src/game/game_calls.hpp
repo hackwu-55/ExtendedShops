@@ -15,6 +15,7 @@
 #include <vector>
 #include <vise.h>
 
+#include <atomic>
 #include <cstdint>
 #include <string>
 
@@ -198,6 +199,13 @@ const uint8_t* game_ped_object(EntityHandle ped);
 // A look built for one body can hold the mod's own copy of a game kit (per-character copies, 1.1.3): the worn list
 // names the game's kit again through this function (set by fit/body_fit; 0 = not a copy).
 void set_worn_kit_original(uint32_t (*original_of)(uint32_t));
+inline std::atomic<uint32_t (*)(uint32_t)> g_worn_kit_original{nullptr};
+// The game's kit an own kit stands for, 0: none
+inline uint32_t worn_kit_original(uint32_t kit)
+{
+    const auto original_of = g_worn_kit_original.load();
+    return original_of ? original_of(kit) : 0;
+}
 // The other way: the own kits that stand for a game kit in looks (one per body: female, male, and the leads playing as
 // a character), so that taking the game's kit off a ped or out of a look also takes its copy (set by
 // fit/body_fit). Returns how many it wrote.
