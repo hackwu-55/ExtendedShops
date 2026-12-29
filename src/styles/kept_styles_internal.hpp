@@ -95,6 +95,7 @@ extern void (*g_log)(const std::string&);
 extern std::atomic<uint32_t> g_last_kit;
 extern std::atomic<uint64_t> g_last_kit_ms;
 extern std::atomic<uint32_t> g_bought_makeup, g_bought_nails;
+constexpr uint32_t kBoughtFromTheGame = 0xFFFFFFFF; // in them: an item of the game's was bought last
 extern std::atomic<uint32_t> g_focus_kit;
 extern std::atomic<uint64_t>
     g_focus_ms; // when the player came onto that tile // the tile the player is on in a style shop (kept_styles_purchase.cpp)
