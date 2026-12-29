@@ -2674,6 +2674,17 @@ void makeup_a_visit_left_off_is_owed_while_the_save_holds_it()
     CHECK(extshops::makeup_lost_in_visit({}, {kBlush}, is_owned_makeup).empty());
 }
 
+// Mandy's ReLove, 2026-12-29 12:33:38: 5A8E7E54 of the make-up 6F7E211C stayed on her, and her lipstick off for it
+void what_a_swap_mod_leaves_of_a_makeup_looked_at_goes()
+{
+    constexpr uint32_t kLeft = 0x5A8E7E54, kOther = 0x21BBB052, kBrows = 0x2E50B2E8, kBought = 0xA250BA49;
+    const extshops::OwnStyles own{{}, {kBrows}, {}};
+    CHECK(extshops::parts_left_of_shown_makeups({kBrows, kLeft, kOther, kLeft}, {}, own) ==
+          (std::vector<uint32_t>{kLeft, kOther}));
+    CHECK(extshops::parts_left_of_shown_makeups({kLeft, kBought}, {kBought}, own) == std::vector<uint32_t>{kLeft});
+    CHECK(extshops::parts_left_of_shown_makeups({}, {kBought}, own).empty());
+}
+
 // Mandy's ReLove, 2026-12-29 09:40:13: after a remove in the barber the look had Lucia's face set beside Mandy's
 void the_leads_brows_and_lashes_leave_a_look_with_a_swap_mods_own()
 {
@@ -6177,6 +6188,7 @@ int main()
     the_leads_brows_and_lashes_leave_a_look_with_a_swap_mods_own();
     an_npc_makeup_replaces_only_one_of_its_category();
     makeup_a_visit_left_off_is_owed_while_the_save_holds_it();
+    what_a_swap_mod_leaves_of_a_makeup_looked_at_goes();
     a_swap_mods_own_piece_keeps_the_games_name_when_clothes_are_drawn_anew();
     a_breast_piercing_under_clothes_keeps_its_model_and_hides_every_piece();
     a_navel_and_a_breast_piercing_have_a_category_and_a_layer_of_their_own();

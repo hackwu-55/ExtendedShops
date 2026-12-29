@@ -42,4 +42,17 @@ std::vector<uint32_t> makeup_lost_in_visit(const std::vector<uint32_t>& before, 
     return lost;
 }
 
+// What a swap mod left on the lead of a game make-up only looked at. `shown`: the kits of every make-up shown and not
+// owned, `stays`: the kits of the owned ones and of the one shown right now.
+inline std::vector<uint32_t> parts_left_of_shown_makeups(const std::vector<uint32_t>& shown,
+                                                         const std::vector<uint32_t>& stays, const OwnStyles& own)
+{
+    std::vector<uint32_t> left;
+    for (const uint32_t kit : shown)
+        if (std::find(stays.begin(), stays.end(), kit) == stays.end() && !own.has(kit) &&
+            std::find(left.begin(), left.end(), kit) == left.end())
+            left.push_back(kit);
+    return left;
+}
+
 } // namespace extshops
