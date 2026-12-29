@@ -10,6 +10,7 @@
 #include "styles/worn_answer.hpp"
 #include "styles/kept_styles_internal.hpp"
 #include "game/language.hpp"
+#include "game/other_mods.hpp"
 
 #include "fit/body_fit.hpp"
 #include "fit/convert.hpp"
@@ -2141,12 +2142,29 @@ void put_bought_hair_in(uint32_t coll)
 
 } // namespace
 
+namespace {
+// Beside a mod that puts looks of its own on a moment later (clothes_on_the_way)
+void note_clothes_of_look(uint32_t coll)
+{
+    if (!other_mod_loaded(OtherMod::ProtagonistSwap) && !other_mod_loaded(OtherMod::MandysReLove))
+        return;
+    std::vector<Garment> garments;
+    for (const uint64_t entry : entries_of_look(coll))
+        if (const uint32_t kit = kit_of_entry(entry); is_game_garment(kit) || is_npc_garment(kit))
+            garments.push_back({kit, static_cast<uint32_t>(entry >> 32)});
+    note_clothes_asked_for(std::move(garments));
+}
+} // namespace
+
 void before_player_dressed(uint64_t ped_lo, uint64_t ped_hi, uint32_t coll)
 {
     // the lead the purchase was for: the player, or the one standing by whom the shop served
     const uint32_t model = lead_model_of_ped({ped_lo, ped_hi});
-    if (is_lead_model(model))
+    if (is_lead_model(model)) {
         hide_kits_of_worn_game_items(model);
+        if (EntityHandle{ped_lo, ped_hi} != shop_ped()) // its previews are not booked
+            note_clothes_of_look(coll);
+    }
     if (!model || model != g_record_model.load(std::memory_order_relaxed))
         return;
     uint32_t in = 0;
