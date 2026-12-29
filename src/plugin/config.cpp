@@ -135,6 +135,9 @@ constexpr Switch kSwitches[] = {
     {L"play_as_met_only", nullptr, &RuleSettings::play_as_met_only,
      "1 (preset Immersive): a lead can only play as characters it has already met in this save (the game's own\n"
      ";    list of known names); the list grows as the story goes on. 0: every character."},
+    {L"play_as_scene_height", nullptr, &RuleSettings::play_as_scene_height,
+     "1: while the game plays a scene made for the lead's height (a hug, a bed, a mirror), a lead that plays as\n"
+     ";    another character has its own height, so hands and faces meet. 0: the character's height all the time."},
     {L"npc_outfits", nullptr, &RuleSettings::npc_outfits,
      "1: loads one outfit of an NPC model when a style it holds is shown in a shop or worn (the game only has\n"
      ";    such a style while an NPC outfit with it is loaded). 0: only what face_tattoos asks."},

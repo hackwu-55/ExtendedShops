@@ -69,9 +69,9 @@ tried.
 
 ## The lead's own height during a scene
 
-`src/styles/kept_styles_scene_height.cpp`, on whenever `developer=1` and the lead plays as somebody of another height;
-only `watch` alone and the rounds of the test hold it off. While the game plays an anim scene, a scripted scene or a greeting
-with the lead, the lead goes over to its own height within half a second, and back after it. `logs\styles.log`:
+`src/styles/kept_styles_scene_height.cpp`, on (setting `play_as_scene_height`) whenever the lead plays as somebody of
+another height; only `watch` alone and the rounds of the test hold it off. While the game plays an anim scene, a scripted scene or a greeting
+with the lead, the lead goes over to its own height within half a second, and back after it by 2 % of the height a second. `logs\styles.log`:
 `scene height: a scene runs ...` and `scene height: the scene is over`.
 
 Measured in the bed (dev.4417, Bailey Moore against Lucia, lying still): with the character's height the feet lie 36 to

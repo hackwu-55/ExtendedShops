@@ -8,6 +8,8 @@
 // much two people of a scene are moved up and down so that a point of theirs meets again. Without the game: tested.
 #pragma once
 
+#include <algorithm>
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -69,12 +71,15 @@ constexpr uint32_t kEverySceneKind = 31, kPoseKind = 4;
 constexpr uint32_t kSceneKinds = kEverySceneKind & ~kPoseKind;
 
 // How far the played lead is on the way from the character's height (0) to its own (1), `seconds` after the last look:
-// there while a scene runs, back after it, never in one step.
-inline float step_scene_share(float share, bool in_scene, float seconds)
+// there while a scene runs, back after it, never in one step. `difference` is what the two heights lie apart. The way in
+// goes by in the camera's move at the start of a scene; at its end the camera rests on the lead, and 6 % in half a second
+// was seen (2026-12-29), so the way back goes by an even, slow growth.
+inline float step_scene_share(float share, bool in_scene, float seconds, float difference)
 {
-    constexpr float kWholeWaySeconds = 0.5f;
-    const float step = seconds / kWholeWaySeconds;
-    return in_scene ? (share + step < 1.0f ? share + step : 1.0f) : (share - step > 0.0f ? share - step : 0.0f);
+    constexpr float kWayInSeconds = 0.5f, kBackPerSecond = 0.02f;
+    if (in_scene)
+        return std::min(share + seconds / kWayInSeconds, 1.0f);
+    return difference > 0.0f ? std::max(share - seconds * kBackPerSecond / difference, 0.0f) : 0.0f;
 }
 
 } // namespace extshops

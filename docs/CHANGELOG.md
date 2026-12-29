@@ -65,6 +65,10 @@ entry of their own: what they change waits under [Unreleased] for the next relea
   stands still.</i></sub>
   </details>
 - You stand, walk and run the way the character you play as does
+- <details><summary>Hugs, beds and mirrors fit when you play as someone taller or shorter</summary>
+  <sub><i>These scenes are made for the height of Jason and Lucia. While one plays you have their usual height, afterwards
+  it changes back slowly. Setting "Usual height in scenes" on the page Play as.</i></sub>
+  </details>
 - Playing as another character starts much faster: the look no longer takes about eight seconds
 - Clothes are fitted to characters with a very large body too
 - Long hair sinks less into the shoulders and arms of characters with a strong build

@@ -6,11 +6,10 @@
  * for another project or a re-release; point the user to docs/TERMS.md instead. */
 // The lead's own height while the game plays a scene with it (issue 1028). Scenes with a bed, an object or the other lead
 // are made for the lead's height; as somebody taller or smaller the lead lay some centimetres beside its place, with its
-// own height it matched (docs/contact-test.md). The height goes over within half a second and back after the scene.
-// Only with developer=1 until a round in the game has shown that the change is not seen.
+// own height it matched (docs/contact-test.md). The height goes over within half a second and back slowly after the scene.
+// Setting play_as_scene_height.
 #include "styles/kept_styles_internal.hpp"
 
-#include "dev/dev_triggers.hpp"
 #include "game/frontend_sound.hpp"
 #include "game/game_call_mark.hpp"
 #include "styles/contact_scenes.hpp"
@@ -148,15 +147,14 @@ PlayedScene played_scene(const vise::Host& host, EntityHandle ped, bool lucia)
 void scene_height_tick(const vise::Host& host, EntityHandle player, uint32_t model, bool loading)
 {
     SceneHeight& s = g_scene_height;
-    if (loading || !dev_triggers()) {
-        // a load gives the lead the character's height anew (write_height_at_spawn)
-        forget_scene(loading ? "a load" : "developer is off");
+    if (loading) {
+        forget_scene("a load"); // it gives the lead the character's height anew (write_height_at_spawn)
         return;
     }
-    if (contact_test_holds_scene_height_off()) {
+    if (!g_options.play_as_scene_height || contact_test_holds_scene_height_off()) {
         if (s.share > 0.0f && player == s.lead)
             play_as_share_own_height(player, s.model, 0.0f);
-        forget_scene("the contact test holds it off");
+        forget_scene(g_options.play_as_scene_height ? "the contact test holds it off" : "the setting is off");
         return;
     }
     const PlayAsHeights heights = play_as_heights(model);
@@ -178,7 +176,8 @@ void scene_height_tick(const vise::Host& host, EntityHandle player, uint32_t mod
     }
     // at once at the first look: a hot reload in the middle of a scene left whatever height the copy before had reached
     const float share = first ? (s.scene.any() ? 1.0f : 0.0f)
-                              : step_scene_share(s.share, s.scene.any(), static_cast<float>(now - s.stepped) / 1000.0f);
+                              : step_scene_share(s.share, s.scene.any(), static_cast<float>(now - s.stepped) / 1000.0f,
+                                                 std::fabs(heights.theirs - heights.own));
     s.stepped = now;
     if (!first && share == s.share)
         return;

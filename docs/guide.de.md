@@ -467,6 +467,9 @@ Gangs und Leute aus Missionen, knapp 2.000 Arten.
 - **Nicht in der Liste:** Kinder, Tiere und Schaufensterpuppen
 - **Was sich ändert:** Gesicht, Haut, Brauen und Wimpern. Ist **Body shape and height** an (Standard), ändert sich
   auch der Körper, deine Kleidung wird an ihn angepasst, und du stehst, gehst und rennst wie die Figur
+- **Umarmungen, Betten und Spiegel:** Diese Szenen sind für die Größe von Jason und Lucia gemacht. Während eine läuft,
+  hast du ihre übliche Größe, damit Hände und Gesichter zusammenpassen. Danach ändert sich die Größe langsam zurück.
+  **Usual height in scenes** schaltet das ab
 - **Was gleich bleibt:** Kleidung, Haare, gekaufte Styles, Waffen, Geld, Spielstand und Stimme. Deine Styles werden an
   das neue Gesicht angepasst
 - **Nur Figuren, die du getroffen hast (Only characters you have met):** Ist diese Einstellung an, enthält die Liste
@@ -1045,6 +1048,7 @@ an, `0` bedeutet aus. Änderungen an der Datei gelten ab dem nächsten Spielstar
 | `npc_tiles_always` | 1 | Die Shop-Menüs listen jeden NPC-Style von Anfang an, auch solange sein NPC-Outfit noch nicht geladen ist; das Outfit wird geladen, wenn die Kachel gezeigt wird |
 | `book_npc_styles` | 1 | Ein gekaufter NPC-Style kommt wie ein echter ins Inventar |
 | `play_as_body` | 1 | Spielt eine Hauptfigur als andere Figur, übernimmt sie auch deren Körperform und Größe, und die Kleidung wird an diesen Körper angepasst; 0: nur Gesicht und Haut |
+| `play_as_scene_height` | 1 | Während das Spiel eine Szene zeigt, die für Jasons oder Lucias Größe gemacht ist (Umarmung, Bett, Spiegel), hat eine Hauptfigur, die als andere Figur spielt, ihre eigene Größe, damit Hände und Gesichter zusammenpassen; danach ändert sie sich langsam zurück. 0: immer die Größe der Figur |
 | `play_as_met_only` | 0 (1 mit Immersive) | Eine Hauptfigur kann nur als Figuren spielen, die du in diesem Spielstand schon getroffen hast; die Liste wächst mit der Geschichte, und eine Meldung nennt jede neue spielbare Figur (**You met a new playable character**). 0: jede Figur |
 | `redress_after_load` | 1 | Der Mod merkt sich gekaufte NPC-Styles selbst und zieht sie nach dem Laden wieder an |
 | `remove_entry` | 1 | Menüpunkte, die die Styles des Mods von der aktuellen Figur wieder entfernen, einer beim Friseur (Kacheln für Frisuren, Bärte, Make-up mit Brauen) und drei im Tattoostudio (Tattoos, Piercings, Grillz) |

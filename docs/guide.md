@@ -448,6 +448,9 @@ and people from missions, close to 2,000 kinds.
 - **Not in the list:** children, animals and shop mannequins
 - **What changes:** face, skin, brows and lashes. If **Body shape and height** is on (default), the body changes as
   well, your clothes are fitted to it, and you stand, walk and run the way the character does
+- **Hugs, beds and mirrors:** these scenes are made for the height of Jason and Lucia. While one plays you have their
+  usual height, so hands and faces meet, and afterwards the height changes back slowly. **Usual height in scenes**
+  switches this off
 - **What does not change:** clothes, hair, bought styles, weapons, money, save and voice. Your styles are fitted to
   the new face
 - **Only characters you have met:** if this setting is on, the list only contains characters you have already met in
@@ -1020,6 +1023,7 @@ means off. Changes to the file apply from the next game start.
 | `npc_tiles_always` | 1 | The shop menus list every NPC style from the start, also while its NPC outfit is not loaded yet; the outfit is loaded when the tile is shown |
 | `book_npc_styles` | 1 | A bought NPC style goes into the inventory like a real one |
 | `play_as_body` | 1 | A lead that plays as another character takes its body shape and height too, and the clothes are fitted to that body; 0: only its face and skin |
+| `play_as_scene_height` | 1 | While the game plays a scene made for Jason's or Lucia's height (a hug, a bed, a mirror), a lead that plays as another character has their own height, so hands and faces meet; afterwards it changes back slowly. 0: the character's height all the time |
 | `play_as_met_only` | 0 (1 with Immersive) | A lead can only play as characters you have already met in this save; the list grows with the story, and a message names each new one (**You met a new playable character**). 0: all characters are available |
 | `redress_after_load` | 1 | The mod remembers bought NPC styles itself and puts them back on after loading a save |
 | `remove_entry` | 1 | Menu entries that take the mod's styles off the current character again, one at the barbers (tiles for hairstyles, beards, make-up with brows) and three in the tattoo studios (tattoos, piercings, grillz) |
