@@ -56,6 +56,12 @@ inline const char* contact_way_name(ContactWay way)
 // by the same the other way.
 inline float contact_shift(float theirs, float own, float meet_height) { return (own - theirs) * meet_height * 0.5f; }
 
+// The kinds of anim scene to ask the game for (one bit each; its scripts ask for all five, 31). Holding Ctrl lets a lead
+// strike a pose, which starts as kind 4 and goes on as kind 1 inside a scenario until the lead walks: nothing to fit the
+// height to. A bed and a mirror are kind 1 without a scenario from start to end (measured 2026-12-29).
+constexpr uint32_t kEverySceneKind = 31, kPoseKind = 4;
+constexpr uint32_t kSceneKinds = kEverySceneKind & ~kPoseKind;
+
 // How far the played lead is on the way from the character's height (0) to its own (1), `seconds` after the last look:
 // there while a scene runs, back after it, never in one step.
 inline float step_scene_share(float share, bool in_scene, float seconds)
