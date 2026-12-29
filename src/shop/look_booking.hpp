@@ -82,6 +82,13 @@ size_t leave_only_shown_styles_out(BookingPlan& plan, const std::vector<uint32_t
 size_t leave_stand_in_hair_out(BookingPlan& plan, const std::vector<uint32_t>& look_hair,
                                const std::vector<uint32_t>& owned_hair, const std::vector<uint32_t>& bought);
 
+// The same in a shop: Mandy's ReLove puts its default look on once a look holds fewer than 26 of its 39 pieces, and a
+// make-up only looked at can be the one too many. Booked, its hair took the lead's out of the inventory (E5B081A3 for
+// 4F8B73EB, 2026-12-29 21:01:32). A purchase puts its item in before the look is booked, so a hairstyle the inventory
+// lacks is none of the lead's there. Workaround, that mod decides on its look; it can go once it leaves the shop's looks.
+size_t leave_swapped_hair_out(BookingPlan& plan, const std::vector<uint32_t>& look_hair,
+                              const std::vector<uint32_t>& owned_hair);
+
 // Workaround, the cause is in the other mod: Mandy's ReLove puts its character's brows and lashes in place of those of a
 // game make-up. The look then never shows the make-up in full: the game takes the worn mark away, books the kits left as
 // styles of their own, and the save drops the colours, which are none (D7286217, 2026-12-29 20:46:23 to 20:49:43). So the

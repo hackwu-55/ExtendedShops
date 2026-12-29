@@ -2647,6 +2647,17 @@ void a_makeup_whose_brows_another_mod_took_is_booked_in_full()
     CHECK(is_no_item(kLashes) && is_no_item(kLids) && is_no_item(kTheirBrows) && !is_no_item(kBoughtLiner));
 }
 
+// The barber beside Mandy's ReLove, 2026-12-29 21:01:32: its default look over a tile took the lead's hair along
+void another_mods_hair_over_a_tile_is_not_the_leads()
+{
+    constexpr uint32_t kHair = 0xE5B081A3, kTheirs = 0x4F8B73EB;
+    extshops::BookingPlan plan;
+    CHECK(extshops::leave_swapped_hair_out(plan, {kTheirs}, {kHair}) == 1);
+    CHECK(plan.no_items == std::vector<uint32_t>{kTheirs});
+    CHECK(extshops::leave_swapped_hair_out(plan, {kTheirs}, {kTheirs}) == 0); // just bought
+    CHECK(extshops::leave_swapped_hair_out(plan, {kTheirs}, {}) == 0);
+}
+
 // Mandy's ReLove, 2026-12-29 04:47:39: an eyeliner taken off in the shop stayed on, the character's own brows came off
 void a_style_taken_off_is_no_longer_the_leads_own()
 {
@@ -6259,6 +6270,7 @@ int main()
     styles_only_looked_at_are_not_booked();
     a_style_taken_off_is_no_longer_the_leads_own();
     a_makeup_whose_brows_another_mod_took_is_booked_in_full();
+    another_mods_hair_over_a_tile_is_not_the_leads();
     only_the_garment_bought_last_of_a_place_is_owed();
     a_wait_while_a_slot_list_is_read_loses_no_entry();
     the_leads_brows_and_lashes_leave_a_look_with_a_swap_mods_own();

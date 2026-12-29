@@ -366,6 +366,13 @@ void leave_looks_of_the_shop_out(BookingPlan& plan, const std::vector<uint32_t>&
     if (const size_t left_out = leave_only_shown_styles_out(plan, kits, owned, shown))
         log_text<LogArea::Shop>("a look is booked with " + std::to_string(left_out) +
                                 " styles the shop only showed: not booked");
+    if (shown.empty())
+        return;
+    const std::vector<uint32_t> look_hair = hair_among(names_booked(plan, kits)), owned_hair = hair_among(owned);
+    if (leave_swapped_hair_out(plan, look_hair, owned_hair))
+        log_text<LogArea::Shop>("a look of another mod's character is booked in a shop with the hair" +
+                                kits_text(look_hair) + " in place of the lead's" + kits_text(owned_hair) +
+                                ": not booked");
 }
 
 // `kits`: the look's, `owned`: the inventory's with the bought styles the look draws.

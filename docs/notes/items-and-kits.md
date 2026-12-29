@@ -338,6 +338,8 @@ written as `<model base>__<hash>.strands` when a known part of that model covers
   without that mod "missing none" and all of it stayed). Not the race above: with it gone the lashes still went.
   Workaround: the booking reads the missing kits as well while the look shows one only that make-up brings
   (`makeup_kits_left_out`).
+  With 26 of her 39 pieces left, a make-up only looked at was one too many, that mod put its default look over the tile
+  and the game booked its hair: `E5B081A3` was gone for `4F8B73EB` (2026-12-29 21:01:32). `leave_swapped_hair_out`.
   `MISC::_GET_ELEMENTS_OF_OUTFIT` with a last argument of 0 does not list hair and make-up, though the outfit holds them.
   With 1 it does.
   A shop takes the lead's appearance from the stored outfit `3DB5F65A` and copies the ped only when that is empty (shared
