@@ -87,6 +87,8 @@ inline constexpr LogCode kLogCodes[] = {
      "kept so the code is never used again", "-"},
     {"SHOP-W13", "a hairstyle's variant could not be put on the barber's preview, the tile keeps the one before",
      "the variant's kit or look did not load in time", "styles/hair_variants.cpp"},
+    {"SHOP-W14", "the wardrobe's check of the outfits is not watched: it may empty saved outfits with NPC pieces",
+     "another mod holds one of the three outfit natives", "shop/native_hooks.cpp"},
     {"SHOP-W07", "no longer written (up to 1.2.2-dev.4030: a style picture did not go into the picture store)",
      "kept so the code is never used again", "-"},
     {"STYL-W01", "kept NPC styles could not be put back on after a load",

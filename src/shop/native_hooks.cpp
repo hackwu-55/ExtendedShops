@@ -25,6 +25,7 @@
 #include "game/hook_count.hpp"
 #include "game/process_end.hpp"
 #include "game/game_call_mark.hpp"
+#include "game/log.hpp"
 
 namespace extshops::shop_hooks {
 
@@ -709,6 +710,24 @@ bool hook(uintptr_t base, const NativeSite& site, void* detour, Handler* origina
     return true;
 }
 
+// Not counted with the other hooks: a mod for the saved outfits may hold these three, the shops work without them.
+void hook_saved_outfit_check(uintptr_t base, std::string& details)
+{
+    const bool active =
+        hook(base, kActiveOutfitSite, reinterpret_cast<void*>(&detour_active_outfit), &g_orig_active_outfit, details);
+    const bool handle = hook(base, kSavedOutfitHandleSite, reinterpret_cast<void*>(&detour_saved_outfit_handle),
+                             &g_orig_saved_outfit_handle, details);
+    const bool elements = hook(base, kOutfitElementsSite, reinterpret_cast<void*>(&detour_outfit_elements),
+                               &g_orig_outfit_elements, details);
+    if (active && handle && elements)
+        return;
+    log_warn(LogArea::Shop, "SHOP-W14",
+             std::string("the wardrobe's check of the outfits is not watched (which outfit is worn: ") +
+                 (active ? "hooked" : "missing") + ", its handle: " + (handle ? "hooked" : "missing") +
+                 ", its entries: " + (elements ? "hooked" : "missing") +
+                 "): it may empty saved outfits with NPC pieces or refuse to save the current one");
+}
+
 } // namespace
 
 } // namespace extshops::shop_hooks
@@ -819,13 +838,7 @@ HookReport install_hooks(uintptr_t image_base, StyleRules& rules, void (*log)(co
     };
     for (const NativeHook& h : native_hooks)
         r.count(hook(image_base, h.site, h.detour, h.original, r.details));
-    // Not counted: a mod for the saved outfits may hold these three, the shops work without them.
-    hook(image_base, kActiveOutfitSite, reinterpret_cast<void*>(&detour_active_outfit), &g_orig_active_outfit,
-         r.details);
-    hook(image_base, kSavedOutfitHandleSite, reinterpret_cast<void*>(&detour_saved_outfit_handle),
-         &g_orig_saved_outfit_handle, r.details);
-    hook(image_base, kOutfitElementsSite, reinterpret_cast<void*>(&detour_outfit_elements), &g_orig_outfit_elements,
-         r.details);
+    hook_saved_outfit_check(image_base, r.details);
     hook_alert_buttons(image_base, r);
     g_unlock_check_detour = &detour_unlock_check;
     g_unlock_check_set = reinterpret_cast<const void* const*>(image_base + kUnlockSetRva);

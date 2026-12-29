@@ -5131,6 +5131,26 @@ void a_saved_outfit_is_checked_without_the_mods_kits()
     CHECK((garments_of_saved_outfits(&listed_ms) == std::vector<uint32_t>{0x35354747u, 0x22A087EEu}) && listed_ms);
 }
 
+// 2026-12-29: a time limit ended the check while the game stood still in the middle of it: the kits left counted as items
+// the player does not own, which empties the outfit. Only what follows a check in the script ends it.
+void only_the_script_ends_the_check_of_an_outfit()
+{
+    constexpr uint32_t kGameItem = 0x013D77F8, kOwnBrows = 0xF63C8256, kCurrentOutfitTile = 0x8C5DDAC7;
+    const std::vector<uint64_t> outfit = script_list({kGameItem, uint64_t(kKitRefTag) << 32 | kOwnBrows});
+    const auto begin_check = [&outfit] {
+        return saved_outfit_listed(outfit.data()) == 1 && !saved_outfit_check_passes_over(true, kGameItem);
+    };
+    CHECK(begin_check());
+    Sleep(150);
+    CHECK(saved_outfit_check_passes_over(true, kOwnBrows));
+    // broken off at a game item the player does not own: the kit is an item for whatever asks next
+    CHECK(begin_check());
+    end_outfit_check();
+    CHECK(!saved_outfit_check_passes_over(true, kOwnBrows));
+    CHECK(begin_check() && !saved_outfit_check_passes_over(true, kCurrentOutfitTile));
+    CHECK(!saved_outfit_check_passes_over(true, kOwnBrows));
+}
+
 // Issue 968 (2026-12-26): the worn outfit is listed in many places. Only the ask for its handle that follows directly on
 // the ask for which one is worn belongs to the check; elsewhere a worn NPC garment stays an item for the wardrobe's tile.
 void only_the_check_of_the_worn_outfit_begins_one()
@@ -6128,6 +6148,7 @@ int main()
     a_held_colour_key_runs_and_counts_no_press_twice();
     the_looks_of_a_wheel_press_are_told_by_their_order();
     a_saved_outfit_is_checked_without_the_mods_kits();
+    only_the_script_ends_the_check_of_an_outfit();
     only_the_check_of_the_worn_outfit_begins_one();
     saved_outfits_get_their_entries_back();
     a_beard_and_a_moustache_share_one_place();

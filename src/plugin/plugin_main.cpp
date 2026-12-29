@@ -35,6 +35,7 @@
 #include "shop/other_lead_garments.hpp"
 #include "shop/rack_overview.hpp"
 #include "shop/remove_prompt.hpp"
+#include "shop/saved_outfits.hpp"
 #include "shop/category_fixes.hpp"
 #include "shop/style_copies.hpp"
 #include "shop/list_coverage.hpp"
@@ -759,6 +760,7 @@ void VISE_CALL on_tick(void*, double dt)
     extshops::hook_times_tick(dt, &log_dev); // before the timer below: this tick is in the next second's line
     const extshops::HookTimer timer(extshops::Timed::Tick);
     extshops::tick_began();
+    extshops::end_outfit_check();
     struct TickEnd {
         ~TickEnd() { extshops::tick_ended(); }
     } tick_end;
