@@ -67,6 +67,7 @@ bool run(const vise::Host& host, uint64_t native, vise::NativeCall& c)
 struct SceneHeight {
     EntityHandle lead{};
     uint32_t model = 0;
+    float theirs = 0.0f; // the character's height
     float share = 0.0f;
     PlayedScene scene;
     bool walks = false;
@@ -174,11 +175,14 @@ void scene_height_tick(const vise::Host& host, EntityHandle player, uint32_t mod
     }
     const GameCallMark mark("styles", "scene height");
     const uint64_t now = GetTickCount64();
-    const bool first = !(player == s.lead) || s.model != model;
+    // another character picked while the lead still had its own height: that one's height is due at once, not after a walk
+    // (2026-12-29)
+    const bool first = !(player == s.lead) || s.model != model || s.theirs != heights.theirs;
     if (first) {
-        forget_scene("another lead");
+        forget_scene("another lead or character");
         s.lead = player;
         s.model = model;
+        s.theirs = heights.theirs;
     }
     if (now - s.looked >= kLookEveryMs) {
         s.looked = now;
