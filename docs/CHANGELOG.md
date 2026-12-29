@@ -74,6 +74,8 @@ entry of their own: what they change waits under [Unreleased] for the next relea
 - Fixed an outfit picked in the wardrobe right after loading a save being replaced by the clothes of the save
 - Fixed NPC clothing coming off in a wardrobe opened right after loading a save
 - Fixed bought hair and beard coming off for a moment when you change outfits right after loading a save
+- Fixed the other lead standing there without bought hair and beard at the first switch after loading a save
+- Fixed a clothing rack loading its preview over and over at NPC clothing you already wear
 - Fixed outfits picked in the wardrobe staying unfitted for up to a minute while playing as someone
 
 ### Other Mods

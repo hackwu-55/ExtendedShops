@@ -5576,6 +5576,9 @@ void bought_styles_go_into_the_stored_appearance()
     auto c = extshops::stored_appearance_change(Look{kTheirHead, kHair, kLipstick}, Look{kOwnHead, kLipstick}, is_kept,
                                                 one_place);
     CHECK(c.put_in == Look{kHair} && c.take_out.empty());
+    // The lead not played after a load: the kept styles alone count as worn, nothing else is touched
+    c = extshops::stored_appearance_change(Look{kHair, kLipstick}, Look{kOwnHead}, is_kept, one_place);
+    CHECK((c.put_in == Look{kHair, kLipstick} && c.take_out.empty()));
     // The studio's tied-back hair
     c = extshops::stored_appearance_change(Look{kTheirHead, kHair}, Look{kOwnHead, kTiedHair}, is_kept, one_place);
     CHECK(c.put_in == Look{kHair} && c.take_out == Kits{uint32_t(kTiedHair)});
