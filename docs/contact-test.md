@@ -69,9 +69,9 @@ tried.
 
 ## The lead's own height during a scene
 
-`src/styles/kept_styles_scene_height.cpp`, on whenever `developer=1` and the lead plays as somebody of another height;
-only `watch` alone and the rounds of the test hold it off. While the game plays an anim scene, a scripted scene or a greeting
-with the lead, the lead goes over to its own height within half a second, and back after it. `logs\styles.log`:
+`src/styles/kept_styles_scene_height.cpp`, on (setting `play_as_scene_height`) whenever the lead plays as somebody of
+another height; only `watch` alone and the rounds of the test hold it off. While the game plays an anim scene, a scripted scene or a greeting
+with the lead, the lead goes over to its own height within half a second, and back after it while it walks, by 3 % of the height a second. `logs\styles.log`:
 `scene height: a scene runs ...` and `scene height: the scene is over`.
 
 Measured in the bed (dev.4417, Bailey Moore against Lucia, lying still): with the character's height the feet lie 36 to
@@ -104,3 +104,15 @@ hug and kiss only as an anim scene, without a clip name, and holding hands not a
 
 Measured on 2026-12-29 (played as somebody 6 % taller, own height off / on, the lead herself): hug, mouth above the
 other's 54 / 6 / 14 mm; kiss, closest mouths 14 / 21 / 16 mm (the game brings them together itself); hands need nothing.
+
+The tallest and smallest people met so far (dev.4454, 2026-12-29; mouth above or below the other's at the closest
+moment in mm, character's height / own height; the leads themselves: kiss 11 to 17 mm apart, hug 115 to 120):
+
+| Lead as | Factor | Kiss apart | Hug apart | Hug, mouth |
+|---|---|---|---|---|
+| Lucia as Beu Bosses | 1.116 | 9 / 5 | 146 / 134 | +32 / -10 |
+| Lucia as Strip Club Dancers | 0.884 | 33 / 13 | 119 / 129 | -38 / -8 |
+| Jason as Bar Aviator1 | 0.890 | 14 / 5 | 110 / 123 | -52 / -45 |
+| Jason as Vagrant | 0.918 | 11 / 8 | 109 / 118 | -43 / -40 |
+| Jason as Clb Party 2 | 1.082 | 26 / 14 | 104 / 114 | -55 / -34 |
+| both, Lucia 1.116 and Jason 0.890 | | 80 / 2 | 248 / 144 | +189 / -6 |

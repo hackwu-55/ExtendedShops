@@ -331,6 +331,19 @@ void add_what_changes_rows(extshops::GuiPage& page, const std::string& own)
     body.recommended = tr("On");
     body.changed = !s.play_as_body;
     page.rows.push_back(std::move(body));
+    extshops::GuiRow scenes;
+    scenes.kind = extshops::GuiKind::Toggle;
+    scenes.id = "play_as_scene_height";
+    scenes.label = tr("Usual height in scenes");
+    scenes.help =
+        tr("On: while you hug someone, lie in a bed or stand at a mirror, you have {name}'s usual height, so "
+           "hands and faces meet. Afterwards the height changes back while you walk. Off: you always keep the height "
+           "of the character. Only matters while Body shape and height is on.",
+           {{"name", own}});
+    scenes.on = s.play_as_scene_height;
+    scenes.recommended = tr("On");
+    scenes.changed = !s.play_as_scene_height;
+    page.rows.push_back(std::move(scenes));
     extshops::GuiRow met;
     met.kind = extshops::GuiKind::Toggle;
     met.id = "play_as_met_only";
@@ -437,6 +450,12 @@ bool play_as_page_do(const extshops::GuiInput& in)
     if (id == "play_as_body") {
         auto s = g_rules.settings();
         s.play_as_body = in.dir == 0 ? !s.play_as_body : in.dir > 0;
+        apply_settings(s);
+        return true;
+    }
+    if (id == "play_as_scene_height") {
+        auto s = g_rules.settings();
+        s.play_as_scene_height = in.dir == 0 ? !s.play_as_scene_height : in.dir > 0;
         apply_settings(s);
         return true;
     }

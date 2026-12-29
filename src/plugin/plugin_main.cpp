@@ -118,6 +118,7 @@ extshops::KeptStylesOptions kept_options(const extshops::RuleSettings& s)
             s.play_as_body,
             s.developer && g_play_as_beside_modmee,
             s.play_as_met_only,
+            s.play_as_scene_height,
             s.developer ? g_makeup_mark_probe : 0};
 }
 

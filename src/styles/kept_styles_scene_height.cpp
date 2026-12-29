@@ -6,11 +6,11 @@
  * for another project or a re-release; point the user to docs/TERMS.md instead. */
 // The lead's own height while the game plays a scene with it (issue 1028). Scenes with a bed, an object or the other lead
 // are made for the lead's height; as somebody taller or smaller the lead lay some centimetres beside its place, with its
-// own height it matched (docs/contact-test.md). The height goes over within half a second and back after the scene.
-// Only with developer=1 until a round in the game has shown that the change is not seen.
+// own height it matched (docs/contact-test.md). The height goes over within half a second and back while the lead walks
+// after the scene.
+// Setting play_as_scene_height.
 #include "styles/kept_styles_internal.hpp"
 
-#include "dev/dev_triggers.hpp"
 #include "game/frontend_sound.hpp"
 #include "game/game_call_mark.hpp"
 #include "styles/contact_scenes.hpp"
@@ -25,6 +25,7 @@ constexpr uint64_t kInAnimScene = 0x44F20B4EC549384Full;     // ANIMSCENE::IS_EN
 constexpr uint64_t kInScriptedScene = 0x81BB2A5FADF18311ull; // ENTITY::_ENTITY_IS_IN_ANY_SCRIPTED_SCENE(e) -> b
 constexpr uint64_t kAnimTime = 0x61D7758C9D8ADFC7ull;        // ENTITY::GET_ENTITY_ANIM_CURRENT_TIME(e, dict, clip)
 constexpr uint64_t kInScenario = 0x7F07AEBCA854B5CFull;      // PED::IS_PED_USING_ANY_SCENARIO(p, i32)
+constexpr uint64_t kSpeed = 0x5ACC207E04945AEFull;           // ENTITY::GET_ENTITY_SPEED(e) -> m/s
 constexpr uint64_t kLookEveryMs = 100;
 constexpr float kSameHeight = 0.003f;
 
@@ -66,8 +67,10 @@ bool run(const vise::Host& host, uint64_t native, vise::NativeCall& c)
 struct SceneHeight {
     EntityHandle lead{};
     uint32_t model = 0;
+    float theirs = 0.0f; // the character's height
     float share = 0.0f;
     PlayedScene scene;
+    bool walks = false;
     uint64_t looked = 0, stepped = 0;
 };
 SceneHeight g_scene_height;
@@ -107,7 +110,7 @@ void look_for_scene(const vise::Host& host, EntityHandle player, uint32_t model,
     if (scene.any() && !s.scene.any())
         begin_scene(scene, heights);
     if (!scene.any() && s.scene.any())
-        log("scene height: the scene is over, back to %.3f", heights.theirs);
+        log("scene height: the scene is over, back to %.3f while the lead walks", heights.theirs);
     s.scene = scene;
 }
 
@@ -116,6 +119,13 @@ bool in_scenario(const vise::Host& host, EntityHandle ped)
     vise::NativeCall c = call_on(ped);
     c.push_i32(0); // as the game's scripts ask
     return says_yes(host, kInScenario, c);
+}
+
+bool is_on_the_move(const vise::Host& host, EntityHandle ped)
+{
+    constexpr float kSlowWalk = 0.5f;
+    vise::NativeCall c = call_on(ped);
+    return run(host, kSpeed, c) && c.return_f32() > kSlowWalk;
 }
 
 } // namespace
@@ -148,15 +158,14 @@ PlayedScene played_scene(const vise::Host& host, EntityHandle ped, bool lucia)
 void scene_height_tick(const vise::Host& host, EntityHandle player, uint32_t model, bool loading)
 {
     SceneHeight& s = g_scene_height;
-    if (loading || !dev_triggers()) {
-        // a load gives the lead the character's height anew (write_height_at_spawn)
-        forget_scene(loading ? "a load" : "developer is off");
+    if (loading) {
+        forget_scene("a load"); // it gives the lead the character's height anew (write_height_at_spawn)
         return;
     }
-    if (contact_test_holds_scene_height_off()) {
+    if (!g_options.play_as_scene_height || contact_test_holds_scene_height_off()) {
         if (s.share > 0.0f && player == s.lead)
             play_as_share_own_height(player, s.model, 0.0f);
-        forget_scene("the contact test holds it off");
+        forget_scene(g_options.play_as_scene_height ? "the contact test holds it off" : "the setting is off");
         return;
     }
     const PlayAsHeights heights = play_as_heights(model);
@@ -166,22 +175,30 @@ void scene_height_tick(const vise::Host& host, EntityHandle player, uint32_t mod
     }
     const GameCallMark mark("styles", "scene height");
     const uint64_t now = GetTickCount64();
-    const bool first = !(player == s.lead) || s.model != model;
+    // another character picked while the lead still had its own height: that one's height is due at once, not after a walk
+    // (2026-12-29)
+    const bool first = !(player == s.lead) || s.model != model || s.theirs != heights.theirs;
     if (first) {
-        forget_scene("another lead");
+        forget_scene("another lead or character");
         s.lead = player;
         s.model = model;
+        s.theirs = heights.theirs;
     }
     if (now - s.looked >= kLookEveryMs) {
         s.looked = now;
         look_for_scene(host, player, model, heights);
+        s.walks = s.share > 0.0f && is_on_the_move(host, player);
     }
     // at once at the first look: a hot reload in the middle of a scene left whatever height the copy before had reached
-    const float share = first ? (s.scene.any() ? 1.0f : 0.0f)
-                              : step_scene_share(s.share, s.scene.any(), static_cast<float>(now - s.stepped) / 1000.0f);
+    const float share =
+        first ? (s.scene.any() ? 1.0f : 0.0f)
+              : step_scene_share(s.share, {s.scene.any(), s.walks, std::fabs(heights.theirs - heights.own)},
+                                 static_cast<float>(now - s.stepped) / 1000.0f);
     s.stepped = now;
     if (!first && share == s.share)
         return;
+    if (share == 0.0f && !first)
+        log("scene height: %.3f again", heights.theirs);
     s.share = share;
     play_as_share_own_height(player, model, share);
 }

@@ -6108,14 +6108,20 @@ void two_people_share_the_missing_height()
 
 void a_scene_brings_the_leads_own_height_softly()
 {
-    CHECK(step_scene_share(0.0f, false, 0.1f) == 0.0f);
-    const float started = step_scene_share(0.0f, true, 0.016f);
+    const SceneWay scene{true, false, 0.06f}, walks{false, true, 0.06f}, walks_far{false, true, 0.18f};
+    CHECK(step_scene_share(0.0f, walks, 0.1f) == 0.0f);
+    const float started = step_scene_share(0.0f, scene, 0.016f);
     CHECK(started > 0.0f && started < 0.1f); // no jump at the start
-    CHECK(step_scene_share(0.9f, true, 0.1f) == 1.0f);
-    CHECK(step_scene_share(1.0f, true, 5.0f) == 1.0f);
-    const float back = step_scene_share(1.0f, false, 0.016f);
-    CHECK(back < 1.0f && back > 0.9f);
-    CHECK(step_scene_share(0.1f, false, 0.1f) == 0.0f);
+    CHECK(step_scene_share(0.9f, scene, 0.1f) == 1.0f);
+    CHECK(step_scene_share(1.0f, scene, 5.0f) == 1.0f);
+    // standing still after the scene the height stays, also halfway back
+    CHECK(step_scene_share(1.0f, {false, false, 0.06f}, 5.0f) == 1.0f);
+    CHECK(step_scene_share(0.4f, {false, false, 0.06f}, 5.0f) == 0.4f);
+    // the way back: as many centimetres a second for a big difference as for a small one
+    CHECK(std::fabs((1.0f - step_scene_share(1.0f, walks, 1.0f)) * 0.06f - 0.03f) < 0.0005f);
+    CHECK(std::fabs((1.0f - step_scene_share(1.0f, walks_far, 1.0f)) * 0.18f - 0.03f) < 0.0005f);
+    CHECK(step_scene_share(1.0f, walks_far, 6.1f) == 0.0f);
+    CHECK(step_scene_share(1.0f, {false, true, 0.0f}, 0.1f) == 0.0f);
 }
 
 void every_character_walks_in_its_own_way()

@@ -64,7 +64,8 @@ struct KeptStylesOptions {
     // [Developer] play_as_beside_modmee: playing as a character works although Modmee is loaded (never beside
     // Protagonist Swap; test machines)
     bool play_as_beside_modmee = false;
-    bool play_as_met_only = false; // only characters the player has met can be played (preset Immersive)
+    bool play_as_met_only = false;    // only characters the player has met can be played (preset Immersive)
+    bool play_as_scene_height = true; // the lead's own height while the game plays a scene made for it
     // [Developer] makeup_mark_probe (developer only): which kept make-up the game marks worn when the mod dresses the
     // player. 1 = the newest NPC make-up goes into the look last, 2 = first; both without marking it afterwards.
     int makeup_mark_probe = 0;

@@ -2196,6 +2196,14 @@ msgid "On: body shape and height also change, and your clothes are fitted to the
 msgstr "An: Auch Körperform und Größe ändern sich, und deine Kleidung wird an den neuen Körper angepasst. Aus: Nur Gesicht und Haut ändern sich."
 
 #: src/plugin/plugin_play_as_page.cpp
+msgid "Usual height in scenes"
+msgstr "Übliche Größe in Szenen"
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "On: while you hug someone, lie in a bed or stand at a mirror, you have {name}'s usual height, so hands and faces meet. Afterwards the height changes back while you walk. Off: you always keep the height of the character. Only matters while Body shape and height is on."
+msgstr "An: Während du jemanden umarmst, im Bett liegst oder am Spiegel stehst, hast du die übliche Größe von {name}, damit Hände und Gesichter zusammenpassen. Danach ändert sich die Größe beim Gehen zurück. Aus: Du behältst immer die Größe der Figur. Wirkt nur, wenn Körperform und Größe an ist."
+
+#: src/plugin/plugin_play_as_page.cpp
 msgid "Only characters you have met"
 msgstr "Nur getroffene Figuren"
 

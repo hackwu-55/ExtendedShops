@@ -193,7 +193,11 @@ void take_run_lines(DWORD code)
     note_tried(before);
     note_tried(added);
     note_tried(none);
+    const uint64_t listing = GetTickCount64();
     copies_add_lines(added);
+    if (const uint64_t took = GetTickCount64() - listing; took > 30)
+        log_write(LogLevel::Debug, LogArea::Fit, nullptr,
+                  ("dev: copies: of that, the new list took " + std::to_string(took) + " ms").c_str());
     const bool for_character = !g_run.quiet;
     if (for_character)
         overlay_busy_clear(kProgressKey);
@@ -350,7 +354,11 @@ void body_copies_tick()
     GetExitCodeProcess(g_run.process, &code);
     CloseHandle(g_run.process);
     g_run.process = nullptr;
+    const uint64_t from = GetTickCount64();
     take_run_lines(code);
+    log_write(
+        LogLevel::Debug, LogArea::Fit, nullptr,
+        ("dev: copies: the lines of the run taken in " + std::to_string(GetTickCount64() - from) + " ms").c_str());
 }
 
 std::vector<std::string> body_copy_lines()

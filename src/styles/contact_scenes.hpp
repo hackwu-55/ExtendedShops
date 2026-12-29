@@ -8,6 +8,8 @@
 // much two people of a scene are moved up and down so that a point of theirs meets again. Without the game: tested.
 #pragma once
 
+#include <algorithm>
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -68,13 +70,25 @@ inline float contact_shift(float theirs, float own, float meet_height) { return 
 constexpr uint32_t kEverySceneKind = 31, kPoseKind = 4;
 constexpr uint32_t kSceneKinds = kEverySceneKind & ~kPoseKind;
 
-// How far the played lead is on the way from the character's height (0) to its own (1), `seconds` after the last look:
-// there while a scene runs, back after it, never in one step.
-inline float step_scene_share(float share, bool in_scene, float seconds)
+// How the way between the character's height and the lead's own goes on
+struct SceneWay {
+    bool in_scene = false;
+    bool walks = false;      // the lead moves
+    float difference = 0.0f; // between the two heights
+};
+
+// How far the played lead is on that way, from the character's height (0) to its own (1), `seconds` after the last look.
+// There while a scene runs: the camera's move at its start hides it. Back only while the lead walks: standing still it was
+// seen (6 % in half a second, 11 % in ten), and the game fits how high a ped stands to its height only in motion, so a
+// taller one hung 2 cm above the ground until it took a step (2026-12-29).
+inline float step_scene_share(float share, const SceneWay& way, float seconds)
 {
-    constexpr float kWholeWaySeconds = 0.5f;
-    const float step = seconds / kWholeWaySeconds;
-    return in_scene ? (share + step < 1.0f ? share + step : 1.0f) : (share - step > 0.0f ? share - step : 0.0f);
+    constexpr float kWayInSeconds = 0.5f, kBackPerSecond = 0.03f;
+    if (way.in_scene)
+        return std::min(share + seconds / kWayInSeconds, 1.0f);
+    if (!way.walks)
+        return share;
+    return way.difference > 0.0f ? std::max(share - seconds * kBackPerSecond / way.difference, 0.0f) : 0.0f;
 }
 
 } // namespace extshops
