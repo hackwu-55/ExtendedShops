@@ -17,7 +17,6 @@
 #include "fit/own_kits.hpp"
 #include "fit/kit_part_models.hpp"
 #include "fit/left_out_name.hpp"
-#include "shop/saved_outfits.hpp"
 #include "fit/piercing_cover.hpp"
 #include "fit/tied_state.hpp"
 #include "fit/collar_zones.hpp"
@@ -2614,26 +2613,6 @@ void detour_copy_to_stored(NativeCallContext* c)
         std::snprintf(line, sizeof line, "dev: look %08X stored as outfit %08X of character %08X", coll, outfit,
                       character);
         log_debug(LogArea::Fit, line);
-    }
-    const auto text_of = [](uint32_t of) { // PROBE
-        const OwnOutfitCalls own;
-        const void* list = nullptr;
-        std::vector<uint64_t> entries;
-        std::string text;
-        if (!of || !elements_of_collection(of, list, false) || !list || !entries_of_list(list, entries))
-            return std::string(" unreadable");
-        for (uint64_t e : entries) {
-            char word[12];
-            std::snprintf(word, sizeof word, " %08X", static_cast<uint32_t>(e));
-            text += word;
-        }
-        return text;
-    };
-    if (coll && outfit != kAppearanceOutfit) {
-        char head[120];
-        std::snprintf(head, sizeof head, "dev: PROBE stored %08X of %08X from %08X, by the mod %d: look", outfit, character,
-                      coll, is_own_code(__builtin_return_address(0)) ? 1 : 0);
-        copies_log(head + text_of(coll) + " | stored" + text_of(stored_outfit_in(character, outfit)));
     }
     put_own_kits_back(coll, swapped);
 }

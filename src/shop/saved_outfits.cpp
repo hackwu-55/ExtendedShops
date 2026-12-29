@@ -51,7 +51,6 @@ thread_local bool t_own_calls = false;
 thread_local std::vector<uint32_t> t_pass_over;
 thread_local uint32_t t_first_entry = 0;
 thread_local bool t_check_began = false;
-thread_local std::string t_probe; // PROBE
 thread_local bool t_saved_just_listed = false; // a script listed a saved outfit and has asked for nothing since
 
 constexpr size_t kMostGarments = 128;
@@ -310,13 +309,7 @@ void detour_outfit_elements(NativeCallContext* c)
     // was just saved for something else, "Outfit not saved" stayed and no outfit was ticked (2026-12-29).
     if (is_compared_with_saved_outfit() && !slot && out && c->result && (c->result[0] & 0xFF) &&
         readable_now(out, sizeof *out))
-    {
         name_entries_as_the_game(reinterpret_cast<void*>(out[0]), &worn_kit_original);
-        static std::string last; // PROBE
-        if (const std::string now = t_probe + " | base" + keys_in(reinterpret_cast<const void*>(out[0]));
-            t_probe.starts_with("9DC7A0B3") && std::exchange(last, now) != now)
-            log_write(LogLevel::Info, LogArea::Shop, nullptr, "dev: PROBE compared " + now);
-    }
     if (!slot || !out || handle != t_handle || !c->result || !(c->result[0] & 0xFF) || !readable_now(out, sizeof *out))
         return;
     const void* list = reinterpret_cast<const void*>(out[0]);
@@ -325,9 +318,6 @@ void detour_outfit_elements(NativeCallContext* c)
     log_check(slot, entries, passed_over, out);
     if (!t_is_worn_outfit)
         note_listed(t_character, slot, list);
-    char probe[16];
-    std::snprintf(probe, sizeof probe, "%08X", slot);
-    t_probe = probe + keys_in(list);
 }
 
 } // namespace extshops
