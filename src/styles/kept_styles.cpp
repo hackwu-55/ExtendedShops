@@ -56,6 +56,7 @@ std::atomic<uint64_t> g_last_kit_ms{0};
 // The NPC make-up and the NPC nails bought last in the open shop menu: the menu builds its tiles again at the
 // purchase, before the shop's ped wears the new style, so its tick would stay one purchase behind.
 std::atomic<uint32_t> g_bought_makeup{0}, g_bought_nails{0};
+std::atomic<uint32_t> g_game_makeup_bought{0};
 namespace {
 
 // rv-8c1d40e7a3b2
@@ -128,6 +129,13 @@ void forget_bought_nails()
 {
     forget_bought_pages(kFingernailsPage, kLastNailsPage);
     g_bought_nails = 0;
+}
+
+uint32_t held_game_makeup_bought(uint32_t model)
+{
+    const uint32_t item = g_game_makeup_bought.load(std::memory_order_relaxed);
+    const uint32_t inv = item && inventory_calls_ready() ? inventory_of_model(model) : 0;
+    return inv && inventory_item_count(inv, item) > 0 ? item : 0;
 }
 
 uint32_t bought_of_page(int page)
@@ -461,9 +469,10 @@ namespace {
 // mod).
 void note_game_makeup_or_nails_bought(uint32_t item)
 {
-    if (is_game_makeup(item))
+    if (is_game_makeup(item)) {
         note_bought_makeup(kBoughtFromTheGame);
-    else if (is_game_nails(item))
+        g_game_makeup_bought = item;
+    } else if (is_game_nails(item))
         note_bought_nails(kBoughtFromTheGame);
     else
         return;
@@ -503,6 +512,7 @@ void note_bought(uint32_t model, uint32_t kit, bool rolled)
         if (!rolled) {
             if (a.group == StyleGroup::Makeup) {
                 note_bought_makeup(kit);
+                g_game_makeup_bought = 0;
             } else
                 note_bought_nails(kit);
             g_bought_look_ms = GetTickCount64();
@@ -1048,6 +1058,7 @@ void kept_styles_tick(const vise::Host& host, double dt)
     g_player_hi.store(ped.hi, std::memory_order_relaxed);
     if (loading && g_shop_list_ms.exchange(0, std::memory_order_relaxed)) {
         forget_bought_makeup();
+        g_game_makeup_bought = 0;
         forget_bought_nails();
         log("loading screen: the shop visited before it no longer counts, the looks the game builds now are left as "
             "they are");
