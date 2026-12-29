@@ -285,6 +285,7 @@ bool wears(const std::vector<uint32_t>& on, const std::vector<uint32_t>& parts, 
 extern std::atomic<bool> g_grill_previewed;
 extern std::atomic<uint64_t> g_grill_check_since;
 void filter_by_last_check(uint32_t model, std::vector<uint32_t>& kits);
+std::vector<uint32_t> styles_not_held_now(uint32_t model); // what filter_by_last_check leaves out
 // A kept style this save no longer holds (replaced by a purchase or used up): left out of every look from now on, not
 // only after the next check of the inventory.
 void note_not_held_now(uint32_t model, uint32_t kit);
