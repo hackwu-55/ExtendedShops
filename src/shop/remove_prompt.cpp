@@ -11,6 +11,7 @@
 #include "game/log.hpp"
 #include "generated/appearance_items.hpp"
 #include "generated/shop_item_kinds.hpp"
+#include "shop/game_look_items.hpp"
 #include "shop/look_layers.hpp"
 #include "shop/native_aliases.hpp"
 #include "shop/slot_list_reading.hpp"
@@ -50,13 +51,6 @@ std::atomic<uint32_t> g_other_tile{0};
 std::atomic<uint64_t> g_prompt_field{0}; // the prompt's text field (script memory), 0: not found yet
 std::atomic<uint64_t> g_prompt_text{0};  // ... and the text it held then
 
-bool is_game_makeup(uint32_t key)
-{
-    const auto* k = std::lower_bound(std::begin(kShopItemKinds), std::end(kShopItemKinds), key,
-                                     [](const ShopItemKind& e, uint32_t v) { return e.item < v; });
-    return k != std::end(kShopItemKinds) && k->item == key && k->kind == PriceKind::MakeUp;
-}
-
 // The NPC make-up category (appearance page 11-17) of a tile, 0 for a game make-up, -1 for anything else. NPC brows
 // and lashes are the brow / lash make-up category they are sold in.
 int makeup_page_of(uint32_t key)
@@ -75,9 +69,7 @@ bool has_remove_prompt(uint32_t tile)
         return true;
     if (AppearanceItem a{}; describe_style(tile, a))
         return a.group == StyleGroup::Nails;
-    const auto* k = std::lower_bound(std::begin(kShopItemKinds), std::end(kShopItemKinds), tile,
-                                     [](const ShopItemKind& e, uint32_t v) { return e.item < v; });
-    return k != std::end(kShopItemKinds) && k->item == tile && k->kind == PriceKind::Nails;
+    return is_game_nails(tile);
 }
 
 // The make-up tile the script is checking in this call: the one whose info it asked for right before, or, on the

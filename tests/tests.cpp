@@ -134,6 +134,7 @@
 #include "styles/redress_turns.hpp"
 #include "fit/clothes_names.hpp"
 #include "styles/owed_garments.hpp"
+#include "shop/game_look_items.hpp"
 #include "styles/own_styles.hpp"
 #include "styles/stored_appearance.hpp"
 #include "styles/worn_look.hpp"
@@ -2666,6 +2667,19 @@ void an_npc_makeup_replaces_only_one_of_its_category()
     CHECK(!extshops::is_makeup_of_another_category(kEyeliner, kGameMakeup)); // a whole look gives way
     CHECK(!extshops::is_makeup_of_another_category(kGameMakeup, kLipstick)); // and takes every category's place
     CHECK(!extshops::is_makeup_of_another_category(kEyeliner, kNoMakeup));
+}
+
+// A purchase of the game's Pop Shimmer was not told from any other item, its lashes came off (2026-12-29 16:17:59)
+void the_games_makeups_and_nails_are_known_by_the_price_table_only()
+{
+    constexpr uint32_t kPopShimmer = 0xD7286217, kLashesOfIt = 0xBB0A7FD4, kFrenchNails = 0x007D4C62,
+                       kTattoo = 0x00694392;
+    CHECK(extshops::is_game_makeup(kPopShimmer) && !extshops::is_game_nails(kPopShimmer));
+    CHECK(extshops::is_game_nails(kFrenchNails) && !extshops::is_game_makeup(kFrenchNails));
+    CHECK(!extshops::is_game_makeup(kLashesOfIt) && !extshops::is_game_makeup(kTattoo));
+    CHECK(std::none_of(std::begin(extshops::kAppearanceItems), std::end(extshops::kAppearanceItems), [](const auto& a) {
+        return extshops::is_game_makeup(a.hash) || extshops::is_game_nails(a.hash);
+    }));
 }
 
 void makeup_a_visit_left_off_is_owed_while_the_save_holds_it()
@@ -6190,6 +6204,7 @@ int main()
     a_wait_while_a_slot_list_is_read_loses_no_entry();
     the_leads_brows_and_lashes_leave_a_look_with_a_swap_mods_own();
     an_npc_makeup_replaces_only_one_of_its_category();
+    the_games_makeups_and_nails_are_known_by_the_price_table_only();
     makeup_a_visit_left_off_is_owed_while_the_save_holds_it();
     what_a_swap_mod_leaves_of_a_makeup_looked_at_goes();
     a_swap_mods_own_piece_keeps_the_games_name_when_clothes_are_drawn_anew();
