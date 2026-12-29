@@ -1410,8 +1410,10 @@ bool answer_copy_lods(const CopyList& list, uint32_t idx, StrandLodList* out)
             lods[i] = c.copy; // a LOD under a name the converter does not know: the whole part has the right shape
             continue;
         }
-        if (*strand == idx)
+        if (*strand == idx) {
+            lods[i] = c.copy; // the part is its own LOD (the hair shapes): the game's hash would draw the unfitted one
             continue;
+        }
         const CopyState state = list.strand_state[*strand].state.load(std::memory_order_acquire);
         if (state == CopyState::Ready)
             lods[i] = list.strands[*strand].copy;

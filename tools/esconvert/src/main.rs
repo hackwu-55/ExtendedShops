@@ -22,6 +22,7 @@
 mod copies;
 mod face;
 mod field;
+mod hair_shapes;
 mod made_on;
 mod reskin;
 mod teeth;
@@ -197,7 +198,7 @@ fn is_footwear(model: &str) -> bool {
 
 // Raised with every change of what the converter writes (the mod and the copies' names follow it). What changed
 // when is in the commits.
-const CONVERTER_BUILD: u32 = 1343;
+const CONVERTER_BUILD: u32 = 1344;
 // 1.2.2-dev.2091 (fit styles on demand, nobody waits at the start): a full run stops while the player is in a
 // shop menu or when the mod wants a style fitted while the strand pass runs, with this exit code; started again it goes
 // on where it stopped (journal, convert_running.txt). Meanwhile short runs fit the styles the player wears or looks at.
@@ -1679,6 +1680,27 @@ fn base_head(body: &str) -> String {
     }
 }
 
+/// The capsules hair collides with, fitted to a big body: a strand file (type 88), told by its ending.
+fn fitted_hair_shapes(
+    name: &str,
+    body: &str,
+    read: &dyn Fn(&str) -> Result<(Vec<u8>, usize)>,
+    out: &Path,
+) -> Result<Vec<String>> {
+    let (mut d, virt) = read(name)?;
+    hair_shapes::fit(&mut d, name)?;
+    let copy = hair_shapes::copy_name(name, body);
+    let dir = out.join("copies").join(body);
+    std::fs::create_dir_all(&dir)?;
+    let head = rsc8v(virt, d.len() - virt, 0x6A);
+    write_whole(&dir.join(format!("{copy}.strands")), &head, &d)?;
+    Ok(vec![format!(
+        "copyb {:016X} {:016X} {body} copies\\{body}\\{copy}.strands",
+        name64(name),
+        name64(&copy)
+    )])
+}
+
 /// A line of reskin.txt: which zones of the body a garment is made for lie under each zone of `body`.
 fn zones_line(body: &str, map: &[(u8, u8, u32)]) -> String {
     let map: Vec<String> = map.iter().map(|(t, f, n)| format!("{t}:{f}:{n}")).collect();
@@ -2681,6 +2703,12 @@ fn run() -> Result<()> {
                 let shape = pressed.map(|(_, shape)| shape);
                 let Some(model) = model.as_deref() else {
                     let h = u64::from_str_radix(given, 16).unwrap_or(0);
+                    if let Some(name) = hair_shapes::file_of(h, tag) {
+                        return Some(fitted_hair_shapes(name, tag, &read, &out).map_err(|e| {
+                            eprintln!("{name} for {tag}: {e:#}");
+                            format!("noneb {h:016X} {tag}")
+                        }));
+                    }
                     eprintln!(
                         "{given}: no drawable of that hash (in the game files: {})",
                         index.contains_key(&h)

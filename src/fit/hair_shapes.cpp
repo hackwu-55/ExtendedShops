@@ -35,9 +35,22 @@ std::atomic<bool> g_any{false};
 // What the game was answered for a model's data on a body, and what it was made from
 struct Answer {
     std::vector<uint8_t> from;
+    std::vector<uint64_t> shapes;
     uint8_t* data = nullptr;
 };
 std::map<std::pair<const uint8_t*, int>, Answer> g_answers;
+
+std::map<std::pair<int, uint64_t>, uint64_t> g_fitted; // (rig, the game's shapes) -> the version made for that body
+
+// g_mutex held
+std::vector<uint64_t> shapes_for(int rig)
+{
+    std::vector<uint64_t> shapes = hair_shapes_of_body(rig);
+    for (uint64_t& one : shapes)
+        if (const auto own = g_fitted.find({rig, one}); own != g_fitted.end())
+            one = own->second;
+    return shapes;
+}
 
 bool read_bytes(uint64_t at, void* out, size_t size)
 {
@@ -59,15 +72,22 @@ uint8_t* copy_with_list(const std::vector<uint8_t>& from, const std::vector<uint
     return object;
 }
 
-void tell_once(uint64_t model, int rig)
+void tell_once(uint64_t model, int rig, const std::vector<uint64_t>& shapes)
 {
-    char line[120];
-    std::snprintf(line, sizeof line, "dev: hair shapes: model %016llX gets those of body %d",
-                  static_cast<unsigned long long>(model), rig);
+    char line[160];
+    std::snprintf(line, sizeof line, "dev: hair shapes: model %016llX gets those of body %d, %s",
+                  static_cast<unsigned long long>(model), rig,
+                  shapes == hair_shapes_of_body(rig) ? "the game's" : "fitted to it");
     log_debug(LogArea::Fit, line);
 }
 
 } // namespace
+
+void hair_shapes_fitted(int rig, uint64_t game, uint64_t own)
+{
+    std::lock_guard<SafeMutex> g(g_mutex);
+    g_fitted[{rig, game}] = own;
+}
 
 bool any_hair_has_shapes() { return g_any.load(std::memory_order_acquire); }
 
@@ -100,11 +120,13 @@ uint8_t* hair_data_with_shapes(uint64_t model, uint8_t* data)
     if (!read_bytes(list_at, from.data() + kObjectSize, kListSize))
         return data; // an accessory without strands
     Answer& answer = g_answers[{data, rig}];
-    if (answer.from != from) { // the game gave the place to another model, or never asked before
-        answer.data =
-            copy_with_list(from, list_with_more(from.data() + kObjectSize, kListSize, hair_shapes_of_body(rig)));
+    std::vector<uint64_t> shapes = shapes_for(rig);
+    // the game gave the place to another model or never asked before, or the shapes were fitted since
+    if (answer.from != from || answer.shapes != shapes) {
+        answer.data = copy_with_list(from, list_with_more(from.data() + kObjectSize, kListSize, shapes));
+        tell_once(model, rig, shapes);
         answer.from = std::move(from);
-        tell_once(model, rig);
+        answer.shapes = std::move(shapes);
     }
     return answer.data ? answer.data : data;
 }
