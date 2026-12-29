@@ -315,6 +315,10 @@ bool tidy_old_makeup_and_nails(uint32_t model)
         const uint32_t inv = inventory_of_model(model);
         if (g_tidy_wait >= 15.0 && inv) {
             g_tidied = true;
+            // The make-up of another mod's character is no leftover, worn or not: used up here, her lipstick was gone
+            // for good after a shop had left it off once (2026-12-29 09:36:07)
+            if (wears_another_mods_face(ped_of_lead(model), model))
+                return true;
             int used = 0, failed = 0, worn = 0;
             std::vector<uint32_t> kept;
             {

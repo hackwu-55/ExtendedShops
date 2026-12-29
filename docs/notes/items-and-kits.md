@@ -377,8 +377,12 @@ written as `<model base>__<hash>.strands` when a known part of that model covers
   game books them in the lead's inventory: owned and worn is no sign of a purchase there.
   Every game make-up brings brows and lashes, so the game takes the lead's own out for it and never puts them back by
   itself. An NPC make-up brings none: after EA0CE93C the tile of `063E4C97` and the lead who bought it had no brows
-  (2026-12-28). `complete_own_face_of_look` puts the own ones into a finished shop look that has the lead's own head and
-  nothing that draws them, `take_out_of_stored_appearance` into the stored outfit at a purchase.
+  (2026-12-28). `complete_own_face_in_parts` puts the own ones into the copy of the worn look before the shop makes the
+  tile's look from it, `take_out_of_stored_appearance` into the stored outfit at a purchase. Put into the finished look
+  right before it goes on they were not drawn (2026-12-29 12:26:05).
+  Mandy's ReLove leaves `5A8E7E54`, one kit of the make-up `6F7E211C`, on the player when that tile was only looked at,
+  and takes Mandy's own lipstick off beside any make-up that paints lips ("her lipstick gives way to that make-up" in
+  its log). `take_off_left_of_shown_game_makeups` takes such a kit off again (2026-12-29 12:33:38).
   Five make-ups name Lucia's face set (`2E50B2E8 776B20B8 5305781B 72C83830`) for either lead. In Jason's shop look they
   took the place of his `025F155A` and `5D08BCE5`; `keep_own_face_with_game_makeup` puts his back.
   The shops leave such an NPC style out (`game_item_of_kit`, `shop/style_copies.cpp`); all shop

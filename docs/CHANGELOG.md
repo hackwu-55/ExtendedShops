@@ -42,6 +42,7 @@ entry of their own: what they change waits under [Unreleased] for the next relea
   update if you play with it. The setting is grey while "Everything in every shop" is on.</i></sub>
   </details>
 - Fixed removed make-up that could come back after loading a save
+- Fixed buying NPC make-up using up make-up of another category
 
 ### Tattoo Studio
 

@@ -1933,7 +1933,7 @@ void note_menu_names_its_list(const NativeCallContext* c)
     // _INVENTORY_GET_CHILDREN_IN_SLOT_ITEM(inventory, parent*, slot, index, out record) -> found. The game's dressing
     // asks the make-up slot with the category in the high half; the barber's prompt with 1 there.
     if (I == g_children_in_slot_item && c->arg_count >= 5 && c->args && c->result && (c->result[0] & 0xFF) &&
-        (c->args[2] >> 32) != 0x4BDD4939u && c->args[4] > 0x10000)
+        (c->args[2] >> 32) != 0x4BDD4939u && c->args[4] > 0x10000 && !is_own_code(caller))
         remove_prompt_on_slot_child(low(c->args[2]), low(c->args[3]), reinterpret_cast<uint8_t*>(c->args[4]));
     if (I == g_insert_outfit_item && c->arg_count >= 2 && c->args && (c->args[1] >> 32) == kKitRefTag &&
         !is_own_outfit_call()) {

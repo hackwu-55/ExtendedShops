@@ -331,6 +331,28 @@ void note_worn_outside_shops(EntityHandle ped)
         g_worn_before_visit = std::move(on);
 }
 
+// WORKAROUND, the cause is in the other mod: Mandy's ReLove puts the look of the shop's figure on the player as well
+// once its files are there, a preview of a game make-up among them, and takes her own lipstick off for it (2026-12-29
+// 09:31:49). It stayed off after the visit. Can go once that mod leaves previews to the figure.
+void owe_makeup_the_visit_left_off(EntityHandle ped, uint32_t model)
+{
+    const uint32_t inv = inventory_calls_ready() ? inventory_of_model(model) : 0;
+    std::vector<uint32_t> on, parts;
+    // A game make-up bought is a whole look: nothing goes on over it
+    if (!inv || g_bought_makeup.load(std::memory_order_relaxed) == kBoughtFromTheGame ||
+        !wears_another_mods_face(ped, model) || !ped_worn_kits(ped, on, parts))
+        return;
+    const std::vector<uint32_t> lost = makeup_lost_in_visit(g_worn_before_visit, on, [&](uint32_t kit) {
+        AppearanceItem a{};
+        return is_virtual_item(kit) && !is_base_face_kit(kit) && describe_layer(kit, a) &&
+               a.group == StyleGroup::Makeup && inventory_item_count(inv, kit) > 0;
+    });
+    if (lost.empty())
+        return;
+    log("the shop visit left off make-up of another mod's character that the save holds:%s", keys_text(lost).c_str());
+    note_garments_owed(lost);
+}
+
 // The NPC make-ups and nails a shop showed in this visit that were not bought, and are not among the styles it shows
 // right now. `latest`: when the shop last put anything into a preview.
 std::vector<uint32_t> unbought_npc_previews(uint32_t model, bool shop_still_showing)
@@ -366,6 +388,75 @@ std::vector<uint32_t> unbought_npc_previews(uint32_t model, bool shop_still_show
     }
     return out;
 }
+
+// Beside a swap mod's character the game never marks a game make-up as worn after its purchase, the mark goes to one of
+// her own: the lashes it brought counted as looked at and came off 11 s later (BB0A7FD4 of D7286217, 2026-12-29
+// 13:20:07). So the held ones count for as long as a game make-up is the one bought last.
+std::vector<uint32_t> kits_of_game_makeup_bought_last(uint32_t model)
+{
+    const uint32_t inv = inventory_calls_ready() ? inventory_of_model(model) : 0;
+    if (!inv || g_bought_makeup.load(std::memory_order_relaxed) != kBoughtFromTheGame)
+        return {};
+    std::vector<uint32_t> kits;
+    for (const ShopItemKind& k : kShopItemKinds)
+        if (k.kind == PriceKind::MakeUp && !is_virtual_item(k.item) && inventory_item_count(inv, k.item) > 0) {
+            const std::vector<uint32_t> brought = kits_of_item(k.item);
+            kits.insert(kits.end(), brought.begin(), brought.end());
+        }
+    return kits;
+}
+
+// WORKAROUND, the cause is in the other mod: Mandy's ReLove leaves one kit of a game make-up looked at on the player
+// (5A8E7E54 of 6F7E211C, 2026-12-29 12:33:38) and gives up her own lipstick for as long as it is there, through every
+// purchase and load after it. The make-up's item is gone by then, so nothing of the game's takes the kit off. Can go once
+// that mod leaves previews to the figure.
+std::vector<uint32_t> left_of_shown_game_makeups(EntityHandle ped, uint32_t model, bool shop_still_showing)
+{
+    constexpr uint64_t kBurstMs = 600; // as in unbought_npc_previews
+    const uint32_t inv = inventory_calls_ready() ? inventory_of_model(model) : 0;
+    if (!inv || !wears_another_mods_face(ped, model))
+        return {};
+    std::vector<std::pair<uint32_t, uint64_t>> makeups;
+    uint64_t latest = 0;
+    {
+        std::lock_guard<SafeMutex> g(g_preview_mutex);
+        for (const auto& [kit, at] : g_previewed_ms) {
+            latest = std::max(latest, at);
+            if (const ShopItemKind* kind = shop_item_kind(kit); kind && kind->kind == PriceKind::MakeUp)
+                makeups.emplace_back(kit, at);
+        }
+    }
+    std::vector<uint32_t> shown, stays = kits_of_worn_game_items(model);
+    for (const auto& [item, at] : makeups) {
+        const std::vector<uint32_t> kits = kits_of_item(item);
+        const bool shown_now = shop_still_showing && at + kBurstMs >= latest;
+        std::vector<uint32_t>& list = shown_now || inventory_item_count(inv, item) > 0 ? stays : shown;
+        list.insert(list.end(), kits.begin(), kits.end());
+    }
+    return parts_left_of_shown_makeups(shown, stays,
+                                       {kept_styles_of_model(model), g_worn_before_visit, styles_not_held_now(model)});
+}
+
+void take_off_left_of_shown_game_makeups(EntityHandle ped, uint32_t model, bool shop_still_showing)
+{
+    const std::vector<uint32_t> left = left_of_shown_game_makeups(ped, model, shop_still_showing);
+    std::vector<uint32_t> on, parts, off;
+    if (left.empty() || !ped_worn_kits(ped, on, parts))
+        return;
+    const uint32_t inv = inventory_of_model(model), stored = stored_outfit_of_lead(model);
+    const bool was = g_dressing.exchange(true);
+    for (const uint32_t kit : left)
+        if (wears(on, parts, kit) && !inventory_item_count(inv, kit)) {
+            take_style_off_ped(ped, kit);
+            if (stored)
+                remove_collection_item(stored, kit);
+            off.push_back(kit);
+        }
+    g_dressing = was;
+    static int lines = 0;
+    if (!off.empty() && lines < 40 && ++lines)
+        log("left on the player by another mod of a make-up only looked at, taken off:%s", keys_text(off).c_str());
+}
 } // namespace
 
 std::vector<uint32_t> styles_only_shown_in_shop()
@@ -397,6 +488,15 @@ void take_off_unbought_previews(EntityHandle ped, uint32_t model)
         return;
     checked = now;
     const bool showing = !shop_closed_since_preview() && ms_since_last_preview() < kShopQuietMs;
+    if (ms_since_last_preview() < kVisitMs)
+        take_off_left_of_shown_game_makeups(ped, model, showing);
+    static bool visited = false;
+    visited |= showing || shop_menu_open();
+    const auto note_worn_after_visit = [&] {
+        if (std::exchange(visited, false))
+            owe_makeup_the_visit_left_off(ped, model);
+        note_worn_outside_shops(ped);
+    };
     std::vector<uint32_t> unbought = unbought_npc_previews(model, showing);
     // One the character's inventory holds is owned, whoever put it there (another mod's look puts its items into
     // the inventory too, and the game shows them in every preview even after they left the ped; 12-17 dev.1352)
@@ -406,14 +506,16 @@ void take_off_unbought_previews(EntityHandle ped, uint32_t model)
                        unbought.end());
     // The brows and lashes of a game make-up worn have no item of their own: they came with it, not with a tile
     if (!unbought.empty()) {
-        const std::vector<uint32_t> worn = kits_of_worn_game_items(model);
+        std::vector<uint32_t> worn = kits_of_worn_game_items(model);
+        const std::vector<uint32_t> bought = kits_of_game_makeup_bought_last(model);
+        worn.insert(worn.end(), bought.begin(), bought.end());
         std::erase_if(unbought, [&](uint32_t kit) { return std::find(worn.begin(), worn.end(), kit) != worn.end(); });
     }
     if (unbought.empty()) {
         // Between two visits as well: read only ten minutes after the last one, the list lacked the brows and lashes a
         // swap mod's character had brought by then, and the next visit took them off (2026-12-29 04:47:40)
         if (!showing && !shop_menu_open())
-            note_worn_outside_shops(ped);
+            note_worn_after_visit();
         return;
     }
     const EntityHandle other = shop_ped();
@@ -434,7 +536,7 @@ void take_off_unbought_previews(EntityHandle ped, uint32_t model)
             }
     }
     if (off.empty() && !showing && !shop_menu_open())
-        note_worn_outside_shops(ped);
+        note_worn_after_visit();
     if (!off.empty())
         if (const uint32_t stored = stored_outfit_of_lead(model))
             for (uint32_t kit : off)
