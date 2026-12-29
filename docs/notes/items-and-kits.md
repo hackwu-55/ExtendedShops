@@ -338,6 +338,14 @@ written as `<model base>__<hash>.strands` when a known part of that model covers
   without that mod "missing none" and all of it stayed). Not the race above: with it gone the lashes still went.
   Workaround: the booking reads the missing kits as well while the look shows one only that make-up brings
   (`makeup_kits_left_out`).
+  A look's entry points to a kit object, name at `+0x50`; the store's record of the kit is as big (0x58) and has the name
+  at `+0x00`. Up to dev.4459 the kits put into the look read were such records, so the booking saw kits without a name
+  and the mark went all the same (2026-12-29 21:49:12 and 21:58:39). The same held for `clothes_on_the_way`.
+  The booking's last pass (`0x27C77FD`) goes through the items of make-ups, beards and hairstyles: the worn mark is set
+  while the look shows each kit of the item's list in the listed way (`{kit, way}`, 8 bytes each), else taken off. The
+  pass before it (`0x27C6B31`) marks the item of each kit in the look that is not marked yet. The other character's
+  lashes and brows share the make-ups' place, so they are no items there, by the name the booking reads: drawn by a
+  fitted copy they were missed.
   With 26 of her 39 pieces left, a make-up only looked at was one too many, that mod put its default look over the tile
   and the game booked its hair: `E5B081A3` was gone for `4F8B73EB` (2026-12-29 21:01:32). `leave_swapped_hair_out`.
   `MISC::_GET_ELEMENTS_OF_OUTFIT` with a last argument of 0 does not list hair and make-up, though the outfit holds them.

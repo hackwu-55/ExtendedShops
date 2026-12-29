@@ -13,6 +13,7 @@
 #include <algorithm>
 #include <atomic>
 #include <cstdio>
+#include <cstring>
 #include <iterator>
 #include <mutex>
 #include <utility>
@@ -69,6 +70,13 @@ bool is_hidden_kit_of_worn_game_item(uint32_t key)
     if (GetTickCount64() >= g_game_dresses_until.load(std::memory_order_relaxed))
         return false;
     return holds(g_game_worn_kits[0], key) || holds(g_game_worn_kits[1], key);
+}
+
+KitObject kit_object_named(uint32_t kit)
+{
+    KitObject object{};
+    std::memcpy(object.data() + kNameInKitObject, &kit, sizeof kit);
+    return object;
 }
 
 BookingPlan plan_look_booking(const std::vector<uint32_t>& look, const std::vector<GameItemKits>& items,
@@ -178,7 +186,10 @@ MissingMakeupKits makeup_kits_left_out(const std::vector<uint32_t>& look, const 
 void leave_swapped_face_out(BookingPlan& plan, const std::vector<uint32_t>& look, const std::vector<uint32_t>& bought,
                             bool (*is_style)(uint32_t kit))
 {
-    std::copy_if(look.begin(), look.end(), std::back_inserter(plan.no_items), [&](uint32_t kit) {
+    std::vector<uint32_t> names = look;
+    for (const RenamedKit& r : plan.renamed)
+        names[r.index] = r.kit;
+    std::copy_if(names.begin(), names.end(), std::back_inserter(plan.no_items), [&](uint32_t kit) {
         return is_style(kit) && std::find(bought.begin(), bought.end(), kit) == bought.end();
     });
 }

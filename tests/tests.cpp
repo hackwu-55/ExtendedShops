@@ -2623,14 +2623,17 @@ void styles_only_looked_at_are_not_booked()
 void a_makeup_whose_brows_another_mod_took_is_booked_in_full()
 {
     constexpr uint32_t kMakeup = 0xD7286217, kColours = 0xA250BA49, kBrows = 0x17401627, kLids = 0x0EE54B75,
-                       kLashes = 0xBB0A7FD4, kOwnLashes = 0xCADC9C63, kTheirBrows = 0x7733F39E, kBoughtLiner = 5;
+                       kLashes = 0xBB0A7FD4, kOwnLashes = 0xCADC9C63, kTheirBrows = 0x7733F39E, kBoughtLiner = 5,
+                       kTheirLashes = 0x8EE41E40, kTheirFittedLashes = 0xFF32FDF7;
     const auto is_makeup = [](uint32_t item) { return item == kMakeup; };
     const auto is_style = [](uint32_t kit) {
-        return kit == kLids || kit == kLashes || kit == kTheirBrows || kit == kBoughtLiner;
+        return kit == kLids || kit == kLashes || kit == kTheirBrows || kit == kBoughtLiner || kit == kTheirLashes;
     };
-    const auto is_own = [](uint32_t kit, uint32_t game_kit) { return kit == kOwnLashes && game_kit == kLashes; };
+    const auto is_own = [](uint32_t kit, uint32_t game_kit) {
+        return (kit == kOwnLashes && game_kit == kLashes) || (kit == kTheirFittedLashes && game_kit == kTheirLashes);
+    };
     const std::vector<extshops::GameItemKits> items{{kMakeup, {kColours, kBrows, kLids, kLashes}, false}};
-    std::vector<uint32_t> look{kTheirBrows, kBoughtLiner, kColours, kOwnLashes};
+    std::vector<uint32_t> look{kTheirBrows, kBoughtLiner, kColours, kOwnLashes, kTheirFittedLashes};
     const auto missing = extshops::makeup_kits_left_out(look, items, is_makeup, is_style, is_own);
     CHECK(missing.item == kMakeup && missing.like == 2 && missing.kits == (std::vector<uint32_t>{kBrows, kLids}));
     // Lashes alone come with many make-ups; a look with all of it needs nothing
@@ -2638,13 +2641,24 @@ void a_makeup_whose_brows_another_mod_took_is_booked_in_full()
     CHECK(!extshops::makeup_kits_left_out(items[0].kits, items, is_makeup, is_style, is_own).item);
 
     look.insert(look.end(), missing.kits.begin(), missing.kits.end());
-    auto plan = extshops::plan_look_booking(look, items, {}, is_own);
+    auto plan = extshops::plan_look_booking(look, items, {kTheirLashes}, is_own);
     extshops::leave_swapped_face_out(plan, look, {kBoughtLiner}, is_style);
     const auto is_no_item = [&](uint32_t kit) {
         return std::find(plan.no_items.begin(), plan.no_items.end(), kit) != plan.no_items.end();
     };
-    CHECK(plan.renamed.size() == 1 && plan.renamed[0].index == 3 && plan.renamed[0].kit == kLashes);
+    CHECK(plan.renamed.size() == 2 && plan.renamed[0].index == 3 && plan.renamed[0].kit == kLashes);
+    CHECK(is_no_item(kTheirLashes)); // owned, drawn by a fitted copy: it took the make-up's mark
     CHECK(is_no_item(kLashes) && is_no_item(kLids) && is_no_item(kTheirBrows) && !is_no_item(kBoughtLiner));
+}
+
+// Kits put into a look as the store's records had no name where the booking reads it (2026-12-29 21:49:12)
+void a_kit_put_into_a_look_has_its_name_where_the_booking_reads_it()
+{
+    const extshops::KitObject object = extshops::kit_object_named(0x17401627);
+    uint32_t name = 0;
+    static_assert(sizeof object == 0x58);
+    std::memcpy(&name, object.data() + 0x50, sizeof name);
+    CHECK(name == 0x17401627);
 }
 
 // The barber beside Mandy's ReLove, 2026-12-29 21:01:32: its default look over a tile took the lead's hair along
@@ -6270,6 +6284,7 @@ int main()
     styles_only_looked_at_are_not_booked();
     a_style_taken_off_is_no_longer_the_leads_own();
     a_makeup_whose_brows_another_mod_took_is_booked_in_full();
+    a_kit_put_into_a_look_has_its_name_where_the_booking_reads_it();
     another_mods_hair_over_a_tile_is_not_the_leads();
     only_the_garment_bought_last_of_a_place_is_owed();
     a_wait_while_a_slot_list_is_read_loses_no_entry();
