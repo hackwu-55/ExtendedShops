@@ -628,7 +628,11 @@ before that build.
   own versions of `fb1_shoulder` and `fr1_body` for that body (`tools/esconvert/src/hair_shapes.rs`, 2026-12-29): the six
   capsules of trapezius, shoulder and upper arm fitted to the skin in place, both radii the same, everything else as it
   was. They are registered as type 88 copies and named instead of the game's (`hair_shapes_fitted`). Computed: 0 to 2 % of
-  the outer arm in all poses but one (6 %, arm raised), back of the shoulder 0 to 2 % (before 11 to 47 %).
+  the outer arm in all poses but one (6 %, arm raised), back of the shoulder 0 to 2 % (before 11 to 47 %). That is as
+  close as `fr1` is covered by the game's own shapes. Game, dev.4449: `E5B081A3` lies on the shoulder where it was inside
+  before, `59A05B59` in part, `FDC422D2` hardly differs; single thin strands still end in the skin, and the strap of a
+  halter top shows through at the nape as before. The first look after the converter wrote the files gets the game's
+  shapes for a moment, then the fitted ones.
 - The strand parts are asked for by the first word of the registry's value (278D69A -> 278C190 -> 694620), not by the
   model the kit names: an entry that only points to the game's own drawable cannot bring other parts along.
 - Shape file: count +28h, shapes +30h, 90h bytes each: position +0, quaternion +10h, bone and weight up to 4 times +28h,
