@@ -337,6 +337,10 @@ written as `<model base>__<hash>.strands` when a known part of that model covers
   brought back the tied-back hair the studio had stored (Mandy's ReLove, 2026-12-28 08:35 and 08:45). Then the mod puts
   only its worn styles into the stored outfit (`styles/stored_appearance.hpp`), and the bought clothes into the stored
   outfit of clothes: a necklace bought later brought the top worn before back (2026-12-28 18:02:29).
+  `_REMOVE_OUTFIT_COLLECTION_ITEM` always answers 1, also for a kit that is not in the look (1093 of 1093 calls,
+  2026-12-29): whether one was there has to be read from the look first (`kits_in_look`). Into its shop looks the game
+  copies what the ped wears by its own name, so beside a swap mod's face our fitted copies come in as pieces of their
+  own; `style_named_as_the_games` puts the game's kit in their place.
   Mandy's ReLove takes an outfit as its character's only while two thirds of her pieces are in it (26 of 39), known by
   the kits' names. Under the names of the mod's fitted copies four of them were missing, so it put her whole default
   look over the tile (after a cold start, 2026-12-28 17:11:48). Beside another mod's face the copy of the appearance
