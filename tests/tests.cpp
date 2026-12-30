@@ -2280,6 +2280,22 @@ void a_style_left_out_is_read_as_the_style()
     CHECK(style_left_out_as(left_out_name(kGameShirt)) == 0);
 }
 
+// 2026-12-30: the developer trace took over a native Larp More Better brings its own version of, and the runner ended
+// its start with "misdirected extra detour ... reset_weather_overrides"
+void a_runners_own_function_is_told_from_other_code()
+{
+    const auto all_readable = [](const void*, size_t) { return true; };
+    const auto none_readable = [](const void*, size_t) { return false; };
+    // jmp to 3 bytes behind it, where the import stub stands (jmp [rip+x])
+    uint8_t runner[] = {0xE9, 0x03, 0x00, 0x00, 0x00, 0x48, 0x83, 0xEC, 0xFF, 0x25, 0x62, 0x6F, 0xFF, 0xFF};
+    CHECK(starts_with_runner_jump(runner, all_readable));
+    CHECK(!starts_with_runner_jump(runner, none_readable));
+    runner[9] = 0x15; // call [rip+x]: no stub
+    CHECK(!starts_with_runner_jump(runner, all_readable));
+    const uint8_t game[] = {0x48, 0x83, 0xEC, 0x28, 0x83, 0x79, 0x10, 0x00};
+    CHECK(!starts_with_runner_jump(game, all_readable));
+}
+
 void hook_target_tells_game_code_from_another_mods_jump()
 {
     // the transaction unlock check of 1.0.2.1 and what a player's log showed there under another mod (1.1.1)
@@ -6548,6 +6564,7 @@ int main()
     log_codes_are_unique_and_named_for_their_area();
     game_call_mark_names_the_last_call();
     a_style_left_out_is_read_as_the_style();
+    a_runners_own_function_is_told_from_other_code();
     hook_target_tells_game_code_from_another_mods_jump();
     pause_row_copies_are_known_by_name();
     pause_entry_goes_into_vises_list_when_no_row_is_free();

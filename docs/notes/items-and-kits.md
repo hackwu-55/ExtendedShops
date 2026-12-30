@@ -62,6 +62,11 @@ Sorted arrays of fixed-size entries, item key in the first 4 bytes, `{T* entries
   mod answers a rack from a list made once, so each ask looks for items that are new in the game's list
   (`take_items_other_mods_put_on_rack`). VISE's counter functions hook four `PLAYER::` interaction natives, again only
   on untouched code: the developer trace leaves those alone when VISE offers them (`wide_trace_leave_rack_natives`).
+- Larp More Better 0.9.1 brings its own version of 452 functions (`larp.exe`: jmp rel32 to an import stub `FF 25`) and
+  ends its start ("misdirected extra detour") when one of those jumps has been changed. VISE 1.2 loads the mod about
+  1.5 s before that check, VISE 1.1 after it. Two natives of the developer trace are such places
+  (`_RESET_WEATHER_OVERRIDES` `0x3E8FC40`, `PLAYER_PED_ID` `0x4504480`): it leaves them alone
+  (`starts_with_runner_jump`, 2026-12-30).
 
 ## The kit store counts its holders (2026-12-24)
 
