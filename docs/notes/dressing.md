@@ -847,6 +847,23 @@ the day clothes again, at getting up and at a load. NPC clothing among them has 
 Jason stood there barefoot. `KeptLists::look_before` holds the last look with NPC clothing that was replaced whole; when
 the lead stands in it after a load, it is the look put back. Whether sleepwear is on stays the game's business.
 
+## The outfits of the game's own (2026-12-30, issue 1083)
+
+Read from the shared script. A lead's outfits have names (PERSCHAR): the picked clothes `9D26590D`, the ten saved ones
+(`kSavedOutfitSlots`), the appearance `3DB5F65A`, and outfits of the game's own. What Jason wears at home and in bed is
+`89DB5AEC`, Lucia `1116FCCB` (`func_36335C`); others are for the shower, a job or a mission. Each chapter has its own version:
+the game drops them all with `PERSCHAR::_RESET_STORED_PERSCHAR_OUTFIT` as the story goes on. No menu changes them.
+
+- `_GET_ACTIVE_PERSCHAR_OUTFIT_HASH(character, 0)` names the one that is on. While that is one of the game's own, the game
+  books new clothes into `9D26590D` (`func_5F931A`) and puts the lead back into it later.
+- Up to 1.3.4 `store_players_look` copied the whole look of the lead into whatever outfit was on (logs of 2026-12-18: at the
+  switch to the lead at home into `89DB5AEC` and `1116FCCB`). Bought gloves put on after a load, or a shirt still on, then
+  stayed in the underwear until the next chapter. Now clothes are written into `9D26590D` only, garments of the save wait
+  until the picked clothes are on, and nothing seen at home changes the record of what is worn.
+- `repair_home_outfits` resets a home outfit that holds the lead's head: such a whole look is only there from the mod.
+- An outfit put on outside the wardrobe leaves garments behind without anything in their place (gloves). What the outfit
+  does not name leaves the record (`left_with_old_outfit`), else the next load put it onto the new outfit.
+
 ## Breast piercings under clothes (2026-12-28)
 
 - The jewellery stands 4 to 9 mm out of the skin. Lucia's bra and Jason's T-shirt lie closer and it came through; the

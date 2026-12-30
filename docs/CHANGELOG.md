@@ -125,6 +125,11 @@ Restart needed: yes
   - <details><summary>Fixed wrong clothes after loading a save while playing</summary>
     <sub><i>For example jeans instead of the trousers of the save. Loading after a game start was not affected.</i></sub>
     </details>
+  - <details><summary>Fixed Jason and Lucia wearing bought gloves or a shirt with their underwear at home</summary>
+    <sub><i>The mod wrote the clothes worn at that moment into the outfit for the home. Saves that hold such an outfit get
+    the game's own one back when they are loaded.</i></sub>
+    </details>
+  - Fixed gloves and other pieces of the old outfit going onto an outfit put on from the trunk of a car
   - <details><summary>Fixed bought hair and beard being off for a few seconds after loading a save</summary>
     <sub><i>On the other lead at the first switch, and on your own character when you changed outfits right after
     loading.</i></sub>

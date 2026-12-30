@@ -45,6 +45,14 @@ constexpr uint32_t kSavedOutfitSlots[] = {0x563E915A, 0x6D89BEDC, 0x880274E1, 0x
                                           0xB8A05664, 0xCA6379EA, 0xE251A9C6, 0xFD375F91, 0xFEFD631D};
 // Whether `slot` is one of the places the wardrobe keeps the player's saved outfits in.
 bool is_saved_outfit_slot(uint32_t slot);
+// Where the game keeps the clothes the player picked, and the place it uses while they are saved as an outfit.
+constexpr uint32_t kPickedClothesOutfit = 0x9D26590D, kOutfitBeingSaved = 0x765D2DBE;
+// What the leads wear at home and in bed (func_36335C), another one for each chapter.
+constexpr uint32_t kJasonHomeOutfit = 0x89DB5AEC, kLuciaHomeOutfit = 0x1116FCCB;
+// Whether the player chose what is in `slot` (the shared script asks the same in func_4A34B5). Everything else is an
+// outfit of the game's own: for the home, the shower, a job. While one is on, the game books new clothes into the picked
+// ones (func_5F931A) and puts the lead back into those afterwards.
+bool is_players_outfit(uint32_t slot);
 // A script on this thread was told that `character` wears `outfit`.
 void note_worn_outfit_asked(uint32_t character, uint32_t outfit);
 // The next ask for an outfit's handle on this thread: true when it is for the outfit just noted, so that the check of

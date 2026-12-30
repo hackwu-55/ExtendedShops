@@ -144,6 +144,25 @@ void look_at_outfits_of(uint32_t character, bool after_load)
         }
 }
 
+// Up to 1.3.4 the mod copied the lead's whole look into the outfit worn at home, and the save kept it (issue 1083). Told by
+// the lead's own head: the game's outfits are clothes only. The game resets these outfits the same way for a new chapter.
+void repair_home_outfits()
+{
+    for (const auto& [model, outfit] : {std::pair{kJasonModel, kJasonHomeOutfit}, {kLuciaModel, kLuciaHomeOutfit}}) {
+        const uint32_t character = character_of_model(model);
+        const uint32_t stored = stored_outfit_in(character, outfit);
+        const std::vector<uint64_t> held = stored ? entries_of_look(stored, true) : std::vector<uint64_t>{};
+        if (std::none_of(held.begin(), held.end(),
+                         [&](uint64_t e) { return kit_of_entry(e) == own_head_of(lead_of_model(model)); }))
+            continue;
+        const bool reset = reset_stored_outfit(character, outfit);
+        const uint32_t now = stored_outfit_in(character, outfit);
+        log("%s's outfit for the home held a whole look:%s; the game's own again (%s):%s", name_of(character),
+            keys_of(held).c_str(), reset ? "reset" : "the call is missing",
+            now ? keys_of(entries_of_look(now, true)).c_str() : " none");
+    }
+}
+
 void first_look_after_load()
 {
     if (!g_first_look_due || !g_quiet_since || !current_player_ped().valid() ||
@@ -151,6 +170,7 @@ void first_look_after_load()
         return;
     g_first_look_due = false;
     take_listed_outfits(); // listed before anything went back
+    repair_home_outfits();
     for (const uint32_t model : {kJasonModel, kLuciaModel})
         look_at_outfits_of(character_of_model(model), g_give_back);
     if (g_give_back) {
