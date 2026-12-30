@@ -153,12 +153,6 @@ size_t leave_stand_in_hair_out(BookingPlan& plan, const std::vector<uint32_t>& l
     return look_hair.size();
 }
 
-size_t leave_swapped_hair_out(BookingPlan& plan, const std::vector<uint32_t>& look_hair,
-                              const std::vector<uint32_t>& owned_hair)
-{
-    return leave_stand_in_hair_out(plan, look_hair, owned_hair, owned_hair);
-}
-
 MissingMakeupKits makeup_kits_left_out(const std::vector<uint32_t>& look, const std::vector<GameItemKits>& items,
                                        bool (*is_makeup)(uint32_t item), bool (*is_style)(uint32_t kit),
                                        bool (*is_own_kit_of)(uint32_t kit, uint32_t game_kit))
