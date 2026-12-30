@@ -339,10 +339,17 @@ void owe_makeup_the_visit_left_off(EntityHandle ped, uint32_t model)
 {
     const uint32_t inv = inventory_calls_ready() ? inventory_of_model(model) : 0;
     std::vector<uint32_t> on, parts;
-    // A game make-up bought is a whole look: nothing goes on over it
-    if (!inv || held_game_makeup_bought(model) || !wears_another_mods_face(ped, model) ||
-        !ped_worn_kits(ped, on, parts))
+    if (!inv || !wears_another_mods_face(ped, model) || !ped_worn_kits(ped, on, parts))
         return;
+    // A game make-up bought is a whole look: nothing goes on over it, and the preview that took its place gives way
+    if (const std::vector<uint32_t> bought = kits_of_game_makeup_bought_last(model); !bought.empty()) {
+        if (shows_makeup(
+                bought, [&](uint32_t kit) { return wears(on, parts, kit); }, is_npc_style_or_part_of_game_item))
+            return;
+        log("the shop visit left off the game make-up %08X bought in it: owed", held_game_makeup_bought(model));
+        note_garments_owed(bought);
+        return;
+    }
     const std::vector<uint32_t> lost = makeup_lost_in_visit(g_worn_before_visit, on, [&](uint32_t kit) {
         AppearanceItem a{};
         return is_virtual_item(kit) && !is_base_face_kit(kit) && describe_layer(kit, a) &&
@@ -388,16 +395,6 @@ std::vector<uint32_t> unbought_npc_previews(uint32_t model, bool shop_still_show
         out.push_back(kit);
     }
     return out;
-}
-
-// Beside a swap mod's character the game never marks a game make-up as worn after its purchase, the mark goes to one of
-// her own: the lashes it brought counted as looked at and came off 11 s later (BB0A7FD4 of D7286217, 2026-12-29
-// 13:20:07). So the one bought last counts for as long as the inventory holds it. Told by g_bought_makeup it was
-// forgotten when the shop closed, half a second before its lashes were looked at (2026-12-29 17:34:36).
-std::vector<uint32_t> kits_of_game_makeup_bought_last(uint32_t model)
-{
-    const uint32_t item = held_game_makeup_bought(model);
-    return item ? kits_of_item(item) : std::vector<uint32_t>{};
 }
 
 // WORKAROUND, the cause is in the other mod: Mandy's ReLove leaves one kit of a game make-up looked at on the player

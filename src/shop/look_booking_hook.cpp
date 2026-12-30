@@ -148,6 +148,18 @@ std::vector<uint32_t> kits_of_item(uint32_t item)
     return kits;
 }
 
+// How the item puts `kit` on: the booking marks it worn only while the look shows each kit that way
+uint32_t way_listed(uint32_t item, uint32_t kit)
+{
+    const auto record = reinterpret_cast<uintptr_t (*)(uint32_t, uint32_t)>(g_base + kItemKitsRva)(0, item);
+    const size_t count = record ? std::min<size_t>(value_at<uint32_t>(record + 0x3C), kMostItemKits) : 0;
+    const auto list = record ? value_at<uintptr_t>(record + 0x40) : 0;
+    for (size_t i = 0; i < count; ++i)
+        if (value_at<uint32_t>(list + i * 8) == kit)
+            return value_at<uint32_t>(list + i * 8 + 4);
+    return 0;
+}
+
 std::vector<uint32_t> hair_among(const std::vector<uint32_t>& kits)
 {
     const auto kit_record = reinterpret_cast<uintptr_t (*)(uint32_t, uint32_t)>(g_base + kKitLookupRva);
@@ -251,25 +263,21 @@ bool is_makeup_or_brow_style(uint32_t kit)
     return describe_style(kit, a) && look_layer_of(a).group == StyleGroup::Makeup;
 }
 
-bool is_style_too(uint32_t kit)
-{
-    static const std::vector<uint32_t> in_game_items = npc_styles_in_game_items();
-    AppearanceItem a{};
-    return describe_style(kit, a) || std::find(in_game_items.begin(), in_game_items.end(), kit) != in_game_items.end();
-}
-
 // The kits of the lead's game make-up another mod's character took the place of go into the look read
 // (makeup_kits_left_out), and into `kits`, its names. True: some did.
 bool put_makeup_left_out_in(size_t& count, std::vector<uint32_t>& kits, const OwnedItems& owned)
 {
     const MissingMakeupKits missing =
-        makeup_kits_left_out(kits, owned.with_several_kits, &is_game_makeup, &is_style_too, &copies_is_own_kit_of);
+        makeup_kits_left_out(kits, owned.with_several_kits, &is_game_makeup, &is_npc_style_or_part_of_game_item,
+                             &copies_is_own_kit_of, game_makeup_bought_in_open_shop());
     if (!missing.item)
         return false;
-    const auto way = value_at<uint32_t>(t_look.entries[missing.like].state + offsetof(WornState, way));
+    const bool shown = missing.like < kits.size();
+    const auto way_shown =
+        shown ? value_at<uint32_t>(t_look.entries[missing.like].state + offsetof(WornState, way)) : 0u;
     std::vector<uint32_t> in;
     for (const uint32_t kit : missing.kits)
-        if (put_in(count, kit, way)) {
+        if (put_in(count, kit, shown ? way_shown : way_listed(missing.item, kit))) {
             kits.push_back(kit);
             in.push_back(kit);
         }

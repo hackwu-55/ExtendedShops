@@ -131,11 +131,28 @@ void forget_bought_nails()
     g_bought_nails = 0;
 }
 
+bool is_npc_style_or_part_of_game_item(uint32_t kit)
+{
+    static const std::vector<uint32_t> in_game_items = npc_styles_in_game_items();
+    AppearanceItem a{};
+    return describe_style(kit, a) || std::find(in_game_items.begin(), in_game_items.end(), kit) != in_game_items.end();
+}
+
 uint32_t held_game_makeup_bought(uint32_t model)
 {
     const uint32_t item = g_game_makeup_bought.load(std::memory_order_relaxed);
     const uint32_t inv = item && inventory_calls_ready() ? inventory_of_model(model) : 0;
     return inv && inventory_item_count(inv, item) > 0 ? item : 0;
+}
+
+// Beside a swap mod's character the game never marks a game make-up as worn after its purchase, the mark goes to one of
+// her own: the lashes it brought counted as looked at and came off 11 s later (BB0A7FD4 of D7286217, 2026-12-29
+// 13:20:07). So the one bought last counts for as long as the inventory holds it. Told by g_bought_makeup it was
+// forgotten when the shop closed, half a second before its lashes were looked at (2026-12-29 17:34:36).
+std::vector<uint32_t> kits_of_game_makeup_bought_last(uint32_t model)
+{
+    const uint32_t item = held_game_makeup_bought(model);
+    return item ? kits_of_item(item) : std::vector<uint32_t>{};
 }
 
 uint32_t bought_of_page(int page)

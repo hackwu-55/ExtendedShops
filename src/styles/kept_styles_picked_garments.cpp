@@ -28,7 +28,9 @@
 
 #include "shop/npc_garments.hpp"
 #include "shop/top_layers.hpp"
+#include "styles/own_styles.hpp"
 #include "styles/owed_garments.hpp"
+#include "shop/style_copies.hpp"
 #include "styles/wheel_press.hpp"
 
 #include <algorithm>
@@ -350,8 +352,11 @@ bool put_picked_garments_on(EntityHandle ped, uint32_t model)
 
 namespace {
 // Taken off or replaced since, it is no longer marked worn. A make-up is not marked at all, it is used up then.
-bool is_held_as_worn(uint32_t inv, uint32_t kit)
+// `bought_makeup`: the kits of the game's, which are no items of their own.
+bool is_held_as_worn(uint32_t inv, uint32_t kit, const std::vector<uint32_t>& bought_makeup)
 {
+    if (is_among(bought_makeup, kit))
+        return true;
     const bool is_garment = is_npc_garment(kit) || is_game_garment(kit);
     return inv && (is_garment ? inventory_item_equipped(inv, kit) == 1 : inventory_item_count(inv, kit) > 0);
 }
@@ -359,10 +364,14 @@ bool is_held_as_worn(uint32_t inv, uint32_t kit)
 // What is owed to the lead by now, given what is on. Noted, so a piece that is there is owed no longer.
 std::vector<uint32_t> owed_now(uint32_t inv, const std::vector<uint32_t>& on, const std::vector<uint32_t>& parts)
 {
+    const std::vector<uint32_t> makeup =
+        kits_of_game_makeup_bought_last(g_player_model.load(std::memory_order_relaxed));
+    const auto is_on = [&](uint32_t kit) { return wears(on, parts, kit); };
+    const bool makeup_on = shows_makeup(makeup, is_on, is_npc_style_or_part_of_game_item);
     std::lock_guard<SafeMutex> g(g_owed_mutex);
     g_owed.kits = garments_still_owed(
-        std::move(g_owed.kits), [&](uint32_t kit) { return wears(on, parts, kit); },
-        [&](uint32_t kit) { return is_held_as_worn(inv, kit); });
+        std::move(g_owed.kits), [&](uint32_t kit) { return is_on(kit) || (makeup_on && is_among(makeup, kit)); },
+        [&](uint32_t kit) { return is_held_as_worn(inv, kit, makeup); });
     return g_owed.kits;
 }
 } // namespace

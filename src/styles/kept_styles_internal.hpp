@@ -98,8 +98,9 @@ extern std::atomic<uint32_t> g_bought_makeup, g_bought_nails;
 // The game make-up bought last, 0 once an NPC one was bought after it, the lead switched or a save loaded. g_bought_makeup
 // is only about the visit's ticks and is forgotten the moment the shop closes, before the steps that tidy up after it.
 extern std::atomic<uint32_t> g_game_makeup_bought;
-uint32_t held_game_makeup_bought(uint32_t model);   // the same while that lead's inventory holds it, else 0
-constexpr uint32_t kBoughtFromTheGame = 0xFFFFFFFF; // in them: an item of the game's was bought last
+uint32_t held_game_makeup_bought(uint32_t model); // the same while that lead's inventory holds it, else 0
+std::vector<uint32_t> kits_of_game_makeup_bought_last(uint32_t model); // of that one, none without it
+constexpr uint32_t kBoughtFromTheGame = 0xFFFFFFFF;                    // in them: an item of the game's was bought last
 extern std::atomic<uint32_t> g_focus_kit;
 extern std::atomic<uint64_t>
     g_focus_ms; // when the player came onto that tile // the tile the player is on in a style shop (kept_styles_purchase.cpp)
