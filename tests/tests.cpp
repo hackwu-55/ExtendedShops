@@ -2839,34 +2839,6 @@ void styles_only_looked_at_are_not_booked()
     CHECK(extshops::leave_only_shown_styles_out(plan, {kBought, kOther}, {kBought}, {kLookedAt, kBought}) == 0);
 }
 
-// Beside Mandy's ReLove the make-up D7286217 lost its mark and, after a cold start, its colours (2026-12-29 20:46:23)
-void a_makeup_whose_brows_another_mod_took_is_booked_in_full()
-{
-    constexpr uint32_t kMakeup = 0xD7286217, kColours = 0xA250BA49, kBrows = 0x17401627, kLids = 0x0EE54B75,
-                       kLashes = 0xBB0A7FD4, kOwnLashes = 0xCADC9C63, kTheirBrows = 0x7733F39E, kBoughtLiner = 5;
-    const auto is_makeup = [](uint32_t item) { return item == kMakeup; };
-    const auto is_style = [](uint32_t kit) {
-        return kit == kLids || kit == kLashes || kit == kTheirBrows || kit == kBoughtLiner;
-    };
-    const auto is_own = [](uint32_t kit, uint32_t game_kit) { return kit == kOwnLashes && game_kit == kLashes; };
-    const std::vector<extshops::GameItemKits> items{{kMakeup, {kColours, kBrows, kLids, kLashes}, false}};
-    std::vector<uint32_t> look{kTheirBrows, kBoughtLiner, kColours, kOwnLashes};
-    const auto missing = extshops::makeup_kits_left_out(look, items, is_makeup, is_style, is_own);
-    CHECK(missing.item == kMakeup && missing.like == 2 && missing.kits == (std::vector<uint32_t>{kBrows, kLids}));
-    // Lashes alone come with many make-ups; a look with all of it needs nothing
-    CHECK(!extshops::makeup_kits_left_out({kTheirBrows, kOwnLashes}, items, is_makeup, is_style, is_own).item);
-    CHECK(!extshops::makeup_kits_left_out(items[0].kits, items, is_makeup, is_style, is_own).item);
-
-    look.insert(look.end(), missing.kits.begin(), missing.kits.end());
-    auto plan = extshops::plan_look_booking(look, items, {}, is_own);
-    extshops::leave_swapped_face_out(plan, look, {kBoughtLiner}, is_style);
-    const auto is_no_item = [&](uint32_t kit) {
-        return std::find(plan.no_items.begin(), plan.no_items.end(), kit) != plan.no_items.end();
-    };
-    CHECK(plan.renamed.size() == 1 && plan.renamed[0].index == 3 && plan.renamed[0].kit == kLashes);
-    CHECK(is_no_item(kLashes) && is_no_item(kLids) && is_no_item(kTheirBrows) && !is_no_item(kBoughtLiner));
-}
-
 // Mandy's ReLove, 2026-12-29 04:47:39: an eyeliner taken off in the shop stayed on, the character's own brows came off
 void a_style_taken_off_is_no_longer_the_leads_own()
 {
@@ -6603,7 +6575,6 @@ int main()
     clothes_another_mod_brings_later_are_booked_as_asked_for();
     styles_only_looked_at_are_not_booked();
     a_style_taken_off_is_no_longer_the_leads_own();
-    a_makeup_whose_brows_another_mod_took_is_booked_in_full();
     only_the_garment_bought_last_of_a_place_is_owed();
     a_wait_while_a_slot_list_is_read_loses_no_entry();
     the_leads_brows_and_lashes_leave_a_look_with_a_swap_mods_own();

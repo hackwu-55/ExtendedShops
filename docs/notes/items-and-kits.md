@@ -340,13 +340,15 @@ written as `<model base>__<hash>.strands` when a known part of that model covers
   and 23:00:31; no such answer after a dressing that took nothing off). It gets another name in the look instead
   (`copies_name_to_draw_anew`): the game's where the ped draws the fitted copy, the copy's where it draws the game's. Only
   a piece without a fitted copy (a grill whose parts were changed in place) still comes off (`g_renew_on_apply`).
-  Mandy's ReLove puts Mandy's brows and lashes in place of those of a game make-up (`17401627` and `0EE54B75` of D7286217),
-  so the look never shows that make-up in full. The booking took its worn mark away 0.2 s after the purchase, the save
-  dropped the colours `A250BA49` (no item of their own), and after a cold start the lashes `BB0A7FD4` were booked as the
-  NPC style they are too and came off with the next look (2026-12-29 20:46:23 to 20:49:43, both values of `lucia_body`;
-  without that mod "missing none" and all of it stayed). Not the race above: with it gone the lashes still went.
-  Workaround: the booking reads the missing kits as well while the look shows one only that make-up brings
-  (`makeup_kits_left_out`).
+  The booking's last pass (`0x27C77FD`) goes through the items of make-ups, beards and hairstyles: the worn mark is set
+  while the look shows each kit of the item's list in the listed way (`{kit, way}`, 8 bytes each), else taken off. The
+  pass before it (`0x27C6B31`) marks the item of each kit in the look that is not marked yet. A look's entry points to a
+  kit object, name at `+0x50`; the store's record of the kit is as big (0x58) and has the name at `+0x00`.
+  Mandy's ReLove puts Mandy's brows and lashes in place of those of a game make-up (`17401627` and `0EE54B75` of
+  D7286217), so the look never shows it in full: the booking takes its mark, the save drops its colours and a cold start
+  its lashes. It also puts each tile's look on the lead, and its default look over a tile once fewer than 26 of its 39
+  pieces are left, hair included. The game books what the lead wears. That is that mod's to change (docs/mod-api.md), the
+  guide names it.
   `MISC::_GET_ELEMENTS_OF_OUTFIT` with a last argument of 0 does not list hair and make-up, though the outfit holds them.
   With 1 it does.
   A shop takes the lead's appearance from the stored outfit `3DB5F65A` and copies the ped only when that is empty (shared
