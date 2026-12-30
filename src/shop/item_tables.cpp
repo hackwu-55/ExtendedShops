@@ -743,6 +743,9 @@ void sync_garment_costs(const ExtrasArrays& extras, bool enabled)
         bool enabled = false, prices = false;
         bool operator==(const Inputs&) const = default;
     };
+    // Beside Leonida Outfitters the entries of these keys are that mod's (with_npc_garments), with its own prices.
+    if (wardrobe_studio_loaded())
+        return;
     static Inputs walked;
     static size_t next = 0, changed = 0, missing = 0;
     const std::vector<GarmentPair>& garments = garment_pairs();
