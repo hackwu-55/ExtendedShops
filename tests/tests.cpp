@@ -505,6 +505,21 @@ void all_worn_garments_come_back()
     CHECK(garments_lost_after_load(record, {kBracelet, kTankTop, kShorts, kCowboyBoots}, none).empty());
     CHECK(garments_lost_after_load(record, {glasses->kit, kBracelet, kTankTop, kShorts, kCowboyBoots}, all).empty());
     CHECK(garments_lost_after_load(record, {}, all).empty()); // undressed for a scene
+    // Saved right after the wardrobe beside a swap mod: the game's own blazer is off after the load (2026-12-30 00:41:14)
+    constexpr uint32_t kTrousers = 0xDC09F658, kTopUnder = 0xA3D061D4, kBlazer = 0x4DDB4AAE;
+    CHECK(is_game_garment(kBlazer) && !is_npc_garment(kBlazer));
+    CHECK(garments_to_put_back({}, {kTrousers, kTopUnder, kBlazer}, all).empty());
+    CHECK(game_garments_left_off({kTrousers, kTopUnder, kBlazer}, {kTrousers, kTopUnder}, all) == Garments{kBlazer});
+    CHECK(game_garments_left_off({kTrousers, kTopUnder, kBlazer}, {kTrousers, kTopUnder}, none).empty()); // sold
+    const auto* const other_jacket =
+        std::find_if(std::begin(kGameGarments), std::end(kGameGarments), [&](const GameGarment& g) {
+            return g.item != kBlazer && is_jacket(g.item) && garments_share_a_place(g.item, kBlazer);
+        });
+    CHECK(other_jacket != std::end(kGameGarments));
+    CHECK(game_garments_left_off({kTrousers, kTopUnder, kBlazer}, {kTrousers, other_jacket->item}, all) ==
+          Garments{kTopUnder});                                                      // another jacket is on
+    CHECK(game_garments_left_off({kTrousers, kTopUnder, kBlazer}, {}, all).empty()); // undressed
+    CHECK(game_garments_left_off({kTrousers, kGlasses}, {kTrousers}, all).empty()); // an NPC's come back on another way
     // The wardrobe has just closed: its marks count before the lead is looked at
     CHECK(worn_look_after_wardrobe(record, {kGlasses}, {}) == (Garments{kBracelet, kTankTop, kShorts, kCowboyBoots}));
     CHECK(worn_look_after_wardrobe(record, worn, {default_shirt, default_pants}) ==

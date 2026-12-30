@@ -372,6 +372,10 @@ written as `<model base>__<hash>.strands` when a known part of that model covers
   (`put_owed_garments_on`), as long as the inventory still marks them worn. Every look the mod itself dresses the player
   in brings them along: one without them ("clothes were fitted to the body", 3 s after the wardrobe closed) was booked,
   which took the blazer's mark, and the debt was forgotten (2026-12-29 23:02:22).
+  Saved in the moment between, the game stores the look without the blazer and loads it so: the mod's record of the worn look
+  has it, the lead does not (saved 2 s after the wardrobe, two loads of two, 2026-12-30 00:41:14). The after-load dressing
+  puts such clothes of the game back beside another mod's face, where nothing else took their place
+  (`game_garments_left_off`).
   With Mandy's own look on, that mod puts the looks of the shop's preview ped on the player too, and they are booked:
   each make-up only looked at was owned from then on, so its tile could not be bought, and an eyeliner just taken off
   was back 1.1 s after the shop closed (2026-12-29 03:22:19). `leave_only_shown_styles_out` keeps those out.

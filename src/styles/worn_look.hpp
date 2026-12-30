@@ -111,6 +111,11 @@ Garments kept_so_nobody_is_naked(const Garments& on, const Garments& off, const 
 Garments garments_to_put_back(const Garments& marked, const Garments& record,
                               const std::function<bool(uint32_t)>& owned);
 
+// The game's own clothes of the record that are not on after a load, with nothing in their place. The game puts its clothes
+// on itself, but beside a swap mod it stores what that mod's look left out as taken off. None where the lead wears nothing
+// of the record at all (undressed for a scene), and nothing the item wheel offers.
+Garments game_garments_left_off(const Garments& record, const Garments& on, const std::function<bool(uint32_t)>& owned);
+
 // Without the masks, except `picked`: the game takes them off at sleeping and at a load, its own as well.
 Garments without_masks_but(const Garments& garments, uint32_t picked);
 
