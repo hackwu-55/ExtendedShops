@@ -264,9 +264,9 @@ void on_purchase_checked(uint32_t error); // _INVENTORY_VALIDATE_ITEM_LIST answe
 // Clothes and jewellery: what the game leaves out of a copy of the appearance (shop/appearance_copy.hpp).
 bool is_put_on_over_appearance(uint32_t kit);
 void dev_log_beard_kits_stored(uint32_t coll); // Developer: the beard kits on the player and in a look being stored
-void on_purchase_add_record(uint32_t item); // The item a purchase puts in (the game's own record)
-void on_purchase_out_record(uint32_t item); // The item a purchase takes out (research)
-void on_purchase_applied(bool ok);          // _INVENTORY_APPLY_ITEM_COLLECTION ran
+void on_purchase_add_record(uint32_t item);    // The item a purchase puts in (the game's own record)
+void on_purchase_out_record(uint32_t item);    // The item a purchase takes out (research)
+void on_purchase_applied(bool ok);             // _INVENTORY_APPLY_ITEM_COLLECTION ran
 // A script of the game took `kit` out of a look. UNEQUIP on the tile of a piercing without a worn mark (all piercings
 // share one) is told by nothing else: no purchase is applied (2026-12-27 20:55:17, navel piercing beside a face set).
 void on_kit_taken_out_of_look(uint32_t kit);

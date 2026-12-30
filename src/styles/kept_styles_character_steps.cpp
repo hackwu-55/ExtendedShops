@@ -1572,8 +1572,8 @@ void dev_log_beard_kits_stored_now(uint32_t coll)
     const auto beard_kits_of = [](const std::vector<uint32_t>& kits) {
         std::vector<uint32_t> found;
         for (const uint32_t kit : kits)
-            if (AppearanceItem a{}; is_part_of_a_game_beard(kit) || (is_virtual_item(kit) && describe(kit, a) &&
-                                                                     a.group == StyleGroup::FacialHair))
+            if (AppearanceItem a{}; is_part_of_a_game_beard(kit) ||
+                                    (is_virtual_item(kit) && describe(kit, a) && a.group == StyleGroup::FacialHair))
                 found.push_back(kit);
         return found;
     };
