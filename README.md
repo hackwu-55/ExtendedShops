@@ -194,8 +194,8 @@ another mod gives your character.
   save and load once. The shops do not work with **Own body: On**. In older versions the menu opens with **F5** and the
   setting is **Body: Lucia's own** (or Jason's own).
   [More](https://github.com/iMex6K/ExtendedShops/wiki/Protagonist-Swap)
-- **Mandy's ReLove:** Mandy wears the hairstyles, brows, tattoos, piercings and clothes you buy. Tested with version
-  1.5.1. [More](https://github.com/iMex6K/ExtendedShops/wiki/Mandys-ReLove)
+- **Mandy's ReLove:** Mandy wears the hairstyles, brows, tattoos, piercings and clothes you buy, but the mod can replace
+  some of them, mostly make-up, with its own look. Tested with version 1.5.1. [More](https://github.com/iMex6K/ExtendedShops/wiki/Mandys-ReLove)
 - **Modmee Character Editor:** not fully supported yet. Modmee can remove styles you bought when it applies its own
   look. This requires an update of Modmee. [More](https://github.com/iMex6K/ExtendedShops/wiki/Modmee)
 - **Kerosene:** uses another mod loader, so you use it at your own risk. Its Body Shape sliders have little or no effect

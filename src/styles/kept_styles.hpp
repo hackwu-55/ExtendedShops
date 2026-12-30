@@ -277,8 +277,6 @@ void on_ped_dressed(uint64_t ped_lo, uint64_t ped_hi, const char* other_mod);
 // A native that puts a look on a ped (or takes kits off one) ran: when its arguments name the player and the mod is
 // not dressing, the event is noted for the "why did the bought styles leave the look" line
 // (kept_styles_look_loss.cpp). `by`: another mod's file name, null for the game. Any thread, no game calls.
-// Booked as worn and not on the lead, another mod's look left them out (kept_styles_picked_garments.cpp). Any thread.
-void note_garments_owed(const std::vector<uint32_t>& kits);
 bool is_players_ped(uint64_t lo, uint64_t hi); // a native's two cells of a ped handle
 void on_player_look_call(const char* native, const uint64_t* args, int count, const char* by);
 // Another mod is about to put look `collection` on a ped (MISC::_FORCE_APPLY_OUTFIT_..., `args` as the native got
@@ -377,8 +375,6 @@ std::vector<uint32_t> kept_style_kits();
 std::vector<uint32_t> kept_styles_of_model(uint32_t model);
 // The styles taken off in the shop visit going on and not bought again since (any thread, no game calls).
 std::vector<uint32_t> styles_removed_in_shop();
-// The NPC styles the shops put into a preview in the last minutes and the player did not buy as the last of their kind
-std::vector<uint32_t> styles_only_shown_in_shop();
 // For the mod API too (any thread, no game calls): the bought styles the mod puts on in the save loaded now (without
 // slots another mod's look took), a style's ES_STATE_* flags, whether two kits take the same place on the body, and
 // a count that goes up whenever any of that may have changed.

@@ -1420,28 +1420,41 @@ ExtendedShops [fits the styles](#fitted-to-your-body) to it.
 
 ### Limits
 
-These problems are caused by Protagonist Swap, not by ExtendedShops:
+These problems are caused by Protagonist Swap, not by ExtendedShops. If one of them bothers you, please contact its
+developer. Through the [mod API](#mod-api) of ExtendedShops, Protagonist Swap can read what you bought and leave it on.
 
 - A save made as another character shows Lucia without skin when you load it without Protagonist Swap. Keep a save from
   before you used it, or keep Protagonist Swap installed for that save.
 - Picking characters quickly in its menu can crash the game. Wait about a second after each pick.
 - With some characters, for example Raul, the previews in the tattoo studio do not show bought styles and grillz.
+- Protagonist Swap puts on a look of its own after a purchase. Clothes you just bought can be missing then. Put them on
+  again in the wardrobe.
 
 <a name="mandys-relove"></a>
 
 ## Mandy's ReLove
 
 You can use **Mandy's ReLove** together with ExtendedShops. Mandy then wears the hairstyles, brows, tattoos, piercings
-and clothes you buy, also after saving and loading. [Play as](#play-as) is disabled while Mandy's ReLove is loaded,
+and clothes you buy. [Play as](#play-as) is disabled while Mandy's ReLove is loaded,
 because both mods give Lucia another look.
 
 ExtendedShops was tested with Mandy's ReLove 1.5.1 on Larp More Better, with both values of its setting `lucia_body`.
 
-- **Clothes change after a purchase:** with `lucia_body = own`, Mandy's ReLove can put its own clothes on Mandy once you
-  have replaced most of her make-up, brows and nails. Put your clothes on again in the wardrobe.
-- **Blush and brow make-up** from ExtendedShops may not stay on.
-- **The game's own make-ups:** leave the barber right after buying one. If you look at another one first, Mandy's ReLove
-  can put Mandy's own make-up back on.
+Mandy's ReLove puts Mandy's own look on again and again, and it replaces things you bought in the shops. ExtendedShops
+leaves the other mod alone and does not work against it. You can notice this:
+
+- **Make-up:** a make-up you bought can lose its lipstick, brows, lashes or its tick, or come off entirely, for example
+  when you look at another one afterwards or load a save. Mandy's own lipstick can be missing after a visit to the
+  barber. Blush and brow make-up may not stay on.
+- **Styles you only looked at** can stay on Mandy or count as owned.
+- **Clothes:** a piece you just bought or put on, for example a blazer, can be missing after the store or the next load.
+  Put it on again in the wardrobe.
+- **Her whole look:** once you have replaced most of her make-up, brows, nails and clothes, or used a remove tile at the
+  barber, Mandy's ReLove can put its default look on, with its own hair and clothes.
+
+If one of these bothers you, please contact the developer of Mandy's ReLove. Only that mod can stop replacing your
+styles: through the [mod API](#mod-api) of ExtendedShops it can read what you bought and leave it on.
+
 - **Before you remove Mandy's ReLove**, follow its own instructions. Its saves contain Mandy's body, and without the mod
   Lucia can be invisible in them.
 

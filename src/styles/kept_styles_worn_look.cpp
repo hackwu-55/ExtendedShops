@@ -337,9 +337,9 @@ bool other_clothes_than_saved(uint32_t inv, const Garments& record, const Garmen
 
 // The other mod's look keeps its dress where the lead's top alone would replace it: Protagonist Swap's Kat stood there in
 // a top and underwear (2026-12-28 09:48:38). The top keeps its worn mark and comes back with the next look it fits.
-void leave_whole_pieces_on(Garments& come, const Garments& on)
+void leave_whole_pieces_on(Garments& come, const Garments& on, const Garments& record)
 {
-    const Garments stay_off = kept_off_by_whole_pieces(come, on);
+    const Garments stay_off = kept_off_by_whole_pieces(come, on, record);
     if (stay_off.empty())
         return;
     log("worn garments:%s stay off, another mod's look wears one piece for the whole body",
@@ -349,9 +349,9 @@ void leave_whole_pieces_on(Garments& come, const Garments& on)
 
 // Protagonist Swap keeps clothes for each of its characters. The top bought as Vicki went onto Mandy too, over her own
 // one, with every dressing after the change (2026-12-28 19:02:25 to 19:02:33).
-void leave_clothes_of_swapped_look_on(Garments& come, const LeadLook& l, const Garments& on)
+void leave_clothes_of_swapped_look_on(Garments& come, const LeadLook& l, const Garments& on, const Garments& record)
 {
-    const Garments stay_off = kept_off_by_swapped_look(come, l.left_behind, on);
+    const Garments stay_off = kept_off_by_swapped_look(come, l.left_behind, on, record);
     if (stay_off.empty())
         return;
     log("worn garments:%s stay off, the character another mod made of the lead wears clothes of its own there",
@@ -566,8 +566,8 @@ size_t put_garments_on_with_dressing(EntityHandle ped, uint32_t model, const std
         return missing.size();
     const bool read = ped_worn_kits(ped, on, parts);
     if (read && wears_look_of_another_mod(ped, model)) {
-        leave_clothes_of_swapped_look_on(come, l, on);
-        leave_whole_pieces_on(come, on);
+        leave_clothes_of_swapped_look_on(come, l, on, record);
+        leave_whole_pieces_on(come, on, record);
     }
     if (come.empty())
         return missing.size();

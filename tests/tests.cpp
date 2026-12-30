@@ -143,7 +143,6 @@
 #include "styles/redress_turns.hpp"
 #include "styles/refit_pieces.hpp"
 #include "fit/clothes_names.hpp"
-#include "styles/owed_garments.hpp"
 #include "shop/game_look_items.hpp"
 #include "styles/own_styles.hpp"
 #include "styles/stored_appearance.hpp"
@@ -443,20 +442,20 @@ void all_worn_garments_come_back()
 
     // Another mod's look with a dress (Kat's D769523D over the slip D6ACBED8): a top alone does not take it off
     constexpr uint32_t kKatsDress = 0xD769523D, kKatsSlip = 0xD6ACBED8, kCropShirt = 0x028F536D;
-    CHECK(kept_off_by_whole_pieces({kCropShirt, kBracelet}, {kKatsDress, kKatsSlip}) == Garments{kCropShirt});
-    CHECK(kept_off_by_whole_pieces({kCropShirt, kShorts}, {kKatsDress, kKatsSlip}).empty());
-    CHECK(kept_off_by_whole_pieces({kCropShirt}, {default_shirt, default_pants}).empty());
-    CHECK(kept_off_by_whole_pieces({kCropShirt}, {kKatsSlip}).empty());
+    CHECK(kept_off_by_whole_pieces({kCropShirt, kBracelet}, {kKatsDress, kKatsSlip}, {}) == Garments{kCropShirt});
+    CHECK(kept_off_by_whole_pieces({kCropShirt, kShorts}, {kKatsDress, kKatsSlip}, {}).empty());
+    CHECK(kept_off_by_whole_pieces({kCropShirt}, {default_shirt, default_pants}, {}).empty());
+    CHECK(kept_off_by_whole_pieces({kCropShirt}, {kKatsSlip}, {}).empty());
 
     // The lead became Mandy, who wears a top of her own: the one worn before stays off, one bought since does not
     constexpr uint32_t kVickisTop = 0x040CF6C4, kMandysTop = 0x00F906AE, kMandysTrousers = 0xF7B47268;
-    CHECK(kept_off_by_swapped_look({kVickisTop, kBracelet}, {kVickisTop, kBracelet}, {kMandysTop, kMandysTrousers}) ==
-          Garments{kVickisTop});
-    CHECK(kept_off_by_swapped_look({kVickisTop}, {}, {kMandysTop}).empty());
+    CHECK(kept_off_by_swapped_look({kVickisTop, kBracelet}, {kVickisTop, kBracelet}, {kMandysTop, kMandysTrousers},
+                                   {}) == Garments{kVickisTop});
+    CHECK(kept_off_by_swapped_look({kVickisTop}, {}, {kMandysTop}, {}).empty());
     // Mandy's own make-up is in the save's inventory too: no purchase of the player's (2026-12-28)
     CHECK(!is_style_lost_from_kept_list(true, false, true));
     CHECK(is_style_lost_from_kept_list(true, false, false) && !is_style_lost_from_kept_list(true, true, false));
-    CHECK(kept_off_by_swapped_look({kVickisTop}, {kVickisTop}, {kMandysTrousers}).empty()); // the slot is empty
+    CHECK(kept_off_by_swapped_look({kVickisTop}, {kVickisTop}, {kMandysTrousers}, {}).empty()); // the slot is empty
 
     // Saved without a top, or without trousers and shoes: what the game puts there is not worn
     CHECK(put_on_where_bare({kShorts, kCowboyBoots}, {}, {default_shirt, kShorts, kCowboyBoots}) ==
@@ -526,6 +525,10 @@ void all_worn_garments_come_back()
     CHECK(garments_lost_after_load(record, {kBracelet, kTankTop, kShorts, kCowboyBoots}, none).empty());
     CHECK(garments_lost_after_load(record, {glasses->kit, kBracelet, kTankTop, kShorts, kCowboyBoots}, all).empty());
     CHECK(garments_lost_after_load(record, {}, all).empty()); // undressed for a scene
+    constexpr uint32_t kSneakers = 0xDC09F658, kTopUnder = 0xA3D061D4, kBlazer = 0x4DDB4AAE;
+    // The tank top of the same look is under the blazer: it is no other piece in its place (2026-12-30 03:10:06)
+    CHECK(kept_off_by_whole_pieces({kBlazer}, {kSneakers, kTopUnder}, {kSneakers, kTopUnder, kBlazer}).empty());
+    CHECK(kept_off_by_swapped_look({kBlazer}, {kBlazer}, {kTopUnder}, {kTopUnder, kBlazer}).empty());
     // The wardrobe has just closed: its marks count before the lead is looked at
     CHECK(worn_look_after_wardrobe(record, {kGlasses}, {}) == (Garments{kBracelet, kTankTop, kShorts, kCowboyBoots}));
     CHECK(worn_look_after_wardrobe(record, worn, {default_shirt, default_pants}) ==
@@ -2864,17 +2867,6 @@ void the_kits_of_a_worn_makeup_are_not_booked_from_a_look()
     CHECK(std::none_of(all.begin(), all.end(), extshops::is_base_face_kit)); // the leads' own brows are theirs
 }
 
-// Mandy's ReLove, 2026-12-29 03:22:19: an eyeliner taken off came back with a look of the shop's preview ped
-void styles_only_looked_at_are_not_booked()
-{
-    constexpr uint32_t kLookedAt = 5, kBought = 6, kOther = 7;
-    extshops::BookingPlan plan;
-    CHECK(extshops::leave_only_shown_styles_out(plan, {kLookedAt, kBought, kOther}, {kBought}, {kLookedAt, kBought}) ==
-          1);
-    CHECK(plan.no_items == std::vector<uint32_t>{kLookedAt});
-    CHECK(extshops::leave_only_shown_styles_out(plan, {kBought, kOther}, {kBought}, {kLookedAt, kBought}) == 0);
-}
-
 // Mandy's ReLove, 2026-12-29 04:47:39: an eyeliner taken off in the shop stayed on, the character's own brows came off
 void a_style_taken_off_is_no_longer_the_leads_own()
 {
@@ -2883,21 +2875,6 @@ void a_style_taken_off_is_no_longer_the_leads_own()
     CHECK(!own.has(kEyeliner));
     CHECK(own.has(kLipstick) && own.has(kTheirBrows));
     CHECK(!own.has(kLookedAt));
-}
-
-// Mandy's ReLove, 2026-12-29 04:36:37 to 04:37:39: three tops bought one after the other, none of them on the lead
-void only_the_garment_bought_last_of_a_place_is_owed()
-{
-    constexpr uint32_t kTop = 20, kNextTop = 21, kShoes = 30;
-    const auto share_a_place = [](uint32_t a, uint32_t b) { return a / 10 == b / 10; };
-    std::vector<uint32_t> owed;
-    extshops::owe_garments(owed, {kTop}, share_a_place);
-    extshops::owe_garments(owed, {kShoes}, share_a_place);
-    CHECK((owed == std::vector<uint32_t>{kTop, kShoes}));
-    extshops::owe_garments(owed, {kNextTop}, share_a_place);
-    CHECK((owed == std::vector<uint32_t>{kShoes, kNextTop}));
-    extshops::owe_garments(owed, {kNextTop}, share_a_place);
-    CHECK((owed == std::vector<uint32_t>{kShoes, kNextTop}));
 }
 
 // 2026-12-29 06:29:00: the log line of the first entry took 63 ms, the worn eyeliner after it was no longer answered
@@ -2939,56 +2916,6 @@ void the_games_makeups_and_nails_are_known_by_the_price_table_only()
     }));
 }
 
-void makeup_a_visit_left_off_is_owed_while_the_save_holds_it()
-{
-    constexpr uint32_t kLips = 0xB88E9961, kBlush = 0x4EDE6DA6, kUsedUp = 0x5821A41A, kSocks = 0x12510F45;
-    const auto is_owned_makeup = [](uint32_t kit) { return kit == kLips || kit == kBlush; };
-    CHECK(extshops::makeup_lost_in_visit({kLips, kBlush, kUsedUp, kSocks}, {kBlush}, is_owned_makeup) ==
-          std::vector<uint32_t>{kLips});
-    CHECK(extshops::makeup_lost_in_visit({}, {kBlush}, is_owned_makeup).empty());
-}
-
-// Mandy's ReLove, 2026-12-29 12:33:38: 5A8E7E54 of the make-up 6F7E211C stayed on her, and her lipstick off for it
-void what_a_swap_mod_leaves_of_a_makeup_looked_at_goes()
-{
-    constexpr uint32_t kLeft = 0x5A8E7E54, kOther = 0x21BBB052, kBrows = 0x2E50B2E8, kBought = 0xA250BA49;
-    const extshops::OwnStyles own{{}, {kBrows}, {}};
-    CHECK(extshops::parts_left_of_shown_makeups({kBrows, kLeft, kOther, kLeft}, {}, own) ==
-          (std::vector<uint32_t>{kLeft, kOther}));
-    CHECK(extshops::parts_left_of_shown_makeups({kLeft, kBought}, {kBought}, own) == std::vector<uint32_t>{kLeft});
-    CHECK(extshops::parts_left_of_shown_makeups({}, {kBought}, own).empty());
-}
-
-// Mandy's ReLove, 2026-12-29 09:40:13: after a remove in the barber the look had Lucia's face set beside Mandy's
-void the_leads_brows_and_lashes_leave_a_look_with_a_swap_mods_own()
-{
-    const auto category = [](uint32_t kit) -> uint32_t {
-        switch (kit) {
-        case 0x2E50B2E8:
-        case 0x7733F39E:
-            return 0x7C50AD43; // brows
-        case 0x776B20B8:
-        case 0x0A2D00A2:
-            return 0xBC5D1108; // brow colour
-        case 0x5305781B:
-        case 0x8EE41E40:
-            return 0x83A664E7; // lashes
-        case 0x72C83830:
-            return 0xBB5A1E47; // brow texture, both characters have it
-        default:
-            return 0;
-        }
-    };
-    const std::vector<uint32_t> hers = {0x7733F39E, 0x8EE41E40, 0x0A2D00A2, 0x72C83830, 0x02469F79};
-    CHECK(extshops::leads_face_beside_another(hers, category).empty());
-    std::vector<uint32_t> both = hers;
-    both.insert(both.end(), {0x2E50B2E8, 0x776B20B8, 0x5305781B});
-    CHECK((extshops::leads_face_beside_another(both, category) ==
-           std::vector<uint32_t>{0x2E50B2E8, 0x776B20B8, 0x5305781B}));
-    CHECK(extshops::leads_face_beside_another({0x2E50B2E8, 0x5305781B, 0x8EE41E40}, category) ==
-          std::vector<uint32_t>{0x5305781B}); // her lashes only: the brows are needed
-}
-
 // Mandy's ReLove, 2026-12-29 07:54:48: her toenails under an own name were the one piece too few (25 of 39)
 void a_swap_mods_own_piece_keeps_the_games_name_when_clothes_are_drawn_anew()
 {
@@ -3000,22 +2927,16 @@ void a_swap_mods_own_piece_keeps_the_games_name_when_clothes_are_drawn_anew()
     CHECK(extshops::name_drawn_anew(kOwn, kGame, kOwn, true, false) == kGame);
 }
 
-// Mandy's ReLove, 2026-12-29 03:40:34: the top just bought was booked while the ped still wore the one before
-void clothes_another_mod_brings_later_are_booked_as_asked_for()
+// Mandy's ReLove, 2026-12-29 22:40:48: the lashes came off to be drawn anew, and the game's own look without them won
+void a_worn_piece_is_drawn_anew_by_another_name_and_stays_on()
 {
-    constexpr uint32_t kHair = 1, kOldTop = 20, kNewTop = 21, kJeans = 22, kShoes = 23, kWay = 0x44E21C90u;
-    const auto is_garment = [](uint32_t kit) { return kit >= 20; };
-    const std::vector<uint32_t> owned = {kHair, kOldTop, kNewTop, kJeans};
-    const std::vector<extshops::Garment> asked = {{kJeans, kWay}, {kNewTop, kWay}};
-    const auto late = extshops::clothes_on_the_way({kHair, kOldTop, kJeans}, asked, owned, is_garment);
-    CHECK(late.worn.size() == 1 && late.worn[0].kit == kNewTop && late.worn[0].way == kWay);
-    CHECK(late.not_worn == std::vector<size_t>{1});
-    // it is on: the look is read as it is, whatever else the other mod put on
-    const auto there = extshops::clothes_on_the_way({kHair, kNewTop, kJeans, kShoes}, asked, owned, is_garment);
-    CHECK(there.worn.empty() && there.not_worn.empty());
-    // a garment the lead does not own is never booked
-    CHECK(extshops::clothes_on_the_way({kOldTop, kJeans}, asked, {kOldTop, kJeans}, is_garment).worn.empty());
-    CHECK(extshops::clothes_on_the_way({kOldTop}, {}, owned, is_garment).not_worn.empty());
+    using extshops::Renewal;
+    constexpr uint32_t kGame = 0xBB0A7FD4, kOwn = 0xCADC9C63;
+    CHECK(extshops::renewal_of(kOwn, kGame, 0, true) == Renewal::NamedOtherwise);
+    CHECK(extshops::renewal_of(kOwn, kGame, 0, false) == Renewal::NamedOtherwise);
+    CHECK(extshops::renewal_of(kGame, kGame, kOwn, false) == Renewal::NamedOtherwise);
+    CHECK(extshops::renewal_of(kGame, kGame, kOwn, true) == Renewal::StaysAsDrawn); // that mod counts it by this name
+    CHECK(extshops::renewal_of(kGame, kGame, 0, false) == Renewal::HasToComeOff);   // a grill whose parts changed
 }
 
 // Curtains 1 on Jason (2026-12-26): the game's list names six strand parts, the converter knew the names of two.
@@ -6003,6 +5924,12 @@ void a_shops_look_leaves_the_clothes_on()
     CHECK(c.in == Look{kNewHair});
     c = change_to_shop_look({kFace, kOwnCopy, kShirt}, {kFace, kOwnCopy}, {kFace, kGame}, kit_of); // the same kit
     CHECK(c.off.empty() && c.in.empty());
+    // A style only looked at: its fitted copy leaves by the copy's name, nails by their own (no list of a look has them)
+    constexpr uint32_t kNails = 0xF2399373;
+    c = change_without_styles({kFace, kOwnCopy, kShirt}, {static_cast<uint32_t>(kGame), kNails}, kit_of);
+    CHECK(c.in.empty() && c.off.size() == 3 && c.off.front() == kOwnCopy);
+    CHECK(std::find(c.off.begin(), c.off.end(), kNails) != c.off.end());
+    CHECK(std::find(c.off.begin(), c.off.end(), kShirt) == c.off.end());
 }
 
 // The dress D3A6F89B came through the blazer 07F3FE2B on Bailey Moore (2026-12-27): under a jacket the game draws the
@@ -6590,17 +6517,12 @@ int main()
     other_leads_garments_hang_at_the_right_racks();
     a_body_piercing_is_one_way_of_the_games_kit();
     a_single_piercing_is_not_on_the_sets_layer();
-    clothes_another_mod_brings_later_are_booked_as_asked_for();
-    styles_only_looked_at_are_not_booked();
     a_style_taken_off_is_no_longer_the_leads_own();
-    only_the_garment_bought_last_of_a_place_is_owed();
     a_wait_while_a_slot_list_is_read_loses_no_entry();
-    the_leads_brows_and_lashes_leave_a_look_with_a_swap_mods_own();
     an_npc_makeup_replaces_only_one_of_its_category();
     the_games_makeups_and_nails_are_known_by_the_price_table_only();
-    makeup_a_visit_left_off_is_owed_while_the_save_holds_it();
-    what_a_swap_mod_leaves_of_a_makeup_looked_at_goes();
     a_swap_mods_own_piece_keeps_the_games_name_when_clothes_are_drawn_anew();
+    a_worn_piece_is_drawn_anew_by_another_name_and_stays_on();
     a_breast_piercing_under_clothes_keeps_its_model_and_hides_every_piece();
     a_navel_and_a_breast_piercing_have_a_category_and_a_layer_of_their_own();
     body_piercings_are_styles_with_an_outfit_to_load();

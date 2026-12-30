@@ -366,9 +366,6 @@ bool put_picked_garments_on(EntityHandle ped, uint32_t model); // every look rou
 void picked_garments_hand_over(std::vector<uint64_t>& out);
 size_t picked_garments_take_over(const std::vector<uint64_t>& in);
 // True: garments the other mod's look left out are being put on, the tick ends
-bool put_owed_garments_on(EntityHandle ped, uint32_t model);
-void owed_garments_hand_over(std::vector<uint64_t>& out);
-size_t owed_garments_take_over(const std::vector<uint64_t>& in);
 // kept_styles_masks.cpp: the game leaves one of the two off where a look holds a mask that covers the ears and a
 // piercing set or an ear lobe piercing: the one put in first.
 bool is_piercing(uint32_t kit);
@@ -407,9 +404,15 @@ struct LookOverPed {
     size_t clothes = 0;        // kits of the ped the shop's look says nothing about
 };
 bool make_look_over_ped(EntityHandle ped, uint32_t shop_look, LookOverPed& made); // false: the game took none
+// The ped's own look without `styles`; its kits are named as the game's beside another mod's face.
+bool make_look_without(EntityHandle ped, const std::vector<uint32_t>& styles, LookOverPed& made);
 bool look_over_ped_loaded(LookOverPed& made);
 bool put_look_over_ped_on(LookOverPed& made); // and gives the look back to the game
 void drop_look_over_ped(LookOverPed& made);
+// kept_styles_shown_off.cpp: styles only looked at leave the shop's ped beside another mod's face.
+bool take_shown_styles_off_in_look(EntityHandle ped, const std::vector<uint32_t>& styles); // false: not this way
+void put_look_without_shown_on();                                                          // every tick
+void forget_look_without_shown(EntityHandle ped);                                          // the ped gets another look
 // kept_styles_tile_hair.cpp: the focused hairstyle tile's look went on without its hairstyle.
 void check_tile_hair(); // every tick
 // kept_styles_bought_variant.cpp: the hairstyle variant `kit` was bought through the tile `tile`.

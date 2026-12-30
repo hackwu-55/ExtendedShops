@@ -3286,6 +3286,62 @@ size_t copies_ask_clothes_anew(uint32_t coll, int lead_rig, uint64_t ped_lo, uin
     return anew;
 }
 
+namespace {
+// The name of the fitted copy a look of this lead draws `game` from, as copy_rig_without_piercing picks it; 0: none ready
+uint32_t name_of_ready_copy(uint32_t game, int lead_rig, int body, bool own_head)
+{
+    const CopyList* const list = list_now();
+    std::vector<uint64_t> models;
+    if (!list || !kit_models(game, models))
+        return 0;
+    int rig = garment_rig(game, lead_rig, body);
+    const int face = own_face_rig(lead_rig);
+    if (!body && own_head &&
+        std::any_of(models.begin(), models.end(), [&](uint64_t m) { return list->copy_rig(m, face) == face; }))
+        rig = face;
+    return has_ready_copy(*list, game, rig) ? own_kit_hash(game, rig) : 0;
+}
+} // namespace
+
+size_t copies_name_to_draw_anew(uint32_t coll, int lead_rig, uint64_t ped_lo, uint64_t ped_hi, bool own_head,
+                                std::vector<uint32_t>& renew, const std::function<bool(uint32_t)>& keeps_game_name)
+{
+    const EntityHandle ped{ped_lo, ped_hi};
+    std::vector<uint32_t> kits, parts;
+    if (!coll || !g_base || renew.empty() || !ped_drawn_kits(ped, kits, parts))
+        return 0;
+    const int body = g_lead_bodies[lead_index(lead_rig)].load(std::memory_order_relaxed);
+    size_t anew = 0;
+    std::string names;
+    for (const uint32_t drawn : kits) {
+        const uint32_t own_of = copies_game_kit_of(drawn);
+        const uint32_t game = own_of ? own_of : drawn;
+        if (std::find(renew.begin(), renew.end(), game) == renew.end() || lead_alias_of(game))
+            continue;
+        const uint32_t own = drawn == game ? name_of_ready_copy(game, lead_rig, body, own_head) : 0;
+        const Renewal renewal = renewal_of(drawn, game, own, keeps_game_name(game));
+        if (renewal == Renewal::HasToComeOff)
+            continue;
+        if (renewal == Renewal::NamedOtherwise) {
+            const uint32_t name = own ? own : game;
+            const uint32_t tag = is_npc_garment(game) || is_game_garment(game) ? worn_tag_of(ped, drawn, game) : 0;
+            remove_collection_item(coll, game); // under its own name too
+            if (!insert_kit_with_tag(coll, name, tag)) {
+                insert_kit_with_tag(coll, game, tag);
+                continue;
+            }
+            ++anew;
+            char word[24];
+            std::snprintf(word, sizeof word, " %08X=%08X", drawn, name);
+            names += word;
+        }
+        std::erase(renew, game);
+    }
+    if (anew)
+        copies_log("copies: worn pieces get another name to be drawn anew (drawn=named):" + names);
+    return anew;
+}
+
 void copies_tell_worn_kits()
 {
     if (!log_wants(LogLevel::Debug, LogArea::Fit))

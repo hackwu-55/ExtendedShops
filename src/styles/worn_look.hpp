@@ -84,12 +84,14 @@ Garments stand_ins_of(const Garments& going_on, const Garments& still_missing, c
                       const Garments& record);
 
 // Of `coming` what stays off over the look another mod gave the lead: a top alone does not take the place of a dress in
-// `on`, nothing would dress the legs then. With trousers coming or on as well it does.
-Garments kept_off_by_whole_pieces(const Garments& coming, const Garments& on);
+// `on`, nothing would dress the legs then. With trousers coming or on as well it does. What is on of the `record` was worn
+// together with the pieces coming and gives way to none (a tank top under a blazer, 2026-12-30 03:10:06).
+Garments kept_off_by_whole_pieces(const Garments& coming, const Garments& on, const Garments& record);
 
 // The lead became another mod's character while the game ran, dressed in clothes of its own: of `coming` what was worn
-// before the change (`left_behind`) and has something else of `on` in its place now.
-Garments kept_off_by_swapped_look(const Garments& coming, const Garments& left_behind, const Garments& on);
+// before the change (`left_behind`) and has something else of `on` in its place now, nothing of the `record`.
+Garments kept_off_by_swapped_look(const Garments& coming, const Garments& left_behind, const Garments& on,
+                                  const Garments& record);
 
 // A worn style of the mod that is on no list: a bought one lost from it (`owned` in the save) goes back onto it.
 constexpr bool is_style_lost_from_kept_list(bool owned, bool rolled, bool look_of_another_mod)

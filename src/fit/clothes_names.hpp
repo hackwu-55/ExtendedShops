@@ -21,4 +21,17 @@ constexpr uint32_t name_drawn_anew(uint32_t drawn, uint32_t game, uint32_t own, 
     return other_mesh || keeps_game_name ? game : own;
 }
 
+enum class Renewal { NamedOtherwise, StaysAsDrawn, HasToComeOff };
+
+// A worn piece that is to be drawn anew in a look that names it `game`. Taken off the ped for it, the game answers with a
+// look of its own that lacks it. `own`: the name of its fitted copy, 0 while there is none.
+constexpr Renewal renewal_of(uint32_t drawn, uint32_t game, uint32_t own, bool keeps_game_name)
+{
+    if (drawn != game)
+        return Renewal::NamedOtherwise; // the look names the game's kit
+    if (!own)
+        return Renewal::HasToComeOff;
+    return keeps_game_name ? Renewal::StaysAsDrawn : Renewal::NamedOtherwise;
+}
+
 } // namespace extshops
