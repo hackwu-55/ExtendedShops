@@ -132,6 +132,9 @@ Restart needed: yes
   - <details><summary>Fixed the mod still dressing both leads after a game start with the ini setting enabled=0</summary>
     <sub><i>Switched off, it now puts nothing on and takes nothing off any more.</i></sub>
     </details>
+  - <details><summary>Fixed short hitches at the game start, when you pick a character in Play as and when clothes are fitted</summary>
+    <sub><i>The game stood still for up to a quarter of a second.</i></sub>
+    </details>
 - **Wardrobe**
   - Fixed saved outfits being emptied when the game hangs for a moment while the wardrobe is opened
   - <details><summary>Fixed the wardrobe saying "Outfit not saved" after an outfit was saved</summary>

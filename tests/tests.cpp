@@ -96,6 +96,7 @@
 #include "ui/wine_window.hpp"
 #include "styles/play_as_crowd.hpp"
 #include "styles/play_as_picks.hpp"
+#include "styles/play_as_text.hpp"
 #include "styles/play_as_rows.hpp"
 #include "game/game_image.hpp"
 #include "game/game_call_mark.hpp"
@@ -3716,6 +3717,45 @@ void a_body_shown_after_another_keeps_nothing_of_it()
     CHECK(value(now, 3) == 0.0f && value(now, 4) == -0.4f);
 }
 
+// data\\play_as.txt is written and read without printf and scanf: the same text and the same values as with them.
+void a_characters_controls_are_text_as_printf_writes_them()
+{
+    using namespace extshops::kept_styles_parts;
+    std::vector<extshops::BodyControl> controls{
+        {0xFFFFFFFFu, 0.0f}, {1, -0.0f},        {2, 1.0f},   {3, -0.9999999f}, {4, 1e-7f},
+        {5, 0.0078125f},     {6, 999999.9375f}, {7, 2.5e7f}, {8, -3.4e38f},    {9, 0.000000499999997f}};
+    for (uint32_t i = 0; i < 4000; ++i)
+        controls.push_back({i * 0x9E3779B9u, static_cast<float>(static_cast<int>(i * 7919 % 4001) - 2000) / 997.0f});
+    std::string text, printed = "controls 3F959856";
+    add_controls_line(text, "controls", 0x3F959856u, controls);
+    std::vector<extshops::BodyControl> scanned;
+    for (const extshops::BodyControl& c : controls) {
+        char one[80];
+        std::snprintf(one, sizeof one, " %08X=%.6f", c.hash, static_cast<double>(c.value));
+        printed += one;
+        extshops::BodyControl& back = scanned.emplace_back();
+        CHECK(std::sscanf(one, " %x=%f", &back.hash, &back.value) == 2);
+    }
+    CHECK(text == printed + "\n");
+    const std::vector<extshops::BodyControl> read = controls_in(text.c_str() + std::strlen("controls 3F959856"));
+    CHECK(read.size() == controls.size());
+    for (size_t i = 0; i < read.size() && i < scanned.size(); ++i)
+        CHECK(read[i].hash == scanned[i].hash && read[i].value == scanned[i].value);
+
+    text.clear();
+    add_kits_line(text, "face", 0x3F959856u, {0x0A1B2C3Du, 7});
+    CHECK(text == "face 3F959856 0A1B2C3D 00000007\n");
+    CHECK((kits_in(text.c_str() + 13) == std::vector<uint32_t>{0x0A1B2C3Du, 7}));
+    text.clear();
+    add_pairs_line(text, 0x3F959856u, {{1, 2}, {0xFFFFFFFFu, 3}});
+    CHECK(text == "pairs 3F959856 00000001=00000002 FFFFFFFF=00000003\n");
+    CHECK((pairs_in(text.c_str() + 14) == std::vector<std::pair<uint32_t, uint32_t>>{{1, 2}, {0xFFFFFFFFu, 3}}));
+    // a line that was cut off, by hand or by a crash: what is whole counts
+    CHECK(controls_in(" 00000001=0.5 00000002=").size() == 1);
+    CHECK(pairs_in(" 00000001=00000002 00000003").size() == 1);
+    CHECK(controls_in("\n").empty() && kits_in("").empty() && pairs_in("\n").empty());
+}
+
 void play_as_picks_round_trip()
 {
     const extshops::PlayAsPicks picks{{0x3F959856u, {0x95FDE9269319160Eull}},
@@ -6448,6 +6488,7 @@ int main()
     a_model_in_a_leads_place_counts_as_the_lead();
     mod_api_answers_and_hands_over_after_a_reload();
     play_as_picks_round_trip();
+    a_characters_controls_are_text_as_printf_writes_them();
     people_of_a_crowd_model_have_numbers();
     crowd_is_found_by_name_and_model_name();
     crowd_table_is_complete_and_grown_up();
