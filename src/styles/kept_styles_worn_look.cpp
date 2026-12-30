@@ -160,21 +160,6 @@ void tell_of_missing_marks(uint32_t inv, uint32_t model, const Garments& worn, c
              is_lucia_model(model) ? "Lucia" : "Jason", keys_text(unmarked).c_str(), g_last_event);
 }
 
-// The game's own clothes that are on without their worn mark: a save written now loads the lead in others (a tank top under
-// a blazer came back as the game's default top, 2026-12-30 03:36:16; what took its mark is not known). Debug, on a change.
-void dev_log_game_garments_without_mark(uint32_t inv, const Garments& worn, const Garments& on)
-{
-    static Garments told; // script thread
-    Garments unmarked = worn;
-    std::erase_if(unmarked, [&](uint32_t kit) {
-        return is_npc_garment(kit) || !has(on, kit) || !inventory_item_count(inv, kit) || inventory_item_worn(inv, kit);
-    });
-    if (unmarked == told)
-        return;
-    log_debug(LogArea::Styles, "dev: clothes of the game on the lead without their worn mark:" + keys_text(unmarked));
-    told = std::move(unmarked);
-}
-
 // The lead a few seconds after an event: what is on is what the next load gives back.
 void follow_lead(EntityHandle ped, uint32_t model, LeadLook& l, bool last_look)
 {
@@ -217,10 +202,8 @@ void follow_lead(EntityHandle ped, uint32_t model, LeadLook& l, bool last_look)
         set_worn_look(model, now);
     }
     note_worn_ways(ped, model);
-    if (last_look) {
+    if (last_look)
         tell_of_missing_marks(inv, model, now, on);
-        dev_log_game_garments_without_mark(inv, now, on);
-    }
 }
 
 // One garment a round: which of them had their mark, so that one the wardrobe takes off is told from one never marked.
@@ -248,7 +231,6 @@ void follow_marks_of_wardrobe(EntityHandle ped, uint32_t model, LeadLook& l)
     if (wears_outfit_of_the_game(model) || !inv || !inventory_calls_ready() || !ped_worn_kits(ped, on, parts))
         return;
     const Garments before = worn_look_of(model);
-    dev_log_game_garments_without_mark(inv, before, on);
     // Only a mark seen before the wardrobe opened can have been lost in it
     for (uint32_t kit : before)
         if (l.marked.count(kit) && !inventory_item_worn(inv, kit))
