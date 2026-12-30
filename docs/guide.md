@@ -395,10 +395,10 @@ stay on, and the message names the place of the crash.
   </tr>
 </table>
 
-- **Selection:** clothing stores sell over 27,700 pieces that only NPCs wear in the original game: 13,940 for Jason
-  and 13,823 for Lucia. Every colour and print is counted, identical copies are not. The pieces are on the racks with
+- **Selection:** clothing stores sell over 27,700 pieces that only NPCs wear in the original game: 13,928 for Jason
+  and 13,822 for Lucia. Every colour and print is counted, identical copies are not. The pieces are on the racks with
   the store's own clothes of the same kind. [Where to find NPC clothing](#npc-clothing-racks) lists every rack and its
-  stores
+  stores, the [clothing lists](styles/clothing/README.md) name every single piece
 - **The other character's clothes:** Jason's stores also sell Lucia's flat shoes and baseball jerseys, and Lucia's stores
   sell Jason's. They are fitted to the body, which takes a few seconds at the first look. To turn this off, use **Shoes
   and jerseys of the other lead** on the menu page **Shops**
@@ -1446,9 +1446,10 @@ leaves the other mod alone and does not work against it. You can notice this:
 - **Make-up:** a make-up you bought can lose its lipstick, brows, lashes or its tick, or come off entirely, for example
   when you look at another one afterwards or load a save. Mandy's own lipstick can be missing after a visit to the
   barber. Blush and brow make-up may not stay on.
+- **Hair, nails and jewelry:** Mandy's own can take the place of what you bought.
 - **Styles you only looked at** can stay on Mandy or count as owned.
-- **Clothes:** a piece you just bought or put on, for example a blazer, can be missing after the store or the next load.
-  Put it on again in the wardrobe.
+- **Clothes:** a piece you just bought or put on, for example a top, trousers or a blazer, can be missing after
+  the store or the next load. That goes for NPC clothing and for clothing of the game. Put it on again in the wardrobe.
 - **Her whole look:** once you have replaced most of her make-up, brows, nails and clothes, or used a remove tile at the
   barber, Mandy's ReLove can put its default look on, with its own hair and clothes.
 
@@ -1753,7 +1754,8 @@ every NPC style and the styles a character bought, through a small C header: [Mo
 **Style and item list:** [`docs/styles`](styles) has every style item of the game
 ([`shop_items.csv`](styles/shop_items.csv): 1,466 items with name, kind and which shops sell them) and
 1,630 NPC styles ([`npc_styles.csv`](styles/npc_styles.csv): kind, shop and the NPC models that wear them; an older list, without
-the styles and names added since), generated from
+the styles and names added since), the [clothing the mod adds to the stores](styles/clothing/README.md) (NPC clothing and what
+one lead gets from the other, a table for each sort), generated from
 the game files by `tools/gen_style_list.py`, plus [`style_check.md`](styles/style_check.md) /
 [`style_check.csv`](styles/style_check.csv) (every NPC style compared with the game's styles by model and textures,
 `tools/gen_style_check.py`).
@@ -1785,7 +1787,7 @@ The short version:
 
 [`docs/styles`](styles) lists the styles the mod offers, generated from the game's files: the game's own style
 items (with the shops that sell them and the shops the mod adds them to), the NPC styles (kind, shop and which NPC
-models wear them), the [style check](styles/style_check.md) of 4,768 NPC styles (unique, variant or not comparable)
+models wear them), the [clothing](styles/clothing/README.md) it adds to the stores, the [style check](styles/style_check.md) of 4,768 NPC styles (unique, variant or not comparable)
 and the [hairstyle groups](styles/hair_duplicates.md) by 3D model and the [styles with identical kit data](styles/identical_styles.md). GitHub shows the CSV files as searchable
 tables.
 

@@ -1,0 +1,177 @@
+kit,name in the store,type,look,price,model,in the stores
+017E2AA8,Street Pullover Hoodie 1,hoodiepullover,Casual,152,464,yes
+0E739F57,Street Pullover Hoodie 3,hoodiepullover,Casual,75,464,yes
+218D59EC,Street Pullover Hoodie 7,hoodiepullover,Casual,152,464,yes
+2DBF9395,Street Pullover Hoodie 9,hoodiepullover,Casual,405,464,yes
+2E844540,Street Pullover Hoodie 10,hoodiepullover,Casual,152,464,yes
+37D84EC3,Gym Pullover Hoodie 1,hoodiepullover,Casual,60,464,yes
+3BC941AD,Street Pullover Hoodie 12,hoodiepullover,Casual,90,464,yes
+4E38A5CD,Street Pullover Hoodie 14,hoodiepullover,Casual,75,464,yes
+64ED98C7,Street Pullover Hoodie 18,hoodiepullover,Casual,75,464,yes
+6918DA85,Street Pullover Hoodie 20,hoodiepullover,Casual,152,464,yes
+812D3D33,Street Pullover Hoodie 26,hoodiepullover,Casual,75,464,yes
+8ED686F7,Cellerica Pullover Hoodie 2,hoodiepullover,Casual,63,464,yes
+960F8614,Street Pullover Hoodie 28,hoodiepullover,Casual,75,464,yes
+AC57FE66,Farmhand Pullover Hoodie 2,hoodiepullover,Work,63,464,yes
+AECF794A,Gym Pullover Hoodie 2,hoodiepullover,Casual,90,464,yes
+CAE48567,Casual Pullover Hoodie 6,hoodiepullover,Casual,75,464,yes
+D7B2D4D0,Street Pullover Hoodie 38,hoodiepullover,Casual,152,464,yes
+D8E0DEFC,Street Pullover Hoodie 39,hoodiepullover,Casual,152,464,no: same as 017E2AA8 Street Pullover Hoodie 1
+471EB08C,Casual Pullover Hoodie 2,hoodiepullover,Story,65,527,yes
+4C50A5DB,Casual Pullover Hoodie 3,hoodiepullover,Casual,60,527,yes
+4ED5F324,Cellerica Pullover Hoodie 1,hoodiepullover,Casual,65,527,yes
+652A578E,Pullover Hoodie 30,hoodiepullover,Casual,60,527,yes
+684A8A79,Driver Pullover Hoodie 1,hoodiepullover,Casual,63,527,yes
+7537849A,Casual Pullover Hoodie 4,hoodiepullover,Casual,70,527,yes
+7ADD9232,Pullover Hoodie 37,hoodiepullover,Story,60,527,yes
+8B71216F,Pullover Hoodie 43,hoodiepullover,Casual,60,527,yes
+90EA4DFC,Cellerica Pullover Hoodie 3,hoodiepullover,Casual,60,527,no: same as 4ED5F324 Cellerica Pullover Hoodie 1
+A7E9E9FE,Casual Pullover Hoodie 5,hoodiepullover,Casual,60,527,yes
+AD2076B7,Pullover Hoodie 54,hoodiepullover,Story,63,527,yes
+B789AE54,Cellerica Pullover Hoodie 4,hoodiepullover,Casual,47,527,yes
+B9012543,Driver Pullover Hoodie 2,hoodiepullover,Casual,63,527,yes
+C2F8C57B,Cellerica Pullover Hoodie 5,hoodiepullover,Casual,60,527,yes
+DA758786,Pullover Hoodie 66,hoodiepullover,Casual,60,527,yes
+E840A429,Pullover Hoodie 70,hoodiepullover,Casual,63,527,yes
+EABA8BC0,Pullover Hoodie 71,hoodiepullover,Story,60,527,yes
+F053D9FC,Casual Pullover Hoodie 9,hoodiepullover,Casual,60,527,yes
+F8C69089,Cellerica Pullover Hoodie 6,hoodiepullover,Casual,63,527,yes
+0A200324,Pullover Hoodie 5,hoodiepullover,Sport,75,612,yes
+12085186,Cycling Pullover Hoodie 1,hoodiepullover,Sport,72,612,no: same as 6EA5768D Cycling Pullover Hoodie 3
+13833532,Cycling Pullover Hoodie 2,hoodiepullover,Sport,70,612,yes
+6EA5768D,Cycling Pullover Hoodie 3,hoodiepullover,Sport,75,612,yes
+6F8593B6,Pullover Hoodie 33,hoodiepullover,Sport,75,612,yes
+8A5F839D,Pullover Hoodie 41,hoodiepullover,Sport,70,612,yes
+A35E1098,Cycling Pullover Hoodie 4,hoodiepullover,Sport,75,612,yes
+A686212E,Pullover Hoodie 51,hoodiepullover,Sport,75,612,yes
+ABD95AAC,Pullover Hoodie 53,hoodiepullover,Sport,70,612,yes
+AC8319C3,Cycling Pullover Hoodie 5,hoodiepullover,Sport,75,612,yes
+BFC02664,Cycling Pullover Hoodie 6,hoodiepullover,Sport,70,612,yes
+C87113DB,Pullover Hoodie 62,hoodiepullover,Sport,72,612,no: same as ABD95AAC Pullover Hoodie 53
+E2874807,Pullover Hoodie 68,hoodiepullover,Sport,75,612,no: same as ABD95AAC Pullover Hoodie 53
+F064DEE4,Cycling Pullover Hoodie 7,hoodiepullover,Sport,75,612,yes
+FF7401E0,Pullover Hoodie 79,hoodiepullover,Sport,75,612,no: same as ABD95AAC Pullover Hoodie 53
+05A0B847,Biker Pullover Hoodie 1,hoodiepullover,Casual,58,627,no: same as 6B707DAA Biker Pullover Hoodie 5
+0E6F7DB6,Biker Pullover Hoodie 2,hoodiepullover,Casual,58,627,yes
+2654DC0D,Cash City Pullover Hoodie 2,hoodiepullover,Street,58,627,yes
+26805149,Biker Pullover Hoodie 3,hoodiepullover,Casual,58,627,yes
+31C2262F,Pullover Hoodie 16,hoodiepullover,Story,58,627,yes
+37B0D038,Biker Pullover Hoodie 4,hoodiepullover,Casual,58,627,yes
+40D010F8,Pullover Hoodie 22,hoodiepullover,Story,58,627,yes
+4520BECA,Pullover Hoodie 24,hoodiepullover,Story,58,627,yes
+6A89A3D9,Pullover Hoodie 31,hoodiepullover,Story,58,627,yes
+6B707DAA,Biker Pullover Hoodie 5,hoodiepullover,Casual,58,627,yes
+7C4C475E,San4San Pullover Hoodie 2,hoodiepullover,Street,58,627,yes
+97A372B2,Kolt Pullover Hoodie,hoodiepullover,Work,58,627,yes
+A264E8E4,Pullover Hoodie 48,hoodiepullover,Story,58,627,yes
+C000DE8F,Pullover Hoodie 60,hoodiepullover,Story,58,627,yes
+C162719E,Biker Pullover Hoodie 6,hoodiepullover,Casual,58,627,yes
+CAAE29FA,San4San Pullover Hoodie 4,hoodiepullover,Street,58,627,yes
+E65C2041,Pullover Hoodie 69,hoodiepullover,Story,58,627,yes
+FEE5F396,Pullover Hoodie 78,hoodiepullover,Story,58,627,yes
+00A6D8DE,Street Zipped Hoodie 1,hoodiezip,Casual,199,75,yes
+1B642288,Street Zipped Hoodie 4,hoodiezip,Casual,199,75,yes
+2EA33D3B,Street Zipped Hoodie 10,hoodiezip,Casual,199,75,yes
+7B1FBD15,Street Zipped Hoodie 18,hoodiezip,Casual,199,75,no: same as D185370E Street Zipped Hoodie 33
+7C1D591E,Street Zipped Hoodie 19,hoodiezip,Casual,85,75,yes
+98712A8C,Kolt Zipped Hoodie 2,hoodiezip,Street,199,75,yes
+991CDB28,Street Zipped Hoodie 25,hoodiezip,Casual,199,75,yes
+A3E342B7,Street Zipped Hoodie 27,hoodiezip,Casual,199,75,yes
+B31EC164,Street Zipped Hoodie 29,hoodiezip,Casual,85,75,yes
+B52C6946,Kolt Zipped Hoodie 3,hoodiezip,Street,199,75,yes
+CB02B451,Zipped Hoodie 20,hoodiezip,Story,199,75,yes
+D185370E,Street Zipped Hoodie 33,hoodiezip,Casual,199,75,yes
+EFB6FF52,Hunting Zipped Hoodie,hoodiezip,Casual,199,75,yes
+101D2870,Lucia's Zipped Hoodie 1,hoodiezip,Casual,24,378,yes
+26D4EB2E,Lucia's Zipped Hoodie 2,hoodiezip,Casual,24,378,yes
+31A779FB,Lucia's Zipped Hoodie 3,hoodiezip,Casual,24,378,yes
+353984A0,Lucia's Zipped Hoodie 4,hoodiezip,Casual,37,378,yes
+5828D766,Lucia's Zipped Hoodie 5,hoodiezip,Street,37,378,yes
+614CDDF5,Lucia's Zipped Hoodie 6,hoodiezip,Story,24,378,yes
+619F30B5,Lucia's Zipped Hoodie 7,hoodiezip,Casual,37,378,yes
+6CF668F2,Lucia's Zipped Hoodie 8,hoodiezip,Casual,37,378,no: same as 31A779FB Lucia's Zipped Hoodie 3
+6D856F89,Lucia's Zipped Hoodie 9,hoodiezip,Casual,37,378,yes
+79CD4E60,Lucia's Zipped Hoodie 10,hoodiezip,Casual,37,378,yes
+91A86D7C,Lucia's Zipped Hoodie 11,hoodiezip,Story,24,378,yes
+9287A012,Lucia's Zipped Hoodie 12,hoodiezip,Casual,24,378,no: same as 353984A0 Lucia's Zipped Hoodie 4
+A15CBFE3,Lucia's Zipped Hoodie 13,hoodiezip,Casual,37,378,no: same as 31A779FB Lucia's Zipped Hoodie 3
+B5D4FFCF,Lucia's Zipped Hoodie 14,hoodiezip,Casual,37,378,yes
+C0F83704,Lucia's Zipped Hoodie 15,hoodiezip,Casual,24,378,yes
+E06F9048,Lucia's Zipped Hoodie 16,hoodiezip,Casual,47,378,yes
+FA61BAFF,Lucia's Zipped Hoodie 17,hoodiezip,Casual,37,378,yes
+024B6E2A,Zipped Hoodie 1,hoodiezip,Casual,50,382,yes
+02FB6113,Zipped Hoodie 2,hoodiezip,Story,50,382,yes
+12D02F66,Street Zipped Hoodie 3,hoodiezip,Casual,47,382,yes
+139EE000,Kolt Zipped Hoodie 1,hoodiezip,Street,20,382,yes
+140CF2BA,Cellerica Zipped Hoodie 1,hoodiezip,Casual,47,382,yes
+189545C6,Zipped Hoodie 3,hoodiezip,Story,21,382,yes
+21142A18,Zipped Hoodie 7,hoodiezip,Casual,21,382,yes
+21A5FE25,Zipped Hoodie 8,hoodiezip,Casual,47,382,yes
+2C67AEA2,Street Zipped Hoodie 9,hoodiezip,Casual,47,382,yes
+4416BC52,Casual Zipped Hoodie 1,hoodiezip,Casual,23,382,yes
+5B630C44,Street Zipped Hoodie 14,hoodiezip,Casual,47,382,yes
+67348A89,Street Zipped Hoodie 16,hoodiezip,Casual,21,382,yes
+7E41C355,Street Zipped Hoodie 20,hoodiezip,Casual,24,382,no: same as EEFF134C Street Zipped Hoodie 40
+82E770EB,Cellerica Zipped Hoodie 2,hoodiezip,Casual,37,382,yes
+85264F84,Street Zipped Hoodie 22,hoodiezip,Casual,37,382,yes
+910A954F,Rich Zipped Hoodie 1,hoodiezip,Casual,37,382,yes
+9BCCEEB8,Cellerica Zipped Hoodie 3,hoodiezip,Casual,20,382,yes
+9BE56BF2,Zipped Hoodie 13,hoodiezip,Casual,24,382,yes
+B3FF58A8,Street Zipped Hoodie 30,hoodiezip,Casual,24,382,yes
+B69227E7,Zipped Hoodie 15,hoodiezip,Casual,50,382,no: same as 21A5FE25 Zipped Hoodie 8
+BCABB432,Zipped Hoodie 17,hoodiezip,Story,21,382,yes
+C35D1DC3,Street Zipped Hoodie 32,hoodiezip,Casual,23,382,yes
+CE65082D,Skater Zipped Hoodie,hoodiezip,Casual,20,382,yes
+D94359B8,Street Zipped Hoodie 34,hoodiezip,Casual,50,382,yes
+D96B6D67,Rich Zipped Hoodie 2,hoodiezip,Casual,50,382,yes
+E095AC8E,Street Zipped Hoodie 36,hoodiezip,Casual,50,382,yes
+E56C6AB1,Street Zipped Hoodie 37,hoodiezip,Casual,50,382,yes
+EA9B115F,Zipped Hoodie 25,hoodiezip,Casual,47,382,yes
+EEFF134C,Street Zipped Hoodie 40,hoodiezip,Casual,37,382,yes
+F94AB453,Casual Zipped Hoodie 2,hoodiezip,Casual,23,382,yes
+1DF871BD,Roxy's Zipped Hoodie 1,hoodiezip,Story,50,482,yes
+3259B662,Roxy's Zipped Hoodie 2,hoodiezip,Story,50,482,yes
+485E85C7,Roxy's Zipped Hoodie 3,hoodiezip,Story,50,482,yes
+54F3680D,Roxy's Zipped Hoodie 4,hoodiezip,Story,50,482,yes
+577B11C5,Roxy's Zipped Hoodie 5,hoodiezip,Story,50,482,yes
+70A9C7B3,Roxy's Zipped Hoodie 6,hoodiezip,Story,50,482,yes
+9BEF3D26,Roxy's Zipped Hoodie 7,hoodiezip,Story,53,482,no: same as 1DF871BD Roxy's Zipped Hoodie 1
+C5EA2A3D,Roxy's Zipped Hoodie 8,hoodiezip,Story,50,482,yes
+D56FC948,Roxy's Zipped Hoodie 9,hoodiezip,Story,53,482,yes
+D9E2ADE7,Roxy's Zipped Hoodie 10,hoodiezip,Story,50,482,yes
+E89F6FA7,Roxy's Zipped Hoodie 11,hoodiezip,Story,50,482,yes
+F1E98243,Roxy's Zipped Hoodie 12,hoodiezip,Story,53,482,yes
+0B7D366B,Worker Zipped Hoodie 1,hoodiezip,Work,18,578,yes
+0DE52704,Street Zipped Hoodie 2,hoodiezip,Casual,70,578,yes
+1E435D3B,Street Zipped Hoodie 6,hoodiezip,Casual,70,578,yes
+20C15723,Zipped Hoodie 6,hoodiezip,Casual,70,578,yes
+29716883,Zipped Hoodie 9,hoodiezip,Casual,70,578,yes
+29F2537F,Street Zipped Hoodie 8,hoodiezip,Casual,19,578,yes
+34052EDD,Street Zipped Hoodie 11,hoodiezip,Casual,70,578,no: same as AEC6430A Zipped Hoodie 14
+353573EC,Street Zipped Hoodie 12,hoodiezip,Casual,18,578,yes
+3A17B5DF,Country Zipped Hoodie 1,hoodiezip,Casual,18,578,yes
+513F0B6F,Street Zipped Hoodie 13,hoodiezip,Work,19,578,yes
+5D1B5FB8,Worker Zipped Hoodie 2,hoodiezip,Work,19,578,yes
+7D1EB0BA,Country Zipped Hoodie 2,hoodiezip,Work,18,578,yes
+928A3ABB,Zipped Hoodie 12,hoodiezip,Casual,70,578,yes
+A62CC878,Motocross Zipped Hoodie,hoodiezip,Casual,70,578,yes
+AEC6430A,Zipped Hoodie 14,hoodiezip,Casual,70,578,yes
+BB023B19,Street Zipped Hoodie 31,hoodiezip,Casual,70,578,yes
+E4565E4E,Zipped Hoodie 24,hoodiezip,Casual,70,578,no: same as 928A3ABB Zipped Hoodie 12
+EE497234,Zipped Hoodie 26,hoodiezip,Casual,70,578,no: same as 928A3ABB Zipped Hoodie 12
+F1E4B8A9,Street Zipped Hoodie 43,hoodiezip,Casual,70,578,yes
+FB328C06,Zipped Hoodie 27,hoodiezip,Casual,70,578,yes
+1C5B7BB7,Street Zipped Hoodie 5,hoodiezip,Casual,47,629,yes
+1CDEB0F4,Zipped Hoodie 5,hoodiezip,Story,47,629,yes
+21D58A7E,Street Zipped Hoodie 7,hoodiezip,Story,47,629,no: same as A4D4C2D6 Street Zipped Hoodie 28
+649224AC,Street Zipped Hoodie 15,hoodiezip,Casual,47,629,yes
+7128C79A,Street Zipped Hoodie 17,hoodiezip,Casual,47,629,yes
+8804D31B,Street Zipped Hoodie 23,hoodiezip,Casual,47,629,yes
+9506580B,Street Zipped Hoodie 24,hoodiezip,Casual,47,629,yes
+A3446E92,Street Zipped Hoodie 26,hoodiezip,Casual,47,629,yes
+A4D4C2D6,Street Zipped Hoodie 28,hoodiezip,Story,47,629,yes
+DDF62495,Street Zipped Hoodie 35,hoodiezip,Casual,50,629,yes
+EC72A852,Street Zipped Hoodie 39,hoodiezip,Casual,47,629,yes
+EFE0A865,Street Zipped Hoodie 42,hoodiezip,Casual,50,629,yes
+FE454FF1,Street Zipped Hoodie 44,hoodiezip,Casual,50,629,yes
+FEBB1900,Zipped Hoodie 28,hoodiezip,Story,47,629,yes

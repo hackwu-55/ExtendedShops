@@ -1,0 +1,707 @@
+kit,name in the store,type,look,price,model,in the stores
+C31C8E2D,Baseball Jacket 4,jacketbaseball,Story,64,724,yes
+F748C9CD,Baseball Jacket 6,jacketbaseball,Story,64,724,yes
+20C28A9A,Lucia's Biker Jacket 1,jacketbiker,Story,104,496,yes
+5464E88B,Lucia's Biker Jacket 2,jacketbiker,Story,104,496,yes
+66368C2E,Lucia's Biker Jacket 3,jacketbiker,Story,112,496,no: same as 5464E88B Lucia's Biker Jacket 2
+83D82C32,Lucia's Biker Jacket 4,jacketbiker,Story,112,496,yes
+8DFAD563,Lucia's Biker Jacket 5,jacketbiker,Story,104,496,yes
+8E6DE204,Lucia's Biker Jacket 6,jacketbiker,Story,98,496,yes
+A68E975C,Lucia's Biker Jacket 7,jacketbiker,Story,112,496,yes
+DBEE76EA,Lucia's Biker Jacket 8,jacketbiker,Story,104,496,yes
+EBEA96CA,Lucia's Biker Jacket 9,jacketbiker,Story,121,496,no: same as DBEE76EA Lucia's Biker Jacket 8
+10536E61,Biker Jacket 1,jacketbiker,Story,47,605,yes
+171E9872,Bohemian Biker Jacket 1,jacketbiker,Story,55,605,yes
+314850B1,Biker Jacket 3,jacketbiker,Story,55,605,yes
+419ECAEA,Biker Jacket 4,jacketbiker,Casual,47,605,yes
+AE706B4A,Bohemian Biker Jacket 2,jacketbiker,Story,47,605,yes
+EB632C5C,Biker Jacket 9,jacketbiker,Story,55,605,yes
+ED3E682A,Final Chapter Biker Jacket 1,jacketbiker,Street,58,605,yes
+F2D6D08A,Bohemian Biker Jacket 3,jacketbiker,Casual,55,605,yes
+F58C5A43,Final Chapter Biker Jacket 2,jacketbiker,Street,47,605,yes
+FADB3746,Biker Jacket 10,jacketbiker,Story,58,605,yes
+FAE939E9,Biker Jacket 11,jacketbiker,Story,58,605,yes
+2F68E423,Biker Jacket 2,jacketbiker,Casual,98,771,no: same as 46DF6353 Biker Jacket 6
+44F90126,Biker Jacket 5,jacketbiker,Casual,98,771,yes
+46DF6353,Biker Jacket 6,jacketbiker,Casual,98,771,yes
+07506390,Bow Tie 1,jacketblazer,Work,360,22,yes
+26515220,Bow Tie 3,jacketblazer,Work,360,22,yes
+68CB9814,Bow Tie 4,jacketblazer,Work,360,22,yes
+B89E9336,Bow Tie 6,jacketblazer,Work,360,22,yes
+FF7E2FB9,Bow Tie 8,jacketblazer,Story,380,22,yes
+95082AAD,Tie 10,jacketblazer,Work,380,236,yes
+BAC2D77A,Tie 11,jacketblazer,Work,380,236,yes
+DAAE682D,Bar Tie 1,jacketblazer,Work,360,236,yes
+DF7C3698,Bar Tie 2,jacketblazer,Story,380,236,yes
+F0BC906C,Bar Tie 3,jacketblazer,Work,360,236,yes
+07F3FE2B,Lucia's Blazer 1,jacketblazer,Casual,1300,258,yes
+32C06CFA,Lucia's Blazer 2,jacketblazer,Casual,1300,258,yes
+34FE167A,Lucia's Blazer 3,jacketblazer,Casual,1300,258,yes
+39713557,Lucia's Blazer 4,jacketblazer,Casual,649,258,yes
+3ACEFC1A,Lucia's Blazer 5,jacketblazer,Casual,1300,258,yes
+3BDC3F79,Lucia's Blazer 6,jacketblazer,Casual,1300,258,yes
+6AFE83E0,Lucia's Blazer 7,jacketblazer,Casual,960,258,yes
+6CB4D119,Lucia's Blazer 8,jacketblazer,Casual,649,258,yes
+73C42867,Lucia's Blazer 9,jacketblazer,Casual,960,258,yes
+913D8F9A,Lucia's Blazer 10,jacketblazer,Casual,649,258,yes
+948C1517,Lucia's Blazer 11,jacketblazer,Casual,569,258,yes
+9D080C67,Lucia's Blazer 12,jacketblazer,Casual,1300,258,yes
+9DC44EA1,Lucia's Blazer 13,jacketblazer,Story,960,258,yes
+A6BE62EE,Lucia's Blazer 14,jacketblazer,Casual,649,258,"no: same as an item of the game, or draws nothing by itself"
+B2E7F47F,Lucia's Blazer 15,jacketblazer,Casual,1300,258,yes
+BF4F2D01,Lucia's Blazer 16,jacketblazer,Work,649,258,yes
+CE73FBBF,Lucia's Blazer 17,jacketblazer,Casual,960,258,yes
+D20E68BF,Lucia's Blazer 18,jacketblazer,Casual,649,258,yes
+DFB1061D,Lucia's Blazer 19,jacketblazer,Casual,649,258,yes
+E2CD854F,Lucia's Blazer 20,jacketblazer,Casual,1300,258,yes
+16C3F623,Pussy Bow,jacketblazer,Casual,960,347,yes
+29163744,Art Scene Pussy Bow 1,jacketblazer,Casual,1355,347,yes
+38403561,Art Scene Pussy Bow 2,jacketblazer,Casual,1300,347,yes
+9768663F,Art Scene Pussy Bow 3,jacketblazer,Casual,1300,347,yes
+077668B1,Boutique Blazer 1,jacketblazer,Work,380,525,yes
+D49BBE3A,Nicole's Blazer 1,jacketblazer,Story,420,525,yes
+E9771C63,Boutique Blazer 2,jacketblazer,Work,380,525,yes
+EE3CEAE9,Nicole's Blazer 2,jacketblazer,Story,420,525,yes
+0A32097E,Office Suit Jacket 2,jacketblazer,Story,420,551,yes
+2563559B,Office Suit Jacket 5,jacketblazer,Casual,420,551,yes
+320E5C58,Bank Suit Jacket 1,jacketblazer,Work,380,551,yes
+3663816B,Office Suit Jacket 8,jacketblazer,Casual,960,551,no: same as 0A32097E Office Suit Jacket 2
+4E8E0EE3,Office Suit Jacket 12,jacketblazer,Casual,420,551,yes
+4EC83ECF,Office Suit Jacket 13,jacketblazer,Work,380,551,yes
+5928415E,Nightlife Suit Jacket 2,jacketblazer,Going Out,1075,551,yes
+62839D16,Office Suit Jacket 18,jacketblazer,Work,380,551,yes
+6AA64C76,Nightlife Suit Jacket 3,jacketblazer,Going Out,1075,551,yes
+6E4E6AC8,Nightlife Suit Jacket 4,jacketblazer,Going Out,1075,551,yes
+88C9200B,Nightlife Suit Jacket 5,jacketblazer,Story,1075,551,yes
+91D6C617,Nightlife Suit Jacket 6,jacketblazer,Story,420,551,yes
+A473A5E9,Nightlife Suit Jacket 7,jacketblazer,Going Out,1075,551,yes
+ABDA35D4,Nightlife Suit Jacket 8,jacketblazer,Story,420,551,yes
+B8C4A281,Nightlife Suit Jacket 9,jacketblazer,Story,420,551,yes
+BF28DB89,Boutique Suit Jacket 3,jacketblazer,Work,380,551,yes
+C0D2E2F2,Bank Suit Jacket 2,jacketblazer,Work,360,551,yes
+D469A3F0,Office Suit Jacket 26,jacketblazer,Casual,420,551,yes
+DB3AC3F4,Suit Jacket 28,jacketblazer,Story,420,551,yes
+E22D3A09,Suit Jacket 31,jacketblazer,Story,420,551,yes
+E257B42E,Nightlife Suit Jacket 10,jacketblazer,Going Out,960,551,yes
+F0B1C394,Suit Jacket 34,jacketblazer,Story,420,551,yes
+0CB5A80F,Boutique Tie,jacketblazer,Work,360,602,yes
+1EB4F7A0,Tie 2,jacketblazer,Casual,380,602,yes
+3474F78D,Tourist Tie 1,jacketblazer,Work,360,602,yes
+369CAA6E,Tie 4,jacketblazer,Casual,380,602,yes
+3A39447D,Tourist Tie 2,jacketblazer,Casual,960,602,yes
+62CC3B2E,Tie 7,jacketblazer,Story,380,602,yes
+66024240,Tourist Tie 3,jacketblazer,Casual,960,602,yes
+6BF91526,Tie 8,jacketblazer,Casual,380,602,yes
+77D85D3B,Tourist Tie 4,jacketblazer,Casual,960,602,yes
+9F8431C8,Tourist Tie 5,jacketblazer,Casual,960,602,yes
+E3FF021F,Camila's Tie,jacketblazer,Story,380,602,yes
+EBDC77DE,Tie 12,jacketblazer,Story,380,602,yes
+F91AA594,Tourist Tie 6,jacketblazer,Casual,960,602,yes
+197622A6,Erin's Suit Jacket 1,jacketblazer,Story,960,618,yes
+202D34A0,Erin's Suit Jacket 2,jacketblazer,Story,960,618,yes
+92B81F96,Erin's Suit Jacket 3,jacketblazer,Story,960,618,no: same as 197622A6 Erin's Suit Jacket 1
+10A34FAA,Hotel Blazer 1,jacketblazer,Work,420,759,yes
+1221CF34,Rich Blazer 1,jacketblazer,Work,400,759,yes
+196F026E,Jeweler Blazer 1,jacketblazer,Work,400,759,yes
+2195EF82,Rich Blazer 2,jacketblazer,Casual,1075,759,yes
+3B35F789,Camila's Blazer 1,jacketblazer,Story,420,759,yes
+416D97E4,Office Blazer 1,jacketblazer,Going Out,569,759,yes
+4867A76C,Camila's Blazer 2,jacketblazer,Story,420,759,yes
+5B8D8098,Office Blazer 2,jacketblazer,Work,420,759,yes
+600D6F58,Rich Blazer 3,jacketblazer,Story,569,759,yes
+7027E3E8,Office Blazer 3,jacketblazer,Work,420,759,yes
+75EE082F,Office Blazer 4,jacketblazer,Going Out,569,759,yes
+7899B25E,Rich Blazer 4,jacketblazer,Casual,1075,759,yes
+7911A7D3,Office Blazer 5,jacketblazer,Going Out,420,759,yes
+86BF1977,Office Blazer 6,jacketblazer,Story,1075,759,yes
+98905713,Blazer 22,jacketblazer,Story,420,759,no: same as 3BDC3F79 Lucia's Blazer 6
+9E1F7847,Rich Blazer 5,jacketblazer,Casual,1075,759,yes
+A8EA5048,Office Blazer 7,jacketblazer,Casual,1075,759,yes
+B73477C8,Office Blazer 8,jacketblazer,Going Out,1075,759,yes
+BB1ACABE,Office Blazer 9,jacketblazer,Work,420,759,yes
+BCE911D6,Camila's Blazer 3,jacketblazer,Story,420,759,yes
+C0189141,Valentina's Blazer 2,jacketblazer,Story,569,759,yes
+C170855D,Office Blazer 10,jacketblazer,Casual,1075,759,yes
+CFA1A463,Office Blazer 11,jacketblazer,Going Out,1075,759,yes
+DD144095,Rich Blazer 6,jacketblazer,Casual,420,759,yes
+E5BF278E,Office Blazer 12,jacketblazer,Story,420,759,yes
+A1B461EB,Shanika's Stethoscope 1,jacketblazer,Story,420,912,yes
+BD9FDA59,Medic Stethoscope 4,jacketblazer,Work,380,912,yes
+DDB7D8EB,Medic Stethoscope 6,jacketblazer,Work,380,912,yes
+E3D6076B,Shanika's Stethoscope 2,jacketblazer,Story,420,912,yes
+07757EEA,Blazer 1,jacketblazer,Casual,1300,914,yes
+0E3EF811,Blazer 3,jacketblazer,Story,569,914,yes
+18DE412A,Cecilia's Blazer 1,jacketblazer,Story,569,914,yes
+1A2DF630,Blazer 6,jacketblazer,Story,569,914,yes
+24E8E4C5,Blazer 9,jacketblazer,Story,569,914,yes
+27A8C759,Jeweler Blazer 2,jacketblazer,Work,420,914,yes
+2F862FFF,Blazer 10,jacketblazer,Story,569,914,yes
+53C34CDD,Blazer 13,jacketblazer,Story,569,914,yes
+55C94C9C,Blazer 14,jacketblazer,Casual,1300,914,yes
+69509DC8,Blazer 15,jacketblazer,Story,569,914,yes
+71ACCFB6,Hotel Blazer 2,jacketblazer,Work,420,914,yes
+73DA1F42,Blazer 17,jacketblazer,Story,569,914,yes
+7F453717,Blazer 19,jacketblazer,Story,569,914,yes
+8C041D78,Blazer 20,jacketblazer,Story,569,914,yes
+933F9A3C,Valentina's Blazer 1,jacketblazer,Story,569,914,yes
+A2CD42F2,Blazer 23,jacketblazer,Story,569,914,yes
+A3DCBC47,Blazer 24,jacketblazer,Story,569,914,yes
+A6924755,Cecilia's Blazer 2,jacketblazer,Story,569,914,yes
+D26CB2CC,Blazer 25,jacketblazer,Casual,1300,914,yes
+E5CD8436,Blazer 28,jacketblazer,Story,569,914,yes
+E93EFE8C,Blazer 29,jacketblazer,Story,569,914,yes
+555910CF,Motocross SWAT Leg Guards 1,jacketbomber,Sport,250,14,yes
+DAAAF117,Motocross SWAT Leg Guards 2,jacketbomber,Sport,250,14,yes
+27EDEBA4,Lori's Tactical Shoulder Holster 1,jacketbomber,Story,115,40,yes
+8362D2D6,Lori's Tactical Shoulder Holster 2,jacketbomber,Story,115,40,yes
+45D84B7E,Diner Bib Apron 1,jacketbomber,Work,215,43,yes
+4E0917E3,Cleaner Bib Apron,jacketbomber,Work,215,43,yes
+9390C854,Diner Bib Apron 2,jacketbomber,Work,215,43,yes
+B42BCFFC,Barista Bib Apron 1,jacketbomber,Work,250,43,yes
+CF670E4F,Diner Bib Apron 3,jacketbomber,Work,215,43,yes
+D7E7BA77,Bib Apron 3,jacketbomber,Story,315,43,yes
+E6C0349B,Bib Apron 5,jacketbomber,Work,215,43,yes
+60DC107A,Gang Military Belt Gear 2,jacketbomber,Street,115,54,yes
+702C3353,Andrea's Military Belt Gear 1,jacketbomber,Story,115,54,yes
+7563E648,Gang Military Belt Gear 3,jacketbomber,Story,115,54,yes
+8AC530E5,Andrea's Military Belt Gear 2,jacketbomber,Story,115,54,yes
+BAD36614,Warehouse Military Belt Gear,jacketbomber,Work,47,54,yes
+CCFFCEEF,Liz's Military Belt Gear,jacketbomber,Story,115,54,yes
+D464147A,Gang Military Belt Gear 6,jacketbomber,Street,115,54,yes
+4012F4BE,Andrea's SWAT Vest 1,jacketbomber,Street,275,63,yes
+8E64001C,Andrea's SWAT Vest 2,jacketbomber,Street,275,63,no: same as 4012F4BE Andrea's SWAT Vest 1
+9EC9CD82,Andrea's SWAT Vest 3,jacketbomber,Street,275,63,yes
+2775B7D5,Burger Shot Name Tag 1,jacketbomber,Work,35,89,yes
+85FFD2D3,Burger Shot Name Tag 2,jacketbomber,Work,39,89,yes
+A321129F,Burger Shot Name Tag 3,jacketbomber,Work,35,89,no: same as 85FFD2D3 Burger Shot Name Tag 2
+D563F724,Name Tag 29,jacketbomber,Casual,115,89,no: same as 22ECBA29 Name Tag 5
+57A98CD3,Police Holster 2,jacketbomber,Story,275,94,yes
+906B0B50,Police Holster 3,jacketbomber,Story,275,94,yes
+0AE2597B,Name Tag 3,jacketbomber,Story,250,117,yes
+19464397,Stefanie's Name Tag 1,jacketbomber,Story,250,117,yes
+2831576F,Janice's Name Tag 1,jacketbomber,Story,250,117,yes
+420ED3D6,Janice's Name Tag 2,jacketbomber,Story,250,117,yes
+82417DE8,Stefanie's Name Tag 2,jacketbomber,Story,250,117,yes
+57717621,Name Tag 15,jacketbomber,Story,115,144,yes
+F09DDAB7,Name Tag 34,jacketbomber,Story,115,144,yes
+016FBB99,Police Sheriff Badge 1,jacketbomber,Work,199,221,yes
+11A95C0C,Police Sheriff Badge 2,jacketbomber,Work,199,221,yes
+7DC7DD62,Police Sheriff Badge 3,jacketbomber,Story,275,221,yes
+CDCE5A3E,Police Sheriff Badge 5,jacketbomber,Story,275,221,yes
+E5F784A9,Police Sheriff Badge 6,jacketbomber,Work,199,221,yes
+05AFA95E,Firefighter Coat 1,jacketbomber,Work,115,228,yes
+73D63B7B,Firefighter Coat 7,jacketbomber,Work,115,228,yes
+80C79F84,Firefighter Coat 8,jacketbomber,Work,115,228,yes
+871A08D7,Firefighter Coat 9,jacketbomber,Work,115,228,no: same as 73D63B7B Firefighter Coat 7
+9108C006,Firefighter Coat 10,jacketbomber,Work,115,228,yes
+C3C2A581,Firefighter Coat 12,jacketbomber,Work,199,228,yes
+D3E245C4,Firefighter Coat 13,jacketbomber,Work,199,228,yes
+6EBDD6E1,Name Tag 17,jacketbomber,Casual,250,247,yes
+A2BEB263,Name Tag 21,jacketbomber,Casual,250,247,yes
+1B5B1D97,Sports Light 3,jacketbomber,Story,115,291,yes
+3D510ADE,Sports Light 4,jacketbomber,Story,115,291,yes
+74C5E395,Sports Light 6,jacketbomber,Story,115,291,no: same as 3D510ADE Sports Light 4
+C6011566,Sports Light 8,jacketbomber,Story,115,291,no: same as 1B5B1D97 Sports Light 3
+B6C3C920,Hunting Tool Belt 1,jacketbomber,Casual,115,318,yes
+C041DAA3,Hunting Tool Belt 2,jacketbomber,Casual,115,318,yes
+024729FC,Waist Apron 1,jacketbomber,Story,199,320,yes
+07CCA3DD,Bar Waist Apron 1,jacketbomber,Story,199,320,yes
+0BBE558F,Waist Apron 2,jacketbomber,Work,199,320,yes
+2AEEA7CC,Barista Waist Apron,jacketbomber,Work,47,320,yes
+6EA35221,Waist Apron 3,jacketbomber,Work,199,320,no: same as 0BBE558F Waist Apron 2
+78812157,Bar Waist Apron 4,jacketbomber,Work,52,320,yes
+839234E3,Restaurant Waist Apron,jacketbomber,Work,47,320,yes
+8E3F4CD3,Bar Waist Apron 5,jacketbomber,Work,47,320,yes
+A739B616,Andrea's Waist Apron,jacketbomber,Story,199,320,yes
+D60ACFEC,Bar Waist Apron 6,jacketbomber,Work,47,320,yes
+DFA62704,Waist Apron 6,jacketbomber,Work,199,320,yes
+FA1F2688,Bar Waist Apron 7,jacketbomber,Work,47,320,yes
+12968468,Officer Badge 1,jacketbomber,Story,115,365,yes
+68125C25,Officer Badge 5,jacketbomber,Story,115,365,yes
+05A365A9,Police Vest 1,jacketbomber,Story,315,379,yes
+0F4B5B7B,Police Vest 2,jacketbomber,Story,275,379,yes
+1FBDFC74,Police Vest 3,jacketbomber,Story,275,379,yes
+24FA27F3,Police Vest 4,jacketbomber,Story,275,379,yes
+517118BE,Police Vest 8,jacketbomber,Story,315,379,yes
+7BD81ED9,Police Vest 9,jacketbomber,Work,215,379,yes
+8996BA56,Police Vest 10,jacketbomber,Work,199,379,yes
+9E268724,Police Vest 12,jacketbomber,Story,275,379,yes
+A722A573,Police Vest 13,jacketbomber,Story,315,379,yes
+AFD8AA88,Andrea's Police Vest 1,jacketbomber,Street,315,379,yes
+B9845101,Gang Police Vest 2,jacketbomber,Street,315,379,yes
+C6C3585D,Police Vest 14,jacketbomber,Story,315,379,yes
+CBA8F54A,Gang Police Vest 3,jacketbomber,Street,275,379,yes
+ED65B1F8,Police Vest 15,jacketbomber,Story,275,379,yes
+F6B59A13,Andrea's Police Vest 2,jacketbomber,Story,315,379,yes
+115B0A2F,Tactical Vest,jacketbomber,Story,250,402,yes
+412236FA,Scuba Tactical Vest 2,jacketbomber,Casual,250,402,yes
+878CECD7,Scuba Tactical Vest 4,jacketbomber,Casual,250,402,no: same as 412236FA Scuba Tactical Vest 2
+AE2AA3EB,Scuba Tactical Vest 7,jacketbomber,Casual,250,402,yes
+71617918,SWAT Arm Guards 2,jacketbomber,Story,250,421,yes
+98A2B988,SWAT Arm Guards 3,jacketbomber,Story,250,421,yes
+8D087F6A,Lab Coat 3,jacketbomber,Story,215,434,yes
+ADE10283,Heather's Lab Coat 1,jacketbomber,Story,215,434,yes
+F62780C9,Heather's Lab Coat 2,jacketbomber,Story,215,434,yes
+04B35827,Andy's Bomber Jacket,jacketbomber,Story,115,466,no: same as 83D82C32 Lucia's Biker Jacket 4
+05040263,Bomber Jacket 2,jacketbomber,Story,115,466,yes
+0CE810DE,Sports Fan Bomber Jacket 1,jacketbomber,Casual,33,466,yes
+2C445D27,Sports Fan Bomber Jacket 2,jacketbomber,Casual,33,466,yes
+63DD7BE2,Bohemian Bomber Jacket,jacketbomber,Story,115,466,no: same as AE706B4A Bohemian Biker Jacket 2
+90EDF6AB,Andrea's Bomber Jacket,jacketbomber,Story,115,466,yes
+AEDCA700,Bomber Jacket 6,jacketbomber,Story,115,466,yes
+DE432000,Sports Fan Bomber Jacket 3,jacketbomber,Casual,58,466,yes
+243B4D43,Marina Life Vest 2,jacketbomber,Work,115,480,yes
+2EAD3C82,Police Life Vest 1,jacketbomber,Work,115,480,yes
+7C296BDE,Marina Life Vest 6,jacketbomber,Work,115,480,no: same as 243B4D43 Marina Life Vest 2
+E78973B1,Police Life Vest 3,jacketbomber,Work,115,480,yes
+1CD3B40F,Police Belt Gear 2,jacketbomber,Story,275,507,yes
+2069FB93,Police Belt Gear 3,jacketbomber,Story,275,507,yes
+698487CB,Police Belt Gear 4,jacketbomber,Story,275,507,no: same as 2069FB93 Police Belt Gear 3
+087FAA9F,Nicole's SWAT Vest 1,jacketbomber,Story,250,523,yes
+4336720C,SWAT Vest 5,jacketbomber,Story,250,523,yes
+888E416D,SWAT Vest 9,jacketbomber,Story,250,523,yes
+9B271DEA,SWAT Vest 11,jacketbomber,Story,250,523,yes
+A8EDB977,SWAT Vest 12,jacketbomber,Story,250,523,yes
+B0BA1D17,SWAT Vest 13,jacketbomber,Story,250,523,yes
+EA59D65E,SWAT Vest 16,jacketbomber,Story,250,523,yes
+F53FC43B,Andrea's SWAT Vest 4,jacketbomber,Story,250,523,no: same as F6B59A13 Andrea's Police Vest 2
+FCF85606,Nicole's SWAT Vest 2,jacketbomber,Story,250,523,yes
+10D0BD13,Gilet 1,jacketbomber,Casual,115,545,yes
+DC22912A,Gilet 5,jacketbomber,Casual,115,545,yes
+023AC7C9,Kingfishers Police Shoulder Holster 1,jacketbomber,Street,115,550,yes
+0DAF5E9B,Police Shoulder Holster 1,jacketbomber,Story,115,550,yes
+129CF343,Police Shoulder Holster 2,jacketbomber,Story,115,550,yes
+574A1C9F,Police Shoulder Holster 3,jacketbomber,Story,115,550,yes
+59652121,Kingfishers Police Shoulder Holster 2,jacketbomber,Story,115,550,yes
+63F70F58,Kingfishers Police Shoulder Holster 3,jacketbomber,Street,115,550,yes
+9067CDAE,Police Shoulder Holster 4,jacketbomber,Story,115,550,yes
+A4B48873,Police Shoulder Holster 5,jacketbomber,Story,115,550,yes
+D633EF26,Police Shoulder Holster 6,jacketbomber,Story,115,550,yes
+F091FD07,Police Shoulder Holster 7,jacketbomber,Story,115,550,yes
+1B3F8F56,Cycling Chest Guard 1,jacketbomber,Sport,199,562,yes
+232C5E80,Cycling Chest Guard 2,jacketbomber,Story,199,562,no: same as 3D0CD781 Cycling Chest Guard 3
+3C3BC8DF,Chest Guard 2,jacketbomber,Story,199,562,yes
+3D0CD781,Cycling Chest Guard 3,jacketbomber,Story,199,562,yes
+60399901,Chest Guard 3,jacketbomber,Story,199,562,yes
+84646817,Liz's Chest Guard,jacketbomber,Story,199,562,no: same as DF546B39 Liz's Body Armor 2
+42F8F0DE,Police Badge 9,jacketbomber,Work,35,576,yes
+6EFB7834,Ranger Police Badge,jacketbomber,Work,35,576,yes
+6F44947C,Police Badge 19,jacketbomber,Story,115,576,yes
+A3982608,Police Badge 27,jacketbomber,Work,35,576,yes
+B6954BFE,Police Badge 31,jacketbomber,Work,35,576,yes
+EAB03433,Police Badge 40,jacketbomber,Story,115,576,yes
+57083A58,Elbow Guards 2,jacketbomber,Story,250,609,yes
+FF8EE6DF,Elbow Guards 4,jacketbomber,Story,250,609,yes
+3C50C558,Name Tag 9,jacketbomber,Story,115,630,yes
+9A71AE60,Name Tag 20,jacketbomber,Story,115,630,yes
+CB24F0B8,Name Tag 27,jacketbomber,Story,115,630,yes
+E99AEAD9,Name Tag 32,jacketbomber,Story,115,630,yes
+9B54A670,Lucia's Bomber Jacket 1,jacketbomber,Casual,115,659,no: same as 9B59E8FB Gym Bomber Jacket 3
+E1ABD42D,Lucia's Bomber Jacket 2,jacketbomber,Casual,115,659,yes
+6FC24B0E,Zookeeper Biker Vest 1,jacketbomber,Work,250,663,yes
+978258CD,Zookeeper Biker Vest 2,jacketbomber,Work,250,663,yes
+A789C33D,Biker Vest 7,jacketbomber,Casual,250,663,yes
+ABB6080D,Biker Vest 8,jacketbomber,Casual,315,663,yes
+D9FC6499,Biker Vest 11,jacketbomber,Casual,250,663,yes
+F2328D4E,Biker Vest 12,jacketbomber,Work,250,663,yes
+F621EE1F,Fishing Biker Vest,jacketbomber,Casual,315,663,no: same as E5C4D235 Fishing Denim Jacket 3
+156CF7E4,Liz's Body Armor 1,jacketbomber,Story,275,681,yes
+47AC5D37,Gang Body Armor 1,jacketbomber,Story,275,681,yes
+6D7E4AB4,Gang Body Armor 3,jacketbomber,Street,275,681,yes
+A63B3C2D,Gang Body Armor 6,jacketbomber,Story,275,681,yes
+DF546B39,Liz's Body Armor 2,jacketbomber,Story,275,681,yes
+77916505,Police Badge 20,jacketbomber,Work,115,709,yes
+CA9FCB35,Police Badge 36,jacketbomber,Work,115,709,yes
+4D64DCD4,Officer Badge 4,jacketbomber,Story,275,716,yes
+F713CD63,Officer Badge 8,jacketbomber,Story,275,716,yes
+04276CAB,Water Sports Life Vest 1,jacketbomber,Swim,215,733,yes
+07DC8437,Water Sports Life Vest 2,jacketbomber,Swim,250,733,yes
+1C49729F,Water Sports Life Vest 5,jacketbomber,Swim,215,733,yes
+1F72DB17,Water Sports Life Vest 6,jacketbomber,Swim,215,733,yes
+22794F3E,Water Sports Life Vest 7,jacketbomber,Swim,215,733,yes
+23F75557,Water Sports Life Vest 8,jacketbomber,Swim,215,733,yes
+27AB2560,Water Sports Life Vest 10,jacketbomber,Swim,215,733,yes
+3C1035B6,Water Sports Life Vest 15,jacketbomber,Swim,215,733,no: same as F6E51695 Water Sports Life Vest 60
+455A96E7,Water Sports Life Vest 18,jacketbomber,Swim,250,733,yes
+494C936A,Water Sports Life Vest 20,jacketbomber,Swim,250,733,yes
+4CE1E062,Water Sports Life Vest 21,jacketbomber,Swim,215,733,yes
+57492638,Water Sports Life Vest 22,jacketbomber,Swim,215,733,yes
+5A104EFF,Water Sports Life Vest 23,jacketbomber,Swim,215,733,yes
+623E93F9,Water Sports Life Vest 24,jacketbomber,Swim,215,733,yes
+76A5EDB6,Water Sports Life Vest 30,jacketbomber,Swim,215,733,yes
+7A4EAA5F,Water Sports Life Vest 31,jacketbomber,Swim,215,733,yes
+7B39EBEE,Water Sports Life Vest 32,jacketbomber,Swim,215,733,yes
+8D6BE665,Water Sports Life Vest 36,jacketbomber,Swim,250,733,yes
+951A92F3,Water Sports Life Vest 39,jacketbomber,Story,215,733,yes
+B1CE007F,Water Sports Life Vest 42,jacketbomber,Swim,215,733,yes
+B3A5B59B,Water Sports Life Vest 43,jacketbomber,Swim,215,733,yes
+C27D66C0,Water Sports Life Vest 49,jacketbomber,Swim,215,733,yes
+C8CD3C69,Water Sports Life Vest 51,jacketbomber,Swim,215,733,yes
+CBD63AAA,Water Sports Life Vest 52,jacketbomber,Swim,215,733,yes
+D398A815,Water Sports Life Vest 53,jacketbomber,Swim,215,733,yes
+EA8BF754,Water Sports Life Vest 54,jacketbomber,Swim,250,733,yes
+ECF722AF,Water Sports Life Vest 55,jacketbomber,Swim,215,733,yes
+F18D7147,Water Sports Life Vest 57,jacketbomber,Swim,215,733,yes
+F25D854B,Water Sports Life Vest 58,jacketbomber,Swim,215,733,yes
+F35F3976,Water Sports Life Vest 59,jacketbomber,Swim,215,733,yes
+F6E51695,Water Sports Life Vest 60,jacketbomber,Swim,250,733,yes
+FA506F7E,Water Sports Life Vest 61,jacketbomber,Swim,215,733,yes
+FB0854F0,Water Sports Life Vest 62,jacketbomber,Swim,250,733,yes
+93544E80,Gun Strap 2,jacketbomber,Casual,58,739,yes
+B991AF9E,Gun Strap 3,jacketbomber,Casual,58,739,yes
+22ECBA29,Name Tag 5,jacketbomber,Casual,275,766,yes
+43544CFC,Police Name Tag 2,jacketbomber,Work,115,766,yes
+A3134C5F,Name Tag 22,jacketbomber,Story,275,766,yes
+DC814AF1,Name Tag 30,jacketbomber,Story,275,766,yes
+E9BF656D,Police Name Tag 4,jacketbomber,Story,275,766,yes
+43D18B75,Utility Leg Holster 1,jacketbomber,Story,115,776,no: same as A9333C2B Utility Leg Holster 3
+69A9840E,Utility Leg Holster 2,jacketbomber,Story,115,776,yes
+A9333C2B,Utility Leg Holster 3,jacketbomber,Story,115,776,yes
+25E4A500,Bandage 3,jacketbomber,Story,250,801,yes
+AEA07451,Bandage 8,jacketbomber,Story,250,801,yes
+13939910,Lori's Tactical Leg Holster,jacketbomber,Story,250,831,yes
+4EB6CE4D,Gang Tactical Leg Holster 2,jacketbomber,Street,250,831,yes
+6F3B6B69,Kingfishers Tactical Leg Holster,jacketbomber,Story,250,831,yes
+7E013FAF,Camila's Tactical Leg Holster 1,jacketbomber,Story,250,831,yes
+D41A4808,Camila's Tactical Leg Holster 2,jacketbomber,Story,250,831,yes
+A557781B,SWAT Gear 1,jacketbomber,Story,250,859,yes
+A6025386,SWAT Gear 2,jacketbomber,Story,250,859,yes
+0DB6F9ED,Hi-Vis Vest 1,jacketbomber,Story,115,890,yes
+30D77B04,Hi-Vis Vest 2,jacketbomber,Story,115,890,yes
+41242BBF,Andrea's Hi-Vis Vest 1,jacketbomber,Story,115,890,yes
+6CD6BC55,Hi-Vis Vest 3,jacketbomber,Story,115,890,no: same as 30D77B04 Hi-Vis Vest 2
+827963E3,Dock Hi-Vis Vest,jacketbomber,Story,199,890,yes
+A788022A,Andrea's Hi-Vis Vest 2,jacketbomber,Story,115,890,yes
+C35391D3,Hi-Vis Vest 4,jacketbomber,Story,115,890,yes
+DADF505D,Andrea's Hi-Vis Vest 3,jacketbomber,Story,199,890,no: same as A788022A Andrea's Hi-Vis Vest 2
+17088C72,Final Chapter Tool Belt 1,jacketbomber,Street,250,904,yes
+CE7EF71D,Final Chapter Tool Belt 2,jacketbomber,Street,250,904,yes
+F985BB3F,Final Chapter Tool Belt 3,jacketbomber,Street,250,904,yes
+B370CA62,Police Badge 29,jacketbomber,Story,250,915,yes
+B5CBFCC0,Police Badge 30,jacketbomber,Story,250,915,yes
+B85D5466,Police Badge 32,jacketbomber,Story,250,915,yes
+CFA5D55D,Police Badge 37,jacketbomber,Story,250,915,yes
+58C1C070,Police Badge 15,jacketbomber,Work,52,919,yes
+D8FCE7EF,Police Badge 39,jacketbomber,Work,52,919,yes
+38108D17,Gym Bomber Jacket 1,jacketbomber,Casual,115,932,yes
+739A53C0,Gym Bomber Jacket 2,jacketbomber,Casual,115,932,yes
+9B59E8FB,Gym Bomber Jacket 3,jacketbomber,Casual,115,932,yes
+35B4AFF7,Police Badge 7,jacketbomber,Work,33,936,yes
+48FE568A,Police Badge 10,jacketbomber,Story,115,936,yes
+7D483083,Police Badge 22,jacketbomber,Story,115,936,yes
+7EF34273,Police Badge 23,jacketbomber,Work,33,936,yes
+AAD61A44,Police Badge 28,jacketbomber,Work,33,936,yes
+19A2C1C4,Ali's Bomber Jacket 1,jacketbomber,Story,250,948,yes
+5611CA26,Ali's Bomber Jacket 2,jacketbomber,Story,250,948,yes
+8A1A03FB,Ali's Bomber Jacket 3,jacketbomber,Story,250,948,no: same as 19A2C1C4 Ali's Bomber Jacket 1
+123A09C1,Shop Cardigan 1,jacketcardigan,Work,29,393,yes
+128B949A,Bank Cardigan 1,jacketcardigan,Work,29,393,yes
+18CACAB1,Bank Cardigan 2,jacketcardigan,Work,29,393,yes
+280A918B,Shop Cardigan 2,jacketcardigan,Work,29,393,yes
+281FA730,Shop Cardigan 3,jacketcardigan,Work,29,393,yes
+2B41A80A,Stefanie's Cardigan,jacketcardigan,Story,155,393,yes
+2D6D3724,Cardigan 2,jacketcardigan,Story,155,393,yes
+3471984F,Bank Cardigan 3,jacketcardigan,Work,29,393,yes
+4A9147B3,Bohemian Cardigan 1,jacketcardigan,Story,155,393,yes
+58C8E5C4,Lorena's Cardigan,jacketcardigan,Story,155,393,yes
+60CE8508,Bank Cardigan 4,jacketcardigan,Work,29,393,yes
+6B920237,Office Cardigan 1,jacketcardigan,Work,29,393,yes
+6BDCCAE6,Cardigan 3,jacketcardigan,Work,155,393,yes
+7357865E,Bank Cardigan 5,jacketcardigan,Work,29,393,yes
+7521491C,Office Cardigan 2,jacketcardigan,Work,29,393,yes
+76074651,Bohemian Cardigan 2,jacketcardigan,Story,155,393,no: same as 4A9147B3 Bohemian Cardigan 1
+A28E4658,Shop Cardigan 4,jacketcardigan,Work,29,393,yes
+A7EFFBF9,Bank Cardigan 6,jacketcardigan,Work,29,393,yes
+B0715412,Cardigan 4,jacketcardigan,Work,155,393,no: same as 6BDCCAE6 Cardigan 3
+B15A3E88,Bank Cardigan 7,jacketcardigan,Work,29,393,yes
+BE24C8E1,Cardigan 5,jacketcardigan,Work,155,393,yes
+BF27F17F,Cardigan 6,jacketcardigan,Work,155,393,no: same as 6BDCCAE6 Cardigan 3
+DE83F7DB,Julia's Cardigan,jacketcardigan,Work,29,393,yes
+E5ABAA7B,Shop Cardigan 5,jacketcardigan,Work,29,393,yes
+E5CBD940,Petra's Cardigan,jacketcardigan,Story,155,393,yes
+E94D9F53,Boutique Cardigan,jacketcardigan,Work,29,393,"no: same as an item of the game, or draws nothing by itself"
+E9CA4ADC,Bank Cardigan 8,jacketcardigan,Work,29,393,yes
+058BC7A1,Linda's Cardigan 1,jacketcardigan,Story,29,446,yes
+211454AD,Cardigan 1,jacketcardigan,Casual,29,446,yes
+7ECB7CDF,Linda's Cardigan 2,jacketcardigan,Story,29,446,yes
+D2140A36,Cardigan 7,jacketcardigan,Casual,29,446,yes
+E7994769,Cardigan 8,jacketcardigan,Story,29,446,yes
+041DA583,Robe 1,jacketcardigan,Casual,155,795,yes
+0C95DD33,Tourist Robe 1,jacketcardigan,Casual,155,795,yes
+2118ADA0,Robe 2,jacketcardigan,Story,29,795,yes
+27F69D3E,Robe 3,jacketcardigan,Swim,155,795,yes
+2A4EF755,Street Robe 1,jacketcardigan,Casual,29,795,yes
+2B9A1257,Tourist Robe 2,jacketcardigan,Casual,155,795,yes
+3B0332BE,Tourist Robe 3,jacketcardigan,Casual,155,795,yes
+490ECD58,Camila's Robe 1,jacketcardigan,Story,155,795,yes
+604DA56A,Country Club Robe 1,jacketcardigan,Casual,29,795,yes
+62D3DE76,Camila's Robe 2,jacketcardigan,Story,29,795,yes
+646FD10F,Tourist Robe 4,jacketcardigan,Casual,155,795,yes
+6AC5AFCE,Tourist Robe 5,jacketcardigan,Casual,155,795,no: same as 2B9A1257 Tourist Robe 2
+703A3BEA,Street Robe 2,jacketcardigan,Casual,29,795,yes
+70BD5A4B,Tourist Robe 6,jacketcardigan,Story,155,795,yes
+730993A6,Tourist Robe 7,jacketcardigan,Casual,155,795,yes
+79881F2A,Robe 5,jacketcardigan,Story,155,795,yes
+7B6085F4,Robe 6,jacketcardigan,Story,29,795,yes
+912C30E9,Tourist Robe 8,jacketcardigan,Casual,29,795,yes
+970AFF11,Tourist Robe 9,jacketcardigan,Casual,155,795,yes
+9DDCA30B,Country Club Robe 2,jacketcardigan,Casual,155,795,yes
+B577082F,Robe 8,jacketcardigan,Casual,155,795,yes
+B6BFE685,Farmhand Robe,jacketcardigan,Story,155,795,yes
+B79C82F1,Robe 9,jacketcardigan,Casual,155,795,yes
+B84B5080,Tourist Robe 10,jacketcardigan,Casual,155,795,yes
+B9552A35,Tourist Robe 11,jacketcardigan,Casual,155,795,yes
+C1F07E43,Tourist Robe 12,jacketcardigan,Casual,155,795,yes
+C569F606,Robe 10,jacketcardigan,Story,29,795,yes
+D1E9C114,Robe 11,jacketcardigan,Casual,155,795,yes
+E746D611,Country Club Robe 3,jacketcardigan,Casual,155,795,yes
+ED02CD40,Tourist Robe 15,jacketcardigan,Casual,155,795,yes
+FF421C2A,Street Robe 3,jacketcardigan,Casual,155,795,yes
+58427791,Cellerica Cardigan 1,jacketcardigan,Story,29,946,yes
+80361985,Cellerica Cardigan 2,jacketcardigan,Casual,29,946,yes
+EB2DB0A8,Cellerica Cardigan 3,jacketcardigan,Story,29,946,no: same as 58427791 Cellerica Cardigan 1
+3D0F2863,Lucia's Denim Jacket 1,jacketdenim,Casual,44,86,yes
+548DE38C,Lucia's Denim Jacket 2,jacketdenim,Story,35,86,yes
+6FEB78E5,Lucia's Denim Jacket 4,jacketdenim,Story,44,86,yes
+CA08DE87,Lucia's Denim Jacket 6,jacketdenim,Street,35,86,no: same as 621A6B12 Final Chapter Denim Jacket 3
+D70D602C,Lucia's Denim Jacket 7,jacketdenim,Story,41,86,yes
+DC2E88D8,Lucia's Denim Jacket 8,jacketdenim,Story,41,86,yes
+65F45876,Lucia's Denim Jacket 3,jacketdenim,Story,159,88,no: same as B9607CF2 Lucia's Denim Jacket 5
+B9607CF2,Lucia's Denim Jacket 5,jacketdenim,Story,159,88,yes
+E1A32478,Lucia's Denim Jacket 9,jacketdenim,Story,159,88,"no: same as an item of the game, or draws nothing by itself"
+024DF6E8,Final Chapter Denim Jacket 1,jacketdenim,Street,46,371,yes
+25164E04,Final Chapter Denim Jacket 2,jacketdenim,Work,78,371,yes
+60836016,Hunting Denim Jacket 1,jacketdenim,Casual,35,371,yes
+6E7714E3,Hunting Denim Jacket 2,jacketdenim,Casual,58,371,yes
+6E9143CF,Pilot Denim Jacket 1,jacketdenim,Casual,47,371,yes
+7205256F,Final Chapter Denim Jacket 5,jacketdenim,Street,44,371,yes
+73B4186E,Fishing Denim Jacket 1,jacketdenim,Casual,445,371,yes
+796E23E2,Final Chapter Denim Jacket 6,jacketdenim,Street,49,371,yes
+7DDCB663,Final Chapter Denim Jacket 7,jacketdenim,Story,35,371,yes
+8063C22C,Final Chapter Denim Jacket 8,jacketdenim,Street,50,371,yes
+83CB6E43,Final Chapter Denim Jacket 9,jacketdenim,Street,71,371,yes
+99A55259,Denim Jacket 15,jacketdenim,Story,51,371,yes
+B2CB55D6,Final Chapter Denim Jacket 11,jacketdenim,Street,41,371,yes
+CC27D2F8,Fishing Denim Jacket 2,jacketdenim,Casual,445,371,yes
+E5C4D235,Fishing Denim Jacket 3,jacketdenim,Casual,35,371,yes
+E69B2F29,Denim Jacket 22,jacketdenim,Casual,80,371,yes
+EFFF524B,Hunting Denim Jacket 3,jacketdenim,Casual,45,371,yes
+F44B03E4,Pilot Denim Jacket 2,jacketdenim,Casual,47,371,yes
+FCF41302,Hunting Denim Jacket 4,jacketdenim,Casual,33,371,yes
+1E096CE4,Denim Jacket 4,jacketdenim,Story,150,478,yes
+26911E0C,Guardia Denim Jacket 1,jacketdenim,Street,120,478,yes
+2C6C463E,Denim Jacket 5,jacketdenim,Street,150,478,yes
+621A6B12,Final Chapter Denim Jacket 3,jacketdenim,Street,129,478,yes
+6CEA66BA,Final Chapter Denim Jacket 4,jacketdenim,Street,150,478,yes
+6D810234,Denim Jacket 11,jacketdenim,Street,150,478,yes
+9147ACF7,Guardia Denim Jacket 2,jacketdenim,Street,120,478,yes
+934AD112,Final Chapter Denim Jacket 10,jacketdenim,Street,129,478,yes
+A7A47940,Denim Jacket 17,jacketdenim,Story,129,478,yes
+D822B819,Denim Jacket 21,jacketdenim,Casual,35,753,no: same as 10D0BD13 Gilet 1
+0D99D88E,Casual Denim Jacket 1,jacketdenim,Casual,115,969,yes
+2BF86027,Streetwear Denim Jacket 1,jacketdenim,Casual,99,969,yes
+30CE9641,Denim Jacket 6,jacketdenim,Casual,115,969,yes
+3EA70898,Tourist Denim Jacket,jacketdenim,Casual,110,969,yes
+42A3C386,Casual Denim Jacket 2,jacketdenim,Casual,99,969,yes
+710BB3C6,Polilla Negra Denim Jacket 3,jacketdenim,Street,99,969,yes
+822C1E86,Casual Denim Jacket 3,jacketdenim,Casual,110,969,yes
+B283ECDC,Casual Denim Jacket 6,jacketdenim,Casual,445,969,no: same as D0E53FB9 Casual Denim Jacket 7
+CF52D28E,Streetwear Denim Jacket 2,jacketdenim,Story,99,969,yes
+D0E53FB9,Casual Denim Jacket 7,jacketdenim,Casual,445,969,yes
+E532056C,Casual Denim Jacket 8,jacketdenim,Casual,99,969,yes
+2B763314,Street Fur Jacket 1,jacketfur,Story,810,498,yes
+81630ABE,Fur Jacket,jacketfur,Story,810,498,yes
+D70F19E8,Street Fur Jacket 2,jacketfur,Story,810,498,yes
+74316FD9,Roxy's Fur Jacket 1,jacketfur,Story,810,747,yes
+79E61254,Roxy's Fur Jacket 2,jacketfur,Story,495,747,no: same as 2B763314 Street Fur Jacket 1
+8319F09B,Roxy's Fur Jacket 3,jacketfur,Story,495,747,yes
+D4DF89BC,Roxy's Fur Jacket 4,jacketfur,Story,495,747,yes
+F4272466,Roxy's Fur Jacket 5,jacketfur,Story,495,747,yes
+8A96D500,Polilla Negra Racer Jacket 1,jacketracer,Work,106,351,no: same as EE9C7A2E Polilla Negra Racer Jacket 3
+E4BD0F66,Polilla Negra Racer Jacket 2,jacketracer,Work,129,351,yes
+EE9C7A2E,Polilla Negra Racer Jacket 3,jacketracer,Work,129,351,yes
+06D14B15,Gym Fanny Pack 1,jackettrack,Casual,82,74,yes
+0769974B,Hiking Fanny Pack 1,jackettrack,Casual,130,74,yes
+1DAAB031,Tourist Fanny Pack 7,jackettrack,Casual,130,74,yes
+2B571C01,Motocross Fanny Pack,jackettrack,Casual,130,74,yes
+818B88A5,Gym Fanny Pack 4,jackettrack,Casual,130,74,yes
+94B0F9CF,Tourist Fanny Pack 26,jackettrack,Casual,130,74,yes
+B3722A58,Hiking Fanny Pack 2,jackettrack,Casual,130,74,yes
+BF781927,Tourist Fanny Pack 37,jackettrack,Casual,130,74,yes
+C4BF4D19,Tourist Fanny Pack 40,jackettrack,Casual,130,74,yes
+CC18A7C8,Tourist Fanny Pack 43,jackettrack,Casual,130,74,yes
+D50249FD,Hiking Fanny Pack 3,jackettrack,Casual,130,74,yes
+D83FFCB6,Tourist Fanny Pack 44,jackettrack,Casual,130,74,yes
+EFEFE0CD,Tourist Fanny Pack 47,jackettrack,Casual,82,74,yes
+1F0413A1,Scuba Tank Backpack 1,jackettrack,Casual,155,90,yes
+2D717649,Scuba Tank Backpack 3,jackettrack,Casual,155,90,yes
+54E36B26,Scuba Tank Backpack 7,jackettrack,Casual,155,90,yes
+99DE687D,Scuba Tank Backpack 9,jackettrack,Casual,155,90,yes
+A31DF94A,Scuba Tank Backpack 10,jackettrack,Casual,155,90,yes
+BE75DF73,Scuba Tank Backpack 11,jackettrack,Casual,155,90,yes
+37FD88B7,Tote Bag 3,jackettrack,Casual,82,134,yes
+6FF3ABFA,Tote Bag 5,jackettrack,Casual,82,134,yes
+7937559A,Tote Bag 6,jackettrack,Casual,82,134,yes
+87E4F2F5,Tote Bag 7,jackettrack,Casual,82,134,yes
+59B2663D,Lucia's Track Jacket 1,jackettrack,Casual,155,195,no: same as DF86E193 Lucia's Track Jacket 2
+DF86E193,Lucia's Track Jacket 2,jackettrack,Casual,155,195,yes
+0070D05E,Tourist Track Jacket 1,jackettrack,Casual,159,343,yes
+0D848319,Tourist Track Jacket 2,jackettrack,Casual,82,343,yes
+16CAC1AB,Tourist Track Jacket 3,jackettrack,Casual,155,343,yes
+27363283,Hippie Track Jacket 1,jackettrack,Casual,59,343,yes
+28AE1364,Tourist Track Jacket 4,jackettrack,Casual,155,343,yes
+30DCC0CA,Track Jacket 4,jackettrack,Casual,65,343,yes
+37BBC999,Tourist Track Jacket 5,jackettrack,Casual,65,343,yes
+3960951F,Rich Track Jacket 1,jackettrack,Casual,82,343,yes
+4D1B6F8C,Tourist Track Jacket 6,jackettrack,Casual,130,343,yes
+4D72E75F,Fishing Track Jacket 1,jackettrack,Casual,82,343,yes
+59A32E4B,Fishing Track Jacket 2,jackettrack,Casual,65,343,yes
+5D119466,Track Jacket 7,jackettrack,Casual,65,343,no: same as 058BC7A1 Linda's Cardigan 1
+65367477,Tourist Track Jacket 7,jackettrack,Casual,82,343,yes
+80BBEBD6,Tourist Track Jacket 8,jackettrack,Casual,159,343,yes
+8366571A,Fishing Track Jacket 3,jackettrack,Casual,82,343,yes
+86586735,Tourist Track Jacket 9,jackettrack,Casual,130,343,yes
+904E4507,Mia's Track Jacket,jackettrack,Story,65,343,yes
+922EDA86,Casual Track Jacket,jackettrack,Casual,65,343,yes
+98861908,Tourist Track Jacket 10,jackettrack,Story,65,343,yes
+9B65B879,Tourist Track Jacket 11,jackettrack,Casual,130,343,yes
+A8D3EAAE,Hippie Track Jacket 2,jackettrack,Casual,59,343,yes
+B731B197,Rich Track Jacket 2,jackettrack,Casual,82,343,yes
+BAD828CB,Tourist Track Jacket 12,jackettrack,Casual,65,343,yes
+C115A7D1,Tourist Track Jacket 13,jackettrack,Casual,155,343,yes
+C6B780D0,Tourist Track Jacket 14,jackettrack,Going Out,155,343,yes
+C8E1CCA8,Tourist Track Jacket 15,jackettrack,Casual,82,343,yes
+CA404F72,Tourist Track Jacket 16,jackettrack,Casual,82,343,yes
+EA38A117,Tourist Track Jacket 17,jackettrack,Casual,82,343,yes
+F3F5BA96,Tourist Track Jacket 18,jackettrack,Casual,130,343,yes
+FB427ECE,Tourist Track Jacket 19,jackettrack,Casual,155,343,yes
+FFBD0F96,Tourist Track Jacket 20,jackettrack,Casual,65,343,yes
+0024DB10,Backpack 1,jackettrack,Casual,59,499,yes
+3B2C7C94,Backpack 5,jackettrack,Casual,65,499,yes
+3F78821B,Backpack 6,jackettrack,Casual,59,499,yes
+4D577EC8,Backpack 9,jackettrack,Casual,65,499,yes
+74CB5FD7,Backpack 19,jackettrack,Casual,59,499,yes
+123E172C,Biker Track Jacket 2,jackettrack,Casual,82,570,yes
+15EDD6D1,Cellerica Track Jacket 1,jackettrack,Casual,59,570,no: same as 7A57EDEC Cellerica Track Jacket 4
+19D374B1,Biker Track Jacket 3,jackettrack,Casual,59,570,yes
+1A84AB75,Cellerica Track Jacket 2,jackettrack,Casual,59,570,yes
+1D030DB8,Track Jacket 3,jackettrack,Casual,59,570,yes
+2748D091,Cycling Track Jacket 2,jackettrack,Sport,82,570,yes
+2FA16B45,Cellerica Track Jacket 3,jackettrack,Casual,82,570,yes
+4F77E0E5,Cycling Track Jacket 3,jackettrack,Sport,82,570,yes
+5E3D29D4,Biker Track Jacket 5,jackettrack,Casual,65,570,yes
+7A57EDEC,Cellerica Track Jacket 4,jackettrack,Casual,59,570,yes
+98447795,Cycling Track Jacket 5,jackettrack,Sport,82,570,yes
+B8865000,Cellerica Track Jacket 5,jackettrack,Casual,59,570,yes
+0A025E07,Canvas Bag 2,jackettrack,Casual,84,582,yes
+1718F834,Canvas Bag 4,jackettrack,Casual,82,582,yes
+1DC4058E,Canvas Bag 5,jackettrack,Casual,84,582,yes
+2F6A2A8E,Canvas Bag 8,jackettrack,Casual,82,582,yes
+38C6B1C7,Canvas Bag 11,jackettrack,Casual,84,582,yes
+3A04C5D7,Canvas Bag 12,jackettrack,Casual,82,582,yes
+3C9B44F0,Canvas Bag 14,jackettrack,Casual,82,582,yes
+61B38D68,Canvas Bag 18,jackettrack,Casual,82,582,no: same as 2F6A2A8E Canvas Bag 8
+67EF1B63,Canvas Bag 19,jackettrack,Casual,82,582,yes
+692E1E15,Canvas Bag 21,jackettrack,Casual,82,582,yes
+6F0A2815,Canvas Bag 23,jackettrack,Casual,82,582,yes
+7788B94A,Canvas Bag 24,jackettrack,Casual,84,582,yes
+7FC0BFBA,Canvas Bag 27,jackettrack,Casual,82,582,yes
+85AAD70E,Canvas Bag 28,jackettrack,Casual,82,582,yes
+9000E03A,Canvas Bag 30,jackettrack,Casual,82,582,yes
+94D57563,Canvas Bag 31,jackettrack,Casual,84,582,yes
+9869FC58,Canvas Bag 32,jackettrack,Casual,82,582,yes
+9C5882B5,Canvas Bag 34,jackettrack,Casual,82,582,yes
+A2BB857F,Canvas Bag 37,jackettrack,Casual,82,582,yes
+ABF224D4,Canvas Bag 40,jackettrack,Casual,84,582,yes
+B01B8E71,Canvas Bag 42,jackettrack,Casual,82,582,yes
+B432A86D,Canvas Bag 44,jackettrack,Casual,84,582,yes
+BCB4C4F1,Canvas Bag 47,jackettrack,Casual,82,582,yes
+C0214A46,Canvas Bag 48,jackettrack,Casual,84,582,yes
+C4EC49E0,Canvas Bag 49,jackettrack,Casual,82,582,no: same as 3C9B44F0 Canvas Bag 14
+CA63604E,Canvas Bag 50,jackettrack,Casual,82,582,yes
+CBEB61DA,Canvas Bag 52,jackettrack,Casual,82,582,yes
+D6B3ED6F,Canvas Bag 54,jackettrack,Casual,82,582,no: same as BCB4C4F1 Canvas Bag 47
+E6CE97A0,Canvas Bag 58,jackettrack,Casual,82,582,yes
+E7CA9B1C,Canvas Bag 59,jackettrack,Casual,82,582,no: same as BCB4C4F1 Canvas Bag 47
+EB811709,Canvas Bag 60,jackettrack,Casual,82,582,yes
+FD3E3A83,Canvas Bag 65,jackettrack,Casual,82,582,yes
+3574D95E,Backpack 3,jackettrack,Casual,82,621,yes
+3577D960,Backpack 4,jackettrack,Casual,82,621,yes
+47977D9F,Backpack 7,jackettrack,Casual,82,621,yes
+47AC7DCD,Backpack 8,jackettrack,Casual,82,621,yes
+50FE9075,Backpack 10,jackettrack,Casual,82,621,yes
+634134FA,Backpack 13,jackettrack,Casual,82,621,yes
+6B58C409,Backpack 16,jackettrack,Casual,82,621,yes
+6E684B48,Backpack 17,jackettrack,Casual,82,621,yes
+7BFEFC6D,Scuba Backpack 1,jackettrack,Casual,82,621,yes
+80A5EFC3,Backpack 20,jackettrack,Casual,82,621,yes
+93051361,Backpack 26,jackettrack,Casual,82,621,yes
+98ED9F36,Backpack 28,jackettrack,Casual,82,621,yes
+C08032AF,Backpack 34,jackettrack,Casual,82,621,yes
+C1543F83,Backpack 35,jackettrack,Casual,82,621,yes
+C323F3A2,Backpack 36,jackettrack,Casual,82,621,yes
+C4BEF6D4,Backpack 37,jackettrack,Casual,82,621,yes
+C8E21801,Backpack 38,jackettrack,Casual,82,621,yes
+CE1C898F,Backpack 40,jackettrack,Casual,82,621,yes
+FFF96E64,Backpack 45,jackettrack,Casual,82,621,yes
+0115138B,Biker Track Jacket 1,jackettrack,Casual,155,624,yes
+22575492,Biker Track Jacket 4,jackettrack,Casual,155,624,yes
+240D9E82,Streetwear Track Jacket 3,jackettrack,Casual,190,624,yes
+440C7CD5,Track Jacket 5,jackettrack,Story,240,624,yes
+44F66AD2,Streetwear Track Jacket 4,jackettrack,Casual,240,624,yes
+89C3AFC8,Biker Track Jacket 6,jackettrack,Casual,155,624,yes
+9ABE8F66,Biker Track Jacket 7,jackettrack,Casual,155,624,yes
+9BF9244D,Biker Track Jacket 8,jackettrack,Casual,155,624,yes
+A662D5B2,Ammu-Nation Track Jacket 1,jackettrack,Work,155,624,yes
+B4068DA2,Track Jacket 8,jackettrack,Story,155,624,yes
+C07269C8,Streetwear Track Jacket 5,jackettrack,Casual,155,624,yes
+C61AD022,Streetwear Track Jacket 7,jackettrack,Casual,190,624,yes
+C63178BD,Track Jacket 12,jackettrack,Casual,155,624,yes
+CA30290B,Biker Track Jacket 9,jackettrack,Casual,155,624,yes
+E258322F,Biker Track Jacket 10,jackettrack,Casual,155,624,no: same as CA30290B Biker Track Jacket 9
+F6890A3C,Track Jacket 13,jackettrack,Story,155,624,yes
+FF1F884C,Ammu-Nation Track Jacket 2,jackettrack,Work,155,624,yes
+0AAB2ED1,Plate Belt Buckle 1,jackettrack,Work,82,857,no: same as 50531CAC Plate Belt Buckle 3
+21AF9D53,Plate Belt Buckle 2,jackettrack,Work,82,857,yes
+50531CAC,Plate Belt Buckle 3,jackettrack,Work,82,857,yes
+0934FEC2,Casual Fanny Pack 1,jackettrack,Story,82,869,yes
+2BC75848,Casual Fanny Pack 2,jackettrack,Casual,82,869,yes
+423BCC6C,Tourist Fanny Pack 10,jackettrack,Casual,82,869,yes
+4488FFA2,Tourist Fanny Pack 11,jackettrack,Casual,82,869,yes
+4C1D4626,Fanny Pack 4,jackettrack,Casual,82,869,yes
+6F1F9FDD,Tourist Fanny Pack 20,jackettrack,Casual,82,869,yes
+860EBCEC,Tourist Fanny Pack 25,jackettrack,Casual,159,869,yes
+A43CEADA,Cash City Fanny Pack,jackettrack,Street,82,869,yes
+A52E2212,Casual Fanny Pack 5,jackettrack,Casual,82,869,yes
+A9A3612C,Tourist Fanny Pack 33,jackettrack,Casual,159,869,yes
+B4B62931,Fanny Pack 8,jackettrack,Story,82,869,yes
+BFC8679D,Tourist Fanny Pack 38,jackettrack,Casual,82,869,yes
+C532F149,Fanny Pack 10,jackettrack,Story,82,869,yes
+D6A0BAE9,Casual Fanny Pack 6,jackettrack,Casual,82,869,yes
+EF5FE514,Casual Fanny Pack 7,jackettrack,Casual,82,869,yes
+F51ADD9F,Casual Fanny Pack 8,jackettrack,Casual,82,869,yes
+1CB4EF9C,Sling Backpack 1,jackettrack,Casual,59,880,yes
+A12B21D8,Sling Backpack 2,jackettrack,Casual,59,880,yes
+1016B4FF,Firefighter Suspenders 1,jackettrack,Work,59,913,yes
+9489281F,Firefighter Suspenders 2,jackettrack,Work,59,913,yes
+1318099F,Tourist Fanny Pack 4,jackettrack,Casual,82,966,yes
+1B069848,Tourist Fanny Pack 6,jackettrack,Casual,82,966,yes
+46B20EE1,Casual Fanny Pack 3,jackettrack,Casual,82,966,yes
+5011112B,Tourist Fanny Pack 16,jackettrack,Casual,82,966,yes
+533CA1D4,Casual Fanny Pack 4,jackettrack,Casual,82,966,yes
+60D0C836,Gym Fanny Pack 2,jackettrack,Casual,190,966,yes
+6CB787F1,Tourist Fanny Pack 19,jackettrack,Casual,82,966,yes
+6F6D8315,Tourist Fanny Pack 21,jackettrack,Casual,82,966,yes
+724C33D6,Tourist Fanny Pack 23,jackettrack,Casual,82,966,yes
+74307DDD,Gym Fanny Pack 3,jackettrack,Casual,82,966,yes
+77936551,Tourist Fanny Pack 24,jackettrack,Casual,82,966,yes
+994EC140,Tourist Fanny Pack 27,jackettrack,Casual,82,966,yes
+99C73556,Tourist Fanny Pack 28,jackettrack,Casual,82,966,yes
+9CFCB00E,Tourist Fanny Pack 29,jackettrack,Casual,159,966,yes
+A73A2055,Tourist Fanny Pack 30,jackettrack,Casual,82,966,yes
+A810AF53,Tourist Fanny Pack 31,jackettrack,Casual,82,966,yes
+ACB84E77,Tourist Fanny Pack 34,jackettrack,Casual,82,966,yes
+B98E0B78,Tourist Fanny Pack 36,jackettrack,Casual,82,966,yes
+C0BB8BE8,Tourist Fanny Pack 39,jackettrack,Casual,82,966,no: same as 5011112B Tourist Fanny Pack 16
+D55A8AD6,Streetwear Fanny Pack,jackettrack,Casual,190,966,yes
+F50EE0E8,Tourist Fanny Pack 48,jackettrack,Casual,82,966,yes

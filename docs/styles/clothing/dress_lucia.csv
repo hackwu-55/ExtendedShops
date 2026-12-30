@@ -1,0 +1,514 @@
+kit,name in the store,type,look,price,model,in the stores
+38A6B07A,Emelda's Uniform Dress 1,dresscocktail,Story,585,156,yes
+493BC59E,Emelda's Uniform Dress 2,dresscocktail,Story,585,156,no: same as E5B26DEE Emelda's Uniform Dress 3
+E5B26DEE,Emelda's Uniform Dress 3,dresscocktail,Story,585,156,yes
+2313B8B5,Tourist Wrap Dress 5,dresscocktail,Casual,585,165,yes
+24AF2114,Country Club Wrap Dress 2,dresscocktail,Casual,585,165,yes
+446A9FE2,Tourist Wrap Dress 13,dresscocktail,Casual,585,165,yes
+65C93BBB,Country Club Wrap Dress 4,dresscocktail,Casual,585,165,yes
+6E42B7C8,Country Club Wrap Dress 5,dresscocktail,Casual,585,165,yes
+81916E69,Country Club Wrap Dress 7,dresscocktail,Casual,585,165,no: same as 6E42B7C8 Country Club Wrap Dress 5
+8FB42A56,Country Club Wrap Dress 8,dresscocktail,Casual,585,165,yes
+B219F4BF,Tourist Wrap Dress 26,dresscocktail,Casual,585,165,yes
+B616E0A3,Tourist Wrap Dress 27,dresscocktail,Casual,585,165,yes
+BBB1AD98,Country Club Wrap Dress 11,dresscocktail,Casual,585,165,yes
+CC43C561,Tourist Wrap Dress 28,dresscocktail,Casual,585,165,yes
+E1F34ED3,Tourist Wrap Dress 30,dresscocktail,Casual,585,165,yes
+F4766830,Tourist Wrap Dress 32,dresscocktail,Casual,585,165,yes
+FC275505,Country Club Wrap Dress 13,dresscocktail,Casual,585,165,yes
+3636844B,Tourist Wrap Dress 9,dresscocktail,Casual,315,171,yes
+8C8C82BE,Country Wrap Dress 1,dresscocktail,Casual,315,171,yes
+8DE166D3,Tourist Wrap Dress 19,dresscocktail,Casual,315,171,yes
+9CEDE65D,Country Wrap Dress 2,dresscocktail,Casual,315,171,yes
+A1F8F1CB,Tourist Wrap Dress 25,dresscocktail,Casual,315,171,yes
+BA72AAA4,Country Wrap Dress 3,dresscocktail,Casual,315,171,yes
+DA34C21C,Tourist Wrap Dress 29,dresscocktail,Casual,315,171,yes
+01550372,Cocktail Dress 1,dresscocktail,Casual,315,180,yes
+14DF89B3,Cocktail Dress 3,dresscocktail,Casual,315,180,yes
+1BDEA9BF,Cocktail Dress 5,dresscocktail,Casual,315,180,yes
+2A41951C,Hip-Hop Cocktail Dress 1,dresscocktail,Casual,315,180,yes
+59E8C019,Cocktail Dress 8,dresscocktail,Casual,315,180,yes
+5AC053BA,Hip-Hop Cocktail Dress 2,dresscocktail,Story,315,180,yes
+5B36BABD,Cocktail Dress 9,dresscocktail,Casual,315,180,yes
+9F5CB215,Cocktail Dress 12,dresscocktail,Casual,315,180,yes
+F70BEE88,Hip-Hop Cocktail Dress 3,dresscocktail,Casual,315,180,yes
+3FE6FCE8,Street Nightgown 1,dresscocktail,Story,585,215,no: same as 8C6D2AAF Street Nightgown 2
+8C6D2AAF,Street Nightgown 2,dresscocktail,Story,585,215,yes
+D37144EB,Street Nightgown 3,dresscocktail,Story,585,215,yes
+09C6006F,Mia's Cocktail Dress 1,dresscocktail,Story,585,253,yes
+1F0A2BFF,Hannah's Cocktail Dress 1,dresscocktail,Story,585,253,yes
+4B81BC8C,Hannah's Cocktail Dress 2,dresscocktail,Work,585,253,yes
+5F99AC31,Mia's Cocktail Dress 2,dresscocktail,Story,585,253,yes
+6D28272F,Hannah's Cocktail Dress 3,dresscocktail,Story,585,253,no: same as 1F0A2BFF Hannah's Cocktail Dress 1
+7C138486,Bank Cocktail Dress 2,dresscocktail,Work,315,253,yes
+87D6327A,Restaurant Cocktail Dress,dresscocktail,Work,315,253,yes
+B2D227DD,Cocktail Dress 14,dresscocktail,Story,585,253,yes
+D5A90808,Bank Cocktail Dress 3,dresscocktail,Work,585,253,yes
+FE0FF6BD,Cocktail Dress 20,dresscocktail,Story,585,253,yes
+0C0BC42D,Country Club Cocktail Dress 1,dresscocktail,Casual,585,280,yes
+1BBF8825,Country Club Cocktail Dress 2,dresscocktail,Casual,585,280,yes
+2503067C,Office Cocktail Dress 1,dresscocktail,Work,315,280,yes
+276B9BB7,Country Club Cocktail Dress 3,dresscocktail,Casual,315,280,no: same as 286676FB Country Club Cocktail Dress 4
+286676FB,Country Club Cocktail Dress 4,dresscocktail,Story,315,280,yes
+3E12F7CA,Country Club Cocktail Dress 5,dresscocktail,Casual,315,280,yes
+46A4234F,Country Club Cocktail Dress 6,dresscocktail,Casual,585,280,yes
+572BEE92,Country Club Cocktail Dress 7,dresscocktail,Casual,585,280,yes
+64AD8F28,Tourist Cocktail Dress 1,dresscocktail,Casual,315,280,yes
+7BEE59C1,Hannah's Cocktail Dress 4,dresscocktail,Work,315,280,yes
+7DAE0427,Office Cocktail Dress 4,dresscocktail,Work,315,280,yes
+B132F1F2,Tourist Cocktail Dress 2,dresscocktail,Casual,315,280,yes
+CEDA4920,Museum Cocktail Dress 2,dresscocktail,Work,315,280,yes
+DAD910E7,Country Club Cocktail Dress 8,dresscocktail,Casual,315,280,yes
+F3E461E8,Country Club Cocktail Dress 9,dresscocktail,Casual,315,280,yes
+132201C4,Blouson Dress 1,dresscocktail,Story,585,344,yes
+24F3A567,Blouson Dress 2,dresscocktail,Story,585,344,yes
+26E51F8F,Annabelle's Blouson Dress 1,dresscocktail,Story,585,344,no: same as 4056C309 Blouson Dress 4
+4056C309,Blouson Dress 4,dresscocktail,Story,585,344,yes
+4394504C,Annabelle's Blouson Dress 2,dresscocktail,Story,585,344,yes
+49686E50,Blouson Dress 6,dresscocktail,Story,585,344,no: same as 132201C4 Blouson Dress 1
+6DCD3719,Blouson Dress 9,dresscocktail,Story,585,344,yes
+7EB958F1,Blouson Dress 10,dresscocktail,Story,585,344,yes
+AD75FBC3,Marissa's Blouson Dress,dresscocktail,Story,585,344,yes
+F05FA7E2,Annabelle's Blouson Dress 3,dresscocktail,Story,585,344,yes
+02BD93DA,Tourist Wrap Dress 1,dresscocktail,Going Out,585,374,yes
+098F44C2,Wrap Dress 1,dresscocktail,Casual,315,374,yes
+0CEF8A31,Tourist Wrap Dress 2,dresscocktail,Casual,315,374,yes
+10BDF17F,Tourist Wrap Dress 3,dresscocktail,Casual,315,374,yes
+19B8E7D8,Tourist Wrap Dress 4,dresscocktail,Casual,315,374,yes
+1FC1A2F5,Yacht Wrap Dress,dresscocktail,Casual,315,374,yes
+2C66628D,Tourist Wrap Dress 6,dresscocktail,Going Out,585,374,yes
+2D3E5DB0,Tourist Wrap Dress 7,dresscocktail,Casual,585,374,yes
+2D6F7CA8,Tourist Wrap Dress 8,dresscocktail,Casual,315,374,yes
+3F6CBA35,Tourist Wrap Dress 10,dresscocktail,Story,315,374,yes
+41165199,Tourist Wrap Dress 11,dresscocktail,Casual,315,374,yes
+442981BC,Tourist Wrap Dress 12,dresscocktail,Casual,315,374,yes
+48DFC83A,Tourist Wrap Dress 14,dresscocktail,Casual,315,374,yes
+4C2B039D,Tourist Wrap Dress 15,dresscocktail,Casual,315,374,no: same as ECF4757F Tourist Wrap Dress 31
+4C4D36C2,Tourist Wrap Dress 16,dresscocktail,Going Out,585,374,yes
+5F046F48,Tourist Wrap Dress 17,dresscocktail,Casual,315,374,yes
+622A7634,Bohemian Wrap Dress 1,dresscocktail,Casual,315,374,yes
+8D025347,Tourist Wrap Dress 18,dresscocktail,Going Out,585,374,yes
+8EBAF5C3,Tourist Wrap Dress 20,dresscocktail,Casual,315,374,yes
+91FADF50,Rich Wrap Dress 1,dresscocktail,Casual,585,374,yes
+9331ACE4,Tourist Wrap Dress 21,dresscocktail,Casual,315,374,yes
+9A33D764,Tourist Wrap Dress 22,dresscocktail,Going Out,585,374,yes
+9A93101A,Rich Wrap Dress 2,dresscocktail,Casual,585,374,yes
+9DCB5CF3,Tourist Wrap Dress 23,dresscocktail,Casual,315,374,yes
+A075E4E7,Tourist Wrap Dress 24,dresscocktail,Casual,315,374,yes
+A0E27D1F,Rich Wrap Dress 3,dresscocktail,Casual,585,374,yes
+EA34DE26,Bohemian Wrap Dress 2,dresscocktail,Casual,315,374,yes
+ECF4757F,Tourist Wrap Dress 31,dresscocktail,Casual,315,374,yes
+F52A51E2,Tourist Wrap Dress 33,dresscocktail,Casual,585,374,yes
+FD100B9D,Wrap Dress 4,dresscocktail,Work,315,374,yes
+FE624D9E,Tourist Wrap Dress 34,dresscocktail,Casual,585,374,yes
+16271792,Nightlife Wrap Dress 1,dresscocktail,Story,585,511,no: same as 2A6E3681 Nightlife Wrap Dress 2
+2A6E3681,Nightlife Wrap Dress 2,dresscocktail,Story,585,511,yes
+2B595315,Wrap Dress 2,dresscocktail,Story,315,511,yes
+60C58E74,Nightlife Wrap Dress 3,dresscocktail,Going Out,585,511,yes
+8888042C,Nightlife Wrap Dress 4,dresscocktail,Going Out,585,511,yes
+B2A863C8,Nightlife Wrap Dress 5,dresscocktail,Going Out,585,511,yes
+D190BD79,Nightlife Wrap Dress 6,dresscocktail,Going Out,585,511,yes
+D23D244A,Wrap Dress 3,dresscocktail,Story,315,511,yes
+2E0F76DC,DJ Cocktail Dress,dresscocktail,Work,315,512,yes
+3B3353C6,Casual Cocktail Dress 1,dresscocktail,Casual,585,512,yes
+5612F82F,Casual Cocktail Dress 2,dresscocktail,Casual,585,512,yes
+C8AAA854,Maryam's Cocktail Dress,dresscocktail,Story,585,512,"no: same as an item of the game, or draws nothing by itself"
+F7083AB9,Casual Cocktail Dress 3,dresscocktail,Casual,585,512,no: same as 3B3353C6 Casual Cocktail Dress 1
+0B35DD9B,Evelyn's Cocktail Dress,dresscocktail,Story,315,540,yes
+16B89FCA,Museum Cocktail Dress 1,dresscocktail,Work,315,540,yes
+28D74E38,Bank Cocktail Dress 1,dresscocktail,Work,315,540,yes
+30896FEA,Cocktail Dress 6,dresscocktail,Work,315,540,yes
+47E14E67,Courtney's Cocktail Dress 1,dresscocktail,Story,315,540,yes
+5DBC5097,Jeweler Cocktail Dress 1,dresscocktail,Work,315,540,yes
+60DA10F4,Jeweler Cocktail Dress 2,dresscocktail,Work,315,540,yes
+697F7403,Office Cocktail Dress 2,dresscocktail,Work,315,540,yes
+6F9C970E,Cocktail Dress 11,dresscocktail,Work,315,540,yes
+77B0B4EB,Office Cocktail Dress 3,dresscocktail,Work,315,540,yes
+7CEDF125,Marissa's Cocktail Dress,dresscocktail,Story,315,540,yes
+9B0AD7A4,Office Cocktail Dress 5,dresscocktail,Work,315,540,yes
+B0B4EEF0,Cocktail Dress 13,dresscocktail,Work,315,540,yes
+C438AA2C,Office Cocktail Dress 6,dresscocktail,Work,315,540,yes
+C9DA2BB6,Cocktail Dress 16,dresscocktail,Work,315,540,yes
+CE04BC10,Office Cocktail Dress 7,dresscocktail,Work,315,540,yes
+CE05B395,Courtney's Cocktail Dress 2,dresscocktail,Story,315,540,yes
+CE8DD303,Cocktail Dress 17,dresscocktail,Work,315,540,yes
+D5E2E2DE,Cocktail Dress 18,dresscocktail,Story,315,540,yes
+DEAA4E76,Cocktail Dress 19,dresscocktail,Work,315,540,yes
+E9417338,Hannah's Cocktail Dress 5,dresscocktail,Story,315,540,yes
+2A7C4AE3,Tourist Playsuit 1,dresscocktail,Casual,585,596,yes
+2EDD9419,Tourist Playsuit 2,dresscocktail,Casual,585,596,yes
+36142FAA,Tourist Playsuit 3,dresscocktail,Casual,585,596,yes
+50F9E575,Tourist Playsuit 4,dresscocktail,Casual,585,596,yes
+56CA1258,Tourist Playsuit 5,dresscocktail,Story,585,596,yes
+5D838979,Tourist Playsuit 6,dresscocktail,Casual,585,596,yes
+79115FF1,Country Club Playsuit 1,dresscocktail,Casual,585,596,yes
+863F5C3E,Tourist Playsuit 7,dresscocktail,Casual,585,596,yes
+88DF6BA9,Tourist Playsuit 8,dresscocktail,Casual,585,596,yes
+8F708795,Tourist Playsuit 9,dresscocktail,Story,585,596,no: same as 56CA1258 Tourist Playsuit 5
+9A7A0CF3,Country Club Playsuit 2,dresscocktail,Casual,585,596,yes
+F7833DB1,Tourist Playsuit 10,dresscocktail,Casual,585,596,yes
+F97B5FFD,Tourist Playsuit 11,dresscocktail,Casual,585,596,yes
+10AA1EEE,Bohemian Playsuit 1,dresscocktail,Casual,585,664,yes
+11EDE752,Yacht Playsuit 1,dresscocktail,Casual,585,664,yes
+176A6BA5,Yacht Playsuit 2,dresscocktail,Casual,585,664,yes
+3DDE4A08,Yacht Playsuit 3,dresscocktail,Casual,585,664,yes
+79A683D1,Yacht Playsuit 4,dresscocktail,Casual,585,664,yes
+8885401F,Yacht Playsuit 5,dresscocktail,Casual,585,664,yes
+8980AB92,Yacht Playsuit 6,dresscocktail,Casual,585,664,yes
+A932BB19,Bohemian Playsuit 2,dresscocktail,Casual,585,664,no: same as BC7FBF70 Bohemian Playsuit 3
+BC7FBF70,Bohemian Playsuit 3,dresscocktail,Casual,585,664,yes
+0109CA53,Country Club Wrap Dress 1,dresscocktail,Casual,585,732,yes
+5E15A772,Country Club Wrap Dress 3,dresscocktail,Casual,585,732,no: same as C10BD5F2 Country Club Wrap Dress 12
+7B7CE69D,Country Club Wrap Dress 6,dresscocktail,Casual,585,732,yes
+A26A3DA6,Country Club Wrap Dress 9,dresscocktail,Casual,585,732,yes
+BA43F68E,Country Club Wrap Dress 10,dresscocktail,Casual,585,732,yes
+C10BD5F2,Country Club Wrap Dress 12,dresscocktail,Casual,585,732,yes
+FC9891CC,Country Club Wrap Dress 14,dresscocktail,Casual,585,732,yes
+36F5F425,Kat's Hospital Gown 1,dresscocktail,Story,315,861,no: same as D90A1209 Kat's Hospital Gown 3
+A9DE4911,Kat's Hospital Gown 2,dresscocktail,Story,315,861,yes
+D90A1209,Kat's Hospital Gown 3,dresscocktail,Story,315,861,yes
+46062854,Blouson Dress 5,dresscocktail,Story,315,878,yes
+6BF4DA4E,Blouson Dress 8,dresscocktail,Story,315,878,yes
+E7602086,Blouson Dress 17,dresscocktail,Story,315,878,no: same as 6BF4DA4E Blouson Dress 8
+15647148,Playsuit 1,dresscocktail,Casual,315,903,yes
+81C40222,Playsuit 2,dresscocktail,Casual,315,903,yes
+98122EBE,Playsuit 3,dresscocktail,Casual,315,903,no: same as 81C40222 Playsuit 2
+C4A77202,Playsuit 4,dresscocktail,Casual,315,903,no: same as 15647148 Playsuit 1
+FFCA7E2D,Playsuit 5,dresscocktail,Casual,315,903,no: same as 81C40222 Playsuit 2
+00B98C78,Bohemian Cocktail Dress 1,dresscocktail,Casual,315,942,yes
+08B560CA,Cocktail Dress 2,dresscocktail,Casual,585,942,yes
+0A804778,Bohemian Cocktail Dress 2,dresscocktail,Casual,315,942,yes
+1AB104C1,Cocktail Dress 4,dresscocktail,Casual,585,942,yes
+35F03B3F,Cocktail Dress 7,dresscocktail,Casual,585,942,yes
+65BED87E,Cocktail Dress 10,dresscocktail,Story,315,942,yes
+A074CB4F,Bohemian Cocktail Dress 3,dresscocktail,Casual,315,942,yes
+BCE327BE,Cocktail Dress 15,dresscocktail,Story,585,942,yes
+C9946A3C,Bohemian Cocktail Dress 4,dresscocktail,Casual,585,942,yes
+CAEA0117,Bohemian Cocktail Dress 5,dresscocktail,Casual,315,942,yes
+D3747392,Bohemian Cocktail Dress 6,dresscocktail,Story,315,942,no: same as E45EE717 Bohemian Cocktail Dress 7
+E45EE717,Bohemian Cocktail Dress 7,dresscocktail,Story,585,942,yes
+FE834C66,Cocktail Dress 21,dresscocktail,Casual,315,942,yes
+299B6B9A,Blouson Dress 3,dresscocktail,Story,315,967,yes
+5BA0211B,Blouson Dress 7,dresscocktail,Story,315,967,yes
+7FD0658B,Blouson Dress 11,dresscocktail,Story,315,967,yes
+8298C790,Blouson Dress 12,dresscocktail,Story,315,967,yes
+86C525E8,Blouson Dress 13,dresscocktail,Story,315,967,no: same as 299B6B9A Blouson Dress 3
+8FA0C8DA,Blouson Dress 14,dresscocktail,Story,315,967,yes
+91ACE9D0,Blouson Dress 15,dresscocktail,Story,315,967,yes
+9487C16D,Blouson Dress 16,dresscocktail,Story,315,967,no: same as 299B6B9A Blouson Dress 3
+F75EC083,Blouson Dress 18,dresscocktail,Story,315,967,no: same as 5BA0211B Blouson Dress 7
+31EC6263,Mini Dress 8,dressmini,Casual,840,96,yes
+47373BE2,Mini Dress 15,dressmini,Casual,910,96,yes
+07B7DCA8,Office Mini Dress 1,dressmini,Story,2290,116,yes
+16927D4E,Nightlife Mini Dress 2,dressmini,Going Out,2290,116,yes
+1BE9EB51,Office Mini Dress 2,dressmini,Going Out,2290,116,yes
+1E6E4A5E,Office Mini Dress 3,dressmini,Going Out,2290,116,yes
+3A97FA3F,Office Mini Dress 4,dressmini,Going Out,2290,116,yes
+42C100ED,Nightlife Mini Dress 10,dressmini,Going Out,2290,116,yes
+43E076E1,Office Mini Dress 5,dressmini,Story,2290,116,no: same as 07B7DCA8 Office Mini Dress 1
+4F789B23,Kat's Mini Dress,dressmini,Story,1499,116,yes
+5F173A72,Office Mini Dress 6,dressmini,Going Out,2290,116,yes
+600E6350,Office Mini Dress 7,dressmini,Going Out,2290,116,yes
+6AB88443,Office Mini Dress 8,dressmini,Going Out,2290,116,yes
+6C713B9C,Mini Dress 24,dressmini,Story,1099,116,yes
+731DF238,Office Mini Dress 9,dressmini,Going Out,2290,116,yes
+7D51F6D5,Mini Dress 27,dressmini,Going Out,2825,116,yes
+8C7E1F9F,Office Mini Dress 10,dressmini,Casual,1350,116,yes
+98B5AD9C,Mini Dress 32,dressmini,Going Out,2195,116,yes
+9EEBD5A4,Nightlife Mini Dress 22,dressmini,Going Out,2290,116,yes
+BBA4FC54,Nightlife Mini Dress 25,dressmini,Going Out,2825,116,yes
+C864DD53,Mini Dress 40,dressmini,Going Out,1875,116,no: same as 4F789B23 Kat's Mini Dress
+DC15B11B,Nightlife Mini Dress 30,dressmini,Going Out,2290,116,yes
+F60420D0,Nightlife Mini Dress 35,dressmini,Going Out,2290,116,yes
+0813BE92,Raver Mini Dress,dressmini,Story,1099,188,yes
+27057CD0,Shopper Mini Dress 1,dressmini,Casual,2195,188,yes
+44EF0B0D,Shopper Mini Dress 2,dressmini,Casual,2290,188,yes
+621AD935,Hip-Hop Mini Dress 3,dressmini,Casual,2195,188,yes
+87CD93F5,Sugar Baby Mini Dress 6,dressmini,Casual,1350,188,yes
+89AB7666,Hip-Hop Mini Dress 6,dressmini,Casual,2195,188,yes
+95661F5F,Hip-Hop Mini Dress 7,dressmini,Casual,2195,188,no: same as 621AD935 Hip-Hop Mini Dress 3
+BC6B399A,Hip-Hop Mini Dress 9,dressmini,Going Out,2195,188,yes
+E9F9FBCF,Hip-Hop Mini Dress 13,dressmini,Going Out,2195,188,yes
+0C297D67,Mini Dress 2,dressmini,Story,829,234,yes
+22CF2B4A,Restaurant Mini Dress 1,dressmini,Work,280,234,yes
+3EA4CA41,Restaurant Mini Dress 2,dressmini,Work,329,234,yes
+515C9745,Mini Dress 17,dressmini,Story,829,234,no: same as 0C297D67 Mini Dress 2
+601E22EE,Mini Dress 20,dressmini,Story,829,234,yes
+6963A2D7,Mini Dress 21,dressmini,Story,840,234,no: same as 0C297D67 Mini Dress 2
+7F9A73C0,Mini Dress 28,dressmini,Story,829,234,no: same as 0C297D67 Mini Dress 2
+88BE2D70,Mini Dress 29,dressmini,Story,829,234,yes
+96FE3009,Mini Dress 31,dressmini,Story,829,234,yes
+99C53692,Mini Dress 33,dressmini,Story,829,234,yes
+A1A4A8EC,Restaurant Mini Dress 3,dressmini,Story,840,234,yes
+A417376D,Restaurant Mini Dress 4,dressmini,Story,829,234,no: same as 96FE3009 Mini Dress 31
+BC2CECE4,Mini Dress 39,dressmini,Story,829,234,no: same as 0C297D67 Mini Dress 2
+F839D948,Restaurant Mini Dress 5,dressmini,Work,280,234,yes
+1E6C03CE,Mini Dress 3,dressmini,Casual,2195,296,yes
+20C4B272,Mini Dress 4,dressmini,Casual,2195,296,yes
+698AECC1,Bohemian Mini Dress 1,dressmini,Casual,940,296,yes
+741FFB1F,Bohemian Mini Dress 2,dressmini,Casual,940,296,yes
+7EAA2174,Bohemian Mini Dress 3,dressmini,Casual,940,296,yes
+87837E46,Bohemian Mini Dress 4,dressmini,Casual,910,296,no: same as 7EAA2174 Bohemian Mini Dress 3
+89F9F303,Mini Dress 30,dressmini,Casual,2195,296,yes
+A2DB0E89,Valentina's Mini Dress 2,dressmini,Story,940,296,yes
+BC03A53A,Bohemian Mini Dress 5,dressmini,Casual,940,296,yes
+D70C188F,Bohemian Mini Dress 6,dressmini,Casual,910,296,yes
+E5A61A13,Bohemian Mini Dress 7,dressmini,Casual,940,296,yes
+ECADE7E7,Bohemian Mini Dress 8,dressmini,Casual,910,296,yes
+EE82C755,Mini Dress 45,dressmini,Casual,2195,296,yes
+F48E368B,Bohemian Mini Dress 9,dressmini,Casual,940,296,yes
+3F25103A,Mini Dress 12,dressmini,Story,66,369,yes
+6C1B57FC,Mini Dress 22,dressmini,Story,66,369,yes
+15B04DF5,Promo Mini Dress 1,dressmini,Going Out,1499,387,yes
+280EF171,Valentina's Mini Dress 1,dressmini,Story,840,387,yes
+320FEFEE,Promo Mini Dress 2,dressmini,Story,1499,387,yes
+3261C1D3,Promo Mini Dress 3,dressmini,Story,910,387,yes
+9F71EC47,Promo Mini Dress 5,dressmini,Story,1499,387,yes
+A953C73A,Promo Mini Dress 6,dressmini,Story,1499,387,no: same as BE2E2470 Promo Mini Dress 8
+BE2E2470,Promo Mini Dress 8,dressmini,Story,1499,387,yes
+D3ACD620,Nightlife Mini Dress 28,dressmini,Casual,1499,387,yes
+F5F90359,Nightlife Mini Dress 34,dressmini,Casual,940,387,yes
+0B330C17,Sugar Baby Mini Dress 1,dressmini,Story,66,546,no: same as 0EAA9D54 Sugar Baby Mini Dress 2
+0EAA9D54,Sugar Baby Mini Dress 2,dressmini,Story,280,546,yes
+5E9FC5D0,Sugar Baby Mini Dress 3,dressmini,Going Out,1499,546,yes
+71684DF4,Sugar Baby Mini Dress 4,dressmini,Going Out,1499,546,yes
+7B55D3A3,Mini Dress 26,dressmini,Story,280,546,yes
+811DB411,Sugar Baby Mini Dress 5,dressmini,Going Out,1499,546,yes
+993C9C6F,Sugar Baby Mini Dress 7,dressmini,Going Out,1499,546,yes
+ABA4AC43,Selina's Mini Dress,dressmini,Story,280,546,yes
+C1B32F0B,Sugar Baby Mini Dress 8,dressmini,Going Out,1499,546,yes
+C6878241,Nasty Dimez' Mini Dress,dressmini,Story,66,546,yes
+5FB73DB0,Mini Dress 19,dressmini,Story,329,554,yes
+6C1C4CD4,Mini Dress 23,dressmini,Story,829,554,no: same as AE093049 Mini Dress 35
+AE093049,Mini Dress 35,dressmini,Story,840,554,yes
+B1C902A2,Mini Dress 36,dressmini,Story,829,554,yes
+12369BA9,Casual Mini Dress 1,dressmini,Casual,280,768,yes
+13B13222,Casual Mini Dress 2,dressmini,Casual,280,768,yes
+299A20C1,Mini Dress 6,dressmini,Story,280,768,yes
+8D0D73E5,Casual Mini Dress 5,dressmini,Story,280,768,yes
+E3E5502B,Casual Mini Dress 8,dressmini,Casual,280,768,yes
+4E4ED0E7,Casual Mini Dress 3,dressmini,Story,1350,812,yes
+7B531D92,Casual Mini Dress 4,dressmini,Casual,1350,812,yes
+B60BDB18,Casual Mini Dress 6,dressmini,Casual,1350,812,yes
+D32FEB80,Mini Dress 41,dressmini,Story,1350,812,"no: same as an item of the game, or draws nothing by itself"
+D69B21CC,Casual Mini Dress 7,dressmini,Story,1350,812,no: same as 4E4ED0E7 Casual Mini Dress 3
+ED6B3981,Casual Mini Dress 9,dressmini,Casual,1350,812,yes
+28AF0D92,Nightlife Mini Dress 5,dressmini,Story,1950,815,yes
+39067034,Mini Dress 10,dressmini,Going Out,280,815,yes
+3AD8EB62,Nightlife Mini Dress 7,dressmini,Going Out,1950,815,no: same as CF3353AE Nightlife Mini Dress 27
+3DA94EDA,Nightlife Mini Dress 8,dressmini,Casual,1950,815,yes
+421348A8,Promo Mini Dress 4,dressmini,Story,1950,815,yes
+7FBD3C8F,Nightlife Mini Dress 15,dressmini,Casual,1950,815,yes
+810A2B30,Nightlife Mini Dress 16,dressmini,Going Out,1950,815,yes
+8645594D,Nightlife Mini Dress 18,dressmini,Casual,1950,815,yes
+ABB5B288,Nightlife Mini Dress 23,dressmini,Going Out,1950,815,yes
+AE3C4ABB,Promo Mini Dress 7,dressmini,Going Out,1950,815,yes
+BE268ED3,Nightlife Mini Dress 26,dressmini,Casual,1950,815,yes
+CF3353AE,Nightlife Mini Dress 27,dressmini,Going Out,1950,815,yes
+D7C7B2B3,Mini Dress 43,dressmini,Story,280,815,yes
+F664037D,Nightlife Mini Dress 36,dressmini,Casual,1950,815,yes
+2574CE83,Mini Dress 5,dressmini,Story,840,851,yes
+51881234,Mini Dress 18,dressmini,Story,840,851,no: same as 2574CE83 Mini Dress 5
+78F7C2D9,Mini Dress 25,dressmini,Story,840,851,yes
+46F7B22E,Mini Dress 14,dressmini,Casual,940,884,yes
+4FFB4EB0,Mini Dress 16,dressmini,Casual,940,884,yes
+93347FF9,Tourist Mini Dress 6,dressmini,Casual,1099,884,yes
+A76129C8,Tourist Mini Dress 7,dressmini,Casual,1099,884,yes
+F05984F3,Mini Dress 46,dressmini,Story,940,884,yes
+03BC6AC5,Tourist Mini Dress 1,dressmini,Going Out,1875,894,yes
+04BFE86A,Nightlife Mini Dress 1,dressmini,Casual,1875,894,yes
+07353B44,Tourist Mini Dress 2,dressmini,Casual,1499,894,yes
+19AC6E48,Tourist Mini Dress 3,dressmini,Going Out,1950,894,yes
+2311B7E2,Hip-Hop Mini Dress 1,dressmini,Going Out,1875,894,yes
+360F5B3F,Nightlife Mini Dress 6,dressmini,Going Out,1499,894,no: same as 57940937 Nightlife Mini Dress 12
+3D38C670,Mini Dress 11,dressmini,Story,280,894,yes
+42DCAE8F,Nightlife Mini Dress 11,dressmini,Casual,1875,894,yes
+438375FC,Mini Dress 13,dressmini,Going Out,66,894,yes
+49FD6D78,Hip-Hop Mini Dress 2,dressmini,Story,28,894,yes
+502A1D66,Tourist Mini Dress 4,dressmini,Casual,1875,894,yes
+57940937,Nightlife Mini Dress 12,dressmini,Going Out,1875,894,yes
+6BEB9775,Hip-Hop Mini Dress 4,dressmini,Going Out,1875,894,yes
+7C23C1D3,Guardia Mini Dress 1,dressmini,Street,30,894,yes
+8814E6CF,Hip-Hop Mini Dress 5,dressmini,Going Out,1875,894,yes
+8AA5B9A2,Guardia Mini Dress 2,dressmini,Street,66,894,yes
+8FE6921F,Nightlife Mini Dress 19,dressmini,Casual,1875,894,yes
+9211EE8A,Tourist Mini Dress 5,dressmini,Story,1875,894,yes
+9B952562,Nightlife Mini Dress 20,dressmini,Casual,1875,894,yes
+A685A3B0,Hip-Hop Mini Dress 8,dressmini,Going Out,1499,894,yes
+ACA037F1,Mini Dress 34,dressmini,Going Out,22,894,yes
+B7FEE17E,Nightlife Mini Dress 24,dressmini,Casual,1875,894,yes
+BD84CC80,Hip-Hop Mini Dress 10,dressmini,Going Out,1875,894,yes
+BFB60B07,Hip-Hop Mini Dress 11,dressmini,Going Out,1950,894,yes
+D9DBFE11,Nightlife Mini Dress 29,dressmini,Going Out,1875,894,yes
+DEF87841,Nightlife Mini Dress 32,dressmini,Casual,1875,894,yes
+DFD6AC2B,Guardia Mini Dress 3,dressmini,Street,63,894,yes
+E443F507,Tourist Mini Dress 8,dressmini,Going Out,1875,894,yes
+F8BC12D8,Tourist Mini Dress 9,dressmini,Casual,1499,894,yes
+FE3C02B7,Tourist Mini Dress 10,dressmini,Casual,1499,894,yes
+0819AE0B,Mini Dress 1,dressmini,Story,329,906,yes
+1711C67A,Nightlife Mini Dress 3,dressmini,Going Out,2195,906,yes
+283CBF9A,Nightlife Mini Dress 4,dressmini,Story,329,906,no: same as 2EC1DF8E Mini Dress 7
+2EC1DF8E,Mini Dress 7,dressmini,Story,829,906,yes
+367D2DF9,Mini Dress 9,dressmini,Story,329,906,yes
+3FF76C77,Nightlife Mini Dress 9,dressmini,Going Out,2195,906,yes
+5A5CF2BC,Nightlife Mini Dress 13,dressmini,Going Out,1950,906,yes
+7B556177,Nightlife Mini Dress 14,dressmini,Going Out,2195,906,yes
+81629053,Nightlife Mini Dress 17,dressmini,Going Out,2195,906,yes
+9C207302,Nightlife Mini Dress 21,dressmini,Going Out,2195,906,yes
+B1CD016B,Mini Dress 37,dressmini,Story,329,906,yes
+B97FE000,Mini Dress 38,dressmini,Story,329,906,yes
+C651594C,Hip-Hop Mini Dress 12,dressmini,Story,329,906,no: same as 5AC053BA Hip-Hop Cocktail Dress 2
+D4204611,Mini Dress 42,dressmini,Story,329,906,no: same as B1CD016B Mini Dress 37
+DDDA46D5,Nightlife Mini Dress 31,dressmini,Story,329,906,yes
+E25DE28C,Mini Dress 44,dressmini,Story,329,906,no: same as B1CD016B Mini Dress 37
+EB4C8867,Nightlife Mini Dress 33,dressmini,Going Out,2195,906,yes
+F3BDB3D9,Mini Dress 47,dressmini,Story,329,906,yes
+040452F7,Sundress 2,dresssun,Story,375,252,yes
+176E0FE9,Beach Sundress 4,dresssun,Casual,375,252,yes
+3C51012D,Casual Sundress 1,dresssun,Casual,81,252,yes
+3D6AAEB5,Shirley's Sundress 1,dresssun,Story,375,252,yes
+531CD867,Sundress 9,dresssun,Casual,375,252,yes
+5536B56E,Casual Sundress 2,dresssun,Casual,375,252,yes
+5570D9DE,Tourist Sundress 11,dresssun,Casual,375,252,yes
+62E211A1,Casual Sundress 3,dresssun,Casual,375,252,yes
+68E7364C,Tourist Sundress 15,dresssun,Casual,375,252,yes
+6B3853A2,Sundress 12,dresssun,Casual,81,252,yes
+7A72133D,Casual Sundress 4,dresssun,Casual,375,252,no: same as 5536B56E Casual Sundress 2
+7B201E98,Casual Sundress 5,dresssun,Casual,375,252,yes
+8E64BE1A,Casual Sundress 6,dresssun,Casual,375,252,yes
+A01524A7,Casual Sundress 8,dresssun,Casual,375,252,yes
+A91AF083,Shirley's Sundress 2,dresssun,Story,375,252,yes
+A941E425,Sundress 16,dresssun,Casual,375,252,yes
+AA4B0DBE,Tourist Sundress 31,dresssun,Casual,81,252,yes
+B08FAD5B,Shirley's Sundress 3,dresssun,Story,375,252,yes
+BF858B2B,Beach Sundress 13,dresssun,Casual,375,252,yes
+CD9389F4,Sundress 18,dresssun,Casual,375,252,yes
+D38038A1,Sundress 19,dresssun,Casual,375,252,no: same as A941E425 Sundress 16
+D8DE8EFC,Beach Sundress 14,dresssun,Casual,375,252,yes
+E08DBDC8,Sundress 21,dresssun,Casual,375,252,yes
+E4D38ECC,Beach Sundress 17,dresssun,Casual,375,252,yes
+E691DEC4,Sundress 22,dresssun,Casual,375,252,no: same as A941E425 Sundress 16
+F2AD303F,Sundress 24,dresssun,Casual,375,252,yes
+F38DB4CB,Beach Sundress 21,dresssun,Casual,375,252,yes
+F8387F7B,Beach Sundress 22,dresssun,Casual,375,252,yes
+0B47709B,Beach Sundress 3,dresssun,Casual,81,299,yes
+1524ADED,Restaurant Sundress,dresssun,Work,70,299,yes
+2D2AD4CB,Beach Sundress 6,dresssun,Story,81,299,yes
+535517DF,Beach Sundress 9,dresssun,Casual,70,299,yes
+5E3E5AD6,Beach Sundress 10,dresssun,Story,81,299,no: same as 2D2AD4CB Beach Sundress 6
+94EB6590,Casual Sundress 7,dresssun,Casual,81,299,yes
+9DA5E4CA,Sundress 14,dresssun,Story,81,299,yes
+A0E54D38,Beach Sundress 11,dresssun,Story,81,299,yes
+DDB5DD46,Beach Sundress 15,dresssun,Casual,81,299,yes
+DDF01204,Beach Sundress 16,dresssun,Casual,81,299,yes
+E989E83A,Beach Sundress 19,dresssun,Casual,81,299,yes
+EB09B4B4,Beach Sundress 20,dresssun,Casual,76,299,yes
+0429623E,Tourist Sundress 2,dresssun,Casual,530,339,yes
+0622EB3A,Tourist Sundress 3,dresssun,Casual,375,339,yes
+0A042118,Tourist Sundress 4,dresssun,Casual,375,339,yes
+384BAAD2,Tourist Sundress 8,dresssun,Casual,375,339,yes
+501012C0,Tourist Sundress 9,dresssun,Casual,375,339,yes
+7C6BE37E,Tourist Sundress 21,dresssun,Casual,375,339,yes
+7ECF5308,Tourist Sundress 22,dresssun,Casual,375,339,yes
+8CC34703,Kat's Sundress 1,dresssun,Story,375,339,yes
+983DC79D,Tourist Sundress 28,dresssun,Casual,375,339,yes
+B01B9C7C,Tourist Sundress 32,dresssun,Casual,375,339,yes
+C6C2AD2A,Tourist Sundress 33,dresssun,Casual,375,339,yes
+CAC50B7E,Tourist Sundress 35,dresssun,Casual,530,339,yes
+CDFCD986,Tourist Sundress 36,dresssun,Casual,375,339,yes
+D8B36F24,Tourist Sundress 38,dresssun,Casual,375,339,yes
+EA9963F8,Tourist Sundress 39,dresssun,Casual,375,339,yes
+ED168A70,Tourist Sundress 40,dresssun,Casual,375,339,yes
+ED821707,Tourist Sundress 41,dresssun,Casual,375,339,no: same as 31EC6263 Mini Dress 8
+FCB04BE3,Tourist Sundress 45,dresssun,Casual,375,339,yes
+31B51E0E,Tourist Sundress 7,dresssun,Casual,81,559,yes
+3991557A,Sundress 6,dresssun,Story,81,559,yes
+561BFF8B,Tourist Sundress 12,dresssun,Casual,375,559,yes
+5F32B746,Tourist Sundress 14,dresssun,Casual,375,559,yes
+71B28961,Tourist Sundress 18,dresssun,Casual,375,559,yes
+7833B9BC,Tourist Sundress 20,dresssun,Casual,375,559,yes
+7EE6E37E,Tourist Sundress 23,dresssun,Casual,375,559,yes
+851D2893,Tourist Sundress 24,dresssun,Casual,375,559,no: same as 71B28961 Tourist Sundress 18
+A46BB810,Tourist Sundress 30,dresssun,Casual,81,559,yes
+C897AD66,Tourist Sundress 34,dresssun,Casual,81,559,yes
+CFCB6357,Tourist Sundress 37,dresssun,Casual,81,559,yes
+F7CF6C40,Tourist Sundress 44,dresssun,Casual,81,559,yes
+00515431,Tourist Sundress 1,dresssun,Casual,530,586,yes
+044875BF,Beach Sundress 1,dresssun,Casual,530,586,yes
+04CFEC82,Beach Sundress 2,dresssun,Casual,530,586,yes
+19F5FB6B,Tourist Sundress 5,dresssun,Casual,530,586,yes
+1D4765A6,Tourist Sundress 6,dresssun,Casual,530,586,yes
+1FDD03CD,Beach Sundress 5,dresssun,Casual,530,586,yes
+383C1FE4,Psychic Sundress 1,dresssun,Work,375,586,yes
+40152208,Beach Sundress 7,dresssun,Casual,530,586,yes
+5042608C,Beach Sundress 8,dresssun,Casual,530,586,yes
+56BA478B,Tourist Sundress 13,dresssun,Casual,530,586,yes
+7165011B,Tourist Sundress 17,dresssun,Casual,530,586,no: same as 1D4765A6 Tourist Sundress 6
+9725B7A0,Tourist Sundress 27,dresssun,Casual,530,586,yes
+A4F05335,Sundress 15,dresssun,Story,530,586,yes
+AE00EFF4,Psychic Sundress 2,dresssun,Work,375,586,yes
+B9353081,Beach Sundress 12,dresssun,Casual,530,586,yes
+C5CB493C,Psychic Sundress 3,dresssun,Work,375,586,yes
+E65D0B51,Beach Sundress 18,dresssun,Casual,530,586,yes
+F15C6C10,Tourist Sundress 42,dresssun,Casual,530,586,yes
+FF16314A,Tourist Sundress 46,dresssun,Casual,530,586,yes
+02E175DF,Sundress 1,dresssun,Casual,375,679,yes
+0F0766CC,Sundress 3,dresssun,Story,375,679,yes
+133C1698,Sundress 4,dresssun,Casual,375,679,no: same as 02E175DF Sundress 1
+13A79F04,Bohemian Sundress 1,dresssun,Casual,375,679,yes
+257A3B14,Sundress 5,dresssun,Casual,375,679,no: same as 02E175DF Sundress 1
+44083033,Glam Sundress 1,dresssun,Casual,375,679,yes
+49266E0B,Sundress 7,dresssun,Casual,375,679,yes
+4B546A6C,Glam Sundress 2,dresssun,Casual,375,679,yes
+4E518CBE,Sundress 8,dresssun,Story,375,679,yes
+522107E5,Tourist Sundress 10,dresssun,Casual,375,679,yes
+54EF4830,Glam Sundress 3,dresssun,Casual,375,679,no: same as A375F059 Glam Sundress 5
+58BE2DF7,Shopper Sundress 1,dresssun,Casual,375,679,yes
+5CBB9A5B,Shopper Sundress 2,dresssun,Story,375,679,yes
+6019A3D6,Sundress 10,dresssun,Casual,375,679,yes
+605DB0D6,Sundress 11,dresssun,Casual,375,679,yes
+6BCE5CCC,Tourist Sundress 16,dresssun,Casual,375,679,yes
+7749AE1D,Tourist Sundress 19,dresssun,Casual,375,679,yes
+872C99EF,Tourist Sundress 25,dresssun,Casual,375,679,yes
+88D1FCCA,Sundress 13,dresssun,Casual,375,679,yes
+8B7A8587,Tourist Sundress 26,dresssun,Casual,375,679,yes
+9615927F,Glam Sundress 4,dresssun,Casual,375,679,yes
+A1CC4ACE,Tourist Sundress 29,dresssun,Casual,375,679,yes
+A375F059,Glam Sundress 5,dresssun,Casual,375,679,yes
+AA844CC7,Glam Sundress 6,dresssun,Casual,375,679,yes
+AB485790,Glam Sundress 7,dresssun,Casual,375,679,yes
+CD33E9BD,Sundress 17,dresssun,Story,375,679,yes
+D769523D,Kat's Sundress 2,dresssun,Story,375,679,yes
+D7D4CAE0,Bohemian Sundress 2,dresssun,Casual,375,679,yes
+DA2EDA56,Sundress 20,dresssun,Casual,375,679,yes
+E73F089A,Glam Sundress 8,dresssun,Casual,375,679,yes
+EEDA4DD1,Sundress 23,dresssun,Casual,375,679,yes
+F5BFB0B5,Tourist Sundress 43,dresssun,Casual,375,679,yes
+FA6F4433,Sundress 25,dresssun,Story,375,679,yes
+FCF0427E,Bank Sundress,dresssun,Work,81,679,yes
+0A652C3E,Guardia T-Shirt Dress 1,dresstunic,Street,50,99,yes
+1DF6170F,Guardia T-Shirt Dress 2,dresstunic,Street,50,99,yes
+7FC91B8E,Cash City T-Shirt Dress 1,dresstunic,Street,50,99,yes
+93D28A8C,Guardia T-Shirt Dress 3,dresstunic,Street,50,99,yes
+E1A297C4,Cash City T-Shirt Dress 2,dresstunic,Street,50,99,yes
+E6E5FB2E,Guardia T-Shirt Dress 4,dresstunic,Street,50,99,yes
+EFABB651,Guardia T-Shirt Dress 5,dresstunic,Street,50,99,yes
+8626C879,T-Shirt Dress 12,dresstunic,Story,52,214,yes
+989905B2,T-Shirt Dress 15,dresstunic,Story,52,214,yes
+D658C422,Tourist T-Shirt Dress,dresstunic,Casual,50,214,no: same as 8DE166D3 Tourist Wrap Dress 19
+038EDE32,T-Shirt Dress 1,dresstunic,Story,52,920,yes
+24F39B85,T-Shirt Dress 2,dresstunic,Story,52,920,yes
+2659D94D,T-Shirt Dress 3,dresstunic,Story,52,920,yes
+29F26B58,T-Shirt Dress 4,dresstunic,Story,52,920,no: same as 89F53677 T-Shirt Dress 14
+33869DCA,T-Shirt Dress 5,dresstunic,Story,52,920,yes
+346D84F1,T-Shirt Dress 6,dresstunic,Story,52,920,yes
+39B88FD1,T-Shirt Dress 7,dresstunic,Story,52,920,yes
+3E1B8B23,T-Shirt Dress 8,dresstunic,Story,52,920,yes
+421DF58E,T-Shirt Dress 9,dresstunic,Story,52,920,yes
+4BEAC325,T-Shirt Dress 10,dresstunic,Story,52,920,yes
+5CBD5A3B,T-Shirt Dress 11,dresstunic,Story,52,920,yes
+89713D23,T-Shirt Dress 13,dresstunic,Story,52,920,yes
+89F53677,T-Shirt Dress 14,dresstunic,Story,52,920,yes
+B3E50500,T-Shirt Dress 16,dresstunic,Story,52,920,no: same as 89713D23 T-Shirt Dress 13
+C8C06B77,T-Shirt Dress 17,dresstunic,Story,52,920,yes
+F697A331,T-Shirt Dress 18,dresstunic,Story,52,920,yes
