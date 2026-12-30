@@ -1535,7 +1535,7 @@ nötig.
 - **Gekaufte Kleidung:** Hast du in Modmee eine andere Person komplett kopiert, kann Modmee gekaufte Kleidung wieder
   abnehmen, und Lucia steht dann ohne Kleidung da. `dress_gate=0` verhindert das. Modmee behält dann aber die Kleidung
   der kopierten Person an, und das gekaufte Oberteil ist nicht zu sehen. Mit Lucias eigenem Look blieben Käufe im Test
-  erhalten. Getestet mit Modmee 0.43.8.
+  erhalten, ebenso mit Jasons eigenem Look. Getestet mit Modmee 0.43.8 auf Vodka Continued und Larp More Better.
 - **Gesichter:** ExtendedShops [passt die Styles](#passend-für-deinen-körper) an die Gesichter von Modmee-Figuren an.
 - **[Play as](#play-as)** ist deaktiviert, solange Modmee geladen ist, weil beide Mods Jason und Lucia einen anderen
   Look geben. Die dort gewählte Figur bleibt gespeichert und wird ohne Modmee wieder verwendet.
@@ -1546,7 +1546,7 @@ nötig.
 ## Kerosene
 
 **Kerosene** ist ein Mod-Menü für den Mod-Loader ViceHook. VISE 0.9.8 kann es ebenfalls laden: Kopiere `Kerosene.asi`
-und den Ordner `Kerosene` in den Ordner `mods` neben VISE. So wurde Kerosene 0.15.0-alpha mit ExtendedShops getestet.
+und den Ordner `Kerosene` in den Ordner `mods` neben VISE. So wurde Kerosene 0.15.5-alpha mit ExtendedShops getestet.
 Den eigenen Loader von ViceHook neben VISE nutzt du auf eigene Gefahr.
 
 - **Kleidung und Haare**, die du in Kerosenes Kleiderschrank anziehst, folgen den [Regeln für jeden anderen
@@ -1558,7 +1558,11 @@ Den eigenen Loader von ViceHook neben VISE nutzt du auf eigene Gefahr.
 - **Heavy Weight**, eine Erweiterung für Kerosene, ändert denselben Körper. Dafür gilt das Gleiche. Nachdem du Play as
   genutzt hast, wirken seine Fettstufen eventuell nur teilweise. Lade in dem Fall einen Spielstand. Ein Neustart des
   Spiels ist nicht nötig. Auf Larp More Better läuft Heavy Weight laut seinem Changelog erst ab Version 1.3.3.
-  Getestet mit Heavy Weight 1.3.4 auf Vodka Continued.
+  Getestet mit Heavy Weight 1.3.4 auf Larp More Better und Vodka Continued.
+- **Shops überall:** Kerosenes Menü **Anywhere** öffnet die Shops des Spiels dort, wo du stehst. In **Barber Anywhere**
+  findest du auch die Frisuren von ExtendedShops, und gekaufte bleiben an. **Tattoo Anywhere** öffnet sich nicht,
+  solange ExtendedShops geladen ist: Kerosene meldet, dass ein anderer Mod denselben Teil des Spiels geändert hat. Geh
+  dafür in ein Tattoo-Studio.
 - **Kerosenes Menü ist nicht zu sehen:** VISE 1.2.2 kann es ausblenden, um Frame Generation zu schützen. Trage in
   `vise.ini` unter `[vise]` die Zeile `frame_gen_compat = off` ein. Frame Generation ist damit ausgeschaltet.
 - **Body Shape ist gesperrt:** Aktualisiere ExtendedShops und starte das Spiel neu.
@@ -1580,8 +1584,12 @@ Bereits gekaufte NPC-Kleidung kann aus deinem Spielstand verloren gehen, wenn Le
 selbst enthält. Behalte eine Kopie deines Spielstands von vor der Installation.
 
 Getestet wurde ExtendedShops mit Leonida Outfitters 2.1.0 (Immersive + Pause Menu) als Lucia: Speichern und Laden,
-Friseur, Tattoo-Studio, ein Kleidungsgeschäft und der Kleiderschrank. Das Spielen als Jason wurde nicht getestet. Die
+Friseur, Tattoo-Studio, ein Kleidungsgeschäft und der Kleiderschrank. Als Jason wurden mit Leonida Outfitters 2.3.3
+Speichern und Laden, Friseur, Tattoo-Studio und das Öffnen des Kleiderschranks getestet, Kleidung kaufen nicht. Die
 eigenen Tabs des Mods beim Friseur, etwa Body Hair, gehören nicht zu ExtendedShops.
+
+Kaufst du neben Leonida Outfitters eine Frisur, kann eine gekaufte Bartfarbe verloren gehen. Im Test passierte das
+Jason mit einem Bart des Spiels. Ohne Leonida Outfitters blieb die Farbe beim selben Kauf erhalten.
 
 **Larp More Better** startet direkt nach der Installation von Leonida Outfitters nicht: Es verlangt, dass du zuerst das
 Texture Baking abschließt. Klicke im Launcher auf **Resume Texture Bake**, das dauert ein paar Sekunden.
