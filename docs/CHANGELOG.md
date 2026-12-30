@@ -103,9 +103,9 @@ Restart needed: yes
   <sub><i>For example a big body or changed body sliders. The first time takes a few seconds, then the clothes follow the
   sliders.</i></sub>
   </details>
-- <details><summary>A message tells you when another mod has replaced styles you bought</summary>
-  <sub><i>Once per mod until you close the game, with the name of the mod if it is known. You still own the styles and can put
-  them on again in a shop. The author of the other mod can make it compatible with the mod API.</i></sub>
+- <details><summary>A message tells you when another mod has replaced styles or clothes you bought</summary>
+  <sub><i>Once per mod until you close the game, with the name of the mod if it is known. You still own them and can put
+  them on again in a shop or the wardrobe. The author of the other mod can make it compatible with the mod API.</i></sub>
   </details>
 
 ### Updates and Setup

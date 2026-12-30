@@ -1079,6 +1079,7 @@ void kept_styles_tick(const vise::Host& host, double dt)
     {
         SlowPart t("lost styles");
         explain_lost_styles(host, ped, model, loading);
+        tell_of_replaced_garments(ped, model, loading);
     }
     // Every 2 s, not every 0.5 s: one round held the tick up to 21 ms (dev.96), a hitch the maintainer felt as shop lag.
     if (static uint64_t last = 0; g_options.developer && (loading || GetTickCount64() - last >= 2000)) {

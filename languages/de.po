@@ -3891,12 +3891,12 @@ msgid "Play {lead} first: their own look has not been restored yet after the ran
 msgstr "Spiele zuerst {lead}: Der eigene Look dieser Figur ist nach dem Zufallslook noch nicht wiederhergestellt"
 
 #: src/styles/kept_styles_look_loss.cpp
-msgid "Another mod has replaced styles you bought. Please contact the author of that mod: the ExtendedShops API lets them make it compatible."
-msgstr "Eine andere Mod hat Styles ersetzt, die du gekauft hast. Wende dich bitte an den Autor dieser Mod: Mit der API von ExtendedShops kann er sie kompatibel machen."
+msgid "Another mod has replaced styles or clothes you bought. Please contact the author of that mod: the ExtendedShops API lets them make it compatible."
+msgstr "Eine andere Mod hat Styles oder Kleidung ersetzt, die du gekauft hast. Wende dich bitte an den Autor dieser Mod: Mit der API von ExtendedShops kann er sie kompatibel machen."
 
 #: src/styles/kept_styles_look_loss.cpp
-msgid "{mod} has replaced styles you bought. Please contact the author of that mod: the ExtendedShops API lets them make it compatible."
-msgstr "{mod} hat Styles ersetzt, die du gekauft hast. Wende dich bitte an den Autor dieser Mod: Mit der API von ExtendedShops kann er sie kompatibel machen."
+msgid "{mod} has replaced styles or clothes you bought. Please contact the author of that mod: the ExtendedShops API lets them make it compatible."
+msgstr "{mod} hat Styles oder Kleidung ersetzt, die du gekauft hast. Wende dich bitte an den Autor dieser Mod: Mit der API von ExtendedShops kann er sie kompatibel machen."
 
 #: src/styles/kept_styles_met.cpp
 msgid "You met a new playable character: {name}"

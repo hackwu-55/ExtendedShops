@@ -20,6 +20,7 @@
 #include "styles/kept_styles.hpp"
 #include "styles/load_settle.hpp"
 #include "styles/look_backup_file.hpp"
+#include "styles/look_burst.hpp"
 #include "dev/wide_trace.hpp"
 #include "fit/face_sets.hpp"
 #include "styles/hair_variants.hpp"
@@ -319,6 +320,9 @@ void worn_look_taken_off(uint32_t model, const std::vector<uint32_t>& kits);
 void worn_look_brought_by_save(bool brought); // whether the save just loaded holds what its leads wear
 // A face that is neither the lead's own nor that of the character the mod plays as.
 bool wears_look_of_another_mod(EntityHandle ped, uint32_t model);
+// The lead stands there in an outfit of the game's own (at home, in the shower, for a job): nothing on is a pick, nothing
+// off was taken off, and the picked clothes come back by themselves.
+bool wears_outfit_of_the_game(uint32_t model);
 void worn_look_swapped(uint32_t model); // another mod made the lead another character while the game ran
 void worn_look_load_begins();           // every look round of a loading screen
 // The dressing after a load: `garments` (what the inventory marks worn) becomes what the lead wore in that save.
@@ -1207,6 +1211,15 @@ std::vector<uint32_t> missing_kept_styles(EntityHandle ped, uint32_t model);
 void note_player_look_event(const char* what, const char* by);
 void forget_look_baseline();
 void explain_lost_styles(const vise::Host& host, EntityHandle ped, uint32_t model, bool loading);
+// Tells the player that the mod `by` took the place of these bought styles or garments, once per mod and session.
+void tell_player_of_other_mod(const std::vector<uint32_t>& kits, const std::string& by, const LookBurst& burst);
+namespace kept_styles_parts {
+// kept_styles_replaced_garments.cpp: whether another mod's look replaced garments bought through the mod.
+void note_look_over_garments(const std::string& by); // any thread
+// `by` is about to put on a look it chose these items for. Any thread.
+void note_items_over_garments(uint32_t model, const std::vector<uint32_t>& chosen, const char* by);
+void tell_of_replaced_garments(EntityHandle ped, uint32_t model, bool loading); // every look round
+} // namespace kept_styles_parts
 // Bought styles a clothing store's look took off, owed back once the rack has closed (hot reload).
 void lost_at_rack_hand_over(std::vector<uint64_t>& out);
 size_t lost_at_rack_take_over(const std::vector<uint64_t>& in);

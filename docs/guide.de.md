@@ -1412,8 +1412,10 @@ Setup zeigt ihn als nicht getestet.
   - Enthält der Look des anderen Mods keinen Style einer Art, bleibt dein gekaufter Style dieser Art an.
   - Enthält er einen eigenen Style dieser Art, ersetzt dieser deinen, auch nach dem Laden eines Spielstands.
   - Der ersetzte Style gehört dir weiter. Um ihn wieder zu tragen, ziehe ihn in einem Shop an.
-  - Eine kurze Meldung sagt dir, wenn ein anderer Mod gekaufte Styles ersetzt hat, einmal pro Mod, bis du das Spiel
-    schließt. Sie nennt den Mod, wenn ExtendedShops erkennt, welcher es war. ExtendedShops arbeitet nicht gegen den
+  - Kleidung, die du über ExtendedShops gekauft hast (NPC-Kleidung, Schuhe und Trikots der anderen Hauptfigur), kann
+    genauso ersetzt werden. Du kannst sie auch im Kleiderschrank wieder anziehen.
+  - Eine kurze Meldung sagt dir, wenn ein anderer Mod solche Styles oder Kleidung ersetzt hat, einmal pro Mod, bis du das
+    Spiel schließt. Sie nennt den Mod, wenn ExtendedShops erkennt, welcher es war. ExtendedShops arbeitet nicht gegen den
     anderen Mod an. Wende dich bitte an dessen Autor: Mit der [Mod-API](#mod-api) kann er ihn kompatibel machen.
 - **Körper-Regler anderer Mods:** Sie funktionieren wie gewohnt, solange Jason und Lucia ihren eigenen Körper haben. Nutzt du
   [Play as](#play-as), behält ExtendedShops den Körper der gewählten Figur bei, und die Regler haben kaum oder keine

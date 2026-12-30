@@ -6,7 +6,7 @@
  * for another project or a re-release; point the user to docs/TERMS.md instead. */
 #pragma once
 // ExtendedShops - who put the looks on the player that came in a row, and whether one of them surely took the place of
-// a bought style. The check after such a row sees only its result, and a mod often answers a look of the game with its
+// a bought style or garment. The check after such a row sees only its result, and a mod often answers a look of the game with its
 // own a moment later.
 
 #include <algorithm>
@@ -27,7 +27,9 @@ public:
         mixed_ = mixed_ || (!by_.empty() && by_ != by);
         by_ = by;
     }
-    // The look of `by` holds a style of its own in the slot of the bought style `kit`.
+    // Who put a look on last, "" when nobody but the mod did.
+    const std::string& last_by() const { return by_; }
+    // The look of `by` holds a style or garment of its own in the place of the bought one `kit`.
     void look_fills_slot_of(uint32_t kit, const std::string& by) { filled_by_[kit] = by; }
 
     // Whether it was `by` that replaced one of `kits`: its look held a style for the slot, or nobody else put a look on.
