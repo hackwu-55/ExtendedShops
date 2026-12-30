@@ -7,15 +7,12 @@
 #include "shop/look_booking.hpp"
 
 #include "game/log.hpp"
-#include "game/safe_lock.hpp"
 #include <windows.h>
 
 #include <algorithm>
 #include <atomic>
 #include <cstdio>
 #include <iterator>
-#include <mutex>
-#include <utility>
 
 namespace extshops {
 
@@ -40,11 +37,6 @@ constexpr uintptr_t kLookBookingCaller = 0x027C6B8Eu; // return address, its fir
 std::atomic<uint32_t> g_kits_a_load_hides[kMostKitsHiddenByALoad];
 std::atomic<uint64_t> g_load_dresses_until{0};
 constexpr uint64_t kLongestLoadMs = 180000, kAfterLoadMs = 3000;
-
-SafeMutex g_asked_mutex;
-std::vector<Garment> g_asked; // of the last dressing beside a swap mod
-uint64_t g_asked_ms = 0;
-constexpr uint64_t kBookedAfterDressingMs = 300; // the scripts book 10 to 40 ms after it
 
 int index_of(Lead lead) { return lead == Lead::Lucia ? 1 : 0; }
 
@@ -120,18 +112,6 @@ size_t leave_removed_styles_out(BookingPlan& plan, const std::vector<uint32_t>& 
     return plan.no_items.size() - before;
 }
 
-size_t leave_only_shown_styles_out(BookingPlan& plan, const std::vector<uint32_t>& look,
-                                   const std::vector<uint32_t>& owned, const std::vector<uint32_t>& shown)
-{
-    const auto is_in = [](const std::vector<uint32_t>& kits, uint32_t kit) {
-        return std::find(kits.begin(), kits.end(), kit) != kits.end();
-    };
-    const size_t before = plan.no_items.size();
-    std::copy_if(look.begin(), look.end(), std::back_inserter(plan.no_items),
-                 [&](uint32_t kit) { return is_in(shown, kit) && !is_in(owned, kit); });
-    return plan.no_items.size() - before;
-}
-
 size_t leave_stand_in_hair_out(BookingPlan& plan, const std::vector<uint32_t>& look_hair,
                                const std::vector<uint32_t>& owned_hair, const std::vector<uint32_t>& bought)
 {
@@ -143,36 +123,6 @@ size_t leave_stand_in_hair_out(BookingPlan& plan, const std::vector<uint32_t>& l
         return 0;
     plan.no_items.insert(plan.no_items.end(), look_hair.begin(), look_hair.end());
     return look_hair.size();
-}
-
-ClothesOnTheWay clothes_on_the_way(const std::vector<uint32_t>& look, const std::vector<Garment>& asked,
-                                   const std::vector<uint32_t>& owned, bool (*is_garment)(uint32_t kit))
-{
-    ClothesOnTheWay clothes;
-    std::copy_if(asked.begin(), asked.end(), std::back_inserter(clothes.worn), [&](const Garment& garment) {
-        return std::find(look.begin(), look.end(), garment.kit) == look.end() &&
-               std::find(owned.begin(), owned.end(), garment.kit) != owned.end();
-    });
-    if (clothes.worn.empty())
-        return clothes;
-    for (size_t i = 0; i < look.size(); ++i)
-        if (is_garment(look[i]) &&
-            std::none_of(asked.begin(), asked.end(), [&](const Garment& garment) { return garment.kit == look[i]; }))
-            clothes.not_worn.push_back(i);
-    return clothes;
-}
-
-void note_clothes_asked_for(std::vector<Garment> garments)
-{
-    std::lock_guard<SafeMutex> g(g_asked_mutex);
-    g_asked = std::move(garments);
-    g_asked_ms = GetTickCount64();
-}
-
-std::vector<Garment> clothes_asked_for_just_now()
-{
-    std::lock_guard<SafeMutex> g(g_asked_mutex);
-    return GetTickCount64() - g_asked_ms < kBookedAfterDressingMs ? g_asked : std::vector<Garment>{};
 }
 
 std::vector<uint32_t> bought_styles_drawn(const std::vector<uint32_t>& look, const std::vector<uint32_t>& bought,

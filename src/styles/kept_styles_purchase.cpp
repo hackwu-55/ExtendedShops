@@ -10,7 +10,6 @@
 #include "styles/worn_answer.hpp"
 #include "styles/kept_styles_internal.hpp"
 #include "game/language.hpp"
-#include "game/other_mods.hpp"
 
 #include "fit/body_fit.hpp"
 #include "fit/convert.hpp"
@@ -2022,26 +2021,6 @@ bool kept_styles_parts::tile_takes_place_of(uint32_t tile, uint32_t kept)
 }
 
 namespace {
-// The barber's remove brings the lead's own brows and lashes, also where another mod's character wears hers. The game
-// drew the lead's then, and with three of her own pieces less Mandy's ReLove took the next look for a stranger's: its
-// default look went on and the bought hairstyle was booked away (2026-12-29 09:40:13, 24 of 39).
-void take_leads_face_out_beside_another(uint32_t coll)
-{
-    std::vector<uint32_t> look;
-    for (const uint64_t entry : kept_styles_parts::entries_of_look(coll, true))
-        look.push_back(kept_styles_parts::kit_of_entry(entry));
-    const std::vector<uint32_t> out = leads_face_beside_another(look, kit_category);
-    if (out.empty())
-        return;
-    const bool was = g_dressing.exchange(true);
-    for (const uint32_t kit : out)
-        remove_collection_item(coll, kit);
-    g_dressing = was;
-    static std::atomic<int> lines{0};
-    if (lines.fetch_add(1) < 40)
-        log("shop look %08X: another mod's character has brows and lashes of its own in it, the lead's left out:%s",
-            coll, kept_styles_parts::keys_text(out).c_str());
-}
 } // namespace
 
 // 1.1.3-dev.471 (2026-12-16 15:29): the shop builds the look of each tile once and puts that same look on its
@@ -2132,10 +2111,6 @@ void refresh_shop_look(uint64_t ped_lo, uint64_t ped_hi, uint32_t coll)
     if (!model)
         return;
     bring_kept_styles_up_to_date(ped, model, coll);
-    if (!is_lead_model(model))
-        return;
-    if (wears_another_mods_face(ped, model))
-        take_leads_face_out_beside_another(coll);
 }
 
 // Any ped the game dresses: in the tattoo studio the look gets the wanted hair first. The studio dresses its ped with
@@ -2188,29 +2163,12 @@ void put_bought_hair_in(uint32_t coll)
 
 } // namespace
 
-namespace {
-// Beside a mod that puts looks of its own on a moment later (clothes_on_the_way)
-void note_clothes_of_look(uint32_t coll)
-{
-    if (!other_mod_loaded(OtherMod::ProtagonistSwap) && !other_mod_loaded(OtherMod::MandysReLove))
-        return;
-    std::vector<Garment> garments;
-    for (const uint64_t entry : entries_of_look(coll))
-        if (const uint32_t kit = kit_of_entry(entry); is_game_garment(kit) || is_npc_garment(kit))
-            garments.push_back({kit, static_cast<uint32_t>(entry >> 32)});
-    note_clothes_asked_for(std::move(garments));
-}
-} // namespace
-
 void before_player_dressed(uint64_t ped_lo, uint64_t ped_hi, uint32_t coll)
 {
     // the lead the purchase was for: the player, or the one standing by whom the shop served
     const uint32_t model = lead_model_of_ped({ped_lo, ped_hi});
-    if (is_lead_model(model)) {
+    if (is_lead_model(model))
         hide_kits_of_worn_game_items(model);
-        if (EntityHandle{ped_lo, ped_hi} != shop_ped()) // its previews are not booked
-            note_clothes_of_look(coll);
-    }
     if (!model || model != g_record_model.load(std::memory_order_relaxed))
         return;
     uint32_t in = 0;

@@ -1464,30 +1464,43 @@ ein anderes Gesicht, [passt ExtendedShops die Styles daran an](#passend-für-dei
 
 ### Grenzen
 
-Diese Probleme verursacht Protagonist Swap, nicht ExtendedShops:
+Diese Probleme verursacht Protagonist Swap, nicht ExtendedShops. Wende dich damit bitte an seinen Entwickler. Über die
+[Mod-API](#mod-api) von ExtendedShops kann Protagonist Swap lesen, was du gekauft hast, und es anlassen.
 
 - Ein Spielstand, den du als andere Figur gespeichert hast, zeigt Lucia ohne Haut, wenn du ihn ohne Protagonist Swap
   lädst. Behalte einen Spielstand von vorher, oder lass Protagonist Swap für diesen Spielstand installiert.
 - Wählst du in seinem Menü schnell hintereinander Figuren, kann das Spiel abstürzen. Warte nach jeder Wahl etwa eine Sekunde.
 - Bei einigen Figuren, zum Beispiel Raul, zeigen die Vorschauen im Tattoostudio keine gekauften Styles und Grillz.
+- Protagonist Swap legt nach einem Kauf einen eigenen Look an. Gerade gekaufte Kleidung kann danach fehlen. Zieh sie im
+  Kleiderschrank wieder an.
 
 <a name="mandys-relove"></a>
 
 ## Mandy's ReLove
 
 Du kannst **Mandy's ReLove** zusammen mit ExtendedShops nutzen. Mandy trägt dann die Frisuren, Brauen, Tattoos,
-Piercings und Kleidung, die du kaufst, auch nach dem Speichern und Laden. [Play as](#play-as) ist deaktiviert, solange
+Piercings und Kleidung, die du kaufst. [Play as](#play-as) ist deaktiviert, solange
 Mandy's ReLove geladen ist, weil beide Mods Lucia einen anderen Look geben.
 
 ExtendedShops wurde mit Mandy's ReLove 1.5.1 auf Larp More Better getestet, mit beiden Werten der Einstellung
 `lucia_body`.
 
-- **Kleidung wechselt nach einem Kauf:** Mit `lucia_body = own` kann Mandy's ReLove Mandy seine eigene Kleidung
-  anziehen, sobald du den Großteil ihres Make-ups, ihrer Brauen und Nägel ersetzt hast. Zieh deine Kleidung in der
-  Garderobe wieder an.
-- **Rouge und Brauen-Make-up** aus ExtendedShops halten unter Umständen nicht.
-- **Make-ups des Spiels:** Verlasse den Friseur direkt nach dem Kauf. Schaust du dir vorher noch ein anderes an, kann
-  Mandy's ReLove wieder Mandys eigenes Make-up auftragen.
+Mandy's ReLove legt immer wieder Mandys eigenen Look an und überschreibt dabei Dinge, die du in den Shops gekauft hast.
+ExtendedShops lässt den anderen Mod in Ruhe und arbeitet nicht dagegen an. Das kann dir auffallen:
+
+- **Make-up:** Einem gekauften Make-up können Lippenstift, Brauen, Wimpern oder der Haken fehlen, oder es geht ganz ab,
+  zum Beispiel wenn du danach ein anderes ansiehst oder einen Spielstand lädst. Mandys eigener Lippenstift kann nach dem
+  Friseur fehlen. Rouge und Brauen-Make-up halten unter Umständen nicht.
+- **Styles, die du nur angesehen hast**, können an Mandy bleiben oder als gekauft gelten.
+- **Kleidung:** Ein Teil, das du gerade gekauft oder angezogen hast, zum Beispiel ein Blazer, kann nach dem
+  Verlassen des Ladens oder beim nächsten Laden des Spielstands fehlen. Zieh es im Kleiderschrank wieder an.
+- **Ihr ganzer Look:** Hast du den Großteil ihres Make-ups, ihrer Brauen, Nägel und Kleidung ersetzt oder beim Friseur
+  eine Entfernen-Kachel benutzt, kann Mandy's ReLove seinen Standard-Look anlegen, mit eigenen Haaren und eigener
+  Kleidung.
+
+Wende dich bei Problemen damit bitte an den Entwickler von Mandy's ReLove. Nur dieser Mod kann aufhören, deine Styles zu
+überschreiben: Über die [Mod-API](#mod-api) von ExtendedShops kann er lesen, was du gekauft hast, und es anlassen.
+
 - **Bevor du Mandy's ReLove entfernst**, folge dessen eigener Anleitung. Seine Spielstände enthalten Mandys Körper, und
   ohne den Mod kann Lucia darin unsichtbar sein.
 

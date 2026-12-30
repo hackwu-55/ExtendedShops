@@ -16,19 +16,12 @@
 // (2026-12-26): the kits are there 1.9 to 2.8 s after a load, and of more than kMostPerLead owned pieces some are never
 // held. Can go once a kit can be loaded without its NPC's outfit.
 //
-// WORKAROUND, the cause is in the other mod: Mandy's ReLove and Protagonist Swap answer the look of a purchase with one
-// of their own whose files are not there yet. The game refuses it, and the preview that follows ends their second try:
-// the garment was paid and marked worn, and the lead went on in the one before (2026-12-29 04:36:37, three tops of
-// three). Those garments are owed: they go on once the shop's menu is closed. Can go once those mods load their look
-// before they answer the dressing (clothes_on_the_way in shop/look_booking.hpp goes with it).
-//
 // The mod's dressing after a load puts on what the save's look holds. A pick before it goes into that look, else the
 // dressing would put the old one on over it (2026-12-26).
 #include "styles/kept_styles_internal.hpp"
 
 #include "shop/npc_garments.hpp"
 #include "shop/top_layers.hpp"
-#include "styles/owed_garments.hpp"
 #include "styles/wheel_press.hpp"
 
 #include <algorithm>
@@ -162,27 +155,7 @@ void take_off_what_gives_way(uint32_t inv, const std::vector<uint32_t>& on, cons
     }
 }
 
-struct Owed {
-    uint32_t model = 0;
-    std::vector<uint32_t> kits;
-    int tries = 0;
-    uint64_t next_ms = 0;
-};
-SafeMutex g_owed_mutex;
-Owed g_owed;
-
 } // namespace
-
-void note_garments_owed(const std::vector<uint32_t>& kits)
-{
-    const uint32_t model = g_player_model.load(std::memory_order_relaxed);
-    std::lock_guard<SafeMutex> g(g_owed_mutex);
-    if (g_owed.model != model)
-        g_owed = {};
-    g_owed.model = model;
-    g_owed.tries = 0;
-    owe_garments(g_owed.kits, kits, garments_share_a_place);
-}
 
 void note_garment_named(uint32_t coll, uint32_t kit)
 {
@@ -346,72 +319,6 @@ bool put_picked_garments_on(EntityHandle ped, uint32_t model)
     start_dressing(ped, model, true);
     g_goes_on = false;
     return true;
-}
-
-bool put_owed_garments_on(EntityHandle ped, uint32_t model)
-{
-    constexpr int kMostTries = 3;              // refused while the other mod's look still loads, the next one takes
-    constexpr uint64_t kBetweenTriesMs = 2000; // that look was there after 1.5 s
-    Owed owed;
-    {
-        std::lock_guard<SafeMutex> g(g_owed_mutex);
-        owed = g_owed;
-    }
-    if (owed.kits.empty() || shop_menu_open() || rack_kit_asked_for())
-        return false;
-    const auto still_owed = [&](std::vector<uint32_t> kits) {
-        std::lock_guard<SafeMutex> g(g_owed_mutex);
-        g_owed.kits = std::move(kits);
-    };
-    if (owed.model != model || g_in_loading || owed.tries >= kMostTries) {
-        still_owed({});
-        return false;
-    }
-    const uint64_t now = GetTickCount64();
-    std::vector<uint32_t> on, parts;
-    if (g_after_load || g_state != Dress::Idle || g_dressing.load() || g_underwear_on || now < owed.next_ms ||
-        !ped_worn_kits(ped, on, parts))
-        return false;
-    // Taken off or replaced since, it is no longer marked worn. A make-up is not marked at all, it is used up then.
-    const uint32_t inv = inventory_calls_ready() ? inventory_of_model(model) : 0;
-    std::erase_if(owed.kits, [&](uint32_t kit) {
-        const bool is_garment = is_npc_garment(kit) || is_game_garment(kit);
-        return wears(on, parts, kit) || !inv ||
-               (is_garment ? inventory_item_equipped(inv, kit) != 1 : !inventory_item_count(inv, kit));
-    });
-    still_owed(owed.kits);
-    if (owed.kits.empty() || !std::all_of(owed.kits.begin(), owed.kits.end(), kit_in_store_now))
-        return false;
-    {
-        std::lock_guard<SafeMutex> g(g_owed_mutex);
-        ++g_owed.tries;
-        g_owed.next_ms = now + kBetweenTriesMs;
-    }
-    log("what the other mod's look left out although the save holds it is put on:%s", keys_text(owed.kits).c_str());
-    take_off_what_gives_way(inv, on, owed.kits);
-    g_put_on_extra.insert(g_put_on_extra.end(), owed.kits.begin(), owed.kits.end());
-    start_dressing(ped, model, true);
-    return true;
-}
-
-void owed_garments_hand_over(std::vector<uint64_t>& out)
-{
-    std::lock_guard<SafeMutex> g(g_owed_mutex);
-    if (g_owed.kits.empty())
-        return;
-    out = {g_owed.model};
-    out.insert(out.end(), g_owed.kits.begin(), g_owed.kits.end());
-}
-
-size_t owed_garments_take_over(const std::vector<uint64_t>& in)
-{
-    if (in.size() < 2)
-        return 0;
-    std::lock_guard<SafeMutex> g(g_owed_mutex);
-    g_owed = {static_cast<uint32_t>(in[0]), {}, 0, 0};
-    for (size_t i = 1; i < in.size(); ++i)
-        g_owed.kits.push_back(static_cast<uint32_t>(in[i]));
-    return g_owed.kits.size();
 }
 
 void picked_garments_hand_over(std::vector<uint64_t>& out)

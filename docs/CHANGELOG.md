@@ -18,7 +18,7 @@ entry of their own: what they change waits under [Unreleased] for the next relea
 - Belly button and nipple piercings in the tattoo studio
 - Jason and Lucia can wear each other's flat shoes and baseball jerseys
 - Clothes, hair and beards fit better on characters with a bigger body and on faces of other mods
-- Bought styles and clothes work together with Mandy's ReLove
+- Bought styles and clothes can be worn beside Mandy's ReLove, with limits
 - Fixed saved outfits that were emptied, shown as not saved or replaced after loading a save
 
 Restart needed: yes
@@ -95,9 +95,9 @@ Restart needed: yes
 
 ### Other Mods
 
-- <details><summary>Bought styles and clothes work together with Mandy's ReLove</summary>
-  <sub><i>Mandy wears the hairstyles, brows, tattoos, piercings and clothes you buy. Play as is disabled beside it. Tested with
-  version 1.5.1.</i></sub>
+- <details><summary>Bought styles and clothes can be worn beside Mandy's ReLove, with limits</summary>
+  <sub><i>Mandy wears the hairstyles, brows, tattoos, piercings and clothes you buy. That mod can replace some of them, mostly
+  make-up, with its own look; the guide lists what. Play as is disabled beside it. Tested with version 1.5.1.</i></sub>
   </details>
 - <details><summary>Clothes, hair and other styles are fitted to a body or face that another mod gave Jason or Lucia</summary>
   <sub><i>For example a big body or changed body sliders. The first time takes a few seconds, then the clothes follow the

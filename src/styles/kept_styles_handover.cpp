@@ -76,7 +76,6 @@ void shop_visit_state(std::map<std::string, std::vector<uint64_t>>& out)
     held_kits_hand_over(out["held_kits"]);
     late_garments_hand_over(out["late_garments"]);
     picked_garments_hand_over(out["picked_garments"]);
-    owed_garments_hand_over(out["owed_garments"]);
     garments_check_hand_over(out["garments_check"]);
     saved_outfits_hand_over(out["saved_outfits"]);
     out["menu_kind"] = shop_menu_kind_hand_over();
@@ -103,7 +102,6 @@ std::string take_shop_visit_state(const std::map<std::string, std::vector<uint64
     const size_t held = held_kits_take_over(list("held_kits"));
     const size_t late = late_garments_take_over(list("late_garments"));
     const size_t picked = picked_garments_take_over(list("picked_garments"));
-    const size_t owed_garments = owed_garments_take_over(list("owed_garments"));
     const size_t checked = garments_check_take_over(list("garments_check"));
     const size_t outfits = saved_outfits_take_over(list("saved_outfits"));
     const std::vector<uint64_t>& visit = list("visit");
@@ -164,8 +162,7 @@ std::string take_shop_visit_state(const std::map<std::string, std::vector<uint64
         "%zu skin probe head to put back, %zu look-as probe kits to take off, "
         "%zu play-as picks, %zu styles a clothing store took off, "
         "%zu kits of the other lead's underwear only, %zu kits held in the store, "
-        "%zu worn garments still waiting for their kits, %zu picked garments still to come on, %zu bought ones "
-        "another mod left off, %zu garments of the "
+        "%zu worn garments still waiting for their kits, %zu picked garments still to come on, %zu garments of the "
         "last "
         "look still "
         "to be checked, %zu saved outfits waiting for a kit%s",
@@ -174,7 +171,7 @@ std::string take_shop_visit_state(const std::map<std::string, std::vector<uint64
         seconds(visit[kShopPedGoneAge]), static_cast<unsigned>(visit[kBoughtMakeup]),
         static_cast<unsigned>(g_game_makeup_bought.load()), static_cast<unsigned>(visit[kBoughtNails]), removed.size(),
         previewed.size() / 2, own_hair, preview_off, owed, just_off, without_kit, studio, worn_before, skin_probe,
-        look_as, play_as_pick, lost_at_rack, parked, held, late, picked, owed_garments, checked, outfits,
+        look_as, play_as_pick, lost_at_rack, parked, held, late, picked, checked, outfits,
         menu_is_wardrobe()    ? ", a wardrobe's menu"
         : shop_menu_is_grid() ? ", a grid"
                               : "");

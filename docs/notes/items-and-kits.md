@@ -357,17 +357,11 @@ written as `<model base>__<hash>.strands` when a known part of that model covers
   brought back the tied-back hair the studio had stored (Mandy's ReLove, 2026-12-28 08:35 and 08:45). Then the mod puts
   only its worn styles into the stored outfit (`styles/stored_appearance.hpp`), and the bought clothes into the stored
   outfit of clothes: a necklace bought later brought the top worn before back (2026-12-28 18:02:29).
-  The look a dressing asks for is not always on the ped when that booking comes: beside Mandy's ReLove the mod answers with
-  a new look of its own at a purchase and waits for its files, while the script books 10 ms later. The top just bought was
-  booked as not worn and the one before as worn (2026-12-29 03:40:34 and 03:42:56; with the files there already it went
-  right). Workaround, as that mod cannot be made to wait: a booking within 300 ms of such a dressing reads the owned
-  garments from the look asked for (`clothes_on_the_way`). It can go once the mod dresses before it answers.
-  Booked as worn is not on the lead yet: the game refuses that look, and the previews that follow end the other mod's
-  second try (2026-12-29 04:36:37, three tops of three). The garments are owed then and go on once the menu is closed
-  (`put_owed_garments_on`), as long as the inventory still marks them worn.
-  With Mandy's own look on, that mod puts the looks of the shop's preview ped on the player too, and they are booked:
-  each make-up only looked at was owned from then on, so its tile could not be bought, and an eyeliner just taken off
-  was back 1.1 s after the shop closed (2026-12-29 03:22:19). `leave_only_shown_styles_out` keeps those out.
+  Beside Mandy's ReLove and Protagonist Swap the look a dressing asks for is not always on the ped when that booking
+  comes: they answer with a look of their own and wait for its files, while the script books 10 ms later. The top just
+  bought is booked as not worn, the one before as worn (2026-12-29 03:40:34), and the previews that follow end that mod's
+  second try. With Mandy's own look on, the looks of the shop's preview ped go on the player too and are booked: a style
+  only looked at is owned then. Both are left to those mods.
   `STYL-W01` beside that mod says it answered a dressing before its own look was loaded; the next try 1.5 s later takes.
   `_REMOVE_OUTFIT_COLLECTION_ITEM` always answers 1, also for a kit that is not in the look (1093 of 1093 calls,
   2026-12-29): whether one was there has to be read from the look first (`kits_in_look`). Into its shop looks the game
@@ -387,10 +381,8 @@ written as `<model base>__<hash>.strands` when a known part of that model covers
   (`fit/clothes_names.hpp`), and looks copied from the shop's ped are named as the game's too. Taking worn clothes off
   the ped instead, to have them drawn anew under the same name, loses them: that mod asks for its own look in between
   (socks and trousers, two cold starts, 2026-12-29).
-  Three more pieces went after a remove in the barber: the game brings the lead's own brows, brow colour and lashes for
-  it (`2E50B2E8 776B20B8 5305781B`), the look had hers of the same categories too, and the lead's were drawn. The next
-  look copied from that ped had 24 (2026-12-29 09:40:13, the bought hairstyle was booked away). The lead's go out of
-  such a look (`leads_face_beside_another`).
+  Three more pieces go after a remove in the barber: the game brings the lead's own brows, brow colour and lashes for it
+  (`2E50B2E8 776B20B8 5305781B`), and that mod's default look follows. That is left to it.
   `_REMOVE_OUTFIT_KIT_FROM_PED` makes the game dress the ped anew from the kits it draws, by the fitted copies' names. A
   style only looked at was taken off the shop's ped that way: 24 and 25 of her pieces, her default look on the figure, and the
   player got that as the shop closed (2026-12-29 22:44:02, 2026-12-30 00:00:52). Beside another mod's face the
@@ -409,8 +401,7 @@ written as `<model base>__<hash>.strands` when a known part of that model covers
   tile's look from it, `take_out_of_stored_appearance` into the stored outfit at a purchase. Put into the finished look
   right before it goes on they were not drawn (2026-12-29 12:26:05).
   Mandy's ReLove leaves `5A8E7E54`, one kit of the make-up `6F7E211C`, on the player when that tile was only looked at,
-  and takes Mandy's own lipstick off beside any make-up that paints lips ("her lipstick gives way to that make-up" in
-  its log). `take_off_left_of_shown_game_makeups` takes such a kit off again (2026-12-29 12:33:38).
+  and takes Mandy's own lipstick off beside any make-up that paints lips. That is left to it.
   Five make-ups name Lucia's face set (`2E50B2E8 776B20B8 5305781B 72C83830`) for either lead. In Jason's shop look they
   took the place of his `025F155A` and `5D08BCE5`; `keep_own_face_with_game_makeup` puts his back.
   The shops leave such an NPC style out (`game_item_of_kit`, `shop/style_copies.cpp`); all shop

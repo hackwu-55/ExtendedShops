@@ -135,7 +135,10 @@ when the work touches one of them.
   test one guess at a time. Not reproducible: add the log line first, no fix on suspicion.
 - Fix where the wrong state is made. No repairing afterwards ("put on again"), no timer, retry or wait, no exception
   for a single hash; a caught "can't happen" writes a warning with its code.
-- A workaround only where the cause is out of reach (game, loader, other mod); it is called one in code and pull
+- Another mod that overwrites what this mod put on is left alone: no code against it. What a player notices of it goes
+  into the guide (both languages), with the hint that its maker can use the mod API (2026-12-30). Our own faults beside
+  another mod are fixed like any other.
+- A workaround only where the cause is out of reach (game, loader); it is called one in code and pull
   request, with when it can go.
 - Each fix: its own commit, a test that fails without it, the same cause searched elsewhere, old workarounds removed.
   After two failed fixes no third: take them back and propose a better design.
