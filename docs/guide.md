@@ -1367,6 +1367,9 @@ the plugins that come with VISE. A mod that is not listed here is usually fine t
   - If the other mod's look has no style of a kind, your bought style of that kind stays on.
   - If the other mod's look has its own style of that kind, it replaces yours, also after loading a save.
   - You still own the replaced style. To wear it again, put it on in a shop.
+  - A short message tells you when another mod has replaced styles you bought, once per mod until you close the game.
+    It names the mod if ExtendedShops can tell which one it was. ExtendedShops does not work around the other mod.
+    Please contact the author of that mod: the [mod API](#mod-api) lets them make it compatible.
 - **Body sliders of other mods:** they work as usual while Jason and Lucia have their own body. If you use [Play as](#play-as),
   ExtendedShops keeps the body of the character you chose, so the sliders have little or no effect. This is intended.
 - **Bodies and faces from other mods:** ExtendedShops fits the clothes to the body Jason or Lucia has right now, and its
@@ -1531,7 +1534,7 @@ newer, on Larp More Better 0.9 VISE 1.1.0 or newer. The Setup updates VISE.
 
 | What you see | What to do |
 |---|---|
-| A bought style is gone | Another mod has probably replaced it with its own style. You still own the bought style. Put it on again in a shop |
+| A bought style is gone | Another mod has probably replaced it with its own style. You still own the bought style. Put it on again in a shop. If it happens again, contact the author of the other mod, see [How ExtendedShops treats every other mod](#how-extendedshops-treats-every-other-mod) |
 | Fitted styles are off after a crash | The mod switches them off if the game crashes while loading one. To switch them on again, open the menu page **Fit NPC styles** and press **Use fitted styles again** |
 | Jason or Lucia is invisible or has no head | Wait a few seconds after loading. If nothing changes, use **Repair invisible character** on the menu page **Help**, then save |
 | Styles are missing after you removed the mod | The game cannot show NPC styles without the mod. Install the mod again, or follow the order under [Uninstalling](#uninstalling) when you remove it |
@@ -1685,7 +1688,8 @@ scripts in `tools/`).
 | `kept_styles_random.cpp`, `kept_styles_random_panel.cpp`, `kept_styles_look_backup.cpp`, `kept_styles_underwear.cpp`, `kept_styles_face_camera.cpp`, `kept_styles_copy_check.cpp` | The random look: rolling, its controls and panel, the look before it, underwear only, the face camera, the copy check of styles with identical data and Fix categories |
 | `kept_styles_worn_look.cpp`, `worn_look.cpp` | The clothing each lead wears, remembered in the save and put back on after a load |
 | `kept_styles_handover.cpp` | The shop visit in progress, handed to the next copy on a hot reload |
-| `kept_styles_look_loss.cpp` | Writes to the log why bought styles left the character's look and what put them back on (only when something changed) |
+| `kept_styles_look_loss.cpp` | Writes to the log why bought styles left the character's look and what put them back on (only when something changed), and tells the player once per mod when another mod replaced them |
+| `look_burst.hpp` | Whether it was surely another mod that replaced a bought style, when several looks came in a row |
 | `kept_styles_self_test.cpp`, `kept_styles_copies_loop.cpp`, `kept_styles_inventory_test.cpp`, `kept_styles_test_dressing.cpp`, `kept_styles_skin_probe.cpp`, `kept_styles_internal.hpp` | Developer self-tests, the loop test of per-character copies ([copies-loop-test.md](copies-loop-test.md)), the inventory test ([inventory-test.md](inventory-test.md)), the skin probe ([skin-probe.md](skin-probe.md)) and the dressing they share; what the `kept_styles*` units share |
 | `convert_files.cpp` | The converter's files as the game and the converter window both read them: game folder, progress, time left, the list of styles to fit first |
 | `converter_run.cpp` | One run of the converter, started on a thread of its own so that the game goes on |

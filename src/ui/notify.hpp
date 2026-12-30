@@ -21,8 +21,10 @@ namespace extshops {
 enum class Notice { Problem = 1, Action = 2 };
 
 void notify_configure(int level, const std::string& title, void (*log)(const std::string&));
+constexpr float kShortTextSeconds = 5.0f; // how long a message stays up
+constexpr float kLongTextSeconds = 10.0f; // one of two sentences
 // Any thread. `key` groups repeats of one message.
-void notify(Notice kind, const char* key, const std::string& text);
+void notify(Notice kind, const char* key, const std::string& text, float seconds = kShortTextSeconds);
 // Any thread. A message the player has to click away (1.0.28): the game's alert screen in the middle of the screen
 // with an OK button (keyboard and pad), shown once the player has been in the world a few seconds and no shop menu
 // or mod window is open. Each key once per session; shown even with notifications=0, since it says that a part of

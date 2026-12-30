@@ -3870,6 +3870,14 @@ msgstr ""
 msgid "Play {lead} first: their own look has not been restored yet after the random look"
 msgstr ""
 
+#: src/styles/kept_styles_look_loss.cpp
+msgid "Another mod has replaced styles you bought. Please contact the author of that mod: the ExtendedShops API lets them make it compatible."
+msgstr ""
+
+#: src/styles/kept_styles_look_loss.cpp
+msgid "{mod} has replaced styles you bought. Please contact the author of that mod: the ExtendedShops API lets them make it compatible."
+msgstr ""
+
 #: src/styles/kept_styles_met.cpp
 msgid "You met a new playable character: {name}"
 msgstr ""
