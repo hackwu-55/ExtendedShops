@@ -21,6 +21,11 @@ than real time. A loading screen or a character switch starts the comparison aga
 has its own line). With `developer=1` every such event is a Debug line (`dev: a look is put on the player: ...`) and
 the recorder gets a `styles lost` / `styles back` trigger.
 
+Bought clothes (NPC clothing, the other lead's shoes and jerseys) have a line of their own when another mod's look put
+something else in their place: `another mod's look replaced bought clothes: <kits>` with `by`
+(`kept_styles_replaced_garments.cpp`). With `no message about the other mod` after it (Debug), a look of the game came in the
+same row and the player is not told.
+
 ## The game's own calls under VISE 0.9
 
 From VISE 0.9 on every native is answered by `vise_core.dll`, the game's own calls included, so the return address of a

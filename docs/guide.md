@@ -1367,7 +1367,9 @@ the plugins that come with VISE. A mod that is not listed here is usually fine t
   - If the other mod's look has no style of a kind, your bought style of that kind stays on.
   - If the other mod's look has its own style of that kind, it replaces yours, also after loading a save.
   - You still own the replaced style. To wear it again, put it on in a shop.
-  - A short message tells you when another mod has replaced styles you bought, once per mod until you close the game.
+  - Clothes you bought through ExtendedShops (NPC clothing, the other lead's shoes and jerseys) can be replaced in the
+    same way. You can also put them on again in the wardrobe.
+  - A short message tells you when another mod has replaced such styles or clothes, once per mod until you close the game.
     It names the mod if ExtendedShops can tell which one it was. ExtendedShops does not work around the other mod.
     Please contact the author of that mod: the [mod API](#mod-api) lets them make it compatible.
 - **Body sliders of other mods:** they work as usual while Jason and Lucia have their own body. If you use [Play as](#play-as),
@@ -1702,7 +1704,8 @@ scripts in `tools/`).
 | `kept_styles_worn_look.cpp`, `worn_look.cpp` | The clothing each lead wears, remembered in the save and put back on after a load |
 | `kept_styles_handover.cpp` | The shop visit in progress, handed to the next copy on a hot reload |
 | `kept_styles_look_loss.cpp` | Writes to the log why bought styles left the character's look and what put them back on (only when something changed), and tells the player once per mod when another mod replaced them |
-| `look_burst.hpp` | Whether it was surely another mod that replaced a bought style, when several looks came in a row |
+| `kept_styles_replaced_garments.cpp` | Tells the player when another mod's look replaced clothes bought through the mod |
+| `look_burst.hpp` | Whether it was surely another mod that replaced a bought style or garment, when several looks came in a row |
 | `kept_styles_self_test.cpp`, `kept_styles_copies_loop.cpp`, `kept_styles_inventory_test.cpp`, `kept_styles_test_dressing.cpp`, `kept_styles_skin_probe.cpp`, `kept_styles_internal.hpp` | Developer self-tests, the loop test of per-character copies ([copies-loop-test.md](copies-loop-test.md)), the inventory test ([inventory-test.md](inventory-test.md)), the skin probe ([skin-probe.md](skin-probe.md)) and the dressing they share; what the `kept_styles*` units share |
 | `convert_files.cpp` | The converter's files as the game and the converter window both read them: game folder, progress, time left, the list of styles to fit first |
 | `converter_run.cpp` | One run of the converter, started on a thread of its own so that the game goes on |

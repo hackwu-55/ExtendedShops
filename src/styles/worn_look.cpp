@@ -60,6 +60,24 @@ Garments worn_look_followed(const Garments& record, const Garments& on, const st
     return out;
 }
 
+Garments garments_replaced_by_look(const Garments& record, const Garments& on_before, const Garments& on_now,
+                                   const std::function<bool(uint32_t)>& in_store)
+{
+    Garments out;
+    std::copy_if(record.begin(), record.end(), std::back_inserter(out), [&](uint32_t kit) {
+        return has(on_before, kit) && !has(on_now, kit) && in_store(kit) && any_in_place_of(on_now, on_before, kit);
+    });
+    return out;
+}
+
+Garments garments_a_look_replaces(const Garments& garments, const Garments& chosen)
+{
+    Garments out;
+    std::copy_if(garments.begin(), garments.end(), std::back_inserter(out),
+                 [&](uint32_t kit) { return !has(chosen, kit) && any_in_place_of(chosen, garments, kit); });
+    return out;
+}
+
 Garments left_with_old_outfit(const Garments& record, const Garments& on, const Garments& outfit,
                               const std::function<bool(uint32_t)>& in_store)
 {

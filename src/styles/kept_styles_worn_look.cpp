@@ -75,14 +75,6 @@ uint32_t outfit_of(uint32_t model)
     return outfit;
 }
 
-// The lead stands there in an outfit of the game's own (at home, in the shower, for a job): nothing on is a pick, nothing
-// off was taken off, and the picked clothes come back by themselves.
-bool wears_outfit_of_the_game(uint32_t model)
-{
-    const uint32_t outfit = outfit_of(model);
-    return outfit && !is_players_outfit(outfit);
-}
-
 void set_worn_look(uint32_t model, const Garments& now)
 {
     std::lock_guard<SafeMutex> g(g_mutex);
@@ -381,6 +373,12 @@ bool put_late_garments_on(EntityHandle ped, uint32_t model, LeadLook& l)
 }
 
 } // namespace
+
+bool wears_outfit_of_the_game(uint32_t model)
+{
+    const uint32_t outfit = outfit_of(model);
+    return outfit && !is_players_outfit(outfit);
+}
 
 std::vector<uint32_t> worn_look_of(uint32_t model)
 {

@@ -503,6 +503,20 @@ void all_worn_garments_come_back()
     CHECK(garments_to_put_back({glasses->kit}, {kGlasses}, all) == Garments{kGlasses});
     CHECK(stand_ins_of({kGlasses}, {}, {glasses->kit, kBracelet}, {kGlasses}) == Garments{glasses->kit});
 
+    // Another mod's look put something else in their place. Not: glasses only taken off, a kit out of the store, what the
+    // lead did not wear before that look, or what is no longer in the record (taken off by the player).
+    const Garments mods_look{glasses->kit, default_shirt, kShorts};
+    CHECK(garments_replaced_by_look({kGlasses, kTankTop, kShorts}, {kGlasses, kTankTop, kShorts}, mods_look, all) ==
+          (Garments{kGlasses, kTankTop}));
+    CHECK(garments_replaced_by_look({kGlasses, kTankTop}, {kGlasses, kTankTop}, {kTankTop}, all).empty());
+    CHECK(garments_replaced_by_look({kGlasses}, {kGlasses}, {}, all).empty());
+    CHECK(garments_replaced_by_look({kGlasses}, {kGlasses}, mods_look, none).empty());
+    CHECK(garments_replaced_by_look({kGlasses}, {kShorts}, mods_look, all).empty());
+    CHECK(garments_replaced_by_look({kShorts}, {kGlasses, kShorts}, mods_look, all).empty());
+    CHECK(garments_replaced_by_look({kGlasses}, {kGlasses, glasses->kit}, {glasses->kit}, all).empty());
+    CHECK(garments_a_look_replaces({kGlasses, kBracelet}, {glasses->kit}) == Garments{kGlasses});
+    CHECK(garments_a_look_replaces({kGlasses}, {kGlasses, glasses->kit}).empty());
+
     // Looked at before the kits came: nothing is forgotten, no stand-in is taken for worn. A pick counts.
     CHECK(worn_look_followed(record, on, none, false) == record);
     CHECK(worn_look_followed(record, on, all, false) ==
@@ -939,6 +953,7 @@ void another_mod_is_blamed_only_when_it_was_it()
     alone.look_by("the mod");
     alone.look_by("looks.asi");
     alone.look_by("looks.asi");
+    CHECK(alone.last_by() == "looks.asi");
     CHECK(alone.surely_replaced(hair, "looks.asi"));
     CHECK(!alone.surely_replaced(hair, "other.asi"));
     CHECK(!alone.surely_replaced({}, "looks.asi"));

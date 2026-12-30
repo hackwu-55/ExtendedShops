@@ -63,6 +63,14 @@ Garments worn_look_after_wardrobe(const Garments& record, const Garments& unmark
 Garments worn_look_after_wheel(const Garments& record, const Garments& on,
                                const std::function<bool(uint32_t)>& in_store);
 
+// Of the record what a look has just replaced: on before it (`on_before`), off now with its kit there, and something that
+// was not on before is in its place. Undressed alone is not replaced: the record keeps such a piece for the next load.
+Garments garments_replaced_by_look(const Garments& record, const Garments& on_before, const Garments& on_now,
+                                   const std::function<bool(uint32_t)>& in_store);
+
+// Those of `garments` that something in `chosen`, which another mod names for its look, is worn in place of.
+Garments garments_a_look_replaces(const Garments& garments, const Garments& chosen);
+
 // Whether none of what dresses the body in `before` is left in `now`, which dresses it with something else.
 bool is_whole_other_look(const Garments& before, const Garments& now);
 

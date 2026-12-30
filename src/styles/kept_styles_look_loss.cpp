@@ -18,7 +18,6 @@
 #include "game/game_call_mark.hpp"
 #include "game/other_mods.hpp"
 #include "shop/item_texts.hpp"
-#include "styles/look_burst.hpp"
 #include <map>
 #include <set>
 #include <string>
@@ -155,28 +154,6 @@ void give_slots_to_other_mod(uint32_t model, const std::vector<uint32_t>& kits, 
              {{"by", by}, {"styles", styles_text(kits)}, {"unequipped", std::to_string(unequipped)}});
 }
 
-// Tells the player that another mod took the place of bought styles, once per mod and session. Only when it is sure
-// that it was that mod (`burst`): the author of a mod must not be written to for what a scene of the game did. The
-// styles stay off either way.
-void tell_player_of_other_mod(const std::vector<uint32_t>& kits, const std::string& by, const LookBurst& burst)
-{
-    if (!burst.surely_replaced(kits, by)) {
-        log_debug(LogArea::Styles, "no message about the other mod: other looks came with its look", {{"by", by}});
-        return;
-    }
-    static std::set<std::string> told; // script thread only
-    const std::string mod = mod_title_of_file(by, other_mod_loaded(OtherMod::ProtagonistSwap));
-    if (!told.insert(mod).second)
-        return;
-    const std::string text =
-        mod.empty() ? tr("Another mod has replaced styles you bought. Please contact the author of that mod: the "
-                         "ExtendedShops API lets them make it compatible.")
-                    : tr("{mod} has replaced styles you bought. Please contact the author of that mod: the "
-                         "ExtendedShops API lets them make it compatible.",
-                         {{"mod", mod}});
-    notify(Notice::Problem, ("overwritten by " + mod).c_str(), text, kLongTextSeconds);
-}
-
 // Another mod's look took bought styles off: the ones whose slot it left empty go on again with one dressing, the
 // others stay off for it. The character's own hairstyle (the one the bought hair replaced) fills no slot: a look built
 // from the base outfit brings it back without the other mod choosing a hairstyle.
@@ -276,6 +253,28 @@ void tell_back(const std::vector<uint32_t>& back, const std::string& cause, int 
 
 } // namespace
 
+// Only when it is sure that it was that mod (`burst`): the author of a mod must not be written to for what a scene of the
+// game did. The styles and garments stay off either way.
+void tell_player_of_other_mod(const std::vector<uint32_t>& kits, const std::string& by, const LookBurst& burst)
+{
+    if (!burst.surely_replaced(kits, by)) {
+        log_debug(LogArea::Styles, "no message about the other mod: other looks came with its look", {{"by", by}});
+        return;
+    }
+    static std::set<std::string> told; // script thread only
+    const std::string mod = mod_title_of_file(by, other_mod_loaded(OtherMod::ProtagonistSwap));
+    if (!told.insert(mod).second)
+        return;
+    const std::string text =
+        mod.empty()
+            ? tr("Another mod has replaced styles or clothes you bought. Please contact the author of that mod: the "
+                 "ExtendedShops API lets them make it compatible.")
+            : tr("{mod} has replaced styles or clothes you bought. Please contact the author of that mod: the "
+                 "ExtendedShops API lets them make it compatible.",
+                 {{"mod", mod}});
+    notify(Notice::Problem, ("overwritten by " + mod).c_str(), text, kLongTextSeconds);
+}
+
 namespace kept_styles_parts {
 
 bool release_asked_slots(EntityHandle ped, uint32_t model)
@@ -364,6 +363,7 @@ void note_player_look_event(const char* what, const char* by)
         g_event_by = by ? by : "game";
         g_burst.look_by(g_event_by);
     }
+    kept_styles_parts::note_look_over_garments(by ? by : "game");
     g_event_ms.store(GetTickCount64(), std::memory_order_relaxed);
     g_events.fetch_add(1, std::memory_order_relaxed);
     if (log_wants(LogLevel::Debug, LogArea::Styles))
@@ -435,6 +435,7 @@ void before_other_mod_look(const uint64_t* args, int count, const char* by)
     std::vector<uint32_t> kits = kept_of(model);
     kept_styles_parts::filter_by_save(model, kits, false);
     const std::vector<uint32_t> chosen = chosen_items_of(coll);
+    kept_styles_parts::note_items_over_garments(model, chosen, by);
     const std::vector<uint32_t> own_hair = own_hair_to_put_back(model);
     size_t in = 0, filled = 0, failed = 0;
     std::string in_list;
