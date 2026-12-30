@@ -20,6 +20,7 @@
 #include "styles/outfit_record.hpp"
 
 #include <algorithm>
+#include <cstdio>
 #include <map>
 #include <optional>
 #include <utility>
@@ -187,6 +188,17 @@ void first_look_after_load()
         g_waiting.size());
 }
 
+std::string keys_and_tags_of(const OutfitEntries& entries)
+{
+    std::string text;
+    for (const uint64_t e : entries) {
+        char part[24];
+        std::snprintf(part, sizeof part, " %08X:%08X", static_cast<uint32_t>(e), static_cast<uint32_t>(e >> 32));
+        text += part;
+    }
+    return text;
+}
+
 // Two saved outfits were empty after a restart and nobody saw when they lost their clothes (2026-12-30): while the game
 // ran, with the save or with the load. From the end of each loading screen on, before the mod dresses anybody, every
 // change of how much a saved outfit holds is told. Developer only, 20 outfits once a second.
@@ -210,8 +222,10 @@ void tell_changed_outfits(bool loading)
             const auto [it, is_first] = held.try_emplace({character, slot}, now->size());
             const size_t before = std::exchange(it->second, now->size());
             if (is_first ? !now->empty() : before != now->size())
-                log("dev: %s's saved outfit %08X holds %zu entries (%s):%s", name_of(character), slot, now->size(),
-                    is_first ? "first look" : ("before " + std::to_string(before)).c_str(), keys_of(*now).c_str());
+                log("dev: %s's saved outfit %08X holds %zu entries (%s):%s; with the appearance:%s", name_of(character),
+                    slot, now->size(), is_first ? "first look" : ("before " + std::to_string(before)).c_str(),
+                    keys_and_tags_of(*now).c_str(),
+                    keys_and_tags_of(entries_of_look(stored_outfit_in(character, slot), true)).c_str());
         }
     }
 }
