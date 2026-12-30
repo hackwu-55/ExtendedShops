@@ -205,6 +205,8 @@ SafeMutex g_kind_rows_mutex;
 
 std::unordered_set<uint64_t> g_kind_row_nodes;
 
+constexpr uint32_t kTattoosPageNode = 0x0A88CBC6u; // the studios' Tattoos, above the rows of the zones
+
 // A tab in a row that only has tabs when the game's list is split into tabs (npc_list_tabs).
 bool needs_list_tabs(const NpcKindTab& t)
 {
@@ -224,6 +226,14 @@ void add_npc_kind_tabs()
     const RuleSettings& s = g_rules->settings();
     const bool wanted = s.enabled && s.npc_styles && s.npc_tab && s.npc_kind_tabs;
     std::unordered_set<uint64_t> covered;
+    const auto cover = [&](uint32_t type, uint32_t row, uint32_t tab) {
+        std::vector<TabItem> items;
+        std::vector<uint32_t> nodes;
+        if (items_below(g_game_base, type, row, items, nodes))
+            for (uint32_t n : nodes)
+                if (n != tab && n != row)
+                    covered.insert((static_cast<uint64_t>(type) << 32) | n);
+    };
     for (uint32_t type : {kTattooJason, kTattooLucia})
         join_list(g_game_base, type, 0x0AC93C74u, kGrillzOwnTabNode); // split by an earlier build in this session
     for (const NpcKindTab& t : kNpcKindTabs) {
@@ -240,14 +250,8 @@ void add_npc_kind_tabs()
                                           : add_tab_in_row(g_game_base, type, t.row, t.node);
             if (r == TabResult::NotReady)
                 return; // the shop catalog is not loaded yet
-            if (r != TabResult::NotFound) {
-                std::vector<TabItem> items;
-                std::vector<uint32_t> nodes;
-                if (items_below(g_game_base, type, t.row, items, nodes))
-                    for (uint32_t n : nodes)
-                        if (n != t.node && n != t.row)
-                            covered.insert((static_cast<uint64_t>(type) << 32) | n);
-            }
+            if (r != TabResult::NotFound)
+                cover(type, t.row, t.node);
             if (g_log) {
                 char line[140];
                 std::snprintf(line, sizeof line, "NPC tab for %s of shop %08X: %s", t.name, type,
@@ -258,6 +262,10 @@ void add_npc_kind_tabs()
             }
         }
     }
+    // Every tattoo zone has its NPC tab: rows another mod adds to the Tattoos page do not get the same styles again.
+    if (wanted)
+        for (uint32_t type : {kTattooJason, kTattooLucia})
+            cover(type, kTattoosPageNode, 0);
     {
         std::lock_guard<SafeMutex> g(g_kind_rows_mutex);
         g_kind_row_nodes = std::move(covered);
