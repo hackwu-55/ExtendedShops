@@ -621,6 +621,12 @@ void each_save_keeps_its_own_lists()
     newer.worn_look = {{kJasonLine, {0x1A971AFAu, 0x35354747u}}};
     newer.look_before = {{kJasonLine, {0x0E4CE3C3u, 0x01C8EA3Cu}}};
     newer.worn_ways = {{kJasonLine, {{0x1A971AFAu, 0x0CA9532Au}, {0x35354747u, 0xF656C40Fu}}}};
+    // Saved by the game while the studio had Jason's hair tied back: only this save knows it, no list of the mod does
+    KeptLists in_studio = newer, read_in_studio;
+    in_studio.hair_tied_back = {{kJasonLine, {0xC25487C9u}}};
+    in_studio.beard_off_with_it = {{kJasonLine, {0xD4D4A60Cu, 0x5AC72B90u}}};
+    CHECK(save_lists_from(save_lists_text(in_studio), read_in_studio) && read_in_studio == in_studio);
+    CHECK(kept_lists_from(kept_lists_text(in_studio)).hair_tied_back.empty());
     const std::string in_newer = save_lists_text(newer);
     KeptLists read;
     CHECK(save_lists_from(in_newer, read) && read == newer);
@@ -2981,7 +2987,17 @@ void the_kits_of_a_worn_makeup_are_not_booked_from_a_look()
     CHECK(extshops::leave_stand_in_hair_out(loads, {kTheirHair}, {kTheirHair}, {kBoughtHair}) ==
           0); // not worn any more
     CHECK(extshops::leave_stand_in_hair_out(loads, {}, {kBoughtHair}, {kBoughtHair}) == 0);
+    // The studio's short hair for a neck tattoo stands in for the lead's own hairstyle (2026-12-30 17:16). Bought at
+    // the barber's it is the one the inventory holds, and the hairstyle worn before the visit is gone from it.
+    constexpr uint32_t kSleekBun = 0xBF6FF707u, kBuzzCut = 0x0383ED60u;
+    extshops::BookingPlan tied;
+    CHECK(extshops::leave_stand_in_hair_out(tied, {kSleekBun}, {kBuzzCut}, {kBuzzCut}) == 1);
+    CHECK(tied.no_items == Kits{kSleekBun});
+    CHECK(extshops::leave_stand_in_hair_out(tied, {kSleekBun}, {kSleekBun}, {kBuzzCut}) == 0);
     CHECK(loads.no_items.empty());
+
+    // The look of the first save is booked before the loading screen is seen: the start counts as a load
+    CHECK(extshops::a_load_dresses());
 
     // A load asks before the inventory can name the worn make-up: every one's kits count, none is cut off
     const std::vector<uint32_t> all = extshops::npc_styles_in_game_items();

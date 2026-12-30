@@ -44,6 +44,9 @@ struct KeptLists {
     // "else" lines: kept styles only other saves wear. A save without lists of its own (made before saves had them)
     // takes them back onto `kept`.
     KitLists elsewhere;
+    // Only in a save made while the studio had the lead's hair tied back: the own hair and the beard taken off with
+    // it. The save itself holds the tied-back look.
+    KitLists hair_tied_back, beard_off_with_it;
     bool operator==(const KeptLists&) const = default;
 };
 

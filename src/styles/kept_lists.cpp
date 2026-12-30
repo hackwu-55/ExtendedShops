@@ -34,6 +34,7 @@ void drop_pieces_of_known_looks(KeptLists& lists)
     });
 }
 
+constexpr size_t kMostTiedKits = 16;
 constexpr char kSaveForm[] = "1\n"; // first line of a save's lists
 
 // One line: what it is, the ped model, the kits
@@ -207,6 +208,10 @@ std::string save_lists_text(const KeptLists& lists)
     for (const auto& [model, kits] : lists.look_before)
         if (!kits.empty())
             add_save_line(text, 'b', model, kits);
+    for (const auto& [model, kits] : lists.hair_tied_back)
+        add_save_line(text, 'h', model, kits); // versions up to 1.3.4 pass over these two
+    for (const auto& [model, kits] : lists.beard_off_with_it)
+        add_save_line(text, 'd', model, kits);
     for (const auto& [model, ways] : lists.worn_ways) {
         std::vector<uint32_t> pairs;
         for (const auto& [kit, way] : ways)
@@ -242,6 +247,12 @@ bool save_lists_from(const std::string& text, KeptLists& lists)
             break;
         case 'm':
             add_all(read.other_mod_slots, kMaxKeptPerCharacter);
+            break;
+        case 'h':
+            add_all(read.hair_tied_back, kMostTiedKits);
+            break;
+        case 'd':
+            add_all(read.beard_off_with_it, kMostTiedKits);
             break;
         case 'c':
             if (numbers.size() >= 3)

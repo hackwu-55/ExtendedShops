@@ -193,6 +193,14 @@ Restart needed: yes
     </details>
   - Fixed a clothing rack loading its preview over and over at NPC clothing you already wear
 - **Barber**
+  - <details><summary>Fixed hair and beard being gone after quitting the game in the tattoo studio</summary>
+    <sub><i>The studio ties the hair back for head and neck tattoos. If the game saved by itself in that moment, the
+    save held the tied-back hair instead of your hairstyle and beard.</i></sub>
+    </details>
+  - <details><summary>Fixed beards of the game losing a part after loading a save</summary>
+    <sub><i>Friendly Mutton Chops came back as a moustache only. If your save has such a beard, buy another one and then
+    yours again.</i></sub>
+    </details>
   - <details><summary>Fixed a hairstyle being paid and gone again right after the purchase</summary>
     <sub><i>It happened now and then with NPC hairstyles, and each time with Wavy Side Part & Gold Pin.</i></sub>
     </details>

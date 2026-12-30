@@ -1566,6 +1566,25 @@ void dev_log_stored_hair()
     last = std::move(now);
 }
 
+// Developer: a beard of several kits lost all but one of them with a load (2026-12-30, 8C5B9DDA)
+void dev_log_beard_kits_stored_now(uint32_t coll)
+{
+    const auto beard_kits_of = [](const std::vector<uint32_t>& kits) {
+        std::vector<uint32_t> found;
+        for (const uint32_t kit : kits)
+            if (AppearanceItem a{}; is_part_of_a_game_beard(kit) ||
+                                    (is_virtual_item(kit) && describe(kit, a) && a.group == StyleGroup::FacialHair))
+                found.push_back(kit);
+        return found;
+    };
+    std::vector<uint32_t> on, parts, in_look;
+    ped_worn_kits(current_player_ped(), on, parts);
+    for (const uint64_t entry : entries_of_look(coll, true))
+        in_look.push_back(kit_of_entry(entry));
+    log("dev: beard kits on the player: %s; in look %08X: %s", keys_text(beard_kits_of(on)).c_str(), coll,
+        keys_text(beard_kits_of(in_look)).c_str());
+}
+
 // The shop's ped lost a style after the script put it back on: its look is loaded again, so that what is left
 // of the style (a hairstyle's stubble on the scalp) goes too and the ped looks like the tile's preview.
 bool reload_shop_peds_look_after_removal(EntityHandle ped, uint32_t model)

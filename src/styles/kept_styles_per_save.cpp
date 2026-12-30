@@ -37,6 +37,7 @@ std::string text_for_save()
         std::lock_guard<SafeMutex> g(g_mutex);
         lists = kept_lists_now_locked();
     }
+    tied_hair_for_save(lists);
     std::string text = save_lists_text(lists);
     if (text.size() > kMostInSave) {
         leave_out_not_held(lists.kept);
@@ -91,8 +92,10 @@ void take_lists_of_loaded_save(const SaveData& data)
         elsewhere = kits_in(g_kept_elsewhere);
         g_dirty = true;
     }
-    if (own)
+    if (own) {
         backup_takes_lists_of_save();
+        tied_hair_brought_by_save(save);
+    }
     if (g_loading_now.load(std::memory_order_relaxed))
         hide_game_item_kits_for_the_load(); // again: this save's leads can own other styles
     worn_look_brought_by_save(own);

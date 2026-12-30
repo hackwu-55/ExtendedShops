@@ -2383,6 +2383,8 @@ bool is_npc_piercing_or_grill(uint32_t kit)
 
 } // namespace kept_styles_parts
 
+void dev_log_beard_kits_stored(uint32_t coll) { kept_styles_parts::dev_log_beard_kits_stored_now(coll); }
+
 bool is_put_on_over_appearance(uint32_t kit)
 {
     return is_npc_garment(kit) || is_game_garment(kit) || is_npc_piercing_or_grill(kit);

@@ -35,7 +35,10 @@ constexpr uint64_t kGameDressingMs = 1500; // the inventory follows the look wit
 // the save's inventory (0288B4EB) drops an item it gets no definition for.
 constexpr uintptr_t kLookBookingCaller = 0x027C6B8Eu; // return address, its first question about each kit
 std::atomic<uint32_t> g_kits_a_load_hides[kMostKitsHiddenByALoad];
-std::atomic<uint64_t> g_load_dresses_until{0};
+// Open from the start on: the look of the first save is booked before the mod first asks for a loading screen, and the
+// hair tied back in the studio, saved as the look, took the bought hairstyle out of the inventory (2026-12-30
+// 17:43:38.255, the screen seen at .551).
+std::atomic<uint64_t> g_load_dresses_until{UINT64_MAX};
 constexpr uint64_t kLongestLoadMs = 180000, kAfterLoadMs = 3000;
 
 int index_of(Lead lead) { return lead == Lead::Lucia ? 1 : 0; }

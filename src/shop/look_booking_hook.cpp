@@ -243,15 +243,39 @@ void add_bought_styles(const std::vector<uint32_t>& look, std::vector<uint32_t>&
     }
 }
 
-// `kits`: the look's, `owned`: the inventory's with the bought styles the look draws.
-void keep_bought_hair_through_a_load(BookingPlan& plan, std::vector<uint32_t> kits, const std::vector<uint32_t>& owned)
+// `kits`: the look's. Its hairstyles under the game's names.
+std::vector<uint32_t> hair_as_booked(const BookingPlan& plan, std::vector<uint32_t> kits)
 {
     for (const RenamedKit& r : plan.renamed)
         kits[r.index] = r.kit;
+    return hair_among(kits);
+}
+
+// The studio ties the hair back for a neck tattoo, and the short hair booked in its place took the bought hairstyle out
+// of the inventory until the studio was left. The game saves by itself about 30 s after a purchase: a game ended in the
+// studio after that had lost the hairstyle, paid (2026-12-30 17:16, 0383ED60).
+void keep_own_hair_while_tied_back(BookingPlan& plan, const std::vector<uint32_t>& kits, const OwnedItems& owned)
+{
+    const std::vector<uint32_t> own = own_hair_while_tied_back();
+    if (own.empty())
+        return;
+    std::vector<uint32_t> items = owned.kits;
+    for (const GameItemKits& item : owned.with_several_kits)
+        items.insert(items.end(), item.kits.begin(), item.kits.end());
+    const std::vector<uint32_t> look_hair = hair_as_booked(plan, kits);
+    if (leave_stand_in_hair_out(plan, look_hair, hair_among(items), own))
+        log_debug(LogArea::Shop, "dev: a look is booked with the hair" + kits_text(look_hair) +
+                                     " tied back for the studio, in place of" + kits_text(own) + ": not booked");
+}
+
+// `kits`: the look's, `owned`: the inventory's with the bought styles the look draws.
+void keep_bought_hair_through_a_load(BookingPlan& plan, const std::vector<uint32_t>& kits,
+                                     const std::vector<uint32_t>& owned)
+{
     std::vector<uint32_t> bought = kept_styles_of_model(kLuciaModel);
     const std::vector<uint32_t> jasons = kept_styles_of_model(kJasonModel);
     bought.insert(bought.end(), jasons.begin(), jasons.end());
-    const std::vector<uint32_t> look_hair = hair_among(kits), owned_hair = hair_among(owned);
+    const std::vector<uint32_t> look_hair = hair_as_booked(plan, kits), owned_hair = hair_among(owned);
     if (leave_stand_in_hair_out(plan, look_hair, owned_hair, bought))
         log_text<LogArea::Shop>("load: a look is booked with the hair" + kits_text(look_hair) +
                                 " in place of the bought hairstyle" + kits_text(owned_hair) + ": not booked");
@@ -313,6 +337,7 @@ void* look_to_book(uint32_t index)
                                 " styles the shop's remove took off: not booked");
     if (a_load_dresses())
         keep_bought_hair_through_a_load(plan, kits, owned.kits);
+    keep_own_hair_while_tied_back(plan, kits, owned);
     t_no_items = plan.no_items;
     if (plan.renamed.empty())
         return reinterpret_cast<void*>(look);

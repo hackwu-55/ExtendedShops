@@ -263,9 +263,10 @@ bool lead_wears_for_shop(EntityHandle ped, uint32_t kit, bool on_ped);
 void on_purchase_checked(uint32_t error); // _INVENTORY_VALIDATE_ITEM_LIST answered (0 = the purchase goes ahead)
 // Clothes and jewellery: what the game leaves out of a copy of the appearance (shop/appearance_copy.hpp).
 bool is_put_on_over_appearance(uint32_t kit);
-void on_purchase_add_record(uint32_t item); // The item a purchase puts in (the game's own record)
-void on_purchase_out_record(uint32_t item); // The item a purchase takes out (research)
-void on_purchase_applied(bool ok);          // _INVENTORY_APPLY_ITEM_COLLECTION ran
+void dev_log_beard_kits_stored(uint32_t coll); // Developer: the beard kits on the player and in a look being stored
+void on_purchase_add_record(uint32_t item);    // The item a purchase puts in (the game's own record)
+void on_purchase_out_record(uint32_t item);    // The item a purchase takes out (research)
+void on_purchase_applied(bool ok);             // _INVENTORY_APPLY_ITEM_COLLECTION ran
 // A script of the game took `kit` out of a look. UNEQUIP on the tile of a piercing without a worn mark (all piercings
 // share one) is told by nothing else: no purchase is applied (2026-12-27 20:55:17, navel piercing beside a face set).
 void on_kit_taken_out_of_look(uint32_t kit);
@@ -322,6 +323,8 @@ EntityHandle style_preview_ped();
 uint32_t hair_look_of(EntityHandle who, const std::vector<uint32_t>& want, const std::vector<uint32_t>& off);
 // Puts a loaded look on a style shop's preview ped as the mod's own dressing. Script thread.
 bool put_look_on_preview_ped(EntityHandle ped, const OutfitRequest& request);
+// The own hairstyle of the lead whose hair the studio shows tied back (kept_styles_tied_hair.cpp). Any thread.
+std::vector<uint32_t> own_hair_while_tied_back();
 void set_beard_off_item(uint32_t item); // The game's shave item on the NPC beard tab's Clean Shaven tile
 // The colour family of a hair colour (1-7 as in hair_colour_families.hpp, 0 not known yet): the generated table, else
 // the kit store's property 7B0E292D. Script thread. The barbers' hair colour tabs sort by it (1.1.0-dev.92).
