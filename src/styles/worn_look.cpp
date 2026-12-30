@@ -296,18 +296,6 @@ Garments garments_to_put_back(const Garments& marked, const Garments& record,
     return out;
 }
 
-Garments game_garments_left_off(const Garments& record, const Garments& on, const std::function<bool(uint32_t)>& owned)
-{
-    Garments out;
-    if (std::none_of(record.begin(), record.end(), [&](uint32_t kit) { return has(on, kit); }))
-        return out;
-    for (uint32_t kit : record)
-        if (is_game_garment(kit) && !is_npc_garment(kit) && !is_wheel_garment(kit) && !has(on, kit) && owned(kit) &&
-            !any_in_place_of(on, record, kit))
-            out.push_back(kit);
-    return out;
-}
-
 Garments without_masks_but(const Garments& garments, uint32_t picked)
 {
     Garments out = garments;

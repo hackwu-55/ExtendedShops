@@ -543,13 +543,7 @@ void add_worn_look_of_save(EntityHandle ped, uint32_t model, std::vector<uint32_
         record = kept;
     }
     const Garments marked = std::move(garments);
-    const auto owned = [&](uint32_t kit) { return inventory_item_count(inv, kit) > 0; };
-    garments = garments_to_put_back(marked, record, owned);
-    // A blazer of the wardrobe goes on over a swap mod's look a moment after it closed. Saved in that moment, the game loaded
-    // the look without it (2026-12-30 00:41:14, two loads of two)
-    if (wears_another_mods_face(ped, model) && ped_worn_kits(ped, on, parts))
-        for (uint32_t kit : game_garments_left_off(record, on, owned))
-            garments.push_back(kit);
+    garments = garments_to_put_back(marked, record, [&](uint32_t kit) { return inventory_item_count(inv, kit) > 0; });
     log("after the load: worn in this save:%s; marked worn or bought last:%s; put on:%s", keys_text(record).c_str(),
         keys_text(marked).c_str(), keys_text(garments).c_str());
     for (uint32_t kit : marked)
