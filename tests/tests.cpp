@@ -433,20 +433,20 @@ void all_worn_garments_come_back()
 
     // Another mod's look with a dress (Kat's D769523D over the slip D6ACBED8): a top alone does not take it off
     constexpr uint32_t kKatsDress = 0xD769523D, kKatsSlip = 0xD6ACBED8, kCropShirt = 0x028F536D;
-    CHECK(kept_off_by_whole_pieces({kCropShirt, kBracelet}, {kKatsDress, kKatsSlip}) == Garments{kCropShirt});
-    CHECK(kept_off_by_whole_pieces({kCropShirt, kShorts}, {kKatsDress, kKatsSlip}).empty());
-    CHECK(kept_off_by_whole_pieces({kCropShirt}, {default_shirt, default_pants}).empty());
-    CHECK(kept_off_by_whole_pieces({kCropShirt}, {kKatsSlip}).empty());
+    CHECK(kept_off_by_whole_pieces({kCropShirt, kBracelet}, {kKatsDress, kKatsSlip}, {}) == Garments{kCropShirt});
+    CHECK(kept_off_by_whole_pieces({kCropShirt, kShorts}, {kKatsDress, kKatsSlip}, {}).empty());
+    CHECK(kept_off_by_whole_pieces({kCropShirt}, {default_shirt, default_pants}, {}).empty());
+    CHECK(kept_off_by_whole_pieces({kCropShirt}, {kKatsSlip}, {}).empty());
 
     // The lead became Mandy, who wears a top of her own: the one worn before stays off, one bought since does not
     constexpr uint32_t kVickisTop = 0x040CF6C4, kMandysTop = 0x00F906AE, kMandysTrousers = 0xF7B47268;
-    CHECK(kept_off_by_swapped_look({kVickisTop, kBracelet}, {kVickisTop, kBracelet}, {kMandysTop, kMandysTrousers}) ==
-          Garments{kVickisTop});
-    CHECK(kept_off_by_swapped_look({kVickisTop}, {}, {kMandysTop}).empty());
+    CHECK(kept_off_by_swapped_look({kVickisTop, kBracelet}, {kVickisTop, kBracelet}, {kMandysTop, kMandysTrousers},
+                                   {}) == Garments{kVickisTop});
+    CHECK(kept_off_by_swapped_look({kVickisTop}, {}, {kMandysTop}, {}).empty());
     // Mandy's own make-up is in the save's inventory too: no purchase of the player's (2026-12-28)
     CHECK(!is_style_lost_from_kept_list(true, false, true));
     CHECK(is_style_lost_from_kept_list(true, false, false) && !is_style_lost_from_kept_list(true, true, false));
-    CHECK(kept_off_by_swapped_look({kVickisTop}, {kVickisTop}, {kMandysTrousers}).empty()); // the slot is empty
+    CHECK(kept_off_by_swapped_look({kVickisTop}, {kVickisTop}, {kMandysTrousers}, {}).empty()); // the slot is empty
 
     // Saved without a top, or without trousers and shoes: what the game puts there is not worn
     CHECK(put_on_where_bare({kShorts, kCowboyBoots}, {}, {default_shirt, kShorts, kCowboyBoots}) ==
@@ -506,20 +506,23 @@ void all_worn_garments_come_back()
     CHECK(garments_lost_after_load(record, {glasses->kit, kBracelet, kTankTop, kShorts, kCowboyBoots}, all).empty());
     CHECK(garments_lost_after_load(record, {}, all).empty()); // undressed for a scene
     // Saved right after the wardrobe beside a swap mod: the game's own blazer is off after the load (2026-12-30 00:41:14)
-    constexpr uint32_t kTrousers = 0xDC09F658, kTopUnder = 0xA3D061D4, kBlazer = 0x4DDB4AAE;
+    constexpr uint32_t kSneakers = 0xDC09F658, kTopUnder = 0xA3D061D4, kBlazer = 0x4DDB4AAE;
     CHECK(is_game_garment(kBlazer) && !is_npc_garment(kBlazer));
-    CHECK(garments_to_put_back({}, {kTrousers, kTopUnder, kBlazer}, all).empty());
-    CHECK(game_garments_left_off({kTrousers, kTopUnder, kBlazer}, {kTrousers, kTopUnder}, all) == Garments{kBlazer});
-    CHECK(game_garments_left_off({kTrousers, kTopUnder, kBlazer}, {kTrousers, kTopUnder}, none).empty()); // sold
+    CHECK(garments_to_put_back({}, {kSneakers, kTopUnder, kBlazer}, all).empty());
+    CHECK(game_garments_left_off({kSneakers, kTopUnder, kBlazer}, {kSneakers, kTopUnder}, all) == Garments{kBlazer});
+    CHECK(game_garments_left_off({kSneakers, kTopUnder, kBlazer}, {kSneakers, kTopUnder}, none).empty()); // sold
     const auto* const other_jacket =
         std::find_if(std::begin(kGameGarments), std::end(kGameGarments), [&](const GameGarment& g) {
             return g.item != kBlazer && is_jacket(g.item) && garments_share_a_place(g.item, kBlazer);
         });
     CHECK(other_jacket != std::end(kGameGarments));
-    CHECK(game_garments_left_off({kTrousers, kTopUnder, kBlazer}, {kTrousers, other_jacket->item}, all) ==
-          Garments{kTopUnder});                                                      // another jacket is on
-    CHECK(game_garments_left_off({kTrousers, kTopUnder, kBlazer}, {}, all).empty()); // undressed
-    CHECK(game_garments_left_off({kTrousers, kGlasses}, {kTrousers}, all).empty()); // an NPC's come back on another way
+    CHECK(game_garments_left_off({kSneakers, kTopUnder, kBlazer}, {kSneakers, other_jacket->item}, all) ==
+          Garments{kTopUnder}); // another jacket is on
+    // The tank top of the same look is under the blazer: it is no other piece in its place (2026-12-30 03:10:06)
+    CHECK(kept_off_by_whole_pieces({kBlazer}, {kSneakers, kTopUnder}, {kSneakers, kTopUnder, kBlazer}).empty());
+    CHECK(kept_off_by_swapped_look({kBlazer}, {kBlazer}, {kTopUnder}, {kTopUnder, kBlazer}).empty());
+    CHECK(game_garments_left_off({kSneakers, kTopUnder, kBlazer}, {}, all).empty()); // undressed
+    CHECK(game_garments_left_off({kSneakers, kGlasses}, {kSneakers}, all).empty()); // an NPC's come back on another way
     // The wardrobe has just closed: its marks count before the lead is looked at
     CHECK(worn_look_after_wardrobe(record, {kGlasses}, {}) == (Garments{kBracelet, kTankTop, kShorts, kCowboyBoots}));
     CHECK(worn_look_after_wardrobe(record, worn, {default_shirt, default_pants}) ==

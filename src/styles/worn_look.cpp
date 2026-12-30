@@ -165,11 +165,12 @@ Garments stand_ins_of(const Garments& going_on, const Garments& still_missing, c
     return out;
 }
 
-Garments kept_off_by_whole_pieces(const Garments& coming, const Garments& on)
+Garments kept_off_by_whole_pieces(const Garments& coming, const Garments& on, const Garments& record)
 {
     const auto gives_way = [&](uint32_t kit) {
-        return !has(coming, kit) && std::any_of(coming.begin(), coming.end(),
-                                                [&](uint32_t piece) { return takes_the_place_of(kit, piece); });
+        return !has(coming, kit) && !has(record, kit) && std::any_of(coming.begin(), coming.end(), [&](uint32_t piece) {
+            return takes_the_place_of(kit, piece);
+        });
     };
     uint8_t dressed = 0; // once `coming` is on
     for (uint32_t kit : coming)
@@ -186,12 +187,12 @@ Garments kept_off_by_whole_pieces(const Garments& coming, const Garments& on)
     return out;
 }
 
-Garments kept_off_by_swapped_look(const Garments& coming, const Garments& left_behind, const Garments& on)
+Garments kept_off_by_swapped_look(const Garments& coming, const Garments& left_behind, const Garments& on,
+                                  const Garments& record)
 {
     Garments out;
     std::copy_if(coming.begin(), coming.end(), std::back_inserter(out), [&](uint32_t piece) {
-        return has(left_behind, piece) && !has(on, piece) &&
-               std::any_of(on.begin(), on.end(), [&](uint32_t kit) { return takes_the_place_of(kit, piece); });
+        return has(left_behind, piece) && !has(on, piece) && any_in_place_of(on, record, piece);
     });
     return out;
 }
