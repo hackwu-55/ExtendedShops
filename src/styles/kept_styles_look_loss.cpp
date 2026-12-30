@@ -253,6 +253,12 @@ void tell_back(const std::vector<uint32_t>& back, const std::string& cause, int 
 
 } // namespace
 
+bool is_in_slot_of_style(uint32_t kit, uint32_t other)
+{
+    AppearanceItem a{};
+    return describe(kit, a) && fills_slot_of(kit, a, other);
+}
+
 // Only when it is sure that it was that mod (`burst`): the author of a mod must not be written to for what a scene of the
 // game did. The styles and garments stay off either way.
 void tell_player_of_other_mod(const std::vector<uint32_t>& kits, const std::string& by, const LookBurst& burst)

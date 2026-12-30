@@ -1705,7 +1705,8 @@ scripts in `tools/`).
 | `kept_styles_worn_look.cpp`, `worn_look.cpp` | The clothing each lead wears, remembered in the save and put back on after a load |
 | `kept_styles_handover.cpp` | The shop visit in progress, handed to the next copy on a hot reload |
 | `kept_styles_look_loss.cpp` | Writes to the log why bought styles left the character's look and what put them back on (only when something changed), and tells the player once per mod when another mod replaced them |
-| `kept_styles_replaced_garments.cpp` | Tells the player when another mod's look replaced clothes bought through the mod |
+| `kept_styles_replaced_garments.cpp` | Tells the player when another mod's look replaced clothes bought through the mod, or bought styles where it used no native |
+| `direct_looks.cpp`, `direct_look_stub.cpp` | Sees the looks another mod puts on by calling the game's own function instead of a native, as Mandy's ReLove does |
 | `look_burst.hpp` | Whether it was surely another mod that replaced a bought style or garment, when several looks came in a row |
 | `kept_styles_self_test.cpp`, `kept_styles_copies_loop.cpp`, `kept_styles_inventory_test.cpp`, `kept_styles_test_dressing.cpp`, `kept_styles_skin_probe.cpp`, `kept_styles_internal.hpp` | Developer self-tests, the loop test of per-character copies ([copies-loop-test.md](copies-loop-test.md)), the inventory test ([inventory-test.md](inventory-test.md)), the skin probe ([skin-probe.md](skin-probe.md)) and the dressing they share; what the `kept_styles*` units share |
 | `convert_files.cpp` | The converter's files as the game and the converter window both read them: game folder, progress, time left, the list of styles to fit first |

@@ -12,6 +12,7 @@
 // character switch, a shop or the wardrobe, the random look, an outfit of the game's own.
 #include "styles/kept_styles_internal.hpp"
 
+#include "game/direct_looks.hpp"
 #include "shop/npc_garments.hpp"
 #include "shop/other_lead_garments.hpp"
 #include "styles/worn_look.hpp"
@@ -34,6 +35,7 @@ Looks g_looks_since; // guarded by g_looks_mutex
 // Script thread: what the lead wore at the last check.
 uint32_t g_seen_model = 0; // 0: not looked at yet
 Garments g_seen_on;
+std::vector<uint32_t> g_seen_styles; // the bought styles among them
 
 bool is_bought_through_the_mod(uint32_t kit, uint32_t model)
 {
@@ -45,6 +47,46 @@ Garments worn_garments_of_the_mod(uint32_t model)
     Garments garments = worn_look_of(model);
     std::erase_if(garments, [&](uint32_t kit) { return !is_bought_through_the_mod(kit, model); });
     return garments;
+}
+
+// Of what is on: the bought styles, without those whose slot belongs to another mod by now.
+std::vector<uint32_t> bought_styles_among(uint32_t model, std::vector<uint32_t> on)
+{
+    std::lock_guard<SafeMutex> g(g_mutex);
+    const auto kept = g_kept.find(model);
+    const auto given = g_other_mod_slots.find(model);
+    std::erase_if(on, [&](uint32_t kit) {
+        return kept == g_kept.end() || !is_among(kept->second, kit) ||
+               (given != g_other_mod_slots.end() && is_among(given->second, kit));
+    });
+    return on;
+}
+
+std::vector<uint32_t> without_given_slots(uint32_t model, std::vector<uint32_t> kits)
+{
+    std::lock_guard<SafeMutex> g(g_mutex);
+    if (const auto given = g_other_mod_slots.find(model); given != g_other_mod_slots.end())
+        std::erase_if(kits, [&](uint32_t kit) { return is_among(given->second, kit); });
+    return kits;
+}
+
+// Looks put on without a native are only told of here: what happens to the styles stays as it was.
+void note_direct_looks(EntityHandle ped)
+{
+    const std::vector<DirectLook> looks = take_direct_looks();
+    if (looks.empty() || !ped.valid())
+        return;
+    const uint8_t* const players = game_ped_object(ped);
+    for (const DirectLook& look : looks) {
+        const bool on_player = players && look.ped == players;
+        log_debug(LogArea::Styles,
+                  std::string("dev: a look is put on ") + (on_player ? "the player" : "another ped") +
+                      " without a native",
+                  {{"by", look.by}});
+        if (!on_player)
+            continue;
+        note_look_over_garments(look.by);
+    }
 }
 
 Looks take_looks()
@@ -91,6 +133,7 @@ void note_items_over_garments(uint32_t model, const std::vector<uint32_t>& chose
 
 void tell_of_replaced_garments(EntityHandle ped, uint32_t model, bool loading)
 {
+    note_direct_looks(ped);
     if (other_clothes_are_no_mods_fault(ped, model, loading)) {
         g_seen_model = 0;
         take_looks();
@@ -109,15 +152,21 @@ void tell_of_replaced_garments(EntityHandle ped, uint32_t model, bool loading)
         return;
     const LookBurst burst = take_looks().burst;
     const Garments before = std::exchange(g_seen_on, on);
+    const std::vector<uint32_t> styles_before = std::exchange(g_seen_styles, bought_styles_among(model, on));
     g_seen_model = model;
     const std::string& by = burst.last_by();
     if (!compare || by.empty() || by == "game" || is_game_through_vise(by.c_str()))
         return;
-    const Garments replaced = garments_replaced_by_look(worn_garments_of_the_mod(model), before, on, kit_in_store_now);
-    if (replaced.empty())
-        return;
-    log_info(LogArea::Styles, "another mod's look replaced bought clothes:" + keys_text(replaced), {{"by", by}});
-    tell_player_of_other_mod(replaced, by, burst);
+    Garments replaced = garments_replaced_by_look(worn_garments_of_the_mod(model), before, on, kit_in_store_now);
+    if (!replaced.empty())
+        log_info(LogArea::Styles, "another mod's look replaced bought clothes:" + keys_text(replaced), {{"by", by}});
+    const std::vector<uint32_t> styles =
+        without_given_slots(model, styles_replaced_by_look(styles_before, on, is_in_slot_of_style));
+    if (!styles.empty())
+        log_info(LogArea::Styles, "another mod's look replaced bought styles:" + keys_text(styles), {{"by", by}});
+    replaced.insert(replaced.end(), styles.begin(), styles.end());
+    if (!replaced.empty())
+        tell_player_of_other_mod(replaced, by, burst);
 }
 
 } // namespace extshops::kept_styles_parts

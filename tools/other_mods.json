@@ -60,6 +60,13 @@
       }
     },
     {
+      "mod": "Kerosene",
+      "why": "names the function itself; our hook sits behind its first 18 bytes, so a compare, a call and a jump there all work",
+      "places": {
+        "0x19E4E72": ["src/looks.cpp"]
+      }
+    },
+    {
       "mod": "Heavy Weight",
       "why": "compares the first 16 bytes; our hook goes in behind them, and only once a lead plays as a character",
       "places": {

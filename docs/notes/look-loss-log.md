@@ -26,6 +26,18 @@ something else in their place: `another mod's look replaced bought clothes: <kit
 (`kept_styles_replaced_garments.cpp`). With `no message about the other mod` after it (Debug), a look of the game came in the
 same row and the player is not told.
 
+## Looks put on without a native (2026-12-30)
+
+Mandy's ReLove 1.5.1 dresses the player by calling the game's function +19E4E60 (ped object, look id and kind, ...)
+from its own module, one caller of the dress function +2778520. The hooks on the natives see nothing of it, so "Reset
+Outfit" and "Reset Hair" replaced a bought jacket and hairstyle without a line. `game/direct_looks.cpp` hooks +19E4E72, behind
+the first 18 bytes, once ReLove, Protagonist Swap or Modmee is loaded, and notes the calls whose return address lies in
+another mod's module: `dev: a look is put on the player without a native` (Debug). They count for the message only
+(`another mod's look replaced bought clothes: ...` / `... bought styles: ...`); no slot is given away and nothing is put
+back because of them. The game books such a look at once, and a hairstyle it replaced has left the inventory by the time
+of the check (07:43:06.9, gone 07:43:07.4), so the check compares with what was worn before, not with the save. ReLove
+puts the look on a second time 2 to 3 s later.
+
 ## The game's own calls under VISE 0.9
 
 From VISE 0.9 on every native is answered by `vise_core.dll`, the game's own calls included, so the return address of a

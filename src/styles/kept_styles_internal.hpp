@@ -1211,10 +1211,13 @@ std::vector<uint32_t> missing_kept_styles(EntityHandle ped, uint32_t model);
 void note_player_look_event(const char* what, const char* by);
 void forget_look_baseline();
 void explain_lost_styles(const vise::Host& host, EntityHandle ped, uint32_t model, bool loading);
+// Whether `other`, worn on the player, fills the slot of the bought style `kit`. Script thread.
+bool is_in_slot_of_style(uint32_t kit, uint32_t other);
 // Tells the player that the mod `by` took the place of these bought styles or garments, once per mod and session.
 void tell_player_of_other_mod(const std::vector<uint32_t>& kits, const std::string& by, const LookBurst& burst);
 namespace kept_styles_parts {
-// kept_styles_replaced_garments.cpp: whether another mod's look replaced garments bought through the mod.
+// kept_styles_replaced_garments.cpp: whether another mod's look replaced garments bought through the mod,
+// or, put on without a native, bought styles.
 void note_look_over_garments(const std::string& by); // any thread
 // `by` is about to put on a look it chose these items for. Any thread.
 void note_items_over_garments(uint32_t model, const std::vector<uint32_t>& chosen, const char* by);
