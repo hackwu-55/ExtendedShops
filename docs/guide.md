@@ -1529,8 +1529,12 @@ NPC clothing you already bought can be lost from your save if Leonida Outfitters
 copy of your save from before you install it.
 
 ExtendedShops was tested with Leonida Outfitters 2.1.0 (Immersive + Pause Menu) as Lucia: saving and loading, the barber,
-a tattoo studio, a clothing store and the wardrobe. Playing as Jason was not tested. Its own tabs at the barber, such as
-Body Hair, are not part of ExtendedShops.
+a tattoo studio, a clothing store and the wardrobe. As Jason, saving and loading, the barber, a tattoo studio and
+opening the wardrobe were tested with Leonida Outfitters 2.3.3, buying clothes was not. Its own tabs at the barber, such
+as Body Hair, are not part of ExtendedShops.
+
+If you buy a hairstyle while Leonida Outfitters is loaded, a beard colour you bought can be lost. In the test this
+happened to Jason with one of the game's beards. Without Leonida Outfitters, the same purchase kept the colour.
 
 **Larp More Better** does not start right after you install Leonida Outfitters: it asks you to finish texture baking
 first. Press **Resume Texture Bake** in its launcher, which takes a few seconds.
