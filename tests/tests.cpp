@@ -3865,6 +3865,25 @@ void crowd_is_found_by_name_and_model_name()
         CHECK(std::find(hits.shown.begin(), hits.shown.end(), dancer) != hits.shown.end());
         CHECK(find_crowd(words, CrowdGroup::Gang, true, 40).all == 0);
     }
+    // the hash, whole or its beginning after 0x, with the leading zero or without
+    for (const char* hash : {"56B067BC55B53E42", "0X56B067BC55B53E42", "0x56b067bc"}) {
+        const CrowdHits hits = find_crowd(hash, std::nullopt, true, 40);
+        CHECK(hits.all == 1 && hits.shown[0] == dancer);
+    }
+    CHECK(find_crowd("56B067", std::nullopt, true, 40).all == 0 && find_crowd("0X", std::nullopt, true, 40).all == 0);
+    CHECK(search_finds_character("", "", 0x0323EA959DAF6D5Cull, "323EA959DAF6D5C") &&
+          search_finds_character("", "", 0x0323EA959DAF6D5Cull, "0X0323"));
+    CHECK(search_finds_character("Raina", "cs_raina_koleva", 1, "CS_RAINA_KOLEVA"));
+    // what no search field types: apostrophes and accents
+    CHECK(search_finds("Alderney Joe's", "JOES") && search_finds("Jos\xc3\xa9 Nu\xc3\xb1"
+                                                                 "ez",
+                                                                 "JOSE NUNEZ"));
+    // every model name can be typed to its end and finds its model
+    for (const CrowdModel& c : kPlayAsCrowd) {
+        CHECK(std::string_view(c.name).size() <= kMostSearched);
+        const CrowdHits hits = find_crowd(c.name, std::nullopt, c.female, 40);
+        CHECK(std::find(hits.shown.begin(), hits.shown.end(), &c) != hits.shown.end());
+    }
     const CrowdHits few = find_crowd("", CrowdGroup::Staff, false, 5);
     CHECK(few.shown.size() == 5 && few.all > 5);
     CHECK(!crowd_model(0));

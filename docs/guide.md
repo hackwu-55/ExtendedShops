@@ -438,13 +438,14 @@ Lucia. Through the search you can also play as almost anyone else in the game: p
 and people from missions, close to 2,000 kinds.
 
 - **Choosing a character:** open the menu page **Play as** and select a character. To change back, select Jason or
-  Lucia at the top of the list. **Search** filters the list by name. On a controller, choose the first letter with
-  left / right
+  Lucia at the top of the list. **Search** filters the list: select it and type. On a controller, choose the first
+  letter with left / right
 - **Preview:** while you move through the list, Jason or Lucia shows the character of the row, with your clothes and
   your hair. You only play as them once you select the row; leave it or close the menu and you are back to who you were.
   Clothes that were never fitted to a big body are fitted after you select it. There is no preview over the pause menu
 - **Everyone else:** type at least two letters of a name or a model name, for example `strip club` or
-  `s_f_x_pg_stripclubdancers_00`; space and underscore (the key right of the digits) work too. Or pick a group in the
+  `s_f_x_pg_stripclubdancers_00`; space and underscore (the key right of the digits) work too. The model hash works as
+  well, for example `0x56B067BC55B53E42`. This also finds the story characters. Or pick a group in the
   row **Show**, for example **Gangs**, and then a letter. That also works on a controller
 - **Someone else each time:** a kind of passer-by or staff has many faces. You become one of them. Select the same row
   again to become another one. The save keeps exactly that person

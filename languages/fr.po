@@ -2096,6 +2096,30 @@ msgid "Search for more letters to see them."
 msgstr "Saisissez plus de lettres pour les voir."
 
 #: src/plugin/plugin_play_as_page.cpp
+msgid "Only {lead} can play as \"{name}\""
+msgstr "Seul le personnage {lead} peut incarner « {name} »"
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "Jason can play as men, Lucia as women. Switch to {lead} to play as this person."
+msgstr "Jason peut incarner des hommes, Lucia des femmes. Passez à {lead} pour incarner cette personne."
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "No one you met is called \"{name}\""
+msgstr "Personne de ce nom parmi vos rencontres : {name}"
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "\"Only characters you have met\" is on. Switch it off to find everyone else."
+msgstr "« Personnes rencontrées seulement » est activé. Désactivez-le pour trouver tous les autres."
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "No one is called \"{name}\""
+msgstr "Personne ne s'appelle {name}"
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "Change the search, or clear it with Backspace or left / right."
+msgstr "Changez la recherche, ou effacez-la avec Retour arrière ou gauche / droite."
+
+#: src/plugin/plugin_play_as_page.cpp
 msgid "Your character"
 msgstr "Votre personnage"
 
@@ -2136,8 +2160,8 @@ msgid "Everyone"
 msgstr "Tout le monde"
 
 #: src/plugin/plugin_play_as_page.cpp
-msgid "Select it, then type a name on the keyboard (Backspace erases) or pick a first letter with left / right on the controller. Select or Back again ends the search."
-msgstr "Validez, puis tapez un nom au clavier (Retour arrière efface) ou choisissez une initiale avec gauche / droite à la manette. Valider ou Retour termine la recherche."
+msgid "Select it, then type a name, a model name or a model hash (0x...) on the keyboard. Backspace erases. On the controller, pick a first letter with left / right. Select or Back again ends the search."
+msgstr "Sélectionnez-la, puis tapez un nom, un nom de modèle ou un hash de modèle (0x...) au clavier. Retour arrière efface. À la manette, choisissez une première lettre avec gauche / droite. Sélectionner à nouveau ou Retour termine la recherche."
 
 #: src/plugin/plugin_play_as_page.cpp
 msgid "not met yet"
@@ -2150,18 +2174,6 @@ msgstr "Pas encore disponible. Vous devez d'abord rencontrer ce personnage en je
 #: src/plugin/plugin_play_as_page.cpp
 msgid "Changes face, skin, brows and lashes to {name}'s, and the body and height if Body shape is on. Clothes, hair, bought styles, weapons, money and save of {lead} do not change."
 msgstr "Remplace le visage, la peau, les sourcils et les cils par ceux de {name}, et le corps et la taille si « Corpulence et taille » est sur Oui. Vêtements, coiffure, styles achetés, armes, argent et sauvegarde de {lead} ne changent pas."
-
-#: src/plugin/plugin_play_as_page.cpp
-msgid "No one is called \"{name}\""
-msgstr "Personne ne s'appelle {name}"
-
-#: src/plugin/plugin_play_as_page.cpp
-msgid "No one you met is called \"{name}\""
-msgstr "Personne de ce nom parmi vos rencontres : {name}"
-
-#: src/plugin/plugin_play_as_page.cpp
-msgid "Change the search, or clear it with Backspace or left / right."
-msgstr "Changez la recherche, ou effacez-la avec Retour arrière ou gauche / droite."
 
 #: src/plugin/plugin_play_as_page.cpp
 msgid "What changes"
@@ -4567,6 +4579,10 @@ msgstr "OUI / NON"
 #: src/ui/mod_gui_draw.cpp
 msgid "OPEN"
 msgstr "OUVRIR"
+
+#: src/ui/mod_gui_draw.cpp
+msgid "TYPE"
+msgstr "ÉCRIRE"
 
 #: src/ui/mod_gui_draw.cpp
 msgid "CHANGE"
