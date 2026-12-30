@@ -72,11 +72,11 @@ The same table is in `src/game/log_codes.hpp`.
 | `STYL-W33` | the walk of a played character could not be set: it stands and walks as the lead | another version of the game | `src/styles/kept_styles_play_as.cpp` |
 | `RAND-W01` | the random look's face camera could not be made | the game refused a scripted camera | `src/styles/kept_styles_face_camera.cpp` |
 | `RAND-W02` | the clothes could not be saved: nothing was taken off for underwear | the outfit was not readable | `src/styles/kept_styles_underwear.cpp` |
-| `CONV-E01` | esconvert.exe could not be started | file missing (converter\esconvert.exe) or blocked by antivirus | `src/fit/convert.cpp` |
+| `CONV-E01` | esconvert.exe could not be started | file missing (converter\esconvert.exe) or blocked by antivirus | `src/fit/converter_run.cpp` |
 | `CONV-E02` | the game folder was not found: nothing can be converted | an unusual install (`looked_in=` lists the folders and drives tried); pick it in the window that asks for it, or set [Convert] game_folder= in the ini | `src/fit/convert.cpp` |
 | `CONV-E03` | the conversion stopped with an error | see convert_errors.txt beside the ini | `src/fit/convert.cpp` |
 | `CONV-E04` | convert_models.txt is missing or empty: no style can be fitted | a copied or damaged install; run the setup again to put `converter\convert_models.txt` back | `src/fit/convert.cpp` |
-| `CONV-W01` | esconvert could not be tied to the game: it may outlive a game crash | Windows refused the job object | `src/fit/convert.cpp` |
+| `CONV-W01` | esconvert could not be tied to the game: it may outlive a game crash | Windows refused the job object | `src/fit/converter_run.cpp` |
 | `CONV-W02` | measuring a kind of style failed | see convert_measure_errors.txt | `src/fit/convert.cpp` |
 | `CONV-W03` | the short run for reported styles could not start | esconvert.exe missing or blocked | `src/fit/convert.cpp` |
 | `CONV-W04` | esconvert stood still for 15 minutes and was ended (started again up to twice a session) | a damaged game file, a blocked disk or a converter bug: send convert_errors.txt | `src/fit/convert.cpp` |

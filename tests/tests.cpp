@@ -40,6 +40,7 @@
 #include "../tools/installer/vise_place.hpp"
 #include "ui/colour_control.hpp"
 #include "shop/item_lookup_stub.hpp"
+#include "shop/text_lookup_stub.hpp"
 #include "shop/unlock_check_stub.hpp"
 #include "shop/barber_styles.hpp"
 #include "shop/hair_bodies.hpp"
@@ -95,11 +96,14 @@
 #include "ui/wine_window.hpp"
 #include "styles/play_as_crowd.hpp"
 #include "styles/play_as_picks.hpp"
+#include "styles/play_as_text.hpp"
 #include "styles/play_as_rows.hpp"
 #include "game/game_image.hpp"
 #include "game/game_call_mark.hpp"
 #include "game/hook_count.hpp"
 #include "game/body_control_stub.hpp"
+#include "game/hook_code.hpp"
+#include "fit/converter_run.hpp"
 #include "game/kept_body_controls.hpp"
 #include "game/hook_target.hpp"
 #include "fit/left_out_name.hpp"
@@ -148,6 +152,7 @@
 #include "game/zip_file.hpp"
 
 #include <windows.h>
+#include <tlhelp32.h>
 
 #include <filesystem>
 #include <fstream>
@@ -2313,7 +2318,149 @@ void pause_entry_goes_into_vises_list_when_no_row_is_free()
     CHECK(p.status == VISE_ERR_NOT_SUPPORTED && asked.size() == 1);
 }
 
+// ---- hooks put in while the game runs, runs of esconvert ------------------------------------------------------------
+
+std::atomic<int> g_minhook_stops{0};
+
+TextEntry* text_lookup_with_own_texts(uint64_t* selector, uint32_t label, bool is_hash, void* unused)
+{
+    TextEntry* found = game_text_lookup(selector, label, is_hash, unused);
+    return found ? found : reinterpret_cast<TextEntry*>(uintptr_t(0x5000));
+}
+
+// The game's first 22 bytes of the text lookup in front of a body that answers label 7 with nothing, else selector +
+// label + flag + unused: the hook behind the first 16 goes in while another thread calls it, and no thread is stopped.
+void a_hook_on_one_long_instruction_stops_no_thread()
+{
+    static constexpr uint8_t kLookup[] = {
+        0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x55, 0x53, 0x48, 0x83, 0xEC, 0x78, // the frame
+        0xC5, 0xF9, 0x7F, 0x74, 0x24, 0x60,                                                             // vmovdqa
+        0x31, 0xC0,                                                                                     // xor eax, eax
+        0x83, 0xFA, 0x07,                                                                               // cmp edx, 7
+        0x74, 0x0D,                                                                                     // je the end
+        0x48, 0x8D, 0x04, 0x11,                                                                         // rcx + rdx
+        0x45, 0x0F, 0xB6, 0xC0,                                                                         // movzx r8b
+        0x4C, 0x01, 0xC0,                                                                               // + r8
+        0x90, 0x90,                                                                                     //
+        0x48, 0x83, 0xC4, 0x78, 0x5B, 0x5D, 0x5F, 0x5E, 0x41, 0x5C, 0x41, 0x5D, 0x41, 0x5E, 0x41, 0x5F, 0xC3};
+    auto* code = static_cast<uint8_t*>(VirtualAlloc(nullptr, 0x1000, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE));
+    CHECK(code != nullptr);
+    if (!code)
+        return;
+    std::memcpy(code, kLookup, sizeof kLookup);
+    std::memcpy(code + 0x100, kLookup, sizeof kLookup);
+    const auto lookup = reinterpret_cast<TextLookupFn>(code);
+    auto* const selector = reinterpret_cast<uint64_t*>(uintptr_t(0x1000));
+    CHECK(lookup(selector, 7, true, nullptr) == nullptr);
+
+    std::atomic<bool> stop{false};
+    std::atomic<long> calls{0}, wrong{0};
+    std::thread caller([&] {
+        while (!stop.load()) {
+            wrong += lookup(selector, 3, true, nullptr) != reinterpret_cast<TextEntry*>(uintptr_t(0x1004));
+            ++calls;
+        }
+    });
+    while (calls.load() < 1000)
+        std::this_thread::yield();
+
+    CHECK(MH_Initialize() == MH_OK);
+    g_text_lookup_detour = &text_lookup_with_own_texts;
+    const auto base = reinterpret_cast<uintptr_t>(code);
+    std::string details;
+    CHECK(hook_code(base, kTextLookupStartSize, kLookup + kTextLookupStartSize, 6, &text_lookup_stub,
+                    &g_text_lookup_rest, "one long instruction", details));
+    enable_late_hooks(details);
+    CHECK(g_minhook_stops.load() == 0);
+    const long before = calls.load();
+    while (calls.load() < before + 1000)
+        std::this_thread::yield();
+    stop = true;
+    caller.join();
+    CHECK(wrong.load() == 0);
+    CHECK(std::memcmp(code, kLookup, kTextLookupStartSize) == 0); // what other mods compare stays
+    CHECK(lookup(selector, 7, true, nullptr) == reinterpret_cast<TextEntry*>(uintptr_t(0x5000)));
+    CHECK(lookup(selector, 3, false, nullptr) == reinterpret_cast<TextEntry*>(uintptr_t(0x1003)));
+
+    // a jump over several short instructions still stops the threads: one could stand in the middle of it
+    TextLookupFn original = nullptr;
+    CHECK(
+        hook_code(base, 0x100, kLookup, sizeof kLookup, &text_lookup_with_own_texts, &original, "short ones", details));
+    enable_late_hooks(details);
+    CHECK(g_minhook_stops.load() == 1);
+
+    CHECK(MH_DisableHook(MH_ALL_HOOKS) == MH_OK);
+    CHECK(std::memcmp(code, kLookup, sizeof kLookup) == 0);
+    CHECK(MH_Uninitialize() == MH_OK);
+    g_text_lookup_detour = nullptr;
+    g_text_lookup_rest = nullptr;
+    VirtualFree(code, 0, MEM_RELEASE);
+}
+
+bool ends_within(ConverterRun& run, DWORD& code, int ms)
+{
+    for (; ms > 0; ms -= 20) {
+        if (run.ended(&code))
+            return true;
+        Sleep(20);
+    }
+    return run.ended(&code);
+}
+
+void a_converter_run_is_started_beside_the_game()
+{
+    wchar_t temp[MAX_PATH] = {};
+    GetTempPathW(MAX_PATH, temp);
+    const std::wstring out = std::wstring(temp) + L"es_converter_run_test.txt";
+    DeleteFileW(out.c_str());
+    DWORD code = 99;
+
+    auto run = ConverterRun::start({L"cmd.exe /c echo fitted& exit 4", temp, out, false});
+    CHECK(run != nullptr);
+    CHECK(converter_run_started_last_works()); // counts as going from the first moment on
+    CHECK(run && ends_within(*run, code, 20000));
+    CHECK(code == 4);
+    CHECK(!converter_run_started_last_works());
+    CHECK(read_all(out).find("fitted") != std::string::npos);
+
+    run = ConverterRun::start({L"cmd.exe /c echo again", temp, out, true});
+    CHECK(run && ends_within(*run, code, 20000));
+    CHECK(code == 0);
+    CHECK(read_all(out).find("fitted") != std::string::npos); // kept
+    CHECK(read_all(out).find("again") != std::string::npos);
+
+    run = ConverterRun::start({L"es_no_such_program.exe", temp, out, false});
+    CHECK(run && ends_within(*run, code, 20000));
+    CHECK(code == kExitNotStarted);
+
+    // stopped in the moment it is being started: no process stays behind
+    run = ConverterRun::start({L"cmd.exe /c ping -n 30 127.0.0.1", temp, out, false});
+    CHECK(run != nullptr);
+    if (run) {
+        run->stop(5000);
+        CHECK(run->ended(&code));
+        CHECK(!converter_run_started_last_works());
+    }
+
+    // a hot reload: the next copy watches the run to its end
+    run = ConverterRun::start({L"cmd.exe /c exit 3", temp, out, false});
+    CHECK(run != nullptr);
+    if (run) {
+        auto next = ConverterRun::take_over(run->hand_over());
+        CHECK(ends_within(*next, code, 20000));
+        CHECK(code == 3);
+    }
+    DeleteFileW(out.c_str());
+}
+
 } // namespace
+
+// MinHook asks for the list of all threads before it stops them (tests/run.sh builds it with this name).
+extern "C" HANDLE WINAPI minhook_thread_snapshot(DWORD flags, DWORD process)
+{
+    ++g_minhook_stops;
+    return CreateToolhelp32Snapshot(flags, process);
+}
 
 // A shop catalog as the game holds it (shop_tabs.cpp describes it), with one shop type per tree.
 struct TestShops {
@@ -3568,6 +3715,45 @@ void a_body_shown_after_another_keeps_nothing_of_it()
     CHECK(now.size() == 4);
     CHECK(value(now, 1) == 0.7f && value(now, 2) == 0.6f);
     CHECK(value(now, 3) == 0.0f && value(now, 4) == -0.4f);
+}
+
+// data\\play_as.txt is written and read without printf and scanf: the same text and the same values as with them.
+void a_characters_controls_are_text_as_printf_writes_them()
+{
+    using namespace extshops::kept_styles_parts;
+    std::vector<extshops::BodyControl> controls{
+        {0xFFFFFFFFu, 0.0f}, {1, -0.0f},        {2, 1.0f},   {3, -0.9999999f}, {4, 1e-7f},
+        {5, 0.0078125f},     {6, 999999.9375f}, {7, 2.5e7f}, {8, -3.4e38f},    {9, 0.000000499999997f}};
+    for (uint32_t i = 0; i < 4000; ++i)
+        controls.push_back({i * 0x9E3779B9u, static_cast<float>(static_cast<int>(i * 7919 % 4001) - 2000) / 997.0f});
+    std::string text, printed = "controls 3F959856";
+    add_controls_line(text, "controls", 0x3F959856u, controls);
+    std::vector<extshops::BodyControl> scanned;
+    for (const extshops::BodyControl& c : controls) {
+        char one[80];
+        std::snprintf(one, sizeof one, " %08X=%.6f", c.hash, static_cast<double>(c.value));
+        printed += one;
+        extshops::BodyControl& back = scanned.emplace_back();
+        CHECK(std::sscanf(one, " %x=%f", &back.hash, &back.value) == 2);
+    }
+    CHECK(text == printed + "\n");
+    const std::vector<extshops::BodyControl> read = controls_in(text.c_str() + std::strlen("controls 3F959856"));
+    CHECK(read.size() == controls.size());
+    for (size_t i = 0; i < read.size() && i < scanned.size(); ++i)
+        CHECK(read[i].hash == scanned[i].hash && read[i].value == scanned[i].value);
+
+    text.clear();
+    add_kits_line(text, "face", 0x3F959856u, {0x0A1B2C3Du, 7});
+    CHECK(text == "face 3F959856 0A1B2C3D 00000007\n");
+    CHECK((kits_in(text.c_str() + 13) == std::vector<uint32_t>{0x0A1B2C3Du, 7}));
+    text.clear();
+    add_pairs_line(text, 0x3F959856u, {{1, 2}, {0xFFFFFFFFu, 3}});
+    CHECK(text == "pairs 3F959856 00000001=00000002 FFFFFFFF=00000003\n");
+    CHECK((pairs_in(text.c_str() + 14) == std::vector<std::pair<uint32_t, uint32_t>>{{1, 2}, {0xFFFFFFFFu, 3}}));
+    // a line that was cut off, by hand or by a crash: what is whole counts
+    CHECK(controls_in(" 00000001=0.5 00000002=").size() == 1);
+    CHECK(pairs_in(" 00000001=00000002 00000003").size() == 1);
+    CHECK(controls_in("\n").empty() && kits_in("").empty() && pairs_in("\n").empty());
 }
 
 void play_as_picks_round_trip()
@@ -6156,6 +6342,8 @@ static void a_worn_style_stays_on_until_it_is_put_on_anew()
 
 int main()
 {
+    a_hook_on_one_long_instruction_stops_no_thread();
+    a_converter_run_is_started_beside_the_game();
     a_worn_style_stays_on_until_it_is_put_on_anew();
     only_collars_cover_the_lower_neck();
     clothes_cover_a_breast_piercing();
@@ -6300,6 +6488,7 @@ int main()
     a_model_in_a_leads_place_counts_as_the_lead();
     mod_api_answers_and_hands_over_after_a_reload();
     play_as_picks_round_trip();
+    a_characters_controls_are_text_as_printf_writes_them();
     people_of_a_crowd_model_have_numbers();
     crowd_is_found_by_name_and_model_name();
     crowd_table_is_complete_and_grown_up();

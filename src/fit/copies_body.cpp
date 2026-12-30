@@ -37,7 +37,7 @@ namespace {
 constexpr const char* kProgressKey = "body_clothes";
 
 struct BodyRun {
-    HANDLE process = nullptr;
+    std::unique_ptr<ConverterRun> process;
     int body = 0;                                // kOverTightRig: boots over tight trousers, all widths
     bool quiet = false;                          // nothing is said to the player
     std::vector<std::pair<uint64_t, int>> asked; // models, each for a rig
@@ -345,14 +345,15 @@ void want_copies_quietly(uint32_t kit, int first, int last, Wanted when)
     g_quiet_wanted.want({kit, first, last}, when == Wanted::Now);
 }
 
+// The run itself goes on to its end; only the thread that starts it must not outlive the unload.
+void body_copies_shutdown() { g_run.process = nullptr; }
+
 void body_copies_tick()
 {
     start_quiet_run();
-    if (!g_run.process || WaitForSingleObject(g_run.process, 0) != WAIT_OBJECT_0)
-        return;
     DWORD code = 1;
-    GetExitCodeProcess(g_run.process, &code);
-    CloseHandle(g_run.process);
+    if (!g_run.process || !g_run.process->ended(&code))
+        return;
     g_run.process = nullptr;
     const uint64_t from = GetTickCount64();
     take_run_lines(code);

@@ -756,17 +756,20 @@ void write_shop_list_coverage(const extshops::RuleSettings& s, double dt)
 void VISE_CALL on_tick(void*, double dt)
 {
     const extshops::RuleSettings& s = g_rules.settings();
-    extshops::log_tick(dt);
-    extshops::install_hooks_of_the_first_tick();
-    extshops::start_watch_tick();
     extshops::hook_times_tick(dt, &log_dev); // before the timer below: this tick is in the next second's line
     const extshops::HookTimer timer(extshops::Timed::Tick);
     extshops::tick_began();
-    extshops::end_outfit_check();
     struct TickEnd {
         ~TickEnd() { extshops::tick_ended(); }
     } tick_end;
+    extshops::log_tick(dt);
+    extshops::tick_step("hooks of the first tick");
+    extshops::install_hooks_of_the_first_tick();
+    extshops::tick_step("start watch, input");
+    extshops::start_watch_tick();
+    extshops::end_outfit_check();
     extshops::input_device_game_tick(g_host); // The game's own accept controls, before anything acts on them
+    extshops::tick_step("menu entries");
     if (!g_menu_done)
         try_register_menu(dt);
     extshops::tick_step("menu window");
