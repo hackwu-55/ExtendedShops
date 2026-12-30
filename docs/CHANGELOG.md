@@ -242,6 +242,9 @@ Restart needed: yes
   - Fixed the menu cursor ending up on another row when rows were added or removed above it
 - **Other mods**
   - Fixed a crash that could happen when you pick another character in Protagonist Swap
+  - Fixed an empty tattoo studio when Leonida Outfitters is installed
+  - Fixed clothes of Leonida Outfitters showing the logo and the prices of ExtendedShops in the stores
+  - Fixed the message about replaced styles never showing up beside Modmee
   - <details><summary>Fixed some NPC piercings being invisible on characters from Protagonist Swap or Modmee</summary>
     <sub><i>They sat in the shape of the lead's own face and lay under the skin, or the character brought piercings of its
     own. The first look at one takes a few seconds.</i></sub>
