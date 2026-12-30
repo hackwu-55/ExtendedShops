@@ -114,6 +114,7 @@
 #include "game/log_codes.hpp"
 #include "game/mod_files.hpp"
 #include "game/other_mods.hpp"
+#include "styles/look_burst.hpp"
 #include "game/file_load_turn.hpp"
 #include "game/pause_row_name.hpp"
 #include "game/played_body.hpp"
@@ -908,6 +909,45 @@ void other_mods_are_told_by_their_modules()
     CHECK(!other_mod_loaded(OtherMod::Modmee));
     CHECK(!other_mod_loaded(OtherMod::ProtagonistSwap));
     CHECK(!other_mod_loaded(OtherMod::WardrobeStudio));
+}
+
+// The message that another mod replaced bought styles names the mod players know, never a loader or a system file
+void a_mod_is_named_by_its_file()
+{
+    CHECK(mod_title_of_file("modmee.asi", false) == "Modmee");
+    CHECK(mod_title_of_file("mandy-love.0.4711.asi", false) == "Mandy's ReLove");
+    CHECK(mod_title_of_file("winmm.dll", true) == "Protagonist Swap");
+    CHECK(mod_title_of_file("winmm.dll", false).empty());
+    CHECK(mod_title_of_file("Cool Looks.asi", true) == "Cool Looks");
+    CHECK(mod_title_of_file("CoolLooks.3.4711.ASI", false) == "CoolLooks");
+    CHECK(mod_title_of_file("ScriptHookVI.asi", false).empty());
+    CHECK(mod_title_of_file("ViceHook.dll", false).empty());
+    CHECK(mod_title_of_file("M\xF6"
+                            "de.asi",
+                            false)
+              .empty());
+    CHECK(mod_title_of_file("code outside any module", false).empty());
+}
+
+void another_mod_is_blamed_only_when_it_was_it()
+{
+    const std::vector<uint32_t> hair{0x1234};
+    LookBurst alone;
+    alone.look_by("the mod");
+    alone.look_by("looks.asi");
+    alone.look_by("looks.asi");
+    CHECK(alone.surely_replaced(hair, "looks.asi"));
+    CHECK(!alone.surely_replaced(hair, "other.asi"));
+    CHECK(!alone.surely_replaced({}, "looks.asi"));
+    // A scene of the game right before it: the game may have changed the hair
+    LookBurst with_game;
+    with_game.look_by("game");
+    with_game.look_by("looks.asi");
+    CHECK(!with_game.surely_replaced(hair, "looks.asi"));
+    with_game.look_fills_slot_of(0x9999, "looks.asi");
+    CHECK(!with_game.surely_replaced(hair, "looks.asi"));
+    with_game.look_fills_slot_of(0x1234, "looks.asi"); // its own look holds a hairstyle
+    CHECK(with_game.surely_replaced(hair, "looks.asi"));
 }
 
 // Last of all tests: a mod found stays found.
@@ -6663,6 +6703,8 @@ int main()
     the_ground_height_is_the_peds_own();
     file_loading_waits_for_its_turn();
     other_mods_are_told_by_their_modules();
+    a_mod_is_named_by_its_file();
+    another_mod_is_blamed_only_when_it_was_it();
     wardrobe_studio_is_told_by_its_mark();
     a_held_colour_key_runs_and_counts_no_press_twice();
     the_looks_of_a_wheel_press_are_told_by_their_order();
