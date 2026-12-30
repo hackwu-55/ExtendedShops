@@ -65,6 +65,11 @@ bool entries_of_list(const void* list, std::vector<uint64_t>& entries);
 struct OwnOutfitCalls {
     OwnOutfitCalls();
     ~OwnOutfitCalls();
+    OwnOutfitCalls(const OwnOutfitCalls&) = delete;
+    OwnOutfitCalls& operator=(const OwnOutfitCalls&) = delete;
+
+private:
+    bool before_; // one inside another: the outer one still holds afterwards
 };
 bool is_own_outfit_call();
 // The saved outfits the game's scripts listed since the last call, each as it was last: the wardrobe lists an outfit

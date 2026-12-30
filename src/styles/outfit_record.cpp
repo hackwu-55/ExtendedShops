@@ -85,6 +85,13 @@ OutfitEntries outfit_without(const OutfitEntries& entries, const OutfitEntries& 
     return rest;
 }
 
+OutfitEntries appearance_in_outfit(const OutfitEntries& everything, const OutfitEntries& clothes, uint32_t head)
+{
+    const bool holds_head =
+        std::any_of(everything.begin(), everything.end(), [&](uint64_t e) { return static_cast<uint32_t>(e) == head; });
+    return holds_head ? outfit_without(everything, clothes) : OutfitEntries{};
+}
+
 bool outfit_still_waits(const OutfitEntries& record, const OutfitEntries& waiting, const OutfitEntries& now)
 {
     return !waiting.empty() && all_in(now, record) &&
