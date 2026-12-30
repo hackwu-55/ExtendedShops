@@ -75,23 +75,37 @@ void note_played_lead(uint32_t before, uint32_t now)
 
 void hold_worn_garments_of_both_leads()
 {
-    static std::unordered_set<uint32_t> held[2];
+    static std::unordered_set<uint32_t> held[2], worn_by[2];
     const uint32_t leads[2] = {kJasonModel, kLuciaModel};
+    bool changed = false;
     for (int i = 0; i < 2; ++i) {
         std::vector<uint32_t> worn = worn_look_of(leads[i]);
         const std::vector<uint32_t> before = look_before_of(leads[i]); // the game puts it on again after the night
         worn.insert(worn.end(), before.begin(), before.end());
+        if (worn.empty()) // not read yet (a load): what was worn stays held
+            continue;
         std::erase_if(worn, [](uint32_t kit) { return !is_npc_garment(kit); });
         if (const uint32_t newest = worn_garment_of(leads[i]))
             worn.push_back(newest);
-        for (uint32_t kit : worn) {
-            if (!held[i].insert(kit).second)
+        std::unordered_set<uint32_t> now(worn.begin(), worn.end());
+        changed = changed || now != worn_by[i];
+        worn_by[i] = std::move(now);
+        // One no longer worn may give its place up: worn again later, it is asked for again
+        std::erase_if(held[i], [&](uint32_t kit) { return !worn_by[i].count(kit); });
+    }
+    if (changed) { // first: what is worn gives no place up to what is asked for below
+        std::vector<uint32_t> of_both(worn_by[0].begin(), worn_by[0].end());
+        of_both.insert(of_both.end(), worn_by[1].begin(), worn_by[1].end());
+        npc_garments_worn_by_leads(std::move(of_both));
+    }
+    for (int i = 0; i < 2; ++i)
+        for (uint32_t kit : worn_by[i]) {
+            if (held[i].count(kit) || !npc_garment_holder_wanted(garment_holder_model(kit), kit, true))
                 continue;
-            npc_garment_holder_wanted(garment_holder_model(kit), kit, true);
+            held[i].insert(kit);
             log("%s wears NPC garment %08X: its outfit is held for the session",
                 is_lucia_model(leads[i]) ? "Lucia" : "Jason", kit);
         }
-    }
 }
 
 bool is_switch_dressing()

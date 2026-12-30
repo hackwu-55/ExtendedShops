@@ -132,6 +132,9 @@ Restart needed: yes
   - <details><summary>Fixed the mod still dressing both leads after a game start with the ini setting enabled=0</summary>
     <sub><i>Switched off, it now puts nothing on and takes nothing off any more.</i></sub>
     </details>
+  - <details><summary>Fixed bought NPC masks, hats and glasses staying off after a long session with much shopping</summary>
+    <sub><i>Mostly on the other lead: when you put your mask on, they only took their hat off. A restart helped.</i></sub>
+    </details>
   - <details><summary>Fixed short hitches at the game start, when you pick a character in Play as and when clothes are fitted</summary>
     <sub><i>The game stood still for up to a quarter of a second.</i></sub>
     </details>

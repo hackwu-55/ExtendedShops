@@ -128,6 +128,7 @@
 #include "generated/own_faces.hpp"
 #include "fit/list_line.hpp"
 #include "styles/garment_search.hpp"
+#include "styles/session_holds.hpp"
 #include "styles/outfit_record.hpp"
 #include "shop/appearance_copy.hpp"
 #include "shop/own_kit_calls.hpp"
@@ -5323,6 +5324,25 @@ void a_held_colour_key_runs_and_counts_no_press_twice()
 }
 
 // A garment remembered in outfit 5 of 6 is looked for in all six, also the ones before it, and again after a pause.
+// At the limit a new garment got no place for the rest of the session (issue 1084): the one unused for longest gives way.
+void session_holds_give_way_to_new_garments()
+{
+    const uint64_t now = 10000000;
+    std::vector<SessionHold> holds(160, {now - 100000, false, false});
+    holds[3] = {now - 9000000, true, false};  // worn all along
+    holds[5] = {now - 8000000, false, true};  // a mask
+    holds[9] = {now - 7000000, false, false}; // shoes looked at two hours ago
+    CHECK(session_hold_to_give_up(holds, now) == std::optional<size_t>(9));
+    for (SessionHold& h : holds)
+        h.is_worn = !h.is_wheel;
+    CHECK(session_hold_to_give_up(holds, now) == std::optional<size_t>(5));
+    for (SessionHold& h : holds)
+        h.is_worn = true;
+    CHECK(!session_hold_to_give_up(holds, now));
+    const std::vector<SessionHold> burst(160, {now - 25000, false, false}); // issue 908
+    CHECK(!session_hold_to_give_up(burst, now));
+}
+
 void garment_search_tries_every_outfit()
 {
     GarmentSearch s;
@@ -6367,6 +6387,7 @@ int main()
     a_shops_look_leaves_the_clothes_on();
     own_face_and_toenails_stay_no_items();
     garment_search_tries_every_outfit();
+    session_holds_give_way_to_new_garments();
     texts_come_in_the_language_in_use();
     the_games_language_is_known_by_its_hash();
     a_text_the_player_changed_in_the_ini_stays();

@@ -67,8 +67,11 @@ std::optional<uint32_t> npc_outfit_that_brought(uint64_t model, const std::vecto
 
 // An NPC garment on a clothing store's rack is previewed (or bought: `for_session`): the outfit of an NPC model that
 // wears it is asked for. At most two such outfits are held; one is given back once its garment was not previewed
-// for a while, never one held for the session. Any thread.
-void npc_garment_holder_wanted(uint64_t model, uint32_t kit, bool for_session);
+// for a while. Of those held for the session the one unused for longest gives its place up at the limit, never one that
+// is worn (session_holds.hpp). Answers whether it is held for the session. Any thread.
+bool npc_garment_holder_wanted(uint64_t model, uint32_t kit, bool for_session);
+// The NPC garments the two leads wear, for the limit above.
+void npc_garments_worn_by_leads(std::vector<uint32_t> kits);
 // Where the mod keeps its files (held_outfits.txt). Before the first tick.
 void npc_outfits_configure(const std::wstring& dir);
 // From the plugin tick (game script thread).
