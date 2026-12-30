@@ -78,7 +78,9 @@
 #include "shop/wardrobe_shelves.hpp"
 #include "shop/ask_loop.hpp"
 #include "shop/look_booking.hpp"
+#include "shop/catalog_file.hpp"
 #include "shop/style_copies.hpp"
+#include "shop/style_rules.hpp"
 #include "shop/shop_tabs.hpp"
 #include "shop/tile_places.hpp"
 #include "shop/virtual_items.hpp"
@@ -6340,6 +6342,32 @@ static void a_worn_style_stays_on_until_it_is_put_on_anew()
     CHECK((extshops::refit_pieces({0x1}, {}, {0x1}).renew == std::vector<uint32_t>{0x1}));
 }
 
+// Issue 1086: a piercing the clothing stores sell too made them style shops, and every store then sold every garment.
+static void a_piercing_in_a_clothing_store_opens_no_other_garment()
+{
+    using namespace extshops;
+    constexpr uint32_t kWomensClothes = 0x9D28EA9C, kStudio = 0x3C360116;
+    constexpr uint32_t kPiercing = 0x4F4A1246, kTop = 0x0008A1AE;
+    CHECK(is_game_garment(kPiercing) && is_game_garment(kTop));
+    const std::wstring path = temp_folder() + L"catalog_1086.txt";
+    write_text(path, "; ExtendedShops catalog: shop lists that sell styles and the items they asked about.\r\n"
+                     "list 9D28EA9C\r\nitem 0008A1AE\r\n");
+    StyleRules rules;
+    rules.load_catalog(load_catalog_file(path).items); // what 1.3.4 learned is left behind
+    CHECK(rules.is_style_item(kPiercing) && !rules.is_style_item(kTop));
+    CHECK(rules.on_source_list_query(kPiercing, kWomensClothes, true)); // a store that sells it
+    CHECK(!rules.on_source_list_query(kTop, kWomensClothes, false));
+    CHECK(!rules.on_source_list_query(kPiercing, kWomensClothes, false)); // a store that does not
+    CHECK(!rules.is_style_item(kTop));
+    CHECK(rules.on_source_list_query(kPiercing, kStudio, false)); // the studios sell every piercing
+    const uint32_t new_style = 0x12345678;                        // of a later game version
+    CHECK(rules.on_source_list_query(new_style, kStudio, false));
+    Catalog learned;
+    CHECK(rules.take_catalog_if_changed(learned.items) && save_catalog_file(path, learned));
+    const std::vector<uint32_t> read = load_catalog_file(path).items;
+    CHECK(std::find(read.begin(), read.end(), new_style) != read.end());
+}
+
 int main()
 {
     a_hook_on_one_long_instruction_stops_no_thread();
@@ -6551,6 +6579,7 @@ int main()
     two_people_share_the_missing_height();
     a_scene_brings_the_leads_own_height_softly();
     every_character_walks_in_its_own_way();
+    a_piercing_in_a_clothing_store_opens_no_other_garment();
     only_a_characters_walk_gives_way_to_another();
     std::printf("%d checks, %d failed\n", g_checks, g_failed);
     return g_failed;

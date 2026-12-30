@@ -17,6 +17,9 @@
 namespace extshops {
 namespace {
 
+// The first line of a file this version may read; older ones began with "; ExtendedShops catalog: shop lists".
+constexpr char kFirstLine[] = "; ExtendedShops catalog 2: items the style shops asked about.\r\n";
+
 std::string read_all(const std::wstring& path)
 {
     std::string text;
@@ -40,13 +43,13 @@ std::string read_all(const std::wstring& path)
 Catalog load_catalog_file(const std::wstring& path)
 {
     Catalog c;
-    for (const SeedShopType& t : kSeedShopTypes) {
-        c.lists.push_back(t.key);
+    for (const SeedShopType& t : kSeedShopTypes)
         c.items.insert(c.items.end(), t.items, t.items + t.count);
-    }
     c.items.insert(c.items.end(), std::begin(kUnsoldStyleItems), std::end(kUnsoldStyleItems));
 
     const std::string text = read_all(path);
+    if (!text.starts_with(kFirstLine))
+        return c;
     size_t pos = 0;
     while (pos < text.size()) {
         size_t end = text.find('\n', pos);
@@ -58,9 +61,7 @@ Catalog load_catalog_file(const std::wstring& path)
         unsigned value = 0;
         if (std::sscanf(line.c_str(), "%7s %x", kind, &value) != 2 || value == 0)
             continue;
-        if (std::string(kind) == "list")
-            c.lists.push_back(value);
-        else if (std::string(kind) == "item")
+        if (std::string(kind) == "item")
             c.items.push_back(value);
     }
     return c;
@@ -68,13 +69,8 @@ Catalog load_catalog_file(const std::wstring& path)
 
 bool save_catalog_file(const std::wstring& path, const Catalog& c)
 {
-    std::string text = "; ExtendedShops catalog: shop lists that sell styles and the items they asked about.\r\n"
-                       "; Written by the plugin. Delete the file to start over.\r\n";
+    std::string text = std::string(kFirstLine) + "; Written by the plugin. Delete the file to start over.\r\n";
     char line[32];
-    for (uint32_t l : c.lists) {
-        std::snprintf(line, sizeof line, "list %08X\r\n", l);
-        text += line;
-    }
     for (uint32_t i : c.items) {
         std::snprintf(line, sizeof line, "item %08X\r\n", i);
         text += line;

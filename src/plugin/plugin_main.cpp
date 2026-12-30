@@ -247,7 +247,7 @@ void save_catalog_if_changed(double dt)
         return;
     g_since_catalog_save = 0.0;
     extshops::Catalog c;
-    if (g_rules.take_catalog_if_changed(c.lists, c.items))
+    if (g_rules.take_catalog_if_changed(c.items))
         extshops::save_catalog_file(extshops::mod_file(extshops::ModPlace::Cache, L"catalog.txt"), c);
 }
 
@@ -1087,7 +1087,7 @@ void load_catalog()
 {
     const extshops::Catalog c =
         extshops::load_catalog_file(extshops::mod_file(extshops::ModPlace::Cache, L"catalog.txt"));
-    g_rules.load_catalog(c.lists, c.items);
+    g_rules.load_catalog(c.items);
 }
 
 void configure_developer_dumps(const extshops::RuleSettings& s)
