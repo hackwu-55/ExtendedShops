@@ -58,7 +58,7 @@ Restart needed: yes
 
 - <details><summary>New to play as: passers-by, staff, gang members and other people, close to 2,000 kinds</summary>
   <sub><i>Until now there were only the story characters, a little over 200. Page Play as: type two letters of a name
-  or a model name, or pick a group such as "Gangs" in the row "Show". Passers-by and staff have many faces: select the
+  or a model name, or a model hash (`0x...`), or pick a group such as "Gangs" in the row "Show". Passers-by and staff have many faces: select the
   same row again to become someone else. Your save keeps the exact person. With "Only characters you have met" on,
   only story characters appear.</i></sub>
   </details>

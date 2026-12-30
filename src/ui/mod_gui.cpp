@@ -593,16 +593,17 @@ enum : unsigned {
 
 std::atomic<bool> g_typing{false}; // a typing row is being changed: Backspace erases, letters type
 
-// The letters, digits, space, minus, F1 to F12, Backspace and Delete pressed since the last call; every key is read each call so
-// that a key held from before typing began is no press
+// The letters, digits (also those of the number pad), space, minus, F1 to F12, Backspace and Delete pressed since the last
+// call; every key is read each call so that a key held from before typing began is no press. A key pressed and let go
+// between two calls counts too (the low bit), or quick typing loses letters.
 std::vector<int> pressed_keys()
 {
     static bool was[256] = {};
     std::vector<int> out;
     const auto pressed = [&](int vk) {
-        const bool down = (GetAsyncKeyState(vk) & 0x8000) != 0;
-        const bool now = down && !was[vk];
-        was[vk] = down;
+        const SHORT state = GetAsyncKeyState(vk);
+        const bool now = (state & 0x8001) != 0 && !was[vk];
+        was[vk] = (state & 0x8000) != 0;
         return now;
     };
     for (const auto& [from, to] : {std::pair{int('A'), int('Z')},
@@ -611,6 +612,8 @@ std::vector<int> pressed_keys()
                                    {VK_BACK, VK_BACK},
                                    {VK_SPACE, VK_SPACE},
                                    {VK_OEM_MINUS, VK_OEM_MINUS},
+                                   {VK_NUMPAD0, VK_NUMPAD9},
+                                   {VK_SUBTRACT, VK_SUBTRACT},
                                    {VK_DELETE, VK_DELETE}})
         for (int vk = from; vk <= to; ++vk)
             if (pressed(vk))
@@ -675,17 +678,17 @@ unsigned read_buttons(bool* any_pad)
             b |= kLeft;
         if (down(VK_RIGHT))
             b |= kRight;
-        // the space key types a space there
-        if (down(VK_RETURN) || (down(VK_SPACE) && !g_typing.load()))
+        // the space key types a space there; a key that types is not read here, which would take its press away
+        if (down(VK_RETURN) || (!g_typing.load() && down(VK_SPACE)))
             b |= kA;
         // Backspace erases in a search row being changed instead of ending it
-        if (down(VK_ESCAPE) || (down(VK_BACK) && !g_typing.load()))
+        if (down(VK_ESCAPE) || (!g_typing.load() && down(VK_BACK)))
             b |= kB;
         if (down(VK_TAB))
             b |= kColumn | ((GetAsyncKeyState(VK_SHIFT) & 0x8000) ? kPrevious : kNext);
-        if (down('H') && !g_typing.load())
+        if (!g_typing.load() && down('H'))
             b |= kHide;
-        if (down('R') && !g_typing.load())
+        if (!g_typing.load() && down('R'))
             b |= kReset;
     }
     return b;
@@ -958,11 +961,15 @@ const GuiRow* cursor_row(const State& s)
 // the game's model names, with or without Shift.
 char typed_letter(int key)
 {
-    return key == VK_BACK             ? '\b'
-           : key == VK_SPACE          ? ' '
-           : key == VK_OEM_MINUS      ? '_'
-           : key >= '0' && key <= 'Z' ? static_cast<char>(key)
-                                      : '\0';
+    if (key == VK_BACK)
+        return '\b';
+    if (key == VK_SPACE)
+        return ' ';
+    if (key == VK_OEM_MINUS || key == VK_SUBTRACT)
+        return '_';
+    if (key >= VK_NUMPAD0 && key <= VK_NUMPAD9)
+        return static_cast<char>('0' + key - VK_NUMPAD0);
+    return key >= '0' && key <= 'Z' ? static_cast<char>(key) : '\0';
 }
 
 // Keys typed into a typing row being changed (a search field) go to `out`, one input per key.
@@ -1015,7 +1022,9 @@ bool take_new_combo(const std::vector<int>& keys, unsigned pressed, std::vector<
     if (!done) {
         in = {row->id, kGuiKeys};
         const bool hold = row->capture == GuiCapture::PadHold;
-        const auto key = std::find_if(keys.begin(), keys.end(), [](int k) { return k != VK_BACK && k != VK_DELETE; });
+        const auto key = std::find_if(keys.begin(), keys.end(), [](int k) {
+            return k != VK_BACK && k != VK_DELETE && k != VK_SUBTRACT && (k < VK_NUMPAD0 || k > VK_NUMPAD9);
+        });
         if (!hold && ((pad_pressed & kMenuButton) || std::find(keys.begin(), keys.end(), VK_DELETE) != keys.end())) {
             done = true;
         } else if (row->capture == GuiCapture::Keyboard && key != keys.end()) {
@@ -1070,11 +1079,11 @@ bool menu_held(const State& s, uint64_t now_ms)
 // The pad and keys turned into moves in the window; what the plugin must do (rows chosen, values changed) goes to `out`.
 void apply_buttons(unsigned b, uint64_t now_ms, std::vector<GuiInput>& out)
 {
+    const std::vector<int> keys = pressed_keys(); // also while another window is in front: what is typed there is over
     if (!game_in_front()) {
         g_was = b;
         return;
     }
-    const std::vector<int> keys = pressed_keys();
     take_typed_keys(keys, out);
     const unsigned pressed = b & ~g_was;
     if (take_new_combo(keys, pressed, out)) {

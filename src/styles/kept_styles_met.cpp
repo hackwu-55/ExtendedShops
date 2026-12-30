@@ -256,7 +256,7 @@ std::vector<PlayAsPerson> play_as_people()
     std::vector<PlayAsPerson> out;
     out.reserve(g_met.people.size());
     for (const Person& p : g_met.people)
-        out.push_back({p.model, p.shown, p.female, p.met || !g_options.play_as_met_only});
+        out.push_back({p.model, p.shown, p.female, p.met || !g_options.play_as_met_only, p.model_name});
     return out;
 }
 

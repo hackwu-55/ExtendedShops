@@ -25,13 +25,22 @@ const CrowdModel* crowd_model(uint64_t model);
 
 // Whether a search finds a text: a word of it starts with the search ("CAL" finds "Cal" and "Cal Brother In Law").
 // Capitals do not count; space, "_" and "-" are the same. An empty search finds everything.
+// Apostrophes and accents need not be typed.
 bool search_finds(std::string_view text, std::string_view search);
+
+// The most a search takes: the longest model name has 55 letters
+constexpr size_t kMostSearched = 64;
+
+// Whether a search from two letters on finds a character: by its name, its model name ("s_f_x_pg_stripclubdancers_00") or
+// its model hash ("0x56B067BC55B53E42", after 0x its beginning is enough).
+bool search_finds_character(std::string_view name, std::string_view model_name, uint64_t model,
+                            std::string_view search);
 
 struct CrowdHits {
     std::vector<const CrowdModel*> shown; // by label, `most` at the most
     size_t all = 0;                       // how many there are
 };
-// The people of a body (and of one group) whose label or model name the search finds. A single letter (all a
+// The people of a body (and of one group) the search finds (search_finds_character). A single letter (all a
 // controller can search for) is the label's first: every model name of the staff starts with "s".
 CrowdHits find_crowd(std::string_view search, std::optional<CrowdGroup> group, bool female, size_t most);
 

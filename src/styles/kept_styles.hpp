@@ -461,6 +461,7 @@ struct PlayAsPerson {
     std::string name;
     bool female = false;
     bool met = false;
+    const char* model_name = ""; // "cs_raina_koleva"
 };
 std::vector<PlayAsPerson> play_as_people();
 // The name the list gives a character, or one of the crowd (play_as_crowd.hpp); "" when neither knows it.
