@@ -2829,6 +2829,23 @@ void only_the_games_tabs_go_to_the_other_lead()
     CHECK(left_out == std::vector<uint32_t>{body_hair});
 }
 
+// Leonida Outfitters gives a tattoo tab more than 64 groups of tiles: they belong to the row like short lists do, or
+// every one of them is filled with the NPC styles of the row's own tab and the studio's menu stays empty.
+void a_row_holds_its_long_lists_too()
+{
+    using namespace extshops;
+    using Node = TestShops::Node;
+    Node tab{0x11, {}};
+    for (uint32_t i = 0; i < 300; ++i)
+        tab.children.push_back({0x1000 + i, {}, 1});
+    TestShops shops({{1, {0x100, {{0x200, {tab, {0x12, {}, 2}}}}}}});
+    std::vector<TabItem> items;
+    std::vector<uint32_t> nodes;
+    CHECK(items_below(shops.image_base(), 1, 0x200, items, nodes));
+    CHECK(items.size() == 302);
+    CHECK(nodes.size() == 303); // the row, its two tabs and the 300 groups
+}
+
 void install_check_reads_the_setups_lists()
 {
     const std::vector<ConflictRule> rules = parse_conflict_rules("; a note\n"
@@ -6686,6 +6703,7 @@ int main()
     the_games_tabs_come_before_the_mods();
     the_mods_tabs_start_in_second_place();
     only_the_games_tabs_go_to_the_other_lead();
+    a_row_holds_its_long_lists_too();
     the_kits_of_a_worn_makeup_are_not_booked_from_a_look();
     a_loop_of_asks_is_not_a_fast_player();
     a_models_strand_parts_are_read_from_the_games_list();

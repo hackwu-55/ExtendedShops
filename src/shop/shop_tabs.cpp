@@ -30,7 +30,8 @@ constexpr uint32_t kCatalogRva = 0x0ABB8E50u;
 constexpr size_t kTypeBytes = 40;
 constexpr size_t kNodeBytes = 0x38;
 constexpr uint16_t kMostChildren = 64;
-// The clothing racks' walks (a store tree may list more racks in one node, the mod gives a rack ~100 variant groups).
+// The clothing racks' walks (a store tree may list more racks in one node, the mod gives a rack ~100 variant groups) and
+// what a row holds (another mod's tattoo tab can have hundreds of groups).
 constexpr uint16_t kMostRackChildren = 4096;
 constexpr int kDeepest = 8;
 
@@ -209,7 +210,7 @@ void collect(uint8_t* node, int depth, std::vector<TabItem>& items, std::vector<
     if (list && count && count <= 1024 && readable_remembered(list, count * sizeof(TabItem)))
         items.insert(items.end(), list, list + count);
     const NodeList children = children_of(node);
-    if (!list_ok(children))
+    if (!list_ok(children, kMostRackChildren))
         return;
     for (uint16_t i = 0; i < *children.count; ++i)
         if (uint8_t* child = node_at(children, i))
