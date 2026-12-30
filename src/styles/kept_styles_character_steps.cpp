@@ -20,6 +20,7 @@
 #include "shop/rack_overview.hpp"
 #include "shop/shop_menu_kind.hpp"
 #include "shop/style_copies.hpp"
+#include "shop/top_layers.hpp"
 #include "styles/npc_outfits.hpp"
 #include "styles/own_styles.hpp"
 
@@ -765,7 +766,9 @@ std::vector<uint32_t> garments_of_other_body(uint32_t model, const std::vector<u
 // round 4159); its worn mark goes too, so a look the game builds from the inventory leaves it out.
 // Two tops where one is an NPC's: the game takes a top off only for one of the same place, and an NPC top has places
 // of its own (round 4160: the NPC Tourist Shirt worn at a rack over the NPC Alpha Gas Shirt, both stayed on, the
-// sleeves of the one under it showed). The top worn last stays: the NPC garment put on last, else the game's top.
+// sleeves of the one under it showed). The top worn last stays: the NPC garment put on last, else the game's top. With it
+// stays what the game itself wears under or over it: a T-shirt under a hoodie came off here, and no saved outfit held
+// both (player report 2026-12-30).
 std::vector<uint32_t> tops_left_out_of_look(EntityHandle ped, uint32_t model, const std::vector<uint32_t>& look)
 {
     std::vector<uint32_t> out;
@@ -802,14 +805,8 @@ std::vector<uint32_t> tops_left_out_of_look(EntityHandle ped, uint32_t model, co
         }
         if (std::find(tops.begin(), tops.end(), newest) == tops.end())
             newest = worn_garment_of(model);
-        const bool newest_on = std::find(tops.begin(), tops.end(), newest) != tops.end();
-        for (uint32_t kit : tops) {
-            const bool stays = newest_on ? kit == newest : !is_npc_garment(kit);
-            if (!stays)
-                out.push_back(kit);
-        }
-        if (out.size() == tops.size())
-            out.pop_back(); // no game top among them and none put on last: one of them stays
+        const std::vector<uint32_t> give_way = tops_giving_way(tops, newest);
+        out.insert(out.end(), give_way.begin(), give_way.end());
     }
     for (uint32_t kit : look)
         if (npc_top && kit != picked && is_tank_top(kit) && std::find(out.begin(), out.end(), kit) == out.end())

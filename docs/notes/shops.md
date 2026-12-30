@@ -51,6 +51,8 @@ Part of the [modding notes](../modding-notes.md) (GTA VI 1.0.2.1, RVAs in `game_
   `{vtable 0x06501A20, words}`; slot 1 of that vtable (`0x03756770`) hands out the words. Answering labels the game
   does not know gives any number of own texts. `VISE::_SET_TEXT_LABEL` only overrides existing labels (at most 64),
   too few for 1,600 item names. VISE 0.4.0 detours this function itself with an `FF 25` jump: chain after it.
+  The mod's hook sits at `+0x10` (`shop/text_lookup_stub.hpp`), or at the start when another mod's jump is there: Larp
+  More Better has a lookup of its own behind its jump, so the game's rest never runs.
 - **UI data** (names and pictures of an item): object B (`0xABB75A0`) `+0x110` entries (48 bytes, sorted by key),
   `+0x118` count (u16). Entry: `{labels*, u16 count, u16 cap}` at `+0x10`, `{images*, count}` at `+0x20`. A label is
   24 bytes `{u32 type, 0, u32* values, u16 count, u16 cap}`; type `1E32A1BB` is always the name, `73186832` /
@@ -263,6 +265,14 @@ Part of the [modding notes](../modding-notes.md) (GTA VI 1.0.2.1, RVAs in `game_
   no other garment has (`B8916043`): on the lead trousers `4DC56633` are invisible, `83281B06` blotchy cyan and open.
   `cs_mister_mangrove_skirtcustom` is a ring of loose fringes. They are left out with the costumes
   (`COSTUME_MODELS` in `tools/gen_costume_garments.py`) and stay items.
+
+## Style shops and stores that share items (issue 1086, 2026-12-30, found in a catalog.txt and the code)
+- 23 piercings of the style catalog are garments too: the clothing stores ask for them with `st_clothing_female` /
+  `_male` as the list. The mod took every list with a style in it for a style shop's, kept it in `catalog.txt` and then
+  answered yes to every piece any store asked about, for good. A developer's catalog held `9D28EA9C` (women's clothing)
+  and `15812A9B` (st_ammunation) with 1,021 of the game's garments.
+- Which shops are style shops comes from the item database only (`kSeedShopTypes`). For a garment asked for in another
+  list the game's answer stands. Files up to 1.3.4 are not read, as their items cannot be told apart.
 
 ## The game's script memory (2026-12-20, 1.2.2-dev.4066)
 - One block set up at the game start: 13 MB (`mov qword [rdi], 0xD00000` at 0x29DEBDE), the first 2 MB for new

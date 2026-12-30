@@ -865,7 +865,7 @@ HookReport install_hooks(uintptr_t image_base, StyleRules& rules, void (*log)(co
     r.count(hook_process_end(r.details));
     // 1.1.3: the per-character copies' lookups and the kit swap at the look build (fit/copies.hpp)
     r.count(copies_hook(image_base, r.details));
-    set_body_control_hook_base(image_base); // hooked once a lead plays as a character
+    set_body_control_hook_base(image_base, r.details); // hooked once a lead plays as a character
     // The item natives (native_aliases.cpp) are queued too; one thread suspension enables everything.
     r.aliases = install_alias_hooks(image_base, r.details);
     if (g_wide_trace && g_log)

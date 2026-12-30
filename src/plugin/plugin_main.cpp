@@ -247,7 +247,7 @@ void save_catalog_if_changed(double dt)
         return;
     g_since_catalog_save = 0.0;
     extshops::Catalog c;
-    if (g_rules.take_catalog_if_changed(c.lists, c.items))
+    if (g_rules.take_catalog_if_changed(c.items))
         extshops::save_catalog_file(extshops::mod_file(extshops::ModPlace::Cache, L"catalog.txt"), c);
 }
 
@@ -756,17 +756,20 @@ void write_shop_list_coverage(const extshops::RuleSettings& s, double dt)
 void VISE_CALL on_tick(void*, double dt)
 {
     const extshops::RuleSettings& s = g_rules.settings();
-    extshops::log_tick(dt);
-    extshops::install_hooks_of_the_first_tick();
-    extshops::start_watch_tick();
     extshops::hook_times_tick(dt, &log_dev); // before the timer below: this tick is in the next second's line
     const extshops::HookTimer timer(extshops::Timed::Tick);
     extshops::tick_began();
-    extshops::end_outfit_check();
     struct TickEnd {
         ~TickEnd() { extshops::tick_ended(); }
     } tick_end;
+    extshops::log_tick(dt);
+    extshops::tick_step("hooks of the first tick");
+    extshops::install_hooks_of_the_first_tick();
+    extshops::tick_step("start watch, input");
+    extshops::start_watch_tick();
+    extshops::end_outfit_check();
     extshops::input_device_game_tick(g_host); // The game's own accept controls, before anything acts on them
+    extshops::tick_step("menu entries");
     if (!g_menu_done)
         try_register_menu(dt);
     extshops::tick_step("menu window");
@@ -1084,7 +1087,7 @@ void load_catalog()
 {
     const extshops::Catalog c =
         extshops::load_catalog_file(extshops::mod_file(extshops::ModPlace::Cache, L"catalog.txt"));
-    g_rules.load_catalog(c.lists, c.items);
+    g_rules.load_catalog(c.items);
 }
 
 void configure_developer_dumps(const extshops::RuleSettings& s)

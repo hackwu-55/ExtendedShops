@@ -945,9 +945,13 @@ void kept_styles_tick(const vise::Host& host, double dt)
     tick_step("play as");
     note_shops_new_ped(host);
     note_whose_rack_is_open(host);
+    tick_step("play as: pick");
     play_as_pick_tick(host, current_player_ped(), g_player_model.load(), g_in_loading);
+    tick_step("play as: look");
     play_as_tick(current_player_ped(), g_player_model.load(), g_in_loading);
+    tick_step("play as: shop ped, kept body");
     play_as_shop_ped_tick(host, g_player_model.load(), g_in_loading);
+    tick_step("saves, walk, developer tests");
     kept_lists_per_save_tick(g_in_loading);
     saved_outfits_tick(g_in_loading);
     play_as_body_check_tick(host, current_player_ped(), g_player_model.load(), g_in_loading);

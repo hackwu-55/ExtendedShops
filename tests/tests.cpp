@@ -40,6 +40,7 @@
 #include "../tools/installer/vise_place.hpp"
 #include "ui/colour_control.hpp"
 #include "shop/item_lookup_stub.hpp"
+#include "shop/text_lookup_stub.hpp"
 #include "shop/unlock_check_stub.hpp"
 #include "shop/barber_styles.hpp"
 #include "shop/hair_bodies.hpp"
@@ -77,9 +78,12 @@
 #include "shop/wardrobe_shelves.hpp"
 #include "shop/ask_loop.hpp"
 #include "shop/look_booking.hpp"
+#include "shop/catalog_file.hpp"
 #include "shop/style_copies.hpp"
+#include "shop/style_rules.hpp"
 #include "shop/shop_tabs.hpp"
 #include "shop/tile_places.hpp"
+#include "shop/top_layers.hpp"
 #include "shop/virtual_items.hpp"
 #include "styles/hair_length_odds.hpp"
 #include "styles/body_compare.hpp"
@@ -95,11 +99,14 @@
 #include "ui/wine_window.hpp"
 #include "styles/play_as_crowd.hpp"
 #include "styles/play_as_picks.hpp"
+#include "styles/play_as_text.hpp"
 #include "styles/play_as_rows.hpp"
 #include "game/game_image.hpp"
 #include "game/game_call_mark.hpp"
 #include "game/hook_count.hpp"
 #include "game/body_control_stub.hpp"
+#include "game/hook_code.hpp"
+#include "fit/converter_run.hpp"
 #include "game/kept_body_controls.hpp"
 #include "game/hook_target.hpp"
 #include "fit/left_out_name.hpp"
@@ -124,6 +131,7 @@
 #include "generated/own_faces.hpp"
 #include "fit/list_line.hpp"
 #include "styles/garment_search.hpp"
+#include "styles/session_holds.hpp"
 #include "styles/outfit_record.hpp"
 #include "shop/appearance_copy.hpp"
 #include "shop/own_kit_calls.hpp"
@@ -148,6 +156,7 @@
 #include "game/zip_file.hpp"
 
 #include <windows.h>
+#include <tlhelp32.h>
 
 #include <filesystem>
 #include <fstream>
@@ -500,6 +509,17 @@ void all_worn_garments_come_back()
           (Garments{kBracelet, kGlasses, default_shirt, default_pants, kBikerBoots}));
     CHECK(worn_look_followed(record, {kTankTop, kShorts, kCowboyBoots}, all, true) ==
           (Garments{kTankTop, kShorts, kCowboyBoots})); // glasses and bracelet taken off in the wardrobe
+    // An outfit without glasses out of a car's trunk: they stay off (issue 1083). Not where the outfit names them, their kit
+    // is out of the store or the outfit cannot be read.
+    const Garments no_glasses{kBracelet, kTankTop, kShorts, kCowboyBoots};
+    CHECK(left_with_old_outfit(record, no_glasses, no_glasses, all) == Garments{kGlasses});
+    CHECK(left_with_old_outfit(record, no_glasses, record, all).empty());
+    CHECK(left_with_old_outfit(record, no_glasses, no_glasses, none).empty());
+    CHECK(left_with_old_outfit(record, no_glasses, {}, all).empty());
+    // Only what the player picked is the player's: the home outfits and the appearance are not
+    CHECK(is_players_outfit(kPickedClothesOutfit) && is_players_outfit(kSavedOutfitSlots[0]));
+    CHECK(!is_players_outfit(kJasonHomeOutfit) && !is_players_outfit(kLuciaHomeOutfit) &&
+          !is_players_outfit(kAppearanceOutfit) && !is_players_outfit(0));
     // The game took the glasses off again after the load had put them on
     CHECK(garments_lost_after_load(record, {kBracelet, kTankTop, kShorts, kCowboyBoots}, all) == Garments{kGlasses});
     CHECK(garments_lost_after_load(record, {kBracelet, kTankTop, kShorts, kCowboyBoots}, none).empty());
@@ -1648,6 +1668,44 @@ void npc_clothing_off_leaves_nobody_bare()
     CHECK(p.off == Kits{npc_shirt} && p.put_on == Kits{tee});
 }
 
+// A T-shirt under an NPC hoodie came off with every dressing and every look at the rack, so no save and no saved outfit
+// held both (player report 2026-12-30). The game wears them together, by the same categories.
+void t_shirt_stays_under_a_hoodie()
+{
+    constexpr uint32_t kTee = 0x00233EB5u, kLongSleeve = 0x011D5983u, kNpcTee = 0x00225026u, kPolo = 0x02C11CE8u,
+                       kNpcHoodie = 0x00D9DA8Cu, kNpcZipHoodie = 0x00A6D8DEu, kNpcShirt = 0x0006A39Au,
+                       kGameHoodie = 0x033B8480u, kWideZipHoodie = 0x024B6E2Au, kNpcCropTop = 0x00F4D842u,
+                       kTankTop = 0x002530C0u;
+    using Kits = std::vector<uint32_t>;
+    for (const uint32_t under : {kTee, kLongSleeve, kNpcTee})
+        for (const uint32_t upper : {kNpcHoodie, kNpcZipHoodie, kNpcShirt, kGameHoodie})
+            CHECK(are_tops_worn_together(under, upper) && are_tops_worn_together(upper, under));
+    CHECK(are_tops_worn_together(kPolo, kWideZipHoodie) && !are_tops_worn_together(kPolo, kNpcHoodie));
+    CHECK(!are_tops_worn_together(kTee, kNpcTee) && !are_tops_worn_together(kNpcShirt, kNpcHoodie));
+    CHECK(!are_tops_worn_together(kNpcCropTop, kNpcHoodie) && !are_tops_worn_together(kTankTop, kNpcHoodie));
+    CHECK(!are_tops_worn_together(kNpcHoodie, kNpcHoodie) && !are_tops_worn_together(kTee, 1u));
+
+    CHECK(tops_giving_way({kLongSleeve, kNpcHoodie}, kNpcHoodie).empty());
+    CHECK(tops_giving_way({kNpcHoodie, kLongSleeve}, 0).empty());
+    CHECK(tops_giving_way({kTee, kNpcHoodie, kNpcTee}, kNpcTee) == Kits{kTee}); // of two T-shirts the one just put on
+    CHECK(tops_giving_way({kNpcShirt, kTee, kNpcHoodie}, kNpcHoodie) == Kits{kNpcShirt});
+    CHECK((tops_giving_way({kNpcShirt, kGameHoodie}, 0) == Kits{kNpcShirt})); // none put on last: the game's stays
+    CHECK(tops_giving_way({kNpcShirt, kNpcHoodie}, 0) == Kits{kNpcShirt});
+    CHECK(tops_giving_way({}, kTee).empty());
+
+    const auto all = [](uint32_t) { return true; };
+    const Garments both = worn_look_after_pick({kLongSleeve}, kNpcHoodie);
+    CHECK((both == Garments{kLongSleeve, kNpcHoodie}));
+    CHECK((worn_look_after_pick(both, kNpcTee) == Garments{kNpcHoodie, kNpcTee}));
+    CHECK((worn_look_after_pick(both, kNpcShirt) == Garments{kLongSleeve, kNpcShirt}));
+    // After a load: the T-shirt of the save's look keeps its mark, one worn before the hoodie alone does not come back
+    CHECK((garments_to_put_back({kLongSleeve}, both, all) == Garments{kLongSleeve, kNpcHoodie}));
+    CHECK((garments_to_put_back({kLongSleeve}, {kNpcHoodie}, all) == Garments{kNpcHoodie}));
+    // What the game put on for the hoodie while it could not be drawn is no T-shirt picked to go under it
+    CHECK((stand_ins_of({kNpcHoodie}, {}, {kTee}, {kNpcHoodie}) == Garments{kTee}));
+    CHECK(stand_ins_of({kNpcHoodie}, {}, {kLongSleeve}, both).empty());
+}
+
 // Socks hang at the sports shorts and badges at the work trousers, but nobody is dressed by them: Jason got socks for
 // the NPC trousers taken off, and a tile with socks took his trousers off (2026-12-27).
 void what_hangs_beside_clothes_dresses_nobody()
@@ -2331,7 +2389,149 @@ void pause_entry_goes_into_vises_list_when_no_row_is_free()
     CHECK(p.status == VISE_ERR_NOT_SUPPORTED && asked.size() == 1);
 }
 
+// ---- hooks put in while the game runs, runs of esconvert ------------------------------------------------------------
+
+std::atomic<int> g_minhook_stops{0};
+
+TextEntry* text_lookup_with_own_texts(uint64_t* selector, uint32_t label, bool is_hash, void* unused)
+{
+    TextEntry* found = game_text_lookup(selector, label, is_hash, unused);
+    return found ? found : reinterpret_cast<TextEntry*>(uintptr_t(0x5000));
+}
+
+// The game's first 22 bytes of the text lookup in front of a body that answers label 7 with nothing, else selector +
+// label + flag + unused: the hook behind the first 16 goes in while another thread calls it, and no thread is stopped.
+void a_hook_on_one_long_instruction_stops_no_thread()
+{
+    static constexpr uint8_t kLookup[] = {
+        0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x55, 0x53, 0x48, 0x83, 0xEC, 0x78, // the frame
+        0xC5, 0xF9, 0x7F, 0x74, 0x24, 0x60,                                                             // vmovdqa
+        0x31, 0xC0,                                                                                     // xor eax, eax
+        0x83, 0xFA, 0x07,                                                                               // cmp edx, 7
+        0x74, 0x0D,                                                                                     // je the end
+        0x48, 0x8D, 0x04, 0x11,                                                                         // rcx + rdx
+        0x45, 0x0F, 0xB6, 0xC0,                                                                         // movzx r8b
+        0x4C, 0x01, 0xC0,                                                                               // + r8
+        0x90, 0x90,                                                                                     //
+        0x48, 0x83, 0xC4, 0x78, 0x5B, 0x5D, 0x5F, 0x5E, 0x41, 0x5C, 0x41, 0x5D, 0x41, 0x5E, 0x41, 0x5F, 0xC3};
+    auto* code = static_cast<uint8_t*>(VirtualAlloc(nullptr, 0x1000, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE));
+    CHECK(code != nullptr);
+    if (!code)
+        return;
+    std::memcpy(code, kLookup, sizeof kLookup);
+    std::memcpy(code + 0x100, kLookup, sizeof kLookup);
+    const auto lookup = reinterpret_cast<TextLookupFn>(code);
+    auto* const selector = reinterpret_cast<uint64_t*>(uintptr_t(0x1000));
+    CHECK(lookup(selector, 7, true, nullptr) == nullptr);
+
+    std::atomic<bool> stop{false};
+    std::atomic<long> calls{0}, wrong{0};
+    std::thread caller([&] {
+        while (!stop.load()) {
+            wrong += lookup(selector, 3, true, nullptr) != reinterpret_cast<TextEntry*>(uintptr_t(0x1004));
+            ++calls;
+        }
+    });
+    while (calls.load() < 1000)
+        std::this_thread::yield();
+
+    CHECK(MH_Initialize() == MH_OK);
+    g_text_lookup_detour = &text_lookup_with_own_texts;
+    const auto base = reinterpret_cast<uintptr_t>(code);
+    std::string details;
+    CHECK(hook_code(base, kTextLookupStartSize, kLookup + kTextLookupStartSize, 6, &text_lookup_stub,
+                    &g_text_lookup_rest, "one long instruction", details));
+    enable_late_hooks(details);
+    CHECK(g_minhook_stops.load() == 0);
+    const long before = calls.load();
+    while (calls.load() < before + 1000)
+        std::this_thread::yield();
+    stop = true;
+    caller.join();
+    CHECK(wrong.load() == 0);
+    CHECK(std::memcmp(code, kLookup, kTextLookupStartSize) == 0); // what other mods compare stays
+    CHECK(lookup(selector, 7, true, nullptr) == reinterpret_cast<TextEntry*>(uintptr_t(0x5000)));
+    CHECK(lookup(selector, 3, false, nullptr) == reinterpret_cast<TextEntry*>(uintptr_t(0x1003)));
+
+    // a jump over several short instructions still stops the threads: one could stand in the middle of it
+    TextLookupFn original = nullptr;
+    CHECK(
+        hook_code(base, 0x100, kLookup, sizeof kLookup, &text_lookup_with_own_texts, &original, "short ones", details));
+    enable_late_hooks(details);
+    CHECK(g_minhook_stops.load() == 1);
+
+    CHECK(MH_DisableHook(MH_ALL_HOOKS) == MH_OK);
+    CHECK(std::memcmp(code, kLookup, sizeof kLookup) == 0);
+    CHECK(MH_Uninitialize() == MH_OK);
+    g_text_lookup_detour = nullptr;
+    g_text_lookup_rest = nullptr;
+    VirtualFree(code, 0, MEM_RELEASE);
+}
+
+bool ends_within(ConverterRun& run, DWORD& code, int ms)
+{
+    for (; ms > 0; ms -= 20) {
+        if (run.ended(&code))
+            return true;
+        Sleep(20);
+    }
+    return run.ended(&code);
+}
+
+void a_converter_run_is_started_beside_the_game()
+{
+    wchar_t temp[MAX_PATH] = {};
+    GetTempPathW(MAX_PATH, temp);
+    const std::wstring out = std::wstring(temp) + L"es_converter_run_test.txt";
+    DeleteFileW(out.c_str());
+    DWORD code = 99;
+
+    auto run = ConverterRun::start({L"cmd.exe /c echo fitted& exit 4", temp, out, false});
+    CHECK(run != nullptr);
+    CHECK(converter_run_started_last_works()); // counts as going from the first moment on
+    CHECK(run && ends_within(*run, code, 20000));
+    CHECK(code == 4);
+    CHECK(!converter_run_started_last_works());
+    CHECK(read_all(out).find("fitted") != std::string::npos);
+
+    run = ConverterRun::start({L"cmd.exe /c echo again", temp, out, true});
+    CHECK(run && ends_within(*run, code, 20000));
+    CHECK(code == 0);
+    CHECK(read_all(out).find("fitted") != std::string::npos); // kept
+    CHECK(read_all(out).find("again") != std::string::npos);
+
+    run = ConverterRun::start({L"es_no_such_program.exe", temp, out, false});
+    CHECK(run && ends_within(*run, code, 20000));
+    CHECK(code == kExitNotStarted);
+
+    // stopped in the moment it is being started: no process stays behind
+    run = ConverterRun::start({L"cmd.exe /c ping -n 30 127.0.0.1", temp, out, false});
+    CHECK(run != nullptr);
+    if (run) {
+        run->stop(5000);
+        CHECK(run->ended(&code));
+        CHECK(!converter_run_started_last_works());
+    }
+
+    // a hot reload: the next copy watches the run to its end
+    run = ConverterRun::start({L"cmd.exe /c exit 3", temp, out, false});
+    CHECK(run != nullptr);
+    if (run) {
+        auto next = ConverterRun::take_over(run->hand_over());
+        CHECK(ends_within(*next, code, 20000));
+        CHECK(code == 3);
+    }
+    DeleteFileW(out.c_str());
+}
+
 } // namespace
+
+// MinHook asks for the list of all threads before it stops them (tests/run.sh builds it with this name).
+extern "C" HANDLE WINAPI minhook_thread_snapshot(DWORD flags, DWORD process)
+{
+    ++g_minhook_stops;
+    return CreateToolhelp32Snapshot(flags, process);
+}
 
 // A shop catalog as the game holds it (shop_tabs.cpp describes it), with one shop type per tree.
 struct TestShops {
@@ -3661,6 +3861,45 @@ void a_body_shown_after_another_keeps_nothing_of_it()
     CHECK(now.size() == 4);
     CHECK(value(now, 1) == 0.7f && value(now, 2) == 0.6f);
     CHECK(value(now, 3) == 0.0f && value(now, 4) == -0.4f);
+}
+
+// data\\play_as.txt is written and read without printf and scanf: the same text and the same values as with them.
+void a_characters_controls_are_text_as_printf_writes_them()
+{
+    using namespace extshops::kept_styles_parts;
+    std::vector<extshops::BodyControl> controls{
+        {0xFFFFFFFFu, 0.0f}, {1, -0.0f},        {2, 1.0f},   {3, -0.9999999f}, {4, 1e-7f},
+        {5, 0.0078125f},     {6, 999999.9375f}, {7, 2.5e7f}, {8, -3.4e38f},    {9, 0.000000499999997f}};
+    for (uint32_t i = 0; i < 4000; ++i)
+        controls.push_back({i * 0x9E3779B9u, static_cast<float>(static_cast<int>(i * 7919 % 4001) - 2000) / 997.0f});
+    std::string text, printed = "controls 3F959856";
+    add_controls_line(text, "controls", 0x3F959856u, controls);
+    std::vector<extshops::BodyControl> scanned;
+    for (const extshops::BodyControl& c : controls) {
+        char one[80];
+        std::snprintf(one, sizeof one, " %08X=%.6f", c.hash, static_cast<double>(c.value));
+        printed += one;
+        extshops::BodyControl& back = scanned.emplace_back();
+        CHECK(std::sscanf(one, " %x=%f", &back.hash, &back.value) == 2);
+    }
+    CHECK(text == printed + "\n");
+    const std::vector<extshops::BodyControl> read = controls_in(text.c_str() + std::strlen("controls 3F959856"));
+    CHECK(read.size() == controls.size());
+    for (size_t i = 0; i < read.size() && i < scanned.size(); ++i)
+        CHECK(read[i].hash == scanned[i].hash && read[i].value == scanned[i].value);
+
+    text.clear();
+    add_kits_line(text, "face", 0x3F959856u, {0x0A1B2C3Du, 7});
+    CHECK(text == "face 3F959856 0A1B2C3D 00000007\n");
+    CHECK((kits_in(text.c_str() + 13) == std::vector<uint32_t>{0x0A1B2C3Du, 7}));
+    text.clear();
+    add_pairs_line(text, 0x3F959856u, {{1, 2}, {0xFFFFFFFFu, 3}});
+    CHECK(text == "pairs 3F959856 00000001=00000002 FFFFFFFF=00000003\n");
+    CHECK((pairs_in(text.c_str() + 14) == std::vector<std::pair<uint32_t, uint32_t>>{{1, 2}, {0xFFFFFFFFu, 3}}));
+    // a line that was cut off, by hand or by a crash: what is whole counts
+    CHECK(controls_in(" 00000001=0.5 00000002=").size() == 1);
+    CHECK(pairs_in(" 00000001=00000002 00000003").size() == 1);
+    CHECK(controls_in("\n").empty() && kits_in("").empty() && pairs_in("\n").empty());
 }
 
 void play_as_picks_round_trip()
@@ -5230,6 +5469,25 @@ void a_held_colour_key_runs_and_counts_no_press_twice()
 }
 
 // A garment remembered in outfit 5 of 6 is looked for in all six, also the ones before it, and again after a pause.
+// At the limit a new garment got no place for the rest of the session (issue 1084): the one unused for longest gives way.
+void session_holds_give_way_to_new_garments()
+{
+    const uint64_t now = 10000000;
+    std::vector<SessionHold> holds(160, {now - 100000, false, false});
+    holds[3] = {now - 9000000, true, false};  // worn all along
+    holds[5] = {now - 8000000, false, true};  // a mask
+    holds[9] = {now - 7000000, false, false}; // shoes looked at two hours ago
+    CHECK(session_hold_to_give_up(holds, now) == std::optional<size_t>(9));
+    for (SessionHold& h : holds)
+        h.is_worn = !h.is_wheel;
+    CHECK(session_hold_to_give_up(holds, now) == std::optional<size_t>(5));
+    for (SessionHold& h : holds)
+        h.is_worn = true;
+    CHECK(!session_hold_to_give_up(holds, now));
+    const std::vector<SessionHold> burst(160, {now - 25000, false, false}); // issue 908
+    CHECK(!session_hold_to_give_up(burst, now));
+}
+
 void garment_search_tries_every_outfit()
 {
     GarmentSearch s;
@@ -6253,8 +6511,36 @@ static void a_worn_style_stays_on_until_it_is_put_on_anew()
     CHECK((extshops::refit_pieces({0x1}, {}, {0x1}).renew == std::vector<uint32_t>{0x1}));
 }
 
+// Issue 1086: a piercing the clothing stores sell too made them style shops, and every store then sold every garment.
+static void a_piercing_in_a_clothing_store_opens_no_other_garment()
+{
+    using namespace extshops;
+    constexpr uint32_t kWomensClothes = 0x9D28EA9C, kStudio = 0x3C360116;
+    constexpr uint32_t kPiercing = 0x4F4A1246, kTop = 0x0008A1AE;
+    CHECK(is_game_garment(kPiercing) && is_game_garment(kTop));
+    const std::wstring path = temp_folder() + L"catalog_1086.txt";
+    write_text(path, "; ExtendedShops catalog: shop lists that sell styles and the items they asked about.\r\n"
+                     "list 9D28EA9C\r\nitem 0008A1AE\r\n");
+    StyleRules rules;
+    rules.load_catalog(load_catalog_file(path).items); // what 1.3.4 learned is left behind
+    CHECK(rules.is_style_item(kPiercing) && !rules.is_style_item(kTop));
+    CHECK(rules.on_source_list_query(kPiercing, kWomensClothes, true)); // a store that sells it
+    CHECK(!rules.on_source_list_query(kTop, kWomensClothes, false));
+    CHECK(!rules.on_source_list_query(kPiercing, kWomensClothes, false)); // a store that does not
+    CHECK(!rules.is_style_item(kTop));
+    CHECK(rules.on_source_list_query(kPiercing, kStudio, false)); // the studios sell every piercing
+    const uint32_t new_style = 0x12345678;                        // of a later game version
+    CHECK(rules.on_source_list_query(new_style, kStudio, false));
+    Catalog learned;
+    CHECK(rules.take_catalog_if_changed(learned.items) && save_catalog_file(path, learned));
+    const std::vector<uint32_t> read = load_catalog_file(path).items;
+    CHECK(std::find(read.begin(), read.end(), new_style) != read.end());
+}
+
 int main()
 {
+    a_hook_on_one_long_instruction_stops_no_thread();
+    a_converter_run_is_started_beside_the_game();
     a_worn_style_stays_on_until_it_is_put_on_anew();
     only_collars_cover_the_lower_neck();
     clothes_cover_a_breast_piercing();
@@ -6278,6 +6564,7 @@ int main()
     a_shops_look_leaves_the_clothes_on();
     own_face_and_toenails_stay_no_items();
     garment_search_tries_every_outfit();
+    session_holds_give_way_to_new_garments();
     texts_come_in_the_language_in_use();
     the_games_language_is_known_by_its_hash();
     a_text_the_player_changed_in_the_ini_stays();
@@ -6296,6 +6583,7 @@ int main()
     broken_kept_lists_keep_what_is_readable();
     each_save_keeps_its_own_lists();
     all_worn_garments_come_back();
+    t_shirt_stays_under_a_hoodie();
     look_backup_round_trip();
     converter_folder_is_read_the_same_by_game_and_window();
     fitting_switch_takes_over_the_kinds_of_an_older_ini();
@@ -6404,6 +6692,7 @@ int main()
     a_model_in_a_leads_place_counts_as_the_lead();
     mod_api_answers_and_hands_over_after_a_reload();
     play_as_picks_round_trip();
+    a_characters_controls_are_text_as_printf_writes_them();
     people_of_a_crowd_model_have_numbers();
     crowd_is_found_by_name_and_model_name();
     crowd_table_is_complete_and_grown_up();
@@ -6466,6 +6755,7 @@ int main()
     two_people_share_the_missing_height();
     a_scene_brings_the_leads_own_height_softly();
     every_character_walks_in_its_own_way();
+    a_piercing_in_a_clothing_store_opens_no_other_garment();
     only_a_characters_walk_gives_way_to_another();
     std::printf("%d checks, %d failed\n", g_checks, g_failed);
     return g_failed;

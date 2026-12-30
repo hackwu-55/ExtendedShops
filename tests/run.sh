@@ -11,8 +11,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+CC="${CC:-x86_64-w64-mingw32-gcc-posix}"
 CXX="${CXX:-x86_64-w64-mingw32-g++-posix}"
-command -v "$CXX" >/dev/null 2>&1 || CXX=x86_64-w64-mingw32-g++
+command -v "$CXX" >/dev/null 2>&1 || { CC=x86_64-w64-mingw32-gcc; CXX=x86_64-w64-mingw32-g++; }
 
 # fopen reads a path in the ANSI code page: a UTF-8 one with an umlaut in it (a Windows user name) names no folder there
 if grep -rnE '(^|[^_[:alnum:]])fopen\(' src --include='*.cpp' --include='*.hpp' | grep -v 'src/generated/'; then
@@ -30,9 +31,13 @@ for call in mod_api_publish mod_api_retire; do
 done
 
 mkdir -p build
+# MinHook with its thread snapshot counted (tests.cpp, minhook_thread_snapshot): it stops the game's threads after one
+"$CC" -O2 -w -r -nostdlib -DCreateToolhelp32Snapshot=minhook_thread_snapshot -Ithird_party/minhook/include \
+    third_party/minhook/src/{hook,buffer,trampoline}.c third_party/minhook/src/hde/hde64.c -o build/minhook_tests.o
 # tests/sources.txt: what the tests are built from (also read by CMakeLists.txt)
 "$CXX" -O1 -std=c++20 -Wall -Wextra -DWIN32_LEAN_AND_MEAN -DNOMINMAX -D_WIN32_WINNT=0x0A00 -Isrc -Isdk -Ithird_party/vise \
-    $(tr -d '\r' < tests/sources.txt) \
+    -Ithird_party/minhook/include \
+    $(tr -d '\r' < tests/sources.txt) build/minhook_tests.o \
     -static -o build/tests.exe -lbcrypt
 
 if [[ "$(uname -s)" == Linux ]]; then

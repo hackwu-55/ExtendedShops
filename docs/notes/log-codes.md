@@ -57,7 +57,7 @@ The same table is in `src/game/log_codes.hpp`.
 | `STYL-W18` | a lead without a head or body did not get the own base kits back | the game did not take the kits, or another mod takes them off again | `src/styles/kept_styles_missing_body.cpp` |
 | `STYL-W19` | the styles worn could not be put into the save's data: that save shares the list of all saves | VISE refused it, or one save wears more than fits into its 4096 bytes | `src/styles/kept_styles_per_save.cpp` |
 | `STYL-W20` | the saved outfits could not be put into the save's data whole: NPC clothing may leave them at a game start | VISE refused it, or the outfits need more than 4096 bytes | `src/styles/kept_styles_saved_outfits.cpp` |
-| `STYL-W21` | the limit of NPC outfits held for the session (160) is reached: further NPC clothing is held only while it is wanted | something asked for far more NPC clothing than the leads wear and own, a fault of the mod or another mod walking through all garments | `src/styles/npc_outfits.cpp` |
+| `STYL-W21` | the limit of NPC outfits held for the session (160) is reached and none of them can give its place up (worn, or wanted within the last minute): further NPC clothing is held only while it is wanted | something asked for far more NPC clothing at once than the leads wear and own, a fault of the mod or another mod walking through all garments | `src/styles/npc_outfits.cpp` |
 | `STYL-W22` | a mask did not go back into a look behind the piercings: it is off | the game took it out of the look but did not take it again | `src/styles/kept_styles_masks.cpp` |
 | `STYL-W23` | a lead wears bought styles (the line names them) without their worn mark: their tile cannot take them off, a load may leave them out. Piercings share one mark: told only when none has it | the game booked a look that names them otherwise (`shop/look_booking.hpp`), or another mod took the mark | `src/styles/kept_styles_worn_look.cpp` |
 | `STYL-W24` | a look the mod built did not load in time and was not put on | the game was busy streaming, or a kit of the look cannot be loaded | `src/styles/kept_styles_dressing.cpp` |
@@ -70,13 +70,14 @@ The same table is in `src/game/log_codes.hpp`.
 | `STYL-W31` | the look before a random look came back only in part at first: put right a moment later | the game was still loading the last roll as random mode ended | `src/styles/kept_styles_look_backup.cpp` |
 | `STYL-W32` | the place that holds how high a played character stands was not found: it stands at the lead's own height, with bent knees or on tiptoe | the ped had no physics yet, or another version of the game | `src/styles/kept_styles_play_as.cpp` |
 | `STYL-W33` | the walk of a played character could not be set: it stands and walks as the lead | another version of the game | `src/styles/kept_styles_play_as.cpp` |
+| `STYL-W34` | the game puts an NPC garment (a mask) on the lead standing by, but its kit is not loaded: it stays off, the next time it is there | the outfit of an NPC that wears it was not held (issue 1084) | `src/styles/kept_styles_picked_garments.cpp` |
 | `RAND-W01` | the random look's face camera could not be made | the game refused a scripted camera | `src/styles/kept_styles_face_camera.cpp` |
 | `RAND-W02` | the clothes could not be saved: nothing was taken off for underwear | the outfit was not readable | `src/styles/kept_styles_underwear.cpp` |
-| `CONV-E01` | esconvert.exe could not be started | file missing (converter\esconvert.exe) or blocked by antivirus | `src/fit/convert.cpp` |
+| `CONV-E01` | esconvert.exe could not be started | file missing (converter\esconvert.exe) or blocked by antivirus | `src/fit/converter_run.cpp` |
 | `CONV-E02` | the game folder was not found: nothing can be converted | an unusual install (`looked_in=` lists the folders and drives tried); pick it in the window that asks for it, or set [Convert] game_folder= in the ini | `src/fit/convert.cpp` |
 | `CONV-E03` | the conversion stopped with an error | see convert_errors.txt beside the ini | `src/fit/convert.cpp` |
 | `CONV-E04` | convert_models.txt is missing or empty: no style can be fitted | a copied or damaged install; run the setup again to put `converter\convert_models.txt` back | `src/fit/convert.cpp` |
-| `CONV-W01` | esconvert could not be tied to the game: it may outlive a game crash | Windows refused the job object | `src/fit/convert.cpp` |
+| `CONV-W01` | esconvert could not be tied to the game: it may outlive a game crash | Windows refused the job object | `src/fit/converter_run.cpp` |
 | `CONV-W02` | measuring a kind of style failed | see convert_measure_errors.txt | `src/fit/convert.cpp` |
 | `CONV-W03` | the short run for reported styles could not start | esconvert.exe missing or blocked | `src/fit/convert.cpp` |
 | `CONV-W04` | esconvert stood still for 15 minutes and was ended (started again up to twice a session) | a damaged game file, a blocked disk or a converter bug: send convert_errors.txt | `src/fit/convert.cpp` |

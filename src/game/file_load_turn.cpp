@@ -153,8 +153,7 @@ void hook_load_step()
         return;
     hook_code(g_base, kLoadStepRva, kLoadStepCode, sizeof kLoadStepCode, &detour_load_step, &g_orig_load_step,
               "file loading step beside a character swap mod", details);
-    if (const MH_STATUS on = MH_ApplyQueued(); on != MH_OK)
-        details += std::string("enabling failed: ") + MH_StatusToString(on) + "\n";
+    enable_late_hooks(details);
     log_info(LogArea::Core, details.substr(0, details.size() - 1));
 }
 

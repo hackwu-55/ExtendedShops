@@ -43,6 +43,7 @@
 #include "styles/play_as_crowd.hpp"
 #include "styles/play_as_picks.hpp"
 #include "styles/play_as_rows.hpp"
+#include "styles/play_as_text.hpp"
 #include "styles/played_character.hpp"
 #include "styles/portrait_refresh.hpp"
 #include "styles/walk_styles.hpp"
@@ -172,26 +173,12 @@ uint32_t right_own_kit(uint32_t model, uint32_t kit)
 
 std::wstring file_path() { return mod_file(ModPlace::Data, L"play_as.txt"); }
 
-void write_kits(std::FILE* f, const char* word, uint32_t model, const std::vector<uint32_t>& kits)
+void add_pick(std::string& text, const char* word, uint32_t model, const PlayAsPick& pick)
 {
-    std::fprintf(f, "%s %08X", word, model);
-    for (uint32_t k : kits)
-        std::fprintf(f, " %08X", k);
-    std::fprintf(f, "\n");
-}
-
-void write_controls(std::FILE* f, const char* word, uint32_t model, const std::vector<BodyControl>& controls)
-{
-    std::fprintf(f, "%s %08X", word, model);
-    for (const BodyControl& c : controls)
-        std::fprintf(f, " %08X=%.6f", c.hash, c.value);
-    std::fprintf(f, "\n");
-}
-
-void write_pick(std::FILE* f, const char* word, uint32_t model, const PlayAsPick& pick)
-{
-    std::fprintf(f, "%s %08X %016llX %08X\n", word, model, static_cast<unsigned long long>(pick.character),
-                 pick.person);
+    char line[64];
+    std::snprintf(line, sizeof line, "%s %08X %016llX %08X\n", word, model,
+                  static_cast<unsigned long long>(pick.character), pick.person);
+    text += line;
 }
 
 // A build before the crowd wrote no person: 0
@@ -203,41 +190,42 @@ PlayAsPick pick_in(const char* text)
     return {character, person};
 }
 
-void write_entry(std::FILE* f, uint32_t model, const Played& p)
+void add_entry(std::string& text, uint32_t model, const Played& p)
 {
-    std::fprintf(f, "lead %08X %016llX %d %d %d %.6f %.6f %s\n", model, static_cast<unsigned long long>(p.character),
-                 p.fit_body, p.has_size ? 1 : 0, 0, p.size, p.own_size, p.name.c_str());
-    if (p.person)
-        std::fprintf(f, "person %08X %08X %u\n", model, p.person, p.outfit); // right after the "lead" line
-    write_kits(f, "face", model, p.face);
-    write_kits(f, "body", model, p.body);
-    write_kits(f, "own", model, p.own);
-    std::fprintf(f, "pairs %08X", model);
-    for (const auto& [own, theirs] : p.pairs)
-        std::fprintf(f, " %08X=%08X", own, theirs);
-    std::fprintf(f, "\n");
-    write_controls(f, "controls", model, p.controls);
-    write_controls(f, "own_controls", model, p.own_controls);
+    char numbers[96];
+    std::snprintf(numbers, sizeof numbers, "lead %08X %016llX %d %d %d %.6f %.6f ", model,
+                  static_cast<unsigned long long>(p.character), p.fit_body, p.has_size ? 1 : 0, 0, p.size, p.own_size);
+    text += numbers + p.name + "\n";
+    if (p.person) { // right after the "lead" line
+        std::snprintf(numbers, sizeof numbers, "person %08X %08X %u\n", model, p.person, p.outfit);
+        text += numbers;
+    }
+    add_kits_line(text, "face", model, p.face);
+    add_kits_line(text, "body", model, p.body);
+    add_kits_line(text, "own", model, p.own);
+    add_pairs_line(text, model, p.pairs);
+    add_controls_line(text, "controls", model, p.controls);
+    add_controls_line(text, "own_controls", model, p.own_controls);
 }
 
 // The file: "format 2", then every character each lead played as (a "lead" line and the lines of its model after
 // it), the ways back still owed ("leaving <lead model> <character>") and the picks of g_unseen_picks ("unseen", alike).
 void save()
 {
-    const std::wstring path = file_path();
-    std::FILE* f = new_saved_state(path);
-    if (!f)
-        return;
-    std::fprintf(f, "# ExtendedShops: the characters each lead played as, with the lead's own kits for the way back."
-                    "\n# Who a lead plays as is kept in the save.\nformat 2\n");
+    static size_t last_size = 0;
+    std::string text;
+    text.reserve(last_size + 16384);
+    text = "# ExtendedShops: the characters each lead played as, with the lead's own kits for the way back."
+           "\n# Who a lead plays as is kept in the save.\nformat 2\n";
     for (const auto& [key, p] : g_known)
-        write_entry(f, key.first, p);
+        add_entry(text, key.first, p);
     for (const auto& [model, p] : g_played)
         if (p.leaving && !p.tried_on)
-            write_pick(f, "leaving", model, p.pick());
+            add_pick(text, "leaving", model, p.pick());
     for (const auto& [model, pick] : g_unseen_picks)
-        write_pick(f, "unseen", model, pick);
-    put_saved_state(f, path);
+        add_pick(text, "unseen", model, pick);
+    last_size = text.size();
+    write_saved_state(file_path(), text);
 }
 
 // What the mod learnt of a character (its pairs, a pick) is kept for every save that plays as it.
@@ -249,31 +237,6 @@ void remember(uint32_t model, const Played& p)
     known = p;
     known.leaving = false;
     save();
-}
-
-std::vector<uint32_t> kits_in(const char* text)
-{
-    std::vector<uint32_t> kits;
-    for (char* end = nullptr;; text = end) {
-        const unsigned long v = std::strtoul(text, &end, 16);
-        if (end == text)
-            return kits;
-        if (v)
-            kits.push_back(static_cast<uint32_t>(v));
-    }
-}
-
-std::vector<BodyControl> controls_in(const char* text)
-{
-    std::vector<BodyControl> controls;
-    unsigned hash = 0;
-    float value = 0.0f;
-    int used = 0;
-    while (std::sscanf(text, " %x=%f%n", &hash, &value, &used) == 2) {
-        controls.push_back({hash, value});
-        text += used;
-    }
-    return controls;
 }
 
 void read()
@@ -343,10 +306,9 @@ void read()
             for (uint32_t& k : entry->own)
                 k = right_own_kit(model, k);
         } else if (!std::strcmp(word, "pairs")) {
-            unsigned own = 0, theirs = 0;
-            int used = 0;
-            for (const char* text = rest; std::sscanf(text, " %x=%x%n", &own, &theirs, &used) == 2; text += used)
-                entry->pairs.emplace_back(right_own_kit(model, own), theirs);
+            entry->pairs = pairs_in(rest);
+            for (auto& [own, theirs] : entry->pairs)
+                own = right_own_kit(model, own);
         } else if (!std::strcmp(word, "controls")) {
             entry->controls = controls_in(rest);
             leave_out_controls_the_game_moves(entry->controls); // files up to 1.2.2-dev.4284 hold them

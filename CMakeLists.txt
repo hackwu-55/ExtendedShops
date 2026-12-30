@@ -35,8 +35,14 @@ target_link_options(ExtendedShops PRIVATE -static -static-libgcc -static-libstdc
 enable_testing()
 file(STRINGS tests/sources.txt ES_TEST_SOURCES) # the same list as tests/run.sh
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS tests/sources.txt)
-add_executable(es_tests ${ES_TEST_SOURCES})
-target_include_directories(es_tests PRIVATE src sdk third_party/vise)
+# MinHook with its thread snapshot counted, as in tests/run.sh
+get_target_property(ES_MINHOOK_SOURCES minhook SOURCES)
+add_library(minhook_tests OBJECT ${ES_MINHOOK_SOURCES})
+target_include_directories(minhook_tests PRIVATE third_party/minhook/include)
+target_compile_definitions(minhook_tests PRIVATE CreateToolhelp32Snapshot=minhook_thread_snapshot)
+target_compile_options(minhook_tests PRIVATE -w)
+add_executable(es_tests ${ES_TEST_SOURCES} $<TARGET_OBJECTS:minhook_tests>)
+target_include_directories(es_tests PRIVATE src sdk third_party/vise third_party/minhook/include)
 target_compile_definitions(es_tests PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00)
 target_compile_options(es_tests PRIVATE -Wall -Wextra -Wa,-I${CMAKE_SOURCE_DIR})
 target_link_libraries(es_tests PRIVATE bcrypt)
