@@ -641,12 +641,6 @@ void put_worn_styles_into_stored_appearance(EntityHandle ped, uint32_t model, ui
     // into the stored appearance and was back 16 s later (2026-12-29 04:47:47)
     std::vector<uint32_t> kept = kept_styles_of_model(model);
     filter_by_last_check(model, kept);
-    // A bought make-up of the game as well: its lip colour was missing there, and the load that dresses the lead from it
-    // left it out for good (Mandy's ReLove with Mandy's own look, 2026-12-29 22:48:38 and 22:50:52)
-    if (const uint32_t makeup = held_game_makeup_bought(model))
-        for (const uint32_t kit : kits_of_item(makeup))
-            if (!is_among(kept, kit))
-                kept.push_back(kit);
     put_styles_into_stored_appearance(model, character, kept, entries_worn(ped, false));
 }
 

@@ -364,9 +364,7 @@ written as `<model base>__<hash>.strands` when a known part of that model covers
   another mod's face it did not (that face would get into the save): a clothing store left the lead bald after a load, or
   brought back the tied-back hair the studio had stored (Mandy's ReLove, 2026-12-28 08:35 and 08:45). Then the mod puts
   only its worn styles into the stored outfit (`styles/stored_appearance.hpp`), and the bought clothes into the stored
-  outfit of clothes: a necklace bought later brought the top worn before back (2026-12-28 18:02:29). The kits of a bought
-  game make-up go in as well: its lip colour `A250BA49` was missing in the stored look (22:48:38) and in the first look
-  after the load made from it (22:50:52).
+  outfit of clothes: a necklace bought later brought the top worn before back (2026-12-28 18:02:29).
   The look a dressing asks for is not always on the ped when that booking comes: beside Mandy's ReLove the mod answers with
   a new look of its own at a purchase and waits for its files, while the script books 10 ms later. The top just bought was
   booked as not worn and the one before as worn (2026-12-29 03:40:34 and 03:42:56; with the files there already it went
