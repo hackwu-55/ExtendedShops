@@ -1715,14 +1715,19 @@ void t_shirt_stays_under_a_hoodie()
     constexpr uint32_t kTee = 0x00233EB5u, kLongSleeve = 0x011D5983u, kNpcTee = 0x00225026u, kPolo = 0x02C11CE8u,
                        kNpcHoodie = 0x00D9DA8Cu, kNpcZipHoodie = 0x00A6D8DEu, kNpcShirt = 0x0006A39Au,
                        kGameHoodie = 0x033B8480u, kWideZipHoodie = 0x024B6E2Au, kNpcCropTop = 0x00F4D842u,
-                       kTankTop = 0x002530C0u;
+                       kGameCropTop = 0xC0AF643Du, kTankTop = 0x002530C0u;
     using Kits = std::vector<uint32_t>;
     for (const uint32_t under : {kTee, kLongSleeve, kNpcTee})
         for (const uint32_t upper : {kNpcHoodie, kNpcZipHoodie, kNpcShirt, kGameHoodie})
             CHECK(are_tops_worn_together(under, upper) && are_tops_worn_together(upper, under));
     CHECK(are_tops_worn_together(kPolo, kWideZipHoodie) && !are_tops_worn_together(kPolo, kNpcHoodie));
     CHECK(!are_tops_worn_together(kTee, kNpcTee) && !are_tops_worn_together(kNpcShirt, kNpcHoodie));
-    CHECK(!are_tops_worn_together(kNpcCropTop, kNpcHoodie) && !are_tops_worn_together(kTankTop, kNpcHoodie));
+    CHECK(!are_tops_worn_together(kTankTop, kNpcHoodie));
+    // A crop top is worn like a T-shirt: it was on after the purchase and gone after a load (2026-12-30)
+    for (const uint32_t crop : {kGameCropTop, kNpcCropTop}) {
+        CHECK(are_tops_worn_together(crop, kNpcZipHoodie) && are_tops_worn_together(crop, kNpcHoodie));
+        CHECK(!are_tops_worn_together(crop, kTee) && tops_giving_way({crop, kNpcZipHoodie}, kNpcZipHoodie).empty());
+    }
     CHECK(!are_tops_worn_together(kNpcHoodie, kNpcHoodie) && !are_tops_worn_together(kTee, 1u));
 
     CHECK(tops_giving_way({kLongSleeve, kNpcHoodie}, kNpcHoodie).empty());

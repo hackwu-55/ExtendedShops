@@ -11,7 +11,7 @@ The game wears a T-shirt under a shirt, a sweatshirt or a hoodie: each garment h
 D4A5BD74, else the category in the kit's record), and a table of the game names for each category those that come off for
 it. The garments of NPCs have the same categories as the game's. Listed here are the categories the game's own tops have,
 the T-shirts' and polos' as under layer, the others as upper layer, and for each upper one the under ones neither of
-the two takes off. Crop tops are left out: they show through a top over them.
+the two takes off. Crop tops go by their category like the others: most have the one of the T-shirts.
 
 Inputs: the game's packs/base/data files character_kits_streamed.zmt and kit_settings.zmt, and the folder of the
 per-model character kit files (`esconvert --kitfiles <kits.txt>`): most NPC garments are only in those.
@@ -27,13 +27,10 @@ from garment_category_table import conflicts, kit_categories, table_body  # noqa
 
 UPPER = ("shirt", "sweatshirt", "hoodie")
 UNDER = ("tshirt",)
-CROPPED = ("shirtcrop", "tshirtcrop")
 MOST_ELSEWHERE = 4  # a category fewer game garments of the layer have is an odd piece's (a jersey), not the layer's
 
 
 def layer_of(kind):
-    if kind.startswith(CROPPED):
-        return None
     return "under" if kind.startswith(UNDER) else "upper" if kind.startswith(UPPER) else None
 
 

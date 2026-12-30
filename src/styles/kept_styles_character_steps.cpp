@@ -681,19 +681,20 @@ std::vector<uint32_t> tops_left_out_of_look(EntityHandle ped, uint32_t model, co
     for (uint32_t kit : look)
         if (is_main_top(kit) && std::find(tops.begin(), tops.end(), kit) == tops.end())
             tops.push_back(kit);
-    // 2026-12-21: a crop T-shirt (the game's C0AF643D) in Jason's look under his casual shirt drew as a white
-    // bra-shaped band through it, also while playing as someone: a crop top has no way of being worn under another top,
-    // so beside one it stays out.
-    // Unless it is the crop or tank top just picked to wear: then the other tops go (self-test 2026-12-22, 05D26CC3
-    // worn over the denim shirt 07B7F0D7 never went on).
+    // 2026-12-21: Lucia's crop T-shirt C0AF643D in Jason's look drew as a white band through his shirt. All
+    // crop T-shirts are made for her body, so on him one stays out beside another top; she wears it under a top like any
+    // T-shirt (2026-12-30: it was gone from under a hoodie after a load).
+    // A tank top just picked to wear stays, the other tops go (self-test 2026-12-22, 05D26CC3 worn over the denim shirt
+    // 07B7F0D7 never went on).
     uint32_t picked = 0;
     {
         std::lock_guard<SafeMutex> g(g_mutex);
         const uint32_t kit = g_wear_mark.model == model ? g_wear_mark.kit : 0;
-        if (kit && (is_crop_top(kit) || is_tank_top(kit)) && std::find(look.begin(), look.end(), kit) != look.end())
+        if (kit && is_tank_top(kit) && std::find(look.begin(), look.end(), kit) != look.end())
             picked = kit;
     }
-    const bool other_top = std::any_of(tops.begin(), tops.end(), [](uint32_t k) { return !is_crop_top(k); });
+    const bool other_top =
+        is_jason_model(model) && std::any_of(tops.begin(), tops.end(), [](uint32_t k) { return !is_crop_top(k); });
     for (uint32_t kit : tops)
         if (picked ? kit != picked : other_top && is_crop_top(kit))
             out.push_back(kit);
@@ -724,10 +725,10 @@ std::vector<uint32_t> tops_left_out_of_look(EntityHandle ped, uint32_t model, co
             take_off_inventory_item(inv, kit, &answer);
         }
         log("top: %08X stays out of the look (%s)", kit,
-            picked             ? "a crop or tank top was picked in its place"
-            : is_tank_top(kit) ? "a tank top, NPC tops are not made for one"
-            : is_crop_top(kit) ? "a crop top under another top"
-                               : "another top was put on over it");
+            picked                          ? "a tank top was picked in its place"
+            : is_tank_top(kit)              ? "a tank top, NPC tops are not made for one"
+            : other_top && is_crop_top(kit) ? "Lucia's crop top under another top"
+                                            : "another top was put on over it");
     }
     return out;
 }

@@ -418,8 +418,9 @@ written as `<model base>__<hash>.strands` when a known part of that model covers
 - Tops over each other (2026-12-30, read from the kit files): T-shirts are `B7174333`, long-sleeved ones often `072C7253`,
   fitted ones `DF53B6D5`; shirts (`1B3E549C`), sweatshirts (`690FFEE0`, not over fitted ones) and hoodies (`70D4BE6A`,
   `B70A8435`, zipped `43E94BE9`, `F9DB3235`) leave them on. Hoodies `E4928B96` go over nothing. The NPC tops have the same
-  categories: about 5,500 of 5,700 tops are listed in `generated/top_layers.hpp`. The mod left one single top beside an NPC
-  top until then, so a long-sleeved shirt was gone from under an NPC hoodie at the next dressing.
+  categories, crop tops too (most `B7174333`): about 5,900 of 6,200 tops are listed in `generated/top_layers.hpp`. The
+  mod left one single top beside an NPC top until then, so a long-sleeved shirt was gone from under an NPC hoodie at the
+  next dressing.
 - The table of what comes off is in `kit_settings.zmt` (2069 categories, 40-byte entries of block type `0x108`: category,
   count at +0x10, list at +0x18). The motocross suit is worn as a whole there: chest guard `84FA8D2E`, jersey `54FC4306`,
   trousers `0E825D83` and boots `BC4489B3` each take off 233 categories, tops, trousers and shoes included. So the look

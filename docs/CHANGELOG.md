@@ -164,8 +164,8 @@ Restart needed: yes
     <sub><i>For example a pair of round glasses that was gone as soon as you put on a watch. The mod mixed up a few NPC
     pieces with pieces of the game. If one of yours is missing in a saved outfit, save the outfit once more.</i></sub>
     </details>
-  - <details><summary>Fixed T-shirts and long-sleeve tops coming off under NPC hoodies, sweatshirts and shirts</summary>
-    <sub><i>Both can now be worn together and saved in an outfit, in the combinations the game allows for its own
+  - <details><summary>Fixed T-shirts, crop tops and long-sleeve tops coming off under NPC hoodies, sweatshirts and shirts</summary>
+    <sub><i>They can now be worn together and saved in an outfit, in the combinations the game allows for its own
     clothes.</i></sub>
     </details>
   - Fixed clothing not going on when you buy it while it is still being fitted

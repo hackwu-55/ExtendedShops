@@ -1457,8 +1457,8 @@ void mark_bought_makeup_or_nails_worn(EntityHandle ped, uint32_t model);
 // tick) again; the dressing gave it to the make-up it put on last.
 void mark_newest_makeup_after_own_dressing(uint32_t model);
 void look_at_newest_garment_after_own_dressing(uint32_t model);
-// What of a look stays out: a crop top beside another top; with an NPC top also tank tops and the tops under the one
-// worn last (worn marks taken off).
+// What of a look stays out: Lucia's crop top beside another top on Jason; with an NPC top also tank tops and what is
+// not worn together with the top put on last (worn marks taken off).
 std::vector<uint32_t> tops_left_out_of_look(EntityHandle ped, uint32_t model, const std::vector<uint32_t>& look);
 // NPC garments of the worn kits that were made for the other lead's body (a female one on Jason, a male one on Lucia):
 // they leave the look at the mod's dressing. Any other model: none.

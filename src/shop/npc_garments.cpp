@@ -586,8 +586,8 @@ uint8_t half_dressed_regions(uint16_t kind)
     return kind_starts_with(kind, {"undies", "basebottoms", "towelshower"}) ? kLowerBody : 0;
 }
 
-// A game garment that dresses a region by itself. No jacket (open over nothing), no crop or tank top: the dressing
-// leaves those out beside the NPC top that is still on the lead (tops_left_out_of_look).
+// A game garment that dresses a region by itself. No jacket (open over nothing), no tank top: the dressing leaves
+// it out beside the NPC top that is still on the lead (tops_left_out_of_look). No crop top: nobody chose to show that much.
 bool can_stand_in(uint32_t item, uint8_t region)
 {
     return dressed_regions(garment_kind(item)) == region &&
