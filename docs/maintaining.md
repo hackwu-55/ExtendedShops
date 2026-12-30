@@ -105,6 +105,8 @@ version, the README, the guide, the wiki, the mod's page, the pictures, issues a
 - New NPC styles go into the tables with `tools/add_store_styles.py` (it only adds; `gen_npc_styles.py` drops what other
   tools put in), then `gen_item_names.py`. A tattoo kit category no studio sells gets its name in
   `tools/tattoo_category_names.txt` first, and `gen_npc_tattoo_rows.py` picks the studio row.
+- After a change of the NPC style, hairstyle or garment tables run `tools/gen_shared_kit_names.py`; the test
+  `no_two_own_kits_share_a_name` fails without it.
 - After every change of `src/generated/npc_garments.hpp` run the tools that read it: `gen_garment_racks.py` (which
   racks a piece hangs on), `gen_garment_groups.py` (one tile per cut), `gen_garment_copies.py` (copies and empty pieces left out; needs all the per-model kit files and the runtime
   hashes data) and

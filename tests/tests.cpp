@@ -1551,6 +1551,28 @@ void an_npc_kit_is_never_read_as_an_own_kit()
     CHECK(bad == 0);
 }
 
+// The figure in the tattoo studio wore a dog's head mask: the bikini top on body 16 and the mask on body 8 had the same
+// name, and the lookup took the lower body (2026-12-30 13:15:11). tools/gen_shared_kit_names.py lists such names.
+void no_two_own_kits_share_a_name()
+{
+    using namespace extshops;
+    constexpr uint32_t kBikiniTop = 0x84B51295u, kDogMask = 0x3A91CFD7u;
+    CHECK(own_kit_hash(kBikiniTop, 16) != own_kit_hash(kDogMask, 8));
+    CHECK(kit_of_own_name(own_kit_hash(kBikiniTop, 16), 8, [](uint32_t k) { return is_known_kit(k); }) == 0);
+    std::vector<uint32_t> names;
+    int not_found_again = 0;
+    for (const uint32_t kit : known_kits())
+        for (int rig = 1; rig < copies_parts::kRigs; ++rig) {
+            const uint32_t name = own_kit_hash(kit, rig);
+            names.push_back(name);
+            not_found_again +=
+                is_known_kit(name) || kit_of_own_name(name, rig, [&](uint32_t k) { return k == kit; }) != kit;
+        }
+    CHECK(not_found_again == 0);
+    std::sort(names.begin(), names.end());
+    CHECK(std::adjacent_find(names.begin(), names.end()) == names.end());
+}
+
 // Jason as Abel: the looks before the converter was done used up the turns of the minute, and the look with the new copies
 // got none (2026-12-28)
 void a_look_with_new_copies_gets_its_turn()
@@ -6590,6 +6612,7 @@ int main()
     a_late_copy_gets_its_look_within_the_same_minute();
     a_ready_copy_gets_its_look_at_once();
     an_npc_kit_is_never_read_as_an_own_kit();
+    no_two_own_kits_share_a_name();
     a_look_with_new_copies_gets_its_turn();
     a_copy_that_never_comes_asks_for_no_look();
     a_garment_waits_in_line_with_all_its_rigs();

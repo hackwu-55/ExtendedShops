@@ -202,6 +202,7 @@ Restart needed: yes
   - Fixed the key symbol of a hairstyle with variants covering the tile counter: it stands beside the last row now
 - **Tattoo studio**
   - Fixed worn NPC piercings and grills shown as "Owned" after looking at a tile that removes them
+  - Fixed a dog mask on your character in the chair when you look at head and neck tattoos
   - Fixed NPC piercings missing from the preview when put on again after removing them in the same visit
 - **Play as**
   - <details><summary>Fixed hair, beards, brows and piercings not being fitted to the real face of the character</summary>

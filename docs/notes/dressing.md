@@ -109,6 +109,9 @@ copy's hash. What the game asks of a copy, each answered by a hook in `src/fit/c
   for before their models were in, they were read as its own kit, stored in the worn outfit as `5C85B65E`, and the watch
   bought next took them off (2026-12-29). A hash in the mod's tables is never an own name (`fit/own_kit_names.hpp`); an own
   name that would be one gets further bits flipped.
+  Two pairs of game kit and body can also come to one name: `9AE7D2B2` was the bikini top `84B51295` on body 16 and the dog's
+  head mask `3A91CFD7` on body 8. The lookup takes the lowest body, so the figure in the tattoo studio wore the mask
+  (2026-12-30 13:15:11). The 114 names of this kind are in `generated/shared_kit_names.hpp`; each pair gets one of its own.
   Never put an own kit into the store's slots: the store rebuilds its record array when NPC outfits come and go, and
   a slot's record index then points into nothing (dev.341 crash at 0x3E47955).
 - A piece of the face made for the lead's own body (beard, moustache, brow, lash, grill; piercings only for a foreign head) is
