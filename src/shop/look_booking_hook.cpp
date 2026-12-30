@@ -80,7 +80,7 @@ constexpr uint32_t kMakeupSlot = 0xD1845892u, kBeardSlot = 0x1EEEB258u;
 constexpr uint32_t kDefinitionKit = 0x28; // in an item's definition: the kit it is worn by, compared at 027C69EF
 constexpr uint32_t kCategoryInRecord = 0x18, kHairCategory = 0x864B03AEu;
 constexpr size_t kMostKits = 128, kMostItems = 4096, kMostItemKits = 64;
-constexpr size_t kKitsAPage = 3, kKitCount = 0x160, kPages = 0x168;
+constexpr size_t kKitsAPage = 3, kKitCount = 0x160, kPages = 0x168, kKitHash = 0x50, kKitRecordSize = 0x58;
 
 struct LookEntry {
     uintptr_t kit;
@@ -89,7 +89,7 @@ struct LookEntry {
 };
 static_assert(sizeof(LookEntry) == 0x28);
 
-// The look the booking reads instead of the ped's: the same entries, with the game's names in the objects of own kits
+// The look the booking reads instead of the ped's: the same entries, with the game's names in the records of own kits
 // How a garment is worn, as far as the booking reads it: the way it marks the item with
 struct WornState {
     uint32_t unread[2];
@@ -101,8 +101,7 @@ static_assert(offsetof(WornState, way) == 0x08);
 struct BookedLook {
     alignas(16) uint8_t look[kPages + (kMostKits / kKitsAPage + 1) * sizeof(uintptr_t)];
     LookEntry entries[kMostKits + kKitsAPage];
-    KitObject renamed[kMostKits]; // of the own kits read as the game's
-    KitObject put_in[kMostKits];  // of the kits the look lacks
+    uint8_t records[kMostKits][kKitRecordSize];
     WornState states[kMostKits];
 };
 
@@ -174,7 +173,6 @@ std::vector<uint32_t> kits_booked_as_one(uint32_t item, uint32_t slot)
 struct OwnedItems {
     std::vector<GameItemKits> with_several_kits; // of the game: make-ups, beards, hairstyles with a pin
     std::vector<uint32_t> kits;                  // the kit of each other item
-    std::vector<uint32_t> marked_as_makeup;      // all with the worn mark in the make-ups' place
 };
 
 OwnedItems items_of(uint32_t index)
@@ -192,11 +190,8 @@ OwnedItems items_of(uint32_t index)
         if (!key)
             continue;
         const auto slot = value_at<uint32_t>(item + 0x40);
-        const bool worn = (value_at<uint8_t>(item + 0x44) & 1) != 0;
-        if (worn && slot == kMakeupSlot)
-            found.marked_as_makeup.push_back(key);
         if (std::vector<uint32_t> kits = kits_booked_as_one(key, slot); !kits.empty())
-            found.with_several_kits.push_back({key, std::move(kits), worn});
+            found.with_several_kits.push_back({key, std::move(kits), (value_at<uint8_t>(item + 0x44) & 1) != 0});
         else if (const auto kit = value_at<uint32_t>(definition + kDefinitionKit))
             found.kits.push_back(kit);
     }
@@ -232,15 +227,14 @@ void tell_renamed(const std::vector<uint32_t>& kits, const std::vector<RenamedKi
 bool put_in(size_t& count, uint32_t kit, uint32_t way)
 {
     const auto kit_record = reinterpret_cast<uintptr_t (*)(uint32_t, uint32_t)>(g_base + kKitLookupRva);
-    if (count >= kMostKits || !kit_record(0, kit))
+    const uintptr_t record = kit_record(0, kit);
+    if (!record || count >= kMostKits)
         return false;
-    KitObject& object = t_look.put_in[count];
-    object = kit_object_named(kit);
     WornState& state = t_look.states[count];
     state = {};
     state.way = way;
     t_look.entries[count] = {};
-    t_look.entries[count].kit = reinterpret_cast<uintptr_t>(&object);
+    t_look.entries[count].kit = record;
     t_look.entries[count++].state = reinterpret_cast<uintptr_t>(&state);
     return true;
 }
@@ -312,17 +306,16 @@ size_t put_clothes_on_the_way_in(size_t count, const std::vector<uint32_t>& kits
     return count;
 }
 
-// An own kit whose object cannot be read keeps its name.
+// An own kit whose record cannot be read keeps its name.
 void* renamed_look(size_t count, const std::vector<RenamedKit>& renamed)
 {
     for (size_t i = 0; i < renamed.size() && i < kMostKits; ++i) {
         LookEntry& entry = t_look.entries[renamed[i].index];
-        if (!readable_now(reinterpret_cast<const void*>(entry.kit), kKitObjectSize))
+        if (!readable_now(reinterpret_cast<const void*>(entry.kit), kKitRecordSize))
             continue;
-        KitObject& object = t_look.renamed[i];
-        std::memcpy(object.data(), reinterpret_cast<const void*>(entry.kit), kKitObjectSize);
-        std::memcpy(object.data() + kNameInKitObject, &renamed[i].kit, sizeof renamed[i].kit);
-        entry.kit = reinterpret_cast<uintptr_t>(&object);
+        std::memcpy(t_look.records[i], reinterpret_cast<const void*>(entry.kit), kKitRecordSize);
+        std::memcpy(t_look.records[i] + kKitHash, &renamed[i].kit, sizeof renamed[i].kit);
+        entry.kit = reinterpret_cast<uintptr_t>(t_look.records[i]);
     }
     const auto used = static_cast<uint32_t>(count);
     std::memcpy(t_look.look + kKitCount, &used, sizeof used);
@@ -397,10 +390,10 @@ void tell_hair_booked(uint32_t index, const std::vector<uint32_t>& look, const s
 
 // Developer: a make-up or beard of the game keeps its worn mark only while the look shows all of its kits. After a cold
 // start the mark of D7286217 was gone though all of them were on (2026-12-29 20:08:39): tells each change.
-void tell_marks_booked(uint32_t index, const std::vector<uint32_t>& look, const OwnedItems& owned)
+void tell_marks_booked(uint32_t index, const std::vector<uint32_t>& look, const std::vector<GameItemKits>& items)
 {
     std::string text;
-    for (const GameItemKits& item : owned.with_several_kits) {
+    for (const GameItemKits& item : items) {
         if (item.kits.size() < 2)
             continue;
         std::vector<uint32_t> missing;
@@ -413,8 +406,7 @@ void tell_marks_booked(uint32_t index, const std::vector<uint32_t>& look, const 
                 kits_text({item.item}) + (item.worn ? " worn" : " not worn") + ", missing" + kits_text(missing) + ";";
     }
     static thread_local std::string told;
-    text = "dev: game items of several kits as a look of ped " + std::to_string(index) + " is booked:" + text +
-           " marked as make-up:" + kits_text(owned.marked_as_makeup);
+    text = "dev: game items of several kits as a look of ped " + std::to_string(index) + " is booked:" + text;
     if (text != told)
         log_debug(LogArea::Shop, text);
     told = std::move(text);
@@ -431,11 +423,11 @@ void* look_to_book(uint32_t index)
     OwnedItems owned = items_of(index);
     std::vector<uint32_t> kits(count);
     std::transform(t_look.entries, t_look.entries + count, kits.begin(),
-                   [](const LookEntry& e) { return e.kit ? value_at<uint32_t>(e.kit + kNameInKitObject) : 0; });
+                   [](const LookEntry& e) { return e.kit ? value_at<uint32_t>(e.kit + kKitHash) : 0; });
     add_bought_styles(kits, owned.kits);
     if (log_wants(LogLevel::Debug, LogArea::Shop)) {
         tell_hair_booked(index, kits, owned.kits);
-        tell_marks_booked(index, kits, owned);
+        tell_marks_booked(index, kits, owned.with_several_kits);
     }
     const bool swap_mod = other_mod_loaded(OtherMod::ProtagonistSwap) || other_mod_loaded(OtherMod::MandysReLove);
     size_t filled = count;

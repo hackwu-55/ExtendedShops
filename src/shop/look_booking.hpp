@@ -11,17 +11,10 @@
 #include "game/played_body.hpp"
 
 #include <cstddef>
-#include <array>
 #include <cstdint>
 #include <vector>
 
 namespace extshops {
-
-// A kit as a look holds it: an object of its own with the kit's name at +0x50, all the booking reads of it. It is not
-// the kit store's record, which is as big and has the name at +0.
-constexpr size_t kKitObjectSize = 0x58, kNameInKitObject = 0x50;
-using KitObject = std::array<uint8_t, kKitObjectSize>;
-KitObject kit_object_named(uint32_t kit);
 
 // The kits the game items of beard kind that lead wears put on the ped, where the mod lists that same kit as an NPC
 // style of its own (kit = item): while the game dresses a ped from a look, such a kit is no item (item lookup).
@@ -103,8 +96,7 @@ MissingMakeupKits makeup_kits_left_out(const std::vector<uint32_t>& look, const 
                                        bool (*is_makeup)(uint32_t item), bool (*is_style)(uint32_t kit),
                                        bool (*is_own_kit_of)(uint32_t kit, uint32_t game_kit));
 // The brows and make-up of the other mod's character in such a look are no items either: they share the make-up's place
-// in the inventory and would take its mark, also those the look draws by a fitted copy (`plan.renamed`). Those in
-// `bought` stay.
+// in the inventory and would take its mark. Those in `bought` stay.
 void leave_swapped_face_out(BookingPlan& plan, const std::vector<uint32_t>& look, const std::vector<uint32_t>& bought,
                             bool (*is_style)(uint32_t kit));
 
