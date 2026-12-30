@@ -555,6 +555,11 @@ void all_worn_garments_come_back()
           (Garments{default_shirt, default_pants}));
     CHECK(worn_look_after_wardrobe({glasses->kit, kBracelet}, {}, {kGlasses}) == (Garments{kBracelet, kGlasses}));
     CHECK(worn_look_after_wardrobe(record, {}, {}) == record);
+    // A saved outfit's shirt took the place of the tank top, whose worn mark stayed (2026-12-30 13:18:45)
+    const Garments shirt_on = {default_shirt, kShorts};
+    CHECK(marks_left_by_wardrobe({kTankTop, kShorts}, shirt_on, shirt_on, all) == Garments{kTankTop});
+    CHECK(marks_left_by_wardrobe({kTankTop, kShorts}, shirt_on, shirt_on, none).empty());
+    CHECK(marks_left_by_wardrobe({kTankTop}, {default_shirt}, {default_shirt, kTankTop}, all).empty()); // worn under it
     // A wardrobe opened before the dressing after the load: an outfit put on in it stays, stand-ins from before are no pick
     const Garments stand_ins = {default_shirt, default_pants};
     CHECK(worn_look_after_early_visit(worn, stand_ins, stand_ins, all).taken_over.empty());

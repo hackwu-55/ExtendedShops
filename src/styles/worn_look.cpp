@@ -117,6 +117,15 @@ Garments worn_look_after_wardrobe(const Garments& record, const Garments& unmark
     return out;
 }
 
+Garments marks_left_by_wardrobe(const Garments& record, const Garments& now, const Garments& on,
+                                const std::function<bool(uint32_t)>& is_marked)
+{
+    Garments out;
+    std::copy_if(record.begin(), record.end(), std::back_inserter(out),
+                 [&](uint32_t kit) { return !has(now, kit) && !has(on, kit) && is_marked(kit); });
+    return out;
+}
+
 Garments worn_look_after_wheel(const Garments& record, const Garments& on,
                                const std::function<bool(uint32_t)>& in_store)
 {

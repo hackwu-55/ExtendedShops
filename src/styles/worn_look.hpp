@@ -64,6 +64,11 @@ EarlyVisit worn_look_after_early_visit(const Garments& record, const Garments& o
 // that are on and marked (`marked_on`), each in place of an older one of its kind.
 Garments worn_look_after_wardrobe(const Garments& record, const Garments& unmarked, const Garments& marked_on);
 
+// Of the record before the wardrobe what is neither in the one after it (`now`) nor on the lead, but still has its worn
+// mark: the mark has to go too, or the next dressing takes the piece for a worn one.
+Garments marks_left_by_wardrobe(const Garments& record, const Garments& now, const Garments& on,
+                                const std::function<bool(uint32_t)>& is_marked);
+
 // The record after the item wheel put something on or took it off: a mask, headgear or glasses that are off now leave
 // it, those that are on come in. The rest of the look is none of the wheel's.
 Garments worn_look_after_wheel(const Garments& record, const Garments& on,

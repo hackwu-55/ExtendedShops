@@ -157,6 +157,7 @@ Restart needed: yes
     <sub><i>Saved outfits also had no tick while fitted clothes or bought piercings were worn.</i></sub>
     </details>
   - Fixed an outfit picked right after loading a save being replaced by the clothes of the save
+  - Fixed the top worn before coming back now and then over an outfit picked in the wardrobe
   - Fixed NPC clothing coming off in a wardrobe opened right after loading a save
   - Fixed an NPC top going off in the wardrobe when the last clothing store was visited with the other lead
 - **Clothing stores**
