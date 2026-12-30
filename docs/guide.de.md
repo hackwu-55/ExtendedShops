@@ -1411,6 +1411,9 @@ Setup zeigt ihn als nicht getestet.
   - Enthält der Look des anderen Mods keinen Style einer Art, bleibt dein gekaufter Style dieser Art an.
   - Enthält er einen eigenen Style dieser Art, ersetzt dieser deinen, auch nach dem Laden eines Spielstands.
   - Der ersetzte Style gehört dir weiter. Um ihn wieder zu tragen, ziehe ihn in einem Shop an.
+  - Eine kurze Meldung sagt dir, wenn ein anderer Mod gekaufte Styles ersetzt hat, einmal pro Mod, bis du das Spiel
+    schließt. Sie nennt den Mod, wenn ExtendedShops erkennt, welcher es war. ExtendedShops arbeitet nicht gegen den
+    anderen Mod an. Wende dich bitte an dessen Autor: Mit der [Mod-API](#mod-api) kann er ihn kompatibel machen.
 - **Körper-Regler anderer Mods:** Sie funktionieren wie gewohnt, solange Jason und Lucia ihren eigenen Körper haben. Nutzt du
   [Play as](#play-as), behält ExtendedShops den Körper der gewählten Figur bei, und die Regler haben kaum oder keine
   Wirkung. Das ist so vorgesehen.
@@ -1600,7 +1603,7 @@ VISE 0.9.8 oder neuer, auf Larp More Better 0.9 VISE 1.1.0 oder neuer. Das Setup
 
 | Was du siehst | Was du tun kannst |
 |---|---|
-| Ein gekaufter Style ist weg | Wahrscheinlich hat ein anderer Mod ihn durch einen eigenen Style ersetzt. Der gekaufte Style gehört dir weiter. Ziehe ihn in einem Shop wieder an |
+| Ein gekaufter Style ist weg | Wahrscheinlich hat ein anderer Mod ihn durch einen eigenen Style ersetzt. Der gekaufte Style gehört dir weiter. Ziehe ihn in einem Shop wieder an. Passiert es erneut, wende dich an den Autor des anderen Mods, siehe [Wie sich ExtendedShops bei jedem anderen Mod verhält](#wie-sich-extendedshops-bei-jedem-anderen-mod-verhält) |
 | Angepasste Styles sind nach einem Absturz aus | Der Mod schaltet sie aus, wenn das Spiel beim Laden eines angepassten Styles abstürzt. Um sie wieder einzuschalten, öffne die Menüseite **Fit NPC styles** und drücke **Use fitted styles again** |
 | Jason oder Lucia ist unsichtbar oder hat keinen Kopf | Warte nach dem Laden ein paar Sekunden. Ändert sich nichts, nimm **Repair invisible character** auf der Menüseite **Help** und speichere danach |
 | Styles fehlen, seit der Mod weg ist | Ohne den Mod kann das Spiel NPC-Styles nicht zeigen. Installiere den Mod wieder, oder halte beim Entfernen die Reihenfolge unter [Deinstallieren](#deinstallieren) ein |

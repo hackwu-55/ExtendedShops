@@ -27,6 +27,15 @@ struct ModuleSigns {
 // The mod a module belongs to, None for any other module.
 OtherMod other_mod_of(const ModuleSigns& module);
 
+// The name players know a mod by, "" for None.
+const char* other_mod_title(OtherMod mod);
+// What to call the mod a look came from, told by its module's file name: its title when it is one of the above, else
+// the name of its .asi without the hot copy's numbers. "" when the file names no mod: a .dll is a loader that runs
+// other people's scripts or a stand-in for a system file (so is an .asi named after a script hook), and a name in the
+// ANSI code page is no text to show.
+// `file_is_swap_proxy`: the winmm.dll beside the exe is Protagonist Swap.
+std::string mod_title_of_file(const std::string& file, bool file_is_swap_proxy);
+
 // Looks through the loaded modules now. Any thread, about half a millisecond; no file is read for ordinary modules.
 void look_for_other_mods();
 // The plugin's tick: looks again every few seconds, as a loader can bring a mod in after this one.

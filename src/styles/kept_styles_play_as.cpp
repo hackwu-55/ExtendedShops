@@ -328,11 +328,11 @@ void read()
 const char* other_swap_mod()
 {
     if (other_mod_loaded(OtherMod::ProtagonistSwap))
-        return "Protagonist Swap";
+        return other_mod_title(OtherMod::ProtagonistSwap);
     if (other_mod_loaded(OtherMod::MandysReLove))
-        return "Mandy's ReLove";
+        return other_mod_title(OtherMod::MandysReLove);
     if (other_mod_loaded(OtherMod::Modmee) && !g_options.play_as_beside_modmee)
-        return "Modmee";
+        return other_mod_title(OtherMod::Modmee);
     return "";
 }
 
