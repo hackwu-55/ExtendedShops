@@ -23,17 +23,14 @@ Writes src/generated/garment_categories.hpp; run tools/licence_headers.py afterw
 """
 import os
 import re
-import struct
 import sys
 from collections import Counter, defaultdict
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from garment_category_table import GARMENT_CATEGORY, conflicts  # noqa: E402
 from kit_records import KitRecords  # noqa: E402
-from psin_reader import Doc  # noqa: E402
 
-GARMENT_CATEGORY = 0xD4A5BD74
 MOST = 0.85
-CONFLICT_ENTRY, CONFLICT_ENTRY_SIZE = 0x108, 40  # kit_settings.zmt: a category and those that come off for it
 WHOLE_OUTFIT = {0xB7174333, 0x1D4C528A, 0xD7C6BADD}  # T-shirts, trousers, shoes
 
 if len(sys.argv) != 4:
@@ -58,20 +55,6 @@ def category_of(kit):
         doc, at = K.records[kit]
         kit = K.u32(doc, at + 4)
     return 0
-
-
-def conflicts(path):
-    """garment category -> the categories that come off for it"""
-    doc = Doc(open(path, "rb").read())
-    out = {}
-    for kind, start, size in doc.blocks:
-        if kind != CONFLICT_ENTRY:
-            continue
-        for at in range(start, start + size - CONFLICT_ENTRY_SIZE + 1, CONFLICT_ENTRY_SIZE):
-            count, ref = K.u32(doc, at + 16), K.u64(doc, at + 24)
-            if count and ref:
-                out[K.u32(doc, at)] = struct.unpack_from(f"<{count}I", doc.d, K.target(doc, ref)[1])
-    return out
 
 
 whole = sorted(c for c, off in conflicts(settings).items() if WHOLE_OUTFIT <= set(off))

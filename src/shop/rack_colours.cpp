@@ -19,6 +19,7 @@
 #include "shop/npc_garments.hpp"
 #include "shop/rack_overview.hpp"
 #include "shop/shop_menu_kind.hpp"
+#include "shop/top_layers.hpp"
 #include "styles/hair_variants.hpp"
 #include "styles/kept_styles.hpp"
 #include "styles/npc_outfits.hpp"
@@ -314,9 +315,10 @@ void put_missing_pieces_in(uint32_t coll, EntityHandle ped, std::array<uint32_t,
     const uint32_t category = kit_category(kit);
     for (const uint64_t item : store_look_pieces(out[0])) {
         const uint32_t piece = static_cast<uint32_t>(item);
-        const bool makes_room = std::find(out.begin(), out.end(), piece) != out.end() || piece == kit ||
-                                (top && (is_main_top(piece) || is_tank_top(piece))) ||
-                                (category && kit_category(piece) == category);
+        const bool makes_room =
+            std::find(out.begin(), out.end(), piece) != out.end() || piece == kit ||
+            (top && (is_main_top(piece) || is_tank_top(piece)) && !are_tops_worn_together(piece, kit)) ||
+            (category && kit_category(piece) == category);
         // The lead's own NPC trousers go back on too: under a belt tile after a trouser tile the ped stood there without
         // (2026-12-27). Without its kit in the store a garment would only hide what is there.
         const auto is_worn = [&](uint32_t k) { return k && std::find(worn.begin(), worn.end(), k) != worn.end(); };
@@ -349,12 +351,12 @@ uint32_t look_with(EntityHandle ped, uint32_t was, uint32_t kit, bool load, uint
             for (const uint32_t out : stand_ins_of(garment))
                 if (out != kit)
                     remove_collection_item(coll, out);
-        // One top at a time, as on a tile the store dresses itself: the lead's own shirt showed through the tile's
+        // One top at a time but for a T-shirt under it, as on a tile the store dresses itself: the lead's own shirt showed through the tile's
         // tank top (self-test 2026-12-22, 05CD0524 and 164E605B).
         std::vector<uint32_t> worn, parts;
         if ((is_main_top(kit) || is_tank_top(kit)) && ped_worn_kits(ped, worn, parts))
             for (const uint32_t k : worn)
-                if (k != kit && (is_main_top(k) || is_tank_top(k)))
+                if (k != kit && (is_main_top(k) || is_tank_top(k)) && !are_tops_worn_together(k, kit))
                     remove_collection_item(coll, k);
         put_missing_pieces_in(coll, ped, {tile, was, also_out}, kit);
         // A tight top whose copy showing the piercing came after its look: under that copy's name, as the game keeps a

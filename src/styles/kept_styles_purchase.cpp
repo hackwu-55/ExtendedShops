@@ -26,6 +26,7 @@
 #include "shop/rack_colours.hpp"
 #include "shop/item_marks.hpp"
 #include "shop/remove_prompt.hpp"
+#include "shop/top_layers.hpp"
 #include "shop/look_sources.hpp"
 #include "ui/notify.hpp"
 
@@ -1416,7 +1417,7 @@ void on_preview_collection(uint32_t coll, uint32_t kit)
             kind_out += by_kind && !left_out ? 1 : 0;
             // A top looked at replaces a worn top where one of them is an NPC's: NPC tops have places of their own,
             // so the game left the worn one in (round 4164: the Retiree Blouse shown over the Alpha Gas Shirt)
-            const bool top_over_top = is_main_top(kit) && is_main_top(kept) &&
+            const bool top_over_top = is_main_top(kit) && is_main_top(kept) && !are_tops_worn_together(kit, kept) &&
                                       (is_npc_top_without_under_top(kit) || is_npc_top_without_under_top(kept));
             const bool replaced =
                 by_kind || top_over_top ||

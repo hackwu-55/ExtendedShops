@@ -1401,6 +1401,19 @@ uint32_t stored_outfit_of_player(uint32_t* character, uint32_t* outfit)
     return handle == 0xFFFFFFFFu ? 0 : handle;
 }
 
+bool reset_stored_outfit(uint32_t character, uint32_t outfit)
+{
+    constexpr uint64_t kResetStoredOutfit = 0xA70D7ED4A603BE28ull;
+    if (!g_host || !character || !outfit)
+        return false;
+    uint64_t out[4] = {}; // the scripts hand it one cell and do not read it
+    vise::NativeCall c;
+    c.push_u32(character);
+    c.push_u32(outfit);
+    c.push_u64(reinterpret_cast<uint64_t>(&out[0]));
+    return invoke_marked(vise::Host(g_host), "game", kResetStoredOutfit, c) == VISE_OK;
+}
+
 void set_game_calls_host(const vise_host_api_v1* host) { g_host = host; }
 
 uint32_t focused_shop_tile(EntityHandle player)

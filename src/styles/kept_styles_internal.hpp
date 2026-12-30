@@ -360,6 +360,7 @@ void note_item_taken_off();                               // the game worked an 
 bool picked_garments_go_on(); // the dressing being built is the one of put_picked_garments_on; asked once
 // After a load the outfits of the NPC masks, headgear and glasses the leads own are asked for and held, so that their
 // kits are there when one is picked. Script thread, every tick.
+void note_look_of_companion(const char* native, uint32_t coll);
 void hold_garments_of_the_wheel();
 bool put_picked_garments_on(EntityHandle ped, uint32_t model); // every look round; true: a dressing began
 void picked_garments_hand_over(std::vector<uint64_t>& out);

@@ -676,7 +676,8 @@ void give_worn_look_back_to_stored_outfits()
         tied_hair_blocks_store(ped, model))
         return;
     put_worn_styles_into_stored_appearance(ped, model, who);
-    if (stored && !is_saved_outfit_slot(outfit)) // a saved outfit gets back what the save's record names
+    // A saved outfit gets back what the save's record names, one of the game's own never holds bought clothes
+    if (stored && outfit == kPickedClothesOutfit)
         put_bought_clothes_into_stored_outfit(ped, model, who, stored);
 }
 
@@ -737,11 +738,16 @@ void store_players_look(EntityHandle ped, uint32_t model)
             "styles and clothes go into it",
             head);
         put_worn_styles_into_stored_appearance(ped, model, who);
-        put_bought_clothes_into_stored_outfit(ped, model, who, stored);
+        if (outfit == kPickedClothesOutfit)
+            put_bought_clothes_into_stored_outfit(ped, model, who, stored);
         return;
     }
     const bool was_dressing = g_dressing.exchange(true);
-    const uint32_t coll = request_outfit_collection();
+    // The clothes only where the picked ones are kept. At home the game's own outfit is on: the lead's clothes went into
+    // it, and Jason had a shirt on in bed for the rest of the chapter (issue 1083, 2026-12-30). An outfit saved in the
+    // wardrobe changes only there.
+    const bool picked_clothes = outfit == kPickedClothesOutfit;
+    const uint32_t coll = picked_clothes ? request_outfit_collection() : 0;
     const bool copied = coll && copy_ped_to_collection(ped, coll);
     const bool written = copied && copy_collection_to_stored_outfit(who, coll, outfit);
     if (coll)
@@ -757,9 +763,10 @@ void store_players_look(EntityHandle ped, uint32_t model)
     g_dressing = was_dressing;
     log("stored outfit of character %08X (model %08X, outfit %08X): the player's look as worn now %s; appearance %s",
         who, model, outfit,
-        written  ? "written into it, for the wheel's portrait"
-        : copied ? "could not be written"
-                 : "could not be copied",
+        written           ? "written into it, for the wheel's portrait"
+        : !picked_clothes ? "not written, this outfit is not the picked clothes"
+        : copied          ? "could not be written"
+                          : "could not be copied",
         looks_written  ? "written"
         : looks_copied ? "could not be written"
                        : "could not be copied");

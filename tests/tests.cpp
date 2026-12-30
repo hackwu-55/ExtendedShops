@@ -78,9 +78,12 @@
 #include "shop/wardrobe_shelves.hpp"
 #include "shop/ask_loop.hpp"
 #include "shop/look_booking.hpp"
+#include "shop/catalog_file.hpp"
 #include "shop/style_copies.hpp"
+#include "shop/style_rules.hpp"
 #include "shop/shop_tabs.hpp"
 #include "shop/tile_places.hpp"
+#include "shop/top_layers.hpp"
 #include "shop/virtual_items.hpp"
 #include "styles/hair_length_odds.hpp"
 #include "styles/body_compare.hpp"
@@ -128,6 +131,7 @@
 #include "generated/own_faces.hpp"
 #include "fit/list_line.hpp"
 #include "styles/garment_search.hpp"
+#include "styles/session_holds.hpp"
 #include "styles/outfit_record.hpp"
 #include "shop/appearance_copy.hpp"
 #include "shop/own_kit_calls.hpp"
@@ -505,6 +509,17 @@ void all_worn_garments_come_back()
           (Garments{kBracelet, kGlasses, default_shirt, default_pants, kBikerBoots}));
     CHECK(worn_look_followed(record, {kTankTop, kShorts, kCowboyBoots}, all, true) ==
           (Garments{kTankTop, kShorts, kCowboyBoots})); // glasses and bracelet taken off in the wardrobe
+    // An outfit without glasses out of a car's trunk: they stay off (issue 1083). Not where the outfit names them, their kit
+    // is out of the store or the outfit cannot be read.
+    const Garments no_glasses{kBracelet, kTankTop, kShorts, kCowboyBoots};
+    CHECK(left_with_old_outfit(record, no_glasses, no_glasses, all) == Garments{kGlasses});
+    CHECK(left_with_old_outfit(record, no_glasses, record, all).empty());
+    CHECK(left_with_old_outfit(record, no_glasses, no_glasses, none).empty());
+    CHECK(left_with_old_outfit(record, no_glasses, {}, all).empty());
+    // Only what the player picked is the player's: the home outfits and the appearance are not
+    CHECK(is_players_outfit(kPickedClothesOutfit) && is_players_outfit(kSavedOutfitSlots[0]));
+    CHECK(!is_players_outfit(kJasonHomeOutfit) && !is_players_outfit(kLuciaHomeOutfit) &&
+          !is_players_outfit(kAppearanceOutfit) && !is_players_outfit(0));
     // The game took the glasses off again after the load had put them on
     CHECK(garments_lost_after_load(record, {kBracelet, kTankTop, kShorts, kCowboyBoots}, all) == Garments{kGlasses});
     CHECK(garments_lost_after_load(record, {kBracelet, kTankTop, kShorts, kCowboyBoots}, none).empty());
@@ -1633,6 +1648,44 @@ void npc_clothing_off_leaves_nobody_bare()
     CHECK(p.off == Kits{bomber} && p.put_on.empty()); // no shirt over the bikini
     p = plan_garments_off({npc_shirt, npc_bikini, npc_jeans}, {tee}, sort_bit(GarmentSort::Tops));
     CHECK(p.off == Kits{npc_shirt} && p.put_on == Kits{tee});
+}
+
+// A T-shirt under an NPC hoodie came off with every dressing and every look at the rack, so no save and no saved outfit
+// held both (player report 2026-12-30). The game wears them together, by the same categories.
+void t_shirt_stays_under_a_hoodie()
+{
+    constexpr uint32_t kTee = 0x00233EB5u, kLongSleeve = 0x011D5983u, kNpcTee = 0x00225026u, kPolo = 0x02C11CE8u,
+                       kNpcHoodie = 0x00D9DA8Cu, kNpcZipHoodie = 0x00A6D8DEu, kNpcShirt = 0x0006A39Au,
+                       kGameHoodie = 0x033B8480u, kWideZipHoodie = 0x024B6E2Au, kNpcCropTop = 0x00F4D842u,
+                       kTankTop = 0x002530C0u;
+    using Kits = std::vector<uint32_t>;
+    for (const uint32_t under : {kTee, kLongSleeve, kNpcTee})
+        for (const uint32_t upper : {kNpcHoodie, kNpcZipHoodie, kNpcShirt, kGameHoodie})
+            CHECK(are_tops_worn_together(under, upper) && are_tops_worn_together(upper, under));
+    CHECK(are_tops_worn_together(kPolo, kWideZipHoodie) && !are_tops_worn_together(kPolo, kNpcHoodie));
+    CHECK(!are_tops_worn_together(kTee, kNpcTee) && !are_tops_worn_together(kNpcShirt, kNpcHoodie));
+    CHECK(!are_tops_worn_together(kNpcCropTop, kNpcHoodie) && !are_tops_worn_together(kTankTop, kNpcHoodie));
+    CHECK(!are_tops_worn_together(kNpcHoodie, kNpcHoodie) && !are_tops_worn_together(kTee, 1u));
+
+    CHECK(tops_giving_way({kLongSleeve, kNpcHoodie}, kNpcHoodie).empty());
+    CHECK(tops_giving_way({kNpcHoodie, kLongSleeve}, 0).empty());
+    CHECK(tops_giving_way({kTee, kNpcHoodie, kNpcTee}, kNpcTee) == Kits{kTee}); // of two T-shirts the one just put on
+    CHECK(tops_giving_way({kNpcShirt, kTee, kNpcHoodie}, kNpcHoodie) == Kits{kNpcShirt});
+    CHECK((tops_giving_way({kNpcShirt, kGameHoodie}, 0) == Kits{kNpcShirt})); // none put on last: the game's stays
+    CHECK(tops_giving_way({kNpcShirt, kNpcHoodie}, 0) == Kits{kNpcShirt});
+    CHECK(tops_giving_way({}, kTee).empty());
+
+    const auto all = [](uint32_t) { return true; };
+    const Garments both = worn_look_after_pick({kLongSleeve}, kNpcHoodie);
+    CHECK((both == Garments{kLongSleeve, kNpcHoodie}));
+    CHECK((worn_look_after_pick(both, kNpcTee) == Garments{kNpcHoodie, kNpcTee}));
+    CHECK((worn_look_after_pick(both, kNpcShirt) == Garments{kLongSleeve, kNpcShirt}));
+    // After a load: the T-shirt of the save's look keeps its mark, one worn before the hoodie alone does not come back
+    CHECK((garments_to_put_back({kLongSleeve}, both, all) == Garments{kLongSleeve, kNpcHoodie}));
+    CHECK((garments_to_put_back({kLongSleeve}, {kNpcHoodie}, all) == Garments{kNpcHoodie}));
+    // What the game put on for the hoodie while it could not be drawn is no T-shirt picked to go under it
+    CHECK((stand_ins_of({kNpcHoodie}, {}, {kTee}, {kNpcHoodie}) == Garments{kTee}));
+    CHECK(stand_ins_of({kNpcHoodie}, {}, {kLongSleeve}, both).empty());
 }
 
 // Socks hang at the sports shorts and badges at the work trousers, but nobody is dressed by them: Jason got socks for
@@ -5323,6 +5376,25 @@ void a_held_colour_key_runs_and_counts_no_press_twice()
 }
 
 // A garment remembered in outfit 5 of 6 is looked for in all six, also the ones before it, and again after a pause.
+// At the limit a new garment got no place for the rest of the session (issue 1084): the one unused for longest gives way.
+void session_holds_give_way_to_new_garments()
+{
+    const uint64_t now = 10000000;
+    std::vector<SessionHold> holds(160, {now - 100000, false, false});
+    holds[3] = {now - 9000000, true, false};  // worn all along
+    holds[5] = {now - 8000000, false, true};  // a mask
+    holds[9] = {now - 7000000, false, false}; // shoes looked at two hours ago
+    CHECK(session_hold_to_give_up(holds, now) == std::optional<size_t>(9));
+    for (SessionHold& h : holds)
+        h.is_worn = !h.is_wheel;
+    CHECK(session_hold_to_give_up(holds, now) == std::optional<size_t>(5));
+    for (SessionHold& h : holds)
+        h.is_worn = true;
+    CHECK(!session_hold_to_give_up(holds, now));
+    const std::vector<SessionHold> burst(160, {now - 25000, false, false}); // issue 908
+    CHECK(!session_hold_to_give_up(burst, now));
+}
+
 void garment_search_tries_every_outfit()
 {
     GarmentSearch s;
@@ -6340,6 +6412,32 @@ static void a_worn_style_stays_on_until_it_is_put_on_anew()
     CHECK((extshops::refit_pieces({0x1}, {}, {0x1}).renew == std::vector<uint32_t>{0x1}));
 }
 
+// Issue 1086: a piercing the clothing stores sell too made them style shops, and every store then sold every garment.
+static void a_piercing_in_a_clothing_store_opens_no_other_garment()
+{
+    using namespace extshops;
+    constexpr uint32_t kWomensClothes = 0x9D28EA9C, kStudio = 0x3C360116;
+    constexpr uint32_t kPiercing = 0x4F4A1246, kTop = 0x0008A1AE;
+    CHECK(is_game_garment(kPiercing) && is_game_garment(kTop));
+    const std::wstring path = temp_folder() + L"catalog_1086.txt";
+    write_text(path, "; ExtendedShops catalog: shop lists that sell styles and the items they asked about.\r\n"
+                     "list 9D28EA9C\r\nitem 0008A1AE\r\n");
+    StyleRules rules;
+    rules.load_catalog(load_catalog_file(path).items); // what 1.3.4 learned is left behind
+    CHECK(rules.is_style_item(kPiercing) && !rules.is_style_item(kTop));
+    CHECK(rules.on_source_list_query(kPiercing, kWomensClothes, true)); // a store that sells it
+    CHECK(!rules.on_source_list_query(kTop, kWomensClothes, false));
+    CHECK(!rules.on_source_list_query(kPiercing, kWomensClothes, false)); // a store that does not
+    CHECK(!rules.is_style_item(kTop));
+    CHECK(rules.on_source_list_query(kPiercing, kStudio, false)); // the studios sell every piercing
+    const uint32_t new_style = 0x12345678;                        // of a later game version
+    CHECK(rules.on_source_list_query(new_style, kStudio, false));
+    Catalog learned;
+    CHECK(rules.take_catalog_if_changed(learned.items) && save_catalog_file(path, learned));
+    const std::vector<uint32_t> read = load_catalog_file(path).items;
+    CHECK(std::find(read.begin(), read.end(), new_style) != read.end());
+}
+
 int main()
 {
     a_hook_on_one_long_instruction_stops_no_thread();
@@ -6367,6 +6465,7 @@ int main()
     a_shops_look_leaves_the_clothes_on();
     own_face_and_toenails_stay_no_items();
     garment_search_tries_every_outfit();
+    session_holds_give_way_to_new_garments();
     texts_come_in_the_language_in_use();
     the_games_language_is_known_by_its_hash();
     a_text_the_player_changed_in_the_ini_stays();
@@ -6385,6 +6484,7 @@ int main()
     broken_kept_lists_keep_what_is_readable();
     each_save_keeps_its_own_lists();
     all_worn_garments_come_back();
+    t_shirt_stays_under_a_hoodie();
     look_backup_round_trip();
     converter_folder_is_read_the_same_by_game_and_window();
     fitting_switch_takes_over_the_kinds_of_an_older_ini();
@@ -6551,6 +6651,7 @@ int main()
     two_people_share_the_missing_height();
     a_scene_brings_the_leads_own_height_softly();
     every_character_walks_in_its_own_way();
+    a_piercing_in_a_clothing_store_opens_no_other_garment();
     only_a_characters_walk_gives_way_to_another();
     std::printf("%d checks, %d failed\n", g_checks, g_failed);
     return g_failed;

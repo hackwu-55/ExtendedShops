@@ -125,12 +125,20 @@ Restart needed: yes
   - <details><summary>Fixed wrong clothes after loading a save while playing</summary>
     <sub><i>For example jeans instead of the trousers of the save. Loading after a game start was not affected.</i></sub>
     </details>
+  - <details><summary>Fixed Jason and Lucia wearing bought gloves or a shirt with their underwear at home</summary>
+    <sub><i>The mod wrote the clothes worn at that moment into the outfit for the home. Saves that hold such an outfit get
+    the game's own one back when they are loaded.</i></sub>
+    </details>
+  - Fixed gloves and other pieces of the old outfit going onto an outfit put on from the trunk of a car
   - <details><summary>Fixed bought hair and beard being off for a few seconds after loading a save</summary>
     <sub><i>On the other lead at the first switch, and on your own character when you changed outfits right after
     loading.</i></sub>
     </details>
   - <details><summary>Fixed the mod still dressing both leads after a game start with the ini setting enabled=0</summary>
     <sub><i>Switched off, it now puts nothing on and takes nothing off any more.</i></sub>
+    </details>
+  - <details><summary>Fixed bought NPC masks, hats and glasses staying off after a long session with much shopping</summary>
+    <sub><i>Mostly on the other lead: when you put your mask on, they only took their hat off. A restart helped.</i></sub>
     </details>
   - <details><summary>Fixed short hitches at the game start, when you pick a character in Play as and when clothes are fitted</summary>
     <sub><i>The game stood still for up to a quarter of a second.</i></sub>
@@ -144,9 +152,17 @@ Restart needed: yes
   - Fixed NPC clothing coming off in a wardrobe opened right after loading a save
   - Fixed an NPC top going off in the wardrobe when the last clothing store was visited with the other lead
 - **Clothing stores**
+  - <details><summary>Fixed stores selling the game's clothes of every other store</summary>
+    <sub><i>It started once a rack with certain piercings had been opened and stayed that way, whatever the settings on
+    the page Shops said. Pieces you already bought stay yours.</i></sub>
+    </details>
   - <details><summary>Fixed some NPC glasses, clothes and tattoos coming off by themselves</summary>
     <sub><i>For example a pair of round glasses that was gone as soon as you put on a watch. The mod mixed up a few NPC
     pieces with pieces of the game. If one of yours is missing in a saved outfit, save the outfit once more.</i></sub>
+    </details>
+  - <details><summary>Fixed T-shirts and long-sleeve tops coming off under NPC hoodies, sweatshirts and shirts</summary>
+    <sub><i>Both can now be worn together and saved in an outfit, in the combinations the game allows for its own
+    clothes.</i></sub>
     </details>
   - Fixed clothing not going on when you buy it while it is still being fitted
   - <details><summary>Fixed garments showing through or losing parts when worn together</summary>

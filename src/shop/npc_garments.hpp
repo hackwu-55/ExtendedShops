@@ -132,7 +132,7 @@ bool is_tank_top(uint32_t kit);
 // An NPC top a tank top shows through (shirts, t-shirts, sweatshirts, hoodies): NPC models are not made for one under
 // them, so none is worn there (2026-12-20).
 bool is_npc_top_without_under_top(uint32_t kit);
-// A shirt, t-shirt, sweatshirt or hoodie (the game's or an NPC's): the top a lead wears one of
+// A shirt, t-shirt, sweatshirt or hoodie (the game's or an NPC's). Which of them go over each other: top_layers.hpp
 bool is_main_top(uint32_t kit);
 // A crop T-shirt (the game's or an NPC's): made to be worn alone, it shows through any top over it
 bool is_crop_top(uint32_t kit);
@@ -144,8 +144,8 @@ bool is_wheel_garment(uint32_t kit); // what the item wheel offers: a mask, head
 // A real jacket (the game's or an NPC's), not one of the bags, straps or armour that hang on the jacket racks too
 bool is_jacket(uint32_t kit);
 
-// Whether a lead wears only one of the two at a time: both dress the same part of the body, are both jackets, or are
-// of one kind
+// Whether both dress the same part of the body, are both jackets, or are of one kind. A lead wears only one of the two at
+// a time, but for a T-shirt under another top (are_tops_worn_together, top_layers.hpp).
 bool garments_share_a_place(uint32_t a, uint32_t b);
 // The parts of the body (as bits) a garment, the game's or an NPC's, dresses by itself: a shirt the upper body, a dress
 // that and the legs, boots the feet; 0 for what is worn beside others (glasses, bracelets, a jacket).
