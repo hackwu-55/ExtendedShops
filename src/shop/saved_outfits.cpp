@@ -192,8 +192,8 @@ bool entries_of_list(const void* list, std::vector<uint64_t>& entries)
     return true;
 }
 
-OwnOutfitCalls::OwnOutfitCalls() { t_own_calls = true; }
-OwnOutfitCalls::~OwnOutfitCalls() { t_own_calls = false; }
+OwnOutfitCalls::OwnOutfitCalls() : before_(std::exchange(t_own_calls, true)) {}
+OwnOutfitCalls::~OwnOutfitCalls() { t_own_calls = before_; }
 bool is_own_outfit_call() { return t_own_calls; }
 
 std::vector<ListedOutfit> take_listed_outfits()
