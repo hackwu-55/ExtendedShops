@@ -363,6 +363,12 @@ void on_player_look_call(const char* native, const uint64_t* args, int count, co
             kept_styles_parts::note_picked_look(native, static_cast<uint32_t>(args[0]));
             return;
         }
+    const EntityHandle other = g_companion;
+    for (int i = 0; other.valid() && i + 1 < count; ++i)
+        if (args[i] == other.lo && args[i + 1] == other.hi) {
+            kept_styles_parts::note_look_of_companion(native, static_cast<uint32_t>(args[0]));
+            return;
+        }
 }
 
 void note_other_look_item(uint32_t coll, uint32_t item)

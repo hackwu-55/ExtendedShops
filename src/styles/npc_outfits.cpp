@@ -13,6 +13,8 @@
 #include "game/log.hpp"
 #include "styles/garment_search.hpp"
 #include "styles/kept_styles.hpp"
+#include "styles/session_holds.hpp"
+#include "shop/npc_garments.hpp"
 #include "shop/mod_actions.hpp"
 #include "generated/npc_kit_models.hpp"
 #include "generated/virtual_hair.hpp"
@@ -659,7 +661,8 @@ void give_back_what_the_last_copy_held(void (*log)(const std::string&))
 constexpr size_t kMostGarmentHolders = 20;
 constexpr uint64_t kGarmentHolderKeepMs = 20000;
 // Whatever asks for them, also by a fault: 1,181 garments held for the session within 25 s ended in the game's own trap
-// (issue 908, 2026-12-25). Above the first limit a garment is held like one on a rack, for as long as it is wanted.
+// (issue 908, 2026-12-25). Above the first limit a garment no lead wears gives its place up (session_holds.hpp);
+// without one a garment is held like one on a rack, for as long as it is wanted.
 constexpr size_t kMostSessionHolders = 160;
 constexpr int kMostNewAsksPerTick = 4;
 
@@ -947,8 +950,30 @@ void ask_for_held_characters(uintptr_t base, uint64_t now_ms, void (*log)(const 
     }
 }
 
-// Whether this garment may be held for the session: it is already, or the limit is not reached.
-bool room_for_session_holder(const std::vector<GarmentHold>& holds, uint64_t model, uint32_t kit)
+std::vector<uint32_t> g_worn_by_the_leads; // under g_garment_mutex
+
+// The hold that gives way is one like on a rack from now on: its outfit goes back in the next tick.
+bool give_up_a_session_holder(std::vector<GarmentHold>& holds, uint64_t now_ms)
+{
+    std::vector<SessionHold> held;
+    std::vector<size_t> places;
+    for (size_t i = 0; i < holds.size(); ++i) {
+        const GarmentHold& h = holds[i];
+        if (!h.for_session)
+            continue;
+        const bool is_worn =
+            std::find(g_worn_by_the_leads.begin(), g_worn_by_the_leads.end(), h.kit) != g_worn_by_the_leads.end();
+        held.push_back({h.wanted_ms, is_worn, is_wheel_garment(h.kit)});
+        places.push_back(i);
+    }
+    const std::optional<size_t> gives_way = session_hold_to_give_up(held, now_ms);
+    if (gives_way)
+        holds[places[*gives_way]].for_session = false;
+    return gives_way.has_value();
+}
+
+// Whether this garment may be held for the session: it is already, the limit is not reached, or another gives way.
+bool room_for_session_holder(std::vector<GarmentHold>& holds, uint64_t model, uint32_t kit, uint64_t now_ms)
 {
     size_t held = 0;
     for (const GarmentHold& h : holds) {
@@ -956,7 +981,7 @@ bool room_for_session_holder(const std::vector<GarmentHold>& holds, uint64_t mod
             return true;
         held += h.for_session ? 1 : 0;
     }
-    if (held < kMostSessionHolders)
+    if (held < kMostSessionHolders || give_up_a_session_holder(holds, now_ms))
         return true;
     static bool told = false;
     if (!std::exchange(told, true)) {
@@ -1016,14 +1041,20 @@ std::optional<uint32_t> npc_outfit_that_brought(uint64_t model, const std::vecto
     return std::nullopt;
 }
 
-void npc_garment_holder_wanted(uint64_t model, uint32_t kit, bool for_session)
+void npc_garments_worn_by_leads(std::vector<uint32_t> kits)
+{
+    std::lock_guard<SafeMutex> g(g_garment_mutex);
+    g_worn_by_the_leads = std::move(kits);
+}
+
+bool npc_garment_holder_wanted(uint64_t model, uint32_t kit, bool for_session)
 {
     if (!model)
-        return;
+        return false;
     std::lock_guard<SafeMutex> g(g_garment_mutex);
     const uint64_t now = GetTickCount64();
     auto& holds = g_garment_holds;
-    for_session = for_session && room_for_session_holder(holds, model, kit);
+    for_session = for_session && room_for_session_holder(holds, model, kit, now);
     auto hold = std::find_if(holds.begin(), holds.end(),
                              [&](const GarmentHold& h) { return h.model == model && (!kit || h.kit == kit); });
     // Not one held for the session: a lead can wear two garments of one model, the second took the place of the first
@@ -1043,7 +1074,7 @@ void npc_garment_holder_wanted(uint64_t model, uint32_t kit, bool for_session)
             h.models_told = false;
             h.jump_to = outfit_of(kit);
         }
-        return;
+        return h.for_session;
     }
     GarmentHold h;
     h.model = model;
@@ -1052,6 +1083,7 @@ void npc_garment_holder_wanted(uint64_t model, uint32_t kit, bool for_session)
     h.wanted_ms = now;
     h.for_session = for_session;
     g_garment_holds.push_back(h);
+    return for_session;
 }
 
 void npc_outfits_configure(const std::wstring& dir) { g_dir = dir; }
