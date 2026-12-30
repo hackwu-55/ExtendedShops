@@ -149,6 +149,10 @@ Restart needed: yes
   - Fixed NPC clothing coming off in a wardrobe opened right after loading a save
   - Fixed an NPC top going off in the wardrobe when the last clothing store was visited with the other lead
 - **Clothing stores**
+  - <details><summary>Fixed stores selling the game's clothes of every other store</summary>
+    <sub><i>It started once a rack with certain piercings had been opened and stayed that way, whatever the settings on
+    the page Shops said. Pieces you already bought stay yours.</i></sub>
+    </details>
   - <details><summary>Fixed some NPC glasses, clothes and tattoos coming off by themselves</summary>
     <sub><i>For example a pair of round glasses that was gone as soon as you put on a watch. The mod mixed up a few NPC
     pieces with pieces of the game. If one of yours is missing in a saved outfit, save the outfit once more.</i></sub>
