@@ -5694,6 +5694,11 @@ void saved_outfits_get_their_entries_back()
     CHECK(outfit_stand_ins(whole, {boots, game_top, hat}, pieces).empty());
     CHECK(outfit_stand_ins(whole, {boots}, pieces).empty());
     CHECK((outfit_without({boots, game_top}, {game_top}) == OutfitEntries{boots}));
+    // A whole look the mod once wrote into a saved outfit: hair and head go, the clothes stay (2026-12-30)
+    const uint64_t head = uint64_t(0x44E21C90) << 32 | 0x9A20772Du, hair = uint64_t(0x44E21C90) << 32 | 0xE5B081A3u;
+    CHECK((appearance_in_outfit({boots, head, hair, jeans}, {jeans, boots}, 0x9A20772Du) == OutfitEntries{head, hair}));
+    CHECK(appearance_in_outfit({boots, jeans}, {jeans, boots}, 0x9A20772Du).empty());
+    CHECK(appearance_in_outfit({boots, hair}, {boots}, 0x9A20772Du).empty()); // no whole look: not ours to judge
 
     SavedOutfits outfits, read;
     set_outfit(outfits, {kJason, kSlot, whole});

@@ -165,6 +165,31 @@ void repair_home_outfits()
     }
 }
 
+// The mod also wrote that whole look into an outfit saved in the wardrobe while the lead wore it. With hair and head in
+// it the game emptied two of Lucia's outfits at the load after she had bought another hairstyle ("Buzz Cut", 6 of 6,
+// 2026-12-30); outfits of clothes only stayed. What is no clothing goes out, as in every outfit the game saves.
+void repair_saved_outfits()
+{
+    const OwnOutfitCalls own;
+    for (const uint32_t model : {kJasonModel, kLuciaModel}) {
+        const uint32_t character = character_of_model(model), head = own_head_of(lead_of_model(model));
+        for (const uint32_t slot : kSavedOutfitSlots) {
+            const std::optional<OutfitEntries> clothes = entries_of_slot(character, slot);
+            const uint32_t stored = clothes && !clothes->empty() ? stored_outfit_in(character, slot) : 0;
+            if (!stored)
+                continue;
+            const OutfitEntries out = appearance_in_outfit(entries_of_look(stored, true), *clothes, head);
+            if (out.empty())
+                continue;
+            for (const uint64_t entry : out)
+                remove_collection_item(stored, static_cast<uint32_t>(entry));
+            const OutfitEntries left = outfit_without(entries_of_look(stored, true), *clothes);
+            log("%s's saved outfit %08X held a whole look, all but the clothes taken out:%s; still in it:%s",
+                name_of(character), slot, keys_of(out).c_str(), left.empty() ? " none" : keys_of(left).c_str());
+        }
+    }
+}
+
 void first_look_after_load()
 {
     if (!g_first_look_due || !g_quiet_since || !current_player_ped().valid() ||
@@ -173,6 +198,7 @@ void first_look_after_load()
     g_first_look_due = false;
     take_listed_outfits(); // listed before anything went back
     repair_home_outfits();
+    repair_saved_outfits();
     for (const uint32_t model : {kJasonModel, kLuciaModel})
         look_at_outfits_of(character_of_model(model), g_give_back);
     if (g_give_back) {

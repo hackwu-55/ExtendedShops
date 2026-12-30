@@ -54,6 +54,10 @@ struct OutfitPieces {
 OutfitEntries outfit_stand_ins(const OutfitEntries& record, const OutfitEntries& now, const OutfitPieces& pieces);
 OutfitEntries outfit_without(const OutfitEntries& entries, const OutfitEntries& left_out);
 
+// What does not belong into an outfit saved in the wardrobe, which is clothes only: all but its `clothes` where the
+// lead's own `head` is among everything it holds, else nothing.
+OutfitEntries appearance_in_outfit(const OutfitEntries& everything, const OutfitEntries& clothes, uint32_t head);
+
 // Whether the outfit is still the recorded one that waits for `waiting`: all else is there, nothing new.
 bool outfit_still_waits(const OutfitEntries& record, const OutfitEntries& waiting, const OutfitEntries& now);
 

@@ -866,6 +866,12 @@ the game drops them all with `PERSCHAR::_RESET_STORED_PERSCHAR_OUTFIT` as the st
   stayed in the underwear until the next chapter. Now clothes are written into `9D26590D` only, garments of the save wait
   until the picked clothes are on, and nothing seen at home changes the record of what is worn.
 - `repair_home_outfits` resets a home outfit that holds the lead's head: such a whole look is only there from the mod.
+- The same copy went into outfits saved in the wardrobe while the lead wore one. Such an outfit holds the lead's head,
+  skin, hair and make-up besides its clothes (`_GET_ELEMENTS_OF_OUTFIT` tells them only when asked with the appearance);
+  one the game saves holds clothes only. Two of Lucia's with a whole look were empty after a load once she had bought the
+  hairstyle `1D013211` and the game was saved (6 of 6, VISE 1.1.0 and 1.2.2), never those of clothes only, nor after
+  `B213371A` or `E2796878`. In the running game they were whole until the load. Why this hairstyle does it is not known.
+  `repair_saved_outfits` takes all but the clothes out at a load.
 - An outfit put on outside the wardrobe leaves garments behind without anything in their place (gloves). What the outfit
   does not name leaves the record (`left_with_old_outfit`), else the next load put it onto the new outfit.
 
