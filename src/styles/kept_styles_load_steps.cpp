@@ -197,8 +197,10 @@ void dress_behind_loading_screen(EntityHandle ped, uint32_t model, LoadSettle& s
     if (!settle.game_has_dressed() || !ped.valid() || !is_lead_model(model))
         return;
     const std::vector<uint32_t> styles = styles_the_load_left_off(ped, model),
-                                garments = garments_the_load_left_off(ped, model);
+                                garments = garments_the_load_left_off(ped, model),
+                                own = own_hair_and_beard_the_save_lacks(ped, model);
     std::vector<uint32_t> missing = styles;
+    missing.insert(missing.end(), own.begin(), own.end());
     std::copy_if(garments.begin(), garments.end(), std::back_inserter(missing), kit_in_store_now);
     const uint32_t character = play_as_kit_to_draw_now(model);
     if (character)
@@ -207,9 +209,11 @@ void dress_behind_loading_screen(EntityHandle ped, uint32_t model, LoadSettle& s
         return;
     if (character)
         log("behind the loading screen: the character played as is drawn");
-    log("behind the loading screen: the game has dressed the lead, bought styles it left off:%s; NPC garments:%s",
-        keys_text(styles).c_str(), keys_text(garments).c_str());
+    log("behind the loading screen: the game has dressed the lead, bought styles it left off:%s; NPC garments:%s; "
+        "own hair and beard the studio had off:%s",
+        keys_text(styles).c_str(), keys_text(garments).c_str(), keys_text(own).c_str());
     put_garments_on_with_dressing(ped, model, garments);
+    put_own_hair_and_beard_on_with_dressing(ped, model, own);
     start_dressing(ped, model, true);
     g_behind_screen = {g_state == Dress::Loading ? g_coll : 0, ped, looks_put_on_the_player()};
 }

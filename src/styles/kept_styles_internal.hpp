@@ -1239,6 +1239,8 @@ void tied_hair_hand_over(std::vector<uint64_t>& out);        // hot reload: own 
 size_t tied_hair_take_over(const std::vector<uint64_t>& in); // ... taken over, returns the own hair kits known
 void tied_hair_for_save(KeptLists& lists);                   // what a save made now has to know of a studio visit
 void tied_hair_brought_by_save(const KeptLists& save);       // ... of the loaded save: goes back on as after a visit
+std::vector<uint32_t> own_hair_and_beard_the_save_lacks(EntityHandle ped, uint32_t model);
+void put_own_hair_and_beard_on_with_dressing(EntityHandle ped, uint32_t model, const std::vector<uint32_t>& own);
 bool is_tied_back_hairstyle(uint32_t model, const std::vector<uint32_t>& kits); // the studio's tie-back hair
 void remove_preview_hand_over(std::vector<uint64_t>& out);        // hot reload: what a remove tile's preview took off
 size_t remove_preview_take_over(const std::vector<uint64_t>& in); // ... taken over, returns how many kits

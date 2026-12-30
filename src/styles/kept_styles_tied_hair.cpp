@@ -965,6 +965,19 @@ namespace {
 // the hair was tied on purpose.
 int g_untie_tries = 0;
 uint64_t g_untie_first_try = 0;
+bool g_visit_came_with_save = false; // The visit is the loaded save's: over before this game began
+
+// The own hair noted for the visit is on the ped (a ped that cannot be read has none).
+bool wears_own_hair_of_visit(EntityHandle ped, uint32_t model)
+{
+    std::vector<uint32_t> on, parts;
+    if (!ped_worn_kits(ped, on, parts))
+        return false;
+    std::lock_guard<SafeMutex> g(g_tied_mutex);
+    return g_real_hair_model == model && std::any_of(g_real_hair.begin(), g_real_hair.end(), [&](uint32_t k) {
+               return std::find(on.begin(), on.end(), k) != on.end();
+           });
+}
 
 } // namespace
 
@@ -1083,6 +1096,7 @@ void tied_hair_tick(EntityHandle ped, uint32_t model)
         }
         g_untie_tries = 0;
         g_untie_first_try = 0;
+        g_visit_came_with_save = false;
         hair_ensure(ped, model);
         return;
     }
@@ -1103,7 +1117,11 @@ void tied_hair_tick(EntityHandle ped, uint32_t model)
     checked = now;
     const std::vector<uint32_t> worn = tied_hair_worn_any(ped, model);
     if (worn.empty()) {
-        if (!tied_hair_in_use() && !shop_menu_open()) {
+        // After a load a bought hairstyle is put on with the other bought styles, not here: the beard then waited for
+        // the end of a visit that was long over, a minute without it (2026-12-30 23:52:07 to 23:53:07).
+        const bool over = !tied_hair_in_use() || (g_visit_came_with_save && wears_own_hair_of_visit(ped, model));
+        if (over && !shop_menu_open()) {
+            g_visit_came_with_save = false;
             g_tied_ms = 0; // visit over, nothing left on the player
             // ... but a beard taken off with the hair may still be missing
             const std::vector<uint32_t> beard = take_beard_note(model);
@@ -1225,8 +1243,38 @@ void tied_hair_brought_by_save(const KeptLists& save)
     g_tied_ms.store(GetTickCount64(), std::memory_order_relaxed);
     g_untie_tries = 0;
     g_untie_first_try = 0;
+    g_visit_came_with_save = true;
     log("the save was made with the hair of model %08X tied back in the studio: own hair%s goes back on", model,
         kits_text(hair).c_str());
+}
+
+// What the save was made without because of the studio: own hair and beard kits that are in and the lead lacks.
+std::vector<uint32_t> own_hair_and_beard_the_save_lacks(EntityHandle ped, uint32_t model)
+{
+    std::vector<uint32_t> on, parts, missing;
+    if (!g_visit_came_with_save || !ped_worn_kits(ped, on, parts))
+        return missing;
+    on.insert(on.end(), parts.begin(), parts.end());
+    std::lock_guard<SafeMutex> g(g_tied_mutex);
+    if (g_real_hair_model != model)
+        return missing;
+    std::vector<uint32_t> own = g_real_hair;
+    if (g_beard_off_model == model)
+        own.insert(own.end(), g_beard_off.begin(), g_beard_off.end());
+    std::copy_if(own.begin(), own.end(), std::back_inserter(missing), [&](uint32_t kit) {
+        return std::find(on.begin(), on.end(), kit) == on.end() && kit_in_store_now(kit);
+    });
+    return missing;
+}
+
+// They go into the next dressing, the tied-back hair leaves with it.
+void put_own_hair_and_beard_on_with_dressing(EntityHandle ped, uint32_t model, const std::vector<uint32_t>& own)
+{
+    if (own.empty())
+        return;
+    const std::vector<uint32_t> tied = tied_hair_worn_any(ped, model);
+    g_take_off.insert(g_take_off.end(), tied.begin(), tied.end());
+    g_put_on_extra.insert(g_put_on_extra.end(), own.begin(), own.end());
 }
 
 void untie_hair(uint32_t coll, FilledCollection& filled, uint32_t model)
