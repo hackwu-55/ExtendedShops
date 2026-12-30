@@ -109,7 +109,7 @@ void type_into_search(const std::string& key)
     if (key == "\b") {
         if (!g_search.empty())
             g_search.pop_back();
-    } else if (g_search.size() < 24) {
+    } else if (g_search.size() < extshops::kMostSearched) {
         g_search += key;
     }
 }
@@ -206,23 +206,44 @@ void add_crowd_row(extshops::GuiPage& page, const extshops::CrowdModel& c, const
     g_listed.push_back({page.rows.back().id, c.model, c.label});
 }
 
-// What the search finds in the crowd, or the group picked. Returns how many rows were added.
-size_t add_crowd_rows(extshops::GuiPage& page, extshops::Lead lead, const std::string& own)
+bool searches_crowd() { return g_search.size() >= kCrowdFromLetters; }
+
+// What the search finds in the crowd: in the group picked, or in everyone when that group has nobody of that name
+struct CrowdFound {
+    std::optional<extshops::CrowdGroup> group;
+    extshops::CrowdHits hits;
+    bool other_body = false; // nobody of this body, but of the other lead's
+};
+const CrowdFound& found_in_crowd(bool female)
 {
-    if (!crowd_listed() || (!g_group && g_search.size() < kCrowdFromLetters))
-        return 0;
     // looked for once per change, the page is built all the time
     static std::string found_for;
-    static extshops::CrowdHits hits;
-    const bool female = lead == extshops::Lead::Lucia;
+    static CrowdFound found;
     const std::string asked =
         g_search + (female ? "|f" : "|m") + (g_group ? std::to_string(static_cast<int>(*g_group)) : "");
-    if (std::exchange(found_for, asked) != asked)
-        hits = extshops::find_crowd(g_search, g_group, female, g_group ? kMostOfGroup : kMostFound);
+    if (std::exchange(found_for, asked) == asked)
+        return found;
+    found = {g_group, {}, false};
+    if (g_group)
+        found.hits = extshops::find_crowd(g_search, g_group, female, kMostOfGroup);
+    if (!found.hits.all && searches_crowd())
+        found = {std::nullopt, extshops::find_crowd(g_search, std::nullopt, female, kMostFound), false};
+    if (!found.hits.all && searches_crowd())
+        found.other_body = extshops::find_crowd(g_search, std::nullopt, !female, 1).all != 0;
+    return found;
+}
+
+// The rows of the crowd. Returns how many were added.
+size_t add_crowd_rows(extshops::GuiPage& page, const CrowdFound& found, const std::string& own)
+{
+    if (!crowd_listed() || (!g_group && !searches_crowd()))
+        return 0;
+    const std::optional<extshops::CrowdGroup>& group = found.group;
+    const extshops::CrowdHits& hits = found.hits;
     if (!hits.all)
         return 0;
     page.rows.push_back(
-        section_row(tr("{group} \xc2\xb7 {count}", {{"group", g_group ? group_name(*g_group) : tr("More people")},
+        section_row(tr("{group} \xc2\xb7 {count}", {{"group", group ? group_name(*group) : tr("More people")},
                                                     {"count", std::to_string(hits.all)}})));
     for (const extshops::CrowdModel* c : hits.shown)
         add_crowd_row(page, *c, own);
@@ -230,6 +251,30 @@ size_t add_crowd_rows(extshops::GuiPage& page, extshops::Lead lead, const std::s
         page.rows.push_back(focus_row(tr("{count} more", {{"count", std::to_string(hits.all - hits.shown.size())}}), "",
                                       tr("Search for more letters to see them.")));
     return hits.shown.size();
+}
+
+bool is_found(const extshops::PlayAsPerson& p)
+{
+    // the search finds met people; the ones not met have nothing to find
+    return g_search.empty() ||
+           (p.met && (searches_crowd() ? extshops::search_finds_character(p.name, p.model_name, p.model, g_search)
+                                       : extshops::search_finds(p.name, g_search)));
+}
+
+// Why a search found nobody: the other lead can play as them, only met characters are listed, or there is no such name
+extshops::GuiRow nobody_found_row(extshops::Lead lead, const CrowdFound& crowd)
+{
+    const extshops::Lead other = lead == extshops::Lead::Lucia ? extshops::Lead::Jason : extshops::Lead::Lucia;
+    const std::vector<extshops::PlayAsPerson> people = people_for(other);
+    if (std::any_of(people.begin(), people.end(), is_found) || (crowd_listed() && crowd.other_body))
+        return focus_row(tr("Only {lead} can play as \"{name}\"", {{"lead", own_name(other)}, {"name", g_search}}), "",
+                         tr("Jason can play as men, Lucia as women. Switch to {lead} to play as this person.",
+                            {{"lead", own_name(other)}}));
+    if (!crowd_listed())
+        return focus_row(tr("No one you met is called \"{name}\"", {{"name", g_search}}), "",
+                         tr("\"Only characters you have met\" is on. Switch it off to find everyone else."));
+    return focus_row(tr("No one is called \"{name}\"", {{"name", g_search}}), "",
+                     tr("Change the search, or clear it with Backspace or left / right."));
 }
 
 void add_people_rows(extshops::GuiPage& page, extshops::Lead lead, const std::string& own, const std::string& playing)
@@ -269,8 +314,9 @@ void add_people_rows(extshops::GuiPage& page, extshops::Lead lead, const std::st
     search.label = tr("Search");
     search.value = g_search.empty() ? tr("Everyone") : g_search;
     search.typing = true;
-    search.help = tr("Select it, then type a name on the keyboard (Backspace erases) or pick a first letter with left "
-                     "/ right on the controller. Select or Back again ends the search.");
+    search.help = tr("Select it, then type a name, a model name or a model hash (0x...) on the keyboard. Backspace "
+                     "erases. On the controller, pick a first letter with left / right. Select or Back again ends the "
+                     "search.");
     page.rows.push_back(std::move(search));
     const uint64_t picking = extshops::play_as_picking();
     size_t shown = 0;
@@ -279,12 +325,12 @@ void add_people_rows(extshops::GuiPage& page, extshops::Lead lead, const std::st
     for (size_t i = 0; i < order.size(); ++i)
         order[i] = i;
     std::stable_partition(order.begin(), order.end(), [&](size_t i) { return people[i].met; });
-    if (g_group && crowd_listed())
+    const CrowdFound& crowd = found_in_crowd(lead == extshops::Lead::Lucia);
+    if (crowd.group && crowd_listed())
         order.clear(); // the list shows a group of the crowd instead
     for (const size_t i : order) {
         const extshops::PlayAsPerson& p = people[i];
-        // the search finds met people by name; the ones not met have none to find
-        if (!g_search.empty() && (!p.met || !extshops::search_finds(p.name, g_search)))
+        if (!is_found(p))
             continue;
         ++shown;
         if (!p.met) {
@@ -306,11 +352,9 @@ void add_people_rows(extshops::GuiPage& page, extshops::Lead lead, const std::st
         g_listed.push_back({r.id, p.model, p.name});
         page.rows.push_back(std::move(r));
     }
-    shown += add_crowd_rows(page, lead, own);
+    shown += add_crowd_rows(page, crowd, own);
     if (!shown && !g_search.empty())
-        page.rows.push_back(focus_row(crowd_listed() ? tr("No one is called \"{name}\"", {{"name", g_search}})
-                                                     : tr("No one you met is called \"{name}\"", {{"name", g_search}}),
-                                      "", tr("Change the search, or clear it with Backspace or left / right.")));
+        page.rows.push_back(nobody_found_row(lead, crowd));
 }
 
 void add_what_changes_rows(extshops::GuiPage& page, const std::string& own)

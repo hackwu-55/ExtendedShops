@@ -2076,6 +2076,30 @@ msgid "Search for more letters to see them."
 msgstr ""
 
 #: src/plugin/plugin_play_as_page.cpp
+msgid "Only {lead} can play as \"{name}\""
+msgstr ""
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "Jason can play as men, Lucia as women. Switch to {lead} to play as this person."
+msgstr ""
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "No one you met is called \"{name}\""
+msgstr ""
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "\"Only characters you have met\" is on. Switch it off to find everyone else."
+msgstr ""
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "No one is called \"{name}\""
+msgstr ""
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "Change the search, or clear it with Backspace or left / right."
+msgstr ""
+
+#: src/plugin/plugin_play_as_page.cpp
 msgid "Your character"
 msgstr ""
 
@@ -2116,7 +2140,7 @@ msgid "Everyone"
 msgstr ""
 
 #: src/plugin/plugin_play_as_page.cpp
-msgid "Select it, then type a name on the keyboard (Backspace erases) or pick a first letter with left / right on the controller. Select or Back again ends the search."
+msgid "Select it, then type a name, a model name or a model hash (0x...) on the keyboard. Backspace erases. On the controller, pick a first letter with left / right. Select or Back again ends the search."
 msgstr ""
 
 #: src/plugin/plugin_play_as_page.cpp
@@ -2129,18 +2153,6 @@ msgstr ""
 
 #: src/plugin/plugin_play_as_page.cpp
 msgid "Changes face, skin, brows and lashes to {name}'s, and the body and height if Body shape is on. Clothes, hair, bought styles, weapons, money and save of {lead} do not change."
-msgstr ""
-
-#: src/plugin/plugin_play_as_page.cpp
-msgid "No one is called \"{name}\""
-msgstr ""
-
-#: src/plugin/plugin_play_as_page.cpp
-msgid "No one you met is called \"{name}\""
-msgstr ""
-
-#: src/plugin/plugin_play_as_page.cpp
-msgid "Change the search, or clear it with Backspace or left / right."
 msgstr ""
 
 #: src/plugin/plugin_play_as_page.cpp
@@ -4532,6 +4544,10 @@ msgstr ""
 
 #: src/ui/mod_gui_draw.cpp
 msgid "OPEN"
+msgstr ""
+
+#: src/ui/mod_gui_draw.cpp
+msgid "TYPE"
 msgstr ""
 
 #: src/ui/mod_gui_draw.cpp

@@ -25,12 +25,13 @@ constexpr size_t kGroundHeightAt = 0x28; // in the record
 // own: the one it shares with every ped of its model must not be written. `image`, `size`: the game's image.
 inline float* ground_height_in(const uint8_t* component, uintptr_t image, uintptr_t size)
 {
-    if (!component || !readable(component + kOwnRecordFlagAt, 1) ||
-        !readable(component + kCapsuleRecordAt, sizeof(uint8_t*)) || !(component[kOwnRecordFlagAt] & kOwnRecordFlag))
+    if (!component || !readable_now(component + kOwnRecordFlagAt, 1) ||
+        !readable_now(component + kCapsuleRecordAt, sizeof(uint8_t*)) ||
+        !(component[kOwnRecordFlagAt] & kOwnRecordFlag))
         return nullptr;
     uint8_t* record = nullptr;
     std::memcpy(&record, component + kCapsuleRecordAt, sizeof record);
-    if (!record || !readable(record, kGroundHeightAt + sizeof(float), true))
+    if (!record || !readable_now(record, kGroundHeightAt + sizeof(float), true))
         return nullptr;
     uintptr_t vtable = 0;
     float height = 0.0f;

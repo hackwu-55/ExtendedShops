@@ -2367,7 +2367,9 @@ void play_as_tick(EntityHandle ped, uint32_t model, bool loading)
         return;
     g_settle_model = 0;
     const GameCallMark mark("styles", "play as: controls and height");
+    tick_step("play as: controls, height, walk");
     settle_look(ped, model);
+    tick_step("play as: look");
     let_go_of_characters_before(model);
     if (g_options.developer)
         copies_tell_worn_kits();

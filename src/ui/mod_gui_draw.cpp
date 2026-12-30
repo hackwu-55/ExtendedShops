@@ -512,6 +512,17 @@ int slots_for(Canvas& c, const GuiPage& page, int i, int first_in_column, int w)
     }
 }
 
+// The end of a value too long for its place, "..." before it: the end is where a search is typed
+std::wstring value_end(Canvas& c, HFONT font, const std::wstring& value, int room)
+{
+    if (c.measure(font, value).cx <= room)
+        return value;
+    for (size_t from = 1; from < value.size(); ++from)
+        if (const std::wstring end = L"\x2026" + value.substr(from); c.measure(font, end).cx <= room)
+            return end;
+    return value;
+}
+
 void draw_row(Canvas& c, const GuiRow& r, bool sel, int x, int y, int w, int h, bool editing = false)
 {
     const int u = c.u();
@@ -620,7 +631,8 @@ void draw_row(Canvas& c, const GuiRow& r, bool sel, int x, int y, int w, int h, 
     }
     if (r.kind == GuiKind::Choice) {
         HFONT vf = c.text_font(18, FW_NORMAL), af = c.text_font(18, FW_NORMAL);
-        const std::wstring v = wide(r.value);
+        const int arrows = (c.measure(af, L"\x203A").cx + u) * 2;
+        const std::wstring v = value_end(c, vf, wide(r.value), right - lx - ls.cx - arrows - u * 4);
         const SIZE vs = c.measure(vf, v);
         const int vw = std::max(u * 15, static_cast<int>(vs.cx) + u * 2);
         const SIZE as = c.measure(af, L"\x203A");
@@ -638,7 +650,7 @@ void draw_row(Canvas& c, const GuiRow& r, bool sel, int x, int y, int w, int h, 
     const std::wstring v = c.fitted(vf, value_text, right - label_end);
     const SIZE vs = c.measure(vf, v);
     const int ty = r.kind == GuiKind::Progress && r.progress >= 0 ? y + u * 6 / 10 : cy - ls.cy / 2;
-    c.text(lf, ink, lx, ty, label);
+    c.text(lf, ink, lx, ty, c.fitted(lf, label, right - lx));
     c.text(vf, sel ? kInk : kText, right - vs.cx, ty + (ls.cy - vs.cy) / 2, v);
     if (r.kind == GuiKind::Progress && r.progress >= 0)
         c.progress(lx, y + h - u * 15 / 10, right - lx, std::max(3, u * 6 / 10), r.progress);
@@ -925,6 +937,7 @@ std::wstring select_word(const GuiRow* r)
     case GuiKind::Open:
         return tr_wide("OPEN");
     case GuiKind::Choice:
+        return r->typing ? tr_wide("TYPE") : tr_wide("CHANGE");
     case GuiKind::Keys:
         return tr_wide("CHANGE");
     default:
