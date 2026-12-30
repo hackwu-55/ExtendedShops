@@ -1,0 +1,889 @@
+kit,name in the store,type,look,price,model,in the stores
+0516F8E5,Bustier 1,bodicebustier,Story,80,472,"no: same as an item of the game, or draws nothing by itself"
+208B2FCD,Bustier 2,bodicebustier,Story,80,472,yes
+2EB89550,Boutique Bustier,bodicebustier,Work,80,472,yes
+4727258E,Mona Lisa's Bustier 1,bodicebustier,Story,80,472,yes
+510F7F8B,Nightlife Bustier 1,bodicebustier,Going Out,225,472,yes
+66295E9E,Nightlife Bustier 2,bodicebustier,Story,80,472,yes
+7CEEBAAC,Bustier 7,bodicebustier,Story,80,472,yes
+BDF47A5D,Bustier 9,bodicebustier,Story,80,472,yes
+C46C20BC,Nightlife Bustier 3,bodicebustier,Story,80,472,yes
+D11490E1,Bustier 10,bodicebustier,Story,80,472,yes
+E761BD7B,Bustier 12,bodicebustier,Story,80,472,yes
+F6D15C5A,Bustier 14,bodicebustier,Story,80,472,yes
+26489369,Nudist Bustier 1,bodicebustier,Story,225,798,yes
+380896C2,Farmhand Bustier,bodicebustier,Story,310,798,yes
+5BA79760,Nudist Bustier 2,bodicebustier,Casual,225,798,yes
+80E4AC79,Nudist Bustier 3,bodicebustier,Story,80,798,no: same as 26489369 Nudist Bustier 1
+96245E36,Mona Lisa's Bustier 2,bodicebustier,Story,225,798,yes
+F00D49E6,Nudist Bustier 4,bodicebustier,Casual,225,798,yes
+F7C8BCAE,Raina's Bustier,bodicebustier,Story,225,798,"no: same as an item of the game, or draws nothing by itself"
+0A1AA4F6,Isabella's Bustier 1,bodicebustier,Story,80,938,yes
+3CE2DDD4,Bustier 4,bodicebustier,Story,80,938,yes
+3D84DA34,Bustier 5,bodicebustier,Story,80,938,yes
+7DF21383,Isabella's Bustier 2,bodicebustier,Story,80,938,yes
+C5493541,Isabella's Bustier 3,bodicebustier,Story,80,938,no: same as 0A1AA4F6 Isabella's Bustier 1
+C54A6F79,Tourist Bustier,bodicebustier,Casual,80,938,no: same as 6B4BA0B2 Tourist Bandeau 15
+D86794DF,Bustier 11,bodicebustier,Story,80,938,yes
+EA98B941,Bustier 13,bodicebustier,Story,80,938,yes
+00410E74,Hipster Bustier 1,bodicebustier,Casual,310,976,yes
+08413B2C,Hipster Bustier 2,bodicebustier,Casual,225,976,no: same as 00410E74 Hipster Bustier 1
+09346857,Hipster Bustier 3,bodicebustier,Work,80,976,yes
+25E54ED7,Nasty Dimez' Bustier 1,bodicebustier,Story,80,976,yes
+3128D10C,Bustier 3,bodicebustier,Casual,80,976,yes
+58CE01B3,Bustier 6,bodicebustier,Story,80,976,yes
+6E80101D,Nasty Dimez' Bustier 2,bodicebustier,Story,80,976,yes
+74D1F981,Sugar Baby Bustier 1,bodicebustier,Casual,345,976,yes
+86AB9D34,Hipster Bustier 4,bodicebustier,Work,225,976,yes
+9EAB6676,Bustier 8,bodicebustier,Casual,80,976,yes
+D18799D0,Sugar Baby Bustier 2,bodicebustier,Casual,395,976,yes
+DC09C639,Hipster Bustier 5,bodicebustier,Casual,80,976,yes
+6548872C,Annabelle's Corset 1,bodicecorset,Story,99,530,yes
+95E4A450,Annabelle's Corset 2,bodicecorset,Story,99,530,yes
+04B4F338,Streetwear Corset 1,bodicecorset,Casual,50,718,yes
+08D92A43,Corset 1,bodicecorset,Story,99,718,yes
+0A18F69C,Corset 2,bodicecorset,Casual,99,718,yes
+0F941AA9,Tourist Corset 1,bodicecorset,Casual,55,718,yes
+165B944F,Parlour Corset,bodicecorset,Work,50,718,yes
+1CBB81DE,Office Corset 1,bodicecorset,Casual,99,718,yes
+22590A7E,Casual Corset,bodicecorset,Casual,93,718,yes
+3FAB2012,Office Corset 2,bodicecorset,Casual,110,718,no: same as 1CBB81DE Office Corset 1
+512AA11A,Office Corset 3,bodicecorset,Casual,93,718,yes
+5D7F39CE,Office Corset 4,bodicecorset,Casual,50,718,yes
+5E402E24,Streetwear Corset 2,bodicecorset,Casual,93,718,yes
+613C0438,Corset 3,bodicecorset,Story,93,718,yes
+6AA33579,Tourist Corset 2,bodicecorset,Casual,50,718,yes
+6B2DE51A,Office Corset 5,bodicecorset,Casual,93,718,yes
+7EA5C08A,Corset 4,bodicecorset,Casual,93,718,yes
+8AAD57EC,Corset 5,bodicecorset,Story,55,718,yes
+8EBBDB42,Camila's Corset,bodicecorset,Work,93,718,"no: same as an item of the game, or draws nothing by itself"
+B0FFA53D,Corset 6,bodicecorset,Casual,93,718,yes
+EE63B051,Office Corset 6,bodicecorset,Casual,55,718,yes
+15F3C68D,Swim Bikini Top 6,brabikini,Swim,270,340,yes
+165A5473,Beach Bikini Top 9,brabikini,Casual,270,340,yes
+1ED9D6CC,Swim Bikini Top 7,brabikini,Swim,270,340,yes
+1F1BBEB0,Nasty Dimez' Bikini Top 2,brabikini,Story,210,340,yes
+2497F0EE,Bikini Top 12,brabikini,Casual,210,340,yes
+31EBC647,Swim Bikini Top 9,brabikini,Swim,210,340,yes
+448811EE,Tourist Bikini Top 38,brabikini,Casual,270,340,yes
+4A32EE4C,Tourist Bikini Top 40,brabikini,Casual,270,340,yes
+4A3A9B7B,Tourist Bikini Top 41,brabikini,Swim,270,340,yes
+523E48B0,Beach Bikini Top 30,brabikini,Casual,210,340,yes
+58D7B60C,Tourist Bikini Top 50,brabikini,Casual,270,340,yes
+5B4D716F,Tourist Bikini Top 51,brabikini,Casual,270,340,yes
+5FE233E9,Tourist Bikini Top 54,brabikini,Casual,270,340,yes
+70222269,Tourist Bikini Top 60,brabikini,Casual,270,340,yes
+91F5980F,Bikini Top 37,brabikini,Casual,210,340,yes
+9E2CC35E,Tourist Bikini Top 91,brabikini,Swim,210,340,yes
+A3353A8E,Bikini Top 43,brabikini,Casual,210,340,yes
+A716D289,Tourist Bikini Top 95,brabikini,Casual,270,340,yes
+A79AB07C,Tourist Bikini Top 96,brabikini,Casual,270,340,yes
+ADC8717D,Tourist Bikini Top 98,brabikini,Swim,210,340,yes
+B15937E6,Bikini Top 45,brabikini,Story,210,340,yes
+B21CFB69,Tourist Bikini Top 101,brabikini,Casual,270,340,yes
+BD55FF07,Bikini Top 51,brabikini,Casual,210,340,yes
+BFE8F3F5,Beach Bikini Top 70,brabikini,Casual,210,340,yes
+C19EE5FF,Tourist Bikini Top 110,brabikini,Casual,210,340,yes
+DAD7F0B9,Tourist Bikini Top 122,brabikini,Casual,210,340,yes
+E8F2E55D,Bikini Top 64,brabikini,Casual,210,340,yes
+EBBE33AD,Tourist Bikini Top 131,brabikini,Swim,210,340,yes
+F5035E29,Tourist Bikini Top 134,brabikini,Work,65,340,yes
+FAA0F5BB,Swim Bikini Top 45,brabikini,Swim,270,340,yes
+2E16A2CF,Lucia's Bustier Bra 1,brabustier,Casual,369,877,yes
+5534B15D,Lucia's Bustier Bra 2,brabustier,Casual,309,877,yes
+6171B601,Lucia's Bustier Bra 3,brabustier,Casual,239,877,no: same as 5534B15D Lucia's Bustier Bra 2
+7F895071,Lucia's Bustier Bra 4,brabustier,Casual,309,877,no: same as 5534B15D Lucia's Bustier Bra 2
+A8BA30D8,Lucia's Bustier Bra 5,brabustier,Casual,239,877,no: same as 5534B15D Lucia's Bustier Bra 2
+DB029454,Lucia's Bustier Bra 6,brabustier,Casual,309,877,yes
+E762BDD5,Lucia's Bustier Bra 7,brabustier,Casual,239,877,yes
+F868AF58,Lucia's Bustier Bra 8,brabustier,Casual,239,877,no: same as 2E16A2CF Lucia's Bustier Bra 1
+13FA72CA,Tourist Bandeau 2,brastrapless,Casual,26,492,yes
+1533961B,San4San Bandeau 1,brastrapless,Street,180,492,yes
+166251D6,Bandeau 2,brastrapless,Story,89,492,yes
+16F3135F,Bandeau 3,brastrapless,Story,89,492,yes
+261BC6C1,Tourist Bandeau 7,brastrapless,Casual,26,492,yes
+3274818D,M7 Mara Bandeau 1,brastrapless,Street,89,492,yes
+397AED7F,Tourist Bandeau 12,brastrapless,Casual,26,492,yes
+3EF4699A,San4San Bandeau 2,brastrapless,Story,195,492,yes
+3F3BD93C,Bandeau 7,brastrapless,Story,180,492,yes
+4F1EBAE1,M7 Mara Bandeau 3,brastrapless,Street,99,492,yes
+51777DB3,Bandeau 8,brastrapless,Story,180,492,yes
+58AB4DFA,Barber Bandeau,brastrapless,Story,89,492,yes
+627A6198,Street Bandeau 1,brastrapless,Story,180,492,yes
+6B4BA0B2,Tourist Bandeau 15,brastrapless,Casual,180,492,yes
+6C3DB357,Bandeau 10,brastrapless,Story,180,492,yes
+7DA376F2,M7 Mara Bandeau 5,brastrapless,Street,195,492,yes
+813F719A,Street Bandeau 2,brastrapless,Casual,89,492,yes
+90642384,M7 Mara Bandeau 6,brastrapless,Street,89,492,yes
+AF223F99,Bandeau 15,brastrapless,Story,99,492,yes
+B20C106B,Tourist Bandeau 22,brastrapless,Casual,68,492,yes
+B32DB237,Kolt Bandeau 1,brastrapless,Street,99,492,yes
+B656849D,Kolt Bandeau 2,brastrapless,Street,195,492,yes
+B7F397FE,Bandeau 16,brastrapless,Story,99,492,yes
+C76CBDA4,Bandeau 19,brastrapless,Story,89,492,yes
+E6037859,Tourist Bandeau 27,brastrapless,Story,195,492,yes
+EFF9BAB9,Bandeau 20,brastrapless,Story,180,492,yes
+FC58F3FC,Street Bandeau 3,brastrapless,Casual,195,492,yes
+04A6DAB1,Bandeau 1,brastrapless,Story,89,642,yes
+61D4F933,Bandeau 9,brastrapless,Story,89,642,yes
+B101CE18,Swamp Bandeau 1,brastrapless,Story,89,642,yes
+E080971B,Swamp Bandeau 2,brastrapless,Story,89,642,yes
+04A98744,Tourist Bandeau 1,brastrapless,Casual,220,678,yes
+0551ADA1,Swim Bandeau 1,brastrapless,Casual,180,678,yes
+143D98CC,Tourist Bandeau 3,brastrapless,Casual,220,678,no: same as 75EEC1AD Tourist Bandeau 16
+170A2F9F,Sugar Baby Bandeau 1,brastrapless,Casual,220,678,yes
+1A814FBA,Bandeau 5,brastrapless,Casual,220,678,yes
+1BF85361,Tourist Bandeau 6,brastrapless,Casual,195,678,yes
+2C4A3359,Swim Bandeau 3,brastrapless,Casual,220,678,yes
+2EC7752F,Tourist Bandeau 10,brastrapless,Casual,180,678,yes
+31006213,Tourist Bandeau 11,brastrapless,Casual,270,678,yes
+4C5189B5,M7 Mara Bandeau 2,brastrapless,Street,270,678,yes
+5B8695A4,Sugar Baby Bandeau 2,brastrapless,Going Out,195,678,yes
+63137157,Tourist Bandeau 13,brastrapless,Casual,270,678,yes
+65A7DC2F,Sugar Baby Bandeau 3,brastrapless,Casual,180,678,yes
+6C9350ED,M7 Mara Bandeau 4,brastrapless,Street,195,678,yes
+7467C356,Sugar Baby Bandeau 4,brastrapless,Going Out,195,678,yes
+75EEC1AD,Tourist Bandeau 16,brastrapless,Casual,220,678,yes
+796A6AE4,Sugar Baby Bandeau 5,brastrapless,Going Out,220,678,yes
+85220C70,Tourist Bandeau 18,brastrapless,Casual,180,678,yes
+8B593689,Sugar Baby Bandeau 6,brastrapless,Casual,220,678,yes
+8F421D62,Sugar Baby Bandeau 7,brastrapless,Casual,195,678,yes
+951F5B55,Sugar Baby Bandeau 8,brastrapless,Casual,195,678,yes
+9E0DBB89,Swim Bandeau 7,brastrapless,Casual,180,678,yes
+A3C32836,M7 Mara Bandeau 7,brastrapless,Street,270,678,yes
+A3E52474,Tourist Bandeau 19,brastrapless,Casual,180,678,yes
+A8D46469,Tourist Bandeau 20,brastrapless,Casual,270,678,yes
+AEAFA8E2,Tourist Bandeau 21,brastrapless,Casual,195,678,yes
+B5773DCE,Tourist Bandeau 23,brastrapless,Casual,195,678,yes
+BEA9F66F,Sugar Baby Bandeau 9,brastrapless,Going Out,270,678,yes
+D281DF4B,Sugar Baby Bandeau 10,brastrapless,Casual,195,678,yes
+D4A397DE,Sugar Baby Bandeau 11,brastrapless,Casual,180,678,yes
+D7C3BEEC,Sugar Baby Bandeau 12,brastrapless,Casual,220,678,yes
+D91BC74A,Tourist Bandeau 25,brastrapless,Casual,195,678,yes
+E328F144,Sugar Baby Bandeau 13,brastrapless,Casual,195,678,yes
+F7325DC7,Tourist Bandeau 29,brastrapless,Casual,180,678,yes
+FB13E391,Swim Bandeau 8,brastrapless,Swim,180,678,yes
+3D0D8327,Beach Bandeau 1,brastrapless,Swim,220,693,yes
+4EA7AF1A,Beach Bandeau 2,brastrapless,Swim,195,693,yes
+6DEFD4B4,Beach Bandeau 3,brastrapless,Swim,195,693,yes
+86B1336D,Beach Bandeau 4,brastrapless,Swim,220,693,yes
+989BA010,Bandeau 14,brastrapless,Swim,270,693,no: same as 05B68FEF Nasty Dimez' Bikini Top 1
+D14C7119,Nudist Bandeau,brastrapless,Casual,220,693,no: same as 6BFA5D83 Nudist Triangle Bra 3
+241A7660,Hipster Bandeau 1,brastrapless,Casual,77,746,yes
+2E7DD0B3,Bandeau 6,brastrapless,Story,68,746,yes
+3BB067B1,Hipster Bandeau 2,brastrapless,Casual,89,746,no: same as 241A7660 Hipster Bandeau 1
+42DA030B,Guardia Bandeau,brastrapless,Street,180,746,yes
+667B6D0B,Polilla Negra Bandeau,brastrapless,Work,180,746,yes
+706ECDEC,Hipster Bandeau 3,brastrapless,Casual,77,746,yes
+7923925F,Hipster Bandeau 4,brastrapless,Story,89,746,yes
+7D33C09D,Bandeau 11,brastrapless,Story,89,746,yes
+868650B9,Bandeau 12,brastrapless,Story,99,746,yes
+9052B916,Bandeau 13,brastrapless,Story,77,746,yes
+AC3A3D89,Hipster Bandeau 5,brastrapless,Casual,99,746,yes
+B94252AF,Bandeau 17,brastrapless,Story,89,746,yes
+C51B0861,Bandeau 18,brastrapless,Story,180,746,yes
+D15169E8,Hipster Bandeau 6,brastrapless,Casual,89,746,yes
+D5FA9BE3,Bar Bandeau,brastrapless,Work,89,746,yes
+F68D0676,Bandeau 21,brastrapless,Story,89,746,yes
+0374CB6A,Tourist Shirt 3,shirtcasual,Casual,625,201,yes
+06FB7082,Tourist Shirt 7,shirtcasual,Casual,625,201,yes
+08F7DB26,Casual Shirt 3,shirtcasual,Casual,625,201,yes
+10D0F633,Casual Shirt 5,shirtcasual,Casual,449,201,yes
+11DA0341,Tourist Shirt 16,shirtcasual,Casual,625,201,yes
+281D7F1D,Tourist Shirt 31,shirtcasual,Going Out,449,201,yes
+2F3203E8,Bohemian Shirt 1,shirtcasual,Casual,415,201,yes
+398AFB6C,Nightlife Shirt 4,shirtcasual,Casual,625,201,yes
+49B99494,Casual Shirt 13,shirtcasual,Casual,425,201,yes
+60FE8202,Andy's Shirt 1,shirtcasual,Story,415,201,yes
+72FF302D,Tourist Shirt 79,shirtcasual,Going Out,625,201,yes
+78B21606,Nightlife Shirt 6,shirtcasual,Casual,625,201,yes
+97D5F9DA,Tourist Shirt 92,shirtcasual,Casual,525,201,yes
+9A694AE1,Tourist Shirt 94,shirtcasual,Casual,525,201,no: same as C81536DC Tourist Shirt 119
+A4F3AD1B,Bar Shirt 6,shirtcasual,Work,149,201,yes
+A9B93ACD,Casual Shirt 31,shirtcasual,Casual,625,201,yes
+B72EFB6D,Tourist Shirt 111,shirtcasual,Casual,149,201,yes
+C81536DC,Tourist Shirt 119,shirtcasual,Casual,525,201,yes
+CC89141B,Tourist Shirt 124,shirtcasual,Casual,425,201,yes
+CC8F05F5,Andy's Shirt 2,shirtcasual,Story,415,201,yes
+DCCC1C24,Tourist Shirt 139,shirtcasual,Casual,525,201,yes
+DEC5EC9E,Tourist Shirt 140,shirtcasual,Going Out,525,201,yes
+E08773F8,Bar Shirt 8,shirtcasual,Work,149,201,yes
+E23658E7,Nightlife Shirt 11,shirtcasual,Casual,625,201,yes
+EE64CBBA,Tourist Shirt 153,shirtcasual,Casual,430,201,yes
+F9B9D5FF,Shirt 128,shirtcasual,Casual,429,201,yes
+FCF2881E,Tourist Shirt 162,shirtcasual,Casual,625,201,yes
+FD33F8DB,Bar Shirt 9,shirtcasual,Work,149,201,yes
+0A519393,Lucia's Crop Shirt 1,shirtcrop,Story,25,414,yes
+0FEAE54C,Lucia's Crop Shirt 3,shirtcrop,Story,29,414,yes
+47556C40,Lucia's Crop Shirt 10,shirtcrop,Story,25,414,no: same as 0A519393 Lucia's Crop Shirt 1
+65AB7EA9,Lucia's Crop Shirt 13,shirtcrop,Story,21,414,yes
+9FC6CC5E,Lucia's Crop Shirt 18,shirtcrop,Story,25,414,no: same as 0FEAE54C Lucia's Crop Shirt 3
+C51C9133,Lucia's Crop Shirt 21,shirtcrop,Story,21,414,yes
+CD0F7370,Lucia's Crop Shirt 22,shirtcrop,Casual,259,414,no: same as 38D0BCE8 Lucia's Crop Shirt 8
+D3DAE800,Lucia's Crop Shirt 24,shirtcrop,Story,21,414,yes
+D860CA5D,Lucia's Crop Shirt 25,shirtcrop,Story,21,414,no: same as 0FEAE54C Lucia's Crop Shirt 3
+06AF5A7E,Office Crop Shirt 1,shirtcrop,Going Out,259,581,yes
+14241F8B,Crop Shirt 1,shirtcrop,Story,33,581,yes
+2DB5A03B,Boutique Crop Shirt 1,shirtcrop,Work,20,581,yes
+567FA445,Crop Shirt 6,shirtcrop,Story,32,581,yes
+6B69C2C1,Crop Shirt 8,shirtcrop,Story,33,581,yes
+70BDD8C1,Crop Shirt 9,shirtcrop,Story,33,581,yes
+7ACE5C39,Office Crop Shirt 2,shirtcrop,Going Out,259,581,yes
+82B97CB8,Crop Shirt 11,shirtcrop,Story,30,581,yes
+863A83BE,Crop Shirt 12,shirtcrop,Story,30,581,yes
+94C4B12E,Crop Shirt 13,shirtcrop,Story,32,581,yes
+9CD4B1EC,Rita's Crop Shirt,shirtcrop,Story,32,581,yes
+A1CE98BB,Office Crop Shirt 3,shirtcrop,Going Out,259,581,yes
+A9F7BC94,Cecilia's Crop Shirt,shirtcrop,Work,20,581,yes
+B844DBDA,Office Crop Shirt 4,shirtcrop,Casual,259,581,no: same as 6B69C2C1 Crop Shirt 8
+BE3EDFCA,Tourist Crop Shirt 11,shirtcrop,Story,259,581,yes
+E4EA4337,Office Crop Shirt 5,shirtcrop,Casual,259,581,yes
+FCCAAB35,Office Crop Shirt 6,shirtcrop,Going Out,259,581,yes
+2AB6298F,Bohemian Crop Shirt 1,shirtcrop,Casual,299,694,no: same as 4BD25DD7 Bohemian Crop Shirt 2
+355D354C,Hipster Crop Shirt 1,shirtcrop,Casual,299,694,yes
+4BD25DD7,Bohemian Crop Shirt 2,shirtcrop,Casual,259,694,yes
+4E180164,Bohemian Crop Shirt 3,shirtcrop,Casual,259,694,yes
+4F882151,Bohemian Crop Shirt 4,shirtcrop,Casual,259,694,yes
+570323E3,Crop Shirt 7,shirtcrop,Casual,299,694,yes
+59A45970,Hipster Crop Shirt 2,shirtcrop,Casual,125,694,yes
+7276B9B9,Hip-Hop Crop Shirt 1,shirtcrop,Casual,259,694,yes
+7CC5723B,Bohemian Crop Shirt 5,shirtcrop,Story,259,694,yes
+7CF465BA,Crop Shirt 10,shirtcrop,Story,259,694,yes
+8BD77CE2,Hip-Hop Crop Shirt 2,shirtcrop,Story,259,694,yes
+95569EAD,Hipster Crop Shirt 3,shirtcrop,Casual,299,694,yes
+CA137F77,Crop Shirt 15,shirtcrop,Story,259,694,no: same as 7CF465BA Crop Shirt 10
+E8F0C5E0,Hip-Hop Crop Shirt 3,shirtcrop,Story,259,694,yes
+E9CA82ED,Bohemian Crop Shirt 6,shirtcrop,Casual,299,694,yes
+EA61B005,Crop Shirt 16,shirtcrop,Story,299,694,yes
+F0135E2E,Bohemian Crop Shirt 7,shirtcrop,Casual,259,694,yes
+FA11379C,Hip-Hop Crop Shirt 4,shirtcrop,Going Out,259,694,yes
+028F536D,Nicole's Crop Shirt 1,shirtcrop,Story,115,767,yes
+0F0C488F,Guardia Crop Shirt 1,shirtcrop,Work,25,767,yes
+17FCDFE0,Tourist Crop Shirt 1,shirtcrop,Casual,259,767,yes
+181D5455,Guardia Crop Shirt 2,shirtcrop,Work,30,767,yes
+1AF5CB30,Crop Shirt 2,shirtcrop,Casual,115,767,yes
+1E946C92,Crop Shirt 3,shirtcrop,Casual,50,767,yes
+257E3653,Tourist Crop Shirt 2,shirtcrop,Casual,259,767,no: same as BBAA6C0A Tourist Crop Shirt 10
+2B5A1CD9,Crop Shirt 4,shirtcrop,Casual,33,767,yes
+2F74802A,Tourist Crop Shirt 3,shirtcrop,Casual,259,767,yes
+3580D9D6,Tourist Crop Shirt 4,shirtcrop,Casual,259,767,yes
+39375831,Tourist Crop Shirt 5,shirtcrop,Casual,259,767,yes
+3B90575B,Nicole's Crop Shirt 2,shirtcrop,Story,115,767,yes
+3C435B53,Crop Shirt 5,shirtcrop,Story,33,767,yes
+52273F05,Heather's Crop Shirt 1,shirtcrop,Story,115,767,yes
+557426D5,Guardia Crop Shirt 3,shirtcrop,Story,50,767,yes
+5D731F75,Tourist Crop Shirt 6,shirtcrop,Casual,259,767,yes
+5E18831B,Tourist Crop Shirt 7,shirtcrop,Casual,33,767,yes
+5E2268BE,Tourist Crop Shirt 8,shirtcrop,Casual,259,767,yes
+6C2F1C4E,Yvonne's Crop Shirt,shirtcrop,Story,115,767,yes
+72665529,Toll Booth Crop Shirt 1,shirtcrop,Work,32,767,yes
+77D843F8,Guardia Crop Shirt 4,shirtcrop,Story,115,767,yes
+85171C3F,Toll Booth Crop Shirt 2,shirtcrop,Work,29,767,yes
+86511F8D,Tourist Crop Shirt 9,shirtcrop,Casual,259,767,yes
+93641221,Heather's Crop Shirt 2,shirtcrop,Story,115,767,no: same as 52273F05 Heather's Crop Shirt 1
+94CA8C78,Heather's Crop Shirt 3,shirtcrop,Story,33,767,yes
+B919B7C0,Boutique Crop Shirt 2,shirtcrop,Work,21,767,yes
+BBAA6C0A,Tourist Crop Shirt 10,shirtcrop,Casual,259,767,yes
+C5A4971F,Country Club Crop Shirt,shirtcrop,Casual,259,767,yes
+C6187D24,Crop Shirt 14,shirtcrop,Story,115,767,yes
+CBFEEC93,Tourist Crop Shirt 12,shirtcrop,Casual,259,767,yes
+D6A159D4,Nicole's Crop Shirt 3,shirtcrop,Story,115,767,no: same as 028F536D Nicole's Crop Shirt 1
+DCB47BD3,Tourist Crop Shirt 13,shirtcrop,Casual,259,767,yes
+DD7731B7,Toll Booth Crop Shirt 3,shirtcrop,Work,33,767,yes
+EE574DB6,Crop Shirt 17,shirtcrop,Story,115,767,yes
+EF43CD5D,Tourist Crop Shirt 14,shirtcrop,Casual,259,767,yes
+F25256C5,Crop Shirt 18,shirtcrop,Story,50,767,yes
+F2F286DB,Tourist Crop Shirt 15,shirtcrop,Casual,259,767,yes
+F3E2739A,Tourist Crop Shirt 16,shirtcrop,Casual,259,767,yes
+0B9482A1,Lucia's Crop Shirt 2,shirtcrop,Casual,259,895,yes
+10719CA1,Lucia's Crop Shirt 4,shirtcrop,Casual,259,895,yes
+16430753,Lucia's Crop Shirt 5,shirtcrop,Going Out,259,895,yes
+265441E1,Lucia's Crop Shirt 6,shirtcrop,Going Out,259,895,yes
+26AE8BA9,Lucia's Crop Shirt 7,shirtcrop,Going Out,259,895,yes
+38D0BCE8,Lucia's Crop Shirt 8,shirtcrop,Casual,259,895,yes
+458D85D1,Lucia's Crop Shirt 9,shirtcrop,Story,259,895,yes
+53125A68,Lucia's Crop Shirt 11,shirtcrop,Going Out,259,895,yes
+5E66E5FE,Lucia's Crop Shirt 12,shirtcrop,Work,19,895,yes
+787309F4,Lucia's Crop Shirt 14,shirtcrop,Going Out,259,895,yes
+865463E2,Lucia's Crop Shirt 15,shirtcrop,Going Out,259,895,yes
+95862566,Lucia's Crop Shirt 16,shirtcrop,Going Out,29,895,yes
+99FA7D43,Lucia's Crop Shirt 17,shirtcrop,Going Out,259,895,yes
+A55BA0ED,Lucia's Crop Shirt 19,shirtcrop,Going Out,259,895,yes
+BA3CD51D,Lucia's Crop Shirt 20,shirtcrop,Casual,29,895,yes
+CE63CFCD,Lucia's Crop Shirt 23,shirtcrop,Going Out,259,895,yes
+E5A2E452,Lucia's Crop Shirt 26,shirtcrop,Story,29,895,yes
+E74CFEAA,Lucia's Crop Shirt 27,shirtcrop,Going Out,259,895,yes
+EB9E1786,Lucia's Crop Shirt 28,shirtcrop,Going Out,30,895,yes
+F3014822,Lucia's Crop Shirt 29,shirtcrop,Going Out,259,895,yes
+F89BE237,Lucia's Crop Shirt 30,shirtcrop,Casual,259,895,yes
+202D3967,Nightlife Tank Top 1,tanktopcasual,Casual,279,206,yes
+364BE094,Final Chapter Tank Top 2,tanktopcasual,Street,165,206,yes
+552399BF,Tank Top 67,tanktopcasual,Story,165,206,yes
+6BBAA937,Final Chapter Tank Top 4,tanktopcasual,Street,279,206,yes
+71841684,Tank Top 79,tanktopcasual,Story,279,206,yes
+854E4BD2,Nightlife Tank Top 3,tanktopcasual,Casual,279,206,yes
+86341FF5,Nightlife Tank Top 4,tanktopcasual,Story,165,206,no: same as 93993137 Nightlife Tank Top 5
+8F5C9094,Final Chapter Tank Top 5,tanktopcasual,Street,279,206,yes
+93993137,Nightlife Tank Top 5,tanktopcasual,Story,279,206,yes
+9CA69747,Nightlife Tank Top 6,tanktopcasual,Casual,165,206,yes
+A1D5B6B9,Nightlife Tank Top 7,tanktopcasual,Casual,279,206,yes
+B0C315EB,Nightlife Tank Top 8,tanktopcasual,Casual,165,206,yes
+B2FEA521,Nightlife Tank Top 9,tanktopcasual,Casual,165,206,yes
+B59D0436,Tank Top 115,tanktopcasual,Story,279,206,yes
+E74F7C88,Final Chapter Tank Top 9,tanktopcasual,Street,165,206,yes
+EBFEE477,DJ Tank Top,tanktopcasual,Work,39,206,yes
+07D3B05F,Tourist Tank Top 4,tanktopcasual,Casual,165,222,yes
+0A062A46,Camila's Tank Top 1,tanktopcasual,Story,165,222,yes
+16905691,Tank Top 20,tanktopcasual,Story,120,222,yes
+4CB048C7,Vicki's Tank Top 2,tanktopcasual,Story,165,222,yes
+78A3999E,Camila's Tank Top 4,tanktopcasual,Story,70,222,yes
+7C7EAA50,Tourist Tank Top 30,tanktopcasual,Street,120,222,yes
+973F40D3,Tourist Tank Top 39,tanktopcasual,Story,120,222,no: same as 78A3999E Camila's Tank Top 4
+AC5F1926,Tourist Tank Top 43,tanktopcasual,Story,165,222,yes
+BD20D053,Tourist Tank Top 51,tanktopcasual,Casual,165,222,yes
+F2290DC3,Tank Top 154,tanktopcasual,Story,70,222,yes
+F8378114,Tourist Tank Top 57,tanktopcasual,Story,120,222,yes
+17D72D41,Tourist Cropped Tank 7,tanktopcropped,Casual,289,21,yes
+29A9ABF9,Nightlife Cropped Tank 6,tanktopcropped,Casual,289,21,yes
+3EDBA4C4,Tourist Cropped Tank 13,tanktopcropped,Story,229,21,yes
+41C02374,Nightlife Cropped Tank 9,tanktopcropped,Casual,229,21,yes
+467E43E8,Nightlife Cropped Tank 11,tanktopcropped,Casual,289,21,yes
+5F751305,Nightlife Cropped Tank 14,tanktopcropped,Casual,289,21,yes
+72C40529,Nightlife Cropped Tank 18,tanktopcropped,Casual,289,21,yes
+9ECCBFAE,Tourist Cropped Tank 30,tanktopcropped,Casual,229,21,yes
+B08F3002,Nightlife Cropped Tank 24,tanktopcropped,Casual,229,21,yes
+B270737B,Tourist Cropped Tank 35,tanktopcropped,Casual,289,21,yes
+C06CE603,Cropped Tank 45,tanktopcropped,Casual,29,21,yes
+CA5DAF8F,Tourist Cropped Tank 44,tanktopcropped,Casual,229,21,yes
+D114038D,Nightlife Cropped Tank 33,tanktopcropped,Casual,229,21,yes
+DB01504F,Nightlife Cropped Tank 34,tanktopcropped,Casual,229,21,yes
+E14E240B,Nightlife Cropped Tank 35,tanktopcropped,Casual,229,21,yes
+EC0AF5ED,Nightlife Cropped Tank 36,tanktopcropped,Casual,289,21,yes
+F4CCE366,Darianna's Cropped Tank,tanktopcropped,Story,29,21,yes
+040CF6C4,Promo Cropped Tank 1,tanktopcropped,Going Out,229,28,yes
+13C75ABE,Tourist Cropped Tank 5,tanktopcropped,Swim,229,28,yes
+26964142,Tourist Cropped Tank 9,tanktopcropped,Swim,229,28,yes
+378631FD,Tourist Cropped Tank 11,tanktopcropped,Casual,229,28,yes
+493C0735,Tourist Cropped Tank 14,tanktopcropped,Swim,229,28,yes
+57336264,Sugar Baby Cropped Tank 3,tanktopcropped,Going Out,229,28,yes
+5B4FBA12,Promo Cropped Tank 2,tanktopcropped,Casual,229,28,yes
+5C8FA221,Nightlife Cropped Tank 13,tanktopcropped,Casual,229,28,yes
+5D51A56E,Tourist Cropped Tank 17,tanktopcropped,Casual,229,28,yes
+6673877F,Tourist Cropped Tank 18,tanktopcropped,Swim,229,28,yes
+75FCD243,Sugar Baby Cropped Tank 4,tanktopcropped,Story,229,28,yes
+7BEBF2C8,Nightlife Cropped Tank 21,tanktopcropped,Casual,229,28,yes
+7C364D03,Tourist Cropped Tank 19,tanktopcropped,Swim,289,28,yes
+7DC16210,Tourist Cropped Tank 20,tanktopcropped,Swim,229,28,yes
+7FB8D408,Tourist Cropped Tank 21,tanktopcropped,Story,289,28,yes
+84598C00,Promo Cropped Tank 3,tanktopcropped,Casual,229,28,yes
+9473CF98,Tourist Cropped Tank 27,tanktopcropped,Casual,229,28,yes
+980BD05F,Tourist Cropped Tank 29,tanktopcropped,Casual,229,28,yes
+983A462A,Sugar Baby Cropped Tank 5,tanktopcropped,Going Out,229,28,yes
+A1D72AFE,Promo Cropped Tank 5,tanktopcropped,Going Out,229,28,yes
+ABF43D8C,Cropped Tank 38,tanktopcropped,Story,145,28,yes
+AE31BF81,Cropped Tank 40,tanktopcropped,Going Out,229,28,yes
+AF6B964F,Nasty Dimez' Cropped Tank 3,tanktopcropped,Story,145,28,yes
+B3E34AE4,Cropped Tank 43,tanktopcropped,Going Out,229,28,yes
+B6D1D6A4,Tourist Cropped Tank 37,tanktopcropped,Casual,229,28,yes
+BEF55BE6,Sugar Baby Cropped Tank 7,tanktopcropped,Going Out,229,28,yes
+C46A1891,Tourist Cropped Tank 42,tanktopcropped,Swim,289,28,yes
+C658F270,Tourist Cropped Tank 43,tanktopcropped,Story,145,28,yes
+D7FD97FB,Tourist Cropped Tank 47,tanktopcropped,Casual,145,28,yes
+E3AD8077,Sugar Baby Cropped Tank 8,tanktopcropped,Going Out,229,28,yes
+E3FB945F,Promo Cropped Tank 6,tanktopcropped,Casual,229,28,yes
+E43D1026,Sugar Baby Cropped Tank 9,tanktopcropped,Going Out,229,28,yes
+EA7977F8,Tourist Cropped Tank 51,tanktopcropped,Casual,229,28,no: same as 378631FD Tourist Cropped Tank 11
+EF32A540,Promo Cropped Tank 7,tanktopcropped,Story,145,28,yes
+F3EC4BEA,Tourist Cropped Tank 53,tanktopcropped,Swim,229,28,yes
+F7FCB5ED,Promo Cropped Tank 9,tanktopcropped,Going Out,229,28,yes
+FDD15121,Tourist Cropped Tank 56,tanktopcropped,Casual,145,28,yes
+0208A78E,Streetwear Cropped Tank 1,tanktopcropped,Casual,29,59,yes
+052316D1,Gym Cropped Tank 1,tanktopcropped,Casual,29,59,yes
+086E0DB2,Casual Cropped Tank 1,tanktopcropped,Casual,30,59,yes
+0B8F3BC8,Tourist Cropped Tank 4,tanktopcropped,Casual,16,59,yes
+0C0561D1,Streetwear Cropped Tank 2,tanktopcropped,Casual,29,59,yes
+0EA86200,Hip-Hop Cropped Tank 2,tanktopcropped,Casual,29,59,yes
+0EE515A1,Hip-Hop Cropped Tank 3,tanktopcropped,Casual,15,59,yes
+113BBC59,Casual Cropped Tank 3,tanktopcropped,Casual,30,59,yes
+1AD4CA66,Driver Cropped Tank,tanktopcropped,Casual,17,59,yes
+21718C72,Cropped Tank 5,tanktopcropped,Casual,16,59,yes
+28F4A9F5,Hip-Hop Cropped Tank 6,tanktopcropped,Casual,29,59,yes
+31018984,Motocross Cropped Tank 2,tanktopcropped,Casual,16,59,yes
+32F3B1F4,Hip-Hop Cropped Tank 7,tanktopcropped,Casual,29,59,yes
+36679178,Casual Cropped Tank 5,tanktopcropped,Casual,30,59,yes
+3975A1AF,Hiking Cropped Tank 1,tanktopcropped,Casual,30,59,yes
+3CECE43C,Sports Fan Cropped Tank 1,tanktopcropped,Casual,30,59,yes
+414A1FD8,Casual Cropped Tank 6,tanktopcropped,Casual,15,59,yes
+46FBB578,Parlour Cropped Tank 3,tanktopcropped,Casual,30,59,yes
+484FE720,Casual Cropped Tank 7,tanktopcropped,Casual,30,59,yes
+5153DD4E,Motocross Cropped Tank 3,tanktopcropped,Casual,29,59,yes
+5157492C,Casual Cropped Tank 9,tanktopcropped,Casual,29,59,yes
+59DD5863,Sports Fan Cropped Tank 2,tanktopcropped,Casual,26,59,yes
+5E529126,Casual Cropped Tank 10,tanktopcropped,Casual,16,59,yes
+63AD613B,Hip-Hop Cropped Tank 10,tanktopcropped,Casual,16,59,yes
+63BAB6D8,Hip-Hop Cropped Tank 11,tanktopcropped,Casual,15,59,yes
+6642D828,Hiking Cropped Tank 2,tanktopcropped,Casual,30,59,yes
+66D058EA,Hip-Hop Cropped Tank 12,tanktopcropped,Casual,26,59,yes
+67702837,Gym Cropped Tank 3,tanktopcropped,Casual,16,59,no: same as 907E9C17 Gym Cropped Tank 4
+6C22FCEE,Casual Cropped Tank 11,tanktopcropped,Casual,17,59,yes
+70DF527D,Casual Cropped Tank 14,tanktopcropped,Casual,16,59,yes
+8FB59C28,Casual Cropped Tank 15,tanktopcropped,Casual,30,59,yes
+907E9C17,Gym Cropped Tank 4,tanktopcropped,Casual,30,59,yes
+963139B9,Tourist Cropped Tank 28,tanktopcropped,Casual,30,59,yes
+980E4CAF,Sports Fan Cropped Tank 3,tanktopcropped,Casual,29,59,yes
+9AA97892,Gym Cropped Tank 5,tanktopcropped,Casual,30,59,yes
+A8D410D0,Tourist Cropped Tank 33,tanktopcropped,Casual,30,59,yes
+A92F3D9E,Hiking Cropped Tank 3,tanktopcropped,Casual,30,59,yes
+AB827DD8,Cropped Tank 37,tanktopcropped,Casual,30,59,yes
+C0908B07,Gym Cropped Tank 6,tanktopcropped,Casual,30,59,yes
+C3D3B66A,Hip-Hop Cropped Tank 17,tanktopcropped,Casual,17,59,yes
+DDDB82C5,Hiking Cropped Tank 4,tanktopcropped,Casual,26,59,yes
+E8A0B7DC,Cropped Tank 54,tanktopcropped,Casual,29,59,yes
+F6DC59E8,Hip-Hop Cropped Tank 19,tanktopcropped,Casual,30,59,yes
+FF2C3499,Hip-Hop Cropped Tank 20,tanktopcropped,Casual,30,59,yes
+155208AB,Nudist Cropped Tank 3,tanktopcropped,Casual,145,69,yes
+19FBA636,Nudist Cropped Tank 4,tanktopcropped,Casual,145,69,yes
+27170820,Tennis Cropped Tank 1,tanktopcropped,Casual,145,69,yes
+2E0A8B9B,Nudist Cropped Tank 5,tanktopcropped,Casual,145,69,yes
+2F978137,Nudist Cropped Tank 6,tanktopcropped,Casual,145,69,no: same as BE652BF7 Nudist Cropped Tank 9
+423533F0,Streetwear Cropped Tank 4,tanktopcropped,Casual,17,69,yes
+42E56E5D,Parlour Cropped Tank 2,tanktopcropped,Work,17,69,yes
+56B05AE4,Tennis Cropped Tank 2,tanktopcropped,Sport,145,69,yes
+844CE2BF,Raina's Cropped Tank,tanktopcropped,Story,145,69,"no: same as an item of the game, or draws nothing by itself"
+96518C6E,Tennis Cropped Tank 3,tanktopcropped,Casual,145,69,yes
+BE652BF7,Nudist Cropped Tank 9,tanktopcropped,Casual,145,69,yes
+D2365247,Cropped Tank 46,tanktopcropped,Casual,145,69,yes
+F918B45E,Casual Cropped Tank 20,tanktopcropped,Story,145,69,yes
+1D9C5163,Hipster Cropped Tank 1,tanktopcropped,Casual,32,73,yes
+1E2B8635,Hipster Cropped Tank 2,tanktopcropped,Story,33,73,yes
+495BBC76,Cropped Tank 12,tanktopcropped,Story,32,73,yes
+4C43DD0C,Hipster Cropped Tank 3,tanktopcropped,Casual,35,73,yes
+530F3BA0,Hipster Cropped Tank 4,tanktopcropped,Work,32,73,yes
+6C707F47,Cropped Tank 20,tanktopcropped,Story,32,73,yes
+829592EB,Cropped Tank 24,tanktopcropped,Story,35,73,yes
+927BBBDB,DJ Cropped Tank 2,tanktopcropped,Story,32,73,yes
+9EF76109,Hipster Cropped Tank 5,tanktopcropped,Story,33,73,no: same as 1E2B8635 Hipster Cropped Tank 2
+9EFCC055,Cropped Tank 35,tanktopcropped,Story,35,73,yes
+B3AA7DBB,Hipster Cropped Tank 6,tanktopcropped,Casual,33,73,yes
+B6D6E758,DJ Cropped Tank 4,tanktopcropped,Work,30,73,yes
+B6EE3D55,Cropped Tank 44,tanktopcropped,Story,35,73,yes
+B9F12E84,Hipster Cropped Tank 7,tanktopcropped,Casual,33,73,yes
+C29EF92C,Hipster Cropped Tank 8,tanktopcropped,Casual,35,73,yes
+CDB362C3,Hipster Cropped Tank 9,tanktopcropped,Casual,32,73,yes
+DD2FB5B3,Cropped Tank 50,tanktopcropped,Story,32,73,no: same as B6EE3D55 Cropped Tank 44
+0665B2BE,Country Club Cropped Tank 1,tanktopcropped,Casual,37,150,yes
+094F4D9C,Country Club Cropped Tank 2,tanktopcropped,Casual,289,150,yes
+2658A71F,Cropped Tank 6,tanktopcropped,Casual,36,150,yes
+31703D43,Country Club Cropped Tank 3,tanktopcropped,Casual,35,150,yes
+33E62199,Cropped Tank 8,tanktopcropped,Story,36,150,yes
+401DA0C5,Parlour Cropped Tank 1,tanktopcropped,Casual,32,150,yes
+5042C7D6,Cropped Tank 15,tanktopcropped,Casual,35,150,yes
+59A08C98,Country Club Cropped Tank 4,tanktopcropped,Casual,35,150,no: same as 31703D43 Country Club Cropped Tank 3
+6B419FB5,Bar Cropped Tank 3,tanktopcropped,Work,32,150,yes
+883A88A6,Country Club Cropped Tank 5,tanktopcropped,Casual,35,150,yes
+88690F55,Country Club Cropped Tank 6,tanktopcropped,Casual,289,150,yes
+8BDC21E2,Country Club Cropped Tank 7,tanktopcropped,Casual,289,150,yes
+91D2CE47,Country Club Cropped Tank 8,tanktopcropped,Casual,289,150,yes
+96AC8F09,Cropped Tank 29,tanktopcropped,Casual,37,150,yes
+A1181E8A,Bar Cropped Tank 4,tanktopcropped,Casual,32,150,yes
+A48C514A,DJ Cropped Tank 3,tanktopcropped,Work,32,150,yes
+B8F45F0D,Hip-Hop Cropped Tank 15,tanktopcropped,Casual,32,150,yes
+BBEA54A5,Hip-Hop Cropped Tank 16,tanktopcropped,Casual,32,150,yes
+D757F520,Cropped Tank 48,tanktopcropped,Casual,36,150,yes
+E3E74625,Parlour Cropped Tank 5,tanktopcropped,Casual,32,150,yes
+EEE565FB,Bar Cropped Tank 5,tanktopcropped,Work,32,150,yes
+F9FA2EBF,Cropped Tank 58,tanktopcropped,Casual,36,150,yes
+01B83DC3,Restaurant Cropped Tank,tanktopcropped,Work,10,170,yes
+156DAFBD,Tourist Cropped Tank 6,tanktopcropped,Casual,29,170,yes
+1F5BD604,Tourist Cropped Tank 8,tanktopcropped,Going Out,289,170,yes
+1F62C941,Nightlife Cropped Tank 4,tanktopcropped,Going Out,289,170,yes
+230C47A0,Hip-Hop Cropped Tank 5,tanktopcropped,Going Out,289,170,yes
+3BB3DFD7,Tourist Cropped Tank 12,tanktopcropped,Going Out,289,170,yes
+584092B5,Tourist Cropped Tank 15,tanktopcropped,Going Out,289,170,yes
+585345B3,Hip-Hop Cropped Tank 8,tanktopcropped,Casual,289,170,yes
+81E978AB,Tourist Cropped Tank 22,tanktopcropped,Going Out,289,170,yes
+8FAAC086,Tourist Cropped Tank 25,tanktopcropped,Going Out,289,170,yes
+A9EABD39,Swamp Cropped Tank,tanktopcropped,Story,29,170,yes
+B72FDF89,Hip-Hop Cropped Tank 14,tanktopcropped,Going Out,29,170,yes
+BD9A0320,Nightlife Cropped Tank 30,tanktopcropped,Casual,289,170,yes
+BEF16AF4,Tourist Cropped Tank 39,tanktopcropped,Casual,29,170,yes
+D95DD0EB,Tourist Cropped Tank 48,tanktopcropped,Casual,29,170,yes
+E909BBB5,Tourist Cropped Tank 50,tanktopcropped,Going Out,289,170,yes
+03C1A9F2,Motocross Cropped Tank 1,tanktopcropped,Casual,30,316,yes
+068A49E6,Hippie Cropped Tank,tanktopcropped,Casual,15,316,yes
+076C48A6,Street Cropped Tank 1,tanktopcropped,Casual,30,316,yes
+07A60364,Cropped Tank 1,tanktopcropped,Casual,29,316,yes
+07F8B85E,Country Cropped Tank 1,tanktopcropped,Casual,29,316,yes
+0AEC4BF5,Nudist Cropped Tank 1,tanktopcropped,Casual,289,316,yes
+0D1C2AAF,Country Cropped Tank 2,tanktopcropped,Casual,32,316,yes
+0D52F231,Nudist Cropped Tank 2,tanktopcropped,Casual,30,316,yes
+19D8A7C9,Cropped Tank 3,tanktopcropped,Story,30,316,yes
+2F2CED94,Casual Cropped Tank 4,tanktopcropped,Casual,30,316,yes
+34F0791F,Bar Cropped Tank 2,tanktopcropped,Work,13,316,yes
+3A06101A,Trailer Park Cropped Tank 1,tanktopcropped,Casual,14,316,yes
+3BB699AD,Gym Cropped Tank 2,tanktopcropped,Casual,30,316,yes
+3CF53794,Street Cropped Tank 3,tanktopcropped,Casual,14,316,yes
+3E8D9B11,Street Cropped Tank 4,tanktopcropped,Casual,13,316,yes
+414A8DAF,Street Cropped Tank 5,tanktopcropped,Casual,30,316,yes
+4924F00C,Street Cropped Tank 6,tanktopcropped,Casual,13,316,yes
+4C47BA7B,Country Cropped Tank 3,tanktopcropped,Casual,30,316,yes
+4CE3957E,Kolt Cropped Tank 1,tanktopcropped,Street,30,316,yes
+4E787FC8,Street Cropped Tank 7,tanktopcropped,Casual,15,316,yes
+5DC7BACA,Street Cropped Tank 8,tanktopcropped,Casual,30,316,yes
+5FF342F2,Cropped Tank 19,tanktopcropped,Story,29,316,yes
+6292F313,Street Cropped Tank 10,tanktopcropped,Casual,30,316,yes
+7B7EB1EB,Country Cropped Tank 5,tanktopcropped,Casual,30,316,yes
+8195E647,Trailer Park Cropped Tank 2,tanktopcropped,Casual,13,316,yes
+87AC80B6,Street Cropped Tank 13,tanktopcropped,Casual,14,316,yes
+8824CE5A,Nudist Cropped Tank 7,tanktopcropped,Casual,30,316,yes
+89222A30,Country Cropped Tank 7,tanktopcropped,Casual,30,316,yes
+91AE2667,Street Cropped Tank 15,tanktopcropped,Casual,13,316,yes
+93C220FC,Street Cropped Tank 16,tanktopcropped,Casual,15,316,yes
+94264102,Casual Cropped Tank 16,tanktopcropped,Casual,30,316,yes
+94C8EA39,Kolt Cropped Tank 2,tanktopcropped,Work,30,316,yes
+97A02356,Cropped Tank 32,tanktopcropped,Casual,30,316,yes
+9BF57B01,Casual Cropped Tank 17,tanktopcropped,Casual,30,316,yes
+9F066076,Cropped Tank 36,tanktopcropped,Story,30,316,yes
+AD6E342E,Nudist Cropped Tank 8,tanktopcropped,Casual,289,316,no: same as 0AEC4BF5 Nudist Cropped Tank 1
+AFCB323E,Street Cropped Tank 19,tanktopcropped,Casual,14,316,yes
+B47E315C,Country Cropped Tank 9,tanktopcropped,Casual,30,316,yes
+C13A6A07,Street Cropped Tank 20,tanktopcropped,Casual,30,316,yes
+C7219920,Street Cropped Tank 21,tanktopcropped,Casual,30,316,yes
+E3F43489,Tourist Cropped Tank 49,tanktopcropped,Story,30,316,yes
+E9E747E3,Cropped Tank 55,tanktopcropped,Casual,29,316,yes
+ED57623C,Gym Cropped Tank 7,tanktopcropped,Casual,289,316,yes
+EE1C4726,Street Cropped Tank 23,tanktopcropped,Casual,13,316,yes
+F99E8198,Cropped Tank 57,tanktopcropped,Casual,30,316,yes
+FB346A7D,Cropped Tank 59,tanktopcropped,Casual,30,316,yes
+FC15513C,Casual Cropped Tank 21,tanktopcropped,Casual,30,316,yes
+FDACFE63,Street Cropped Tank 24,tanktopcropped,Casual,29,316,yes
+00A89220,Tourist Cropped Tank 1,tanktopcropped,Going Out,289,319,yes
+07665C5E,Tourist Cropped Tank 3,tanktopcropped,Casual,289,319,yes
+2C986907,Tourist Cropped Tank 10,tanktopcropped,Going Out,289,319,yes
+682812C3,Nightlife Cropped Tank 16,tanktopcropped,Going Out,289,319,yes
+6CD878AE,Nightlife Cropped Tank 17,tanktopcropped,Casual,289,319,yes
+74A2B02F,Nightlife Cropped Tank 19,tanktopcropped,Going Out,289,319,yes
+8565F169,Promo Cropped Tank 4,tanktopcropped,Going Out,289,319,yes
+86E9E63C,Tourist Cropped Tank 23,tanktopcropped,Going Out,289,319,yes
+8F0BC132,Tourist Cropped Tank 24,tanktopcropped,Going Out,289,319,no: same as 86E9E63C Tourist Cropped Tank 23
+92FEC69F,Guardia Cropped Tank 3,tanktopcropped,Street,32,319,yes
+9304AE2A,Tourist Cropped Tank 26,tanktopcropped,Going Out,289,319,yes
+977364B1,Cropped Tank 31,tanktopcropped,Story,32,319,yes
+9B0833D1,Raver Cropped Tank 11,tanktopcropped,Casual,289,319,yes
+9F803D3E,Tourist Cropped Tank 31,tanktopcropped,Casual,289,319,yes
+A8BEFCE7,Tourist Cropped Tank 32,tanktopcropped,Going Out,289,319,yes
+AAEC7C33,Tourist Cropped Tank 34,tanktopcropped,Casual,289,319,yes
+B577493E,Tourist Cropped Tank 36,tanktopcropped,Casual,289,319,yes
+BAAC132D,Tourist Cropped Tank 38,tanktopcropped,Story,32,319,yes
+C0B6765C,Tourist Cropped Tank 40,tanktopcropped,Going Out,289,319,yes
+C3FC6D37,Tourist Cropped Tank 41,tanktopcropped,Casual,289,319,yes
+CE5E8A54,Tourist Cropped Tank 45,tanktopcropped,Casual,32,319,yes
+CF758970,Tourist Cropped Tank 46,tanktopcropped,Casual,32,319,yes
+ECAA5BDA,Tourist Cropped Tank 52,tanktopcropped,Casual,289,319,yes
+F26093A9,Promo Cropped Tank 8,tanktopcropped,Going Out,289,319,yes
+FBA74857,Tourist Cropped Tank 54,tanktopcropped,Casual,32,319,yes
+29335EF3,Streetwear Cropped Tank 3,tanktopcropped,Story,11,353,yes
+2DAA7720,Cropped Tank 7,tanktopcropped,Story,12,353,yes
+3CB705FE,Cropped Tank 9,tanktopcropped,Story,12,353,yes
+54D945B8,San4San Cropped Tank 1,tanktopcropped,Street,12,353,yes
+56CB3A26,DJ Cropped Tank 1,tanktopcropped,Work,12,353,yes
+8F3577C1,Streetwear Cropped Tank 5,tanktopcropped,Story,12,353,no: same as FB6F73A2 Streetwear Cropped Tank 9
+95DAAFA8,Cropped Tank 28,tanktopcropped,Story,12,353,yes
+9DDE2C83,Streetwear Cropped Tank 6,tanktopcropped,Casual,12,353,yes
+9E772A13,Cropped Tank 34,tanktopcropped,Story,11,353,yes
+ABAFC826,Streetwear Cropped Tank 7,tanktopcropped,Casual,10,353,yes
+BF9864B3,Streetwear Cropped Tank 8,tanktopcropped,Casual,12,353,yes
+C85F8189,San4San Cropped Tank 2,tanktopcropped,Work,12,353,yes
+DFB9A372,Cropped Tank 52,tanktopcropped,Story,12,353,yes
+FB6F73A2,Streetwear Cropped Tank 9,tanktopcropped,Story,11,353,yes
+038AC7D7,Iris' Cropped Tank 1,tanktopcropped,Casual,45,367,yes
+0750ABC3,Iris' Cropped Tank 2,tanktopcropped,Casual,45,367,yes
+0B61B429,Iris' Cropped Tank 3,tanktopcropped,Casual,45,367,no: same as 0750ABC3 Iris' Cropped Tank 2
+175F883C,Iris' Cropped Tank 4,tanktopcropped,Casual,41,367,yes
+260131F4,Iris' Cropped Tank 5,tanktopcropped,Casual,45,367,no: same as 0750ABC3 Iris' Cropped Tank 2
+2DB2C36F,Iris' Cropped Tank 6,tanktopcropped,Casual,45,367,yes
+38F08F13,Iris' Cropped Tank 7,tanktopcropped,Casual,45,367,no: same as 038AC7D7 Iris' Cropped Tank 1
+3B53CC8F,Iris' Cropped Tank 8,tanktopcropped,Casual,45,367,no: same as 175F883C Iris' Cropped Tank 4
+40179FD1,Iris' Cropped Tank 9,tanktopcropped,Casual,45,367,yes
+4618323B,Iris' Cropped Tank 10,tanktopcropped,Casual,39,367,yes
+4A8CFB0B,Iris' Cropped Tank 11,tanktopcropped,Casual,45,367,no: same as 0750ABC3 Iris' Cropped Tank 2
+4B22D5AB,Iris' Cropped Tank 12,tanktopcropped,Story,45,367,yes
+7359CCA4,Iris' Cropped Tank 13,tanktopcropped,Casual,45,367,no: same as 0750ABC3 Iris' Cropped Tank 2
+9F355AA1,Iris' Cropped Tank 14,tanktopcropped,Casual,45,367,no: same as 175F883C Iris' Cropped Tank 4
+AE2E7076,Iris' Cropped Tank 15,tanktopcropped,Casual,45,367,no: same as 175F883C Iris' Cropped Tank 4
+AF6D9E3F,Iris' Cropped Tank 16,tanktopcropped,Casual,45,367,yes
+C102D402,Iris' Cropped Tank 17,tanktopcropped,Story,45,367,yes
+C37C3173,Iris' Cropped Tank 18,tanktopcropped,Casual,39,367,no: same as 175F883C Iris' Cropped Tank 4
+C74F617B,Iris' Cropped Tank 19,tanktopcropped,Casual,45,367,yes
+CAE33190,Iris' Cropped Tank 20,tanktopcropped,Casual,45,367,no: same as 175F883C Iris' Cropped Tank 4
+CE676BAF,Iris' Cropped Tank 21,tanktopcropped,Casual,45,367,no: same as 175F883C Iris' Cropped Tank 4
+DF0F8FF8,Iris' Cropped Tank 22,tanktopcropped,Casual,41,367,no: same as 175F883C Iris' Cropped Tank 4
+E027132E,Iris' Cropped Tank 23,tanktopcropped,Casual,41,367,yes
+EDD0A236,Iris' Cropped Tank 24,tanktopcropped,Casual,45,367,no: same as 175F883C Iris' Cropped Tank 4
+F1AD807D,Iris' Cropped Tank 25,tanktopcropped,Casual,41,367,no: same as 0750ABC3 Iris' Cropped Tank 2
+F1B9B653,Iris' Cropped Tank 26,tanktopcropped,Casual,45,367,yes
+F5DE7050,Iris' Cropped Tank 27,tanktopcropped,Casual,45,367,no: same as 175F883C Iris' Cropped Tank 4
+FA798D1D,Iris' Cropped Tank 28,tanktopcropped,Casual,39,367,no: same as 175F883C Iris' Cropped Tank 4
+FB8D0017,Iris' Cropped Tank 29,tanktopcropped,Casual,45,367,no: same as 175F883C Iris' Cropped Tank 4
+0ADBC487,Nightlife Cropped Tank 2,tanktopcropped,Story,289,441,yes
+0E575B44,Casual Cropped Tank 2,tanktopcropped,Casual,289,441,yes
+1BE819C6,Cropped Tank 4,tanktopcropped,Story,289,441,yes
+2596579F,Cellerica Cropped Tank 1,tanktopcropped,Casual,289,441,yes
+2A5F389C,Nightlife Cropped Tank 7,tanktopcropped,Casual,289,441,yes
+36D4F21D,Nightlife Cropped Tank 8,tanktopcropped,Casual,289,441,yes
+432E79CE,Nightlife Cropped Tank 10,tanktopcropped,Casual,289,441,yes
+49EDBA6E,Cropped Tank 13,tanktopcropped,Story,289,441,yes
+5030D408,Casual Cropped Tank 8,tanktopcropped,Casual,319,441,yes
+56DD5DA4,Cropped Tank 17,tanktopcropped,Casual,319,441,yes
+636B20F3,Nightlife Cropped Tank 15,tanktopcropped,Casual,289,441,yes
+6E69C8A0,Casual Cropped Tank 12,tanktopcropped,Casual,319,441,yes
+70338645,Casual Cropped Tank 13,tanktopcropped,Casual,289,441,yes
+7BAA1A6F,Nightlife Cropped Tank 20,tanktopcropped,Casual,289,441,no: same as 432E79CE Nightlife Cropped Tank 10
+839645A6,Nightlife Cropped Tank 22,tanktopcropped,Casual,289,441,yes
+8DBCFABC,Cropped Tank 26,tanktopcropped,Story,319,441,yes
+97F434E0,Cellerica Cropped Tank 2,tanktopcropped,Story,289,441,yes
+A2D81375,Casual Cropped Tank 18,tanktopcropped,Casual,319,441,yes
+B1096129,Nightlife Cropped Tank 25,tanktopcropped,Casual,319,441,yes
+CF8EA2CA,Casual Cropped Tank 19,tanktopcropped,Casual,289,441,yes
+EB58BD40,Cerise's Cropped Tank,tanktopcropped,Story,289,441,yes
+0175DB14,Hip-Hop Cropped Tank 1,tanktopcropped,Casual,229,514,yes
+03D9FA82,Tourist Cropped Tank 2,tanktopcropped,Casual,26,514,yes
+11A99CBE,Cropped Tank 2,tanktopcropped,Story,26,514,yes
+161FE75E,Hip-Hop Cropped Tank 4,tanktopcropped,Casual,229,514,yes
+18D0C389,Nightlife Cropped Tank 3,tanktopcropped,Casual,229,514,yes
+280E3D22,Raver Cropped Tank 5,tanktopcropped,Going Out,229,514,yes
+2EE15546,Raver Cropped Tank 6,tanktopcropped,Going Out,229,514,yes
+4CBA74D3,Raver Cropped Tank 8,tanktopcropped,Story,229,514,yes
+5BB7E8F2,Tourist Cropped Tank 16,tanktopcropped,Casual,29,514,yes
+600A9968,Hip-Hop Cropped Tank 9,tanktopcropped,Casual,229,514,no: same as 0175DB14 Hip-Hop Cropped Tank 1
+9C93C738,Hip-Hop Cropped Tank 13,tanktopcropped,Casual,26,514,yes
+B111AFFE,Nightlife Cropped Tank 26,tanktopcropped,Casual,229,514,yes
+B1169850,Nightlife Cropped Tank 27,tanktopcropped,Casual,229,514,yes
+B2AC9251,Cropped Tank 42,tanktopcropped,Story,26,514,yes
+B4CCF215,Raver Cropped Tank 12,tanktopcropped,Casual,229,514,yes
+B72B656B,Raver Cropped Tank 13,tanktopcropped,Going Out,229,514,yes
+C769C390,Raver Cropped Tank 14,tanktopcropped,Going Out,229,514,yes
+C76B1CEA,Nightlife Cropped Tank 32,tanktopcropped,Going Out,229,514,yes
+CC58210D,Raver Cropped Tank 15,tanktopcropped,Going Out,229,514,yes
+DCAB6ADB,Parlour Cropped Tank 4,tanktopcropped,Work,10,514,yes
+DFF74287,Hip-Hop Cropped Tank 18,tanktopcropped,Casual,10,514,yes
+E2A1FE3F,Raver Cropped Tank 16,tanktopcropped,Going Out,229,514,yes
+E3B360C9,Raver Cropped Tank 17,tanktopcropped,Going Out,229,514,yes
+FDB7420D,Tourist Cropped Tank 55,tanktopcropped,Casual,229,514,yes
+3E9F341B,Cropped Tank 10,tanktopcropped,Story,16,623,yes
+548A5FF1,Cropped Tank 16,tanktopcropped,Story,16,623,no: same as 3E9F341B Cropped Tank 10
+5D13C7E4,Cropped Tank 18,tanktopcropped,Story,16,623,yes
+972B5B7D,Cropped Tank 30,tanktopcropped,Story,16,623,yes
+9E46F36D,Cropped Tank 33,tanktopcropped,Story,17,623,no: same as 3E9F341B Cropped Tank 10
+DC1F5B44,Cropped Tank 49,tanktopcropped,Story,16,623,no: same as 5D13C7E4 Cropped Tank 18
+DDEACA1C,Cropped Tank 51,tanktopcropped,Story,17,623,yes
+01959136,Nightlife Cropped Tank 1,tanktopcropped,Casual,319,703,yes
+153B5956,Polilla Negra Cropped Tank,tanktopcropped,Street,37,703,yes
+23560A0C,Nightlife Cropped Tank 5,tanktopcropped,Casual,289,703,yes
+4C06A1A3,Cropped Tank 14,tanktopcropped,Story,37,703,yes
+594EF6F6,Nightlife Cropped Tank 12,tanktopcropped,Story,37,703,yes
+AC8EF109,Cropped Tank 39,tanktopcropped,Story,37,703,yes
+AF9229E2,Nightlife Cropped Tank 23,tanktopcropped,Casual,289,703,yes
+B7462A79,Nightlife Cropped Tank 28,tanktopcropped,Casual,289,703,yes
+BAB3A495,Nightlife Cropped Tank 29,tanktopcropped,Story,39,703,yes
+BF1ED78F,Nightlife Cropped Tank 31,tanktopcropped,Story,37,703,no: same as AC8EF109 Cropped Tank 39
+F4D1C215,Nightlife Cropped Tank 37,tanktopcropped,Casual,289,703,yes
+F5DA31DA,Cropped Tank 56,tanktopcropped,Story,39,703,yes
+FFE6449B,Cropped Tank 60,tanktopcropped,Story,37,703,yes
+0C02D6AB,Raver Cropped Tank 1,tanktopcropped,Going Out,229,799,yes
+1330F1D9,Raver Cropped Tank 2,tanktopcropped,Going Out,229,799,yes
+1A11CE0A,Raver Cropped Tank 3,tanktopcropped,Going Out,229,799,yes
+1A407326,Raver Cropped Tank 4,tanktopcropped,Casual,229,799,yes
+1C6ACA0D,Sugar Baby Cropped Tank 1,tanktopcropped,Casual,229,799,yes
+2239527C,Beach Cropped Tank 1,tanktopcropped,Casual,229,799,yes
+2780EA69,Sugar Baby Cropped Tank 2,tanktopcropped,Casual,229,799,yes
+396B6FE2,Raver Cropped Tank 7,tanktopcropped,Going Out,229,799,yes
+45399830,Cropped Tank 11,tanktopcropped,Casual,145,799,yes
+5B32C528,Beach Cropped Tank 2,tanktopcropped,Casual,145,799,yes
+6E30596F,Raver Cropped Tank 9,tanktopcropped,Casual,229,799,yes
+72C582DC,Beach Cropped Tank 3,tanktopcropped,Casual,229,799,yes
+74008235,Cropped Tank 22,tanktopcropped,Casual,145,799,yes
+8069FDE2,Nasty Dimez' Cropped Tank 1,tanktopcropped,Story,145,799,yes
+85593AEA,Raver Cropped Tank 10,tanktopcropped,Casual,229,799,yes
+958DC54F,Cropped Tank 27,tanktopcropped,Casual,145,799,no: same as 74008235 Cropped Tank 22
+AB94E60D,Sugar Baby Cropped Tank 6,tanktopcropped,Casual,145,799,yes
+AE6ABD88,Beach Cropped Tank 4,tanktopcropped,Casual,145,799,yes
+B2AF8879,Beach Cropped Tank 5,tanktopcropped,Casual,229,799,no: same as 2239527C Beach Cropped Tank 1
+C6770D4E,Beach Cropped Tank 6,tanktopcropped,Casual,145,799,yes
+E2515ED5,Cropped Tank 53,tanktopcropped,Casual,145,799,no: same as 74008235 Cropped Tank 22
+FDC341EA,Raver Cropped Tank 18,tanktopcropped,Going Out,229,799,yes
+176A9288,Isabella's Crop Top,tshirtcrop,Story,57,81,yes
+372D1017,Crop Top 10,tshirtcrop,Story,57,81,yes
+4217A26A,Beach Crop Top 1,tshirtcrop,Casual,57,81,yes
+4D2B5696,Crop Top 15,tshirtcrop,Story,59,81,yes
+58C51670,Fishing Crop Top 1,tshirtcrop,Casual,57,81,no: same as E9BB5104 Fishing Crop Top 3
+6D23434C,Beach Crop Top 2,tshirtcrop,Casual,70,81,yes
+7A3EC0DA,Belinda's Crop Top,tshirtcrop,Story,70,81,yes
+9073ED44,Crop Top 30,tshirtcrop,Story,57,81,yes
+9C187B7C,Fishing Crop Top 2,tshirtcrop,Casual,55,81,yes
+D8E200D3,Jacki's Crop Top,tshirtcrop,Story,55,81,yes
+E9BB5104,Fishing Crop Top 3,tshirtcrop,Casual,55,81,yes
+08B1D69F,Cellerica Crop Top 1,tshirtcrop,Casual,310,105,yes
+48A156E8,Crop Top 12,tshirtcrop,Story,310,105,yes
+5134426C,San4San Crop Top 2,tshirtcrop,Work,70,105,yes
+51BE0DD0,Crop Top 19,tshirtcrop,Story,295,105,yes
+59D128ED,Cellerica Crop Top 4,tshirtcrop,Story,295,105,yes
+912F358F,Cellerica Crop Top 6,tshirtcrop,Story,310,105,no: same as 59D128ED Cellerica Crop Top 4
+A0DB5D85,Crop Top 36,tshirtcrop,Story,160,105,yes
+A2C3C086,Cellerica Crop Top 7,tshirtcrop,Casual,75,105,yes
+B6A20750,Crop Top 40,tshirtcrop,Story,180,105,"no: same as an item of the game, or draws nothing by itself"
+C1ECA660,Crop Top 41,tshirtcrop,Story,160,105,yes
+C2AC71BF,San4San Crop Top 3,tshirtcrop,Story,160,105,yes
+F94DEE35,Gang Crop Top,tshirtcrop,Street,310,105,yes
+033EC86B,Crop Top 1,tshirtcrop,Casual,34,138,yes
+16823A67,Casual Crop Top 2,tshirtcrop,Casual,180,138,yes
+2877C788,Crop Top 9,tshirtcrop,Story,35,138,yes
+4D6D6BFE,Casual Crop Top 13,tshirtcrop,Casual,160,138,yes
+55776AFD,Crop Top 21,tshirtcrop,Casual,38,138,yes
+5CD937C4,Crop Top 24,tshirtcrop,Casual,34,138,yes
+5EF35118,Casual Crop Top 18,tshirtcrop,Casual,180,138,no: same as 16823A67 Casual Crop Top 2
+7894E498,Crop Top 27,tshirtcrop,Casual,35,138,yes
+7C40B49E,Parlour Crop Top 4,tshirtcrop,Work,34,138,yes
+7D176A96,Tourist Crop Top 7,tshirtcrop,Casual,35,138,yes
+83A80ABC,Guardia Crop Top,tshirtcrop,Street,38,138,yes
+94487BD0,Crop Top 33,tshirtcrop,Casual,34,138,yes
+A406D6E8,Crop Top 37,tshirtcrop,Casual,38,138,yes
+B2666838,Crop Top 39,tshirtcrop,Casual,38,138,yes
+C0B1A344,Tourist Crop Top 16,tshirtcrop,Casual,160,138,yes
+D0FFD22B,Crop Top 44,tshirtcrop,Casual,38,138,yes
+E904E0E7,Crop Top 47,tshirtcrop,Casual,36,138,yes
+EA695B9C,Tourist Crop Top 18,tshirtcrop,Casual,160,138,yes
+EC9D37E6,Parlour Crop Top 9,tshirtcrop,Work,32,138,yes
+F38B0347,Crop Top 49,tshirtcrop,Casual,38,138,yes
+FAAB8434,Crop Top 50,tshirtcrop,Casual,34,138,yes
+FBFD68FA,Tourist Crop Top 19,tshirtcrop,Casual,38,138,yes
+054BA6C8,Crop Top 2,tshirtcrop,Casual,57,272,yes
+05A2EB9A,Crop Top 3,tshirtcrop,Casual,52,272,yes
+1B17B693,Crop Top 5,tshirtcrop,Casual,52,272,yes
+21109B78,Casual Crop Top 3,tshirtcrop,Story,70,272,yes
+25FDA70B,Casual Crop Top 7,tshirtcrop,Casual,57,272,yes
+266BE446,Casual Crop Top 8,tshirtcrop,Casual,52,272,yes
+2ABF996F,DJ Crop Top,tshirtcrop,Work,49,272,yes
+3CBC0CAA,Casual Crop Top 9,tshirtcrop,Story,55,272,no: same as 054BA6C8 Crop Top 2
+448AC39D,Casual Crop Top 11,tshirtcrop,Casual,52,272,yes
+5785F2FB,Casual Crop Top 15,tshirtcrop,Casual,55,272,yes
+5C3246DE,Crop Top 23,tshirtcrop,Casual,55,272,yes
+5D47B1CF,Casual Crop Top 17,tshirtcrop,Story,57,272,yes
+61220D58,Crop Top 25,tshirtcrop,Casual,52,272,yes
+87ECDAC1,Crop Top 29,tshirtcrop,Casual,57,272,yes
+C3440659,Casual Crop Top 25,tshirtcrop,Casual,48,272,yes
+CAED8745,Crop Top 42,tshirtcrop,Casual,52,272,yes
+DDBB9350,Camila's Crop Top,tshirtcrop,Story,57,272,yes
+F73E76DA,Parlour Crop Top 10,tshirtcrop,Work,45,272,yes
+05C07257,Crop Top 4,tshirtcrop,Casual,42,298,yes
+06343C5B,Hip-Hop Crop Top 1,tshirtcrop,Casual,40,298,yes
+14EBC38A,Country Crop Top 1,tshirtcrop,Casual,42,298,yes
+2626E2B5,Crop Top 8,tshirtcrop,Story,42,298,yes
+41924164,Crop Top 11,tshirtcrop,Story,40,298,yes
+55633BE9,Hip-Hop Crop Top 5,tshirtcrop,Casual,42,298,yes
+808A45FC,Mandy's Crop Top 1,tshirtcrop,Story,44,298,yes
+8C3D71F6,Hip-Hop Crop Top 8,tshirtcrop,Casual,18,298,yes
+936336FD,Crop Top 32,tshirtcrop,Story,45,298,yes
+9A579858,Country Crop Top 2,tshirtcrop,Casual,40,298,yes
+9AA4487D,Country Crop Top 3,tshirtcrop,Casual,42,298,no: same as B8277A7F Country Crop Top 4
+9C1CEC59,Hip-Hop Crop Top 9,tshirtcrop,Casual,40,298,yes
+A6A60507,Hip-Hop Crop Top 10,tshirtcrop,Casual,44,298,yes
+AF535E02,Hip-Hop Crop Top 11,tshirtcrop,Casual,42,298,yes
+B8277A7F,Country Crop Top 4,tshirtcrop,Casual,42,298,yes
+C41D18FF,Country Crop Top 5,tshirtcrop,Casual,45,298,yes
+CAE535F8,Hip-Hop Crop Top 14,tshirtcrop,Casual,40,298,yes
+CE058FD4,Hip-Hop Crop Top 15,tshirtcrop,Casual,17,298,yes
+041F86E5,Street Art Crop Top 1,tshirtcrop,Casual,52,751,yes
+0785ED28,Casual Crop Top 1,tshirtcrop,Casual,23,751,yes
+2045B141,Barista Crop Top 1,tshirtcrop,Work,21,751,yes
+219C421E,Street Art Crop Top 2,tshirtcrop,Casual,52,751,yes
+2A342ECC,Barista Crop Top 2,tshirtcrop,Work,30,751,yes
+5A55D7F2,Casual Crop Top 16,tshirtcrop,Casual,49,751,yes
+6AA1CC25,Barista Crop Top 3,tshirtcrop,Work,23,751,yes
+6BD14B9F,Street Art Crop Top 3,tshirtcrop,Casual,52,751,yes
+865800B0,Crop Top 28,tshirtcrop,Work,52,751,yes
+8E2D73D1,Barista Crop Top 4,tshirtcrop,Work,23,751,yes
+946B87C3,Crop Top 34,tshirtcrop,Work,52,751,yes
+9571BE18,Street Art Crop Top 4,tshirtcrop,Casual,52,751,no: same as 041F86E5 Street Art Crop Top 1
+AAB85D6F,Casual Crop Top 24,tshirtcrop,Casual,50,751,yes
+B4B25D64,Salon Crop Top 2,tshirtcrop,Work,30,751,yes
+CE300F68,Crop Top 43,tshirtcrop,Story,52,751,yes
+080E151A,Lucia's Crop Top 1,tshirtcrop,Casual,23,790,yes
+420B9F90,Lucia's Crop Top 4,tshirtcrop,Casual,20,790,yes
+5801E663,Lucia's Crop Top 6,tshirtcrop,Casual,21,790,no: same as 080E151A Lucia's Crop Top 1
+69FFDE02,Lucia's Crop Top 9,tshirtcrop,Casual,20,790,no: same as 420B9F90 Lucia's Crop Top 4
+93E786F2,Lucia's Crop Top 12,tshirtcrop,Casual,21,790,yes
+0FA0B27B,Lucia's Crop Top 2,tshirtcrop,Story,70,816,yes
+4A5AB02E,Lucia's Crop Top 5,tshirtcrop,Story,79,816,yes
+658CC5F0,Lucia's Crop Top 8,tshirtcrop,Casual,75,816,yes
+78877B11,Lucia's Crop Top 10,tshirtcrop,Story,75,816,no: same as 4A5AB02E Lucia's Crop Top 5
+7CC073B0,Lucia's Crop Top 11,tshirtcrop,Work,52,816,yes
+97B842B0,Lucia's Crop Top 13,tshirtcrop,Story,70,816,yes
+B90D855A,Lucia's Crop Top 15,tshirtcrop,Story,75,816,yes
+BE06463C,Lucia's Crop Top 16,tshirtcrop,Story,120,816,yes
+C45B9B8E,Lucia's Crop Top 17,tshirtcrop,Story,75,816,yes
+C9732625,Lucia's Crop Top 18,tshirtcrop,Story,120,816,yes
+0D516152,Cellerica Crop Top 2,tshirtcrop,Casual,30,871,yes
+1AA4250F,San4San Crop Top 1,tshirtcrop,Story,34,871,yes
+1D35D662,Cellerica Crop Top 3,tshirtcrop,Casual,36,871,yes
+214DC3C5,Casual Crop Top 4,tshirtcrop,Casual,8,871,yes
+217495EC,Casual Crop Top 5,tshirtcrop,Casual,35,871,yes
+21948CA8,Crop Top 6,tshirtcrop,Casual,34,871,yes
+259944A5,Casual Crop Top 6,tshirtcrop,Casual,38,871,yes
+2F283153,Bar Crop Top 1,tshirtcrop,Work,16,871,yes
+352D2134,Tourist Crop Top 3,tshirtcrop,Casual,39,871,yes
+413CBB6C,Sports Fan Crop Top 1,tshirtcrop,Casual,30,871,yes
+446A584A,Casual Crop Top 10,tshirtcrop,Casual,38,871,yes
+44DA5CB7,Parlour Crop Top 1,tshirtcrop,Work,14,871,yes
+44F0C527,Casual Crop Top 12,tshirtcrop,Casual,39,871,yes
+4BEEEAE4,Crop Top 13,tshirtcrop,Story,35,871,yes
+4C4ED486,Crop Top 14,tshirtcrop,Casual,34,871,yes
+4D5422A1,Crop Top 16,tshirtcrop,Casual,38,871,yes
+5049F15E,Crop Top 17,tshirtcrop,Casual,23,871,yes
+55816648,Casual Crop Top 14,tshirtcrop,Casual,23,871,yes
+5A14B41C,Crop Top 22,tshirtcrop,Casual,26,871,yes
+5F45918D,Tourist Crop Top 6,tshirtcrop,Casual,13,871,yes
+63B6777B,Parlour Crop Top 3,tshirtcrop,Work,12,871,yes
+6BC06602,Crop Top 26,tshirtcrop,Story,38,871,yes
+7851ABE8,Motocross Crop Top 1,tshirtcrop,Casual,38,871,yes
+7C5CE885,Shop Crop Top,tshirtcrop,Work,10,871,yes
+7DDAC527,Casual Crop Top 19,tshirtcrop,Casual,38,871,yes
+7F0CD5F7,Sports Fan Crop Top 2,tshirtcrop,Casual,12,871,yes
+81709612,Cellerica Crop Top 5,tshirtcrop,Casual,26,871,no: same as 0D516152 Cellerica Crop Top 2
+82846A19,Motocross Crop Top 2,tshirtcrop,Casual,35,871,yes
+82EB191F,Beach Crop Top 3,tshirtcrop,Work,6,871,yes
+830C79FF,Casual Crop Top 20,tshirtcrop,Casual,35,871,yes
+87416982,Sports Fan Crop Top 3,tshirtcrop,Casual,11,871,yes
+874ABF17,Casual Crop Top 21,tshirtcrop,Casual,9,871,yes
+887100B9,Mandy's Crop Top 2,tshirtcrop,Story,34,871,yes
+8C7B0527,Casual Crop Top 22,tshirtcrop,Casual,34,871,yes
+91053827,Crop Top 31,tshirtcrop,Casual,30,871,yes
+9258913F,Parlour Crop Top 5,tshirtcrop,Work,15,871,yes
+92804003,Tourist Crop Top 9,tshirtcrop,Casual,38,871,yes
+934AF10B,Tourist Crop Top 11,tshirtcrop,Casual,36,871,yes
+98D08849,Casual Crop Top 23,tshirtcrop,Casual,9,871,yes
+999E9851,Driver Crop Top 1,tshirtcrop,Casual,38,871,yes
+9E05D83E,Driver Crop Top 2,tshirtcrop,Story,39,871,yes
+A214B3D3,Sports Fan Crop Top 4,tshirtcrop,Casual,38,871,yes
+A48E2B51,Crop Top 38,tshirtcrop,Casual,38,871,yes
+A7D1F169,Beach Crop Top 4,tshirtcrop,Casual,35,871,yes
+A8AC4F49,Sports Fan Crop Top 5,tshirtcrop,Casual,35,871,yes
+B5FBB3FC,Parlour Crop Top 7,tshirtcrop,Casual,15,871,yes
+C17360CA,Sports Fan Crop Top 6,tshirtcrop,Casual,32,871,yes
+C70D7BE7,Sports Fan Crop Top 7,tshirtcrop,Casual,34,871,yes
+C723564B,Streetwear Crop Top 3,tshirtcrop,Casual,34,871,yes
+CA1BCF7B,Parlour Crop Top 8,tshirtcrop,Work,16,871,yes
+CBAF052E,Bar Crop Top 2,tshirtcrop,Work,15,871,yes
+D60DF04D,Tourist Crop Top 17,tshirtcrop,Casual,38,871,yes
+D9C1276A,Casual Crop Top 26,tshirtcrop,Casual,38,871,yes
+DFE19734,Crop Top 46,tshirtcrop,Story,38,871,yes
+E6F97498,Casual Crop Top 27,tshirtcrop,Casual,23,871,yes
+E71417A8,Cellerica Crop Top 8,tshirtcrop,Casual,38,871,yes
+EB218D0A,Casual Crop Top 28,tshirtcrop,Casual,34,871,yes
+EFE286A7,Driver Crop Top 3,tshirtcrop,Casual,38,871,yes
+FAE5DCCE,Jess' Crop Top,tshirtcrop,Story,34,871,yes
+FD6D68AA,Kolt Crop Top,tshirtcrop,Work,12,871,yes
+2DA3E54B,Lucia's Crop Top 3,tshirtcrop,Story,39,970,no: same as 61A219B3 Lucia's Crop Top 7
+61A219B3,Lucia's Crop Top 7,tshirtcrop,Story,39,970,yes
+B2E23881,Lucia's Crop Top 14,tshirtcrop,Story,40,970,yes
+D96FE0B3,Lucia's Crop Top 19,tshirtcrop,Street,38,970,yes

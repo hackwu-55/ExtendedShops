@@ -1,0 +1,40 @@
+kit,name in the store,type,look,price,model,in the stores
+1BC042C1,Baelux's Sweatshirt 1,sweatshirtcrewneck,Story,55,140,yes
+5521107A,Baelux's Sweatshirt 2,sweatshirtcrewneck,Story,55,140,yes
+703DB9DB,Baelux's Sweatshirt 3,sweatshirtcrewneck,Story,52,140,yes
+ABBFBDB6,Baelux's Sweatshirt 4,sweatshirtcrewneck,Story,52,140,no: same as 5521107A Baelux's Sweatshirt 2
+BE18E37D,Baelux's Sweatshirt 5,sweatshirtcrewneck,Story,52,140,yes
+C72B748D,Baelux's Sweatshirt 6,sweatshirtcrewneck,Story,55,140,no: same as 5521107A Baelux's Sweatshirt 2
+D7D571E3,Baelux's Sweatshirt 7,sweatshirtcrewneck,Story,52,140,no: same as 1BC042C1 Baelux's Sweatshirt 1
+0A22230C,Lorena's Sweatshirt 1,sweatshirtcrewneck,Story,43,300,yes
+2B25FCA4,Nicole's Sweatshirt,sweatshirtcrewneck,Story,47,300,yes
+36DE53F1,Sweatshirt 5,sweatshirtcrewneck,Story,45,300,yes
+44C2AFE5,Sweatshirt 8,sweatshirtcrewneck,Story,28,300,yes
+C8E4FFBB,Lorena's Sweatshirt 2,sweatshirtcrewneck,Story,45,300,no: same as 0A22230C Lorena's Sweatshirt 1
+202A8960,Camper V Neck Sweater 1,sweatshirtcrewneck,Casual,23,422,yes
+63A6E541,Camper V Neck Sweater 2,sweatshirtcrewneck,Casual,26,422,yes
+A3E35FFC,Camper V Neck Sweater 3,sweatshirtcrewneck,Casual,23,422,yes
+B830479C,Camper V Neck Sweater 4,sweatshirtcrewneck,Casual,26,422,yes
+C07F64CE,Camper V Neck Sweater 5,sweatshirtcrewneck,Casual,24,422,yes
+C17055D1,Camper V Neck Sweater 6,sweatshirtcrewneck,Casual,23,422,yes
+CD43710E,Camper V Neck Sweater 7,sweatshirtcrewneck,Casual,24,422,no: same as A3E35FFC Camper V Neck Sweater 3
+2736E688,Art Scene Turtleneck 1,sweatshirtcrewneck,Casual,385,475,yes
+2E124A2F,Museum Turtleneck 1,sweatshirtcrewneck,Work,50,475,yes
+49868283,Art Scene Turtleneck 2,sweatshirtcrewneck,Story,385,475,yes
+498FE1D2,Museum Turtleneck 2,sweatshirtcrewneck,Work,50,475,yes
+711A3D96,Museum Turtleneck 3,sweatshirtcrewneck,Work,50,475,yes
+771E4944,Art Scene Turtleneck 3,sweatshirtcrewneck,Story,385,475,no: same as 2E124A2F Museum Turtleneck 1
+C77EC708,Turtleneck 3,sweatshirtcrewneck,Story,385,475,yes
+012DE0B7,Lucia's Sweatshirt 1,sweatshirtcrewneck,Story,22,876,yes
+1DFAC09B,Lucia's Sweatshirt 2,sweatshirtcrewneck,Story,21,876,yes
+1F455F56,Lucia's Sweatshirt 3,sweatshirtcrewneck,Casual,21,876,yes
+382DE744,Lucia's Sweatshirt 4,sweatshirtcrewneck,Story,23,876,no: same as 012DE0B7 Lucia's Sweatshirt 1
+04B09466,Retiree Sweatshirt 1,sweatshirtcrewneck,Casual,14,900,yes
+12CB309B,Andrea's Sweatshirt,sweatshirtcrewneck,Work,16,900,yes
+2FD22FFD,Retiree Sweatshirt 2,sweatshirtcrewneck,Story,79,900,yes
+353FF584,Retiree Sweatshirt 3,sweatshirtcrewneck,Casual,85,900,yes
+4CBEA485,Retiree Sweatshirt 4,sweatshirtcrewneck,Casual,90,900,yes
+9A84C010,Sweatshirt 10,sweatshirtcrewneck,Story,80,900,yes
+B5FC76FB,Retiree Sweatshirt 5,sweatshirtcrewneck,Casual,79,900,yes
+B6EA5BC6,Retiree Sweatshirt 6,sweatshirtcrewneck,Story,75,900,no: same as 2FD22FFD Retiree Sweatshirt 2
+E27C4FFE,Farmhand Sweatshirt,sweatshirtcrewneck,Work,13,900,yes

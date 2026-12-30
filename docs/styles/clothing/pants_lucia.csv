@@ -1,0 +1,547 @@
+kit,name in the store,type,look,price,model,in the stores
+13EE72FC,Casual Cargos 1,pantscargo,Casual,67,44,yes
+226EE36B,Casual Cargos 3,pantscargo,Story,67,44,yes
+25BD1187,Farmhand Cargos 1,pantscargo,Work,50,44,yes
+2F065A82,Shop Cargos 1,pantscargo,Work,50,44,yes
+A7A05DF6,Shop Cargos 2,pantscargo,Work,50,44,yes
+ABF6A32F,Farmhand Cargos 3,pantscargo,Work,50,44,yes
+B05AD3B0,Farmhand Cargos 4,pantscargo,Work,50,44,yes
+B28BD70B,Shop Cargos 3,pantscargo,Work,50,44,yes
+D7F8E0AA,Casual Cargos 17,pantscargo,Work,50,44,yes
+E4C1BB58,Casual Cargos 19,pantscargo,Casual,67,44,yes
+F1D9E0A2,Casual Cargos 20,pantscargo,Casual,67,44,yes
+07F91289,Tourist Cropped Pants 3,pantscargo,Casual,39,47,yes
+08751C54,Tourist Cropped Pants 4,pantscargo,Casual,39,47,yes
+0A0EC810,Trailer Park Cropped Pants 1,pantscargo,Casual,39,47,yes
+15AB0C6C,Tourist Cropped Pants 7,pantscargo,Casual,52,47,yes
+3FF60583,Trailer Park Cropped Pants 2,pantscargo,Casual,39,47,yes
+4C79F8BD,Tourist Cropped Pants 21,pantscargo,Casual,52,47,yes
+533B1E4C,Tourist Cropped Pants 25,pantscargo,Casual,52,47,yes
+6B907AE9,Tourist Cropped Pants 32,pantscargo,Casual,39,47,yes
+76C177AB,Tourist Cropped Pants 35,pantscargo,Casual,39,47,yes
+9814B286,Tourist Cropped Pants 39,pantscargo,Casual,39,47,yes
+9B869BCC,Tourist Cropped Pants 42,pantscargo,Casual,39,47,yes
+9CDF8CAA,Fishing Cropped Pants,pantscargo,Casual,47,47,yes
+A5DFA7BE,Casual Cropped Pants,pantscargo,Casual,32,47,yes
+B4ACDFB3,Tourist Cropped Pants 45,pantscargo,Casual,39,47,yes
+BA379B17,Tourist Cropped Pants 46,pantscargo,Casual,52,47,yes
+D754B97F,Tourist Cropped Pants 52,pantscargo,Casual,39,47,yes
+DAC01236,Tourist Cropped Pants 53,pantscargo,Casual,39,47,yes
+DC86C864,Tourist Cropped Pants 54,pantscargo,Casual,52,47,yes
+DE89A5FC,Diner Cropped Pants,pantscargo,Work,39,47,yes
+0A594FC3,Cargos 3,pantscargo,Story,55,67,yes
+1835EB7C,Cargos 5,pantscargo,Story,55,67,yes
+1A04A10A,Nasty Dimez' Cargos 2,pantscargo,Story,55,67,yes
+2B54FFC4,Nasty Dimez' Cargos 3,pantscargo,Story,55,67,yes
+1DE37BCF,Cargos 7,pantscargo,Casual,70,68,yes
+89C8B24A,Cargos 38,pantscargo,Casual,70,68,yes
+AF7B9F01,Cargos 42,pantscargo,Casual,70,68,no: same as 1DE37BCF Cargos 7
+C244C493,Cargos 47,pantscargo,Casual,70,68,no: same as 1DE37BCF Cargos 7
+064925DA,Rich Cropped Pants 1,pantscargo,Casual,415,101,yes
+12D93BAD,Glam Cropped Pants 1,pantscargo,Casual,415,101,yes
+181F4EC3,Country Club Cropped Pants 1,pantscargo,Casual,440,101,yes
+249EC05F,Camila's Cropped Pants,pantscargo,Story,60,101,yes
+2CFB8573,Office Cropped Pants 1,pantscargo,Story,60,101,yes
+412A00AB,Tourist Cropped Pants 18,pantscargo,Casual,440,101,yes
+4FFD793B,Country Club Cropped Pants 2,pantscargo,Casual,440,101,yes
+597B3F5C,Rich Cropped Pants 2,pantscargo,Story,60,101,yes
+5A4C7DC3,Rich Cropped Pants 3,pantscargo,Casual,440,101,yes
+5EBDB653,Glam Cropped Pants 2,pantscargo,Casual,60,101,yes
+7B989FAF,Office Cropped Pants 2,pantscargo,Casual,415,101,yes
+83472371,Country Club Cropped Pants 3,pantscargo,Casual,440,101,yes
+836DE82A,Office Cropped Pants 3,pantscargo,Going Out,415,101,yes
+95C007A6,Country Club Cropped Pants 4,pantscargo,Casual,440,101,yes
+9E924043,Rich Cropped Pants 4,pantscargo,Casual,440,101,yes
+A8B92F78,Country Club Cropped Pants 5,pantscargo,Casual,440,101,yes
+B48B481C,Office Cropped Pants 5,pantscargo,Casual,440,101,yes
+BEE488DA,Julia's Cropped Pants,pantscargo,Story,60,101,yes
+C3810249,Country Club Cropped Pants 6,pantscargo,Casual,440,101,yes
+C4491FE8,Shop Cropped Pants,pantscargo,Work,50,101,yes
+C4D4E39B,Glam Cropped Pants 3,pantscargo,Casual,440,101,yes
+D42A2AEB,Boutique Cropped Pants,pantscargo,Work,50,101,yes
+E5196E9A,Valentina's Cropped Pants,pantscargo,Story,60,101,yes
+F035749F,Country Club Cropped Pants 7,pantscargo,Casual,440,101,yes
+113C0C85,Skater Cargos 2,pantscargo,Casual,140,133,yes
+32E29700,Casual Cargos 4,pantscargo,Story,140,133,yes
+520018EA,Casual Cargos 6,pantscargo,Work,60,133,yes
+5E8D5716,Cargos 27,pantscargo,Casual,140,133,yes
+60363556,Biker Cargos 10,pantscargo,Casual,140,133,yes
+67C81FD0,Casual Cargos 8,pantscargo,Casual,140,133,yes
+B529DADF,Casual Cargos 14,pantscargo,Casual,60,133,yes
+CC4E6D73,Skater Cargos 7,pantscargo,Casual,140,133,yes
+FA6055CB,DJ Cargos 2,pantscargo,Work,60,133,yes
+024927B6,Tourist Cropped Pants 1,pantscargo,Casual,52,135,yes
+0F0217B6,Tourist Cropped Pants 5,pantscargo,Casual,52,135,yes
+1350837D,Tourist Cropped Pants 6,pantscargo,Casual,52,135,yes
+1E667858,Tourist Cropped Pants 12,pantscargo,Casual,28,135,yes
+4ABFF977,Tourist Cropped Pants 20,pantscargo,Work,52,135,yes
+4D5A08F2,Tourist Cropped Pants 22,pantscargo,Casual,29,135,yes
+5CFDBA84,Tourist Cropped Pants 27,pantscargo,Work,52,135,no: same as 4ABFF977 Tourist Cropped Pants 20
+6B50EACE,Tourist Cropped Pants 31,pantscargo,Casual,52,135,yes
+AF728135,Tourist Cropped Pants 44,pantscargo,Casual,52,135,yes
+BAE098EE,Toll Booth Cropped Pants 1,pantscargo,Work,28,135,no: same as 024927B6 Tourist Cropped Pants 1
+BD8473D3,Tourist Cropped Pants 47,pantscargo,Casual,52,135,yes
+F8C37F8C,Toll Booth Cropped Pants 2,pantscargo,Work,29,135,yes
+FC875BB1,Tourist Cropped Pants 60,pantscargo,Casual,52,135,yes
+FD4DD196,Tourist Cropped Pants 61,pantscargo,Casual,29,135,yes
+142BB48D,Work Pants 2,pantscargo,Story,80,162,yes
+1CF02F44,Burger Shot Work Pants,pantscargo,Work,55,162,yes
+4125129B,Cleaner Work Pants 1,pantscargo,Work,55,162,yes
+49CED386,Work Pants 5,pantscargo,Work,55,162,yes
+57051E59,Cleaner Work Pants 2,pantscargo,Work,55,162,yes
+6A421A97,Gas Station Work Pants 2,pantscargo,Work,55,162,yes
+6B2A19AA,Work Pants 8,pantscargo,Work,55,162,yes
+81341C43,Work Pants 10,pantscargo,Work,55,162,yes
+81F3FF94,Restaurant Work Pants 2,pantscargo,Work,55,162,yes
+907A1D53,Cleaner Work Pants 3,pantscargo,Work,55,162,yes
+9A149CA4,Cleaner Work Pants 4,pantscargo,Work,55,162,yes
+BA08F3D2,Fast Food Work Pants 2,pantscargo,Work,55,162,yes
+EDD014C3,Gas Station Work Pants 4,pantscargo,Work,55,162,yes
+133FFA56,Biker Pants 1,pantscargo,Story,80,255,yes
+4DD02B27,Biker Pants 2,pantscargo,Story,80,255,yes
+C7405774,Biker Pants 3,pantscargo,Casual,80,255,yes
+03B818E3,Tourist Cropped Pants 2,pantscargo,Casual,415,265,yes
+17B4D923,Tourist Cropped Pants 8,pantscargo,Casual,415,265,yes
+1AB6387F,Tourist Cropped Pants 9,pantscargo,Casual,415,265,yes
+1AE36BE8,Tourist Cropped Pants 10,pantscargo,Casual,52,265,yes
+1C93C924,Cropped Pants 3,pantscargo,Casual,52,265,yes
+1CF9F820,Mia's Cropped Pants 1,pantscargo,Story,52,265,yes
+1E46155D,Tourist Cropped Pants 11,pantscargo,Work,47,265,yes
+1F274BE7,Tourist Cropped Pants 13,pantscargo,Casual,415,265,yes
+24646408,Tourist Cropped Pants 15,pantscargo,Work,47,265,yes
+26689F7D,Tourist Cropped Pants 16,pantscargo,Casual,52,265,yes
+289FCEAA,Retiree Cropped Pants 4,pantscargo,Casual,415,265,yes
+2CFF8CE7,Retiree Cropped Pants 5,pantscargo,Casual,52,265,yes
+2F9D9EBD,Retiree Cropped Pants 6,pantscargo,Work,47,265,yes
+416682CA,Tourist Cropped Pants 19,pantscargo,Casual,415,265,yes
+4B687950,Cropped Pants 6,pantscargo,Casual,52,265,yes
+510A0E9D,Tourist Cropped Pants 23,pantscargo,Work,52,265,yes
+5842B416,Tourist Cropped Pants 26,pantscargo,Casual,415,265,yes
+58D58142,Cropped Pants 8,pantscargo,Casual,52,265,yes
+63A251EE,Tourist Cropped Pants 28,pantscargo,Casual,415,265,yes
+69D7AB5F,Tourist Cropped Pants 30,pantscargo,Work,52,265,yes
+6E250444,Tourist Cropped Pants 33,pantscargo,Casual,415,265,yes
+893C6FDE,Tourist Cropped Pants 37,pantscargo,Casual,415,265,yes
+A2DC1D92,Office Cropped Pants 4,pantscargo,Work,47,265,yes
+AF8BCD0F,Retiree Cropped Pants 16,pantscargo,Work,47,265,yes
+C23D6564,Tourist Cropped Pants 48,pantscargo,Casual,415,265,yes
+C9790685,Tourist Cropped Pants 50,pantscargo,Casual,415,265,yes
+D5160CA5,Cropped Pants 16,pantscargo,Casual,52,265,yes
+E36780D7,Tourist Cropped Pants 57,pantscargo,Casual,52,265,yes
+E7A30FA0,Tourist Cropped Pants 58,pantscargo,Casual,415,265,yes
+EC5622F7,Cropped Pants 19,pantscargo,Casual,52,265,yes
+ED50C930,Tourist Cropped Pants 59,pantscargo,Casual,52,265,yes
+FB589B74,Cropped Pants 21,pantscargo,Casual,52,265,yes
+066B78B8,Cargos 1,pantscargo,Work,50,349,"no: same as an item of the game, or draws nothing by itself"
+08EA8491,Ammu-Nation Cargos 1,pantscargo,Work,24,349,yes
+0C33F511,Police Cargos 1,pantscargo,Work,24,349,yes
+0DDA8C9F,Police Cargos 2,pantscargo,Work,26,349,yes
+35665D88,Police Cargos 3,pantscargo,Work,24,349,yes
+41173AB1,Sanitation Cargos,pantscargo,Work,24,349,yes
+42DCF875,Cargos 20,pantscargo,Work,50,349,yes
+4E44B195,Hunting Cargos 5,pantscargo,Casual,50,349,yes
+551BFF1B,Zookeeper Cargos 1,pantscargo,Work,24,349,yes
+6E46059E,Hunting Cargos 6,pantscargo,Story,50,349,yes
+7BFD644A,Ammu-Nation Cargos 3,pantscargo,Work,24,349,yes
+87035A26,Hotel Cargos,pantscargo,Work,24,349,yes
+8E815682,Cargos 39,pantscargo,Work,50,349,yes
+93CB929B,Police Cargos 5,pantscargo,Story,50,349,yes
+9C9E8CB2,Hunting Cargos 7,pantscargo,Casual,50,349,yes
+A415DD52,Hunting Cargos 8,pantscargo,Work,50,349,yes
+A660C309,Hunting Cargos 9,pantscargo,Casual,50,349,yes
+B19DE1F5,Police Cargos 6,pantscargo,Work,24,349,yes
+C7C70E47,Police Cargos 7,pantscargo,Work,26,349,yes
+C837C261,Hunting Cargos 10,pantscargo,Work,24,349,yes
+CB64A58C,Police Cargos 8,pantscargo,Story,50,349,yes
+E9DE4EC7,Police Cargos 9,pantscargo,Work,24,349,yes
+EFA5C7BB,Ammu-Nation Cargos 6,pantscargo,Work,24,349,yes
+F891ACFA,Police Cargos 10,pantscargo,Work,24,349,yes
+2E37A72A,Firefighter Pants 1,pantscargo,Work,52,403,yes
+7CD30396,Firefighter Pants 3,pantscargo,Work,52,403,yes
+035B0459,Tactical Pants 2,pantscargo,Story,140,433,yes
+19C3A7A2,Bailey's Tactical Pants 1,pantscargo,Story,140,433,yes
+22E16232,Tactical Pants 9,pantscargo,Story,140,433,yes
+3B75F423,Liz's Tactical Pants,pantscargo,Story,140,433,yes
+62AA5568,Tactical Pants 24,pantscargo,Story,140,433,yes
+6F622D51,Camila's Tactical Pants,pantscargo,Work,55,433,yes
+73C503F0,Tactical Pants 26,pantscargo,Story,140,433,yes
+891B2E9C,Tactical Pants 32,pantscargo,Story,140,433,yes
+8D79732A,Tactical Pants 34,pantscargo,Story,140,433,yes
+A400E467,Tactical Pants 40,pantscargo,Story,140,433,yes
+CADAB544,Gang Tactical Pants 13,pantscargo,Story,99,433,yes
+CE3838D5,Tactical Pants 44,pantscargo,Story,140,433,yes
+D0A8B0A3,Bailey's Tactical Pants 2,pantscargo,Story,140,433,yes
+D6A4A2EA,Gang Tactical Pants 14,pantscargo,Street,140,433,yes
+D6DB6488,Gang Tactical Pants 15,pantscargo,Street,140,433,yes
+00001AFC,Nightlife Cargos 1,pantscargo,Casual,370,485,yes
+1EC13330,Tourist Cargos 1,pantscargo,Casual,370,485,yes
+27377026,Cargos 11,pantscargo,Casual,370,485,yes
+495768C1,Tourist Cargos 2,pantscargo,Casual,370,485,yes
+792F92B5,Cargos 33,pantscargo,Casual,370,485,yes
+D0DEEB45,Tourist Cargos 3,pantscargo,Casual,370,485,yes
+DA67D447,Nightlife Cargos 3,pantscargo,Casual,370,485,yes
+E3F0B72F,Nightlife Cargos 4,pantscargo,Casual,370,485,yes
+E9EC4C1A,Tourist Cargos 5,pantscargo,Casual,99,485,yes
+39488618,Cargos 16,pantscargo,Story,55,497,yes
+AA42841C,Cargos 41,pantscargo,Story,55,497,yes
+125A597F,Nasty Dimez' Cargos 1,pantscargo,Story,140,501,no: same as 7C874107 Nasty Dimez' Joggers 1
+1782FC4A,Mechanic Cargos 1,pantscargo,Work,60,501,yes
+48077D25,Country Cargos 3,pantscargo,Story,140,501,no: same as 1953CCFA Scrub Pants 2
+48B8A71D,Cargos 22,pantscargo,Story,140,501,yes
+7133AAAE,Cargos 31,pantscargo,Story,160,501,yes
+BE39C07E,Cargos 46,pantscargo,Story,140,501,no: same as 09B23223 Cargos 2
+DC5C6570,Cargos 52,pantscargo,Work,60,501,yes
+E9A66B71,Cargos 56,pantscargo,Story,140,501,yes
+F406A9AD,Mechanic Cargos 3,pantscargo,Work,60,501,yes
+F540E0EC,Zookeeper Cargos 2,pantscargo,Work,60,501,yes
+FD23F623,Cargos 60,pantscargo,Story,140,501,yes
+18451478,Scrub Pants 1,pantscargo,Story,52,534,yes
+1890D375,Shanika's Scrub Pants,pantscargo,Story,52,534,yes
+1953CCFA,Scrub Pants 2,pantscargo,Story,52,534,yes
+34176CC4,Scrub Pants 3,pantscargo,Story,52,534,yes
+375AF2F1,Yolanda's Scrub Pants,pantscargo,Story,52,534,yes
+3CD13D07,Medic Scrub Pants 2,pantscargo,Story,52,534,yes
+441170A9,Country Scrub Pants 1,pantscargo,Story,52,534,yes
+45BCF505,Country Scrub Pants 2,pantscargo,Casual,32,534,yes
+78A1AB9F,Scrub Pants 5,pantscargo,Story,52,534,yes
+07AC965E,Cropped Pants 1,pantscargo,Story,55,638,yes
+3C7CC2BB,Cropped Pants 4,pantscargo,Story,55,638,yes
+52B27E19,Tourist Cropped Pants 24,pantscargo,Casual,55,638,yes
+68F201AC,Tourist Cropped Pants 29,pantscargo,Casual,55,638,yes
+717F19E8,Tourist Cropped Pants 34,pantscargo,Story,55,638,yes
+875F4E10,Tourist Cropped Pants 36,pantscargo,Story,55,638,yes
+89B77FB2,Tourist Cropped Pants 38,pantscargo,Story,55,638,no: same as 717F19E8 Tourist Cropped Pants 34
+99455DBB,Tourist Cropped Pants 40,pantscargo,Casual,55,638,yes
+99E5BA91,Tourist Cropped Pants 41,pantscargo,Casual,55,638,yes
+AB64B59F,Tourist Cropped Pants 43,pantscargo,Casual,55,638,yes
+C2EF947E,Tourist Cropped Pants 49,pantscargo,Casual,50,638,no: same as DAC01236 Tourist Cropped Pants 53
+CB3DD6A2,Tourist Cropped Pants 51,pantscargo,Casual,55,638,yes
+E043132C,Tourist Cropped Pants 56,pantscargo,Casual,55,638,yes
+EA374590,Gym Cropped Pants,pantscargo,Casual,55,638,no: same as 17B00E5F Farmhand Duty Pants 1
+6D0E466D,Cargos 29,pantscargo,Casual,80,643,yes
+77F0EEC7,Streetwear Cargos 11,pantscargo,Casual,80,643,yes
+85407D78,Streetwear Cargos 12,pantscargo,Story,80,643,yes
+9D5C57DD,Streetwear Cargos 14,pantscargo,Casual,370,643,yes
+B932CB71,Nasty Dimez' Cargos 4,pantscargo,Story,80,643,yes
+CB6F6FEA,Streetwear Cargos 19,pantscargo,Casual,370,643,yes
+CBB7A36D,Streetwear Cargos 20,pantscargo,Casual,99,643,yes
+CD4188B1,Streetwear Cargos 21,pantscargo,Casual,370,643,yes
+D2ED9EB9,Streetwear Cargos 23,pantscargo,Story,99,643,yes
+EF6673C2,Tourist Cargos 6,pantscargo,Casual,80,643,yes
+17103E75,Streetwear Cargos 1,pantscargo,Casual,440,655,yes
+1A71665F,Streetwear Cargos 3,pantscargo,Casual,65,655,yes
+21ABCCDF,Fishing Cargos 3,pantscargo,Casual,440,655,yes
+317D5E48,Lori's Cargos,pantscargo,Story,65,655,yes
+37C6DB81,Streetwear Cargos 6,pantscargo,Casual,440,655,yes
+3B11346A,Streetwear Cargos 7,pantscargo,Casual,440,655,yes
+3CD756C8,Casual Cargos 5,pantscargo,Casual,440,655,yes
+3EC6F8D7,Hunting Cargos 3,pantscargo,Story,65,655,yes
+403C80D2,Cargos 18,pantscargo,Casual,65,655,no: same as 3176E43B Retiree Cropped Pants 7
+40EFD65E,Streetwear Cargos 8,pantscargo,Casual,440,655,yes
+4C1C6539,Streetwear Cargos 9,pantscargo,Casual,65,655,yes
+5A674EAA,Streetwear Cargos 10,pantscargo,Casual,440,655,yes
+638B9E09,Casual Cargos 7,pantscargo,Casual,440,655,no: same as D41CCD1C Casual Cargos 16
+6AC0619E,Casual Cargos 9,pantscargo,Casual,65,655,yes
+6F37354A,Cargos 30,pantscargo,Casual,65,655,yes
+6FA1F701,Casual Cargos 10,pantscargo,Casual,440,655,yes
+7EE0D49D,Cargos 35,pantscargo,Casual,65,655,yes
+8C712613,Kingfishers Cargos 2,pantscargo,Street,65,655,no: same as B4896B65 Kingfishers Jeans 5
+8FFF10C3,Casual Cargos 11,pantscargo,Casual,65,655,yes
+9B6BA598,Streetwear Cargos 13,pantscargo,Story,475,655,yes
+A1147C17,Casual Cargos 12,pantscargo,Casual,50,655,yes
+B3243238,Fishing Cargos 7,pantscargo,Casual,475,655,yes
+B52CDC66,Casual Cargos 15,pantscargo,Casual,65,655,yes
+B8225B4D,Fishing Cargos 8,pantscargo,Casual,440,655,yes
+B85960E8,Streetwear Cargos 15,pantscargo,Casual,475,655,yes
+C13695DF,DJ Cargos 1,pantscargo,Work,50,655,yes
+C1488FD4,Fishing Cargos 11,pantscargo,Casual,475,655,yes
+C6DD6DBA,Streetwear Cargos 16,pantscargo,Casual,440,655,yes
+C781A55D,Streetwear Cargos 17,pantscargo,Casual,440,655,yes
+C9B5511C,Streetwear Cargos 18,pantscargo,Casual,65,655,yes
+D054F5B8,Streetwear Cargos 22,pantscargo,Casual,65,655,yes
+D2A37303,Hunting Cargos 11,pantscargo,Casual,440,655,yes
+D41CCD1C,Casual Cargos 16,pantscargo,Casual,440,655,yes
+E3CBFAFE,Cargos 54,pantscargo,Casual,65,655,no: same as 289FCEAA Retiree Cropped Pants 4
+EF578F53,Cargos 58,pantscargo,Casual,65,655,no: same as F8F66460 Joggers 50
+F0DFC9DF,Fishing Cargos 13,pantscargo,Story,65,655,yes
+FED452A3,Cargos 61,pantscargo,Story,65,655,yes
+2E3D3540,Tactical Pants 11,pantscargo,Work,61,691,yes
+30BB930C,Tactical Pants 13,pantscargo,Work,61,691,yes
+73F3723C,Aquarium Tactical Pants 1,pantscargo,Work,50,691,yes
+8026C797,Tactical Pants 29,pantscargo,Story,60,691,yes
+889A59C8,Tactical Pants 31,pantscargo,Story,61,691,yes
+A1B8ECC8,Tactical Pants 38,pantscargo,Work,61,691,yes
+C0B4E432,Tactical Pants 43,pantscargo,Story,61,691,yes
+C1FE8780,Police Tactical Pants 2,pantscargo,Work,50,691,yes
+D70262CE,Aquarium Tactical Pants 2,pantscargo,Work,50,691,yes
+D8F10AA9,Tactical Pants 47,pantscargo,Work,50,691,yes
+DB144211,Police Tactical Pants 3,pantscargo,Work,50,691,yes
+EA76D870,Tactical Pants 49,pantscargo,Story,61,691,yes
+F51D9523,Police Tactical Pants 4,pantscargo,Work,50,691,yes
+0DE3DDE8,Tactical Pants 5,pantscargo,Casual,52,712,yes
+33F5B317,Tactical Pants 16,pantscargo,Casual,52,712,yes
+49C1DEB3,Tactical Pants 21,pantscargo,Casual,52,712,yes
+755718B4,Tactical Pants 27,pantscargo,Casual,52,712,yes
+7E7B7381,Tactical Pants 28,pantscargo,Casual,52,712,yes
+8E3D6460,Tactical Pants 35,pantscargo,Casual,52,712,yes
+AD817E3B,Tactical Pants 41,pantscargo,Casual,52,712,yes
+F74E77EF,Tactical Pants 51,pantscargo,Casual,52,712,yes
+09B23223,Cargos 2,pantscargo,Casual,31,717,yes
+0D310D2A,Biker Cargos 2,pantscargo,Casual,31,717,yes
+1FC2BDC5,Cargos 8,pantscargo,Story,29,717,yes
+2A649F83,Cargos 12,pantscargo,Casual,31,717,yes
+2B6FD557,Cargos 13,pantscargo,Casual,30,717,yes
+33EF4B18,Biker Cargos 3,pantscargo,Casual,32,717,yes
+357FE977,Cargos 15,pantscargo,Casual,30,717,no: same as 2B6FD557 Cargos 13
+35DA38DA,Biker Cargos 4,pantscargo,Casual,30,717,yes
+3862AFC8,Biker Cargos 5,pantscargo,Casual,30,717,yes
+3DC9180E,Hunting Cargos 2,pantscargo,Casual,32,717,yes
+3DE761DB,Biker Cargos 8,pantscargo,Casual,30,717,yes
+47497812,Hunting Cargos 4,pantscargo,Casual,32,717,yes
+55B4EBEF,Brittney's Cargos,pantscargo,Street,31,717,yes
+684C484E,Cargos 28,pantscargo,Story,30,717,yes
+74D3D8FC,Biker Cargos 12,pantscargo,Casual,29,717,yes
+BFFADE56,Hip-Hop Cargos 8,pantscargo,Casual,31,717,yes
+D2D257FD,Hip-Hop Cargos 9,pantscargo,Casual,29,717,yes
+D4638018,Hip-Hop Cargos 11,pantscargo,Casual,31,717,yes
+E7964D6D,Cargos 55,pantscargo,Casual,32,717,no: same as 2B6FD557 Cargos 13
+0FF227FF,Restaurant Cropped Pants 1,pantscargo,Work,55,775,yes
+3176E43B,Retiree Cropped Pants 7,pantscargo,Casual,80,775,yes
+45EC5E95,Restaurant Cropped Pants 2,pantscargo,Work,55,775,yes
+4CD58D94,Bank Cropped Pants 1,pantscargo,Work,55,775,yes
+5134CA24,Yacht Cropped Pants 1,pantscargo,Casual,99,775,yes
+53DFEC20,Retiree Cropped Pants 9,pantscargo,Casual,80,775,yes
+58A98941,Mia's Cropped Pants 2,pantscargo,Story,99,775,yes
+58BB8869,Cropped Pants 7,pantscargo,Story,99,775,yes
+6482B0A6,Retiree Cropped Pants 10,pantscargo,Casual,80,775,yes
+69FF4C45,Beach Cropped Pants 1,pantscargo,Casual,55,775,yes
+799760CA,Yacht Cropped Pants 2,pantscargo,Casual,80,775,yes
+88D45981,Cropped Pants 12,pantscargo,Story,80,775,yes
+8CC49A50,Beach Cropped Pants 2,pantscargo,Casual,80,775,yes
+97C71FB0,Beach Cropped Pants 3,pantscargo,Casual,55,775,yes
+A092495D,Yacht Cropped Pants 3,pantscargo,Casual,80,775,yes
+AB9FFB02,Retiree Cropped Pants 15,pantscargo,Work,55,775,yes
+ADD5A230,Cropped Pants 13,pantscargo,Story,99,775,yes
+AF23C343,Yacht Cropped Pants 4,pantscargo,Casual,99,775,yes
+B4B0CDC0,Petra's Cropped Pants 1,pantscargo,Story,99,775,yes
+BD2A6FE4,Cropped Pants 14,pantscargo,Story,80,775,yes
+C1C053F8,Bank Cropped Pants 2,pantscargo,Work,55,775,yes
+C8562C83,Retiree Cropped Pants 18,pantscargo,Casual,80,775,yes
+CA3B045A,Petra's Cropped Pants 2,pantscargo,Story,80,775,yes
+D31C02B5,Cropped Pants 15,pantscargo,Story,80,775,yes
+D3360459,Nancy's Cropped Pants,pantscargo,Story,80,775,yes
+DD6D1491,Beach Cropped Pants 4,pantscargo,Casual,80,775,yes
+DEADDBF8,Beach Cropped Pants 5,pantscargo,Casual,55,775,yes
+E30E15B1,Cropped Pants 17,pantscargo,Story,99,775,yes
+E6332875,Yacht Cropped Pants 5,pantscargo,Casual,80,775,yes
+EC8029AE,Cropped Pants 20,pantscargo,Story,99,775,yes
+FC5923E0,Yacht Cropped Pants 6,pantscargo,Casual,80,775,yes
+1C8D27EE,Hipster Cargos 1,pantscargo,Casual,529,786,yes
+244EF817,Cargos 9,pantscargo,Story,415,786,yes
+4C864CED,Cargos 23,pantscargo,Story,415,786,yes
+513A8090,Hipster Cargos 2,pantscargo,Casual,370,786,yes
+58D9612F,Cargos 25,pantscargo,Story,529,786,yes
+5D4C7A3E,Hipster Cargos 3,pantscargo,Casual,440,786,yes
+85DF3B3E,Cargos 37,pantscargo,Story,529,786,yes
+8FF7FA03,Hipster Cargos 4,pantscargo,Casual,370,786,yes
+B3AA96D4,Cargos 43,pantscargo,Story,475,786,yes
+B66551D9,Hipster Cargos 5,pantscargo,Story,415,786,yes
+FE2FFB27,Hipster Cargos 6,pantscargo,Work,65,786,yes
+48A26741,Toll Booth Chinos 2,pantscargo,Work,52,809,yes
+61F8B950,Hotel Chinos 3,pantscargo,Work,52,809,yes
+6C600B20,Restaurant Chinos 2,pantscargo,Work,52,809,yes
+99565498,Hotel Chinos 4,pantscargo,Work,52,809,yes
+AD4084B6,Chinos 36,pantscargo,Story,70,809,yes
+BF0DB70B,Hotel Chinos 5,pantscargo,Work,52,809,yes
+CC38AAF7,Office Chinos,pantscargo,Work,52,809,yes
+CCA88CA2,Hotel Chinos 6,pantscargo,Work,52,809,yes
+D6CD5603,Hotel Chinos 8,pantscargo,Work,52,809,yes
+09130DFE,Retiree Cropped Pants 1,pantscargo,Casual,52,908,yes
+20502CBA,Retiree Cropped Pants 2,pantscargo,Casual,52,908,yes
+213C4AE7,Tourist Cropped Pants 14,pantscargo,Casual,52,908,yes
+266A9A8E,Retiree Cropped Pants 3,pantscargo,Casual,52,908,yes
+3C28F0B8,Tourist Cropped Pants 17,pantscargo,Casual,52,908,yes
+4132718D,Cropped Pants 5,pantscargo,Story,52,908,yes
+4AAE854F,Retiree Cropped Pants 8,pantscargo,Casual,52,908,yes
+4B26B5F0,Golf Cropped Pants,pantscargo,Casual,52,908,yes
+6B61E7DE,Retiree Cropped Pants 11,pantscargo,Casual,52,908,yes
+73D89AF4,Retiree Cropped Pants 12,pantscargo,Casual,52,908,yes
+91865E4D,Retiree Cropped Pants 13,pantscargo,Casual,52,908,yes
+9DACFB64,Retiree Cropped Pants 14,pantscargo,Casual,52,908,yes
+BF55D98B,Retiree Cropped Pants 17,pantscargo,Casual,52,908,yes
+D47FABA2,Retiree Cropped Pants 19,pantscargo,Casual,52,908,yes
+DCF7916E,Retiree Cropped Pants 20,pantscargo,Casual,52,908,yes
+DFE8B31D,Tourist Cropped Pants 55,pantscargo,Casual,52,908,yes
+F98DEC24,Retiree Cropped Pants 21,pantscargo,Casual,52,908,yes
+0639C5A4,Shop Chinos 1,pantscargo,Work,28,960,yes
+11D2F172,Toll Booth Chinos 1,pantscargo,Work,27,960,yes
+1FD4BEB8,Patriot Chinos 1,pantscargo,Casual,50,960,yes
+239A53CF,Chinos 7,pantscargo,Casual,50,960,yes
+23B2C87E,Shop Chinos 2,pantscargo,Work,27,960,yes
+26A92D26,Emelda's Chinos,pantscargo,Story,50,960,yes
+2C21981A,Chinos 9,pantscargo,Story,50,960,yes
+38168864,Casual Chinos 2,pantscargo,Casual,28,960,yes
+41BF8869,Casual Chinos 3,pantscargo,Casual,50,960,yes
+4D709970,Chinos 19,pantscargo,Casual,50,960,yes
+6293058B,Boutique Chinos 2,pantscargo,Work,28,960,yes
+6C6ED1EB,Chinos 25,pantscargo,Work,50,960,yes
+7D66702B,Casual Chinos 5,pantscargo,Casual,50,960,yes
+92C042D5,Shop Chinos 5,pantscargo,Work,27,960,yes
+A281C208,Shop Chinos 6,pantscargo,Work,27,960,yes
+BB726EDB,Toll Booth Chinos 3,pantscargo,Work,27,960,yes
+D25EDFEF,Patriot Chinos 2,pantscargo,Casual,50,960,yes
+EE6B82CA,Boutique Chinos 4,pantscargo,Work,27,960,yes
+F3F89F94,Chinos 48,pantscargo,Work,50,960,yes
+FD0FE8A4,Shop Chinos 7,pantscargo,Work,28,960,yes
+FDF23480,Boutique Chinos 5,pantscargo,Work,27,960,yes
+008540E4,Bank Dress Pants 2,pantsdress,Work,395,2,yes
+161F8A1B,Office Dress Pants 3,pantsdress,Work,395,2,yes
+18E38EBB,Hotel Dress Pants 2,pantsdress,Work,410,2,yes
+2201D1A8,Driver Dress Pants 1,pantsdress,Work,410,2,yes
+3BDB61A2,Office Dress Pants 9,pantsdress,Work,410,2,yes
+42AC1296,Dress Pants 17,pantsdress,Story,660,2,yes
+43615C2C,Driver Dress Pants 2,pantsdress,Casual,660,2,yes
+8271AA65,Bank Dress Pants 8,pantsdress,Story,660,2,yes
+8B93262B,Driver Dress Pants 4,pantsdress,Story,660,2,yes
+8EB5A4BE,Office Dress Pants 26,pantsdress,Work,619,2,yes
+9387C97F,Driver Dress Pants 5,pantsdress,Story,660,2,yes
+A712E56D,Bank Dress Pants 12,pantsdress,Story,660,2,yes
+AC1F0133,Dress Pants 50,pantsdress,Work,395,2,yes
+AD9AA680,Bank Dress Pants 13,pantsdress,Work,395,2,yes
+D5B5B81C,Office Dress Pants 37,pantsdress,Work,395,2,yes
+DBB39C34,Erin's Dress Pants,pantsdress,Work,410,2,yes
+DEF617A1,Biker Dress Pants,pantsdress,Casual,660,2,no: same as 4DD02B27 Biker Pants 2
+ED3BC54B,Hotel Dress Pants 7,pantsdress,Work,395,2,yes
+01FB7EE9,Glam Dress Pants 1,pantsdress,Casual,740,78,yes
+0C2DF9BF,Tourist Dress Pants 1,pantsdress,Casual,395,78,yes
+1894BC2A,Bohemian Dress Pants 2,pantsdress,Casual,395,78,yes
+2B134185,Dress Pants 13,pantsdress,Casual,395,78,yes
+2CC3D3B0,Bohemian Dress Pants 4,pantsdress,Casual,385,78,yes
+36C418EF,Tourist Dress Pants 3,pantsdress,Casual,740,78,yes
+44E553A9,Dress Pants 18,pantsdress,Story,385,78,yes
+5579A429,Dress Pants 26,pantsdress,Casual,395,78,yes
+5C035773,Dress Pants 29,pantsdress,Casual,395,78,yes
+627610E0,Glam Dress Pants 2,pantsdress,Casual,690,78,yes
+674347BC,Dress Pants 30,pantsdress,Casual,385,78,yes
+6A458216,Casual Dress Pants 9,pantsdress,Casual,395,78,yes
+6AB1B82F,Casual Dress Pants 10,pantsdress,Casual,690,78,yes
+78C46ABE,Dress Pants 35,pantsdress,Casual,395,78,yes
+7AF22EA5,Tourist Dress Pants 7,pantsdress,Casual,385,78,yes
+9EAA36F2,Casual Dress Pants 13,pantsdress,Casual,395,78,yes
+AA50ECF1,Tourist Dress Pants 11,pantsdress,Going Out,740,78,yes
+AEA49DF5,Camila's Dress Pants 4,pantsdress,Story,395,78,yes
+C2C5D451,Tourist Dress Pants 14,pantsdress,Casual,690,78,yes
+C2E92CA9,Dress Pants 57,pantsdress,Casual,395,78,yes
+CA8FED63,Dress Pants 62,pantsdress,Casual,395,78,yes
+CC2CCBAA,Tourist Dress Pants 15,pantsdress,Casual,740,78,yes
+D4ACD39D,Tourist Dress Pants 16,pantsdress,Casual,690,78,yes
+D6AC3747,Tourist Dress Pants 17,pantsdress,Going Out,690,78,yes
+DD78F53B,Bohemian Dress Pants 8,pantsdress,Casual,690,78,yes
+ECF17477,Glam Dress Pants 3,pantsdress,Casual,690,78,yes
+EF09C9FE,Tourist Dress Pants 19,pantsdress,Casual,690,78,yes
+F9194B3C,Tourist Dress Pants 20,pantsdress,Casual,740,78,yes
+FBA3FC72,Dress Pants 74,pantsdress,Casual,385,78,yes
+FEC51221,Tourist Dress Pants 21,pantsdress,Casual,690,78,yes
+2BF10C77,Evelyn's Dress Pants 1,pantsdress,Story,660,84,yes
+5A16E8C2,Evelyn's Dress Pants 2,pantsdress,Story,660,84,no: same as 2BF10C77 Evelyn's Dress Pants 1
+94EEC470,Evelyn's Dress Pants 3,pantsdress,Story,660,84,yes
+DC7C6059,Evelyn's Dress Pants 4,pantsdress,Story,660,84,yes
+FF8E33B2,Evelyn's Dress Pants 5,pantsdress,Story,660,84,no: same as 2BF10C77 Evelyn's Dress Pants 1
+026C2B2A,Hotel Dress Pants 1,pantsdress,Work,345,121,yes
+0A9F06AE,Camila's Dress Pants 1,pantsdress,Story,370,121,yes
+16663B00,Lorena's Dress Pants,pantsdress,Story,370,121,yes
+2A36202B,Museum Dress Pants,pantsdress,Work,345,121,yes
+2C4937A5,Bank Dress Pants 3,pantsdress,Work,345,121,yes
+2C7381EC,Camila's Dress Pants 2,pantsdress,Work,345,121,yes
+3573D0FE,Bank Dress Pants 5,pantsdress,Work,345,121,yes
+3AA5BCFE,Bank Dress Pants 6,pantsdress,Work,345,121,yes
+4B62A285,Shop Dress Pants 2,pantsdress,Work,370,121,yes
+65FD96E0,Hotel Dress Pants 4,pantsdress,Work,345,121,yes
+6BC14D58,Dress Pants 31,pantsdress,Story,370,121,yes
+86CC9BC9,Camila's Dress Pants 3,pantsdress,Work,345,121,yes
+B46616CC,Dress Pants 52,pantsdress,Story,370,121,yes
+C5DA51BC,Camila's Dress Pants 5,pantsdress,Story,370,121,yes
+232F8A01,Art Scene Dress Pants 1,pantsdress,Casual,619,394,yes
+463F5BA4,Tourist Dress Pants 4,pantsdress,Casual,619,394,yes
+4B71CBE0,Tourist Dress Pants 5,pantsdress,Casual,619,394,yes
+59736526,Tourist Dress Pants 6,pantsdress,Casual,619,394,yes
+667E2863,Art Scene Dress Pants 5,pantsdress,Story,629,394,no: same as 232F8A01 Art Scene Dress Pants 1
+6810A43B,Art Scene Dress Pants 6,pantsdress,Casual,619,394,yes
+6AABD267,Art Scene Dress Pants 7,pantsdress,Casual,619,394,yes
+8D9B95E4,Tourist Dress Pants 9,pantsdress,Casual,629,394,yes
+8D9C4C6C,Dress Pants 42,pantsdress,Story,355,394,yes
+966A4137,Tourist Dress Pants 10,pantsdress,Casual,619,394,yes
+A2A024EE,Art Scene Dress Pants 10,pantsdress,Casual,619,394,yes
+B807DDAA,Tourist Dress Pants 12,pantsdress,Casual,619,394,yes
+CEA163D1,Dress Pants 66,pantsdress,Story,355,394,yes
+FF5EC123,Tourist Dress Pants 22,pantsdress,Casual,619,394,yes
+17B00E5F,Farmhand Duty Pants 1,pantsdress,Work,345,802,yes
+6E1C6E9C,Farmhand Duty Pants 2,pantsdress,Work,345,802,yes
+043F0AEC,Police Duty Pants 1,pantsdress,Work,370,825,yes
+0C6ADDBC,Duty Pants 1,pantsdress,Work,370,825,yes
+4B1F6885,Police Duty Pants 3,pantsdress,Work,370,825,yes
+598512D6,Police Duty Pants 5,pantsdress,Work,370,825,yes
+5A372D6F,Police Duty Pants 6,pantsdress,Story,410,825,yes
+69F9E8C2,Duty Pants 2,pantsdress,Story,410,825,yes
+753EAACD,Police Duty Pants 8,pantsdress,Work,370,825,yes
+858900AD,Duty Pants 4,pantsdress,Story,410,825,yes
+934452C8,Police Duty Pants 9,pantsdress,Work,370,825,yes
+A1FD8425,Police Duty Pants 11,pantsdress,Work,370,825,yes
+A6A6183B,Police Duty Pants 13,pantsdress,Story,410,825,yes
+C779D0E5,Ranger Duty Pants,pantsdress,Work,370,825,yes
+D38E676B,Police Duty Pants 15,pantsdress,Story,410,825,yes
+F0E78631,Police Duty Pants 16,pantsdress,Story,410,825,yes
+0E2C4A21,Casual Dress Pants 1,pantsdress,Casual,629,873,yes
+1113648C,Dress Pants 4,pantsdress,Casual,629,873,yes
+1B0B63F0,Dress Pants 7,pantsdress,Casual,629,873,yes
+2541B685,Dress Pants 9,pantsdress,Casual,629,873,yes
+2DDDE252,Dress Pants 15,pantsdress,Casual,629,873,yes
+3D9FC466,Boutique Dress Pants 3,pantsdress,Work,395,873,yes
+405A7402,Office Dress Pants 10,pantsdress,Going Out,1045,873,yes
+4B89B8C1,Casual Dress Pants 4,pantsdress,Casual,629,873,yes
+4BB3D96A,Office Dress Pants 12,pantsdress,Casual,1045,873,yes
+4E38B619,Casual Dress Pants 5,pantsdress,Work,385,873,yes
+5596496B,Office Dress Pants 14,pantsdress,Casual,629,873,yes
+64698EA8,Office Dress Pants 17,pantsdress,Going Out,1045,873,yes
+65DF5D28,Casual Dress Pants 7,pantsdress,Casual,629,873,yes
+68A867CC,Casual Dress Pants 8,pantsdress,Casual,629,873,yes
+6C5AC137,Dress Pants 32,pantsdress,Casual,629,873,yes
+7DEF91CF,Tourist Dress Pants 8,pantsdress,Casual,629,873,yes
+8301695D,Casual Dress Pants 11,pantsdress,Casual,629,873,yes
+85B4BF6D,Dress Pants 39,pantsdress,Casual,629,873,yes
+882AA1BE,Office Dress Pants 24,pantsdress,Going Out,1045,873,yes
+891C3078,Dress Pants 41,pantsdress,Casual,629,873,yes
+93748725,Dress Pants 43,pantsdress,Casual,629,873,yes
+94DB8C72,Andrea's Dress Pants,pantsdress,Story,629,873,yes
+9EF57D30,Restaurant Dress Pants,pantsdress,Work,395,873,yes
+A0635ED6,Dress Pants 46,pantsdress,Casual,629,873,yes
+A2741E9B,Bank Dress Pants 11,pantsdress,Work,395,873,yes
+A4401086,Dress Pants 47,pantsdress,Casual,629,873,yes
+AE35FA7B,Dress Pants 51,pantsdress,Casual,629,873,no: same as A0635ED6 Dress Pants 46
+B2775947,Office Dress Pants 32,pantsdress,Casual,1045,873,yes
+B4E6DC18,Office Dress Pants 33,pantsdress,Going Out,1045,873,yes
+B96CAAB1,Tourist Dress Pants 13,pantsdress,Casual,1140,873,yes
+BCE517D9,Dress Pants 54,pantsdress,Casual,660,873,no: same as A0635ED6 Dress Pants 46
+C1C2FB7A,Dress Pants 55,pantsdress,Casual,1045,873,yes
+C56AED90,Boutique Dress Pants 4,pantsdress,Work,395,873,yes
+C6D862E6,Office Dress Pants 35,pantsdress,Casual,1045,873,yes
+C9731EE9,Dress Pants 61,pantsdress,Casual,629,873,yes
+CAB2B374,Dress Pants 64,pantsdress,Casual,629,873,no: same as A0635ED6 Dress Pants 46
+D768CCE0,Dress Pants 69,pantsdress,Casual,629,873,no: same as A0635ED6 Dress Pants 46
+F16ABF73,Office Dress Pants 40,pantsdress,Casual,745,873,yes
+F3CA727A,Casual Dress Pants 14,pantsdress,Casual,629,873,yes
+FF7E50D2,Art Scene Dress Pants 12,pantsdress,Casual,1045,873,yes
+051E1383,Retiree Dress Pants 1,pantsdress,Story,619,922,yes
+07E68E2F,Linda's Dress Pants 1,pantsdress,Story,619,922,yes
+43D675A9,Shop Dress Pants 1,pantsdress,Work,370,922,yes
+451BD221,Retiree Dress Pants 4,pantsdress,Casual,619,922,yes
+49819D1F,Dress Pants 22,pantsdress,Story,619,922,yes
+7021D096,Retiree Dress Pants 5,pantsdress,Casual,619,922,yes
+9993D429,Retiree Dress Pants 6,pantsdress,Casual,619,922,yes
+9DD6AC53,Dress Pants 45,pantsdress,Casual,619,922,no: same as 495768C1 Tourist Cargos 2
+C2335420,Dress Pants 56,pantsdress,Casual,619,922,no: same as 67C81FD0 Casual Cargos 8
+C5119723,Linda's Dress Pants 2,pantsdress,Story,619,922,yes
+CE719A0B,Dress Pants 65,pantsdress,Casual,619,922,no: same as 1113648C Dress Pants 4
+F70340D8,Shop Dress Pants 3,pantsdress,Work,370,922,yes
+D4A2A706,Boutique Dress Pants 5,pantsdress,Work,355,923,yes
+FDC8D96E,Boutique Dress Pants 6,pantsdress,Work,355,923,"no: same as an item of the game, or draws nothing by itself"

@@ -1,0 +1,490 @@
+kit,name in the store,type,look,price,model,in the stores
+04D51358,Hip-Hop Jumpsuit 1,dressjumpsuit,Going Out,1600,114,yes
+121CF2CB,Hip-Hop Jumpsuit 2,dressjumpsuit,Going Out,1600,114,yes
+39BDB502,Hip-Hop Jumpsuit 3,dressjumpsuit,Story,1600,114,yes
+3A2C5618,Hip-Hop Jumpsuit 4,dressjumpsuit,Going Out,2100,114,yes
+62FDFB24,Hip-Hop Jumpsuit 5,dressjumpsuit,Story,1150,114,no: same as 80BEE933 Hip-Hop Jumpsuit 6
+80BEE933,Hip-Hop Jumpsuit 6,dressjumpsuit,Story,1150,114,yes
+883550A1,Jumpsuit 2,dressjumpsuit,Story,1600,114,yes
+9E01C77D,Hip-Hop Jumpsuit 7,dressjumpsuit,Going Out,1600,114,yes
+BA2B5C6A,Hip-Hop Jumpsuit 8,dressjumpsuit,Going Out,1600,114,yes
+E0279E8B,Andrea's Jumpsuit,dressjumpsuit,Story,1150,114,yes
+EB31CF91,Hip-Hop Jumpsuit 9,dressjumpsuit,Going Out,1600,114,yes
+FA579B2C,Hip-Hop Jumpsuit 10,dressjumpsuit,Going Out,1600,114,yes
+494554FC,Jumpsuit 1,dressjumpsuit,Story,1150,146,yes
+D4B0DE98,Jumpsuit 4,dressjumpsuit,Story,1150,146,no: same as 494554FC Jumpsuit 1
+04CB1B6D,Hannah's Jumpsuit,dressjumpsuit,Story,1150,506,yes
+0D81A221,Tourist Jumpsuit 1,dressjumpsuit,Casual,1600,506,yes
+15040EA0,Tourist Jumpsuit 2,dressjumpsuit,Casual,1600,506,yes
+224CFF8B,Tourist Jumpsuit 3,dressjumpsuit,Casual,1600,506,yes
+33791184,Tourist Jumpsuit 4,dressjumpsuit,Casual,1600,506,yes
+3BF38CF7,Tourist Jumpsuit 5,dressjumpsuit,Casual,1600,506,yes
+42953DBA,Tourist Jumpsuit 6,dressjumpsuit,Casual,1600,506,yes
+47882C81,Tourist Jumpsuit 7,dressjumpsuit,Casual,1600,506,yes
+5158D7DA,Tourist Jumpsuit 8,dressjumpsuit,Casual,1600,506,no: same as DCFAFD6C Tourist Jumpsuit 15
+569E4E2D,Nightlife Jumpsuit 1,dressjumpsuit,Going Out,1600,506,yes
+59433E62,Office Jumpsuit 1,dressjumpsuit,Casual,1150,506,yes
+682718BA,Tourist Jumpsuit 9,dressjumpsuit,Casual,1600,506,yes
+79CC1979,Tourist Jumpsuit 10,dressjumpsuit,Casual,1600,506,yes
+7D69BCEB,Office Jumpsuit 2,dressjumpsuit,Casual,1150,506,yes
+8E08D393,Tourist Jumpsuit 11,dressjumpsuit,Casual,1600,506,yes
+AC9E1763,Tourist Jumpsuit 12,dressjumpsuit,Casual,1600,506,yes
+BD501BC6,Nightlife Jumpsuit 2,dressjumpsuit,Going Out,1600,506,yes
+BE5E3216,Jumpsuit 3,dressjumpsuit,Casual,1150,506,yes
+C6047CB5,Nightlife Jumpsuit 3,dressjumpsuit,Going Out,1600,506,yes
+CA918A81,Nightlife Jumpsuit 4,dressjumpsuit,Casual,1600,506,yes
+CD7CE397,Office Jumpsuit 3,dressjumpsuit,Casual,1600,506,yes
+D1F6CD2C,Tourist Jumpsuit 13,dressjumpsuit,Casual,1600,506,yes
+D2BFAF5C,Tourist Jumpsuit 14,dressjumpsuit,Story,1150,506,yes
+DCFAFD6C,Tourist Jumpsuit 15,dressjumpsuit,Casual,1600,506,yes
+E1DD4768,Yacht Jumpsuit,dressjumpsuit,Casual,1150,506,yes
+E5437A02,Tourist Jumpsuit 16,dressjumpsuit,Casual,1600,506,yes
+FEBCDD73,Tourist Jumpsuit 17,dressjumpsuit,Casual,1150,506,yes
+14816F39,Art Scene Jumpsuit 1,dressjumpsuit,Casual,1600,593,yes
+1BCAE8DE,Art Scene Jumpsuit 2,dressjumpsuit,Casual,1600,593,yes
+4229BB79,Art Scene Jumpsuit 3,dressjumpsuit,Casual,1600,593,yes
+806A03C3,Art Scene Jumpsuit 4,dressjumpsuit,Casual,1600,593,yes
+EB7F0C28,Art Scene Jumpsuit 5,dressjumpsuit,Casual,1600,593,no: same as 14816F39 Art Scene Jumpsuit 1
+2B6DD336,Demon Costume Top 1,fullbodybodysuit,Story,85,145,no: a costume
+356158CA,Demon Costume Top 2,fullbodybodysuit,Story,85,145,no: a costume
+C620DAE0,Animal Costume 12,fullbodybodysuit,Casual,85,191,no: a costume
+11CABAAE,Coveralls 4,fullbodybodysuit,Story,85,198,no: same as 5CD6BFAB Coveralls 6
+5CD6BFAB,Coveralls 6,fullbodybodysuit,Story,85,198,yes
+5D13B2AD,Demon Costume Legs 5,fullbodybodysuit,Story,85,276,no: a costume
+BBBECA1A,Demon Costume Legs 7,fullbodybodysuit,Story,85,276,no: a costume
+03690554,Parlour Costume Helmet 1,fullbodybodysuit,Work,85,337,no: a costume
+EB5266F8,Parlour Costume Helmet 2,fullbodybodysuit,Work,85,337,no: a costume
+28BD3E25,Overalls 2,fullbodybodysuit,Story,85,390,no: same as 44438735 Overalls 4
+313F2577,Barista Overalls 1,fullbodybodysuit,Work,85,390,yes
+31753F38,Salon Overalls,fullbodybodysuit,Casual,85,390,yes
+44438735,Overalls 4,fullbodybodysuit,Story,85,390,yes
+4A6CD7D2,Overalls 5,fullbodybodysuit,Story,85,390,yes
+5BBAFA6E,Overalls 7,fullbodybodysuit,Story,85,390,yes
+626987AF,Overalls 8,fullbodybodysuit,Story,85,390,yes
+73A3AA23,Barista Overalls 2,fullbodybodysuit,Work,85,390,yes
+902E6338,Barista Overalls 3,fullbodybodysuit,Work,85,390,yes
+18CBAD71,Coveralls 5,fullbodybodysuit,Story,85,410,yes
+38D1BD54,Brittney's Coveralls 1,fullbodybodysuit,Story,85,410,no: same as C2C9F2E0 Brittney's Coveralls 3
+5EDEC370,Coveralls 7,fullbodybodysuit,Story,85,410,no: same as C620DAE0 Animal Costume 12
+77DA5FFB,Brittney's Coveralls 2,fullbodybodysuit,Story,85,410,yes
+94332D7C,Mechanic Coveralls,fullbodybodysuit,Work,85,410,yes
+AC6D82F3,Coveralls 11,fullbodybodysuit,Story,85,410,yes
+C2C9F2E0,Brittney's Coveralls 3,fullbodybodysuit,Story,85,410,yes
+6EC899BC,Parlour Costume Piece 1,fullbodybodysuit,Work,85,419,no: a costume
+B5D21A72,Parlour Costume Piece 2,fullbodybodysuit,Work,85,419,no: a costume
+F47D9F12,Parlour Costume Piece 3,fullbodybodysuit,Work,85,419,no: same as B5D21A72 Parlour Costume Piece 2
+39A9E002,Street Art Overalls 1,fullbodybodysuit,Casual,85,491,no: same as 996D3187 Street Art Overalls 3
+40FC28F9,Overalls 3,fullbodybodysuit,Story,85,491,yes
+990756D8,Street Art Overalls 2,fullbodybodysuit,Casual,85,491,yes
+996D3187,Street Art Overalls 3,fullbodybodysuit,Casual,85,491,yes
+EF2C3A36,Street Art Overalls 4,fullbodybodysuit,Casual,85,491,yes
+5E566868,Iris' Overalls 1,fullbodybodysuit,Story,85,533,no: same as 8ADA19DD Iris' Overalls 2
+8ADA19DD,Iris' Overalls 2,fullbodybodysuit,Story,85,533,yes
+FB004A7F,Iris' Overalls 3,fullbodybodysuit,Story,85,533,yes
+2016B0DB,Sports Suit 4,fullbodybodysuit,Story,85,555,yes
+4784DBE9,Sports Suit 6,fullbodybodysuit,Story,85,555,yes
+48D7DA4F,Sports Suit 7,fullbodybodysuit,Story,85,555,yes
+4DD10A81,Sports Suit 8,fullbodybodysuit,Story,85,555,no: same as BA879245 Sports Suit 24
+5C2003A9,Sports Suit 12,fullbodybodysuit,Story,85,555,yes
+83A395F3,Sports Suit 15,fullbodybodysuit,Story,85,555,yes
+A659ECE6,Sports Suit 23,fullbodybodysuit,Story,85,555,yes
+BA879245,Sports Suit 24,fullbodybodysuit,Story,85,555,yes
+C2928429,Sports Suit 26,fullbodybodysuit,Story,85,555,yes
+D0E4F9F9,Sports Suit 27,fullbodybodysuit,Story,85,555,yes
+E8E20FEA,Sports Suit 28,fullbodybodysuit,Story,85,555,yes
+F6B9AB99,Sports Suit 29,fullbodybodysuit,Story,85,555,yes
+1D9CC1BF,Parlour Sports Bodysuit 1,fullbodybodysuit,Work,85,641,yes
+27C0EE3E,Parlour Sports Bodysuit 2,fullbodybodysuit,Work,85,641,yes
+6045AF6A,Parlour Sports Bodysuit 3,fullbodybodysuit,Story,85,641,no: same as 27C0EE3E Parlour Sports Bodysuit 2
+980134BC,Sports Bodysuit,fullbodybodysuit,Story,85,641,yes
+85AAF5D4,Demon Costume Piece 3,fullbodybodysuit,Story,85,668,no: a costume
+F660BE72,Demon Costume Piece 6,fullbodybodysuit,Story,85,668,no: a costume
+052E7306,Art Scene Bodysuit 1,fullbodybodysuit,Casual,565,670,yes
+136055C9,Marissa's Bodysuit,fullbodybodysuit,Story,85,670,yes
+45999185,Art Scene Bodysuit 2,fullbodybodysuit,Casual,565,670,yes
+57800180,Bodysuit 4,fullbodybodysuit,Casual,565,670,yes
+768E043B,Art Scene Bodysuit 3,fullbodybodysuit,Casual,565,670,no: same as 45999185 Art Scene Bodysuit 2
+F3580CC3,Art Scene Bodysuit 4,fullbodybodysuit,Casual,565,670,yes
+F83FC9CB,Art Scene Bodysuit 5,fullbodybodysuit,Casual,565,670,yes
+19993C18,Demon Horns 1,fullbodybodysuit,Story,85,674,no: a costume
+759D771D,Demon Horns 4,fullbodybodysuit,Story,85,674,no: a costume
+569EE19B,Sports Suit 9,fullbodybodysuit,Story,85,676,yes
+840137FF,Sports Suit 16,fullbodybodysuit,Story,85,676,yes
+947C58F5,Sports Suit 20,fullbodybodysuit,Story,85,676,yes
+101C77DD,Scuba Wetsuit 1,fullbodybodysuit,Casual,85,761,yes
+2FCD5425,Wetsuit 1,fullbodybodysuit,Casual,85,761,yes
+A894A53C,Scuba Wetsuit 10,fullbodybodysuit,Casual,85,761,yes
+AA36AF18,Scuba Wetsuit 11,fullbodybodysuit,Casual,85,761,yes
+DE9A9153,Scuba Wetsuit 12,fullbodybodysuit,Casual,85,761,yes
+F6D46238,Wetsuit 5,fullbodybodysuit,Story,85,761,yes
+F6E592DA,Scuba Wetsuit 13,fullbodybodysuit,Casual,85,761,no: same as AA36AF18 Scuba Wetsuit 11
+09E9C079,Bodysuit 1,fullbodybodysuit,Story,85,973,yes
+0F54D900,Bodysuit 2,fullbodybodysuit,Story,85,973,yes
+3850712D,Andy's Bodysuit,fullbodybodysuit,Story,85,973,yes
+41A8B45B,Bodysuit 3,fullbodybodysuit,Story,85,973,yes
+5F5D7F7B,Cellerica Bodysuit 1,fullbodybodysuit,Story,85,973,yes
+84E5D766,Bodysuit 5,fullbodybodysuit,Story,85,973,yes
+9A11BE7A,Cellerica Bodysuit 2,fullbodybodysuit,Story,85,973,yes
+D5E57968,Bodysuit 6,fullbodybodysuit,Story,85,973,yes
+D953490C,Cellerica Bodysuit 3,fullbodybodysuit,Casual,85,973,yes
+E963E9E1,Cellerica Bodysuit 4,fullbodybodysuit,Story,85,973,no: same as 0F54D900 Bodysuit 2
+11321A60,Tourist Romper 1,fullbodyromper,Casual,130,4,yes
+24B33C4F,Gym Romper 1,fullbodyromper,Story,85,4,yes
+28656441,Romper 1,fullbodyromper,Casual,95,4,yes
+38493D50,Tourist Romper 2,fullbodyromper,Casual,95,4,yes
+3A4AA83E,Gym Romper 2,fullbodyromper,Sport,90,4,yes
+428C2DD9,Romper 2,fullbodyromper,Story,85,4,yes
+443FA675,Tourist Romper 3,fullbodyromper,Casual,90,4,yes
+46E83640,Tourist Romper 4,fullbodyromper,Casual,95,4,yes
+5556498E,Romper 3,fullbodyromper,Casual,90,4,yes
+5AD2A368,Tourist Romper 6,fullbodyromper,Casual,85,4,yes
+6C7F16FA,Tourist Romper 7,fullbodyromper,Casual,95,4,yes
+6F8CD8C8,Gym Romper 5,fullbodyromper,Sport,85,4,yes
+74F55DAF,Tourist Romper 8,fullbodyromper,Casual,90,4,yes
+8C0A1D0E,Tourist Romper 9,fullbodyromper,Casual,85,4,no: same as 74F55DAF Tourist Romper 8
+99150623,Gym Romper 6,fullbodyromper,Sport,90,4,yes
+AB1D1C23,Romper 6,fullbodyromper,Casual,85,4,yes
+C41455BA,Gym Romper 7,fullbodyromper,Sport,90,4,yes
+D89A9B65,Tourist Romper 10,fullbodyromper,Casual,95,4,yes
+E08A5D13,Gym Romper 9,fullbodyromper,Sport,130,4,yes
+037EA2C1,Cellerica Romper 1,fullbodyromper,Casual,130,48,yes
+549C61B4,Tourist Romper 5,fullbodyromper,Casual,90,48,yes
+74CE0D3D,Cellerica Romper 2,fullbodyromper,Casual,130,48,yes
+77167C0F,Sugar Baby Romper,fullbodyromper,Story,95,48,yes
+BD61B276,Cellerica Romper 3,fullbodyromper,Casual,130,48,yes
+D1D520B9,Cellerica Romper 4,fullbodyromper,Casual,130,48,no: same as 037EA2C1 Cellerica Romper 1
+F3903D8C,Cellerica Romper 5,fullbodyromper,Casual,90,48,yes
+FD67513A,Cellerica Romper 6,fullbodyromper,Casual,130,48,yes
+027E232D,Scuba Romper 1,fullbodyromper,Casual,85,684,yes
+4369CE57,Scuba Romper 2,fullbodyromper,Sport,90,684,yes
+50BB9E88,Scuba Romper 3,fullbodyromper,Casual,90,684,no: same as 96E7CDE8 Scuba Romper 5
+5478EAB6,Gym Romper 3,fullbodyromper,Casual,85,684,yes
+60F77730,Gym Romper 4,fullbodyromper,Casual,85,684,yes
+63FA42F2,Scuba Romper 4,fullbodyromper,Casual,80,684,yes
+8213E6E3,Romper 4,fullbodyromper,Casual,80,684,yes
+96E7CDE8,Scuba Romper 5,fullbodyromper,Casual,85,684,yes
+98C4B996,Scuba Romper 6,fullbodyromper,Casual,80,684,yes
+9E622690,Romper 5,fullbodyromper,Casual,90,684,yes
+A06E03A3,Scuba Romper 7,fullbodyromper,Casual,90,684,yes
+CBA7C205,Biker Romper,fullbodyromper,Casual,80,684,yes
+E02A0ED7,Gym Romper 8,fullbodyromper,Casual,85,684,yes
+E722CF74,Romper 7,fullbodyromper,Casual,90,684,yes
+EB3492BD,Cycling Romper 1,fullbodyromper,Sport,85,684,yes
+FA7F422F,Cycling Romper 2,fullbodyromper,Sport,90,684,yes
+3EFA68A5,Shopper Teddy 1,lingeriebodysuit,Casual,565,260,yes
+6EFE0418,Shopper Teddy 2,lingeriebodysuit,Casual,565,260,yes
+07CB958D,Jeweler Lingerie Bodysuit,lingeriebodysuit,Work,565,383,yes
+410A292F,Art Scene Lingerie Bodysuit 1,lingeriebodysuit,Casual,565,383,yes
+64B7A79C,Art Scene Lingerie Bodysuit 2,lingeriebodysuit,Casual,565,383,yes
+734956BD,Lingerie Bodysuit 1,lingeriebodysuit,Story,565,383,yes
+805DB1C3,Art Scene Lingerie Bodysuit 3,lingeriebodysuit,Casual,565,383,no: same as 64B7A79C Art Scene Lingerie Bodysuit 2
+8DD26949,Art Scene Lingerie Bodysuit 4,lingeriebodysuit,Casual,565,383,yes
+C92EE3D2,Lingerie Bodysuit 2,lingeriebodysuit,Story,565,383,yes
+511A95A6,Nudist Teddy 1,lingeriebodysuit,Casual,565,760,yes
+6E835CDA,Nudist Teddy 2,lingeriebodysuit,Casual,565,760,yes
+AC3375C0,Nudist Teddy 3,lingeriebodysuit,Casual,565,760,yes
+B4B725E6,Nudist Teddy 4,lingeriebodysuit,Casual,565,760,yes
+D1A1C235,Nudist Teddy 5,lingeriebodysuit,Casual,565,760,yes
+156999C2,Retiree Halter Swimsuit 1,swimsuithalter,Swim,380,420,yes
+1A70643E,Retiree Halter Swimsuit 2,swimsuithalter,Swim,380,420,yes
+2382D457,Beach Halter Swimsuit 4,swimsuithalter,Casual,380,420,yes
+27D62CAF,Swim Halter Swimsuit 6,swimsuithalter,Swim,380,420,yes
+2816FEDE,Retiree Halter Swimsuit 3,swimsuithalter,Swim,380,420,yes
+29CC2623,Swim Halter Swimsuit 7,swimsuithalter,Swim,380,420,yes
+2A496A51,Retiree Halter Swimsuit 4,swimsuithalter,Swim,380,420,no: same as 42BD0005 Retiree Halter Swimsuit 6
+2EA15050,Retiree Halter Swimsuit 5,swimsuithalter,Swim,380,420,yes
+42BD0005,Retiree Halter Swimsuit 6,swimsuithalter,Swim,380,420,yes
+4BB7625D,Swim Halter Swimsuit 8,swimsuithalter,Casual,380,420,yes
+4DAEE449,Swim Halter Swimsuit 9,swimsuithalter,Swim,380,420,yes
+652ED404,Retiree Halter Swimsuit 7,swimsuithalter,Swim,380,420,yes
+66F9922B,Retiree Halter Swimsuit 8,swimsuithalter,Casual,380,420,yes
+67F8FE10,Retiree Halter Swimsuit 9,swimsuithalter,Swim,380,420,yes
+7B11D185,Retiree Halter Swimsuit 10,swimsuithalter,Swim,380,420,yes
+A7C254F1,Swim Halter Swimsuit 14,swimsuithalter,Casual,380,420,yes
+B3158A63,Swim Halter Swimsuit 15,swimsuithalter,Swim,380,420,yes
+CFA01908,Retiree Halter Swimsuit 11,swimsuithalter,Swim,410,420,yes
+F6539929,Halter Swimsuit 9,swimsuithalter,Story,380,420,yes
+0980688D,Glam Halter Swimsuit,swimsuithalter,Swim,380,587,yes
+0A8DE1EE,Sugar Baby Halter Swimsuit 3,swimsuithalter,Casual,380,587,yes
+0F492B00,Swim Halter Swimsuit 1,swimsuithalter,Swim,380,587,yes
+10A137E3,Swim Halter Swimsuit 2,swimsuithalter,Swim,380,587,yes
+11745941,Tourist Halter Swimsuit 1,swimsuithalter,Casual,380,587,yes
+138F846C,Swim Halter Swimsuit 3,swimsuithalter,Swim,380,587,yes
+143A92BF,Tourist Halter Swimsuit 2,swimsuithalter,Swim,380,587,yes
+20D38E23,Swim Halter Swimsuit 4,swimsuithalter,Swim,380,587,yes
+2563E082,Swim Halter Swimsuit 5,swimsuithalter,Swim,380,587,no: same as BFBBD750 Swim Halter Swimsuit 17
+284BBD3A,Sugar Baby Halter Swimsuit 6,swimsuithalter,Casual,380,587,yes
+2DDC046D,Tourist Halter Swimsuit 3,swimsuithalter,Swim,380,587,yes
+3A2B725C,Tourist Halter Swimsuit 4,swimsuithalter,Swim,380,587,yes
+3E7F0AA9,Tourist Halter Swimsuit 5,swimsuithalter,Swim,380,587,yes
+40C740DB,Tourist Halter Swimsuit 6,swimsuithalter,Swim,380,587,yes
+43D76491,Halter Swimsuit 3,swimsuithalter,Story,380,587,no: the game has no 3D model for it
+476AA22E,Sugar Baby Halter Swimsuit 8,swimsuithalter,Casual,380,587,yes
+507A9805,Sugar Baby Halter Swimsuit 9,swimsuithalter,Casual,380,587,yes
+54FF13D6,Tourist Halter Swimsuit 7,swimsuithalter,Swim,380,587,yes
+5B4275E5,Tourist Halter Swimsuit 8,swimsuithalter,Swim,380,587,yes
+665D35D0,Swim Halter Swimsuit 10,swimsuithalter,Swim,380,587,yes
+76A1E97C,Sugar Baby Halter Swimsuit 11,swimsuithalter,Casual,380,587,yes
+7C533350,Promo Halter Swimsuit 1,swimsuithalter,Going Out,380,587,yes
+8063F940,Halter Swimsuit 5,swimsuithalter,Swim,380,587,yes
+814D1B63,Swim Halter Swimsuit 11,swimsuithalter,Swim,380,587,yes
+86594885,Halter Swimsuit 6,swimsuithalter,Story,380,587,yes
+887E7DF5,Swim Halter Swimsuit 12,swimsuithalter,Swim,380,587,yes
+8F1678F7,Tourist Halter Swimsuit 9,swimsuithalter,Swim,380,587,yes
+8F3E7086,Nasty Dimez' Halter Swimsuit,swimsuithalter,Story,380,587,yes
+8F5CD491,Sugar Baby Halter Swimsuit 12,swimsuithalter,Swim,380,587,yes
+91D12EC2,Tourist Halter Swimsuit 10,swimsuithalter,Swim,380,587,yes
+92FDD620,Sugar Baby Halter Swimsuit 13,swimsuithalter,Casual,380,587,yes
+97C11CBD,Swim Halter Swimsuit 13,swimsuithalter,Swim,380,587,yes
+B57480B5,Swim Halter Swimsuit 16,swimsuithalter,Swim,380,587,yes
+BFBBD750,Swim Halter Swimsuit 17,swimsuithalter,Swim,380,587,yes
+C586F848,Promo Halter Swimsuit 2,swimsuithalter,Casual,380,587,yes
+C71EE6D7,Swim Halter Swimsuit 18,swimsuithalter,Swim,380,587,yes
+CA8BBDAA,Sugar Baby Halter Swimsuit 15,swimsuithalter,Swim,380,587,yes
+CC0F63CB,Halter Swimsuit 7,swimsuithalter,Story,380,587,yes
+DFC74B6D,Sugar Baby Halter Swimsuit 17,swimsuithalter,Casual,380,587,yes
+E224DBAA,Tourist Halter Swimsuit 11,swimsuithalter,Swim,380,587,yes
+E7223893,Sugar Baby Halter Swimsuit 18,swimsuithalter,Casual,380,587,yes
+E8B3E813,Swim Halter Swimsuit 19,swimsuithalter,Casual,380,587,yes
+F1F0F541,Sugar Baby Halter Swimsuit 19,swimsuithalter,Casual,380,587,yes
+FD24FEBC,Swim Halter Swimsuit 20,swimsuithalter,Swim,380,587,yes
+FF51F536,Tourist Halter Swimsuit 12,swimsuithalter,Swim,380,587,yes
+06B7A32E,Halter Swimsuit 1,swimsuithalter,Story,380,662,no: same as F649671B Halter Swimsuit 8
+377949F2,Halter Swimsuit 2,swimsuithalter,Story,380,662,yes
+F649671B,Halter Swimsuit 8,swimsuithalter,Story,380,662,yes
+0833E6C5,Sugar Baby Halter Swimsuit 1,swimsuithalter,Swim,380,682,yes
+08AE6CAA,Beach Halter Swimsuit 1,swimsuithalter,Casual,380,682,yes
+09CC060F,Sugar Baby Halter Swimsuit 2,swimsuithalter,Swim,380,682,yes
+0DC9B13E,Beach Halter Swimsuit 2,swimsuithalter,Story,380,682,yes
+13CF0A6E,Beach Halter Swimsuit 3,swimsuithalter,Casual,380,682,yes
+162C26E4,Sugar Baby Halter Swimsuit 4,swimsuithalter,Swim,380,682,yes
+21A60ED4,Sugar Baby Halter Swimsuit 5,swimsuithalter,Swim,380,682,yes
+2CF7046F,Beach Halter Swimsuit 5,swimsuithalter,Casual,380,682,yes
+3548E58F,Sugar Baby Halter Swimsuit 7,swimsuithalter,Swim,380,682,yes
+404DD35B,Beach Halter Swimsuit 6,swimsuithalter,Casual,380,682,yes
+58B51C64,Sugar Baby Halter Swimsuit 10,swimsuithalter,Swim,380,682,yes
+6CABC9E6,Beach Halter Swimsuit 7,swimsuithalter,Casual,380,682,yes
+84394352,Beach Halter Swimsuit 8,swimsuithalter,Casual,380,682,yes
+876E813F,Beach Halter Swimsuit 9,swimsuithalter,Casual,380,682,yes
+A006BF00,Beach Halter Swimsuit 10,swimsuithalter,Casual,380,682,yes
+B7421323,Sugar Baby Halter Swimsuit 14,swimsuithalter,Swim,380,682,yes
+D2D1E85C,Beach Halter Swimsuit 11,swimsuithalter,Story,380,682,yes
+DCAC4916,Sugar Baby Halter Swimsuit 16,swimsuithalter,Swim,380,682,yes
+3968CE2D,DJ Halter Swimsuit 1,swimsuithalter,Work,380,774,yes
+4BCEA4C1,Shopper Halter Swimsuit,swimsuithalter,Casual,410,774,no: same as 0DC9B13E Beach Halter Swimsuit 2
+79B63009,DJ Halter Swimsuit 2,swimsuithalter,Work,380,774,yes
+7C2BD2EF,Halter Swimsuit 4,swimsuithalter,Work,380,774,yes
+0507F2C8,Water Sports Halter Swimsuit 1,swimsuithalter,Casual,380,917,yes
+1CB31CF3,Camila's Halter Swimsuit,swimsuithalter,Story,380,917,yes
+23BB69A4,Hipster Halter Swimsuit 1,swimsuithalter,Casual,380,917,yes
+5917C7E9,Water Sports Halter Swimsuit 2,swimsuithalter,Story,380,917,no: same as F0855B93 Water Sports Halter Swimsuit 7
+6856B165,Hipster Halter Swimsuit 2,swimsuithalter,Casual,380,917,yes
+77CE4B4B,Hipster Halter Swimsuit 3,swimsuithalter,Casual,355,917,yes
+8CA7F11C,Water Sports Halter Swimsuit 3,swimsuithalter,Casual,380,917,yes
+93CC6CEC,Water Sports Halter Swimsuit 4,swimsuithalter,Casual,380,917,yes
+9CA65AEF,Water Sports Halter Swimsuit 5,swimsuithalter,Casual,380,917,yes
+9F9B4F41,Water Sports Halter Swimsuit 6,swimsuithalter,Casual,380,917,yes
+F0855B93,Water Sports Halter Swimsuit 7,swimsuithalter,Story,380,917,yes
+2166BCB8,Swim Plunge Swimsuit 2,swimsuitplunge,Story,350,209,yes
+29C39F81,Tourist Plunge Swimsuit 2,swimsuitplunge,Casual,380,209,yes
+3344B077,Swim Plunge Swimsuit 3,swimsuitplunge,Swim,380,209,no: same as 374405FA Swim Plunge Swimsuit 4
+374405FA,Swim Plunge Swimsuit 4,swimsuitplunge,Swim,380,209,yes
+37743A76,Tourist Plunge Swimsuit 3,swimsuitplunge,Casual,380,209,yes
+38F04E73,Promo Plunge Swimsuit,swimsuitplunge,Swim,359,209,yes
+59D271BA,Tourist Plunge Swimsuit 5,swimsuitplunge,Casual,380,209,yes
+6CFC8955,Swim Plunge Swimsuit 8,swimsuitplunge,Casual,439,209,yes
+8ECE772C,Tourist Plunge Swimsuit 6,swimsuitplunge,Casual,380,209,yes
+907F35F7,Swim Plunge Swimsuit 9,swimsuitplunge,Swim,350,209,yes
+BF06CDA0,Plunge Swimsuit 15,swimsuitplunge,Story,359,209,yes
+C8EC3D76,Swim Plunge Swimsuit 13,swimsuitplunge,Swim,439,209,yes
+C9EBC018,Swim Plunge Swimsuit 14,swimsuitplunge,Swim,439,209,yes
+CE256BDD,Swim Plunge Swimsuit 15,swimsuitplunge,Swim,350,209,yes
+D1637363,Tourist Plunge Swimsuit 8,swimsuitplunge,Casual,439,209,yes
+D8CF8299,Swim Plunge Swimsuit 16,swimsuitplunge,Swim,439,209,yes
+DBEBC9E6,Tourist Plunge Swimsuit 9,swimsuitplunge,Casual,380,209,yes
+DC198A70,Swim Plunge Swimsuit 17,swimsuitplunge,Swim,350,209,yes
+E48CC885,Tourist Plunge Swimsuit 10,swimsuitplunge,Casual,439,209,yes
+E62CF54A,Plunge Swimsuit 19,swimsuitplunge,Swim,350,209,yes
+EC0EDEE5,Tourist Plunge Swimsuit 11,swimsuitplunge,Casual,439,209,yes
+ECE1F06D,Tourist Plunge Swimsuit 12,swimsuitplunge,Swim,380,209,yes
+045184E7,Plunge Swimsuit 1,swimsuitplunge,Story,359,229,yes
+06099ED9,Plunge Swimsuit 2,swimsuitplunge,Story,350,229,yes
+18058C4D,Plunge Swimsuit 3,swimsuitplunge,Story,359,229,yes
+1A52DA16,Plunge Swimsuit 5,swimsuitplunge,Story,325,229,yes
+23EA97D9,Plunge Swimsuit 6,swimsuitplunge,Story,325,229,yes
+6D8EFBF1,Plunge Swimsuit 8,swimsuitplunge,Story,325,229,"no: same as an item of the game, or draws nothing by itself"
+7625BCF2,Plunge Swimsuit 9,swimsuitplunge,Story,359,229,yes
+AEDA44C1,Plunge Swimsuit 11,swimsuitplunge,Story,325,229,yes
+B5F9E088,Plunge Swimsuit 13,swimsuitplunge,Story,350,229,yes
+B7A8B93D,Plunge Swimsuit 14,swimsuitplunge,Story,325,229,no: same as B5F9E088 Plunge Swimsuit 13
+D0B05414,Plunge Swimsuit 17,swimsuitplunge,Story,325,229,yes
+D1A16DCB,Plunge Swimsuit 18,swimsuitplunge,Story,359,229,yes
+0659AD43,Tourist Plunge Swimsuit 1,swimsuitplunge,Swim,735,269,yes
+4A2CC575,Tourist Plunge Swimsuit 4,swimsuitplunge,Story,359,269,yes
+B44203FD,Plunge Swimsuit 12,swimsuitplunge,Story,380,269,yes
+D00CFEEF,Tourist Plunge Swimsuit 7,swimsuitplunge,Swim,620,269,yes
+EE3B2661,Tourist Plunge Swimsuit 13,swimsuitplunge,Story,439,269,no: same as 4A2CC575 Tourist Plunge Swimsuit 4
+F4440918,Tourist Plunge Swimsuit 14,swimsuitplunge,Swim,620,269,yes
+0A9B2D0F,Beach Plunge Swimsuit 1,swimsuitplunge,Casual,359,611,yes
+156FA5E9,Swim Plunge Swimsuit 1,swimsuitplunge,Casual,620,611,yes
+25DDF2B7,Beach Plunge Swimsuit 2,swimsuitplunge,Casual,359,611,yes
+2CBC3B62,Beach Plunge Swimsuit 3,swimsuitplunge,Casual,359,611,yes
+3CCF2E0F,Jada's Plunge Swimsuit,swimsuitplunge,Story,359,611,yes
+3EF421FE,Swim Plunge Swimsuit 5,swimsuitplunge,Swim,620,611,yes
+474C0940,Swim Plunge Swimsuit 6,swimsuitplunge,Casual,620,611,yes
+4C8C8E86,Shirley's Plunge Swimsuit,swimsuitplunge,Story,359,611,yes
+4D39943F,Nasty Dimez' Plunge Swimsuit,swimsuitplunge,Story,359,611,yes
+5A795BCF,Swim Plunge Swimsuit 7,swimsuitplunge,Casual,620,611,yes
+6CFEDD94,Beach Plunge Swimsuit 4,swimsuitplunge,Casual,359,611,yes
+74D2E150,Beach Plunge Swimsuit 5,swimsuitplunge,Casual,359,611,yes
+B62B88D7,Swim Plunge Swimsuit 10,swimsuitplunge,Swim,620,611,yes
+BD3D1678,Swim Plunge Swimsuit 11,swimsuitplunge,Swim,620,611,yes
+C1462887,Swim Plunge Swimsuit 12,swimsuitplunge,Casual,439,611,yes
+C6E760FC,Glam Plunge Swimsuit,swimsuitplunge,Casual,735,611,yes
+CDF1941D,Beach Plunge Swimsuit 6,swimsuitplunge,Casual,359,611,yes
+F6691F02,Swim Plunge Swimsuit 18,swimsuitplunge,Swim,620,611,yes
+FD04C3F4,Swim Plunge Swimsuit 19,swimsuitplunge,Casual,620,611,no: same as C1462887 Swim Plunge Swimsuit 12
+0AFD5E60,Casual Plunge Swimsuit 1,swimsuitplunge,Casual,359,778,yes
+1675C8B9,Casual Plunge Swimsuit 2,swimsuitplunge,Casual,359,778,yes
+192D903A,Plunge Swimsuit 4,swimsuitplunge,Casual,439,778,yes
+61D12AA5,Plunge Swimsuit 7,swimsuitplunge,Casual,380,778,yes
+877ADBD3,Casual Plunge Swimsuit 3,swimsuitplunge,Casual,380,778,yes
+962B0443,Casual Plunge Swimsuit 4,swimsuitplunge,Casual,439,778,yes
+9B9E55D5,Plunge Swimsuit 10,swimsuitplunge,Casual,380,778,yes
+A9CA1D80,Casual Plunge Swimsuit 5,swimsuitplunge,Casual,359,778,no: same as DC314773 Casual Plunge Swimsuit 6
+CD122B19,Plunge Swimsuit 16,swimsuitplunge,Story,439,778,no: the game has no 3D model for it
+DC314773,Casual Plunge Swimsuit 6,swimsuitplunge,Casual,439,778,yes
+EB816C88,Plunge Swimsuit 20,swimsuitplunge,Casual,620,778,yes
+F936CE2C,Casual Plunge Swimsuit 7,swimsuitplunge,Casual,380,778,yes
+01C4BB55,Beach Swimsuit 1,swimsuitsport,Swim,45,127,yes
+0BB322A8,Retiree Swimsuit 2,swimsuitsport,Swim,75,127,yes
+1E295304,Swim Swimsuit 1,swimsuitsport,Swim,75,127,yes
+2B61E873,Retiree Swimsuit 6,swimsuitsport,Swim,75,127,yes
+3AD0EE2B,Beach Swimsuit 5,swimsuitsport,Swim,75,127,yes
+43B4658C,Retiree Swimsuit 9,swimsuitsport,Swim,32,127,yes
+4D3B80BF,Beach Swimsuit 7,swimsuitsport,Swim,38,127,yes
+4E864FBA,Retiree Swimsuit 14,swimsuitsport,Swim,75,127,yes
+5C3CEB27,Swim Swimsuit 4,swimsuitsport,Swim,75,127,yes
+60BE27C4,Retiree Swimsuit 16,swimsuitsport,Swim,75,127,yes
+687F0459,Swim Swimsuit 5,swimsuitsport,Swim,75,127,yes
+69F20691,Retiree Swimsuit 18,swimsuitsport,Swim,75,127,yes
+6A94A179,Retiree Swimsuit 19,swimsuitsport,Swim,38,127,yes
+70E6E73A,Retiree Swimsuit 20,swimsuitsport,Swim,38,127,yes
+7A040DFC,Retiree Swimsuit 21,swimsuitsport,Swim,79,127,yes
+80F09C5D,Retiree Swimsuit 22,swimsuitsport,Swim,75,127,no: same as 0BB322A8 Retiree Swimsuit 2
+95A815BF,Country Swimsuit 2,swimsuitsport,Swim,75,127,yes
+9D4C9B56,Beach Swimsuit 12,swimsuitsport,Swim,35,127,yes
+A46ED11C,Retiree Swimsuit 25,swimsuitsport,Swim,75,127,yes
+A934ADC9,Retiree Swimsuit 27,swimsuitsport,Swim,75,127,yes
+B3BC512E,Beach Swimsuit 15,swimsuitsport,Swim,35,127,yes
+B8221DC0,Swim Swimsuit 8,swimsuitsport,Swim,75,127,yes
+C2E26C0B,Retiree Swimsuit 29,swimsuitsport,Swim,75,127,yes
+E11D21F2,Beach Swimsuit 18,swimsuitsport,Swim,75,127,yes
+E93DBE1F,Retiree Swimsuit 34,swimsuitsport,Swim,75,127,yes
+F51FE900,Beach Swimsuit 19,swimsuitsport,Swim,32,127,yes
+FB86525F,Retiree Swimsuit 35,swimsuitsport,Swim,75,127,yes
+FBB4C14E,Water Sports Swimsuit 3,swimsuitsport,Swim,75,127,yes
+07A0507C,Retiree Swimsuit 1,swimsuitsport,Swim,38,200,yes
+1CBE8DFB,Retiree Swimsuit 3,swimsuitsport,Swim,38,200,yes
+229FDE0E,Retiree Swimsuit 4,swimsuitsport,Swim,38,200,yes
+235FB6CD,Retiree Swimsuit 5,swimsuitsport,Swim,38,200,yes
+296D4411,Swim Swimsuit 2,swimsuitsport,Swim,38,200,yes
+408CF914,Retiree Swimsuit 8,swimsuitsport,Swim,38,200,yes
+4477A364,Retiree Swimsuit 10,swimsuitsport,Swim,38,200,no: same as ADD0B6F7 Retiree Swimsuit 28
+457B6A51,Retiree Swimsuit 11,swimsuitsport,Swim,35,200,yes
+491FC2EB,Retiree Swimsuit 12,swimsuitsport,Swim,38,200,yes
+4B7084DA,Swim Swimsuit 3,swimsuitsport,Swim,38,200,yes
+65A2D908,Retiree Swimsuit 17,swimsuitsport,Swim,38,200,yes
+A530DD5E,Retiree Swimsuit 26,swimsuitsport,Swim,38,200,yes
+AA5B8397,Swim Swimsuit 7,swimsuitsport,Swim,35,200,yes
+ADD0B6F7,Retiree Swimsuit 28,swimsuitsport,Swim,38,200,yes
+C68B0F5E,Retiree Swimsuit 30,swimsuitsport,Swim,38,200,yes
+EC9033FF,Swim Swimsuit 10,swimsuitsport,Swim,38,200,yes
+1F875787,Beach Long Sleeve Swimsuit 1,swimsuitsport,Casual,119,461,yes
+3E924558,Beach Long Sleeve Swimsuit 2,swimsuitsport,Casual,119,461,no: same as 1F875787 Beach Long Sleeve Swimsuit 1
+803D12E4,Beach Long Sleeve Swimsuit 3,swimsuitsport,Casual,119,461,yes
+ABBF7263,Beach Long Sleeve Swimsuit 4,swimsuitsport,Casual,119,461,yes
+FE16D98A,Beach Long Sleeve Swimsuit 5,swimsuitsport,Casual,119,461,yes
+039CBE96,Tankini 1,swimsuitsport,Swim,119,558,yes
+07824FF0,Tourist Tankini 1,swimsuitsport,Swim,119,558,yes
+1A3C39E1,Tourist Tankini 2,swimsuitsport,Swim,119,558,yes
+1A9A09A3,Tourist Tankini 3,swimsuitsport,Swim,79,558,yes
+1CA4E0D7,Tankini 2,swimsuitsport,Story,79,558,yes
+234F9B13,Tankini 3,swimsuitsport,Swim,119,558,yes
+4B6EA3B2,Tourist Tankini 4,swimsuitsport,Swim,79,558,yes
+57842DFA,Tankini 4,swimsuitsport,Swim,119,558,yes
+80DA8129,Tourist Tankini 5,swimsuitsport,Story,79,558,yes
+ABBF6285,Tourist Tankini 6,swimsuitsport,Swim,119,558,yes
+B3B50E27,Tourist Tankini 7,swimsuitsport,Story,130,558,no: same as 80DA8129 Tourist Tankini 5
+BF138DEB,Andrea's Tankini,swimsuitsport,Story,119,558,yes
+C381E51A,Tankini 5,swimsuitsport,Swim,119,558,yes
+CF186B22,Tourist Tankini 8,swimsuitsport,Swim,79,558,yes
+E4FAF0F0,Tourist Tankini 9,swimsuitsport,Swim,119,558,yes
+FABC67B3,Tourist Tankini 10,swimsuitsport,Swim,79,558,yes
+5BE9AD27,Shower Towel 1,swimsuitsport,Story,35,804,yes
+8198A85B,Shower Towel 2,swimsuitsport,Story,35,804,yes
+9FFB4E19,Shower Towel 3,swimsuitsport,Story,35,804,yes
+185F6147,Office Swimsuit 1,swimsuitsport,Casual,180,835,yes
+299B655C,Office Swimsuit 2,swimsuitsport,Casual,130,835,yes
+3F50EEDD,Office Swimsuit 3,swimsuitsport,Going Out,180,835,yes
+5DBDA541,Office Swimsuit 4,swimsuitsport,Work,79,835,yes
+8199C40B,Swimsuit 3,swimsuitsport,Casual,79,835,yes
+9060D8D0,Beach Swimsuit 11,swimsuitsport,Casual,130,835,yes
+95FA0449,Swim Swimsuit 6,swimsuitsport,Swim,79,835,yes
+A1EC9570,Swimsuit 4,swimsuitsport,Casual,79,835,yes
+A5FFA454,Office Swimsuit 5,swimsuitsport,Casual,180,835,yes
+B1C0B518,Swimsuit 5,swimsuitsport,Story,79,835,yes
+B388C33D,Beach Swimsuit 14,swimsuitsport,Casual,185,835,yes
+C2022C5F,Beach Swimsuit 16,swimsuitsport,Casual,130,835,yes
+C7BE75A8,Office Swimsuit 6,swimsuitsport,Going Out,130,835,yes
+CCE0EF71,Office Swimsuit 7,swimsuitsport,Swim,180,835,yes
+D58D59B2,Office Swimsuit 8,swimsuitsport,Going Out,180,835,yes
+D89D89D3,Beach Swimsuit 17,swimsuitsport,Casual,130,835,yes
+DD6DD556,Office Swimsuit 9,swimsuitsport,Casual,180,835,no: same as EB517634 Office Swimsuit 10
+E6D764BB,Swim Swimsuit 9,swimsuitsport,Swim,79,835,yes
+EB517634,Office Swimsuit 10,swimsuitsport,Casual,185,835,yes
+EBE2B8FE,Office Swimsuit 11,swimsuitsport,Casual,185,835,yes
+F8FA13F0,Office Swimsuit 12,swimsuitsport,Casual,130,835,yes
+0B8478D8,Water Sports Swimsuit 1,swimsuitsport,Swim,75,931,yes
+11D32F8A,Beach Swimsuit 2,swimsuitsport,Swim,45,931,yes
+1C1BA4E5,Tourist Swimsuit 1,swimsuitsport,Swim,45,931,yes
+1D0B5042,Beach Swimsuit 3,swimsuitsport,Casual,75,931,yes
+209EE039,Swimsuit 1,swimsuitsport,Swim,45,931,yes
+300E4885,Retiree Swimsuit 7,swimsuitsport,Swim,38,931,yes
+34BB54CC,Beach Swimsuit 4,swimsuitsport,Casual,38,931,yes
+421CD87C,Tourist Swimsuit 3,swimsuitsport,Swim,75,931,yes
+43B91FDF,Tourist Swimsuit 4,swimsuitsport,Swim,119,931,yes
+485B1BF4,Beach Swimsuit 6,swimsuitsport,Casual,45,931,yes
+4D53084D,Retiree Swimsuit 13,swimsuitsport,Swim,75,931,yes
+4ED44FB4,Retiree Swimsuit 15,swimsuitsport,Swim,54,931,yes
+5A2E94DD,Beach Swimsuit 8,swimsuitsport,Swim,38,931,yes
+5C93260E,Tourist Swimsuit 5,swimsuitsport,Swim,75,931,yes
+6295D10E,Tourist Swimsuit 6,swimsuitsport,Swim,42,931,yes
+64004A11,Tourist Swimsuit 7,swimsuitsport,Swim,75,931,yes
+645B5755,Country Swimsuit 1,swimsuitsport,Swim,38,931,yes
+81177550,Retiree Swimsuit 23,swimsuitsport,Swim,54,931,yes
+862C982B,Tourist Swimsuit 9,swimsuitsport,Swim,75,931,yes
+8D1D9C5E,Retiree Swimsuit 24,swimsuitsport,Swim,54,931,yes
+8E89FAEF,Beach Swimsuit 10,swimsuitsport,Casual,42,931,yes
+9ABCC041,Water Sports Swimsuit 2,swimsuitsport,Swim,38,931,yes
+9EA18C8B,Tourist Swimsuit 10,swimsuitsport,Casual,42,931,yes
+9EBD6EC8,Beach Swimsuit 13,swimsuitsport,Casual,38,931,yes
+BCFC94A2,Tourist Swimsuit 12,swimsuitsport,Swim,38,931,yes
+C2E44F60,Tourist Swimsuit 13,swimsuitsport,Swim,75,931,yes
+CDCBBCBB,Retiree Swimsuit 31,swimsuitsport,Swim,38,931,yes
+E3DA1277,Retiree Swimsuit 32,swimsuitsport,Swim,42,931,yes
+E709E88E,Retiree Swimsuit 33,swimsuitsport,Swim,42,931,no: same as CDCBBCBB Retiree Swimsuit 31
+F9D6064E,Beach Swimsuit 20,swimsuitsport,Swim,54,931,yes
+FEB0CA0A,Tourist Swimsuit 15,swimsuitsport,Swim,54,931,yes
+1F433B2C,Nightlife Swimsuit 1,swimsuitsport,Going Out,195,944,yes
+37F9B369,Tourist Swimsuit 2,swimsuitsport,Casual,195,944,yes
+52639B49,Nightlife Swimsuit 2,swimsuitsport,Going Out,195,944,yes
+5C480FED,Beach Swimsuit 9,swimsuitsport,Casual,185,944,yes
+70CEBC55,Tourist Swimsuit 8,swimsuitsport,Swim,195,944,yes
+8224FB79,Nightlife Swimsuit 3,swimsuitsport,Going Out,185,944,yes
+B84D5351,Tourist Swimsuit 11,swimsuitsport,Casual,195,944,yes
+C23BED90,Nightlife Swimsuit 4,swimsuitsport,Going Out,195,944,yes
+C78BE6B8,Nightlife Swimsuit 5,swimsuitsport,Going Out,230,944,yes
+DEE1848E,Nightlife Swimsuit 6,swimsuitsport,Going Out,75,944,yes
+E5B365DD,Tourist Swimsuit 14,swimsuitsport,Casual,185,944,no: same as B84D5351 Tourist Swimsuit 11
+E84A2C34,Lori's Swimsuit,swimsuitsport,Story,75,944,yes

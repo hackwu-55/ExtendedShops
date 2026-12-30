@@ -1,0 +1,499 @@
+kit,name in the store,type,look,price,model,in the stores
+06FE1C6D,Retiree Blouse 1,shirtcasual,Casual,25,10,yes
+146DD9FF,Retiree Blouse 3,shirtcasual,Casual,26,10,yes
+25538990,Retiree Blouse 5,shirtcasual,Casual,25,10,no: same as 26B86CFC Retiree Blouse 6
+26B86CFC,Retiree Blouse 6,shirtcasual,Casual,26,10,yes
+3810BE5E,Retiree Blouse 7,shirtcasual,Casual,26,10,yes
+4C2179B8,Retiree Blouse 8,shirtcasual,Casual,26,10,yes
+566B22DF,Retiree Blouse 9,shirtcasual,Casual,26,10,yes
+CD512C6A,Retiree Blouse 15,shirtcasual,Casual,26,10,yes
+DE7D5BBA,Blouse 21,shirtcasual,Story,26,10,yes
+F1C816F5,Retiree Blouse 18,shirtcasual,Casual,25,10,yes
+F2E35322,Retiree Blouse 19,shirtcasual,Casual,25,10,yes
+092A9973,Tourist Shirt 11,shirtcasual,Casual,660,50,yes
+0A4AC9DE,Kolt Shirt 1,shirtcasual,Street,210,50,yes
+0C76A0FC,Retiree Shirt 1,shirtcasual,Casual,660,50,yes
+11FEF282,Tourist Shirt 17,shirtcasual,Casual,660,50,yes
+1669BD04,Retiree Shirt 2,shirtcasual,Casual,163,50,yes
+1EF77B80,Beach Shirt 2,shirtcasual,Casual,175,50,yes
+23049EC9,Tourist Shirt 26,shirtcasual,Going Out,660,50,yes
+294AE2C6,Beach Shirt 3,shirtcasual,Casual,210,50,yes
+333A90AE,Retiree Shirt 3,shirtcasual,Casual,175,50,yes
+368BA9D1,Tourist Shirt 42,shirtcasual,Casual,660,50,yes
+38B6080A,Tourist Shirt 43,shirtcasual,Casual,39,50,yes
+3B068641,Liliana's Shirt 1,shirtcasual,Story,163,50,yes
+46C396A8,Janet's Shirt,shirtcasual,Story,163,50,yes
+55942243,Retiree Shirt 5,shirtcasual,Casual,163,50,yes
+570465C6,Casual Shirt 17,shirtcasual,Casual,210,50,yes
+5989A83E,Retiree Shirt 6,shirtcasual,Casual,210,50,yes
+5A66963F,Tourist Shirt 69,shirtcasual,Casual,163,50,yes
+5EDFDAC5,Tourist Shirt 72,shirtcasual,Story,175,50,yes
+69BA63C4,Tourist Shirt 76,shirtcasual,Casual,210,50,yes
+710DCF93,Yacht Shirt 2,shirtcasual,Casual,163,50,yes
+7FDC8E23,Retiree Shirt 7,shirtcasual,Casual,660,50,yes
+82F8F670,Tourist Shirt 83,shirtcasual,Story,210,50,yes
+8EFFFE5B,Retiree Shirt 8,shirtcasual,Casual,210,50,yes
+9932CAB4,Retiree Shirt 9,shirtcasual,Casual,163,50,no: same as 8EFFFE5B Retiree Shirt 8
+9951A157,Tourist Shirt 93,shirtcasual,Going Out,660,50,yes
+9B65C02F,Retiree Shirt 10,shirtcasual,Casual,660,50,yes
+9DA9ED5F,Tourist Shirt 97,shirtcasual,Going Out,660,50,yes
+A8992B62,Tourist Shirt 99,shirtcasual,Casual,163,50,yes
+ACFECF2B,Retiree Shirt 12,shirtcasual,Casual,175,50,yes
+BC403E09,Shirt 98,shirtcasual,Story,163,50,yes
+C11BB1A2,Retiree Shirt 13,shirtcasual,Casual,210,50,yes
+C81A837D,Country Club Shirt 3,shirtcasual,Casual,163,50,yes
+C958B68A,Retiree Shirt 14,shirtcasual,Casual,660,50,yes
+CD2F8639,Tourist Shirt 125,shirtcasual,Casual,660,50,yes
+D072F104,Retiree Shirt 15,shirtcasual,Casual,210,50,yes
+DA2C6F75,Shirt 111,shirtcasual,Casual,163,50,yes
+E3B04581,Tourist Shirt 147,shirtcasual,Casual,163,50,yes
+EE566367,Kolt Shirt 7,shirtcasual,Street,163,50,yes
+F7E9F17B,Tourist Shirt 159,shirtcasual,Casual,210,50,yes
+21822656,Shirt 9,shirtcasual,Story,28,77,yes
+26D20D75,Cal's Shirt 1,shirtcasual,Story,28,77,yes
+29607E30,Bar Shirt 1,shirtcasual,Work,18,77,yes
+3176425E,Shirt 20,shirtcasual,Story,27,77,yes
+577CEDDC,Shirt 43,shirtcasual,Story,27,77,yes
+5DC84B0D,Shirt 51,shirtcasual,Story,27,77,yes
+A09DCDEC,Shirt 87,shirtcasual,Story,27,77,yes
+A7B9854D,Lori's Shirt 1,shirtcasual,Story,27,77,yes
+C1E72C9B,Shirt 103,shirtcasual,Story,27,77,yes
+C4B7AD38,Shirt 105,shirtcasual,Story,27,77,yes
+D98FE8F9,Lori's Shirt 2,shirtcasual,Story,28,77,yes
+E00B7B89,Shirt 114,shirtcasual,Story,27,77,yes
+E0AB340B,Cal's Shirt 2,shirtcasual,Story,29,77,yes
+F698115E,Cal's Shirt 3,shirtcasual,Story,27,77,no: same as E0AB340B Cal's Shirt 2
+FC38265E,Shirt 129,shirtcasual,Story,28,77,yes
+08F028C1,Tourist Shirt 10,shirtcasual,Casual,20,113,yes
+0D96348D,Tourist Shirt 14,shirtcasual,Story,29,113,no: same as 3DDDF863 Tourist Shirt 48
+1055770B,Tourist Shirt 15,shirtcasual,Casual,20,113,yes
+30D85DBB,Shirt 17,shirtcasual,Casual,29,113,yes
+38CDC997,Tourist Shirt 44,shirtcasual,Casual,20,113,yes
+3DDDF863,Tourist Shirt 48,shirtcasual,Story,29,113,yes
+4013A51B,Tourist Shirt 49,shirtcasual,Casual,18,113,yes
+8B5092B6,Shirt 74,shirtcasual,Casual,29,113,yes
+8C9D12EB,Shirt 75,shirtcasual,Story,29,113,yes
+AAFA39A0,Tourist Shirt 102,shirtcasual,Casual,20,113,yes
+B1A3BF3B,Tourist Shirt 107,shirtcasual,Casual,20,113,yes
+C67996E6,Tourist Shirt 118,shirtcasual,Casual,20,113,yes
+D2B36301,Tourist Shirt 131,shirtcasual,Casual,20,113,yes
+F93668B2,Shirt 127,shirtcasual,Story,29,113,yes
+10FB4182,Retiree Blouse 2,shirtcasual,Casual,210,250,yes
+16246760,Retiree Blouse 4,shirtcasual,Casual,210,250,yes
+35A8E802,Casual Blouse 2,shirtcasual,Casual,42,250,yes
+3E4912E4,Shop Blouse 1,shirtcasual,Work,41,250,yes
+4409B3BA,Casual Blouse 4,shirtcasual,Casual,42,250,yes
+59380529,Casual Blouse 6,shirtcasual,Casual,210,250,yes
+67F9654A,Shop Blouse 2,shirtcasual,Work,42,250,yes
+6B89160A,Retiree Blouse 10,shirtcasual,Casual,210,250,no: same as 10FB4182 Retiree Blouse 2
+6BF07951,Restaurant Blouse,shirtcasual,Work,41,250,yes
+7941DD9B,Retiree Blouse 11,shirtcasual,Casual,210,250,yes
+8250E25A,Bank Blouse,shirtcasual,Work,42,250,yes
+9D6DB671,Casual Blouse 8,shirtcasual,Casual,210,250,yes
+B111626C,Retiree Blouse 12,shirtcasual,Casual,210,250,yes
+B779BED4,Retiree Blouse 13,shirtcasual,Casual,41,250,yes
+BDCD110E,Retiree Blouse 14,shirtcasual,Casual,42,250,yes
+C461EF1E,Casual Blouse 9,shirtcasual,Casual,210,250,yes
+CAE72D36,Shop Blouse 3,shirtcasual,Work,42,250,yes
+CF812937,Retiree Blouse 16,shirtcasual,Casual,210,250,yes
+DCD8F153,Casual Blouse 10,shirtcasual,Casual,210,250,yes
+E0F569B8,Retiree Blouse 17,shirtcasual,Casual,210,250,yes
+FA7564EB,Blouse 24,shirtcasual,Casual,210,250,yes
+17D8E004,Ammu-Nation Shirt 1,shirtcasual,Work,21,257,no: same as B059A018 Ammu-Nation Shirt 4
+78AD569A,Ammu-Nation Shirt 2,shirtcasual,Work,21,257,yes
+B059A018,Ammu-Nation Shirt 4,shirtcasual,Work,21,257,yes
+BDA94A99,Ammu-Nation Shirt 5,shirtcasual,Work,21,257,yes
+0CE9BBF4,Country Club Shirt 1,shirtcasual,Casual,660,277,yes
+25B711DE,Casual Shirt 7,shirtcasual,Casual,52,277,yes
+3B1640FB,Sanitation Shirt 1,shirtcasual,Work,58,277,yes
+3F0C1041,Casual Shirt 11,shirtcasual,Casual,750,277,yes
+4C51C700,Shirt 36,shirtcasual,Story,65,277,yes
+4C6D9370,Fishing Shirt 3,shirtcasual,Casual,60,277,yes
+507ACC7F,Sanitation Shirt 2,shirtcasual,Work,65,277,yes
+582CEB89,Shirt 45,shirtcasual,Casual,65,277,yes
+620492C2,Shop Shirt 1,shirtcasual,Work,55,277,yes
+66E29D52,Hunting Shirt 2,shirtcasual,Casual,60,277,yes
+68050D62,Shirt 57,shirtcasual,Story,55,277,yes
+6A56AD86,Hunting Shirt 3,shirtcasual,Work,60,277,yes
+712D5FE6,Fishing Shirt 5,shirtcasual,Casual,65,277,yes
+72E3B6DA,Fishing Shirt 6,shirtcasual,Casual,660,277,yes
+73730AC4,Shirt 61,shirtcasual,Casual,60,277,yes
+73D8E92E,Shirt 64,shirtcasual,Story,65,277,yes
+760B1CC5,Shirt 66,shirtcasual,Story,65,277,yes
+776A7CEB,Casual Shirt 22,shirtcasual,Casual,65,277,yes
+79C2DD61,Hunting Shirt 4,shirtcasual,Casual,60,277,yes
+7A1C3E28,Casual Shirt 23,shirtcasual,Casual,660,277,yes
+7DB3B1FD,Casual Shirt 24,shirtcasual,Casual,70,277,yes
+82A2DA93,Ammu-Nation Shirt 3,shirtcasual,Work,60,277,yes
+920FC950,Kolt Shirt 3,shirtcasual,Street,55,277,yes
+96AEAB29,Casual Shirt 25,shirtcasual,Casual,52,277,yes
+97DFC31B,Casual Shirt 26,shirtcasual,Casual,55,277,yes
+A90C82C2,Swamp Shirt 1,shirtcasual,Casual,60,277,yes
+B379AFD3,Shop Shirt 2,shirtcasual,Casual,55,277,yes
+B5C4A957,Swamp Shirt 2,shirtcasual,Work,58,277,yes
+B81E9FD8,Country Club Shirt 2,shirtcasual,Casual,55,277,yes
+B8EF1A35,Swamp Shirt 3,shirtcasual,Casual,55,277,yes
+BAC3262F,Shop Shirt 3,shirtcasual,Work,60,277,yes
+C1AC864E,Shop Shirt 4,shirtcasual,Casual,58,277,yes
+C2169D8F,Casual Shirt 34,shirtcasual,Casual,52,277,no: same as 776A7CEB Casual Shirt 22
+C31635E7,Shirt 104,shirtcasual,Casual,65,277,yes
+C4132685,Shop Shirt 5,shirtcasual,Work,65,277,yes
+CC5CB1C3,Shirt 107,shirtcasual,Story,65,277,yes
+D5253BC8,Shop Shirt 6,shirtcasual,Work,55,277,yes
+E8E297F5,Casual Shirt 38,shirtcasual,Work,55,277,yes
+EF6D2716,Shop Shirt 7,shirtcasual,Work,60,277,yes
+F1F40440,Casual Shirt 41,shirtcasual,Casual,65,277,yes
+3B1C11CD,Petra's Blouse 1,shirtcasual,Story,39,455,yes
+4FD7D52F,Petra's Blouse 2,shirtcasual,Story,41,455,yes
+57273A98,Petra's Blouse 3,shirtcasual,Casual,415,455,yes
+C1FDFEDD,Petra's Blouse 4,shirtcasual,Story,41,455,yes
+074D7686,Tourist Shirt 8,shirtcasual,Casual,415,699,no: the game has no 3D model for it
+07B7F0D7,Marina Shirt 1,shirtcasual,Work,24,699,yes
+0E560291,Shirt 3,shirtcasual,Work,24,699,yes
+1D30FFF6,Tourist Shirt 22,shirtcasual,Casual,42,699,yes
+23F421EA,Tourist Shirt 27,shirtcasual,Casual,415,699,yes
+25C31188,Tourist Shirt 28,shirtcasual,Casual,415,699,yes
+3219B558,Shirt 21,shirtcasual,Casual,42,699,yes
+3D60963F,Tourist Shirt 47,shirtcasual,Casual,415,699,yes
+4D3E4CE9,Shirt 37,shirtcasual,Casual,42,699,yes
+593F1FFA,Shirt 47,shirtcasual,Story,42,699,yes
+5B5E765D,Tourist Shirt 70,shirtcasual,Casual,415,699,yes
+5E62D636,Hunting Shirt 1,shirtcasual,Casual,41,699,yes
+77686C54,Tourist Shirt 80,shirtcasual,Casual,415,699,yes
+8855F02D,Marina Shirt 3,shirtcasual,Work,24,699,yes
+A8DE7C50,Shirt 90,shirtcasual,Casual,42,699,yes
+AF7CE13E,Shirt 95,shirtcasual,Casual,42,699,yes
+D1E939DC,Tourist Shirt 128,shirtcasual,Casual,42,699,no: same as 1D30FFF6 Tourist Shirt 22
+E7EF054B,Tourist Shirt 149,shirtcasual,Casual,415,699,yes
+FC9CF886,Shirt 130,shirtcasual,Casual,41,699,yes
+11C77639,Blouse 1,shirtcasual,Story,24,737,yes
+56B829CD,Blouse 5,shirtcasual,Story,24,737,yes
+5E678427,Lori's Blouse 1,shirtcasual,Story,24,737,yes
+807621FC,Lori's Blouse 2,shirtcasual,Story,24,737,yes
+9D7779E2,Lori's Blouse 3,shirtcasual,Story,24,737,no: same as 807621FC Lori's Blouse 2
+A34A5143,Blouse 13,shirtcasual,Story,24,737,yes
+A742E9F0,Scarlet's Blouse,shirtcasual,Story,24,737,yes
+ABC0C5F3,Blouse 14,shirtcasual,Story,24,737,yes
+B167A4CF,Blouse 17,shirtcasual,Story,24,737,yes
+FA396C06,Lori's Blouse 4,shirtcasual,Story,24,737,yes
+018CED48,Shirt 1,shirtcasual,Work,26,781,yes
+07396D2D,Zookeeper Shirt 1,shirtcasual,Work,17,781,yes
+09DC2150,Fast Food Shirt 1,shirtcasual,Work,17,781,yes
+159709E8,Shirt 5,shirtcasual,Work,16,781,yes
+2A2FAB48,Shirt 12,shirtcasual,Work,26,781,yes
+2CB3E638,Shirt 14,shirtcasual,Work,26,781,yes
+3167A59A,Shirt 19,shirtcasual,Work,27,781,yes
+3CA2DFC8,Shirt 25,shirtcasual,Work,26,781,no: same as 3167A59A Shirt 19
+44BBD012,Shirt 29,shirtcasual,Story,26,781,yes
+490CE7F7,Hotel Shirt,shirtcasual,Work,17,781,yes
+49EFAEA3,Shirt 33,shirtcasual,Work,17,781,yes
+5B81FD9E,Shirt 50,shirtcasual,Work,17,781,yes
+762F17E8,Zookeeper Shirt 3,shirtcasual,Work,13,781,yes
+7D8195C6,Shirt 70,shirtcasual,Work,16,781,yes
+861D3D59,Zookeeper Shirt 4,shirtcasual,Work,17,781,yes
+8E4ED201,Shirt 77,shirtcasual,Work,27,781,no: same as 2A2FAB48 Shirt 12
+934D1C85,Shirt 80,shirtcasual,Work,27,781,no: same as 3167A59A Shirt 19
+9E23E7C0,Zookeeper Shirt 5,shirtcasual,Work,17,781,yes
+A3CD7505,Burger Shot Shirt,shirtcasual,Work,18,781,yes
+B4BA4FD1,Liliana's Shirt 2,shirtcasual,Work,13,781,yes
+B77A6A05,Shirt 97,shirtcasual,Work,26,781,yes
+BE3F69F3,Shirt 99,shirtcasual,Work,27,781,no: same as 3167A59A Shirt 19
+BE5C5B74,Shirt 100,shirtcasual,Work,16,781,yes
+D19387DC,Liliana's Shirt 3,shirtcasual,Work,13,781,yes
+E2ADA416,Fast Food Shirt 2,shirtcasual,Work,17,781,yes
+FE2EA5D3,Liliana's Shirt 4,shirtcasual,Work,17,781,no: same as 018CED48 Shirt 1
+111EF92D,Mia's Blouse 1,shirtcasual,Story,159,823,yes
+1DCB58FF,Country Club Blouse 1,shirtcasual,Casual,625,823,yes
+1E3D8FD4,Casual Blouse 1,shirtcasual,Casual,158,823,yes
+374AAA0F,Blouse 2,shirtcasual,Story,158,823,yes
+37BA0E16,Art Scene Blouse 1,shirtcasual,Casual,625,823,yes
+37CB4AB7,Casual Blouse 3,shirtcasual,Casual,625,823,yes
+3987FCDE,Art Scene Blouse 2,shirtcasual,Casual,625,823,yes
+4A59F30C,Blouse 3,shirtcasual,Casual,159,823,yes
+512ABD03,Blouse 4,shirtcasual,Casual,155,823,yes
+51BDBF13,Art Scene Blouse 3,shirtcasual,Casual,625,823,yes
+56C702BE,Casual Blouse 5,shirtcasual,Casual,152,823,yes
+5EA692CB,Casual Blouse 7,shirtcasual,Casual,152,823,yes
+656BC671,Blouse 6,shirtcasual,Casual,159,823,yes
+7671D4F0,Toll Booth Blouse,shirtcasual,Work,39,823,yes
+7F66BE69,Rich Blouse 1,shirtcasual,Casual,660,823,yes
+81CFAEDE,Blouse 8,shirtcasual,Casual,159,823,yes
+8202151D,Blouse 9,shirtcasual,Casual,155,823,yes
+861602BD,Rich Blouse 2,shirtcasual,Casual,625,823,yes
+8AB740AD,Blouse 10,shirtcasual,Casual,152,823,no: same as 81CFAEDE Blouse 8
+97200EB3,Blouse 11,shirtcasual,Casual,158,823,yes
+973152A1,Driver Blouse,shirtcasual,Casual,155,823,yes
+ACE37AC5,Blouse 15,shirtcasual,Casual,155,823,yes
+B2018271,Mia's Blouse 2,shirtcasual,Story,158,823,yes
+B221045A,Rich Blouse 3,shirtcasual,Story,625,823,yes
+B955F130,Country Club Blouse 3,shirtcasual,Casual,152,823,yes
+C0AD4995,Rich Blouse 4,shirtcasual,Casual,625,823,yes
+CB8C746C,Blouse 18,shirtcasual,Casual,158,823,yes
+CC2FBB5A,Art Scene Blouse 4,shirtcasual,Casual,625,823,yes
+CEF0C91B,Blouse 19,shirtcasual,Casual,158,823,no: same as 81CFAEDE Blouse 8
+D97E57A3,Blouse 20,shirtcasual,Story,159,823,yes
+D9E670C5,Country Club Blouse 4,shirtcasual,Casual,158,823,yes
+DF3B1F99,Salon Blouse,shirtcasual,Work,39,823,yes
+E04BA092,Blouse 22,shirtcasual,Casual,158,823,no: same as 3987FCDE Art Scene Blouse 2
+E3BD3B70,Art Scene Blouse 5,shirtcasual,Casual,625,823,yes
+EBAD200E,Blouse 23,shirtcasual,Casual,155,823,yes
+F112F4F7,Country Club Blouse 6,shirtcasual,Casual,625,823,yes
+17D3EBFA,Tourist Blouse 1,shirtcasual,Casual,48,833,yes
+256D25C8,Jeweler Blouse 1,shirtcasual,Work,29,833,yes
+282070D4,Tourist Blouse 2,shirtcasual,Casual,425,833,yes
+30F4F75E,Country Club Blouse 2,shirtcasual,Casual,425,833,yes
+59D2728D,Tourist Blouse 3,shirtcasual,Story,425,833,no: same as FE2A1BE0 Tourist Blouse 8
+5CC92488,Jeweler Blouse 2,shirtcasual,Work,31,833,yes
+6A569754,Jeweler Blouse 3,shirtcasual,Work,29,833,yes
+6DFCC5F3,Tourist Blouse 4,shirtcasual,Casual,425,833,yes
+7E3994C8,Blouse 7,shirtcasual,Story,48,833,yes
+836D0F4F,Jeweler Blouse 4,shirtcasual,Work,29,833,yes
+9C954D5D,Blouse 12,shirtcasual,Story,47,833,yes
+9EE6AB4F,Jeweler Blouse 5,shirtcasual,Work,31,833,yes
+9FD90823,Tourist Blouse 5,shirtcasual,Casual,47,833,yes
+AF9F65A0,Blouse 16,shirtcasual,Story,47,833,yes
+E2E87E8F,Tourist Blouse 6,shirtcasual,Casual,425,833,yes
+E8802777,Country Club Blouse 5,shirtcasual,Casual,425,833,yes
+F32BCDBA,Tourist Blouse 7,shirtcasual,Casual,425,833,yes
+FE2A1BE0,Tourist Blouse 8,shirtcasual,Story,425,833,yes
+21F1B161,Courtney's Shirt,shirtcasual,Story,42,858,no: the game has no 3D model for it
+2E5A0E07,Tourist Shirt 35,shirtcasual,Casual,42,858,no: the game has no 3D model for it
+3A9A6E2B,Tourist Shirt 45,shirtcasual,Casual,42,858,no: the game has no 3D model for it
+3B2891C4,Tourist Shirt 46,shirtcasual,Casual,42,858,no: the game has no 3D model for it
+48FD9444,Tourist Shirt 57,shirtcasual,Casual,42,858,no: the game has no 3D model for it
+4B83BC98,Shirt 35,shirtcasual,Story,42,858,no: the game has no 3D model for it
+54FB45CB,Shirt 41,shirtcasual,Casual,42,858,no: the game has no 3D model for it
+6D47EB12,Shirt 60,shirtcasual,Casual,42,858,no: the game has no 3D model for it
+7844E12F,Tourist Shirt 81,shirtcasual,Casual,42,858,no: the game has no 3D model for it
+7ABD9073,Shirt 68,shirtcasual,Casual,42,858,no: the game has no 3D model for it
+84B1C7FC,Tourist Shirt 86,shirtcasual,Casual,42,858,no: the game has no 3D model for it
+9C82A456,Tourist Shirt 96,shirtcasual,Casual,42,858,no: the game has no 3D model for it
+B4BDC6C6,Tourist Shirt 110,shirtcasual,Casual,42,858,no: the game has no 3D model for it
+CAAE870C,Tourist Shirt 120,shirtcasual,Casual,42,858,no: the game has no 3D model for it
+D204586B,Tourist Shirt 129,shirtcasual,Casual,42,858,no: the game has no 3D model for it
+D30B38C1,Tourist Shirt 132,shirtcasual,Casual,46,858,no: the game has no 3D model for it
+DA6B5F05,Tourist Shirt 136,shirtcasual,Casual,42,858,no: the game has no 3D model for it
+E2402BE3,Shirt 116,shirtcasual,Story,42,858,no: the game has no 3D model for it
+ECE69D86,Tourist Shirt 152,shirtcasual,Casual,42,858,no: the game has no 3D model for it
+F285F2D7,Shirt 126,shirtcasual,Story,42,858,no: the game has no 3D model for it
+F93BCA01,Tourist Shirt 160,shirtcasual,Casual,46,858,no: the game has no 3D model for it
+0A6CF74C,Pawn Shop Shirt 1,shirtcasual,Work,24,935,yes
+0C728595,Pawn Shop Shirt 2,shirtcasual,Work,24,935,yes
+1EE90E3A,Pawn Shop Shirt 3,shirtcasual,Work,24,935,yes
+3390A403,Pawn Shop Shirt 4,shirtcasual,Work,24,935,yes
+69833E35,Pawn Shop Shirt 5,shirtcasual,Work,24,935,yes
+75A089C7,Pawn Shop Shirt 6,shirtcasual,Work,24,935,yes
+A6FE09DB,Shirt 89,shirtcasual,Story,39,935,yes
+0822D244,Tourist Shirt 9,shirtcasual,Casual,120,937,yes
+1A8F5097,Country Shirt 1,shirtcasual,Casual,120,937,yes
+27E753E0,Country Shirt 3,shirtcasual,Casual,120,937,yes
+426C0C57,Shirt 27,shirtcasual,Casual,145,937,yes
+439EC6AE,Zookeeper Shirt 2,shirtcasual,Work,35,937,yes
+4A32B1F8,Yacht Shirt 1,shirtcasual,Casual,145,937,yes
+4FF8679B,Tourist Shirt 59,shirtcasual,Casual,525,937,yes
+50E0364B,Tourist Shirt 61,shirtcasual,Story,525,937,yes
+56806616,Glam Shirt 2,shirtcasual,Casual,525,937,yes
+6828EA2B,Casual Shirt 20,shirtcasual,Casual,145,937,yes
+6F465C01,Glam Shirt 4,shirtcasual,Casual,525,937,yes
+6FA704BB,Tourist Shirt 78,shirtcasual,Casual,145,937,yes
+84227EEC,Country Shirt 8,shirtcasual,Casual,145,937,yes
+895E9227,Tourist Shirt 89,shirtcasual,Casual,145,937,yes
+9DAA85D6,Kolt Shirt 4,shirtcasual,Street,145,937,yes
+A6A3B969,Hunting Shirt 5,shirtcasual,Story,120,937,yes
+A75EA14D,Hunting Shirt 6,shirtcasual,Casual,145,937,yes
+A914B3C6,Tourist Shirt 100,shirtcasual,Casual,145,937,yes
+B810ADC6,Andrea's Shirt,shirtcasual,Story,145,937,yes
+BA9F8EA9,Glam Shirt 7,shirtcasual,Casual,525,937,no: same as 4FF8679B Tourist Shirt 59
+BAB45DDF,Yacht Shirt 4,shirtcasual,Casual,145,937,yes
+BADFF595,Parlour Shirt 6,shirtcasual,Work,38,937,yes
+BBB5737F,Country Shirt 12,shirtcasual,Casual,145,937,yes
+BEA9EFDC,Hunting Shirt 7,shirtcasual,Work,120,937,yes
+C0DB8DC8,Shirt 102,shirtcasual,Casual,120,937,yes
+CC1E1811,Tourist Shirt 122,shirtcasual,Story,145,937,yes
+CDA5A23D,Tourist Shirt 126,shirtcasual,Casual,525,937,yes
+DCCBB37F,Tourist Shirt 138,shirtcasual,Casual,525,937,yes
+DE62BC9A,Parlour Shirt 7,shirtcasual,Work,38,937,yes
+E00767F6,Hunting Shirt 8,shirtcasual,Casual,145,937,yes
+E3125E69,Tourist Shirt 145,shirtcasual,Casual,145,937,yes
+E7C64998,Hunting Shirt 9,shirtcasual,Casual,145,937,yes
+E8379446,Glam Shirt 9,shirtcasual,Casual,525,937,yes
+EC456A7D,Country Shirt 14,shirtcasual,Casual,145,937,yes
+EE820B0D,Zookeeper Shirt 6,shirtcasual,Work,38,937,yes
+F12D49A3,Casual Shirt 40,shirtcasual,Casual,145,937,yes
+F4DA8DAA,Tourist Shirt 156,shirtcasual,Casual,525,937,yes
+3AF44895,Duty Shirt 13,shirtdress,Work,21,413,yes
+3B217548,Duty Shirt 14,shirtdress,Work,21,413,yes
+4B906C65,Duty Shirt 18,shirtdress,Story,135,413,yes
+6BD7C7D0,Duty Shirt 24,shirtdress,Work,21,413,yes
+7263D3F8,Duty Shirt 27,shirtdress,Story,135,413,yes
+748741A0,Duty Shirt 29,shirtdress,Work,21,413,yes
+9503F87A,Duty Shirt 36,shirtdress,Casual,135,413,no: same as DC08D5E9 Duty Shirt 53
+ACC840BD,Duty Shirt 42,shirtdress,Work,21,413,yes
+BE70FC2B,Ranger Duty Shirt 4,shirtdress,Work,21,413,yes
+C9B6EBFE,Police Duty Shirt 24,shirtdress,Work,21,413,yes
+D50A0FB2,Duty Shirt 50,shirtdress,Story,135,413,yes
+E3910499,Duty Shirt 56,shirtdress,Story,135,413,yes
+F1B05491,Duty Shirt 62,shirtdress,Story,135,413,yes
+F1F2D2EB,Duty Shirt 63,shirtdress,Story,135,413,yes
+B95EFBCA,Office Dress Shirt 23,shirtdress,Work,19,532,yes
+BEF82CFC,Office Dress Shirt 24,shirtdress,Work,19,532,yes
+FE8A32B1,Office Dress Shirt 35,shirtdress,Work,19,532,yes
+012DDC9E,Glam Dress Shirt 1,shirtdress,Casual,815,622,yes
+059293DF,Office Dress Shirt 1,shirtdress,Work,135,622,yes
+1E309697,Glam Dress Shirt 2,shirtdress,Casual,479,622,yes
+1F2649B9,Glam Dress Shirt 3,shirtdress,Story,479,622,yes
+307A01B6,Dress Shirt 5,shirtdress,Casual,479,622,yes
+37DDA09D,Office Dress Shirt 4,shirtdress,Work,135,622,yes
+3B79C0A6,Office Dress Shirt 6,shirtdress,Work,135,622,yes
+3E50F1D2,Dress Shirt 10,shirtdress,Story,479,622,yes
+3ECD36A2,Glam Dress Shirt 4,shirtdress,Casual,700,622,yes
+417DC267,Glam Dress Shirt 5,shirtdress,Casual,700,622,yes
+50D2B960,Glam Dress Shirt 6,shirtdress,Story,479,622,yes
+50F1DD4F,Linda's Dress Shirt,shirtdress,Story,479,622,yes
+56CA3188,Office Dress Shirt 9,shirtdress,Work,135,622,yes
+5ED32035,Office Dress Shirt 13,shirtdress,Work,135,622,yes
+9C15EC99,Glam Dress Shirt 7,shirtdress,Casual,700,622,yes
+B4122002,Office Dress Shirt 21,shirtdress,Work,135,622,yes
+D0744C16,Glam Dress Shirt 8,shirtdress,Casual,479,622,yes
+FDE9547C,Office Dress Shirt 34,shirtdress,Work,135,622,yes
+00085092,Shop Dress Shirt 1,shirtdress,Work,279,822,yes
+024125E2,Driver Dress Shirt 1,shirtdress,Work,135,822,yes
+062EA0A5,Evelyn's Dress Shirt 1,shirtdress,Story,279,822,yes
+0C536F30,Dress Shirt 2,shirtdress,Casual,279,822,yes
+1120C3A1,Gym Dress Shirt 1,shirtdress,Sport,279,822,yes
+1958E123,Gym Dress Shirt 2,shirtdress,Story,279,822,yes
+1FA2B9EA,Bank Dress Shirt 1,shirtdress,Work,135,822,yes
+2C46BC53,Gym Dress Shirt 3,shirtdress,Casual,479,822,yes
+2F64EA36,Rich Dress Shirt 1,shirtdress,Story,279,822,yes
+32E8DD95,Gym Dress Shirt 4,shirtdress,Casual,279,822,yes
+357760A0,Gym Dress Shirt 5,shirtdress,Casual,279,822,yes
+4D2915F6,Yacht Dress Shirt 2,shirtdress,Work,135,822,yes
+4E6DF531,Kolt Dress Shirt 1,shirtdress,Story,279,822,yes
+55370656,Jeweler Dress Shirt,shirtdress,Work,135,822,yes
+5C16FCE3,Office Dress Shirt 11,shirtdress,Work,135,822,yes
+5D2E2BDB,Office Dress Shirt 12,shirtdress,Work,135,822,yes
+62593C29,Yacht Dress Shirt 3,shirtdress,Casual,279,822,yes
+670FF35E,Gym Dress Shirt 6,shirtdress,Casual,279,822,no: same as 062EA0A5 Evelyn's Dress Shirt 1
+6834F088,Yacht Dress Shirt 4,shirtdress,Casual,279,822,yes
+6D980A62,Driver Dress Shirt 5,shirtdress,Casual,279,822,yes
+6DDFB410,Kolt Dress Shirt 2,shirtdress,Street,279,822,yes
+6DF813EF,Bank Dress Shirt 4,shirtdress,Work,135,822,yes
+6E5C622C,Dress Shirt 18,shirtdress,Story,279,822,yes
+76970343,Dress Shirt 22,shirtdress,Casual,479,822,no: same as BC0C0FF4 Dress Shirt 41
+8BECE447,Gym Dress Shirt 7,shirtdress,Casual,479,822,yes
+92C43C68,Bank Dress Shirt 7,shirtdress,Work,135,822,yes
+94D79D0A,Bank Dress Shirt 8,shirtdress,Work,135,822,yes
+9AA30BD5,Dress Shirt 31,shirtdress,Casual,479,822,no: same as 0C536F30 Dress Shirt 2
+A632A69A,Andrea's Dress Shirt,shirtdress,Street,279,822,yes
+AECE8040,Vicki's Dress Shirt,shirtdress,Story,279,822,yes
+AF0A0CF2,Rich Dress Shirt 7,shirtdress,Story,279,822,yes
+AF9B28C4,Gym Dress Shirt 8,shirtdress,Casual,279,822,yes
+B57542C0,Gym Dress Shirt 9,shirtdress,Casual,279,822,yes
+BC0C0FF4,Dress Shirt 41,shirtdress,Casual,279,822,yes
+BEA7BA85,Gym Dress Shirt 10,shirtdress,Sport,279,822,yes
+C06FDC78,Bank Dress Shirt 11,shirtdress,Work,135,822,yes
+C6B9A130,Gym Dress Shirt 11,shirtdress,Casual,479,822,yes
+D15DCE39,Dress Shirt 54,shirtdress,Casual,279,822,yes
+E4CC7BCC,Rich Dress Shirt 8,shirtdress,Story,279,822,yes
+E723B33F,Gym Dress Shirt 12,shirtdress,Work,135,822,yes
+EAEFF73C,Driver Dress Shirt 7,shirtdress,Casual,479,822,yes
+ED7BD796,Evelyn's Dress Shirt 2,shirtdress,Story,479,822,yes
+EFC5B5C1,Gym Dress Shirt 13,shirtdress,Casual,279,822,yes
+F5D8C23B,Dress Shirt 73,shirtdress,Casual,279,822,no: same as 0C536F30 Dress Shirt 2
+F8D16A8A,Gym Dress Shirt 14,shirtdress,Casual,135,822,yes
+0677760E,Ranger Duty Shirt 1,shirtdress,Work,18,853,no: same as D68B0D95 Ranger Duty Shirt 5
+0EEC1833,Ranger Duty Shirt 2,shirtdress,Work,18,853,yes
+4A0DDE66,Duty Shirt 17,shirtdress,Work,18,853,yes
+D68B0D95,Ranger Duty Shirt 5,shirtdress,Work,18,853,yes
+E011A943,Duty Shirt 55,shirtdress,Work,23,853,yes
+E4E55B1F,Duty Shirt 57,shirtdress,Work,23,853,yes
+F6C75B84,Ranger Duty Shirt 6,shirtdress,Work,18,853,yes
+0E648A7C,Toll Booth Duty Shirt,shirtdress,Work,135,925,yes
+280CC795,Duty Shirt 7,shirtdress,Story,279,925,yes
+34A2BF28,Duty Shirt 11,shirtdress,Story,279,925,yes
+4B4F24A9,Police Duty Shirt 6,shirtdress,Work,23,925,yes
+4CBFD37E,Police Duty Shirt 7,shirtdress,Work,23,925,yes
+62F4395A,Police Duty Shirt 10,shirtdress,Work,135,925,yes
+68610A2C,Police Duty Shirt 12,shirtdress,Story,279,925,yes
+711E6A92,Police Duty Shirt 14,shirtdress,Work,135,925,yes
+721E47E4,Duty Shirt 26,shirtdress,Story,279,925,yes
+A1F3E038,Duty Shirt 40,shirtdress,Story,279,925,yes
+B314BD34,Police Duty Shirt 18,shirtdress,Work,23,925,yes
+C6AF5A78,Police Duty Shirt 22,shirtdress,Story,279,925,yes
+C6CE2DD2,Police Duty Shirt 23,shirtdress,Story,279,925,yes
+D91F5274,Duty Shirt 51,shirtdress,Story,279,925,yes
+DC08D5E9,Duty Shirt 53,shirtdress,Casual,279,925,yes
+DEE73142,Police Duty Shirt 26,shirtdress,Story,279,925,yes
+DFE76000,Police Duty Shirt 27,shirtdress,Story,279,925,yes
+E35313BF,Police Duty Shirt 28,shirtdress,Work,135,925,yes
+E40DF490,Police Duty Shirt 29,shirtdress,Work,135,925,yes
+E8B819B9,Duty Shirt 59,shirtdress,Story,279,925,yes
+EBF7A50C,Police Duty Shirt 30,shirtdress,Work,135,925,yes
+F0B9E9CB,Police Duty Shirt 31,shirtdress,Work,135,925,yes
+F78C7FD9,Duty Shirt 64,shirtdress,Work,135,925,yes
+F824BA95,Duty Shirt 65,shirtdress,Work,135,925,yes
+06A566F1,Tourist Dress Shirt 4,shirtdress,Casual,700,950,yes
+0E0D2783,Tourist Dress Shirt 5,shirtdress,Casual,279,950,no: same as 8B794B86 Tourist Dress Shirt 31
+13DC89F1,Lori's Dress Shirt 1,shirtdress,Story,279,950,yes
+248233C7,Lori's Dress Shirt 2,shirtdress,Casual,279,950,yes
+2F8DA57D,Tourist Dress Shirt 14,shirtdress,Casual,700,950,yes
+35E74DA9,Speedway Dress Shirt 1,shirtdress,Casual,279,950,yes
+426413B5,Speedway Dress Shirt 2,shirtdress,Casual,700,950,yes
+44C11306,Dress Shirt 12,shirtdress,Casual,279,950,yes
+44E66C04,Tourist Dress Shirt 17,shirtdress,Casual,700,950,yes
+542719F3,Speedway Dress Shirt 3,shirtdress,Casual,279,950,yes
+5433DDC6,Dress Shirt 16,shirtdress,Casual,279,950,yes
+5D36524F,Restaurant Dress Shirt 1,shirtdress,Work,23,950,yes
+6F31113E,Speedway Dress Shirt 4,shirtdress,Casual,700,950,yes
+7C75AF38,Dress Shirt 24,shirtdress,Casual,279,950,yes
+82514BF0,Tourist Dress Shirt 26,shirtdress,Casual,279,950,yes
+8B794B86,Tourist Dress Shirt 31,shirtdress,Casual,279,950,yes
+8F3566FD,Tourist Dress Shirt 32,shirtdress,Casual,279,950,yes
+982BCD49,Tourist Dress Shirt 36,shirtdress,Casual,279,950,yes
+A82AD4A9,Dress Shirt 35,shirtdress,Casual,279,950,yes
+B140AE59,Tourist Dress Shirt 40,shirtdress,Casual,700,950,yes
+B6C46044,Tourist Dress Shirt 43,shirtdress,Casual,700,950,yes
+BB09940B,Tourist Dress Shirt 44,shirtdress,Casual,279,950,yes
+BC46547F,Dress Shirt 42,shirtdress,Casual,279,950,yes
+C51E08A8,Dress Shirt 47,shirtdress,Casual,279,950,yes
+C5D5CA38,Restaurant Dress Shirt 2,shirtdress,Work,23,950,yes
+CD319241,Dress Shirt 50,shirtdress,Casual,279,950,yes
+D0AD1A18,Dress Shirt 53,shirtdress,Story,279,950,yes
+D6DCAC25,Dress Shirt 57,shirtdress,Casual,279,950,no: same as C51E08A8 Dress Shirt 47
+D8D12740,Dress Shirt 58,shirtdress,Casual,279,950,yes
+DACDF056,Dress Shirt 60,shirtdress,Casual,279,950,yes
+DC745D89,Dress Shirt 61,shirtdress,Casual,279,950,yes
+E57F1C76,Tourist Dress Shirt 52,shirtdress,Casual,279,950,yes
+EA277507,Tourist Dress Shirt 54,shirtdress,Casual,279,950,yes
+EC3C8784,Dress Shirt 70,shirtdress,Casual,279,950,yes
+F3CD65FE,Dress Shirt 71,shirtdress,Casual,279,950,no: same as C51E08A8 Dress Shirt 47
+FDE68D6D,Tourist Dress Shirt 58,shirtdress,Casual,700,950,yes
+09AEFCE6,Barista Dress Shirt 1,shirtdress,Work,135,963,yes
+0C9DA292,Hotel Dress Shirt 1,shirtdress,Work,135,963,yes
+189CD4B2,Dress Shirt 4,shirtdress,Work,135,963,yes
+2E5B9574,Hotel Dress Shirt 2,shirtdress,Work,135,963,yes
+3107ED78,Dress Shirt 6,shirtdress,Story,479,963,yes
+3A149D9A,Dress Shirt 8,shirtdress,Work,479,963,yes
+53AD01D3,Barista Dress Shirt 2,shirtdress,Work,135,963,yes
+5B5F47C4,Office Dress Shirt 10,shirtdress,Work,135,963,yes
+6E1E6ACC,Barista Dress Shirt 3,shirtdress,Work,249,963,yes
+700CCDB6,Bank Dress Shirt 5,shirtdress,Work,135,963,yes
+7F790610,Barista Dress Shirt 4,shirtdress,Work,135,963,yes
+8CA1CEEC,Barista Dress Shirt 5,shirtdress,Work,135,963,yes
+8E2E8007,Office Dress Shirt 16,shirtdress,Work,135,963,yes
+8F37D7C4,Bank Dress Shirt 6,shirtdress,Work,135,963,yes
+A0F39EF5,Office Dress Shirt 20,shirtdress,Work,135,963,yes
+A31F4CBC,Dress Shirt 33,shirtdress,Work,479,963,yes
+A76E7738,Dress Shirt 34,shirtdress,Work,479,963,yes
+C0216FD4,Office Dress Shirt 25,shirtdress,Work,135,963,yes
+C2D305A5,Dress Shirt 45,shirtdress,Story,479,963,yes
+CCD2859A,Dress Shirt 49,shirtdress,Work,479,963,yes
+D748B20F,Bank Dress Shirt 12,shirtdress,Work,135,963,yes
+E62D5228,Dress Shirt 66,shirtdress,Story,479,963,yes
+E8D2801E,Dress Shirt 68,shirtdress,Story,525,963,yes
+EC0C9206,Bank Dress Shirt 13,shirtdress,Work,135,963,yes
+F4D34C8A,Office Dress Shirt 32,shirtdress,Work,135,963,yes
+00B5B40E,Gang Tactical Shirt 1,shirttactical,Street,45,516,no: same as B252A0DE Gang Tactical Shirt 3
+8F43C7B7,Gang Tactical Shirt 2,shirttactical,Street,45,516,yes
+928BC261,Tactical Shirt 6,shirttactical,Story,45,516,yes
+B252A0DE,Gang Tactical Shirt 3,shirttactical,Street,45,516,yes
