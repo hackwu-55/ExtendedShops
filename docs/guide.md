@@ -1425,12 +1425,17 @@ ExtendedShops [fits the styles](#fitted-to-your-body) to it.
 These problems are caused by Protagonist Swap, not by ExtendedShops. If one of them bothers you, please contact its
 developer. Through the [mod API](#mod-api) of ExtendedShops, Protagonist Swap can read what you bought and leave it on.
 
-- A save made as another character shows Lucia without skin when you load it without Protagonist Swap. Keep a save from
-  before you used it, or keep Protagonist Swap installed for that save.
+- A save made as another character shows Lucia without skin when you load it without Protagonist Swap. ExtendedShops
+  puts the missing parts back by itself after a few seconds, but not while another mod that changes the character is
+  loaded. Save the game afterwards.
 - Picking characters quickly in its menu can crash the game. Wait about a second after each pick.
 - With some characters, for example Raul, the previews in the tattoo studio do not show bought styles and grillz.
 - Protagonist Swap puts on a look of its own after a purchase. Clothes you just bought can be missing then. Put them on
   again in the wardrobe.
+- A hairstyle you buy right after the notice "Fitting this style to ..." disappears can be missing afterwards. Wait
+  about ten seconds before you buy it.
+- **Versions:** 3.1.1 was tested on Vodka Continued. On Larp More Better 0.9.1 it did not find the game and
+  switched itself off.
 
 <a name="mandys-relove"></a>
 
@@ -1474,7 +1479,11 @@ API](#mod-api) of ExtendedShops. This requires an update of Modmee.
   character.
 - **Bought hairstyles:** Modmee can take a hairstyle off right after you buy it or after you buy clothes. The money is
   gone then, and the hairstyle has to be bought again. `dress_gate=0` prevents this as well, but with it Modmee can leave
-  out the top you wear when you load a save. Put it on again in the wardrobe. Tested with Modmee 0.43.1.
+  out the top you wear when you load a save. Put it on again in the wardrobe.
+- **Bought clothes:** if you copied another person completely in Modmee, Modmee can take bought clothes off again, and
+  Lucia then stands there without clothes. `dress_gate=0` prevents this, but Modmee then keeps the clothes of the copied
+  person on, and the bought top does not show. With Lucia's own look, purchases stayed in the test. Tested with Modmee
+  0.43.8.
 - **Faces:** ExtendedShops [fits the styles](#fitted-to-your-body) to the faces of Modmee characters.
 - **[Play as](#play-as)** is disabled while Modmee is loaded, because both mods give Jason and Lucia another look. The
   character you chose there stays saved and is used again without Modmee.
@@ -1485,8 +1494,8 @@ API](#mod-api) of ExtendedShops. This requires an update of Modmee.
 ## Kerosene
 
 **Kerosene** is a mod menu for the mod loader ViceHook. VISE 0.9.8 can load it too: copy `Kerosene.asi` and the folder
-`Kerosene` into the folder `mods` beside VISE. Kerosene 0.14.5 was tested with ExtendedShops this way. You use ViceHook's
-own loader beside VISE at your own risk.
+`Kerosene` into the folder `mods` beside VISE. Kerosene 0.15.0-alpha was tested with ExtendedShops this way. You use
+ViceHook's own loader beside VISE at your own risk.
 
 - **Clothes and hair** you put on in Kerosene's wardrobe follow the [rules for every other mod](#other-mods).
 - **Body Shape:** the sliders work while Jason and Lucia have their own body. If you use [Play as](#play-as), ExtendedShops
@@ -1494,6 +1503,10 @@ own loader beside VISE at your own risk.
   them again, select Jason or Lucia on the menu page **Play as**, or switch off **Body shape and height** there.
 - **Heavy Weight**, an add-on for Kerosene, changes the same body. The same applies to it. After you used Play as, its
   fat levels can show only in part. Load a save in that case. You do not have to restart the game.
+  On Larp More Better, Heavy Weight only runs from its version 1.3.3 on, according to its changelog. Tested with
+  Heavy Weight 1.3.4 on Vodka Continued.
+- **Kerosene's menu does not show:** VISE 1.2.2 can hide it to protect frame generation. Add the line
+  `frame_gen_compat = off` under `[vise]` in `vise.ini`. This switches frame generation off.
 - **Body Shape is locked:** update ExtendedShops and restart the game.
 - **ExtendedShops no longer starts:** the loaders of VISE and Kerosene are both called `xinput1_4.dll`. If Kerosene's
   installer replaces the file of VISE, VISE does not start any more. The replaced file is in the folder

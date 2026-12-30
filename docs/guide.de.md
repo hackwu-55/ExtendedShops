@@ -1474,11 +1474,16 @@ Diese Probleme verursacht Protagonist Swap, nicht ExtendedShops. Wende dich dami
 [Mod-API](#mod-api) von ExtendedShops kann Protagonist Swap lesen, was du gekauft hast, und es anlassen.
 
 - Ein Spielstand, den du als andere Figur gespeichert hast, zeigt Lucia ohne Haut, wenn du ihn ohne Protagonist Swap
-  lädst. Behalte einen Spielstand von vorher, oder lass Protagonist Swap für diesen Spielstand installiert.
+  lädst. ExtendedShops setzt die fehlenden Teile nach ein paar Sekunden von selbst wieder ein, aber nicht, solange ein
+  anderer Mod geladen ist, der die Figur ändert. Speichere danach.
 - Wählst du in seinem Menü schnell hintereinander Figuren, kann das Spiel abstürzen. Warte nach jeder Wahl etwa eine Sekunde.
 - Bei einigen Figuren, zum Beispiel Raul, zeigen die Vorschauen im Tattoostudio keine gekauften Styles und Grillz.
 - Protagonist Swap legt nach einem Kauf einen eigenen Look an. Gerade gekaufte Kleidung kann danach fehlen. Zieh sie im
   Kleiderschrank wieder an.
+- Eine Frisur, die du kaufst, sobald der Hinweis „Dieser Style wird an ... angepasst“ verschwindet, kann danach fehlen.
+  Warte vor dem Kauf etwa zehn Sekunden.
+- **Versionen:** 3.1.1 wurde auf Vodka Continued getestet. Auf Larp More Better 0.9.1 fand es das Spiel nicht und
+  schaltete sich ab.
 
 <a name="mandys-relove"></a>
 
@@ -1526,8 +1531,11 @@ nötig.
   des Shops.
 - **Gekaufte Frisuren:** Modmee kann eine Frisur direkt nach dem Kauf oder nach einem Kleidungskauf wieder abnehmen.
   Das Geld ist dann weg, und du musst die Frisur neu kaufen. `dress_gate=0` verhindert auch das, dafür kann Modmee beim
-  Laden eines Spielstands das getragene Oberteil weglassen. Zieh es im Kleiderschrank wieder an. Getestet mit Modmee
-  0.43.1.
+  Laden eines Spielstands das getragene Oberteil weglassen. Zieh es im Kleiderschrank wieder an.
+- **Gekaufte Kleidung:** Hast du in Modmee eine andere Person komplett kopiert, kann Modmee gekaufte Kleidung wieder
+  abnehmen, und Lucia steht dann ohne Kleidung da. `dress_gate=0` verhindert das. Modmee behält dann aber die Kleidung
+  der kopierten Person an, und das gekaufte Oberteil ist nicht zu sehen. Mit Lucias eigenem Look blieben Käufe im Test
+  erhalten. Getestet mit Modmee 0.43.8.
 - **Gesichter:** ExtendedShops [passt die Styles](#passend-für-deinen-körper) an die Gesichter von Modmee-Figuren an.
 - **[Play as](#play-as)** ist deaktiviert, solange Modmee geladen ist, weil beide Mods Jason und Lucia einen anderen
   Look geben. Die dort gewählte Figur bleibt gespeichert und wird ohne Modmee wieder verwendet.
@@ -1538,8 +1546,8 @@ nötig.
 ## Kerosene
 
 **Kerosene** ist ein Mod-Menü für den Mod-Loader ViceHook. VISE 0.9.8 kann es ebenfalls laden: Kopiere `Kerosene.asi`
-und den Ordner `Kerosene` in den Ordner `mods` neben VISE. So wurde Kerosene 0.14.5 mit ExtendedShops getestet. Den
-eigenen Loader von ViceHook neben VISE nutzt du auf eigene Gefahr.
+und den Ordner `Kerosene` in den Ordner `mods` neben VISE. So wurde Kerosene 0.15.0-alpha mit ExtendedShops getestet.
+Den eigenen Loader von ViceHook neben VISE nutzt du auf eigene Gefahr.
 
 - **Kleidung und Haare**, die du in Kerosenes Kleiderschrank anziehst, folgen den [Regeln für jeden anderen
   Mod](#andere-mods).
@@ -1549,7 +1557,10 @@ eigenen Loader von ViceHook neben VISE nutzt du auf eigene Gefahr.
   shape and height** aus.
 - **Heavy Weight**, eine Erweiterung für Kerosene, ändert denselben Körper. Dafür gilt das Gleiche. Nachdem du Play as
   genutzt hast, wirken seine Fettstufen eventuell nur teilweise. Lade in dem Fall einen Spielstand. Ein Neustart des
-  Spiels ist nicht nötig.
+  Spiels ist nicht nötig. Auf Larp More Better läuft Heavy Weight laut seinem Changelog erst ab Version 1.3.3.
+  Getestet mit Heavy Weight 1.3.4 auf Vodka Continued.
+- **Kerosenes Menü ist nicht zu sehen:** VISE 1.2.2 kann es ausblenden, um Frame Generation zu schützen. Trage in
+  `vise.ini` unter `[vise]` die Zeile `frame_gen_compat = off` ein. Frame Generation ist damit ausgeschaltet.
 - **Body Shape ist gesperrt:** Aktualisiere ExtendedShops und starte das Spiel neu.
 - **ExtendedShops startet nicht mehr:** Die Loader von VISE und Kerosene heißen beide `xinput1_4.dll`. Ersetzt der
   Installer von Kerosene die Datei von VISE, startet VISE nicht mehr. Die ersetzte Datei liegt im Ordner
