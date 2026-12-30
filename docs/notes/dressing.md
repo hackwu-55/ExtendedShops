@@ -828,6 +828,11 @@ because the other brings its kits, and those kits stay when it is taken off (`of
   on over it. The pick goes into the save's look now.
 - A garment whose kit is not in the kit store is left off without a word, and its worn mark goes. So the outfits of the
   NPC masks, hats and glasses the leads own are held from the load on (`kept_styles_picked_garments.cpp`).
+- The holds for the session end at 160 outfits. Every piece bought or tried on counted until the game ended, so after 90
+  minutes of play with much shopping nothing new was held (`STYL-W21` in the log of issue 1084): a mask bought later lost
+  its kit after 20 s. The played lead got it a moment after the press, the lead standing by, whom the game masks along,
+  only lost the hat. Since then the piece unused for longest gives its place up, never a worn one
+  (`styles/session_holds.hpp`). Read from the log and the code, not seen in the game.
 - The game dresses the lead behind the loading screen: in six loads on 2026-12-26 its last look went on 1.5 to 33 s before
   the player was there, none after it. The save's look is booked about 0.2 s before the kits of the NPC styles are in, so
   a bought hairstyle is left out, and NPC clothes, whose kits leave the store at the load and are back 1 to 7 s later. The

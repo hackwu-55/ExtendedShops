@@ -137,6 +137,9 @@ Restart needed: yes
   - <details><summary>Fixed the mod still dressing both leads after a game start with the ini setting enabled=0</summary>
     <sub><i>Switched off, it now puts nothing on and takes nothing off any more.</i></sub>
     </details>
+  - <details><summary>Fixed bought NPC masks, hats and glasses staying off after a long session with much shopping</summary>
+    <sub><i>Mostly on the other lead: when you put your mask on, they only took their hat off. A restart helped.</i></sub>
+    </details>
   - <details><summary>Fixed short hitches at the game start, when you pick a character in Play as and when clothes are fitted</summary>
     <sub><i>The game stood still for up to a quarter of a second.</i></sub>
     </details>
@@ -156,6 +159,10 @@ Restart needed: yes
   - <details><summary>Fixed some NPC glasses, clothes and tattoos coming off by themselves</summary>
     <sub><i>For example a pair of round glasses that was gone as soon as you put on a watch. The mod mixed up a few NPC
     pieces with pieces of the game. If one of yours is missing in a saved outfit, save the outfit once more.</i></sub>
+    </details>
+  - <details><summary>Fixed T-shirts and long-sleeve tops coming off under NPC hoodies, sweatshirts and shirts</summary>
+    <sub><i>Both can now be worn together and saved in an outfit, in the combinations the game allows for its own
+    clothes.</i></sub>
     </details>
   - Fixed clothing not going on when you buy it while it is still being fitted
   - <details><summary>Fixed garments showing through or losing parts when worn together</summary>

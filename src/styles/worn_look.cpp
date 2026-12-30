@@ -8,6 +8,7 @@
 #include "styles/worn_look.hpp"
 
 #include "shop/npc_garments.hpp"
+#include "shop/top_layers.hpp"
 
 #include <algorithm>
 
@@ -73,7 +74,9 @@ Garments left_with_old_outfit(const Garments& record, const Garments& on, const 
 Garments worn_look_after_pick(const Garments& record, uint32_t kit)
 {
     Garments out = record;
-    std::erase_if(out, [&](uint32_t k) { return k == kit || garments_share_a_place(k, kit); });
+    std::erase_if(out, [&](uint32_t k) {
+        return k == kit || (garments_share_a_place(k, kit) && !are_tops_worn_together(k, kit));
+    });
     if (belongs_into_worn_look(kit) && out.size() < kMostInWornLook)
         out.push_back(kit);
     return out;
@@ -282,6 +285,8 @@ Garments garments_to_put_back(const Garments& marked, const Garments& record,
     Garments others;
     for (uint32_t kit : marked)
         if (!has(out, kit) && std::none_of(record.begin(), record.end(), [&](uint32_t piece) {
+                if (has(record, kit) && are_tops_worn_together(piece, kit))
+                    return false; // the save knows the T-shirt under the hoodie; one it does not only kept its mark
                 return has(out, piece) ? garments_share_a_place(piece, kit) || covers_undershirt(piece, kit)
                                        : !is_npc_garment(piece) && covers_undershirt(piece, kit);
             }))

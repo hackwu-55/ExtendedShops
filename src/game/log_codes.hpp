@@ -169,6 +169,8 @@ inline constexpr LogCode kLogCodes[] = {
      "the ped had no physics yet, or another game version", "styles/kept_styles_play_as.cpp"},
     {"STYL-W33", "the walk of a played character could not be set: it walks as the lead", "another game version",
      "styles/kept_styles_play_as.cpp"},
+    {"STYL-W34", "the game puts an NPC garment on the lead standing by whose kit is not loaded: it stays off",
+     "the outfit of its NPC is not held", "styles/kept_styles_picked_garments.cpp"},
     {"RAND-W01", "the random look's face camera could not be made", "the game refused a scripted camera",
      "styles/kept_styles_face_camera.cpp"},
     {"RAND-W02", "the clothes could not be saved: nothing was taken off for underwear", "the outfit was not readable",
