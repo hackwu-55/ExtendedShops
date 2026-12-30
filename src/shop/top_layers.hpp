@@ -13,7 +13,7 @@
 
 namespace extshops {
 
-// Whether the game wears one of the two tops under the other. False for two of one layer, crop tops and tank tops.
+// Whether the game wears one of the two tops under the other. False for two of one layer and for tank tops.
 bool are_tops_worn_together(uint32_t a, uint32_t b);
 
 // Of `tops` (is_main_top) those that come off: the one put on last, `newest`, stays, and of the others what is worn

@@ -134,7 +134,7 @@ bool is_tank_top(uint32_t kit);
 bool is_npc_top_without_under_top(uint32_t kit);
 // A shirt, t-shirt, sweatshirt or hoodie (the game's or an NPC's). Which of them go over each other: top_layers.hpp
 bool is_main_top(uint32_t kit);
-// A crop T-shirt (the game's or an NPC's): made to be worn alone, it shows through any top over it
+// A crop T-shirt (the game's or an NPC's): all of them are made for Lucia's body
 bool is_crop_top(uint32_t kit);
 
 // A mask, balaclava, bandana for the face or neck gaiter (the game's or an NPC's)
