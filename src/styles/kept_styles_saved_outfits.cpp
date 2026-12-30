@@ -20,6 +20,7 @@
 #include "styles/outfit_record.hpp"
 
 #include <algorithm>
+#include <map>
 #include <optional>
 #include <utility>
 
@@ -184,6 +185,35 @@ void first_look_after_load()
     g_ask_until = GetTickCount64() + kAskForKitsMs;
     log("saved outfits read: %zu with kits of the mod, %zu wait for pieces the load dropped", g_record.size(),
         g_waiting.size());
+}
+
+// Two saved outfits were empty after a restart and nobody saw when they lost their clothes (2026-12-30): while the game
+// ran, with the save or with the load. From the end of each loading screen on, before the mod dresses anybody, every
+// change of how much a saved outfit holds is told. Developer only, 20 outfits once a second.
+void tell_changed_outfits(bool loading)
+{
+    static std::map<std::pair<uint32_t, uint32_t>, size_t> held; // character and slot
+    static uint64_t looked_at = 0;
+    if (loading)
+        held.clear();
+    if (loading || !g_options.developer || GetTickCount64() - looked_at < 1000)
+        return;
+    looked_at = GetTickCount64();
+    for (const uint32_t model : {kJasonModel, kLuciaModel}) {
+        const uint32_t character = character_of_model(model);
+        if (!stored_outfit_of(character))
+            continue;
+        for (const uint32_t slot : kSavedOutfitSlots) {
+            const std::optional<OutfitEntries> now = entries_of_slot(character, slot);
+            if (!now)
+                continue;
+            const auto [it, is_first] = held.try_emplace({character, slot}, now->size());
+            const size_t before = std::exchange(it->second, now->size());
+            if (is_first ? !now->empty() : before != now->size())
+                log("dev: %s's saved outfit %08X holds %zu entries (%s):%s", name_of(character), slot, now->size(),
+                    is_first ? "first look" : ("before " + std::to_string(before)).c_str(), keys_of(*now).c_str());
+        }
+    }
 }
 
 // The wardrobe lists an outfit once it was saved, and one deleted there is seen as the menu closes.
@@ -362,6 +392,7 @@ void saved_outfits_tick(bool loading)
         followed_at = now;
         follow_loaded_save(loading);
     }
+    tell_changed_outfits(loading);
     if (loading || g_followed == kNoSave) {
         g_quiet_since = 0;
         return;
