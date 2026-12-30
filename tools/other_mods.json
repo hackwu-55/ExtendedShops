@@ -16,6 +16,14 @@
   "known": [
     {
       "mod": "VISE",
+      "why": "hooks it 25 bytes in at its start; ours goes in behind the first 16 bytes later and leaves its place alone",
+      "places": {
+        "0x37580E0": ["core/src/core_dll.cpp", "core/src/game_ui.cpp", "core/src/inline_hook.cpp",
+          "core/src/vehicle_labels.inc"]
+      }
+    },
+    {
+      "mod": "VISE",
       "why": "only compares that a call goes to this function; our hook is on the jump behind its first bytes",
       "places": {
         "0x65FC1": ["core/src/native_store.cpp"]
