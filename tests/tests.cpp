@@ -81,6 +81,7 @@
 #include "shop/style_copies.hpp"
 #include "shop/shop_tabs.hpp"
 #include "shop/tile_places.hpp"
+#include "shop/top_layers.hpp"
 #include "shop/virtual_items.hpp"
 #include "styles/hair_length_odds.hpp"
 #include "styles/body_compare.hpp"
@@ -1633,6 +1634,44 @@ void npc_clothing_off_leaves_nobody_bare()
     CHECK(p.off == Kits{bomber} && p.put_on.empty()); // no shirt over the bikini
     p = plan_garments_off({npc_shirt, npc_bikini, npc_jeans}, {tee}, sort_bit(GarmentSort::Tops));
     CHECK(p.off == Kits{npc_shirt} && p.put_on == Kits{tee});
+}
+
+// A T-shirt under an NPC hoodie came off with every dressing and every look at the rack, so no save and no saved outfit
+// held both (player report 2026-12-30). The game wears them together, by the same categories.
+void t_shirt_stays_under_a_hoodie()
+{
+    constexpr uint32_t kTee = 0x00233EB5u, kLongSleeve = 0x011D5983u, kNpcTee = 0x00225026u, kPolo = 0x02C11CE8u,
+                       kNpcHoodie = 0x00D9DA8Cu, kNpcZipHoodie = 0x00A6D8DEu, kNpcShirt = 0x0006A39Au,
+                       kGameHoodie = 0x033B8480u, kWideZipHoodie = 0x024B6E2Au, kNpcCropTop = 0x00F4D842u,
+                       kTankTop = 0x002530C0u;
+    using Kits = std::vector<uint32_t>;
+    for (const uint32_t under : {kTee, kLongSleeve, kNpcTee})
+        for (const uint32_t upper : {kNpcHoodie, kNpcZipHoodie, kNpcShirt, kGameHoodie})
+            CHECK(are_tops_worn_together(under, upper) && are_tops_worn_together(upper, under));
+    CHECK(are_tops_worn_together(kPolo, kWideZipHoodie) && !are_tops_worn_together(kPolo, kNpcHoodie));
+    CHECK(!are_tops_worn_together(kTee, kNpcTee) && !are_tops_worn_together(kNpcShirt, kNpcHoodie));
+    CHECK(!are_tops_worn_together(kNpcCropTop, kNpcHoodie) && !are_tops_worn_together(kTankTop, kNpcHoodie));
+    CHECK(!are_tops_worn_together(kNpcHoodie, kNpcHoodie) && !are_tops_worn_together(kTee, 1u));
+
+    CHECK(tops_giving_way({kLongSleeve, kNpcHoodie}, kNpcHoodie).empty());
+    CHECK(tops_giving_way({kNpcHoodie, kLongSleeve}, 0).empty());
+    CHECK(tops_giving_way({kTee, kNpcHoodie, kNpcTee}, kNpcTee) == Kits{kTee}); // of two T-shirts the one just put on
+    CHECK(tops_giving_way({kNpcShirt, kTee, kNpcHoodie}, kNpcHoodie) == Kits{kNpcShirt});
+    CHECK((tops_giving_way({kNpcShirt, kGameHoodie}, 0) == Kits{kNpcShirt})); // none put on last: the game's stays
+    CHECK(tops_giving_way({kNpcShirt, kNpcHoodie}, 0) == Kits{kNpcShirt});
+    CHECK(tops_giving_way({}, kTee).empty());
+
+    const auto all = [](uint32_t) { return true; };
+    const Garments both = worn_look_after_pick({kLongSleeve}, kNpcHoodie);
+    CHECK((both == Garments{kLongSleeve, kNpcHoodie}));
+    CHECK((worn_look_after_pick(both, kNpcTee) == Garments{kNpcHoodie, kNpcTee}));
+    CHECK((worn_look_after_pick(both, kNpcShirt) == Garments{kLongSleeve, kNpcShirt}));
+    // After a load: the T-shirt of the save's look keeps its mark, one worn before the hoodie alone does not come back
+    CHECK((garments_to_put_back({kLongSleeve}, both, all) == Garments{kLongSleeve, kNpcHoodie}));
+    CHECK((garments_to_put_back({kLongSleeve}, {kNpcHoodie}, all) == Garments{kNpcHoodie}));
+    // What the game put on for the hoodie while it could not be drawn is no T-shirt picked to go under it
+    CHECK((stand_ins_of({kNpcHoodie}, {}, {kTee}, {kNpcHoodie}) == Garments{kTee}));
+    CHECK(stand_ins_of({kNpcHoodie}, {}, {kLongSleeve}, both).empty());
 }
 
 // Socks hang at the sports shorts and badges at the work trousers, but nobody is dressed by them: Jason got socks for
@@ -6385,6 +6424,7 @@ int main()
     broken_kept_lists_keep_what_is_readable();
     each_save_keeps_its_own_lists();
     all_worn_garments_come_back();
+    t_shirt_stays_under_a_hoodie();
     look_backup_round_trip();
     converter_folder_is_read_the_same_by_game_and_window();
     fitting_switch_takes_over_the_kinds_of_an_older_ini();

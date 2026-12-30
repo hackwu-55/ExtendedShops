@@ -27,6 +27,7 @@
 #include "styles/kept_styles_internal.hpp"
 
 #include "shop/npc_garments.hpp"
+#include "shop/top_layers.hpp"
 #include "styles/owed_garments.hpp"
 #include "styles/wheel_press.hpp"
 
@@ -149,7 +150,9 @@ void take_off_what_gives_way(uint32_t inv, const std::vector<uint32_t>& on, cons
 {
     for (uint32_t worn : on) {
         if (!(is_npc_garment(worn) || is_game_garment(worn)) ||
-            std::none_of(come.begin(), come.end(), [&](uint32_t kit) { return garments_share_a_place(kit, worn); }))
+            std::none_of(come.begin(), come.end(), [&](uint32_t kit) {
+                return garments_share_a_place(kit, worn) && !are_tops_worn_together(kit, worn);
+            }))
             continue;
         if (inventory_item_equipped(inv, worn) == 1)
             take_off_inventory_item(inv, worn);
