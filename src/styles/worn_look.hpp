@@ -40,6 +40,12 @@ Garments worn_look_followed(const Garments& record, const Garments& on, const st
 Garments left_with_old_outfit(const Garments& record, const Garments& on, const Garments& outfit,
                               const std::function<bool(uint32_t)>& in_store);
 
+// What a look put on the player by the game's scripts means while a menu seems open. In a shop or the wardrobe, which show
+// their menu on a ped of their own, the visit's end tells what is worn. The trunk of a car has no such ped and no end the
+// mod sees: the lead is looked at once the menu is away (issue 1083, 2026-12-30 11:14:15: the outfit was not noticed).
+enum class ScriptsDressed { LookNow, LookAfterMenu, LeaveToShop };
+ScriptsDressed scripts_dressed_while(bool menu_open, bool shops_ped_there, bool at_rack);
+
 // The record once the player put `kit` on at a rack: what dressed the same part of the body, or is of the same kind
 // (glasses, hats), is gone.
 Garments worn_look_after_pick(const Garments& record, uint32_t kit);

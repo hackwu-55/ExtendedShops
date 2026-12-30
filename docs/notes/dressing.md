@@ -874,6 +874,10 @@ the game drops them all with `PERSCHAR::_RESET_STORED_PERSCHAR_OUTFIT` as the st
   `repair_saved_outfits` takes all but the clothes out at a load.
 - An outfit put on outside the wardrobe leaves garments behind without anything in their place (gloves). What the outfit
   does not name leaves the record (`left_with_old_outfit`), else the next load put it onto the new outfit.
+- The trunk of a car (dev.4472, 2026-12-30 11:14:15) puts the outfit into `9D26590D`, so the active outfit does not change. It
+  counts as an open menu for 8 s through its preview, but has no shop's ped, so no close is ever seen: what the scripts put
+  on there was dropped and the record kept the old outfit. `scripts_dressed_while` tells it from a shop, and the lead is
+  looked at 1.5 s after the menu.
 
 ## Breast piercings under clothes (2026-12-28)
 

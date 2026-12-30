@@ -89,6 +89,13 @@ Garments left_with_old_outfit(const Garments& record, const Garments& on, const 
     return out;
 }
 
+ScriptsDressed scripts_dressed_while(bool menu_open, bool shops_ped_there, bool at_rack)
+{
+    if (at_rack || (menu_open && shops_ped_there))
+        return ScriptsDressed::LeaveToShop;
+    return menu_open ? ScriptsDressed::LookAfterMenu : ScriptsDressed::LookNow;
+}
+
 Garments worn_look_after_pick(const Garments& record, uint32_t kit)
 {
     Garments out = record;

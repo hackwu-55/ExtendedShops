@@ -81,6 +81,8 @@ bool shop_menu_open_for_guard()
     return at && GetTickCount64() - at < 15 * 60 * 1000 && g_shop_ped_gone_ms.load(std::memory_order_relaxed) < at;
 }
 
+bool shops_own_ped_there() { return g_shop_ped_alive_ms.load(std::memory_order_relaxed) != 0; }
+
 // The menu's focus on a tile tells it (logs of 2026-12-26: there from the first tile to the close, however long one tile
 // is looked at). It stays for up to 8 s after the menu, but the shop's own ped is gone by then. The wardrobe names no
 // focus, and between two lists there is none: there a preview of the last seconds has to do.

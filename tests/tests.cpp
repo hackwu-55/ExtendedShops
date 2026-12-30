@@ -531,6 +531,11 @@ void all_worn_garments_come_back()
     CHECK(left_with_old_outfit(record, no_glasses, record, all).empty());
     CHECK(left_with_old_outfit(record, no_glasses, no_glasses, none).empty());
     CHECK(left_with_old_outfit(record, no_glasses, {}, all).empty());
+    // An outfit out of the trunk goes on while a menu seems open, but no shop's end follows
+    CHECK(scripts_dressed_while(true, false, false) == ScriptsDressed::LookAfterMenu);
+    CHECK(scripts_dressed_while(true, true, false) == ScriptsDressed::LeaveToShop);
+    CHECK(scripts_dressed_while(true, false, true) == ScriptsDressed::LeaveToShop);
+    CHECK(scripts_dressed_while(false, false, false) == ScriptsDressed::LookNow);
     // Only what the player picked is the player's: the home outfits and the appearance are not
     CHECK(is_players_outfit(kPickedClothesOutfit) && is_players_outfit(kSavedOutfitSlots[0]));
     CHECK(!is_players_outfit(kJasonHomeOutfit) && !is_players_outfit(kLuciaHomeOutfit) &&
