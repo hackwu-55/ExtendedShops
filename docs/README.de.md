@@ -201,8 +201,8 @@ keinen Look, den ein anderer Mod deiner Figur gibt.
   einstellen, dann einmal speichern und laden. Mit **Own body: On** funktionieren die Shops nicht. In älteren Versionen
   öffnet **F5** das Menü, und die Einstellung heißt **Body: Lucia's own** (oder Jason's own).
   [Mehr](https://github.com/iMex6K/ExtendedShops/wiki/Mit-Protagonist-Swap)
-- **Mandy's ReLove:** Mandy trägt die Frisuren, Brauen, Tattoos, Piercings und Kleidung, die du kaufst. Getestet mit
-  Version 1.5.1. [Mehr](https://github.com/iMex6K/ExtendedShops/wiki/Mit-Mandys-ReLove)
+- **Mandy's ReLove:** Mandy trägt die Frisuren, Brauen, Tattoos, Piercings und Kleidung, die du kaufst, aber der Mod kann
+  manches davon, vor allem Make-up, mit seinem eigenen Look überschreiben. Getestet mit Version 1.5.1. [Mehr](https://github.com/iMex6K/ExtendedShops/wiki/Mit-Mandys-ReLove)
 - **Modmee Character Editor:** noch nicht vollständig unterstützt. Modmee kann gekaufte Styles entfernen, wenn es
   seinen eigenen Look anlegt. Dafür ist ein Update von Modmee nötig.
   [Mehr](https://github.com/iMex6K/ExtendedShops/wiki/Mit-Modmee)
