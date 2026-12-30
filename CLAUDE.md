@@ -101,7 +101,8 @@ when the work touches one of them.
 - A search through game memory walks a little per tick under a time budget, tries a known place (checked by a hash)
   first, asks `VirtualQuery` once per region (not per step). Research probes live in `dev/`, cost nothing once
   answered and are removed then; what they proved goes into its topic in `docs/notes/`.
-- Game memory is read only after `readable()` (`game/game_image.hpp`); text through `narrow()` / `wide()`; shared
+- Game memory is read only after `readable()`, for a ped and other live objects in the game's large heaps
+  `readable_now()` (each `VirtualQuery` there takes milliseconds; `game/game_image.hpp`); text through `narrow()` / `wide()`; shared
   state guarded by `SafeMutex`.
 - No try/catch or SEH around game calls. Game calls go through marking wrappers (`game_calls`, `invoke_marked`, never
   `host.invoke_native`), a new detour starts with a `GameCallMark` (string literal names).

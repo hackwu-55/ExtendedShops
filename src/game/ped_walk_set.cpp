@@ -55,7 +55,7 @@ uint8_t* component_of(uintptr_t image, uintptr_t rva, const uint8_t (&table)[3],
 template <class T>
 bool read_at(const uint8_t* object, size_t offset, T& out)
 {
-    if (!object || !readable(object + offset, sizeof(T)))
+    if (!object || !readable_now(object + offset, sizeof(T)))
         return false;
     std::memcpy(&out, object + offset, sizeof(T));
     return true;
@@ -102,8 +102,8 @@ bool read_walk_set(EntityHandle ped, WalkSet& out)
 bool give_walk_set(EntityHandle ped, uint32_t set)
 {
     Places at;
-    if (!places_of(ped, at) || !readable(at.traits + kGivenSetAt, sizeof set, true) ||
-        !readable(at.motion + kRenewAt, 1, true))
+    if (!places_of(ped, at) || !readable_now(at.traits + kGivenSetAt, sizeof set, true) ||
+        !readable_now(at.motion + kRenewAt, 1, true))
         return false;
     std::memcpy(at.traits + kGivenSetAt, &set, sizeof set);
     at.motion[kRenewAt] = 1;
