@@ -943,6 +943,11 @@ void other_mods_are_told_by_their_modules()
 void a_mod_is_named_by_its_file()
 {
     CHECK(mod_title_of_file("modmee.asi", false) == "Modmee");
+    CHECK(is_in_mods_folder(LR"(F:\Games\larp\plugins\modmee_core\live_415596734.dll)"));
+    CHECK(is_in_mods_folder(LR"(F:\Games\larp\Plugins\.vise-hot\mandy-love.2.4711.asi)"));
+    CHECK(is_in_mods_folder(L"F:/Games/vodka/mods/protagonist-swap.dll"));
+    CHECK(!is_in_mods_folder(LR"(F:\Games\larp\larp_runtime.dll)"));
+    CHECK(!is_in_mods_folder(LR"(F:\Games\mods-of-mine\larp.exe)"));
     CHECK(mod_title_of_file("mandy-love.0.4711.asi", false) == "Mandy's ReLove");
     CHECK(mod_title_of_file("winmm.dll", true) == "Protagonist Swap");
     CHECK(mod_title_of_file("winmm.dll", false).empty());

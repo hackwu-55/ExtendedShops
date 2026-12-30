@@ -147,6 +147,14 @@ std::string mod_title_of_file(const std::string& file, bool file_is_swap_proxy)
     return name;
 }
 
+bool is_in_mods_folder(const std::wstring& path)
+{
+    std::wstring lower = path;
+    std::transform(lower.begin(), lower.end(), lower.begin(), towlower);
+    std::replace(lower.begin(), lower.end(), L'/', L'\\');
+    return lower.find(L"\\plugins\\") != std::wstring::npos || lower.find(L"\\mods\\") != std::wstring::npos;
+}
+
 void look_for_other_mods()
 {
     for (const HMODULE module : loaded_modules()) {

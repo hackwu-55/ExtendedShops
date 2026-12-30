@@ -35,6 +35,9 @@ const char* other_mod_title(OtherMod mod);
 // ANSI code page is no text to show.
 // `file_is_swap_proxy`: the winmm.dll beside the exe is Protagonist Swap.
 std::string mod_title_of_file(const std::string& file, bool file_is_swap_proxy);
+// Whether a module's file (whole path) lies in a folder mods are loaded from: a loader's `plugins` or `mods`, with
+// the hot copies. The runner's own modules lie beside the game's exe.
+bool is_in_mods_folder(const std::wstring& path);
 
 // Looks through the loaded modules now. Any thread, about half a millisecond; no file is read for ordinary modules.
 void look_for_other_mods();

@@ -251,7 +251,8 @@ void name_kits_in_own_look(EntityHandle ped, uint32_t look);
 
 // Observers on the game's natives (native_aliases.cpp).
 void on_style_tile_shown(uint32_t kit);                        // a menu shows the tile of an NPC style
-void on_preview_kit(uint32_t kit);                             // a shop put a kit into a preview collection
+// A kit goes into an outfit collection: a shop's preview, or (`shown_by_shop` false) a look another mod makes
+void on_preview_kit(uint32_t kit, bool shown_by_shop);
 uint32_t last_previewed_kit(uint64_t* at_ms);                  // the kit a shop put into a preview last, and when
 void before_mask_goes_in(uint32_t collection, uint32_t mask);  // before the game puts a mask into a look
 void on_preview_collection(uint32_t collection, uint32_t kit); // after the game put the previewed kit in

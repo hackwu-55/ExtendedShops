@@ -810,7 +810,7 @@ int played_rig()
 
 void on_style_tile_shown(uint32_t kit) { copies_expect_preview(kit, played_rig()); }
 
-void on_preview_kit(uint32_t kit)
+void on_preview_kit(uint32_t kit, bool shown_by_shop)
 {
     // The mod's dressing of an NPC is no preview of the player's
     if (g_npc_dressing.load(std::memory_order_relaxed))
@@ -823,7 +823,7 @@ void on_preview_kit(uint32_t kit)
     // 1.1.3: the style's copies for the played body before the shop builds the preview (fit/copies.hpp)
     copies_prepare_preview(kit, played_rig());
     body_fit_on_preview(kit);
-    if (g_dressing.load(std::memory_order_relaxed) || !kit)
+    if (g_dressing.load(std::memory_order_relaxed) || !kit || !shown_by_shop)
         return;
     body_fit_note_shop_preview(kit);
     // One line per style looked at: after a crash in a menu the log's last one names the style that was shown.

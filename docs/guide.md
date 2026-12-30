@@ -1472,6 +1472,9 @@ API](#mod-api) of ExtendedShops. This requires an update of Modmee.
 - **Hairstyle previews:** if the barber shows no hairstyle previews while Lucia uses a Modmee character, add the line
   `dress_gate=0` to Modmee's `modmee.ini`. Without this line, Modmee replaces the outfits of the shop's preview
   character.
+- **Bought hairstyles:** Modmee can take a hairstyle off right after you buy it or after you buy clothes. The money is
+  gone then, and the hairstyle has to be bought again. `dress_gate=0` prevents this as well, but with it Modmee can leave
+  out the top you wear when you load a save. Put it on again in the wardrobe. Tested with Modmee 0.43.1.
 - **Faces:** ExtendedShops [fits the styles](#fitted-to-your-body) to the faces of Modmee characters.
 - **[Play as](#play-as)** is disabled while Modmee is loaded, because both mods give Jason and Lucia another look. The
   character you chose there stays saved and is used again without Modmee.
