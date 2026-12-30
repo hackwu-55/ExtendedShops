@@ -108,12 +108,12 @@ public:
     // Known appearance item of an enabled group, or an item of the learned catalog.
     bool is_style_item(uint32_t item) const;
 
-    // The catalog: style lists and items learned in earlier sessions (catalog.txt). Shops whose items are
-    // not in the appearance table (tattoo parlours) are found this way: once one of their lists is known,
-    // every item the shop asks about joins the catalog, and every list that holds one of them is a style list.
-    void load_catalog(const std::vector<uint32_t>& lists, const std::vector<uint32_t>& items);
+    // The catalog: the items of the style shops, from the item database (catalog_seed.hpp) and those a style shop asked
+    // about in earlier sessions (catalog.txt). Which shops are style shops is never learned from their items: the
+    // clothing stores and gun stores sell a few of the same (issue 1086).
+    void load_catalog(const std::vector<uint32_t>& items);
     // Hands out the whole catalog when it grew since the last call; false if nothing changed.
-    bool take_catalog_if_changed(std::vector<uint32_t>& lists, std::vector<uint32_t>& items);
+    bool take_catalog_if_changed(std::vector<uint32_t>& items);
 
     // GET_ITEM_SOURCE_LIST answered with `entries` (`count` of them). Returns a longer list to hand
     // the game instead (stays valid for the life of the plugin), or nullptr to keep the game's.
@@ -153,7 +153,6 @@ private:
 
     mutable SRWLOCK lock_ = SRWLOCK_INIT;
     std::unordered_map<uint32_t, ListInfo> lists_;         // style lists by key (from GET_ITEM_SOURCE_LIST)
-    std::unordered_set<uint32_t> query_lists_;             // lists the game says hold a style item
     std::unordered_map<int, std::vector<uint32_t>> pools_; // kind -> every item of it seen or known
     std::unordered_map<int, std::unordered_set<uint32_t>> pool_sets_;
     std::unordered_set<uint32_t> opened_;        // items we let into a shop
