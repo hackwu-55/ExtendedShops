@@ -60,6 +60,17 @@ Garments worn_look_followed(const Garments& record, const Garments& on, const st
     return out;
 }
 
+Garments left_with_old_outfit(const Garments& record, const Garments& on, const Garments& outfit,
+                              const std::function<bool(uint32_t)>& in_store)
+{
+    Garments out;
+    if (outfit.empty()) // not readable
+        return out;
+    std::copy_if(record.begin(), record.end(), std::back_inserter(out),
+                 [&](uint32_t kit) { return !has(on, kit) && !has(outfit, kit) && in_store(kit); });
+    return out;
+}
+
 Garments worn_look_after_pick(const Garments& record, uint32_t kit)
 {
     Garments out = record;

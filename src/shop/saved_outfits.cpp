@@ -157,6 +157,11 @@ bool is_saved_outfit_slot(uint32_t slot)
     return std::find(std::begin(kSavedOutfitSlots), std::end(kSavedOutfitSlots), slot) != std::end(kSavedOutfitSlots);
 }
 
+bool is_players_outfit(uint32_t slot)
+{
+    return slot == kPickedClothesOutfit || slot == kOutfitBeingSaved || is_saved_outfit_slot(slot);
+}
+
 void note_worn_outfit_asked(uint32_t character, uint32_t outfit)
 {
     t_asked_character = character;

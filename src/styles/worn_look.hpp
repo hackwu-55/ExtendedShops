@@ -34,6 +34,12 @@ bool belongs_into_worn_look(uint32_t kit);
 Garments worn_look_followed(const Garments& record, const Garments& on, const std::function<bool(uint32_t)>& in_store,
                             bool players_pick);
 
+// The record's garments that went off with an outfit the player put on (the wardrobe, the trunk of a car): off, their kit
+// there, and the outfit worn now (`outfit`, as the game keeps it) does not name them. Nothing else has to be in their
+// place: gloves stayed in the record over an outfit without any, and the next load put them onto it (issue 1083).
+Garments left_with_old_outfit(const Garments& record, const Garments& on, const Garments& outfit,
+                              const std::function<bool(uint32_t)>& in_store);
+
 // The record once the player put `kit` on at a rack: what dressed the same part of the body, or is of the same kind
 // (glasses, hats), is gone.
 Garments worn_look_after_pick(const Garments& record, uint32_t kit);

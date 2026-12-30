@@ -509,6 +509,17 @@ void all_worn_garments_come_back()
           (Garments{kBracelet, kGlasses, default_shirt, default_pants, kBikerBoots}));
     CHECK(worn_look_followed(record, {kTankTop, kShorts, kCowboyBoots}, all, true) ==
           (Garments{kTankTop, kShorts, kCowboyBoots})); // glasses and bracelet taken off in the wardrobe
+    // An outfit without glasses out of a car's trunk: they stay off (issue 1083). Not where the outfit names them, their kit
+    // is out of the store or the outfit cannot be read.
+    const Garments no_glasses{kBracelet, kTankTop, kShorts, kCowboyBoots};
+    CHECK(left_with_old_outfit(record, no_glasses, no_glasses, all) == Garments{kGlasses});
+    CHECK(left_with_old_outfit(record, no_glasses, record, all).empty());
+    CHECK(left_with_old_outfit(record, no_glasses, no_glasses, none).empty());
+    CHECK(left_with_old_outfit(record, no_glasses, {}, all).empty());
+    // Only what the player picked is the player's: the home outfits and the appearance are not
+    CHECK(is_players_outfit(kPickedClothesOutfit) && is_players_outfit(kSavedOutfitSlots[0]));
+    CHECK(!is_players_outfit(kJasonHomeOutfit) && !is_players_outfit(kLuciaHomeOutfit) &&
+          !is_players_outfit(kAppearanceOutfit) && !is_players_outfit(0));
     // The game took the glasses off again after the load had put them on
     CHECK(garments_lost_after_load(record, {kBracelet, kTankTop, kShorts, kCowboyBoots}, all) == Garments{kGlasses});
     CHECK(garments_lost_after_load(record, {kBracelet, kTankTop, kShorts, kCowboyBoots}, none).empty());
