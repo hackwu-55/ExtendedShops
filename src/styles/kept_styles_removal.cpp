@@ -89,11 +89,6 @@ bool shop_menu_open()
     return shop_menu_open_for_guard() && (shop_tile_focused() || ms_since_last_preview() < kShopQuietMs);
 }
 
-uint32_t game_makeup_bought_in_open_shop()
-{
-    return shop_menu_open() ? g_game_makeup_bought.load(std::memory_order_relaxed) : 0;
-}
-
 bool is_game_through_vise(const char* caller) { return caller && std::strcmp(caller, "vise_core.dll") == 0; }
 
 void on_ped_dressed(uint64_t ped_lo, uint64_t ped_hi, const char* other_mod)

@@ -161,25 +161,22 @@ size_t leave_swapped_hair_out(BookingPlan& plan, const std::vector<uint32_t>& lo
 
 MissingMakeupKits makeup_kits_left_out(const std::vector<uint32_t>& look, const std::vector<GameItemKits>& items,
                                        bool (*is_makeup)(uint32_t item), bool (*is_style)(uint32_t kit),
-                                       bool (*is_own_kit_of)(uint32_t kit, uint32_t game_kit), uint32_t bought_in_shop)
+                                       bool (*is_own_kit_of)(uint32_t kit, uint32_t game_kit))
 {
     for (const GameItemKits& item : items) {
         if (!is_makeup(item.item))
             continue;
         MissingMakeupKits missing;
-        missing.like = look.size();
         for (const uint32_t kit : item.kits) {
             const auto shown = std::find_if(look.begin(), look.end(),
                                             [&](uint32_t on) { return on == kit || is_own_kit_of(on, kit); });
             if (shown == look.end())
                 missing.kits.push_back(kit);
-            else if (!is_style(kit) || item.item == bought_in_shop) {
+            else if (!is_style(kit)) {
                 missing.item = item.item;
                 missing.like = static_cast<size_t>(shown - look.begin());
             }
         }
-        if (item.item == bought_in_shop)
-            missing.item = item.item;
         if (missing.item && !missing.kits.empty())
             return missing;
     }

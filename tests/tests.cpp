@@ -2868,17 +2868,11 @@ void a_makeup_whose_brows_another_mod_took_is_booked_in_full()
     };
     const std::vector<extshops::GameItemKits> items{{kMakeup, {kColours, kBrows, kLids, kLashes}, false}};
     std::vector<uint32_t> look{kTheirBrows, kBoughtLiner, kColours, kOwnLashes, kTheirFittedLashes};
-    const auto missing = extshops::makeup_kits_left_out(look, items, is_makeup, is_style, is_own, 0);
+    const auto missing = extshops::makeup_kits_left_out(look, items, is_makeup, is_style, is_own);
     CHECK(missing.item == kMakeup && missing.like == 2 && missing.kits == (std::vector<uint32_t>{kBrows, kLids}));
     // Lashes alone come with many make-ups; a look with all of it needs nothing
-    CHECK(!extshops::makeup_kits_left_out({kTheirBrows, kOwnLashes}, items, is_makeup, is_style, is_own, 0).item);
-    CHECK(!extshops::makeup_kits_left_out(items[0].kits, items, is_makeup, is_style, is_own, 0).item);
-
-    // The next tile's look on the lead, in the shop the make-up was bought in (2026-12-30 02:01:28)
-    const auto shown_over = extshops::makeup_kits_left_out({kTheirBrows}, items, is_makeup, is_style, is_own, kMakeup);
-    CHECK(shown_over.item == kMakeup && shown_over.kits == items[0].kits && shown_over.like == 1); // none shows it
-    CHECK(!extshops::makeup_kits_left_out({kTheirBrows}, {}, is_makeup, is_style, is_own, kMakeup).item); // removed
-    CHECK(extshops::makeup_kits_left_out(items[0].kits, items, is_makeup, is_style, is_own, kMakeup).kits.empty());
+    CHECK(!extshops::makeup_kits_left_out({kTheirBrows, kOwnLashes}, items, is_makeup, is_style, is_own).item);
+    CHECK(!extshops::makeup_kits_left_out(items[0].kits, items, is_makeup, is_style, is_own).item);
 
     look.insert(look.end(), missing.kits.begin(), missing.kits.end());
     auto plan = extshops::plan_look_booking(look, items, {kTheirLashes}, is_own);
@@ -2993,15 +2987,6 @@ void makeup_a_visit_left_off_is_owed_while_the_save_holds_it()
     CHECK(extshops::makeup_lost_in_visit({kLips, kBlush, kUsedUp, kSocks}, {kBlush}, is_owned_makeup) ==
           std::vector<uint32_t>{kLips});
     CHECK(extshops::makeup_lost_in_visit({}, {kBlush}, is_owned_makeup).empty());
-
-    // A game make-up shows by its colours, the brows and lashes can be the other mod's character's
-    constexpr uint32_t kColours = 0xA250BA49, kLashes = 0xBB0A7FD4;
-    const auto is_style = [](uint32_t kit) { return kit == kLashes; };
-    const auto shows = [&](const std::vector<uint32_t>& kits, uint32_t on) {
-        return extshops::shows_makeup(kits, [on](uint32_t kit) { return kit == on; }, is_style);
-    };
-    CHECK(shows({kColours, kLashes}, kColours) && !shows({kColours, kLashes}, kLashes));
-    CHECK(shows({kLashes}, kLashes) && !shows({kLashes}, kColours));
 }
 
 // Mandy's ReLove, 2026-12-29 12:33:38: 5A8E7E54 of the make-up 6F7E211C stayed on her, and her lipstick off for it

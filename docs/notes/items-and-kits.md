@@ -347,10 +347,6 @@ written as `<model base>__<hash>.strands` when a known part of that model covers
   without that mod "missing none" and all of it stayed). Not the race above: with it gone the lashes still went.
   Workaround: the booking reads the missing kits as well while the look shows one only that make-up brings
   (`makeup_kits_left_out`).
-  That mod puts each tile's look on the lead too. One tile on after the purchase the look showed nothing of the make-up
-  bought, the booking took its mark, and Mandy's own make-up stayed on (2026-12-30 02:01:28). While the shop is open the
-  booking reads the one bought in full, each kit in the way the item lists; after the visit its kits go on again
-  (`owe_makeup_the_visit_left_off`), done once its colours show.
   A look's entry points to a kit object, name at `+0x50`; the store's record of the kit is as big (0x58) and has the name
   at `+0x00`. Up to dev.4459 the kits put into the look read were such records, so the booking saw kits without a name
   and the mark went all the same (2026-12-29 21:49:12 and 21:58:39). The same held for `clothes_on_the_way`.

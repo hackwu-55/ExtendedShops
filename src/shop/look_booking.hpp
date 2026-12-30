@@ -100,17 +100,15 @@ size_t leave_swapped_hair_out(BookingPlan& plan, const std::vector<uint32_t>& lo
 // game make-up. The look then never shows the make-up in full: the game takes the worn mark away, books the kits left as
 // styles of their own, and the save drops the colours, which are none (D7286217, 2026-12-29 20:46:23 to 20:49:43). So the
 // booking reads the kits missing as well, once the look shows one that only the make-up brings: `is_style` tells the
-// kits that are NPC styles too. It can go once that mod keeps the kits of a make-up. `bought_in_shop`: the make-up bought
-// in the shop that is still open, else 0. That mod puts the next tile's look on the lead as well, and booked without the
-// one bought it took its mark (D7286217, 2026-12-30 02:01:28). So it is read in full whatever the look shows.
+// kits that are NPC styles too. It can go once that mod keeps the kits of a make-up.
 struct MissingMakeupKits {
     uint32_t item = 0;          // 0: none
-    size_t like = 0;            // place in the look of the kit that shows it, the look's size: none does
+    size_t like = 0;            // place in the look of the kit that shows it
     std::vector<uint32_t> kits; // of the make-up, not in the look
 };
 MissingMakeupKits makeup_kits_left_out(const std::vector<uint32_t>& look, const std::vector<GameItemKits>& items,
                                        bool (*is_makeup)(uint32_t item), bool (*is_style)(uint32_t kit),
-                                       bool (*is_own_kit_of)(uint32_t kit, uint32_t game_kit), uint32_t bought_in_shop);
+                                       bool (*is_own_kit_of)(uint32_t kit, uint32_t game_kit));
 // The brows and make-up of the other mod's character in such a look are no items either: they share the make-up's place
 // in the inventory and would take its mark, also those the look draws by a fitted copy (`plan.renamed`). Those in
 // `bought` stay.

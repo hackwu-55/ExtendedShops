@@ -42,16 +42,6 @@ std::vector<uint32_t> makeup_lost_in_visit(const std::vector<uint32_t>& before, 
     return lost;
 }
 
-// Whether the lead shows the game make-up with these `kits`: its colours, which nothing else brings, are on. A swap mod puts
-// its character's brows and lashes in place of the others.
-template <class IsWorn, class IsStyle>
-bool shows_makeup(const std::vector<uint32_t>& kits, IsWorn is_worn, IsStyle is_style)
-{
-    const bool has_colours = !std::all_of(kits.begin(), kits.end(), is_style);
-    return std::all_of(kits.begin(), kits.end(),
-                       [&](uint32_t kit) { return (has_colours && is_style(kit)) || is_worn(kit); });
-}
-
 // What a swap mod left on the lead of a game make-up only looked at. `shown`: the kits of every make-up shown and not
 // owned, `stays`: the kits of the owned ones and of the one shown right now.
 inline std::vector<uint32_t> parts_left_of_shown_makeups(const std::vector<uint32_t>& shown,
