@@ -450,6 +450,7 @@ EntityHandle style_preview_ped()
 
 bool put_look_on_preview_ped(EntityHandle ped, const OutfitRequest& request)
 {
+    kept_styles_parts::forget_look_without_shown(ped);
     const bool was = g_dressing.exchange(true);
     hide_kits_of_worn_game_items(lead_model_of_ped(ped));
     const bool ok = apply_outfit_request(ped, request);

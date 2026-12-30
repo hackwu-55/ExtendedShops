@@ -5760,6 +5760,12 @@ void a_shops_look_leaves_the_clothes_on()
     CHECK(c.in == Look{kNewHair});
     c = change_to_shop_look({kFace, kOwnCopy, kShirt}, {kFace, kOwnCopy}, {kFace, kGame}, kit_of); // the same kit
     CHECK(c.off.empty() && c.in.empty());
+    // A style only looked at: its fitted copy leaves by the copy's name, nails by their own (no list of a look has them)
+    constexpr uint32_t kNails = 0xF2399373;
+    c = change_without_styles({kFace, kOwnCopy, kShirt}, {static_cast<uint32_t>(kGame), kNails}, kit_of);
+    CHECK(c.in.empty() && c.off.size() == 3 && c.off.front() == kOwnCopy);
+    CHECK(std::find(c.off.begin(), c.off.end(), kNails) != c.off.end());
+    CHECK(std::find(c.off.begin(), c.off.end(), kShirt) == c.off.end());
 }
 
 // The dress D3A6F89B came through the blazer 07F3FE2B on Bailey Moore (2026-12-27): under a jacket the game draws the

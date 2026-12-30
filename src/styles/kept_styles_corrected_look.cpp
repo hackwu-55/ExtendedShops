@@ -104,6 +104,7 @@ void note_corrected_look(uint64_t ped_lo, uint64_t ped_hi, uint32_t coll)
     if (g_dressing.load(std::memory_order_relaxed))
         return;
     const EntityHandle ped{ped_lo, ped_hi};
+    forget_look_without_shown(ped); // it was made of what the ped wore before
     if (!coll || g_out_of_look.empty()) {
         if (g_corrected.ped == ped)
             end_correction(); // the ped got another look meanwhile

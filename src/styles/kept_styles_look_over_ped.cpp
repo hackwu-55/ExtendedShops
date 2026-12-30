@@ -77,6 +77,19 @@ bool make_look_over_ped(EntityHandle ped, uint32_t shop_look, LookOverPed& made)
     return made.look != 0;
 }
 
+bool make_look_without(EntityHandle ped, const std::vector<uint32_t>& styles, LookOverPed& made)
+{
+    made = {};
+    if (!ped.valid() || !outfit_calls_ready())
+        return false;
+    const std::vector<uint64_t> worn = entries_of_copy(ped, copy_ped_to_collection);
+    if (worn.empty())
+        return false;
+    made.ped = ped;
+    made.look = changed_look_of(ped, change_without_styles(worn, styles, kit_of_entry));
+    return made.look != 0;
+}
+
 bool look_over_ped_loaded(LookOverPed& made)
 {
     if (!made.request.lo && !made.request.hi)

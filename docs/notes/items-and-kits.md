@@ -402,6 +402,11 @@ written as `<model base>__<hash>.strands` when a known part of that model covers
   it (`2E50B2E8 776B20B8 5305781B`), the look had hers of the same categories too, and the lead's were drawn. The next
   look copied from that ped had 24 (2026-12-29 09:40:13, the bought hairstyle was booked away). The lead's go out of
   such a look (`leads_face_beside_another`).
+  `_REMOVE_OUTFIT_KIT_FROM_PED` makes the game dress the ped anew from the kits it draws, by the fitted copies' names. A
+  style only looked at was taken off the shop's ped that way: 24 and 25 of her pieces, her default look on the figure, and the
+  player got that as the shop closed (2026-12-29 22:44:02, 2026-12-30 00:00:52). Beside another mod's face the
+  figure's own look without the style goes on instead (`kept_styles_shown_off.cpp`). The game's copy of the player for the
+  shop's figure (`_CLONE_PED_ALT_ASYNC`) has the copies' names too; that mod puts the worn look on it, so nothing is lost.
   `_GET_ELEMENTS_OF_OUTFIT` never named nails in the logs, with hair and make-up asked for too: her toenails kept our name in every
   look the mod copied without naming clothes anew, and a cold start with a bought game make-up (her lipstick, brows and
   lashes out for it) had 25 (2026-12-29 16:21:49). They are named from the kits the ped draws.

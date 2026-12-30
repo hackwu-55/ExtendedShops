@@ -43,4 +43,19 @@ LookChange change_to_shop_look(const std::vector<uint64_t>& worn, const std::vec
     return change;
 }
 
+// What leaves a ped's look for `styles` to come off: their entries by the names they stand in the look under (the mod's own
+// copies too), and the styles themselves, as the game's list of a look leaves nails out.
+template <class KitOf>
+LookChange change_without_styles(const std::vector<uint64_t>& worn, const std::vector<uint32_t>& styles, KitOf kit_of)
+{
+    LookChange change;
+    for (const uint64_t entry : worn)
+        if (std::find(styles.begin(), styles.end(), kit_of(entry)) != styles.end())
+            change.off.push_back(entry);
+    for (const uint32_t style : styles)
+        if (std::find(change.off.begin(), change.off.end(), style) == change.off.end())
+            change.off.push_back(style);
+    return change;
+}
+
 } // namespace extshops

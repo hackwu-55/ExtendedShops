@@ -535,12 +535,16 @@ void take_off_unbought_previews(EntityHandle ped, uint32_t model)
         std::vector<uint32_t> on, parts;
         if (!ped_worn_kits(who, on, parts))
             continue;
-        for (uint32_t kit : unbought)
-            if (wears(on, parts, kit)) {
+        std::vector<uint32_t> worn;
+        std::copy_if(unbought.begin(), unbought.end(), std::back_inserter(worn),
+                     [&](uint32_t kit) { return wears(on, parts, kit); });
+        const bool in_a_look = who == other && !(who == ped) && take_shown_styles_off_in_look(who, worn);
+        for (uint32_t kit : worn) {
+            if (!in_a_look)
                 take_style_off_ped(who, kit);
-                if (std::find(off.begin(), off.end(), kit) == off.end())
-                    off.push_back(kit);
-            }
+            if (std::find(off.begin(), off.end(), kit) == off.end())
+                off.push_back(kit);
+        }
     }
     if (off.empty() && !showing && !shop_menu_open())
         note_worn_after_visit();
