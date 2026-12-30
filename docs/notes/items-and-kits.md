@@ -372,9 +372,7 @@ written as `<model base>__<hash>.strands` when a known part of that model covers
   garments from the look asked for (`clothes_on_the_way`). It can go once the mod dresses before it answers.
   Booked as worn is not on the lead yet: the game refuses that look, and the previews that follow end the other mod's
   second try (2026-12-29 04:36:37, three tops of three). The garments are owed then and go on once the menu is closed
-  (`put_owed_garments_on`), as long as the inventory still marks them worn. Every look the mod itself dresses the player
-  in brings them along: one without them ("clothes were fitted to the body", 3 s after the wardrobe closed) was booked,
-  which took the blazer's mark, and the debt was forgotten (2026-12-29 23:02:22).
+  (`put_owed_garments_on`), as long as the inventory still marks them worn.
   With Mandy's own look on, that mod puts the looks of the shop's preview ped on the player too, and they are booked:
   each make-up only looked at was owned from then on, so its tile could not be bought, and an eyeliner just taken off
   was back 1.1 s after the shop closed (2026-12-29 03:22:19). `leave_only_shown_styles_out` keeps those out.

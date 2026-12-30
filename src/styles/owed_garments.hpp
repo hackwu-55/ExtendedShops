@@ -24,12 +24,4 @@ void owe_garments(std::vector<uint32_t>& owed, const std::vector<uint32_t>& come
     owed.insert(owed.end(), come.begin(), come.end());
 }
 
-// Of the owed ones those still to be put on: not worn by now, and still held by the save.
-template <class IsWorn, class IsHeld>
-std::vector<uint32_t> garments_still_owed(std::vector<uint32_t> owed, IsWorn is_worn, IsHeld is_held)
-{
-    std::erase_if(owed, [&](uint32_t kit) { return is_worn(kit) || !is_held(kit); });
-    return owed;
-}
-
 } // namespace extshops

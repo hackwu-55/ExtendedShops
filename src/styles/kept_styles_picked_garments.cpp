@@ -348,48 +348,6 @@ bool put_picked_garments_on(EntityHandle ped, uint32_t model)
     return true;
 }
 
-namespace {
-// Taken off or replaced since, it is no longer marked worn. A make-up is not marked at all, it is used up then.
-bool is_held_as_worn(uint32_t inv, uint32_t kit)
-{
-    const bool is_garment = is_npc_garment(kit) || is_game_garment(kit);
-    return inv && (is_garment ? inventory_item_equipped(inv, kit) == 1 : inventory_item_count(inv, kit) > 0);
-}
-
-// What is owed to the lead by now, given what is on. Noted, so a piece that is there is owed no longer.
-std::vector<uint32_t> owed_now(uint32_t inv, const std::vector<uint32_t>& on, const std::vector<uint32_t>& parts)
-{
-    std::lock_guard<SafeMutex> g(g_owed_mutex);
-    g_owed.kits = garments_still_owed(
-        std::move(g_owed.kits), [&](uint32_t kit) { return wears(on, parts, kit); },
-        [&](uint32_t kit) { return is_held_as_worn(inv, kit); });
-    return g_owed.kits;
-}
-} // namespace
-
-// Every look the mod dresses the player in holds what is owed. One without it was booked, that took the worn mark, and the
-// debt was forgotten: a blazer from the wardrobe was gone 3 s after it closed (2026-12-29 23:02:22, Mandy's ReLove).
-void bring_owed_garments_along(EntityHandle ped, uint32_t model)
-{
-    {
-        std::lock_guard<SafeMutex> g(g_owed_mutex);
-        if (g_owed.kits.empty() || g_owed.model != model)
-            return;
-    }
-    std::vector<uint32_t> on, parts;
-    if (g_in_loading || g_after_load || g_underwear_on || shop_menu_open() || rack_kit_asked_for() ||
-        !inventory_calls_ready() || !ped_worn_kits(ped, on, parts))
-        return;
-    const uint32_t inv = inventory_of_model(model);
-    std::vector<uint32_t> owed = owed_now(inv, on, parts);
-    std::erase_if(owed, [](uint32_t kit) { return !kit_in_store_now(kit) || is_among(g_put_on_extra, kit); });
-    if (owed.empty())
-        return;
-    log("what the other mod's look left out although the save holds it goes on:%s", keys_text(owed).c_str());
-    take_off_what_gives_way(inv, on, owed);
-    g_put_on_extra.insert(g_put_on_extra.end(), owed.begin(), owed.end());
-}
-
 bool put_owed_garments_on(EntityHandle ped, uint32_t model)
 {
     constexpr int kMostTries = 3;              // refused while the other mod's look still loads, the next one takes
@@ -401,9 +359,12 @@ bool put_owed_garments_on(EntityHandle ped, uint32_t model)
     }
     if (owed.kits.empty() || shop_menu_open() || rack_kit_asked_for())
         return false;
-    if (owed.model != model || g_in_loading || owed.tries >= kMostTries) {
+    const auto still_owed = [&](std::vector<uint32_t> kits) {
         std::lock_guard<SafeMutex> g(g_owed_mutex);
-        g_owed.kits.clear();
+        g_owed.kits = std::move(kits);
+    };
+    if (owed.model != model || g_in_loading || owed.tries >= kMostTries) {
+        still_owed({});
         return false;
     }
     const uint64_t now = GetTickCount64();
@@ -411,16 +372,25 @@ bool put_owed_garments_on(EntityHandle ped, uint32_t model)
     if (g_after_load || g_state != Dress::Idle || g_dressing.load() || g_underwear_on || now < owed.next_ms ||
         !ped_worn_kits(ped, on, parts))
         return false;
+    // Taken off or replaced since, it is no longer marked worn. A make-up is not marked at all, it is used up then.
     const uint32_t inv = inventory_calls_ready() ? inventory_of_model(model) : 0;
-    const std::vector<uint32_t> kits = owed_now(inv, on, parts);
-    if (kits.empty() || !std::all_of(kits.begin(), kits.end(), kit_in_store_now))
+    std::erase_if(owed.kits, [&](uint32_t kit) {
+        const bool is_garment = is_npc_garment(kit) || is_game_garment(kit);
+        return wears(on, parts, kit) || !inv ||
+               (is_garment ? inventory_item_equipped(inv, kit) != 1 : !inventory_item_count(inv, kit));
+    });
+    still_owed(owed.kits);
+    if (owed.kits.empty() || !std::all_of(owed.kits.begin(), owed.kits.end(), kit_in_store_now))
         return false;
     {
         std::lock_guard<SafeMutex> g(g_owed_mutex);
         ++g_owed.tries;
         g_owed.next_ms = now + kBetweenTriesMs;
     }
-    start_dressing(ped, model, true); // brings them along
+    log("what the other mod's look left out although the save holds it is put on:%s", keys_text(owed.kits).c_str());
+    take_off_what_gives_way(inv, on, owed.kits);
+    g_put_on_extra.insert(g_put_on_extra.end(), owed.kits.begin(), owed.kits.end());
+    start_dressing(ped, model, true);
     return true;
 }
 

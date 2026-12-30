@@ -367,7 +367,6 @@ void picked_garments_hand_over(std::vector<uint64_t>& out);
 size_t picked_garments_take_over(const std::vector<uint64_t>& in);
 // True: garments the other mod's look left out are being put on, the tick ends
 bool put_owed_garments_on(EntityHandle ped, uint32_t model);
-void bring_owed_garments_along(EntityHandle ped, uint32_t model); // into the dressing about to start
 void owed_garments_hand_over(std::vector<uint64_t>& out);
 size_t owed_garments_take_over(const std::vector<uint64_t>& in);
 // kept_styles_masks.cpp: the game leaves one of the two off where a look holds a mask that covers the ears and a
