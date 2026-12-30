@@ -75,6 +75,7 @@ namespace extshops {
 using kept_styles_parts::Played;
 
 bool shop_menu_open();
+bool shops_own_ped_there(); // the ped a shop or the wardrobe shows its menu on; the trunk of a car has none
 bool tied_hair_blocks_store(EntityHandle ped, uint32_t model);
 EntityHandle shop_ped();
 constexpr uint64_t kPurchaseWindowMs = 120000; // a purchase belongs to the preview at most this long before it

@@ -645,7 +645,7 @@ namespace {
 
 // The game names another outfit when one is put on out of the wardrobe or the trunk of a car: that is no scene which passes,
 // and a save may follow soon.
-void scripts_dressed_lead(uint32_t model)
+void scripts_dressed_lead(uint32_t model, bool in_trunk)
 {
     if (!is_lead_model(model))
         return;
@@ -656,15 +656,32 @@ void scripts_dressed_lead(uint32_t model)
             is_players_outfit(outfit) ? "the player's" : "the game's own");
     l.outfit_put_on = is_players_outfit(outfit);
     const bool another = before && outfit != before && is_saved_outfit_slot(outfit);
-    look_soon(model, another ? kAfterShopMs : kAfterScriptsMs, "the game's scripts dressed the player");
+    if (in_trunk) // the menu had to be away first: the look is long drawn
+        look_soon(model, kSoonAfterShopMs, "an outfit out of a trunk");
+    else
+        look_soon(model, another ? kAfterShopMs : kAfterScriptsMs, "the game's scripts dressed the player");
+}
+
+void follow_scripts_dressing(uint32_t model)
+{
+    static bool in_trunk = false; // script thread
+    if (!g_scripts_dressed_ms.load(std::memory_order_relaxed))
+        return;
+    const ScriptsDressed what = scripts_dressed_while(shop_menu_open(), shops_own_ped_there(), rack_kit_asked_for());
+    if (what == ScriptsDressed::LookAfterMenu) {
+        in_trunk = true;
+        return;
+    }
+    g_scripts_dressed_ms = 0;
+    if (const bool waited = std::exchange(in_trunk, false); what == ScriptsDressed::LookNow)
+        scripts_dressed_lead(model, waited);
 }
 
 } // namespace
 
 bool worn_look_tick(EntityHandle ped, uint32_t model)
 {
-    if (g_scripts_dressed_ms.exchange(0, std::memory_order_relaxed) && !shop_menu_open() && !rack_kit_asked_for())
-        scripts_dressed_lead(model);
+    follow_scripts_dressing(model);
     if (!is_lead_model(model) || not_the_leads_own_look())
         return false;
     follow_wheel(ped, model, look_of(model)); // first: what a pick replaced is not lost to the load
