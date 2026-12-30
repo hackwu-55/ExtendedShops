@@ -1237,6 +1237,8 @@ bool npc_dress(EntityHandle ped, uint32_t take_off, uint32_t put_on, const char*
 void npc_dressing_tick();                                    // works the job off
 void tied_hair_hand_over(std::vector<uint64_t>& out);        // hot reload: own hair and tie state of a studio visit
 size_t tied_hair_take_over(const std::vector<uint64_t>& in); // ... taken over, returns the own hair kits known
+void tied_hair_for_save(KeptLists& lists);                   // what a save made now has to know of a studio visit
+void tied_hair_brought_by_save(const KeptLists& save);       // ... of the loaded save: goes back on as after a visit
 bool is_tied_back_hairstyle(uint32_t model, const std::vector<uint32_t>& kits); // the studio's tie-back hair
 void remove_preview_hand_over(std::vector<uint64_t>& out);        // hot reload: what a remove tile's preview took off
 size_t remove_preview_take_over(const std::vector<uint64_t>& in); // ... taken over, returns how many kits
@@ -1483,6 +1485,7 @@ bool dress_companion_when_due(const vise::Host& host);
 bool dress_once_things_are_quiet(EntityHandle ped, uint32_t model);
 void dev_log_what_player_wears(EntityHandle ped);
 void dev_log_stored_hair();
+void dev_log_beard_kits_stored_now(uint32_t coll);
 bool reload_shop_peds_look_after_removal(EntityHandle ped, uint32_t model);
 bool check_look_after_dressing(EntityHandle ped, uint32_t model);
 

@@ -87,8 +87,31 @@ void save_kept_list_if_changed()
     }
 }
 
+// The game's start counts as a load until its loading screen is over (shop/look_booking.cpp). A mod that came into a
+// running game sees none: over once a lead has stood there for a while.
+void end_the_start_without_a_load(bool loading)
+{
+    constexpr uint64_t kInGameMs = 5000;
+    static bool over = false;
+    static uint64_t in_game_since = 0;
+    if (over || loading) {
+        over = true; // note_loading_change does the rest
+        return;
+    }
+    const uint64_t now = GetTickCount64();
+    if (!g_player_model.load(std::memory_order_relaxed))
+        in_game_since = 0;
+    else if (!in_game_since)
+        in_game_since = now;
+    if (in_game_since && now - in_game_since > kInGameMs) {
+        over = true;
+        note_load_over();
+    }
+}
+
 void note_loading_change(bool loading)
 {
+    end_the_start_without_a_load(loading);
     static bool was_loading = false;
     if (loading && !was_loading) {
         random_look_end_at_loading();

@@ -330,6 +330,19 @@ written as `<model base>__<hash>.strands` when a known part of that model covers
   bed's clothes, which holds the hairstyle worn when it was stored, then the look worn. A bought hairstyle drawn by an
   own kit named no item in the second one and was gone with the next save (Jason, 2026-12-26 16:04:52 and 16:17:35). So
   the bought styles count as owned there while the inventory lacks them (`bought_styles_drawn`).
+  The short hair the studio ties the hair back to is an item as well (`BF6FF707`): booked, it held the place of the
+  bought hairstyle until the studio was left. The game saves by itself about 30 s after a purchase, in the studio too,
+  and a game ended there after that had lost the hairstyle (Lucia, 2026-12-30 17:16). `own_hair_while_tied_back` names
+  the own one for that time, and any other hair a look shows is no item then (`leave_stand_in_hair_out`).
+  The save still holds the tied-back hair as the look, and at the game's start that look is booked 0.3 s before the
+  loading screen is seen (17:43:38.255): the start counts as a load as well (`g_load_dresses_until`).
+  That guards bought NPC hairstyles only. Jason lost a hairstyle of the game and his beard the same way (18:00:54). So
+  a save made in that moment names them in the mod's own data (`KeptLists::hair_tied_back`, `beard_off_with_it`), and
+  after the load they go back on as after a visit; the look booked then brings the items back.
+  A game beard of several kits came back with one of them after a load (Jason, `8C5B9DDA`, 2026-12-30): right after the
+  purchase the game copies the ped's appearance and stores it, and there `put_game_kits_into` swaps the fitted copy for
+  the game's kit `E8E55D0E`. That kit is an NPC style as well, so the insert passed for a style looked at and the worn
+  beard's kits left the look. The swap is marked as the mod's own calls now (`detour_copy_to_stored`).
   Taking a kit off a ped has the game book its look some 20 ms later. Lucia bought the NPC brows `06A6DFCF` and took them
   off 1.6 s later, 4 ms after the mod had taken the brows before them off her: the count went to 0, and 23 ms later it was
   1 again and worn (2026-12-26 18:44:44.536 to .577), as she still had them on in the look booked then. What a shop's

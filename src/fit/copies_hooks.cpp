@@ -2633,18 +2633,27 @@ void detour_copy_to_stored(NativeCallContext* c)
         copies_log(line);
     }
     const uint32_t outfit = c->arg_count >= 3 ? static_cast<uint32_t>(c->args[2]) : 0;
+    // Marked as the mod's own calls: the game's kit of a fitted beard passed for an NPC beard looked at in the barber,
+    // and the rest of the bought beard left the look before it was stored (2026-12-30: of 8C5B9DDA only E8E55D0E was
+    // left after a load).
+    bool marked = mark_own_collection_calls(true);
     const auto swapped = put_game_kits_into(coll, character, outfit);
     const uint32_t covered_pair = put_covered_pair_into(coll, character, outfit);
+    mark_own_collection_calls(marked);
     g_orig_copy_to_stored(c);
     if (coll && dev_triggers()) { // an autosave right after a purchase held the old top: which of the two came first
         char line[100];
         std::snprintf(line, sizeof line, "dev: look %08X stored as outfit %08X of character %08X", coll, outfit,
                       character);
         log_debug(LogArea::Fit, line);
+        if (outfit == kAppearanceOutfit)
+            dev_log_beard_kits_stored(coll);
     }
+    marked = mark_own_collection_calls(true);
     if (covered_pair)
         remove_collection_item(coll, covered_pair);
     put_own_kits_back(coll, swapped);
+    mark_own_collection_calls(marked);
 }
 
 bool hook_native(uintptr_t base, const NativeSite& site, void* detour, Handler* original, std::string& details)
