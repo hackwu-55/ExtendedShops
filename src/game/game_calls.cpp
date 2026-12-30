@@ -840,11 +840,7 @@ int set_ped_body_controls(EntityHandle ped, const std::vector<BodyControl>& want
     ControlTable t;
     if (!control_table_of(ped, t))
         return -1;
-    MEMORY_BASIC_INFORMATION mbi{};
-    constexpr DWORD kWritable = PAGE_READWRITE | PAGE_EXECUTE_READWRITE | PAGE_WRITECOPY | PAGE_EXECUTE_WRITECOPY;
-    if (!VirtualQuery(t.values, &mbi, sizeof mbi) || !(mbi.Protect & kWritable) ||
-        reinterpret_cast<uintptr_t>(t.values) + size_t(t.value_count) * 4 >
-            reinterpret_cast<uintptr_t>(mbi.BaseAddress) + mbi.RegionSize)
+    if (!readable_now(t.values, size_t(t.value_count) * 4, true))
         return -1;
     if (!is_still_the_table(t)) // last: the checks above can take milliseconds
         return -1;

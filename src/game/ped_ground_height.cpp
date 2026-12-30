@@ -31,7 +31,7 @@ float* ped_ground_height(EntityHandle ped)
 {
     const uint8_t* const object = game_ped_object(ped);
     const uintptr_t image = find_game_image();
-    if (!object || !image || !readable(object + kEntityIdAt, sizeof(uint32_t)))
+    if (!object || !image || !readable_now(object + kEntityIdAt, sizeof(uint32_t)))
         return nullptr;
     const auto* const code = reinterpret_cast<const uint8_t*>(image + kPhysicsOfIdRva);
     if (!readable_remembered(code, sizeof kPhysicsOfIdCode) ||
