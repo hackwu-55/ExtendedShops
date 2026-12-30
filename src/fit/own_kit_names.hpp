@@ -13,21 +13,29 @@
 // before their models were there they were taken for that kit's own one, stored in the worn outfit as 5C85B65E and gone
 // with the next purchase (2026-12-29). So a hash of the mod's tables is never read as an own name, and an own name that
 // would be one is moved on by kMovedBits.
+//
+// Two game kits on two bodies can come to the same name: 9AE7D2B2 was a bikini top on body 16 and a dog's head mask on
+// body 8, and the figure in the tattoo studio wore the mask (2026-12-30). Such names (generated/shared_kit_names.hpp)
+// go to neither: each of the pairs gets one of its own.
 
 #include "fit/copies_internal.hpp"
 
 #include <array>
 #include <cstdint>
+#include <vector>
 
 namespace extshops {
 
 // Whether the mod's tables hold the kit: a style or garment of an NPC, or one of the game's own. Any thread, cheap.
 bool is_known_kit(uint32_t kit);
 
+// All of those kits, sorted, each once.
+const std::vector<uint32_t>& known_kits();
+
 uint32_t own_kit_hash(uint32_t kit, int rig);
 
-// The game kits an own name of body `rig` can stand for, 0 for none; the kit store tells which of the two there is.
-std::array<uint32_t, 2> kits_of_own_name(uint32_t name, int rig);
+// The game kits an own name of body `rig` can stand for, 0 for none; the kit store tells which of them there is.
+std::array<uint32_t, 4> kits_of_own_name(uint32_t name, int rig);
 
 // The game kit behind an own name of body `rig` that `is_it` says yes to, 0 for none.
 template <class IsIt>

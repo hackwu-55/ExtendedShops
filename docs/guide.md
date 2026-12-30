@@ -1472,6 +1472,9 @@ API](#mod-api) of ExtendedShops. This requires an update of Modmee.
 - **Hairstyle previews:** if the barber shows no hairstyle previews while Lucia uses a Modmee character, add the line
   `dress_gate=0` to Modmee's `modmee.ini`. Without this line, Modmee replaces the outfits of the shop's preview
   character.
+- **Bought hairstyles:** Modmee can take a hairstyle off right after you buy it or after you buy clothes. The money is
+  gone then, and the hairstyle has to be bought again. `dress_gate=0` prevents this as well, but with it Modmee can leave
+  out the top you wear when you load a save. Put it on again in the wardrobe. Tested with Modmee 0.43.1.
 - **Faces:** ExtendedShops [fits the styles](#fitted-to-your-body) to the faces of Modmee characters.
 - **[Play as](#play-as)** is disabled while Modmee is loaded, because both mods give Jason and Lucia another look. The
   character you chose there stays saved and is used again without Modmee.
@@ -1509,8 +1512,12 @@ styles are not affected.
 NPC clothing you already bought can be lost from your save if Leonida Outfitters does not have the same piece. Keep a
 copy of your save from before you install it.
 
-ExtendedShops was tested with Leonida Outfitters 2.1.0: loading, playing and a visit to the barber as Lucia. The clothing
-stores and playing as Jason were not tested. Its own tabs at the barber, such as Body Hair, are not part of ExtendedShops.
+ExtendedShops was tested with Leonida Outfitters 2.1.0 (Immersive + Pause Menu) as Lucia: saving and loading, the barber,
+a tattoo studio, a clothing store and the wardrobe. Playing as Jason was not tested. Its own tabs at the barber, such as
+Body Hair, are not part of ExtendedShops.
+
+**Larp More Better** does not start right after you install Leonida Outfitters: it asks you to finish texture baking
+first. Press **Resume Texture Bake** in its launcher, which takes a few seconds.
 
 <a name="troubleshooting"></a>
 

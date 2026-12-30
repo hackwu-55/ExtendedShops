@@ -555,6 +555,11 @@ void all_worn_garments_come_back()
           (Garments{default_shirt, default_pants}));
     CHECK(worn_look_after_wardrobe({glasses->kit, kBracelet}, {}, {kGlasses}) == (Garments{kBracelet, kGlasses}));
     CHECK(worn_look_after_wardrobe(record, {}, {}) == record);
+    // A saved outfit's shirt took the place of the tank top, whose worn mark stayed (2026-12-30 13:18:45)
+    const Garments shirt_on = {default_shirt, kShorts};
+    CHECK(marks_left_by_wardrobe({kTankTop, kShorts}, shirt_on, shirt_on, all) == Garments{kTankTop});
+    CHECK(marks_left_by_wardrobe({kTankTop, kShorts}, shirt_on, shirt_on, none).empty());
+    CHECK(marks_left_by_wardrobe({kTankTop}, {default_shirt}, {default_shirt, kTankTop}, all).empty()); // worn under it
     // A wardrobe opened before the dressing after the load: an outfit put on in it stays, stand-ins from before are no pick
     const Garments stand_ins = {default_shirt, default_pants};
     CHECK(worn_look_after_early_visit(worn, stand_ins, stand_ins, all).taken_over.empty());
@@ -938,6 +943,11 @@ void other_mods_are_told_by_their_modules()
 void a_mod_is_named_by_its_file()
 {
     CHECK(mod_title_of_file("modmee.asi", false) == "Modmee");
+    CHECK(is_in_mods_folder(LR"(F:\Games\larp\plugins\modmee_core\live_415596734.dll)"));
+    CHECK(is_in_mods_folder(LR"(F:\Games\larp\Plugins\.vise-hot\mandy-love.2.4711.asi)"));
+    CHECK(is_in_mods_folder(L"F:/Games/vodka/mods/protagonist-swap.dll"));
+    CHECK(!is_in_mods_folder(LR"(F:\Games\larp\larp_runtime.dll)"));
+    CHECK(!is_in_mods_folder(LR"(F:\Games\mods-of-mine\larp.exe)"));
     CHECK(mod_title_of_file("mandy-love.0.4711.asi", false) == "Mandy's ReLove");
     CHECK(mod_title_of_file("winmm.dll", true) == "Protagonist Swap");
     CHECK(mod_title_of_file("winmm.dll", false).empty());
@@ -1549,6 +1559,28 @@ void an_npc_kit_is_never_read_as_an_own_kit()
             bad += is_known_kit(name) || kit_of_own_name(name, rig, [&](uint32_t k) { return k == g.kit; }) != g.kit;
         }
     CHECK(bad == 0);
+}
+
+// The figure in the tattoo studio wore a dog's head mask: the bikini top on body 16 and the mask on body 8 had the same
+// name, and the lookup took the lower body (2026-12-30 13:15:11). tools/gen_shared_kit_names.py lists such names.
+void no_two_own_kits_share_a_name()
+{
+    using namespace extshops;
+    constexpr uint32_t kBikiniTop = 0x84B51295u, kDogMask = 0x3A91CFD7u;
+    CHECK(own_kit_hash(kBikiniTop, 16) != own_kit_hash(kDogMask, 8));
+    CHECK(kit_of_own_name(own_kit_hash(kBikiniTop, 16), 8, [](uint32_t k) { return is_known_kit(k); }) == 0);
+    std::vector<uint32_t> names;
+    int not_found_again = 0;
+    for (const uint32_t kit : known_kits())
+        for (int rig = 1; rig < copies_parts::kRigs; ++rig) {
+            const uint32_t name = own_kit_hash(kit, rig);
+            names.push_back(name);
+            not_found_again +=
+                is_known_kit(name) || kit_of_own_name(name, rig, [&](uint32_t k) { return k == kit; }) != kit;
+        }
+    CHECK(not_found_again == 0);
+    std::sort(names.begin(), names.end());
+    CHECK(std::adjacent_find(names.begin(), names.end()) == names.end());
 }
 
 // Jason as Abel: the looks before the converter was done used up the turns of the minute, and the look with the new copies
@@ -2795,6 +2827,23 @@ void only_the_games_tabs_go_to_the_other_lead()
     CHECK(share_missing_tabs(shops.image_base(), 1, 2, &added, &partner, &left_out) == 1);
     CHECK(added == std::vector<uint32_t>{makeup});
     CHECK(left_out == std::vector<uint32_t>{body_hair});
+}
+
+// Leonida Outfitters gives a tattoo tab more than 64 groups of tiles: they belong to the row like short lists do, or
+// every one of them is filled with the NPC styles of the row's own tab and the studio's menu stays empty.
+void a_row_holds_its_long_lists_too()
+{
+    using namespace extshops;
+    using Node = TestShops::Node;
+    Node tab{0x11, {}};
+    for (uint32_t i = 0; i < 300; ++i)
+        tab.children.push_back({0x1000 + i, {}, 1});
+    TestShops shops({{1, {0x100, {{0x200, {tab, {0x12, {}, 2}}}}}}});
+    std::vector<TabItem> items;
+    std::vector<uint32_t> nodes;
+    CHECK(items_below(shops.image_base(), 1, 0x200, items, nodes));
+    CHECK(items.size() == 302);
+    CHECK(nodes.size() == 303); // the row, its two tabs and the 300 groups
 }
 
 void install_check_reads_the_setups_lists()
@@ -6590,6 +6639,7 @@ int main()
     a_late_copy_gets_its_look_within_the_same_minute();
     a_ready_copy_gets_its_look_at_once();
     an_npc_kit_is_never_read_as_an_own_kit();
+    no_two_own_kits_share_a_name();
     a_look_with_new_copies_gets_its_turn();
     a_copy_that_never_comes_asks_for_no_look();
     a_garment_waits_in_line_with_all_its_rigs();
@@ -6653,6 +6703,7 @@ int main()
     the_games_tabs_come_before_the_mods();
     the_mods_tabs_start_in_second_place();
     only_the_games_tabs_go_to_the_other_lead();
+    a_row_holds_its_long_lists_too();
     the_kits_of_a_worn_makeup_are_not_booked_from_a_look();
     a_loop_of_asks_is_not_a_fast_player();
     a_models_strand_parts_are_read_from_the_games_list();

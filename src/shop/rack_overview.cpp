@@ -432,7 +432,8 @@ uint32_t rack_type_asked_last() { return static_cast<uint32_t>(g_last_asked >> 3
 
 bool is_mods_rack_garment(uint32_t kit)
 {
-    return is_npc_garment(kit) || is_other_leads_at(kit, rack_type_asked_last());
+    // Beside Leonida Outfitters it is that mod which sells the NPC garments: its tiles keep their pictures.
+    return (is_npc_garment(kit) && !wardrobe_studio_loaded()) || is_other_leads_at(kit, rack_type_asked_last());
 }
 
 uint32_t rack_list_asks() { return g_asks; }

@@ -1524,6 +1524,10 @@ nötig.
 - **Frisuren-Vorschau:** Zeigt der Friseur keine Vorschau der Frisuren, während Lucia eine Modmee-Figur nutzt, trage
   in Modmees `modmee.ini` die Zeile `dress_gate=0` ein. Ohne diese Zeile ersetzt Modmee die Outfits der Vorschau-Figur
   des Shops.
+- **Gekaufte Frisuren:** Modmee kann eine Frisur direkt nach dem Kauf oder nach einem Kleidungskauf wieder abnehmen.
+  Das Geld ist dann weg, und du musst die Frisur neu kaufen. `dress_gate=0` verhindert auch das, dafür kann Modmee beim
+  Laden eines Spielstands das getragene Oberteil weglassen. Zieh es im Kleiderschrank wieder an. Getestet mit Modmee
+  0.43.1.
 - **Gesichter:** ExtendedShops [passt die Styles](#passend-für-deinen-körper) an die Gesichter von Modmee-Figuren an.
 - **[Play as](#play-as)** ist deaktiviert, solange Modmee geladen ist, weil beide Mods Jason und Lucia einen anderen
   Look geben. Die dort gewählte Figur bleibt gespeichert und wird ohne Modmee wieder verwendet.
@@ -1564,9 +1568,12 @@ anderen Styles sind nicht betroffen.
 Bereits gekaufte NPC-Kleidung kann aus deinem Spielstand verloren gehen, wenn Leonida Outfitters das Teil nicht
 selbst enthält. Behalte eine Kopie deines Spielstands von vor der Installation.
 
-Getestet wurde ExtendedShops mit Leonida Outfitters 2.1.0: Laden, Spielen und ein Friseurbesuch als Lucia. Die
-Kleidungsgeschäfte und das Spielen als Jason wurden nicht getestet. Die eigenen Tabs des Mods beim Friseur, etwa Body
-Hair, gehören nicht zu ExtendedShops.
+Getestet wurde ExtendedShops mit Leonida Outfitters 2.1.0 (Immersive + Pause Menu) als Lucia: Speichern und Laden,
+Friseur, Tattoo-Studio, ein Kleidungsgeschäft und der Kleiderschrank. Das Spielen als Jason wurde nicht getestet. Die
+eigenen Tabs des Mods beim Friseur, etwa Body Hair, gehören nicht zu ExtendedShops.
+
+**Larp More Better** startet direkt nach der Installation von Leonida Outfitters nicht: Es verlangt, dass du zuerst das
+Texture Baking abschließt. Klicke im Launcher auf **Resume Texture Bake**, das dauert ein paar Sekunden.
 
 <a name="hilfe"></a>
 

@@ -24,6 +24,7 @@
 #include "game/game_call_mark.hpp"
 #include "game/hook_count.hpp"
 #include "game/log.hpp"
+#include "game/other_mods.hpp"
 #include "ui/input_device.hpp"
 #include "ui/notify.hpp"
 #include "styles/hair_variants.hpp"
@@ -1088,6 +1089,26 @@ const char* other_caller(void* return_address)
     return name;
 }
 
+// Whether a mod that gives the leads a look of its own is calling. Modmee 0.43 puts a kit into a look of its own every
+// second: taken for a shop's preview, the shop's menu counted as open all the time (2026-12-30).
+bool is_look_mod_calling(void* return_address)
+{
+    if (is_game_address(return_address) ||
+        !(other_mod_loaded(OtherMod::Modmee) || other_mod_loaded(OtherMod::MandysReLove) ||
+          other_mod_loaded(OtherMod::ProtagonistSwap)))
+        return false;
+    const HMODULE self = module_at(reinterpret_cast<const void*>(&is_look_mod_calling));
+    const HMODULE vise = GetModuleHandleW(L"vise_core.dll");
+    HMODULE caller = module_at(return_address);
+    if (caller && caller == vise)
+        caller = caller_through_vise(caller, self);
+    if (!caller || caller == self || caller == vise)
+        return false;
+    wchar_t path[1024];
+    const DWORD n = GetModuleFileNameW(caller, path, static_cast<DWORD>(std::size(path)));
+    return n && n < std::size(path) && is_in_mods_folder(std::wstring(path, n));
+}
+
 // Items a remove tile just took off. The game unequips by a request it works off a moment later, but the shop's
 // menu asks what is equipped right after the purchase and would keep the style in the look it goes back to.
 struct Unworn {
@@ -1529,8 +1550,10 @@ void note_menu_names_its_list(const NativeCallContext* c)
     }
     if (I == g_insert_outfit_item && c->arg_count >= 2 && c->args && (c->args[1] >> 32) == kKitRefTag) {
         const HookTimer kit_timer(Timed::PreviewKit);
-        on_preview_kit(low(c->args[1]));
-        recorder_trigger("preview", low(c->args[1]));
+        const bool shown_by_shop = !is_look_mod_calling(caller);
+        on_preview_kit(low(c->args[1]), shown_by_shop);
+        if (shown_by_shop)
+            recorder_trigger("preview", low(c->args[1]));
         // An NPC hairstyle tile that stands for its 3D model group puts in the variant picked last (the
         // game's own calls only; the mod's own dressing puts in exactly what it names).
         // LarpCity / Vodka call natives from code outside the game's image, so only the mod's own calls

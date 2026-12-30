@@ -241,6 +241,15 @@ void follow_marks_of_wardrobe(EntityHandle ped, uint32_t model, LeadLook& l)
     log("%s's wardrobe closed: worn now:%s (before:%s; lost their worn mark in it:%s)",
         is_lucia_model(model) ? "Lucia" : "Jason", keys_text(now).c_str(), keys_text(before).c_str(),
         keys_text(unmarked).c_str());
+    // A top a saved outfit replaced kept its mark and came back over the outfit 4 s later (2026-12-30 13:18:45)
+    const Garments left =
+        marks_left_by_wardrobe(before, now, on, [&](uint32_t kit) { return inventory_item_worn(inv, kit); });
+    if (!left.empty())
+        log("%s's wardrobe closed: replaced in it, their worn mark goes too:%s",
+            is_lucia_model(model) ? "Lucia" : "Jason", keys_text(left).c_str());
+    for (uint32_t kit : left)
+        take_off_inventory_item(inv, kit);
+    unmarked.insert(unmarked.end(), left.begin(), left.end());
     for (uint32_t kit : unmarked)
         l.marked.erase(kit);
     set_worn_look(model, now);

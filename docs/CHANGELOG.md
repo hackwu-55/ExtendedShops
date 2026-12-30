@@ -157,6 +157,7 @@ Restart needed: yes
     <sub><i>Saved outfits also had no tick while fitted clothes or bought piercings were worn.</i></sub>
     </details>
   - Fixed an outfit picked right after loading a save being replaced by the clothes of the save
+  - Fixed the top worn before coming back now and then over an outfit picked in the wardrobe
   - Fixed NPC clothing coming off in a wardrobe opened right after loading a save
   - Fixed an NPC top going off in the wardrobe when the last clothing store was visited with the other lead
 - **Clothing stores**
@@ -202,6 +203,7 @@ Restart needed: yes
   - Fixed the key symbol of a hairstyle with variants covering the tile counter: it stands beside the last row now
 - **Tattoo studio**
   - Fixed worn NPC piercings and grills shown as "Owned" after looking at a tile that removes them
+  - Fixed a dog mask on your character in the chair when you look at head and neck tattoos
   - Fixed NPC piercings missing from the preview when put on again after removing them in the same visit
 - **Play as**
   - <details><summary>Fixed hair, beards, brows and piercings not being fitted to the real face of the character</summary>
@@ -240,6 +242,9 @@ Restart needed: yes
   - Fixed the menu cursor ending up on another row when rows were added or removed above it
 - **Other mods**
   - Fixed a crash that could happen when you pick another character in Protagonist Swap
+  - Fixed an empty tattoo studio when Leonida Outfitters is installed
+  - Fixed clothes of Leonida Outfitters showing the logo and the prices of ExtendedShops in the stores
+  - Fixed the message about replaced styles never showing up beside Modmee
   - <details><summary>Fixed some NPC piercings being invisible on characters from Protagonist Swap or Modmee</summary>
     <sub><i>They sat in the shape of the lead's own face and lay under the skin, or the character brought piercings of its
     own. The first look at one takes a few seconds.</i></sub>
