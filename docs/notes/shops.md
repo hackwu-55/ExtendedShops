@@ -266,6 +266,14 @@ Part of the [modding notes](../modding-notes.md) (GTA VI 1.0.2.1, RVAs in `game_
   `cs_mister_mangrove_skirtcustom` is a ring of loose fringes. They are left out with the costumes
   (`COSTUME_MODELS` in `tools/gen_costume_garments.py`) and stay items.
 
+## Style shops and stores that share items (issue 1086, 2026-12-30, found in a catalog.txt and the code)
+- 23 piercings of the style catalog are garments too: the clothing stores ask for them with `st_clothing_female` /
+  `_male` as the list. The mod took every list with a style in it for a style shop's, kept it in `catalog.txt` and then
+  answered yes to every piece any store asked about, for good. A developer's catalog held `9D28EA9C` (women's clothing)
+  and `15812A9B` (st_ammunation) with 1,021 of the game's garments.
+- Which shops are style shops comes from the item database only (`kSeedShopTypes`). For a garment asked for in another
+  list the game's answer stands. Files up to 1.3.4 are not read, as their items cannot be told apart.
+
 ## The game's script memory (2026-12-20, 1.2.2-dev.4066)
 - One block set up at the game start: 13 MB (`mov qword [rdi], 0xD00000` at 0x29DEBDE), the first 2 MB for new
   objects, then 176 pages of 64 KB (0x5B53D90). Globals: 0xABCE178 start, 0xABCE180 page count, 0xABCE188 bytes
