@@ -1,0 +1,553 @@
+kit,name in the store,type,look,price,model,in the stores
+0D5CD408,Biker Motocross Boots 1,bootschelsea,Casual,870,1020,yes
+11E5DF12,Motocross Boots 3,bootschelsea,Story,870,1020,yes
+24862F65,Biker Motocross Boots 2,bootschelsea,Casual,870,1020,yes
+278FCB64,EJ's Motocross Boots 1,bootschelsea,Story,870,1020,yes
+3EB854B8,Motocross Boots 7,bootschelsea,Story,870,1020,yes
+4DAF0A3E,Motocross Boots 9,bootschelsea,Story,870,1020,yes
+5120304F,Motocross Boots 10,bootschelsea,Casual,870,1020,yes
+52473DE9,Motocross Boots 12,bootschelsea,Story,870,1020,yes
+5B46E03F,Motocross Boots 14,bootschelsea,Casual,870,1020,yes
+64019A2C,Biker Motocross Boots 3,bootschelsea,Casual,870,1020,yes
+6F2C8E65,Motocross Boots 15,bootschelsea,Story,870,1020,no: same as 4DAF0A3E Motocross Boots 9
+7C75056A,Motocross Boots 19,bootschelsea,Story,870,1020,yes
+870B4320,Motocross Boots 21,bootschelsea,Sport,870,1020,yes
+87EAF5EF,Billy's Motocross Boots,bootschelsea,Story,870,1020,yes
+8C172365,Biker Motocross Boots 4,bootschelsea,Casual,870,1020,yes
+A2126BF0,Motocross Boots 23,bootschelsea,Sport,870,1020,yes
+A6D82181,Motocross Boots 25,bootschelsea,Story,870,1020,yes
+BFC89E41,EJ's Motocross Boots 2,bootschelsea,Story,870,1020,yes
+C03B8921,Biker Motocross Boots 8,bootschelsea,Casual,870,1020,yes
+C79E0EE3,Motocross Boots 27,bootschelsea,Sport,870,1020,yes
+DAA4B652,Biker Motocross Boots 9,bootschelsea,Casual,870,1020,yes
+DE0C284B,EJ's Motocross Boots 3,bootschelsea,Story,870,1020,yes
+E2B2D3E8,Biker Motocross Boots 10,bootschelsea,Casual,870,1020,yes
+E91C8B88,Biker Motocross Boots 11,bootschelsea,Casual,870,1020,yes
+EA0720AA,Biker Motocross Boots 12,bootschelsea,Casual,870,1020,yes
+EF89708E,Motocross Boots 30,bootschelsea,Casual,870,1020,yes
+FB48AAB4,Motocross Boots 31,bootschelsea,Sport,870,1020,yes
+49DEFA03,Jason's Chelsea Boots 2,bootschelsea,Story,870,1243,yes
+62CC1D42,Jason's Chelsea Boots 3,bootschelsea,Story,870,1243,yes
+0DB69CF4,Jason's Chelsea Boots 1,bootschelsea,Casual,870,1294,yes
+0EA17AFF,Street Cowboy Boots 1,bootschelsea,Casual,870,1566,no: same as DC29A33A Street Cowboy Boots 6
+0F8BCB3A,Street Cowboy Boots 2,bootschelsea,Story,870,1566,yes
+17E37633,Country Cowboy Boots 1,bootschelsea,Casual,870,1566,yes
+19251935,Polilla Negra Cowboy Boots 1,bootschelsea,Street,870,1566,yes
+2585BC4B,Cowboy Boots 1,bootschelsea,Story,870,1566,yes
+2915FF86,Polilla Negra Cowboy Boots 2,bootschelsea,Casual,870,1566,yes
+2E2DC077,Mud Park Cowboy Boots,bootschelsea,Story,870,1566,no: same as 2A77AFAD Firefighter Work Boots 2
+3075464C,Street Cowboy Boots 3,bootschelsea,Story,870,1566,yes
+39A3FFCD,Dave's Cowboy Boots 1,bootschelsea,Story,870,1566,no: same as 9BC9EB7F Dave's Cowboy Boots 2
+56A2D165,Country Cowboy Boots 2,bootschelsea,Casual,870,1566,yes
+77C66232,Street Cowboy Boots 4,bootschelsea,Casual,870,1566,yes
+8871A4A2,Gang Cowboy Boots,bootschelsea,Street,870,1566,yes
+9BC9EB7F,Dave's Cowboy Boots 2,bootschelsea,Story,870,1566,yes
+A735196F,Polilla Negra Cowboy Boots 3,bootschelsea,Street,870,1566,yes
+B5EF36E3,Street Cowboy Boots 5,bootschelsea,Casual,870,1566,yes
+C1965E21,Polilla Negra Cowboy Boots 4,bootschelsea,Street,870,1566,yes
+C37F9136,Polilla Negra Cowboy Boots 5,bootschelsea,Casual,870,1566,yes
+DC29A33A,Street Cowboy Boots 6,bootschelsea,Casual,870,1566,yes
+E2B9C17B,Polilla Negra Cowboy Boots 6,bootschelsea,Street,870,1566,yes
+E2E1A7E8,Country Cowboy Boots 4,bootschelsea,Casual,870,1566,yes
+E49462F2,Dave's Cowboy Boots 3,bootschelsea,Story,870,1566,yes
+F177365A,Street Cowboy Boots 7,bootschelsea,Story,870,1566,yes
+F845FAC2,Polilla Negra Cowboy Boots 7,bootschelsea,Street,870,1566,yes
+FF05490E,Polilla Negra Cowboy Boots 8,bootschelsea,Street,870,1566,yes
+0741717A,Kingfishers Knee High Boots 1,bootschelsea,Work,870,1587,yes
+0AA79B4E,Farmhand Knee High Boots 1,bootschelsea,Work,870,1587,yes
+13602CEA,Mud Park Knee High Boots 2,bootschelsea,Work,870,1587,yes
+154ADB54,Construction Knee High Boots 1,bootschelsea,Work,870,1587,yes
+1BF5FD5D,Kingfishers Knee High Boots 2,bootschelsea,Story,870,1587,yes
+2C8706DF,Farmhand Knee High Boots 2,bootschelsea,Work,870,1587,yes
+34527531,Knee High Boots 4,bootschelsea,Story,870,1587,yes
+4ECA724F,Mud Park Knee High Boots 10,bootschelsea,Story,870,1587,yes
+5055D3C5,Mud Park Knee High Boots 11,bootschelsea,Story,870,1587,yes
+5359DBF4,Mud Park Knee High Boots 12,bootschelsea,Story,870,1587,yes
+54963DF2,Farmhand Knee High Boots 3,bootschelsea,Work,870,1587,yes
+5C302818,Farmhand Knee High Boots 4,bootschelsea,Work,870,1587,yes
+68A03078,Farmhand Knee High Boots 5,bootschelsea,Story,870,1587,yes
+78FF645A,Mud Park Knee High Boots 17,bootschelsea,Story,870,1587,yes
+92C9C8AC,Construction Knee High Boots 2,bootschelsea,Work,870,1587,yes
+ADA15C38,Swamp Knee High Boots 1,bootschelsea,Story,870,1587,yes
+B2CB3E42,Knee High Boots 14,bootschelsea,Story,870,1587,yes
+C6ACC990,Knee High Boots 17,bootschelsea,Story,870,1587,yes
+CBF092E9,Farmhand Knee High Boots 6,bootschelsea,Casual,870,1587,yes
+CE07284E,Knee High Boots 18,bootschelsea,Story,870,1587,yes
+CF3350B0,Swamp Knee High Boots 2,bootschelsea,Casual,870,1587,no: same as 5055D3C5 Mud Park Knee High Boots 11
+E2933759,Knee High Boots 20,bootschelsea,Story,870,1587,yes
+E8B80B13,Knee High Boots 22,bootschelsea,Story,870,1587,yes
+EE299FFE,Farmhand Knee High Boots 7,bootschelsea,Work,870,1587,yes
+F7F84582,Construction Knee High Boots 3,bootschelsea,Work,870,1587,yes
+F9EA65E1,Knee High Boots 24,bootschelsea,Story,870,1587,yes
+2563C682,Final Chapter Biker Boots 1,bootschelsea,Story,870,1738,yes
+FD32FC84,Final Chapter Biker Boots 5,bootschelsea,Story,870,1738,yes
+035BCB25,Alt Ankle Boots 1,bootschelsea,Going Out,1395,1774,yes
+0998B9C9,Ankle Boots 2,bootschelsea,Going Out,870,1774,yes
+0F804598,Ankle Boots 3,bootschelsea,Going Out,870,1774,yes
+136066DA,Alt Ankle Boots 2,bootschelsea,Going Out,1395,1774,yes
+1B360770,Alt Ankle Boots 3,bootschelsea,Going Out,1395,1774,yes
+1D46E125,Ankle Boots 5,bootschelsea,Going Out,870,1774,yes
+28B9356D,Tourist Ankle Boots 1,bootschelsea,Story,870,1774,yes
+31F9D5A9,Tourist Ankle Boots 2,bootschelsea,Going Out,1395,1774,yes
+35461D98,Ankle Boots 7,bootschelsea,Story,870,1774,yes
+4050CADB,Alt Ankle Boots 4,bootschelsea,Casual,1395,1774,yes
+45D74F05,Alt Ankle Boots 5,bootschelsea,Casual,1395,1774,no: same as 4050CADB Alt Ankle Boots 4
+56FC548F,Ankle Boots 15,bootschelsea,Going Out,870,1774,yes
+5A30F311,Ranch Ankle Boots,bootschelsea,Work,1395,1774,yes
+67D2D61F,Club Ankle Boots,bootschelsea,Story,870,1774,yes
+6AA3BB8F,Kyle's Ankle Boots,bootschelsea,Story,870,1774,"no: same as an item of the game, or draws nothing by itself"
+70A12E94,Ankle Boots 19,bootschelsea,Story,870,1774,no: same as 035BCB25 Alt Ankle Boots 1
+75FFBC4E,Alt Ankle Boots 6,bootschelsea,Casual,1395,1774,yes
+7C52C5FC,Biker Ankle Boots 1,bootschelsea,Work,870,1774,yes
+91CB5482,Tourist Ankle Boots 3,bootschelsea,Going Out,1395,1774,yes
+9BBBCAFA,Ankle Boots 22,bootschelsea,Casual,1395,1774,yes
+B115D642,Biker Ankle Boots 2,bootschelsea,Story,1395,1774,yes
+B2363114,Alt Ankle Boots 7,bootschelsea,Going Out,1395,1774,yes
+C0EEA86E,Ankle Boots 27,bootschelsea,Going Out,870,1774,yes
+D71B09E9,Final Chapter Ankle Boots,bootschelsea,Street,870,1774,yes
+EE59D42B,Ankle Boots 32,bootschelsea,Going Out,870,1774,yes
+FB561D44,Ankle Boots 34,bootschelsea,Going Out,870,1774,yes
+2BF4A9E7,Farm Monster Man's Logger Boots 1,bootslogger,Street,85,1128,yes
+4DED9179,Farm Monster Man's Logger Boots 2,bootslogger,Street,85,1128,yes
+859135E0,Farm Monster Man's Logger Boots 3,bootslogger,Street,85,1128,yes
+8DC71E38,Farm Monster Man's Logger Boots 4,bootslogger,Story,85,1128,no: same as BD3569E9 Farm Monster Man's Logger Boots 8
+A18A0D6E,Farm Monster Man's Logger Boots 5,bootslogger,Street,85,1128,yes
+A77D511A,Farm Monster Man's Logger Boots 6,bootslogger,Street,80,1128,yes
+ABBE773B,Farm Monster Man's Logger Boots 7,bootslogger,Story,85,1128,yes
+BD3569E9,Farm Monster Man's Logger Boots 8,bootslogger,Story,85,1128,yes
+C341DF75,Farm Monster Man's Logger Boots 9,bootslogger,Street,85,1128,yes
+C3667410,Farm Monster Man's Logger Boots 10,bootslogger,Street,85,1128,yes
+C7B6BB9C,Farm Monster Man's Logger Boots 11,bootslogger,Story,85,1128,yes
+CF058940,Farm Monster Man's Logger Boots 12,bootslogger,Story,85,1128,yes
+D56A82AD,Farm Monster Man's Logger Boots 13,bootslogger,Casual,80,1128,yes
+E652D22B,Farm Monster Man's Logger Boots 14,bootslogger,Street,85,1128,yes
+EB2001AC,Farm Monster Man's Logger Boots 15,bootslogger,Story,85,1128,yes
+F2588720,Farm Monster Man's Logger Boots 16,bootslogger,Story,80,1128,no: same as 0DB69CF4 Jason's Chelsea Boots 1
+F504E104,Farm Monster Man's Logger Boots 17,bootslogger,Story,85,1128,yes
+FA13ACA7,Farm Monster Man's Logger Boots 18,bootslogger,Story,85,1128,yes
+0E12C212,Andres' Logger Boots,bootslogger,Story,299,1485,yes
+197581D2,Ammu-Nation Logger Boots 1,bootslogger,Work,137,1485,yes
+1A2B3A8B,Logger Boots 2,bootslogger,Work,299,1485,yes
+2096AE53,Mafia Logger Boots,bootslogger,Story,379,1485,yes
+2A3AA4E6,Joey's Logger Boots,bootslogger,Story,379,1485,yes
+2D2BBCFB,Logger Boots 3,bootslogger,Work,299,1485,yes
+47D43168,Bohemian Logger Boots 1,bootslogger,Work,142,1485,yes
+4FD3B198,Bohemian Logger Boots 2,bootslogger,Casual,299,1485,yes
+5D06D6FD,Trailer Park Logger Boots 1,bootslogger,Work,137,1485,yes
+6205B8E3,Bohemian Logger Boots 3,bootslogger,Casual,142,1485,yes
+6E836673,Trailer Park Logger Boots 3,bootslogger,Work,142,1485,yes
+763725BE,Factory Logger Boots 2,bootslogger,Work,137,1485,yes
+8F5CFAB4,Ammu-Nation Logger Boots 4,bootslogger,Work,142,1485,yes
+9572E592,Bohemian Logger Boots 4,bootslogger,Casual,379,1485,yes
+9FA2C202,Zookeeper Logger Boots,bootslogger,Work,137,1485,yes
+A613D089,Bohemian Logger Boots 5,bootslogger,Work,142,1485,yes
+BE0BCD54,Ammu-Nation Logger Boots 6,bootslogger,Work,137,1485,yes
+C2BFE25D,Bohemian Logger Boots 6,bootslogger,Work,137,1485,yes
+F32F1074,Trailer Park Logger Boots 4,bootslogger,Street,299,1485,yes
+FB3E7912,Dardan's Logger Boots,bootslogger,Story,299,1485,yes
+9BA368F4,Jason's Logger Boots 1,bootslogger,Story,95,1727,yes
+E91E59AA,Jason's Logger Boots 2,bootslogger,Story,95,1727,yes
+00C143B9,Gang Logger Boots,bootslogger,Street,180,1746,yes
+0C04AEF9,Street Logger Boots 1,bootslogger,Casual,180,1746,yes
+1193FB76,Hiking Logger Boots 1,bootslogger,Casual,180,1746,yes
+15D85EB2,Factory Logger Boots 1,bootslogger,Work,85,1746,yes
+1798DD45,Biker Logger Boots 3,bootslogger,Casual,379,1746,yes
+2FC19723,Biker Logger Boots 6,bootslogger,Casual,180,1746,yes
+3C7EB67F,Mud Park Logger Boots 1,bootslogger,Casual,180,1746,yes
+4B4B600C,Mud Park Logger Boots 3,bootslogger,Casual,180,1746,yes
+5F28FB44,Bar Logger Boots 2,bootslogger,Work,85,1746,yes
+65CD7613,Trailer Park Logger Boots 2,bootslogger,Work,85,1746,yes
+713DE947,Shop Logger Boots,bootslogger,Work,85,1746,yes
+807CAD31,Biker Logger Boots 13,bootslogger,Casual,180,1746,yes
+9DD53678,Country Logger Boots 1,bootslogger,Casual,85,1746,yes
+AE083444,Biker Logger Boots 15,bootslogger,Work,85,1746,yes
+B4D77A94,Mud Park Logger Boots 7,bootslogger,Casual,80,1746,yes
+C1C5C153,Mud Park Logger Boots 8,bootslogger,Casual,180,1746,yes
+C31C7076,Street Logger Boots 2,bootslogger,Work,85,1746,yes
+C764970D,Hiking Logger Boots 2,bootslogger,Casual,180,1746,yes
+E6E2C146,Mud Park Logger Boots 10,bootslogger,Story,180,1746,yes
+F353D45A,Country Logger Boots 2,bootslogger,Casual,180,1746,yes
+F6D78E6F,Logger Boots 8,bootslogger,Story,180,1746,yes
+01F714F7,Gang Tactical Boots 1,bootstactical,Casual,180,1040,yes
+01FB9758,Ammu-Nation Tactical Boots 1,bootstactical,Work,180,1040,yes
+03C8E143,San4San Tactical Boots 1,bootstactical,Street,180,1040,yes
+046328DC,Patriot Tactical Boots 1,bootstactical,Work,180,1040,yes
+07D885E8,Casual Tactical Boots 1,bootstactical,Casual,180,1040,yes
+09968ED3,Camper Tactical Boots 1,bootstactical,Casual,180,1040,yes
+0A2AB343,Golf Tactical Boots 1,bootstactical,Casual,180,1040,yes
+0A352614,Kingfishers Tactical Boots 1,bootstactical,Story,180,1040,yes
+0B596803,Pilot Tactical Boots 1,bootstactical,Work,165,1040,yes
+0BB70A3B,Patriot Tactical Boots 2,bootstactical,Story,180,1040,yes
+0FC73F69,Tactical Boots 1,bootstactical,Story,180,1040,no: same as 2F270441 Country Tactical Boots 1
+12BEA47C,Tactical Boots 2,bootstactical,Story,180,1040,yes
+14965B07,Tactical Boots 3,bootstactical,Story,180,1040,yes
+18C05DAC,Gang Tactical Boots 2,bootstactical,Work,180,1040,yes
+1A6B678E,Tactical Boots 4,bootstactical,Story,180,1040,yes
+1EBA7279,Casual Tactical Boots 2,bootstactical,Sport,180,1040,yes
+2070974F,Patriot Tactical Boots 3,bootstactical,Casual,180,1040,no: same as 884D8771 Patriot Tactical Boots 5
+222B1DA6,Casual Tactical Boots 3,bootstactical,Casual,180,1040,yes
+22B7F017,Cycling Tactical Boots 1,bootstactical,Sport,180,1040,yes
+25843022,Gang Tactical Boots 4,bootstactical,Street,180,1040,yes
+29477968,Nightlife Tactical Boots 1,bootstactical,Story,180,1040,yes
+2B053F3E,Ammu-Nation Tactical Boots 2,bootstactical,Work,165,1040,yes
+2D12A4AA,Ammu-Nation Tactical Boots 3,bootstactical,Work,180,1040,yes
+2DAB6A53,Tactical Boots 6,bootstactical,Work,165,1040,yes
+2F270441,Country Tactical Boots 1,bootstactical,Story,180,1040,yes
+32603A66,Farmhand Tactical Boots 1,bootstactical,Work,165,1040,yes
+355F1B94,Cycling Tactical Boots 2,bootstactical,Casual,180,1040,yes
+3B1379E4,Camper Tactical Boots 2,bootstactical,Casual,180,1040,yes
+3CC4D963,Hunting Tactical Boots 1,bootstactical,Story,180,1040,yes
+3D4EFCC7,Gang Tactical Boots 7,bootstactical,Street,180,1040,yes
+3E07AD07,Pilot Tactical Boots 2,bootstactical,Story,180,1040,yes
+3EA03A53,Police Tactical Boots,bootstactical,Work,180,1040,yes
+3FF859A1,Nightlife Tactical Boots 2,bootstactical,Story,180,1040,yes
+403124FB,Tactical Boots 7,bootstactical,Story,180,1040,no: same as 29477968 Nightlife Tactical Boots 1
+413CBDBC,Country Tactical Boots 2,bootstactical,Casual,180,1040,yes
+41A5D0C8,Street Art Tactical Boots 1,bootstactical,Casual,180,1040,yes
+41B8D3E5,Country Tactical Boots 3,bootstactical,Story,180,1040,yes
+4406E5AF,Construction Tactical Boots 1,bootstactical,Work,165,1040,yes
+4B419F24,Golf Tactical Boots 2,bootstactical,Sport,180,1040,yes
+4DFFA674,Bradley's Tactical Boots,bootstactical,Work,165,1040,yes
+4EFA7DCE,Tactical Boots 8,bootstactical,Story,180,1040,yes
+5664C453,Cycling Tactical Boots 3,bootstactical,Casual,180,1040,yes
+57BECD43,Tactical Boots 9,bootstactical,Work,165,1040,yes
+5B1581E8,Casual Tactical Boots 4,bootstactical,Casual,180,1040,yes
+5E4D8ACB,Tactical Boots 10,bootstactical,Story,180,1040,yes
+60129F05,Gang Tactical Boots 10,bootstactical,Work,180,1040,yes
+61CBBBF1,Patriot Tactical Boots 4,bootstactical,Casual,180,1040,yes
+64FF5BDF,Casual Tactical Boots 5,bootstactical,Casual,180,1040,yes
+6834B0A0,Tactical Boots 11,bootstactical,Story,180,1040,yes
+6D3C097E,Country Tactical Boots 4,bootstactical,Work,180,1040,yes
+6DF4DAE7,Tactical Boots 12,bootstactical,Story,180,1040,yes
+73A098F0,Country Tactical Boots 5,bootstactical,Work,180,1040,yes
+73A7E86E,Tactical Boots 13,bootstactical,Work,180,1040,yes
+75A0666C,Gang Tactical Boots 11,bootstactical,Work,180,1040,yes
+75C1FEC3,Golf Tactical Boots 3,bootstactical,Sport,180,1040,yes
+7733FFAA,Cycling Tactical Boots 4,bootstactical,Casual,180,1040,yes
+7D234D39,Kolt Tactical Boots 1,bootstactical,Work,165,1040,yes
+7F5337B1,Farmhand Tactical Boots 3,bootstactical,Work,180,1040,yes
+80E59389,Cycling Tactical Boots 5,bootstactical,Casual,180,1040,yes
+817989EC,Mechanic Tactical Boots 1,bootstactical,Story,180,1040,yes
+81AAFB8E,Kolt Tactical Boots 2,bootstactical,Street,180,1040,yes
+863CB137,Country Tactical Boots 6,bootstactical,Casual,180,1040,yes
+884D8771,Patriot Tactical Boots 5,bootstactical,Casual,180,1040,yes
+8C292906,San4San Tactical Boots 2,bootstactical,Street,180,1040,yes
+8CDCEDD3,Camper Tactical Boots 3,bootstactical,Casual,180,1040,yes
+92658A52,Construction Tactical Boots 2,bootstactical,Work,165,1040,yes
+93BAD7E7,Francisco's Tactical Boots,bootstactical,Story,180,1040,yes
+944B3DDD,Mechanic Tactical Boots 2,bootstactical,Work,180,1040,yes
+944B3F29,Farmhand Tactical Boots 4,bootstactical,Work,180,1040,yes
+953B58DC,Castro's Tactical Boots,bootstactical,Story,180,1040,yes
+96C74C34,Todd's Tactical Boots,bootstactical,Work,180,1040,yes
+96DBEBA7,Ranch Tactical Boots 3,bootstactical,Story,180,1040,yes
+986AFDC1,Mafia Tactical Boots 1,bootstactical,Street,180,1040,yes
+996C438C,San4San Tactical Boots 3,bootstactical,Street,180,1040,yes
+99D4FF85,Farmhand Tactical Boots 5,bootstactical,Work,180,1040,yes
+9ABD93A9,Gang Tactical Boots 13,bootstactical,Street,180,1040,yes
+9BEFE794,Casual Tactical Boots 6,bootstactical,Casual,180,1040,yes
+9EFF1E13,Warehouse Tactical Boots,bootstactical,Work,180,1040,yes
+A20D1714,Mafia Tactical Boots 2,bootstactical,Story,180,1040,yes
+A83B4D5B,Golf Tactical Boots 4,bootstactical,Sport,180,1040,yes
+A943914A,Basketball Tactical Boots,bootstactical,Sport,180,1040,yes
+AB7D33B3,Tal's Tactical Boots,bootstactical,Story,180,1040,yes
+AE2FD0BB,San4San Tactical Boots 4,bootstactical,Story,180,1040,yes
+AFE6DB93,Gang Tactical Boots 14,bootstactical,Casual,180,1040,yes
+B38F6BC9,Country Tactical Boots 7,bootstactical,Story,180,1040,yes
+B3A64883,Dock Tactical Boots,bootstactical,Work,180,1040,yes
+B59184FE,Gang Tactical Boots 15,bootstactical,Work,180,1040,yes
+B5DE08A4,Country Tactical Boots 8,bootstactical,Story,180,1040,yes
+B963A305,Streetwear Tactical Boots 1,bootstactical,Casual,180,1040,yes
+BA11E8D1,Patriot Tactical Boots 6,bootstactical,Casual,180,1040,yes
+BA64159F,Hunting Tactical Boots 4,bootstactical,Casual,180,1040,yes
+BCFF3D10,Casual Tactical Boots 7,bootstactical,Casual,180,1040,yes
+BD0B1D92,Ranch Tactical Boots 5,bootstactical,Casual,180,1040,yes
+C3DC8FC0,Pilot Tactical Boots 3,bootstactical,Story,180,1040,yes
+C5866F1D,Camper Tactical Boots 4,bootstactical,Story,180,1040,yes
+C6042217,Hunting Tactical Boots 5,bootstactical,Casual,180,1040,yes
+C642A68C,Hiking Tactical Boots,bootstactical,Casual,180,1040,yes
+C926A534,Streetwear Tactical Boots 2,bootstactical,Casual,180,1040,yes
+CC785C5F,Kingfishers Tactical Boots 2,bootstactical,Work,180,1040,yes
+CFE6B8A8,Camper Tactical Boots 5,bootstactical,Casual,180,1040,yes
+D165B32C,Country Tactical Boots 9,bootstactical,Work,180,1040,yes
+D1FC153B,Bret's Tactical Boots,bootstactical,Story,180,1040,yes
+D9791A62,Cycling Tactical Boots 6,bootstactical,Sport,180,1040,yes
+D9D9FE9D,Tactical Boots 14,bootstactical,Story,180,1040,yes
+DD8CE20C,Gang Tactical Boots 16,bootstactical,Street,180,1040,yes
+DF1217D6,San4San Tactical Boots 5,bootstactical,Story,180,1040,yes
+DFE067B6,Street Art Tactical Boots 2,bootstactical,Casual,180,1040,yes
+DFE4018C,Country Tactical Boots 10,bootstactical,Casual,180,1040,yes
+E0DF7959,Ammu-Nation Tactical Boots 4,bootstactical,Work,180,1040,yes
+E399AACF,Shooting Range Tactical Boots,bootstactical,Work,180,1040,yes
+E44AE19A,DJ Tactical Boots,bootstactical,Work,180,1040,yes
+E7295E94,Camper Tactical Boots 6,bootstactical,Casual,180,1040,yes
+E7532858,San4San Tactical Boots 6,bootstactical,Street,180,1040,yes
+E7D924E1,Hunting Tactical Boots 7,bootstactical,Work,180,1040,yes
+E959AB5C,Casual Tactical Boots 8,bootstactical,Casual,180,1040,yes
+EBA6303E,Country Tactical Boots 11,bootstactical,Story,180,1040,yes
+F172951A,Country Tactical Boots 12,bootstactical,Casual,180,1040,yes
+F98ECCCF,Dj's Tactical Boots,bootstactical,Work,180,1040,yes
+FCBA3B82,Tactical Boots 15,bootstactical,Story,180,1040,yes
+FD46DC4A,Tactical Boots 16,bootstactical,Work,180,1040,yes
+FEABFF9F,Country Tactical Boots 13,bootstactical,Casual,180,1040,yes
+FFBCF6F4,Mechanic Tactical Boots 3,bootstactical,Work,180,1040,yes
+07E75FF4,Tactical Shoes 1,bootstactical,Story,180,1144,yes
+0D911FDD,Casual Tactical Shoes 1,bootstactical,Casual,165,1144,yes
+0EA583DF,Tactical Shoes 2,bootstactical,Story,180,1144,yes
+0F5191A2,Cycling Tactical Shoes 2,bootstactical,Story,165,1144,yes
+0FAF5D98,Tactical Shoes 3,bootstactical,Casual,165,1144,yes
+10282C0E,Cycling Tactical Shoes 3,bootstactical,Sport,165,1144,yes
+103003F4,Cycling Tactical Shoes 4,bootstactical,Story,180,1144,yes
+105B62AD,Tourist Tactical Shoes 1,bootstactical,Casual,180,1144,yes
+11423ADB,Bank Tactical Shoes,bootstactical,Work,165,1144,yes
+12C2C883,Gas Station Tactical Shoes 1,bootstactical,Work,165,1144,yes
+1301CC0A,Gym Tactical Shoes 1,bootstactical,Casual,165,1144,yes
+13837D7B,Street Tactical Shoes 1,bootstactical,Casual,165,1144,yes
+15AD0B8A,Tourist Tactical Shoes 2,bootstactical,Casual,165,1144,yes
+160B3260,Fishing Tactical Shoes 1,bootstactical,Casual,180,1144,yes
+16A3275D,Gym Tactical Shoes 2,bootstactical,Casual,165,1144,yes
+1A0F988D,Cycling Tactical Shoes 7,bootstactical,Sport,180,1144,yes
+1A2E6E6A,Hip-Hop Tactical Shoes 1,bootstactical,Casual,165,1144,yes
+1DA1F981,Tactical Shoes 5,bootstactical,Casual,180,1144,yes
+1DC4B1BA,Gym Tactical Shoes 3,bootstactical,Casual,180,1144,yes
+1E4D94B9,Gym Tactical Shoes 4,bootstactical,Casual,180,1144,yes
+1EB88F86,Street Tactical Shoes 2,bootstactical,Casual,165,1144,yes
+1F3144D9,Gas Station Tactical Shoes 2,bootstactical,Work,165,1144,yes
+2068FC2D,Casual Tactical Shoes 2,bootstactical,Casual,180,1144,yes
+20C3F1DA,Tactical Shoes 6,bootstactical,Casual,180,1144,yes
+2103A6F8,Tactical Shoes 7,bootstactical,Casual,165,1144,yes
+23F20848,Hip-Hop Tactical Shoes 2,bootstactical,Casual,165,1144,yes
+2A7B5A0D,Tactical Shoes 8,bootstactical,Work,165,1144,yes
+2B141465,Tactical Shoes 9,bootstactical,Casual,180,1144,yes
+2C44C5C4,San4San Tactical Shoes 1,bootstactical,Work,165,1144,yes
+2F8EC8D4,Street Tactical Shoes 3,bootstactical,Casual,165,1144,yes
+311EA06C,Tactical Shoes 10,bootstactical,Story,165,1144,yes
+31824065,Tactical Shoes 11,bootstactical,Casual,165,1144,yes
+31825EC9,Bar Tactical Shoes 1,bootstactical,Work,165,1144,yes
+328A5E6E,Dylan's Tactical Shoes,bootstactical,Story,165,1144,yes
+364FCD9D,Cycling Tactical Shoes 9,bootstactical,Story,165,1144,yes
+37D14207,Tactical Shoes 12,bootstactical,Story,180,1144,yes
+3956B0EA,Tactical Shoes 13,bootstactical,Casual,165,1144,yes
+3A6F802C,Big Shot Tactical Shoes 1,bootstactical,Story,165,1144,yes
+3BE47AA0,Gym Tactical Shoes 5,bootstactical,Casual,165,1144,yes
+3C7D3AB2,Gym Tactical Shoes 6,bootstactical,Casual,180,1144,yes
+3E56F366,Gym Tactical Shoes 7,bootstactical,Work,165,1144,yes
+3E902A6D,Tactical Shoes 14,bootstactical,Casual,165,1144,yes
+3E9CBF77,Hiking Tactical Shoes,bootstactical,Casual,180,1144,yes
+3F92B4DE,Big Shot Tactical Shoes 2,bootstactical,Going Out,180,1144,yes
+417328FE,Kai's Tactical Shoes,bootstactical,Story,165,1144,yes
+422AD688,Tactical Shoes 15,bootstactical,Casual,180,1144,no: same as 0B22384B Casual Sneakers 3
+42465B40,Big Shot Tactical Shoes 3,bootstactical,Going Out,180,1144,yes
+43B4DE93,Tactical Shoes 16,bootstactical,Story,165,1144,yes
+44A156DF,Street Tactical Shoes 4,bootstactical,Casual,180,1144,yes
+4932A244,Cycling Tactical Shoes 11,bootstactical,Sport,165,1144,yes
+4C32C4EC,Pawn Shop Tactical Shoes,bootstactical,Work,165,1144,yes
+4DA60401,Fishing Tactical Shoes 2,bootstactical,Casual,180,1144,yes
+4DC45AD6,Hotel Tactical Shoes,bootstactical,Work,165,1144,yes
+4E749190,Shopper Tactical Shoes 1,bootstactical,Story,165,1144,yes
+4F9345B5,Gym Tactical Shoes 8,bootstactical,Casual,180,1144,yes
+4FEF2E28,Gym Tactical Shoes 9,bootstactical,Casual,180,1144,yes
+5090E35B,Street Tactical Shoes 5,bootstactical,Casual,165,1144,yes
+50C804CE,Herbert's Tactical Shoes,bootstactical,Story,180,1144,yes
+510718AE,Gang Tactical Shoes 1,bootstactical,Street,165,1144,yes
+516DAD05,Big Shot Tactical Shoes 4,bootstactical,Work,165,1144,yes
+5193B562,Tactical Shoes 17,bootstactical,Casual,165,1144,yes
+527C2827,Gym Tactical Shoes 10,bootstactical,Casual,165,1144,yes
+52F5E747,Gym Tactical Shoes 11,bootstactical,Casual,165,1144,yes
+5495E8A8,Hip-Hop Tactical Shoes 3,bootstactical,Casual,165,1144,yes
+563F7777,Cycling Tactical Shoes 12,bootstactical,Casual,180,1144,yes
+57599BC4,Drequan's Tactical Shoes 1,bootstactical,Story,180,1144,yes
+57C6A7E0,Tactical Shoes 18,bootstactical,Casual,165,1144,yes
+57F57C66,Casual Tactical Shoes 3,bootstactical,Casual,180,1144,yes
+5930337E,Beach Tactical Shoes 1,bootstactical,Casual,165,1144,yes
+59F17599,Street Tactical Shoes 6,bootstactical,Casual,165,1144,yes
+5D9CB5EC,Tactical Shoes 19,bootstactical,Story,180,1144,yes
+5F25BD28,Shopper Tactical Shoes 2,bootstactical,Casual,180,1144,yes
+5F944DA6,Fishing Tactical Shoes 3,bootstactical,Story,180,1144,yes
+604D6C0F,Vice City Tactical Shoes 1,bootstactical,Casual,165,1144,yes
+60CF6541,Street Tactical Shoes 7,bootstactical,Casual,165,1144,yes
+615972AD,Gang Tactical Shoes 2,bootstactical,Work,165,1144,yes
+6172B8F7,Tactical Shoes 20,bootstactical,Casual,180,1144,yes
+61F29481,Vice City Tactical Shoes 2,bootstactical,Casual,180,1144,yes
+624BA0F7,Big Shot Tactical Shoes 5,bootstactical,Story,165,1144,yes
+62851379,Tactical Shoes 21,bootstactical,Story,180,1144,yes
+6331F74B,Casual Tactical Shoes 4,bootstactical,Casual,165,1144,yes
+65614315,Tactical Shoes 22,bootstactical,Casual,165,1144,yes
+66C1C880,Parlour Tactical Shoes 1,bootstactical,Work,165,1144,yes
+675DCF08,Gym Tactical Shoes 12,bootstactical,Casual,180,1144,yes
+6912FE2F,Tactical Shoes 23,bootstactical,Casual,180,1144,yes
+69CF5484,Street Tactical Shoes 8,bootstactical,Casual,165,1144,yes
+6CDB058B,Speedway Tactical Shoes 1,bootstactical,Work,165,1144,yes
+6E4FD5EB,Casual Tactical Shoes 5,bootstactical,Casual,165,1144,yes
+707DF153,Gym Tactical Shoes 13,bootstactical,Story,165,1144,yes
+718815AB,Cycling Tactical Shoes 13,bootstactical,Sport,165,1144,yes
+7266CE5F,Gym Tactical Shoes 14,bootstactical,Casual,165,1144,yes
+7273F414,Raul's Tactical Shoes 1,bootstactical,Story,165,1144,yes
+750D43CA,Office Tactical Shoes 1,bootstactical,Story,165,1144,yes
+7682505A,Gym Tactical Shoes 15,bootstactical,Casual,165,1144,yes
+770EC4A9,Fishing Tactical Shoes 4,bootstactical,Casual,165,1144,yes
+791AAE3F,Casual Tactical Shoes 6,bootstactical,Casual,165,1144,yes
+7A817E40,Tactical Shoes 24,bootstactical,Story,165,1144,yes
+7C232FD0,Gym Tactical Shoes 16,bootstactical,Casual,165,1144,yes
+7C92E429,Tactical Shoes 25,bootstactical,Story,180,1144,yes
+80294F81,Gym Tactical Shoes 17,bootstactical,Casual,165,1144,yes
+838CFBDC,Diner Tactical Shoes 1,bootstactical,Work,165,1144,yes
+84ED0150,Street Tactical Shoes 9,bootstactical,Casual,165,1144,yes
+8512E3DF,Tactical Shoes 26,bootstactical,Casual,180,1144,yes
+85443E67,Nate's Tactical Shoes 1,bootstactical,Story,165,1144,yes
+87082A16,Mason's Tactical Shoes,bootstactical,Story,180,1144,yes
+876942A6,Gym Tactical Shoes 18,bootstactical,Casual,165,1144,yes
+8769C485,Cycling Tactical Shoes 15,bootstactical,Sport,165,1144,yes
+88570553,Fishing Tactical Shoes 5,bootstactical,Casual,165,1144,yes
+8B790171,Gym Tactical Shoes 19,bootstactical,Casual,165,1144,yes
+8BBCF19E,Street Tactical Shoes 10,bootstactical,Casual,165,1144,yes
+8C849E3A,Cycling Tactical Shoes 16,bootstactical,Sport,165,1144,yes
+8C896B7A,Tactical Shoes 27,bootstactical,Story,180,1144,yes
+8ECD3188,Basketball Tactical Shoes,bootstactical,Sport,165,1144,yes
+8F08C8E9,Tactical Shoes 28,bootstactical,Story,180,1144,yes
+8F7599BF,Fishing Tactical Shoes 6,bootstactical,Work,165,1144,yes
+8FA32CEC,Gym Tactical Shoes 20,bootstactical,Casual,180,1144,yes
+95743A65,Street Tactical Shoes 11,bootstactical,Work,165,1144,yes
+95C89E79,Street Tactical Shoes 12,bootstactical,Casual,165,1144,yes
+96136588,San4San Tactical Shoes 2,bootstactical,Story,180,1144,yes
+9664EF2B,Street Tactical Shoes 13,bootstactical,Casual,165,1144,yes
+97451841,Kolt Tactical Shoes,bootstactical,Story,180,1144,yes
+975177E6,Cycling Tactical Shoes 17,bootstactical,Sport,180,1144,yes
+97F9C194,Tactical Shoes 29,bootstactical,Casual,165,1144,yes
+9850E3E8,Big Shot Tactical Shoes 6,bootstactical,Going Out,180,1144,yes
+992E40B4,DJ Tactical Shoes,bootstactical,Work,165,1144,yes
+9989A02E,Tactical Shoes 30,bootstactical,Casual,165,1144,yes
+9A6A3B88,Gym Tactical Shoes 21,bootstactical,Casual,165,1144,yes
+9AEF5ACF,Gym Tactical Shoes 22,bootstactical,Casual,180,1144,yes
+9DB319D5,Gym Tactical Shoes 23,bootstactical,Casual,165,1144,yes
+9F35EBC7,Big Shot Tactical Shoes 7,bootstactical,Story,180,1144,yes
+9F7365C2,Tactical Shoes 31,bootstactical,Casual,165,1144,yes
+9F9F1CE3,Tourist Tactical Shoes 3,bootstactical,Casual,180,1144,yes
+A04757F0,Raul's Tactical Shoes 2,bootstactical,Story,180,1144,yes
+A1790E67,Tactical Shoes 32,bootstactical,Casual,165,1144,yes
+A18B867D,Gym Tactical Shoes 24,bootstactical,Casual,165,1144,yes
+A2F59937,Street Tactical Shoes 14,bootstactical,Casual,180,1144,yes
+A38DB710,Tactical Shoes 33,bootstactical,Casual,180,1144,yes
+A65C0680,Tactical Shoes 34,bootstactical,Story,180,1144,yes
+A7559349,Street Tactical Shoes 15,bootstactical,Casual,180,1144,yes
+AAC1C595,Cycling Tactical Shoes 19,bootstactical,Sport,165,1144,yes
+AC071FA8,Casual Tactical Shoes 7,bootstactical,Casual,165,1144,yes
+AE420069,Cycling Tactical Shoes 20,bootstactical,Sport,165,1144,yes
+B177B751,Mafia Tactical Shoes,bootstactical,Street,180,1144,yes
+B2C3000C,Street Tactical Shoes 16,bootstactical,Casual,165,1144,yes
+B446413D,Gym Tactical Shoes 25,bootstactical,Work,165,1144,yes
+B4C88533,Cycling Tactical Shoes 21,bootstactical,Sport,165,1144,yes
+B4EBDFD7,Shopper Tactical Shoes 3,bootstactical,Casual,180,1144,yes
+B51B8768,Office Tactical Shoes 2,bootstactical,Work,165,1144,yes
+B53E76CC,Vice City Tactical Shoes 3,bootstactical,Casual,180,1144,yes
+B5AB595B,Tactical Shoes 35,bootstactical,Casual,180,1144,yes
+B6CCC287,Gym Tactical Shoes 26,bootstactical,Work,165,1144,yes
+B730F1B8,Street Tactical Shoes 17,bootstactical,Casual,165,1144,yes
+B94F5998,Drequan's Tactical Shoes 2,bootstactical,Story,165,1144,no: same as 97F9C194 Tactical Shoes 29
+BA57C31B,Street Tactical Shoes 18,bootstactical,Street,165,1144,yes
+BA6ACE97,Casual Tactical Shoes 8,bootstactical,Story,180,1144,yes
+BE3F49EF,Street Tactical Shoes 19,bootstactical,Casual,165,1144,yes
+C58B82E5,Street Tactical Shoes 20,bootstactical,Casual,165,1144,yes
+C63E60BB,Cycling Tactical Shoes 22,bootstactical,Sport,180,1144,yes
+C6C76706,Gym Tactical Shoes 27,bootstactical,Casual,165,1144,yes
+C6E6DD4F,Tactical Shoes 36,bootstactical,Casual,180,1144,yes
+CA53A79D,Parlour Tactical Shoes 2,bootstactical,Work,165,1144,yes
+CBC56621,Nate's Tactical Shoes 2,bootstactical,Story,180,1144,yes
+CC357834,Street Tactical Shoes 21,bootstactical,Casual,165,1144,yes
+CE897705,Gym Tactical Shoes 28,bootstactical,Story,165,1144,yes
+D04B5B96,Tactical Shoes 37,bootstactical,Story,180,1144,yes
+D119A730,Tip Dollaz's Tactical Shoes,bootstactical,Story,165,1144,yes
+D1EF014C,Speedway Tactical Shoes 2,bootstactical,Work,165,1144,yes
+D3921645,Cycling Tactical Shoes 23,bootstactical,Sport,180,1144,yes
+D39AE892,Beach Tactical Shoes 2,bootstactical,Casual,180,1144,yes
+D454827D,Street Tactical Shoes 22,bootstactical,Casual,180,1144,yes
+D573464B,Diner Tactical Shoes 2,bootstactical,Work,165,1144,yes
+D5C4E891,Tactical Shoes 38,bootstactical,Casual,165,1144,yes
+D5EE7204,Shop Tactical Shoes,bootstactical,Work,165,1144,yes
+D60EEA58,Tactical Shoes 39,bootstactical,Casual,180,1144,yes
+D6F03D43,Big Shot Tactical Shoes 8,bootstactical,Story,180,1144,yes
+D8694397,Street Tactical Shoes 23,bootstactical,Casual,180,1144,yes
+D8D84D35,Tactical Shoes 40,bootstactical,Casual,165,1144,yes
+DA431D87,Hip-Hop Tactical Shoes 4,bootstactical,Casual,165,1144,yes
+DC508F03,Trucker Tactical Shoes,bootstactical,Work,165,1144,yes
+DE0B3B3F,Street Tactical Shoes 24,bootstactical,Casual,165,1144,yes
+DFD347A7,Boutique Tactical Shoes,bootstactical,Work,165,1144,yes
+DFD4C53F,Street Tactical Shoes 25,bootstactical,Casual,165,1144,yes
+E01A2D46,Tactical Shoes 41,bootstactical,Casual,165,1144,yes
+E06731AC,Gym Tactical Shoes 29,bootstactical,Casual,165,1144,yes
+E175F098,Tactical Shoes 42,bootstactical,Casual,165,1144,yes
+E1A94D7E,Gym Tactical Shoes 30,bootstactical,Casual,165,1144,yes
+E2A2E3E5,San4San Tactical Shoes 3,bootstactical,Story,165,1144,no: same as A53A85F8 San4San Shoe Covers 1
+E342F8CB,Golf Tactical Shoes,bootstactical,Casual,165,1144,yes
+E3CAAFB0,Casual Tactical Shoes 9,bootstactical,Casual,165,1144,yes
+E478072A,Tactical Shoes 43,bootstactical,Casual,165,1144,yes
+E5A00F8D,Tourist Tactical Shoes 4,bootstactical,Casual,180,1144,yes
+E5BBCCA0,Cycling Tactical Shoes 25,bootstactical,Sport,180,1144,yes
+E6FD386D,Gym Tactical Shoes 31,bootstactical,Casual,165,1144,yes
+E77FF067,Street Tactical Shoes 26,bootstactical,Story,180,1144,yes
+E7833EC4,Street Tactical Shoes 27,bootstactical,Casual,165,1144,yes
+EE78D6A2,Gym Tactical Shoes 32,bootstactical,Casual,165,1144,yes
+EF550011,San4San Tactical Shoes 4,bootstactical,Street,165,1144,yes
+F0482D15,Speedway Tactical Shoes 3,bootstactical,Work,165,1144,yes
+F2F5D495,Tactical Shoes 44,bootstactical,Story,180,1144,yes
+F5E0D09E,Tactical Shoes 46,bootstactical,Story,165,1144,yes
+F6334849,Gym Tactical Shoes 33,bootstactical,Casual,180,1144,yes
+F7E74C3C,Tactical Shoes 47,bootstactical,Story,165,1144,yes
+F7F33A89,Casual Tactical Shoes 10,bootstactical,Casual,165,1144,yes
+F8859B55,Tactical Shoes 48,bootstactical,Casual,180,1144,yes
+F9BD58DB,Street Tactical Shoes 28,bootstactical,Casual,165,1144,yes
+F9C97487,Tactical Shoes 49,bootstactical,Casual,165,1144,no: same as 8CD07CEB Retiree Sneakers 17
+FC15925B,Tactical Shoes 50,bootstactical,Story,180,1144,yes
+FD61DAE8,Tactical Shoes 51,bootstactical,Casual,165,1144,yes
+FE85EB28,Bar Tactical Shoes 2,bootstactical,Work,165,1144,yes
+FE86E5D5,Street Tactical Shoes 29,bootstactical,Work,165,1144,yes
+FED3B257,Big Shot Tactical Shoes 9,bootstactical,Story,165,1144,yes
+09561C2F,Ranch Tactical Boots 1,bootstactical,Story,180,1186,yes
+22509633,Gang Tactical Boots 3,bootstactical,Street,180,1186,yes
+27657C53,Tactical Boots 5,bootstactical,Story,180,1186,yes
+27677776,Gang Tactical Boots 5,bootstactical,Street,180,1186,yes
+3AFD148F,Phil's Tactical Boots,bootstactical,Story,180,1186,yes
+3BB8EFB7,Gang Tactical Boots 6,bootstactical,Street,180,1186,yes
+4E18E3C0,Gang Tactical Boots 8,bootstactical,Work,180,1186,yes
+512FA6CE,Gang Tactical Boots 9,bootstactical,Work,180,1186,yes
+59E391D9,Hunting Tactical Boots 2,bootstactical,Casual,180,1186,yes
+59F4D1B2,Jermaine's Tactical Boots,bootstactical,Story,180,1186,yes
+73102655,Ranch Tactical Boots 2,bootstactical,Story,180,1186,yes
+740B5E7B,Farmhand Tactical Boots 2,bootstactical,Work,180,1186,yes
+7B5DA8F4,Gang Tactical Boots 12,bootstactical,Street,180,1186,yes
+9B4E0E5B,Ranch Tactical Boots 4,bootstactical,Casual,180,1186,yes
+AD3EE75F,Hunting Tactical Boots 3,bootstactical,Casual,180,1186,yes
+BCA90F56,Farmhand Tactical Boots 6,bootstactical,Work,180,1186,yes
+D05757B9,Hunting Tactical Boots 6,bootstactical,Casual,180,1186,yes
+F5E7D54A,Hunting Tactical Boots 8,bootstactical,Story,180,1186,yes
+01C9F492,Work Boots 1,bootswork,Story,55,1195,yes
+1506573F,Final Chapter Work Boots 1,bootswork,Story,55,1195,yes
+3057E2E4,Mud Park Work Boots 2,bootswork,Casual,60,1195,yes
+46DDF561,Final Chapter Work Boots 2,bootswork,Street,55,1195,yes
+4B31BF31,Work Boots 4,bootswork,Story,55,1195,yes
+672C5395,Gang Work Boots 2,bootswork,Story,55,1195,yes
+7845CB48,Mud Park Work Boots 3,bootswork,Story,55,1195,yes
+ABC486F4,Final Chapter Work Boots 3,bootswork,Story,60,1195,yes
+B7D53853,Final Chapter Work Boots 4,bootswork,Story,60,1195,yes
+BDB07266,Final Chapter Work Boots 5,bootswork,Street,55,1195,yes
+F86BAA77,Work Boots 8,bootswork,Story,55,1195,yes
+2A77AFAD,Firefighter Work Boots 2,bootswork,Story,60,1691,yes
+4E1C3688,Firefighter Work Boots 4,bootswork,Work,28,1691,yes
+8E9D1E77,Gang Work Boots 3,bootswork,Work,60,1691,yes
+07D72DBD,Francisco's Work Boots,bootswork,Work,32,1764,yes
+1118932F,Mud Park Work Boots 1,bootswork,Casual,75,1764,yes
+1D645255,Country Work Boots 1,bootswork,Casual,32,1764,yes
+288D4E1C,Country Work Boots 2,bootswork,Casual,75,1764,yes
+4DDD342E,Country Work Boots 3,bootswork,Casual,139,1764,yes
+6106B9DE,Country Work Boots 4,bootswork,Casual,28,1764,yes
+6685AB31,Gang Work Boots 1,bootswork,Street,60,1764,yes
+7421FB1F,Country Work Boots 5,bootswork,Casual,80,1764,yes
+7912E267,Country Work Boots 6,bootswork,Casual,75,1764,yes
+89A5B6E0,Country Work Boots 7,bootswork,Casual,28,1764,yes
+8A5BC981,Mud Park Work Boots 4,bootswork,Story,80,1764,yes
+A509971A,Country Work Boots 8,bootswork,Casual,80,1764,yes
+BAD42EDE,Country Work Boots 9,bootswork,Casual,75,1764,yes
+C7FAB64F,Country Work Boots 10,bootswork,Casual,80,1764,yes
+CBF9BDC7,Country Work Boots 11,bootswork,Casual,60,1764,yes
+D1FC3846,Street Work Boots 2,bootswork,Work,32,1764,yes
+E110CE05,Country Work Boots 12,bootswork,Casual,28,1764,yes
+E2E4B5F7,Street Work Boots 3,bootswork,Casual,28,1764,yes

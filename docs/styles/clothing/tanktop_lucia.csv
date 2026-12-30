@@ -1,0 +1,506 @@
+kit,name in the store,type,look,price,model,in the stores
+00D4CCF0,Dorean's Tank Top,tanktopcasual,Story,45,9,yes
+03042900,Casual Tank Top 1,tanktopcasual,Casual,30,9,yes
+1F9A1C67,Office Tank Top 1,tanktopcasual,Work,30,9,yes
+2A1A1229,Office Tank Top 2,tanktopcasual,Work,30,9,yes
+39FEAED5,Tank Top 42,tanktopcasual,Work,45,9,yes
+4153406D,Nudist Tank Top 2,tanktopcasual,Casual,279,9,yes
+4301708C,Tourist Tank Top 16,tanktopcasual,Work,30,9,yes
+4C672E12,Tank Top 61,tanktopcasual,Work,45,9,yes
+53AB8929,Office Tank Top 3,tanktopcasual,Work,30,9,yes
+580FBD48,Office Tank Top 4,tanktopcasual,Work,30,9,yes
+623E2AB8,Tank Top 73,tanktopcasual,Work,45,9,no: same as 4C672E12 Tank Top 61
+72EAFB9F,Nudist Tank Top 4,tanktopcasual,Casual,305,9,no: same as 4153406D Nudist Tank Top 2
+747E9292,Tourist Tank Top 23,tanktopcasual,Casual,30,9,yes
+76712F50,Casual Tank Top 39,tanktopcasual,Casual,30,9,yes
+78A9E04D,Bank Tank Top 1,tanktopcasual,Work,30,9,yes
+89CF555B,Erin's Tank Top,tanktopcasual,Work,30,9,yes
+9719127F,Bank Tank Top 2,tanktopcasual,Work,30,9,yes
+A2222A3C,Office Tank Top 5,tanktopcasual,Work,30,9,yes
+B09AA971,Tourist Tank Top 47,tanktopcasual,Casual,45,9,yes
+B1E92793,Tourist Tank Top 48,tanktopcasual,Casual,30,9,yes
+C36FD435,Tank Top 124,tanktopcasual,Work,45,9,no: same as 4C672E12 Tank Top 61
+C8D8A972,Boutique Tank Top,tanktopcasual,Work,30,9,yes
+CCDF1076,Nudist Tank Top 10,tanktopcasual,Story,45,9,yes
+D5605327,Office Tank Top 6,tanktopcasual,Work,30,9,yes
+D5D17889,Tank Top 138,tanktopcasual,Work,45,9,no: same as 4C672E12 Tank Top 61
+DB2E4ECE,Casual Tank Top 72,tanktopcasual,Casual,30,9,yes
+DB629782,Shop Tank Top,tanktopcasual,Story,45,9,yes
+DDCD7294,Petra's Tank Top,tanktopcasual,Story,45,9,no: same as 4FD7D52F Petra's Blouse 2
+E3803DB8,Tourist Tank Top 55,tanktopcasual,Casual,45,9,yes
+F572CAC2,Tank Top 156,tanktopcasual,Work,45,9,no: same as 4C672E12 Tank Top 61
+F8572792,Tourist Tank Top 58,tanktopcasual,Story,45,9,yes
+F9B6CCD5,Tourist Tank Top 59,tanktopcasual,Casual,30,9,yes
+0E7A908A,Retiree Tank Top 2,tanktopcasual,Casual,29,16,yes
+29208A4D,Retiree Tank Top 4,tanktopcasual,Casual,28,16,yes
+58F2403F,Retiree Tank Top 6,tanktopcasual,Casual,29,16,yes
+5C7F2018,Retiree Tank Top 7,tanktopcasual,Casual,28,16,yes
+5CDE81B4,Retiree Tank Top 8,tanktopcasual,Casual,28,16,yes
+6F483494,Retiree Tank Top 9,tanktopcasual,Story,29,16,yes
+7B798CAF,Swim Tank Top 1,tanktopcasual,Swim,28,16,yes
+8199873A,Retiree Tank Top 10,tanktopcasual,Casual,28,16,yes
+81B3BDAE,Swim Tank Top 2,tanktopcasual,Swim,28,16,yes
+84E46B10,Vicki's Tank Top 4,tanktopcasual,Story,28,16,yes
+8844C872,Retiree Tank Top 11,tanktopcasual,Casual,28,16,yes
+9288E09A,Retiree Tank Top 12,tanktopcasual,Casual,28,16,yes
+A623CBDD,Swim Tank Top 3,tanktopcasual,Swim,29,16,yes
+AFED09E1,Retiree Tank Top 13,tanktopcasual,Casual,29,16,yes
+B45449E3,Retiree Tank Top 15,tanktopcasual,Casual,29,16,yes
+C4FE668B,Tank Top 127,tanktopcasual,Story,29,16,yes
+E076D345,Retiree Tank Top 20,tanktopcasual,Story,29,16,no: same as 6F483494 Retiree Tank Top 9
+09C66CF6,Kingfishers Tank Top 2,tanktopcasual,Street,23,35,yes
+15AF2F97,Street Tank Top 6,tanktopcasual,Casual,24,35,yes
+198B4275,Bar Tank Top 2,tanktopcasual,Work,6,35,yes
+39D4BA7B,M7 Mara Tank Top 1,tanktopcasual,Story,24,35,yes
+56104461,Mia's Tank Top 3,tanktopcasual,Story,24,35,yes
+5EF59EEE,Country Tank Top 8,tanktopcasual,Casual,23,35,yes
+6010764E,Bar Tank Top 5,tanktopcasual,Work,6,35,yes
+626D858C,Bar Tank Top 6,tanktopcasual,Work,7,35,yes
+777A0226,Street Tank Top 38,tanktopcasual,Casual,24,35,yes
+7AA6D360,Street Tank Top 41,tanktopcasual,Casual,24,35,yes
+87CE3EB1,M7 Mara Tank Top 2,tanktopcasual,Street,24,35,yes
+8B65EB2D,Swamp Tank Top 1,tanktopcasual,Casual,6,35,yes
+9279977F,Tank Top 97,tanktopcasual,Story,23,35,yes
+AE5478F8,Country Tank Top 14,tanktopcasual,Casual,24,35,yes
+C7918F12,Country Tank Top 18,tanktopcasual,Casual,7,35,yes
+D072E97E,Bar Tank Top 10,tanktopcasual,Work,7,35,yes
+36A40AF1,Tank Top 40,tanktopcasual,Casual,305,70,no: the game has no 3D model for it
+3BDB469A,Tank Top 45,tanktopcasual,Casual,305,70,no: same as 992CD979 Tank Top 101
+6021DDEC,Tank Top 71,tanktopcasual,Casual,305,70,no: same as 36A40AF1 Tank Top 40
+6BAF7507,Tank Top 76,tanktopcasual,Casual,305,70,no: same as 36A40AF1 Tank Top 40
+992CD979,Tank Top 101,tanktopcasual,Casual,305,70,no: the game has no 3D model for it
+D801AEA1,Tank Top 139,tanktopcasual,Casual,305,70,no: the game has no 3D model for it
+01F73AE5,Beach Tank Top 2,tanktopcasual,Casual,45,129,yes
+06E07250,Beach Tank Top 4,tanktopcasual,Casual,45,129,yes
+07B96AD8,Tourist Tank Top 3,tanktopcasual,Casual,45,129,yes
+3B72A86C,Tourist Tank Top 15,tanktopcasual,Casual,45,129,yes
+5DE6FEC8,Tank Top 70,tanktopcasual,Story,45,129,yes
+768102CF,Beach Tank Top 20,tanktopcasual,Casual,45,129,no: same as 01F73AE5 Beach Tank Top 2
+7F32B4A8,Beach Tank Top 23,tanktopcasual,Casual,45,129,yes
+9CB4974F,Beach Tank Top 27,tanktopcasual,Casual,45,129,yes
+B9D1936E,Country Tank Top 15,tanktopcasual,Casual,45,129,yes
+BE134EF2,Tourist Tank Top 52,tanktopcasual,Story,45,129,yes
+C24A4D94,Country Tank Top 17,tanktopcasual,Casual,45,129,yes
+EBEEBD87,Beach Tank Top 40,tanktopcasual,Casual,45,129,yes
+F481DF5F,Country Tank Top 22,tanktopcasual,Casual,34,129,yes
+FB99EDC8,Beach Tank Top 43,tanktopcasual,Casual,45,129,yes
+FDC73D89,Country Tank Top 24,tanktopcasual,Casual,45,129,yes
+03822682,Tank Top 2,tanktopcasual,Casual,36,189,yes
+07AC2C88,Tennis Tank Top 1,tanktopcasual,Sport,36,189,yes
+1489DB07,Glam Tank Top 2,tanktopcasual,Casual,36,189,yes
+1635A7BD,Glam Tank Top 3,tanktopcasual,Casual,165,189,yes
+1A4C5ED4,Parlour Tank Top 2,tanktopcasual,Work,23,189,yes
+1A8BA941,Hip-Hop Tank Top 2,tanktopcasual,Casual,36,189,yes
+1B04B74D,Hip-Hop Tank Top 3,tanktopcasual,Casual,36,189,yes
+29B97381,Street Tank Top 13,tanktopcasual,Casual,36,189,yes
+2E8B3EAC,Mud Park Tank Top 1,tanktopcasual,Casual,24,189,yes
+3DFBAFE8,Glam Tank Top 4,tanktopcasual,Casual,35,189,yes
+4653283C,Tank Top 54,tanktopcasual,Story,35,189,yes
+61251BAF,Tennis Tank Top 2,tanktopcasual,Sport,36,189,yes
+61AD21EF,Street Tank Top 25,tanktopcasual,Story,35,189,yes
+6F9C1C6E,Street Tank Top 31,tanktopcasual,Casual,36,189,yes
+727193DE,Street Tank Top 33,tanktopcasual,Casual,23,189,yes
+731306B7,Glam Tank Top 5,tanktopcasual,Casual,36,189,yes
+79002C1D,Street Tank Top 40,tanktopcasual,Casual,35,189,yes
+90B734EE,Tennis Tank Top 3,tanktopcasual,Casual,23,189,yes
+93B3F369,Glam Tank Top 6,tanktopcasual,Casual,35,189,yes
+9C912EC3,Tourist Tank Top 40,tanktopcasual,Casual,36,189,yes
+A1A0D6CE,Glam Tank Top 7,tanktopcasual,Casual,36,189,no: same as 93B3F369 Glam Tank Top 6
+B89E28D2,Mud Park Tank Top 2,tanktopcasual,Casual,23,189,yes
+C9A45D7A,Bar Tank Top 9,tanktopcasual,Work,23,189,yes
+CF4C1A6E,Mud Park Tank Top 3,tanktopcasual,Casual,24,189,yes
+D7F249E0,Street Tank Top 62,tanktopcasual,Casual,23,189,yes
+DA78492C,Mud Park Tank Top 4,tanktopcasual,Casual,36,189,yes
+E05356C1,Tank Top 145,tanktopcasual,Story,36,189,yes
+E953DC52,Glam Tank Top 9,tanktopcasual,Casual,165,189,yes
+F02F6D65,Street Tank Top 66,tanktopcasual,Casual,23,189,yes
+F1750CB2,Andrea's Tank Top,tanktopcasual,Story,36,189,yes
+FA0830D6,Hip-Hop Tank Top 7,tanktopcasual,Casual,36,189,yes
+FC79C5C6,Street Tank Top 71,tanktopcasual,Casual,23,189,yes
+065AB830,Mia's Tank Top 1,tanktopcasual,Story,70,362,yes
+1647A4B3,Rich Tank Top 1,tanktopcasual,Casual,165,362,yes
+1D0747AE,Tank Top 25,tanktopcasual,Work,22,362,yes
+4D181E5A,Hotel Tank Top,tanktopcasual,Work,22,362,yes
+4F97A366,Tank Top 63,tanktopcasual,Story,70,362,yes
+59F13ADA,Rich Tank Top 2,tanktopcasual,Story,70,362,yes
+6B50DD99,Evelyn's Tank Top,tanktopcasual,Work,22,362,yes
+6D05E103,Rich Tank Top 3,tanktopcasual,Casual,70,362,yes
+8CC6912F,Rich Tank Top 4,tanktopcasual,Story,165,362,yes
+92562BA3,Rich Tank Top 5,tanktopcasual,Casual,165,362,yes
+A53A5A7D,Rich Tank Top 6,tanktopcasual,Story,165,362,no: same as 8CC6912F Rich Tank Top 4
+DE6BAA72,Tank Top 142,tanktopcasual,Story,70,362,yes
+FEBD8474,Rich Tank Top 7,tanktopcasual,Casual,70,362,yes
+41D423E4,Rhonda's Tank Top 1,tanktopcasual,Story,22,389,yes
+6F8FC9B2,Rhonda's Tank Top 2,tanktopcasual,Story,21,389,yes
+83BB0343,Rhonda's Tank Top 3,tanktopcasual,Story,21,389,yes
+CAA773CF,Rhonda's Tank Top 5,tanktopcasual,Story,21,389,yes
+DFA6BBFB,Rhonda's Tank Top 6,tanktopcasual,Story,21,389,yes
+0381DE4B,Trailer Park Tank Top 1,tanktopcasual,Casual,13,465,yes
+05DF4183,Tank Top 5,tanktopcasual,Story,32,465,yes
+09A37299,Camper Tank Top 1,tanktopcasual,Casual,14,465,yes
+1D278D48,Street Tank Top 9,tanktopcasual,Casual,14,465,yes
+22A087EE,Country Tank Top 3,tanktopcasual,Casual,13,465,yes
+232B4DD4,Kingfishers Tank Top 4,tanktopcasual,Street,31,465,yes
+2A8A1864,Trailer Park Tank Top 4,tanktopcasual,Casual,13,465,yes
+2DD5F81A,Camper Tank Top 2,tanktopcasual,Casual,32,465,yes
+3274C586,Country Tank Top 6,tanktopcasual,Casual,14,465,yes
+34A770CC,Camper Tank Top 3,tanktopcasual,Casual,32,465,yes
+54239D43,Street Tank Top 22,tanktopcasual,Casual,11,465,yes
+54CFFA39,Camper Tank Top 5,tanktopcasual,Casual,13,465,yes
+57787664,Camper Tank Top 6,tanktopcasual,Casual,32,465,yes
+60F48A69,Trailer Park Tank Top 9,tanktopcasual,Casual,14,465,yes
+9D1735BE,Country Tank Top 11,tanktopcasual,Casual,14,465,yes
+AA18C327,Camper Tank Top 7,tanktopcasual,Casual,32,465,yes
+AD60D3A4,Street Tank Top 49,tanktopcasual,Casual,32,465,yes
+AF8357AC,Trailer Park Tank Top 19,tanktopcasual,Casual,13,465,yes
+B007ABE7,Kingfishers Tank Top 8,tanktopcasual,Street,32,465,yes
+B0C2AD86,Trailer Park Tank Top 20,tanktopcasual,Casual,14,465,yes
+BD801F96,Street Tank Top 54,tanktopcasual,Casual,13,465,yes
+BDD9704D,Street Tank Top 55,tanktopcasual,Casual,31,465,yes
+C6B10477,Trailer Park Tank Top 22,tanktopcasual,Casual,13,465,yes
+D7DE4C87,Camper Tank Top 8,tanktopcasual,Casual,32,465,yes
+D9B4962D,Trailer Park Tank Top 24,tanktopcasual,Casual,13,465,yes
+E4A111E6,Casual Tank Top 74,tanktopcasual,Casual,14,465,yes
+F75F60BB,Street Tank Top 69,tanktopcasual,Casual,13,465,yes
+F851C44B,Vicki's Tank Top 5,tanktopcasual,Story,31,465,yes
+F916A8A0,Trailer Park Tank Top 26,tanktopcasual,Casual,14,465,yes
+FA8FC7BF,Rita's Tank Top,tanktopcasual,Street,32,465,yes
+FAE211E8,Trailer Park Tank Top 27,tanktopcasual,Casual,32,465,yes
+FDCF6ADF,Camper Tank Top 12,tanktopcasual,Casual,31,465,yes
+0493F14F,Street Tank Top 1,tanktopcasual,Casual,32,518,yes
+0723742E,Tank Top 6,tanktopcasual,Casual,32,518,yes
+0FE3336E,Bar Tank Top 1,tanktopcasual,Work,18,518,yes
+135F7611,Tank Top 15,tanktopcasual,Story,32,518,yes
+16B27D02,Country Tank Top 1,tanktopcasual,Casual,18,518,yes
+1B931871,Bar Tank Top 3,tanktopcasual,Work,16,518,yes
+211E55CB,Trailer Park Tank Top 2,tanktopcasual,Casual,16,518,no: same as 2966824E Trailer Park Tank Top 3
+2966824E,Trailer Park Tank Top 3,tanktopcasual,Casual,18,518,yes
+298B26B4,Bar Tank Top 4,tanktopcasual,Work,16,518,yes
+2EDF8507,Country Tank Top 5,tanktopcasual,Casual,16,518,yes
+3B0F79AE,Casual Tank Top 25,tanktopcasual,Casual,16,518,yes
+3F59CB57,Casual Tank Top 29,tanktopcasual,Casual,16,518,yes
+519B6FDA,Casual Tank Top 31,tanktopcasual,Casual,16,518,yes
+56C88721,Speedway Tank Top 3,tanktopcasual,Casual,16,518,yes
+71D64F9F,Trailer Park Tank Top 12,tanktopcasual,Casual,16,518,yes
+72E0F686,Speedway Tank Top 4,tanktopcasual,Casual,32,518,yes
+7F58D841,Trailer Park Tank Top 16,tanktopcasual,Casual,17,518,yes
+814F124C,Parlour Tank Top 3,tanktopcasual,Work,15,518,yes
+869C2305,Country Tank Top 10,tanktopcasual,Casual,16,518,no: same as 2EDF8507 Country Tank Top 5
+884DBEF6,Lori's Tank Top,tanktopcasual,Story,32,518,yes
+8E391B6C,Tank Top 94,tanktopcasual,Casual,32,518,yes
+935D217D,Tank Top 98,tanktopcasual,Story,32,518,yes
+96A4C008,Casual Tank Top 48,tanktopcasual,Casual,16,518,yes
+9A6C8910,Casual Tank Top 51,tanktopcasual,Casual,18,518,yes
+9C213DD8,Trailer Park Tank Top 17,tanktopcasual,Casual,16,518,yes
+9D490CFB,Casual Tank Top 52,tanktopcasual,Casual,18,518,yes
+A4C9CD4D,Country Tank Top 13,tanktopcasual,Casual,17,518,yes
+A91E66A3,Trailer Park Tank Top 18,tanktopcasual,Casual,16,518,yes
+C8B9E5AA,Trailer Park Tank Top 23,tanktopcasual,Casual,15,518,yes
+C9EF3068,Casual Tank Top 66,tanktopcasual,Casual,15,518,yes
+D1E7B98A,Casual Tank Top 70,tanktopcasual,Casual,16,518,yes
+D49CF9AE,Speedway Tank Top 6,tanktopcasual,Casual,16,518,yes
+D68C3620,Worker Tank Top,tanktopcasual,Work,17,518,yes
+E315CE5C,Tank Top 149,tanktopcasual,Story,32,518,yes
+EA0FBBDE,Bar Tank Top 11,tanktopcasual,Work,16,518,yes
+F5B7F3A0,Casual Tank Top 80,tanktopcasual,Casual,16,518,yes
+F71E2DD3,Street Tank Top 68,tanktopcasual,Casual,32,518,yes
+FC64DD90,Country Tank Top 23,tanktopcasual,Casual,16,518,yes
+FF8814C6,Trailer Park Tank Top 28,tanktopcasual,Casual,16,518,yes
+51899244,Camper Tank Top 4,tanktopcasual,Casual,45,553,yes
+E82C9BAC,Camper Tank Top 9,tanktopcasual,Casual,45,553,yes
+F07B734E,Camper Tank Top 10,tanktopcasual,Casual,45,553,no: same as E82C9BAC Camper Tank Top 9
+F849037C,Camper Tank Top 11,tanktopcasual,Casual,45,553,yes
+055E17B2,Tank Top 4,tanktopcasual,Story,22,565,yes
+1A2A414A,Tank Top 21,tanktopcasual,Story,22,565,yes
+369F7A34,Tank Top 39,tanktopcasual,Story,22,565,yes
+499C0205,Tank Top 56,tanktopcasual,Story,21,565,yes
+9183E4DC,Tank Top 96,tanktopcasual,Story,22,565,yes
+A21C8E64,Tank Top 105,tanktopcasual,Story,22,565,yes
+CB3D2A0A,Tank Top 132,tanktopcasual,Story,21,565,no: same as DA506D79 Tank Top 140
+D0F601C3,Tank Top 136,tanktopcasual,Story,21,565,yes
+DA506D79,Tank Top 140,tanktopcasual,Story,22,565,yes
+F4097DE2,Annabelle's Tank Top,tanktopcasual,Story,39,571,no: same as 6548872C Annabelle's Corset 1
+03C83A3B,Biker Tank Top 1,tanktopcasual,Work,32,603,yes
+070EF40D,Casual Tank Top 4,tanktopcasual,Casual,34,603,yes
+08279C51,Retiree Tank Top 1,tanktopcasual,Casual,34,603,yes
+110754B9,Casual Tank Top 8,tanktopcasual,Casual,34,603,yes
+14C6985D,Tourist Tank Top 7,tanktopcasual,Casual,32,603,yes
+1EBB7290,Retiree Tank Top 3,tanktopcasual,Casual,32,603,yes
+280EDCAD,Tourist Tank Top 11,tanktopcasual,Casual,33,603,yes
+2A60EC9A,Tank Top 31,tanktopcasual,Story,32,603,yes
+2B02EBD4,Nudist Tank Top 1,tanktopcasual,Casual,31,603,no: same as 8ADE6904 Nudist Tank Top 6
+31D0F031,Gym Tank Top 8,tanktopcasual,Casual,32,603,yes
+3510C03A,Beach Tank Top 10,tanktopcasual,Casual,31,603,yes
+37577D7D,Vicki's Tank Top 1,tanktopcasual,Street,34,603,yes
+3A14831B,Kolt Tank Top 1,tanktopcasual,Street,31,603,yes
+447109F4,Tourist Tank Top 17,tanktopcasual,Casual,34,603,yes
+44FC4C6C,Tourist Tank Top 18,tanktopcasual,Casual,32,603,yes
+497E44EF,Tourist Tank Top 19,tanktopcasual,Casual,32,603,yes
+4F0435E8,Gym Tank Top 11,tanktopcasual,Casual,34,603,yes
+54431AD4,Biker Tank Top 2,tanktopcasual,Work,31,603,yes
+56F743D9,Retiree Tank Top 5,tanktopcasual,Casual,33,603,yes
+59DFA5E6,Tank Top 69,tanktopcasual,Story,32,603,yes
+5BF779B3,Country Tank Top 7,tanktopcasual,Casual,32,603,yes
+5FBEAE4C,Gym Tank Top 13,tanktopcasual,Casual,30,603,yes
+66EDE6E8,Fishing Tank Top 2,tanktopcasual,Casual,32,603,yes
+67F7794B,Kolt Tank Top 4,tanktopcasual,Street,34,603,yes
+6AB447B6,Bar Tank Top 8,tanktopcasual,Work,34,603,yes
+6B6D617B,Casual Tank Top 35,tanktopcasual,Casual,30,603,yes
+71E3E8E1,Tourist Tank Top 22,tanktopcasual,Casual,34,603,yes
+75F93082,Casual Tank Top 37,tanktopcasual,Casual,32,603,yes
+76ED3F93,Tourist Tank Top 25,tanktopcasual,Casual,34,603,yes
+7751D7ED,Country Tank Top 9,tanktopcasual,Casual,31,603,yes
+78473477,Gym Tank Top 15,tanktopcasual,Casual,34,603,yes
+7A9E73E0,Tourist Tank Top 28,tanktopcasual,Casual,32,603,yes
+80265205,Casual Tank Top 42,tanktopcasual,Casual,34,603,yes
+826B3C1C,Gym Tank Top 16,tanktopcasual,Casual,31,603,yes
+8727809C,Tank Top 89,tanktopcasual,Story,33,603,yes
+87F89D71,Beach Tank Top 26,tanktopcasual,Casual,32,603,yes
+88B4F411,Nudist Tank Top 5,tanktopcasual,Casual,32,603,yes
+8ADE6904,Nudist Tank Top 6,tanktopcasual,Casual,31,603,yes
+90389F14,Tourist Tank Top 34,tanktopcasual,Casual,32,603,yes
+90F5334F,Gym Tank Top 18,tanktopcasual,Casual,32,603,yes
+9129FB4D,Tourist Tank Top 35,tanktopcasual,Casual,34,603,yes
+91D989BA,Biker Tank Top 3,tanktopcasual,Casual,31,603,yes
+92F2A488,Tourist Tank Top 36,tanktopcasual,Casual,30,603,yes
+95E927D9,Tourist Tank Top 37,tanktopcasual,Casual,33,603,yes
+9687DF05,Tourist Tank Top 38,tanktopcasual,Casual,31,603,yes
+9ED16E6C,Hiking Tank Top,tanktopcasual,Casual,31,603,yes
+9F98A538,Gym Tank Top 20,tanktopcasual,Casual,32,603,yes
+A0C5402D,Tank Top 104,tanktopcasual,Story,32,603,yes
+A5D52E51,Casual Tank Top 55,tanktopcasual,Casual,34,603,yes
+ACAEBF46,Tourist Tank Top 46,tanktopcasual,Casual,31,603,yes
+B1C1F103,Retiree Tank Top 14,tanktopcasual,Casual,34,603,yes
+B6A6F9DF,Basketball Tank Top 1,tanktopcasual,Sport,31,603,yes
+B8F6492F,Tourist Tank Top 49,tanktopcasual,Casual,31,603,yes
+BAF956B5,Tourist Tank Top 50,tanktopcasual,Casual,34,603,yes
+C3EDD810,Casual Tank Top 63,tanktopcasual,Casual,31,603,yes
+C7700D82,Retiree Tank Top 16,tanktopcasual,Casual,34,603,yes
+C8AB51DB,Retiree Tank Top 17,tanktopcasual,Casual,30,603,yes
+C8BAF238,Country Tank Top 20,tanktopcasual,Casual,31,603,yes
+C93F57FC,Casual Tank Top 65,tanktopcasual,Casual,34,603,yes
+CC233AAC,Casual Tank Top 68,tanktopcasual,Casual,31,603,yes
+CF85D216,Gym Tank Top 26,tanktopcasual,Casual,34,603,yes
+D299B42E,Ammu-Nation Tank Top,tanktopcasual,Work,33,603,yes
+D62C7C8D,Basketball Tank Top 2,tanktopcasual,Sport,32,603,yes
+D6E513BA,Basketball Tank Top 3,tanktopcasual,Sport,34,603,yes
+D80DF8FC,Casual Tank Top 71,tanktopcasual,Casual,34,603,yes
+DA024043,Retiree Tank Top 19,tanktopcasual,Casual,34,603,yes
+EDEB0333,Beach Tank Top 42,tanktopcasual,Casual,30,603,yes
+EEA786AD,Kolt Tank Top 8,tanktopcasual,Street,32,603,yes
+F36E9DE1,Tourist Tank Top 56,tanktopcasual,Casual,31,603,yes
+F4E76B84,Kolt Tank Top 9,tanktopcasual,Street,30,603,yes
+05D26CC3,Casual Tank Top 3,tanktopcasual,Casual,20,750,yes
+0C833D2F,Street Tank Top 3,tanktopcasual,Casual,35,750,yes
+1084285C,Speedway Tank Top 1,tanktopcasual,Casual,20,750,yes
+10E88033,Tank Top 9,tanktopcasual,Story,35,750,yes
+1D0A514F,Casual Tank Top 13,tanktopcasual,Casual,20,750,yes
+1DEE8B56,Street Tank Top 11,tanktopcasual,Casual,20,750,yes
+20708971,Speedway Tank Top 2,tanktopcasual,Casual,35,750,yes
+2829B171,Tourist Tank Top 12,tanktopcasual,Casual,20,750,yes
+28948AF1,Tourist Tank Top 13,tanktopcasual,Casual,34,750,yes
+2B02340A,Street Tank Top 15,tanktopcasual,Casual,21,750,yes
+2BB48549,Casual Tank Top 20,tanktopcasual,Casual,20,750,yes
+346160E2,Street Tank Top 16,tanktopcasual,Casual,34,750,yes
+3A6455E6,Casual Tank Top 24,tanktopcasual,Casual,35,750,yes
+3C932706,Casual Tank Top 27,tanktopcasual,Casual,20,750,yes
+3D9C5A5A,Street Tank Top 19,tanktopcasual,Casual,35,750,yes
+4521DDD1,Kolt Tank Top 2,tanktopcasual,Street,34,750,yes
+532CD958,Vicki's Tank Top 3,tanktopcasual,Work,20,750,yes
+55BD4BB5,Final Chapter Tank Top 3,tanktopcasual,Street,34,750,yes
+5ED1E1D3,Casual Tank Top 33,tanktopcasual,Casual,35,750,yes
+62593C4E,Tourist Tank Top 20,tanktopcasual,Casual,35,750,yes
+656C7DD7,Bar Tank Top 7,tanktopcasual,Work,20,750,yes
+664755EE,Street Tank Top 27,tanktopcasual,Casual,21,750,yes
+67D875F9,Street Tank Top 29,tanktopcasual,Casual,35,750,yes
+71691A96,Street Tank Top 32,tanktopcasual,Casual,35,750,yes
+73E2F125,Street Tank Top 35,tanktopcasual,Casual,34,750,yes
+7619E801,Casual Tank Top 38,tanktopcasual,Casual,20,750,yes
+762E2A0B,Street Tank Top 37,tanktopcasual,Casual,35,750,yes
+782ECA4B,Tourist Tank Top 26,tanktopcasual,Casual,20,750,yes
+7837F062,Tourist Tank Top 27,tanktopcasual,Casual,20,750,yes
+8149F70A,Kolt Tank Top 6,tanktopcasual,Casual,34,750,yes
+8C4C0C98,Street Tank Top 44,tanktopcasual,Casual,34,750,yes
+91A101AA,Speedway Tank Top 5,tanktopcasual,Casual,35,750,yes
+9619D847,Casual Tank Top 47,tanktopcasual,Story,34,750,yes
+9FCF8850,Casual Tank Top 53,tanktopcasual,Casual,34,750,yes
+A3D74E64,Tourist Tank Top 42,tanktopcasual,Casual,35,750,yes
+A74BA227,Street Tank Top 47,tanktopcasual,Casual,20,750,yes
+A8A6D915,Street Tank Top 48,tanktopcasual,Casual,20,750,yes
+ACA7E2AE,Tourist Tank Top 45,tanktopcasual,Casual,35,750,yes
+AD1DF36D,Casual Tank Top 58,tanktopcasual,Casual,20,750,yes
+B2FC2265,Tank Top 113,tanktopcasual,Story,35,750,yes
+C7B00781,Street Tank Top 58,tanktopcasual,Casual,21,750,yes
+CC5D0BC8,Street Tank Top 59,tanktopcasual,Casual,20,750,yes
+CD39787A,Street Tank Top 60,tanktopcasual,Casual,34,750,yes
+D53AB8DD,Street Tank Top 61,tanktopcasual,Casual,34,750,yes
+DE24F2C6,Nicole's Tank Top,tanktopcasual,Story,35,750,yes
+DF9FF702,Street Tank Top 63,tanktopcasual,Casual,19,750,yes
+F58A1F8B,Street Tank Top 67,tanktopcasual,Casual,34,750,yes
+03FB9A4E,Casual Tank Top 2,tanktopcasual,Story,305,758,no: same as 9F6C672F Tank Top 103
+0CBDAE8E,Tank Top 7,tanktopcasual,Casual,279,758,yes
+0E28D123,Casual Tank Top 6,tanktopcasual,Casual,305,758,yes
+1E09BCF1,Casual Tank Top 14,tanktopcasual,Casual,45,758,yes
+2460A571,Casual Tank Top 16,tanktopcasual,Casual,279,758,yes
+2A36405D,Tank Top 30,tanktopcasual,Story,279,758,yes
+377A3857,Casual Tank Top 23,tanktopcasual,Casual,279,758,yes
+404BFA6D,Casual Tank Top 30,tanktopcasual,Casual,305,758,yes
+40AFB87A,Tank Top 50,tanktopcasual,Casual,305,758,yes
+6DC2D25E,Tank Top 77,tanktopcasual,Story,305,758,yes
+72FD4727,Casual Tank Top 36,tanktopcasual,Casual,279,758,yes
+82EB2759,Casual Tank Top 43,tanktopcasual,Casual,279,758,yes
+883F55C8,Tank Top 91,tanktopcasual,Casual,305,758,no: same as 0CBDAE8E Tank Top 7
+98584C56,Casual Tank Top 49,tanktopcasual,Casual,305,758,yes
+9F6C672F,Tank Top 103,tanktopcasual,Casual,305,758,yes
+BC154C4B,Liz's Tank Top,tanktopcasual,Work,305,758,yes
+BC6FB34B,M7 Mara Tank Top 3,tanktopcasual,Street,305,758,yes
+CA2E6315,Tank Top 131,tanktopcasual,Casual,305,758,no: same as 0CBDAE8E Tank Top 7
+CB65C77D,Casual Tank Top 67,tanktopcasual,Story,305,758,yes
+D40B88C1,Tank Top 137,tanktopcasual,Story,305,758,yes
+08E4521C,Tourist Tank Top 5,tanktopcasual,Casual,37,779,yes
+154671B0,Tank Top 17,tanktopcasual,Casual,38,779,yes
+1D28449E,Bohemian Tank Top 1,tanktopcasual,Casual,38,779,yes
+21F2B545,Tourist Tank Top 10,tanktopcasual,Casual,38,779,yes
+28A40BBE,Camila's Tank Top 2,tanktopcasual,Work,29,779,yes
+2A3584E7,Tank Top 29,tanktopcasual,Casual,38,779,yes
+2CA116D8,Tank Top 34,tanktopcasual,Story,37,779,yes
+3B2CDE45,Tank Top 44,tanktopcasual,Casual,38,779,yes
+4F958DD2,Fishing Tank Top 1,tanktopcasual,Casual,38,779,yes
+50084F15,Camila's Tank Top 3,tanktopcasual,Story,38,779,yes
+51FD0663,Nightlife Tank Top 2,tanktopcasual,Story,165,779,yes
+54B83011,Tank Top 66,tanktopcasual,Casual,38,779,yes
+67364D4D,Beach Tank Top 17,tanktopcasual,Casual,38,779,yes
+6D6FD8F7,Beach Tank Top 19,tanktopcasual,Casual,39,779,yes
+7A11A000,Beach Tank Top 21,tanktopcasual,Casual,38,779,yes
+7C11DD71,Tourist Tank Top 29,tanktopcasual,Casual,38,779,yes
+7C85BA78,Tourist Tank Top 31,tanktopcasual,Casual,38,779,yes
+A075A870,Beach Tank Top 29,tanktopcasual,Casual,37,779,yes
+B8048D7B,Beach Tank Top 31,tanktopcasual,Casual,38,779,yes
+CB41BFF1,Beach Tank Top 34,tanktopcasual,Casual,38,779,yes
+CD0FAC77,Beach Tank Top 35,tanktopcasual,Casual,38,779,no: same as 7A11A000 Beach Tank Top 21
+CDAF75CC,Beach Tank Top 36,tanktopcasual,Casual,38,779,yes
+D06BF44F,Tank Top 135,tanktopcasual,Casual,38,779,yes
+D083C7B8,Retiree Tank Top 18,tanktopcasual,Casual,38,779,yes
+FE7457AE,Tourist Tank Top 60,tanktopcasual,Casual,38,779,yes
+11EAAB8B,Tank Top 10,tanktopcasual,Story,31,860,yes
+1C4442B0,Tank Top 23,tanktopcasual,Story,31,860,yes
+1D6DE32C,Tank Top 26,tanktopcasual,Story,31,860,yes
+2BAAE17D,Tank Top 32,tanktopcasual,Story,31,860,no: same as 1C4442B0 Tank Top 23
+84351ABF,Hannah's Tank Top 1,tanktopcasual,Story,31,860,no: same as 1D6DE32C Tank Top 26
+CE292677,Tank Top 134,tanktopcasual,Story,31,860,no: same as 1C4442B0 Tank Top 23
+F1CCA73C,Hannah's Tank Top 2,tanktopcasual,Story,31,860,yes
+F75E3F34,Hannah's Tank Top 3,tanktopcasual,Story,31,860,yes
+01DA4E55,San4San Tank Top 1,tanktopcasual,Story,45,940,yes
+1012EAC6,Casual Tank Top 7,tanktopcasual,Casual,29,940,yes
+164E3EBA,Casual Tank Top 9,tanktopcasual,Casual,30,940,yes
+1A14E394,Casual Tank Top 11,tanktopcasual,Casual,29,940,yes
+1BDF4D8D,Country Tank Top 2,tanktopcasual,Casual,30,940,no: same as 2ED3B3E7 Country Tank Top 4
+2ED3B3E7,Country Tank Top 4,tanktopcasual,Casual,29,940,yes
+394C52F0,Tank Top 41,tanktopcasual,Story,45,940,yes
+45F84A05,Trailer Park Tank Top 6,tanktopcasual,Casual,30,940,yes
+4B3E8661,Tank Top 59,tanktopcasual,Casual,30,940,yes
+505E2A49,Trailer Park Tank Top 7,tanktopcasual,Casual,29,940,yes
+56DE9A69,Trailer Park Tank Top 8,tanktopcasual,Casual,30,940,yes
+5AF31621,San4San Tank Top 4,tanktopcasual,Street,43,940,yes
+6140D6DB,Trailer Park Tank Top 10,tanktopcasual,Casual,29,940,yes
+7307D5A8,Trailer Park Tank Top 13,tanktopcasual,Casual,29,940,yes
+7415E5FD,Trailer Park Tank Top 14,tanktopcasual,Casual,30,940,yes
+7C0B058C,Trailer Park Tank Top 15,tanktopcasual,Casual,29,940,yes
+7EA295E3,Casual Tank Top 41,tanktopcasual,Casual,29,940,yes
+8C76ACB0,Casual Tank Top 44,tanktopcasual,Casual,30,940,yes
+B77E2190,Tank Top 117,tanktopcasual,Casual,29,940,yes
+C42F3B49,Tank Top 126,tanktopcasual,Casual,30,940,yes
+C875490D,Country Tank Top 19,tanktopcasual,Casual,29,940,yes
+C8D5D8C9,Casual Tank Top 64,tanktopcasual,Casual,30,940,yes
+CBCC7D51,Tank Top 133,tanktopcasual,Casual,29,940,yes
+DE0485B0,Casual Tank Top 73,tanktopcasual,Casual,29,940,yes
+E207528F,Tank Top 147,tanktopcasual,Casual,30,940,yes
+00BC45F2,Beach Tank Top 1,tanktopcasual,Casual,24,955,yes
+0AC0DC2D,Tourist Tank Top 6,tanktopcasual,Swim,27,955,yes
+0CB09344,Street Tank Top 4,tanktopcasual,Casual,28,955,yes
+0FA88F25,Street Tank Top 5,tanktopcasual,Casual,27,955,yes
+1278387F,Tank Top 12,tanktopcasual,Casual,28,955,no: same as 28948AF1 Tourist Tank Top 13
+129AB171,Beach Tank Top 5,tanktopcasual,Casual,24,955,yes
+208F8A01,Mia's Tank Top 2,tanktopcasual,Work,24,955,yes
+2AEFC132,Street Tank Top 14,tanktopcasual,Casual,27,955,yes
+4CC074EA,Tank Top 62,tanktopcasual,Story,24,955,yes
+508647D1,Street Tank Top 20,tanktopcasual,Casual,27,955,yes
+64FD1410,Street Tank Top 26,tanktopcasual,Casual,28,955,yes
+6AC40A56,Street Tank Top 30,tanktopcasual,Casual,28,955,yes
+74E5E05D,Tourist Tank Top 24,tanktopcasual,Casual,27,955,yes
+85776657,Street Tank Top 42,tanktopcasual,Casual,27,955,yes
+857E606C,Street Tank Top 43,tanktopcasual,Casual,24,955,yes
+864E650B,Beach Tank Top 25,tanktopcasual,Casual,28,955,yes
+88FE0FA3,Psychic Tank Top,tanktopcasual,Work,10,955,yes
+A7974AF3,Bohemian Tank Top 2,tanktopcasual,Casual,27,955,yes
+ADA14B5B,Street Tank Top 50,tanktopcasual,Casual,27,955,yes
+AE79D2F7,Street Tank Top 51,tanktopcasual,Casual,24,955,yes
+B656743A,Rhonda's Tank Top 4,tanktopcasual,Story,27,955,no: same as CAA773CF Rhonda's Tank Top 5
+B6682877,Street Tank Top 52,tanktopcasual,Casual,24,955,yes
+BD958EBB,Country Tank Top 16,tanktopcasual,Casual,27,955,no: same as 5EF59EEE Country Tank Top 8
+C773B728,Tourist Tank Top 53,tanktopcasual,Casual,24,955,yes
+E3FA7278,Tank Top 150,tanktopcasual,Story,24,955,yes
+3838EC2A,Guardia Cropped Tank 1,tanktopcropped,Story,319,218,yes
+829E5FE3,Guardia Cropped Tank 2,tanktopcropped,Street,319,218,yes
+9B19D83A,Guardia Cropped Tank 4,tanktopcropped,Story,319,218,no: same as 3838EC2A Guardia Cropped Tank 1
+00F906AE,Biker Cropped Tank 1,tanktopcropped,Casual,37,341,yes
+042FBF4F,Biker Cropped Tank 2,tanktopcropped,Casual,37,341,yes
+0505C0FB,Bar Cropped Tank 1,tanktopcropped,Work,37,341,yes
+11F36D03,Biker Cropped Tank 3,tanktopcropped,Casual,37,341,yes
+2295AA99,Street Cropped Tank 2,tanktopcropped,Casual,35,341,yes
+5562D573,Country Cropped Tank 4,tanktopcropped,Casual,33,341,yes
+5E13FC3F,Street Cropped Tank 9,tanktopcropped,Casual,37,341,yes
+69A0B08E,Street Cropped Tank 11,tanktopcropped,Casual,32,341,yes
+6D681F12,Cropped Tank 21,tanktopcropped,Story,37,341,yes
+70743A3B,Biker Cropped Tank 4,tanktopcropped,Casual,37,341,no: same as 11F36D03 Biker Cropped Tank 3
+7190486D,Street Cropped Tank 12,tanktopcropped,Casual,37,341,yes
+7B913379,Country Cropped Tank 6,tanktopcropped,Casual,37,341,yes
+7EC370E8,Cropped Tank 23,tanktopcropped,Story,37,341,yes
+890AB71B,Cropped Tank 25,tanktopcropped,Story,37,341,yes
+8E3255E9,Street Cropped Tank 14,tanktopcropped,Casual,37,341,yes
+9A3DCC67,Country Cropped Tank 8,tanktopcropped,Casual,37,341,yes
+9AD90FB2,Street Cropped Tank 17,tanktopcropped,Casual,33,341,yes
+A3E9ECD9,Nasty Dimez' Cropped Tank 2,tanktopcropped,Story,37,341,yes
+A503643C,Street Cropped Tank 18,tanktopcropped,Casual,37,341,yes
+B268A796,Cropped Tank 41,tanktopcropped,Story,37,341,yes
+D4E34CC5,Country Cropped Tank 10,tanktopcropped,Casual,37,341,yes
+D5CE21DB,Cropped Tank 47,tanktopcropped,Story,37,341,yes
+E71F04DE,Street Cropped Tank 22,tanktopcropped,Casual,33,341,yes
+04F3B287,T-Shirt 9,tshirtcrewneck,Story,255,567,yes
+08A71A92,Brittney's T-Shirt 1,tshirtcrewneck,Story,259,567,yes
+1582DA0A,T-Shirt 34,tshirtcrewneck,Work,40,567,yes
+32800D9F,Sam's T-Shirt 1,tshirtcrewneck,Street,310,567,yes
+38A0D234,Kolt T-Shirt 4,tshirtcrewneck,Street,310,567,yes
+3BDE94E4,Kolt T-Shirt 5,tshirtcrewneck,Street,255,567,yes
+3C692171,Sam's T-Shirt 2,tshirtcrewneck,Story,259,567,yes
+49825E87,Kolt T-Shirt 6,tshirtcrewneck,Street,259,567,yes
+4D485CD6,Parlour T-Shirt 8,tshirtcrewneck,Work,40,567,yes
+4DBBD9B0,Brittney's T-Shirt 2,tshirtcrewneck,Story,310,567,yes
+7C77F9D8,Kolt T-Shirt 10,tshirtcrewneck,Street,310,567,yes
+996E989A,Brittney's T-Shirt 3,tshirtcrewneck,Story,310,567,no: same as 4DBBD9B0 Brittney's T-Shirt 2
+0013BAB1,Golf Polo Shirt 1,tshirtcrewneck,Sport,44,756,yes
+1FA95326,Golf Polo Shirt 5,tshirtcrewneck,Casual,44,756,yes
+36B2D55A,Golf Polo Shirt 12,tshirtcrewneck,Sport,44,756,yes
+3A06A9AD,Golf Polo Shirt 17,tshirtcrewneck,Sport,44,756,yes
+40520A90,Tourist Polo Shirt 12,tshirtcrewneck,Casual,259,756,yes
+54AB0F66,M7 Mara Polo Shirt 1,tshirtcrewneck,Street,44,756,yes
+5A7CEBAC,Golf Polo Shirt 24,tshirtcrewneck,Casual,44,756,yes
+638AC405,Tourist Polo Shirt 14,tshirtcrewneck,Casual,259,756,yes
+663E3497,Waiter Polo Shirt 1,tshirtcrewneck,Work,27,756,yes
+6F7E23B8,Golf Polo Shirt 28,tshirtcrewneck,Sport,44,756,yes
+72DFB13C,Golf Polo Shirt 29,tshirtcrewneck,Casual,44,756,yes
+754A4CD9,Beach Polo Shirt 2,tshirtcrewneck,Casual,44,756,yes
+874A736A,Waiter Polo Shirt 2,tshirtcrewneck,Work,27,756,yes
+942816C1,Golf Polo Shirt 40,tshirtcrewneck,Casual,44,756,no: same as F656156A Golf Polo Shirt 72
+9EE17A3A,M7 Mara Polo Shirt 2,tshirtcrewneck,Street,44,756,yes
+A47690D9,Tourist Polo Shirt 19,tshirtcrewneck,Casual,259,756,yes
+AF27D517,Golf Polo Shirt 47,tshirtcrewneck,Casual,44,756,yes
+C504D589,M7 Mara Polo Shirt 3,tshirtcrewneck,Story,44,756,yes
+C7FF9955,Yacht Polo Shirt 5,tshirtcrewneck,Casual,44,756,yes
+DA6164C2,Polo Shirt 73,tshirtcrewneck,Casual,44,756,yes
+EE783E77,Beach Polo Shirt 4,tshirtcrewneck,Casual,44,756,yes
+F2EE95F5,Golf Polo Shirt 67,tshirtcrewneck,Sport,44,756,yes
+F3DF5BAA,Golf Polo Shirt 69,tshirtcrewneck,Casual,259,756,yes
+F656156A,Golf Polo Shirt 72,tshirtcrewneck,Casual,44,756,yes
+F7F0C5A0,Golf Polo Shirt 73,tshirtcrewneck,Sport,44,756,yes
+FC75728D,Beach Polo Shirt 5,tshirtcrewneck,Casual,259,756,yes

@@ -410,10 +410,11 @@ Absturzes.
   </tr>
 </table>
 
-- **Auswahl:** Die Kleidungsgeschäfte verkaufen über 27.700 Teile, die im Originalspiel nur NPCs tragen: 13.940 für
-  Jason und 13.823 für Lucia. Jede Farbe und jedes Muster ist mitgezählt, identische Kopien nicht. Die Teile hängen an
+- **Auswahl:** Die Kleidungsgeschäfte verkaufen über 27.700 Teile, die im Originalspiel nur NPCs tragen: 13.928 für
+  Jason und 13.822 für Lucia. Jede Farbe und jedes Muster ist mitgezählt, identische Kopien nicht. Die Teile hängen an
   den Ständern bei der Kleidung des Ladens von derselben Art. [Wo du NPC-Kleidung findest](#npc-kleidung-staender)
-  zeigt jeden Ständer und seine Läden
+  zeigt jeden Ständer und seine Läden, die [Kleidungslisten](styles/clothing/README.md) nennen jedes einzelne Teil
+  (englisch)
 - **Kleidung der anderen Figur:** Jasons Läden verkaufen auch Lucias flache Schuhe und Baseball-Trikots, und Lucias
   Läden die von Jason. Sie werden an den Körper angepasst, das dauert beim ersten Ansehen ein paar Sekunden. Abschalten
   kannst du das mit **Schuhe und Trikots der anderen Hauptfigur** auf der Menüseite **Shops**
@@ -1496,9 +1497,11 @@ ExtendedShops lässt den anderen Mod in Ruhe und arbeitet nicht dagegen an. Das 
 - **Make-up:** Einem gekauften Make-up können Lippenstift, Brauen, Wimpern oder der Haken fehlen, oder es geht ganz ab,
   zum Beispiel wenn du danach ein anderes ansiehst oder einen Spielstand lädst. Mandys eigener Lippenstift kann nach dem
   Friseur fehlen. Rouge und Brauen-Make-up halten unter Umständen nicht.
+- **Haare, Nägel und Schmuck:** Mandys eigene können an die Stelle derer treten, die du gekauft hast.
 - **Styles, die du nur angesehen hast**, können an Mandy bleiben oder als gekauft gelten.
-- **Kleidung:** Ein Teil, das du gerade gekauft oder angezogen hast, zum Beispiel ein Blazer, kann nach dem
-  Verlassen des Ladens oder beim nächsten Laden des Spielstands fehlen. Zieh es im Kleiderschrank wieder an.
+- **Kleidung:** Ein Teil, das du gerade gekauft oder angezogen hast, zum Beispiel ein Oberteil, eine Hose
+  oder ein Blazer, kann nach dem Verlassen des Ladens oder beim nächsten Laden des Spielstands fehlen. Das gilt für
+  NPC-Kleidung und für Kleidung des Spiels. Zieh es im Kleiderschrank wieder an.
 - **Ihr ganzer Look:** Hast du den Großteil ihres Make-ups, ihrer Brauen, Nägel und Kleidung ersetzt oder beim Friseur
   eine Entfernen-Kachel benutzt, kann Mandy's ReLove seinen Standard-Look anlegen, mit eigenen Haaren und eigener
   Kleidung.
@@ -1717,7 +1720,9 @@ Details, alle Quelldateien und die Notizen für andere Modder mit allen Hashes u
 auf die Kacheln gebracht, eigene Tabs gebaut, Namen und Badges ersetzt und NPC-Styles ohne NPCs geladen haben.
 [`docs/styles`](styles) listet jeden Style-Artikel des Spiels
 ([`shop_items.csv`](styles/shop_items.csv)), 1.630 NPC-Styles ([`npc_styles.csv`](styles/npc_styles.csv), eine ältere Liste
-ohne die seitdem ergänzten Styles und Namen) und den Vergleich von 4.768 NPC-Styles mit denen des Spiels ([`style_check.csv`](styles/style_check.csv)).
+ohne die seitdem ergänzten Styles und Namen) die [Kleidung, die der
+Mod in die Läden bringt](styles/clothing/README.md) (NPC-Kleidung und was eine Figur von der anderen bekommt, eine Tabelle je
+Sorte), und den Vergleich von 4.768 NPC-Styles mit denen des Spiels ([`style_check.csv`](styles/style_check.csv)).
 
 **Mod-API:** Ein anderer Mod (etwa ein Look-Editor) kann ein laufendes ExtendedShops nach Name und Art jedes
 NPC-Styles und nach den gekauften Styles einer Figur fragen, über einen kleinen C-Header:
@@ -1727,7 +1732,7 @@ NPC-Styles und nach den gekauften Styles einer Figur fragen, über einen kleinen
 
 [`docs/styles`](styles) listet die Styles, die der Mod anbietet, erzeugt aus den Dateien des Spiels: die Style-Artikel
 des Spiels (mit den Shops, die sie verkaufen, und denen, die der Mod ergänzt), die NPC-Styles (Art, Shop und welche
-NPC-Modelle sie tragen), die [Style-Prüfung](styles/style_check.md) von 4.768 NPC-Styles (einzigartig, Variante oder
+NPC-Modelle sie tragen), die [Kleidung](styles/clothing/README.md), die er in die Läden bringt, die [Style-Prüfung](styles/style_check.md) von 4.768 NPC-Styles (einzigartig, Variante oder
 nicht prüfbar) und die [Frisuren-Gruppen](styles/hair_duplicates.md) nach 3D-Modell und die [Styles mit identischen Kit-Daten](styles/identical_styles.md). GitHub zeigt die
 CSV-Dateien als durchsuchbare Tabellen.
 

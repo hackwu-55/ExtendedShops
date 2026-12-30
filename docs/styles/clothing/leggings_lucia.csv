@@ -1,0 +1,362 @@
+kit,name in the store,type,look,price,model,in the stores
+18B3299A,Beach Tights 1,basebottomssports,Story,39,217,yes
+28B46976,Beach Tights 2,basebottomssports,Casual,39,217,yes
+BBD8DFA0,Beach Tights 7,basebottomssports,Casual,35,217,yes
+C007185A,Beach Tights 8,basebottomssports,Casual,35,217,yes
+CB9D99B5,Tights 9,basebottomssports,Story,35,217,yes
+E24DBFC2,Beach Tights 9,basebottomssports,Story,35,217,yes
+037CA0A4,Sports Shorts 1,basebottomssports,Casual,40,227,yes
+042AF765,Gym Sports Shorts 2,basebottomssports,Casual,40,227,yes
+068E5CA7,Casual Sports Shorts 1,basebottomssports,Casual,89,227,yes
+0CA82BA3,Gym Sports Shorts 4,basebottomssports,Casual,40,227,yes
+1C0A3E3B,Rich Sports Shorts 1,basebottomssports,Casual,40,227,yes
+25347825,Yoga Sports Shorts 2,basebottomssports,Sport,40,227,yes
+2545F6BD,Retiree Sports Shorts 2,basebottomssports,Casual,40,227,no: same as B86B8E0E Retiree Sports Shorts 7
+295AA420,Gym Sports Shorts 8,basebottomssports,Sport,89,227,yes
+321B323C,Sugar Baby Sports Shorts 1,basebottomssports,Sport,89,227,yes
+334B0F49,Tourist Sports Shorts 3,basebottomssports,Casual,40,227,yes
+387F1108,Gym Sports Shorts 12,basebottomssports,Sport,40,227,yes
+3DD84182,Gym Sports Shorts 13,basebottomssports,Casual,89,227,yes
+41E4BFD6,Cellerica Sports Shorts 1,basebottomssports,Casual,40,227,yes
+420F2B74,Gym Sports Shorts 14,basebottomssports,Casual,40,227,yes
+4882297B,Gym Sports Shorts 15,basebottomssports,Casual,89,227,yes
+4B4DD66A,Casual Sports Shorts 2,basebottomssports,Casual,40,227,yes
+53DC2332,Gym Sports Shorts 16,basebottomssports,Sport,40,227,yes
+540554F6,Sports Shorts 13,basebottomssports,Casual,40,227,yes
+54351F95,Sports Shorts 14,basebottomssports,Casual,40,227,yes
+5B8631F2,Cycling Sports Shorts 1,basebottomssports,Casual,40,227,yes
+5F3356DD,Gym Sports Shorts 18,basebottomssports,Sport,40,227,yes
+6029EAFE,Sports Shorts 18,basebottomssports,Casual,40,227,yes
+6669C0C6,Gym Sports Shorts 20,basebottomssports,Casual,40,227,yes
+66888982,Gym Sports Shorts 21,basebottomssports,Sport,89,227,yes
+749F20E5,Beach Sports Shorts 9,basebottomssports,Casual,40,227,no: same as 99FD630A Beach Denim Shorts 14
+75F6CDB0,Yoga Sports Shorts 5,basebottomssports,Sport,39,227,yes
+78241F77,Gym Sports Shorts 25,basebottomssports,Casual,40,227,yes
+7C6C19E0,Gym Sports Shorts 26,basebottomssports,Casual,40,227,yes
+803E155E,Rich Sports Shorts 2,basebottomssports,Casual,40,227,yes
+8787D1F7,Gym Sports Shorts 29,basebottomssports,Casual,40,227,yes
+89D2DE25,Cellerica Sports Shorts 2,basebottomssports,Casual,40,227,yes
+8F5E8D4A,Gym Sports Shorts 31,basebottomssports,Casual,40,227,yes
+962484D1,Cycling Sports Shorts 2,basebottomssports,Casual,40,227,yes
+99C1A4DF,Sports Shorts 27,basebottomssports,Casual,40,227,yes
+9F31FE10,Gym Sports Shorts 32,basebottomssports,Casual,89,227,yes
+A19F9701,Gym Sports Shorts 33,basebottomssports,Casual,89,227,yes
+A9913A42,Gym Sports Shorts 36,basebottomssports,Sport,40,227,yes
+AC0BE1F3,Sugar Baby Sports Shorts 2,basebottomssports,Sport,89,227,yes
+C9C8B159,Sports Shorts 39,basebottomssports,Casual,40,227,no: same as 540554F6 Sports Shorts 13
+C9E30EAA,Hip-Hop Sports Shorts 4,basebottomssports,Casual,40,227,yes
+CBF30941,Sports Shorts 40,basebottomssports,Casual,40,227,yes
+D354B21B,Cellerica Sports Shorts 3,basebottomssports,Casual,40,227,yes
+D5729AD7,Yoga Sports Shorts 7,basebottomssports,Sport,40,227,yes
+D6BED8DC,Cycling Sports Shorts 3,basebottomssports,Sport,89,227,yes
+D91B957C,Gym Sports Shorts 38,basebottomssports,Casual,40,227,yes
+DAC152CD,Gym Sports Shorts 39,basebottomssports,Casual,40,227,yes
+E1F69C62,Gym Sports Shorts 40,basebottomssports,Sport,40,227,yes
+E2522C11,Gym Sports Shorts 41,basebottomssports,Casual,40,227,yes
+E636C751,Gym Sports Shorts 42,basebottomssports,Casual,40,227,yes
+E821B675,Cellerica Sports Shorts 4,basebottomssports,Casual,40,227,yes
+EA1017FB,Gym Sports Shorts 44,basebottomssports,Casual,40,227,yes
+ECDD0111,Cellerica Sports Shorts 5,basebottomssports,Casual,40,227,yes
+F333047D,Cycling Sports Shorts 4,basebottomssports,Story,40,227,yes
+F515650E,Casual Sports Shorts 11,basebottomssports,Casual,40,227,yes
+F60EC2C2,Gym Sports Shorts 46,basebottomssports,Sport,89,227,yes
+F788B879,Tourist Sports Shorts 12,basebottomssports,Casual,119,227,no: same as 3B771272 Lucia's Chino Shorts 6
+FEC6E598,Streetwear Sports Shorts 3,basebottomssports,Casual,40,227,yes
+64592269,Tights 4,basebottomssports,Story,39,254,yes
+691C4D61,Annabelle's Tights 1,basebottomssports,Story,39,254,yes
+87CBD03D,Annabelle's Tights 2,basebottomssports,Story,39,254,yes
+B5386AE3,Club Dancer Tights 1,basebottomssports,Work,27,254,yes
+D5CF60A0,Farmhand Tights,basebottomssports,Story,39,254,yes
+DCA2DF36,Club Dancer Tights 2,basebottomssports,Work,35,254,yes
+F4AAEF15,Club Dancer Tights 3,basebottomssports,Work,35,254,yes
+020D0293,Bar Tights 1,basebottomssports,Work,39,285,yes
+1D7BA3B7,Tights 1,basebottomssports,Work,45,285,yes
+288D7B10,Tights 2,basebottomssports,Story,45,285,yes
+37794D6D,Nasty Dimez' Tights 2,basebottomssports,Story,45,285,yes
+3A1DC245,Tights 3,basebottomssports,Story,45,285,yes
+5E315B46,Beach Tights 3,basebottomssports,Casual,45,285,yes
+5FD5D6A4,Beach Tights 4,basebottomssports,Casual,45,285,yes
+81193208,Beach Tights 5,basebottomssports,Casual,45,285,yes
+9BE7B2F7,Beach Tights 6,basebottomssports,Casual,45,285,yes
+C48B22BA,Ammu-Nation Tights 1,basebottomssports,Work,40,285,yes
+E1CBF4A0,DJ Tights,basebottomssports,Story,45,285,yes
+F21F9F15,Ammu-Nation Tights 2,basebottomssports,Work,39,285,yes
+F3F3CC86,Bar Tights 3,basebottomssports,Work,39,285,yes
+017C45AB,Lucia's Sports Shorts 1,basebottomssports,Story,39,322,yes
+0ACC8D5B,Lucia's Sports Shorts 2,basebottomssports,Story,39,322,yes
+0F41E136,Lucia's Sports Shorts 3,basebottomssports,Story,39,322,no: same as 017C45AB Lucia's Sports Shorts 1
+39288386,Lucia's Sports Shorts 4,basebottomssports,Story,39,322,yes
+438B79D8,Lucia's Sports Shorts 5,basebottomssports,Story,39,322,yes
+64B2A530,Lucia's Sports Shorts 6,basebottomssports,Story,39,322,no: same as 39288386 Lucia's Sports Shorts 4
+796EB58E,Lucia's Sports Shorts 7,basebottomssports,Story,39,322,no: same as 017C45AB Lucia's Sports Shorts 1
+9325E8FC,Lucia's Sports Shorts 8,basebottomssports,Story,39,322,no: same as 017C45AB Lucia's Sports Shorts 1
+B619BEC6,Lucia's Sports Shorts 9,basebottomssports,Story,39,322,no: same as 39288386 Lucia's Sports Shorts 4
+F0855265,Lucia's Sports Shorts 10,basebottomssports,Story,39,322,yes
+F30D96A9,Lucia's Sports Shorts 11,basebottomssports,Story,39,322,no: same as 39288386 Lucia's Sports Shorts 4
+6A16B681,Tights 5,basebottomssports,Story,39,328,yes
+6D955C5B,Tights 6,basebottomssports,Story,39,328,yes
+8DB01688,Mona Lisa's Tights 2,basebottomssports,Story,39,328,yes
+96214295,Mona Lisa's Tights 3,basebottomssports,Story,39,328,yes
+C6DFD789,Tights 8,basebottomssports,Story,39,328,yes
+F84C1178,Tights 10,basebottomssports,Story,39,328,yes
+2E6C4494,Vicki's Sports Shorts,basebottomssports,Story,39,397,no: same as 350487AC Vicki's Chino Shorts 1
+54C83424,Sports Shorts 15,basebottomssports,Story,39,397,yes
+0C2BBF07,Car Wash Tights,basebottomssports,Work,13,549,yes
+31F5576D,Nasty Dimez' Tights 1,basebottomssports,Story,39,549,yes
+338DB983,Kolt Tights,basebottomssports,Street,39,549,yes
+C0627BEC,Nasty Dimez' Tights 3,basebottomssports,Story,39,549,yes
+FECFFBFE,Tights 11,basebottomssports,Story,39,549,yes
+0E8160C0,Basketball Sports Socks 1,basebottomssports,Casual,39,661,yes
+0ECD6C34,Basketball Sports Socks 2,basebottomssports,Casual,39,661,yes
+2B0B52C5,Sports Socks 2,basebottomssports,Casual,39,661,yes
+72A9C206,Gym Sports Socks 9,basebottomssports,Casual,39,661,no: same as C04F175A Basketball Sports Socks 5
+86AD193F,Sports Socks 10,basebottomssports,Casual,39,661,yes
+AD321F78,Cycling Sports Socks 1,basebottomssports,Sport,39,661,yes
+BCD059F9,Cycling Sports Socks 2,basebottomssports,Sport,39,661,yes
+C04F175A,Basketball Sports Socks 5,basebottomssports,Story,39,661,yes
+E089E6AB,Basketball Sports Socks 7,basebottomssports,Casual,39,661,yes
+FEE00175,Sports Socks 18,basebottomssports,Casual,39,661,yes
+30A7EEF2,Gym Sports Socks 4,basebottomssports,Casual,40,792,yes
+47586FD0,Tourist Sports Socks 4,basebottomssports,Casual,40,792,yes
+4E9A776F,Sports Socks 3,basebottomssports,Casual,40,792,yes
+B369998D,Street Art Sports Socks,basebottomssports,Casual,40,792,yes
+C5E103AE,Gym Sports Socks 12,basebottomssports,Casual,39,792,yes
+CE8DB3D7,Gym Sports Socks 13,basebottomssports,Casual,39,792,yes
+DF08A899,Gym Sports Socks 14,basebottomssports,Casual,40,792,yes
+E79282B3,Sports Shorts 48,basebottomssports,Casual,40,810,yes
+07B5A847,Raver Tights 1,basebottomssports,Going Out,35,832,yes
+25326FD9,Raver Tights 2,basebottomssports,Going Out,89,832,yes
+47746600,Raver Tights 3,basebottomssports,Going Out,35,832,yes
+74278CC1,Mona Lisa's Tights 1,basebottomssports,Story,35,832,yes
+763EF8E3,Raver Tights 4,basebottomssports,Going Out,89,832,yes
+77ACEA82,Raver Tights 5,basebottomssports,Going Out,89,832,yes
+92BFFCC5,Raver Tights 6,basebottomssports,Going Out,89,832,yes
+9D8F1082,Raver Tights 7,basebottomssports,Going Out,89,832,yes
+A2D6618A,Raver Tights 8,basebottomssports,Going Out,89,832,yes
+C4A11650,Bar Tights 2,basebottomssports,Work,10,832,yes
+E5386E15,Raver Tights 9,basebottomssports,Going Out,89,832,yes
+FC48FD10,Raver Tights 10,basebottomssports,Going Out,89,832,yes
+FEDBE4B4,Tights 12,basebottomssports,Going Out,35,832,no: same as 691C4D61 Annabelle's Tights 1
+FF13F91D,Raver Tights 11,basebottomssports,Going Out,35,832,yes
+038B5F2E,Hip-Hop Leggings,pantsleggings,Casual,59,5,yes
+27F1DF61,Leggings 5,pantsleggings,Casual,57,5,yes
+3586FC66,Gym Leggings 21,pantsleggings,Casual,50,5,yes
+37E243CA,Gym Leggings 23,pantsleggings,Casual,50,5,yes
+3C800053,Gym Leggings 24,pantsleggings,Casual,57,5,yes
+4DED2CD9,Tourist Leggings 2,pantsleggings,Casual,50,5,yes
+4E0B7C30,Gym Leggings 30,pantsleggings,Casual,710,5,yes
+517159BF,Gym Leggings 31,pantsleggings,Casual,710,5,yes
+72C36484,Yoga Leggings 4,pantsleggings,Sport,50,5,yes
+7DD121A2,Yoga Leggings 5,pantsleggings,Sport,50,5,yes
+83810133,Casual Leggings 9,pantsleggings,Casual,57,5,yes
+85014D0F,Yoga Leggings 6,pantsleggings,Casual,50,5,yes
+A6BB2227,Gym Leggings 52,pantsleggings,Work,59,5,yes
+B40F5753,Leggings 17,pantsleggings,Story,57,5,yes
+C7939F5B,Gym Leggings 62,pantsleggings,Casual,57,5,no: same as 3C800053 Gym Leggings 24
+D3127AF7,Sugar Baby Leggings,pantsleggings,Story,710,5,yes
+DDBC19EC,Casual Leggings 17,pantsleggings,Casual,57,5,yes
+E219C76A,Gym Leggings 75,pantsleggings,Casual,50,5,yes
+F468F84C,Leggings 27,pantsleggings,Casual,57,5,yes
+027AAA47,Leggings 1,pantsleggings,Story,67,297,yes
+0517809E,Gym Leggings 2,pantsleggings,Casual,710,297,yes
+05C1D8C1,Street Leggings 1,pantsleggings,Casual,67,297,yes
+071ACF18,Camper Leggings,pantsleggings,Casual,40,297,yes
+0A25ACF8,Street Leggings 2,pantsleggings,Casual,59,297,yes
+0D68248C,Gym Leggings 4,pantsleggings,Casual,40,297,yes
+11F4593E,Casual Leggings 3,pantsleggings,Casual,40,297,yes
+16352046,Gym Leggings 6,pantsleggings,Casual,50,297,yes
+1852FD82,Street Leggings 5,pantsleggings,Casual,40,297,yes
+1A2A15EC,Gym Leggings 8,pantsleggings,Casual,40,297,yes
+1AFF51BD,Street Leggings 6,pantsleggings,Casual,59,297,yes
+1FD6F716,Gym Leggings 11,pantsleggings,Casual,50,297,yes
+235CF91C,Cycling Leggings 1,pantsleggings,Sport,67,297,yes
+2A1DB1CB,Country Leggings 1,pantsleggings,Casual,59,297,yes
+2A50CCFD,Gym Leggings 15,pantsleggings,Casual,67,297,yes
+2A701494,Gym Leggings 17,pantsleggings,Casual,67,297,yes
+2DA5F445,Street Leggings 9,pantsleggings,Casual,40,297,yes
+34F4215D,Tourist Leggings 1,pantsleggings,Casual,67,297,yes
+366140EC,Gym Leggings 22,pantsleggings,Casual,67,297,yes
+3CED82C3,Casual Leggings 4,pantsleggings,Casual,50,297,yes
+4347659E,Gym Leggings 27,pantsleggings,Casual,40,297,yes
+47D427EC,Gym Leggings 28,pantsleggings,Casual,40,297,yes
+4869D6BC,Gym Leggings 29,pantsleggings,Casual,67,297,yes
+576237B2,Gym Leggings 34,pantsleggings,Casual,40,297,yes
+65F2E5A6,Gym Leggings 41,pantsleggings,Casual,59,297,yes
+6DA06D14,Cycling Leggings 2,pantsleggings,Sport,67,297,yes
+6E9E22A5,Trailer Park Leggings 2,pantsleggings,Casual,50,297,yes
+77A6735B,Gym Leggings 43,pantsleggings,Casual,67,297,yes
+8E645D49,Casual Leggings 10,pantsleggings,Casual,40,297,yes
+8ED521B8,Yoga Leggings 7,pantsleggings,Sport,67,297,yes
+91CCFBEC,Tourist Leggings 3,pantsleggings,Casual,40,297,yes
+9CA22DB8,Gym Leggings 49,pantsleggings,Casual,67,297,yes
+A2F047B6,Gym Leggings 51,pantsleggings,Casual,67,297,yes
+AAB380C7,Country Leggings 2,pantsleggings,Casual,67,297,yes
+AB19DA41,Country Leggings 3,pantsleggings,Casual,40,297,yes
+AF1178E4,Casual Leggings 14,pantsleggings,Casual,50,297,yes
+BA0E2B86,Gym Leggings 56,pantsleggings,Casual,59,297,yes
+BA5BD9BF,Street Leggings 14,pantsleggings,Casual,67,297,yes
+BD575066,Gym Leggings 58,pantsleggings,Casual,59,297,yes
+CB0EE0EE,Yoga Leggings 11,pantsleggings,Story,67,297,yes
+CC920358,Gym Leggings 64,pantsleggings,Casual,50,297,yes
+CF30EADE,Street Leggings 16,pantsleggings,Casual,40,297,yes
+D6E927D4,Gym Leggings 68,pantsleggings,Sport,67,297,yes
+D772AAD6,Street Leggings 17,pantsleggings,Casual,40,297,yes
+DA8EC39A,Beach Leggings,pantsleggings,Casual,40,297,yes
+DC6D5D97,Gym Leggings 71,pantsleggings,Casual,50,297,yes
+E00F442B,Gym Leggings 74,pantsleggings,Casual,710,297,yes
+E369490C,Trailer Park Leggings 4,pantsleggings,Casual,67,297,yes
+F3C52111,Gym Leggings 77,pantsleggings,Casual,67,297,yes
+10C41624,Yoga Leggings 1,pantsleggings,Sport,50,327,yes
+1243C422,Yoga Leggings 2,pantsleggings,Sport,50,327,yes
+3963376B,Nightlife Leggings 1,pantsleggings,Casual,710,327,yes
+49F63DD1,Yoga Leggings 3,pantsleggings,Sport,50,327,yes
+6DA8F135,Nightlife Leggings 2,pantsleggings,Casual,710,327,yes
+6E17E98E,Guardia Leggings 3,pantsleggings,Street,50,327,yes
+746A32FE,Guardia Leggings 4,pantsleggings,Street,50,327,yes
+A0353F5A,Guardia Leggings 5,pantsleggings,Street,50,327,yes
+A120D764,Yoga Leggings 8,pantsleggings,Sport,50,327,yes
+B4E6C570,Tourist Leggings 4,pantsleggings,Casual,50,327,yes
+BCA7A6CA,Yoga Leggings 9,pantsleggings,Sport,50,327,yes
+BCE4221E,Tourist Leggings 5,pantsleggings,Casual,50,327,yes
+C8979320,Yoga Leggings 10,pantsleggings,Sport,50,327,yes
+CAD30E99,Tourist Leggings 6,pantsleggings,Casual,50,327,yes
+CC85E504,Tourist Leggings 7,pantsleggings,Casual,50,327,yes
+CEEE2723,Nightlife Leggings 3,pantsleggings,Casual,710,327,yes
+D45D3218,Yoga Leggings 12,pantsleggings,Casual,50,327,yes
+D8EEC6C9,Guardia Leggings 8,pantsleggings,Street,50,327,yes
+DBC2A14E,Yoga Leggings 13,pantsleggings,Sport,50,327,yes
+0488A887,Biker Leggings 1,pantsleggings,Casual,40,619,yes
+065F2FE4,Gym Leggings 3,pantsleggings,Casual,59,619,yes
+0C30B889,Leggings 3,pantsleggings,Casual,59,619,yes
+0C936FA8,Kat's Leggings,pantsleggings,Story,59,619,yes
+138CCAD9,Gym Leggings 5,pantsleggings,Casual,59,619,yes
+17F9FC26,Gym Leggings 7,pantsleggings,Sport,59,619,yes
+1C3D847B,Gym Leggings 9,pantsleggings,Casual,57,619,yes
+1E295C7A,Leggings 4,pantsleggings,Story,57,619,yes
+2A6DF504,Gym Leggings 16,pantsleggings,Casual,59,619,yes
+2C1E8B77,Gym Leggings 18,pantsleggings,Sport,57,619,yes
+2C25C893,Gym Leggings 19,pantsleggings,Sport,57,619,yes
+3271DFA6,Gym Leggings 20,pantsleggings,Sport,59,619,yes
+3D8EF570,Gym Leggings 25,pantsleggings,Casual,59,619,yes
+41F0F2E1,Brinley's Leggings,pantsleggings,Story,59,619,yes
+4DDC4185,San4San Leggings 1,pantsleggings,Street,59,619,yes
+56F22612,Gym Leggings 33,pantsleggings,Sport,57,619,yes
+577B9ADB,Gym Leggings 35,pantsleggings,Casual,57,619,yes
+59649AAF,Leggings 9,pantsleggings,Story,57,619,yes
+6491EBBE,Gym Leggings 40,pantsleggings,Sport,59,619,yes
+6E23D99F,Gym Leggings 42,pantsleggings,Sport,59,619,yes
+6EC69BDF,Food Truck Leggings 1,pantsleggings,Work,40,619,yes
+7C4427D1,Gym Leggings 44,pantsleggings,Story,59,619,yes
+887C84B6,Biker Leggings 2,pantsleggings,Casual,57,619,yes
+888CA91C,Food Truck Leggings 2,pantsleggings,Work,40,619,yes
+89629F42,Leggings 15,pantsleggings,Casual,57,619,yes
+96A9E5EA,Cellerica Leggings 1,pantsleggings,Casual,59,619,yes
+9848BF20,Gym Leggings 47,pantsleggings,Sport,59,619,yes
+A1C92527,Cycling Leggings 3,pantsleggings,Sport,59,619,yes
+B24F25AA,Gym Leggings 53,pantsleggings,Sport,57,619,yes
+C0DF70D8,Gym Leggings 60,pantsleggings,Casual,59,619,yes
+C32CF9C4,Gym Leggings 61,pantsleggings,Casual,59,619,yes
+C4AE8964,Cellerica Leggings 2,pantsleggings,Casual,57,619,yes
+C846F550,Gym Leggings 63,pantsleggings,Sport,57,619,yes
+CCECBF0B,Gym Leggings 65,pantsleggings,Sport,59,619,yes
+CEA0A3B1,Gym Leggings 66,pantsleggings,Casual,59,619,yes
+D430B973,Gym Leggings 67,pantsleggings,Sport,57,619,yes
+DD014072,Gym Leggings 72,pantsleggings,Sport,59,619,yes
+DDD6A205,Cellerica Leggings 3,pantsleggings,Casual,59,619,yes
+DF2FC6B2,Gym Leggings 73,pantsleggings,Casual,59,619,yes
+DF79FFA6,Cellerica Leggings 4,pantsleggings,Casual,59,619,yes
+F02546A2,Gym Leggings 76,pantsleggings,Casual,59,619,yes
+01579E20,Gym Leggings 1,pantsleggings,Casual,76,803,yes
+09AD60D8,Leggings 2,pantsleggings,Story,89,803,yes
+0B6133FB,Casual Leggings 1,pantsleggings,Casual,59,803,yes
+0D7A0A52,Street Leggings 3,pantsleggings,Casual,76,803,yes
+0EB27384,Guardia Leggings 1,pantsleggings,Street,89,803,yes
+14D56A8D,Street Leggings 4,pantsleggings,Casual,59,803,yes
+1E15FB19,Street Leggings 7,pantsleggings,Story,89,803,yes
+1EBC8B00,Gym Leggings 10,pantsleggings,Casual,89,803,yes
+2183DD46,Gym Leggings 12,pantsleggings,Casual,76,803,yes
+21869260,Gym Leggings 13,pantsleggings,Casual,76,803,no: same as D84EEEA8 Gym Leggings 69
+2333EF48,Gym Leggings 14,pantsleggings,Casual,76,803,yes
+286DD609,Street Leggings 8,pantsleggings,Casual,76,803,yes
+3EE02345,Gym Leggings 26,pantsleggings,Casual,59,803,yes
+482C6564,Street Leggings 10,pantsleggings,Casual,76,803,yes
+4A22A3DC,Rhonda's Leggings 1,pantsleggings,Story,89,803,yes
+4B43BB5E,Casual Leggings 6,pantsleggings,Casual,59,803,yes
+54232DBD,Gym Leggings 32,pantsleggings,Casual,89,803,yes
+5974AAFB,Gym Leggings 36,pantsleggings,Casual,710,803,yes
+5A5C1F9A,Gym Leggings 37,pantsleggings,Casual,710,803,yes
+5BE29CB6,Gym Leggings 38,pantsleggings,Casual,76,803,yes
+608C6CF0,Trailer Park Leggings 1,pantsleggings,Casual,67,803,yes
+6209592C,Gym Leggings 39,pantsleggings,Casual,710,803,yes
+64010F5B,Street Leggings 11,pantsleggings,Casual,76,803,yes
+690AFBDD,Street Leggings 12,pantsleggings,Casual,89,803,yes
+70D2AA0F,Leggings 12,pantsleggings,Story,89,803,yes
+7837CBD8,Street Leggings 13,pantsleggings,Casual,59,803,yes
+841B5F50,Rhonda's Leggings 2,pantsleggings,Story,76,803,yes
+8C3E568E,Trailer Park Leggings 3,pantsleggings,Casual,59,803,yes
+929AFB87,Gym Leggings 45,pantsleggings,Casual,89,803,yes
+93760271,Gym Leggings 46,pantsleggings,Casual,59,803,yes
+99424DF3,Gym Leggings 48,pantsleggings,Casual,76,803,yes
+A2290623,Casual Leggings 11,pantsleggings,Casual,59,803,yes
+A25C8B3A,Gym Leggings 50,pantsleggings,Casual,710,803,yes
+A293AB85,Isabella's Leggings 3,pantsleggings,Story,76,803,yes
+ACCFB382,Bar Leggings,pantsleggings,Work,59,803,yes
+AE0DA2C1,Casual Leggings 13,pantsleggings,Casual,59,803,yes
+B1858BED,Guardia Leggings 6,pantsleggings,Street,89,803,yes
+B2825B6F,Gym Leggings 54,pantsleggings,Casual,59,803,yes
+B4DA304A,Gym Leggings 55,pantsleggings,Casual,710,803,yes
+B8249A3F,Casual Leggings 15,pantsleggings,Casual,76,803,yes
+BAF586CD,Gym Leggings 57,pantsleggings,Casual,89,803,yes
+BAF7CD48,San4San Leggings 2,pantsleggings,Story,89,803,yes
+BF915635,Gym Leggings 59,pantsleggings,Casual,76,803,yes
+BFD2BB6E,Street Leggings 15,pantsleggings,Casual,129,803,yes
+CA248EBB,Guardia Leggings 7,pantsleggings,Street,67,803,yes
+D1830349,Leggings 20,pantsleggings,Story,89,803,yes
+D2515C89,Casual Leggings 16,pantsleggings,Casual,59,803,yes
+D3DCD5C0,Leggings 22,pantsleggings,Casual,76,803,yes
+D84EEEA8,Gym Leggings 69,pantsleggings,Casual,89,803,yes
+DC30D58C,Gym Leggings 70,pantsleggings,Casual,1230,803,yes
+F42F5745,Leggings 26,pantsleggings,Casual,89,803,no: same as D3DCD5C0 Leggings 22
+F4B47E62,Gym Leggings 78,pantsleggings,Casual,710,803,yes
+112031A5,Casual Leggings 2,pantsleggings,Casual,50,821,yes
+335F0887,Leggings 7,pantsleggings,Casual,50,821,yes
+3D528D85,Casual Leggings 5,pantsleggings,Casual,50,821,no: same as 112031A5 Casual Leggings 2
+41FF95A8,Leggings 8,pantsleggings,Story,57,821,yes
+5871D8C7,Casual Leggings 7,pantsleggings,Casual,40,821,yes
+64651326,Leggings 11,pantsleggings,Casual,50,821,yes
+7C28B9CB,Leggings 13,pantsleggings,Casual,50,821,yes
+82348743,Casual Leggings 8,pantsleggings,Casual,50,821,yes
+84D5F086,Leggings 14,pantsleggings,Casual,50,821,yes
+87F68307,Hiking Leggings 1,pantsleggings,Casual,50,821,yes
+8C3DE08B,Diner Leggings,pantsleggings,Work,40,821,yes
+A517BD49,Casual Leggings 12,pantsleggings,Casual,40,821,yes
+AD9ACEC8,Hiking Leggings 2,pantsleggings,Casual,50,821,yes
+B72A81C8,Leggings 18,pantsleggings,Story,50,821,yes
+D39EFCA5,Leggings 21,pantsleggings,Story,57,821,yes
+EA9714EE,Leggings 24,pantsleggings,Casual,50,821,yes
+F1DE44A0,Leggings 25,pantsleggings,Story,57,821,yes
+02264E82,Lucia's Leggings 1,pantsleggings,Going Out,710,856,no: same as 2606940B Lucia's Leggings 3
+12DA2AE6,Lucia's Leggings 2,pantsleggings,Going Out,710,856,yes
+2606940B,Lucia's Leggings 3,pantsleggings,Going Out,710,856,yes
+2CA21237,Lucia's Leggings 4,pantsleggings,Casual,710,856,yes
+433D7533,Lucia's Leggings 5,pantsleggings,Casual,710,856,yes
+60930DDA,Lucia's Leggings 6,pantsleggings,Casual,50,856,yes
+63FC7EF3,Lucia's Leggings 7,pantsleggings,Story,50,856,yes
+6A8CC780,Lucia's Leggings 8,pantsleggings,Going Out,710,856,yes
+77987C82,Lucia's Leggings 9,pantsleggings,Going Out,710,856,yes
+93C50AE3,Lucia's Leggings 10,pantsleggings,Story,50,856,yes
+9FC8C221,Lucia's Leggings 11,pantsleggings,Going Out,50,856,yes
+B5C22E92,Lucia's Leggings 12,pantsleggings,Going Out,710,856,yes
+F021DFDC,Lucia's Leggings 13,pantsleggings,Casual,710,856,yes
+F1D59778,Lucia's Leggings 14,pantsleggings,Casual,40,856,yes
+29DC16C6,Leggings 6,pantsleggings,Story,67,886,yes
+2AD786FD,Guardia Leggings 2,pantsleggings,Street,67,886,yes
+5131828A,Isabella's Leggings 1,pantsleggings,Story,67,886,yes
+622D06BB,Leggings 10,pantsleggings,Story,67,886,yes
+8ED45653,Leggings 16,pantsleggings,Story,67,886,yes
+9FA64231,Isabella's Leggings 2,pantsleggings,Story,67,886,yes
+A2FFD630,Isabella's Leggings 4,pantsleggings,Story,67,886,no: same as 29DC16C6 Leggings 6
+BBB072E4,Leggings 19,pantsleggings,Story,67,886,yes
+E52EC5E0,Leggings 23,pantsleggings,Story,67,886,no: same as BBB072E4 Leggings 19
+E96CE80E,Guardia Leggings 9,pantsleggings,Street,67,886,yes
+F57D667D,Leggings 28,pantsleggings,Story,67,886,no: same as BBB072E4 Leggings 19

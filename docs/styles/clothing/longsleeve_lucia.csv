@@ -1,0 +1,79 @@
+kit,name in the store,type,look,price,model,in the stores
+05E12DCB,Country Henley 1,tshirtcrewneck,Casual,40,155,yes
+0B0C0ED6,Country Henley 2,tshirtcrewneck,Casual,40,155,yes
+1E42467B,Boutique Henley 1,tshirtcrewneck,Work,40,155,yes
+6B2B74DA,Boutique Henley 2,tshirtcrewneck,Work,40,155,yes
+70E2F112,Country Henley 3,tshirtcrewneck,Casual,55,155,yes
+8537FB21,Country Henley 4,tshirtcrewneck,Casual,55,155,yes
+8C2E021B,Country Henley 5,tshirtcrewneck,Work,40,155,yes
+9CC404A6,Country Henley 6,tshirtcrewneck,Casual,40,155,yes
+9E74A720,Shop Henley,tshirtcrewneck,Work,40,155,yes
+A49AD0BC,Country Henley 7,tshirtcrewneck,Casual,55,155,no: same as 05E12DCB Country Henley 1
+B7A70FB3,Country Henley 8,tshirtcrewneck,Casual,55,155,yes
+A52811D8,Cellerica T-Shirt 1,tshirtcrewneck,Casual,310,175,yes
+B3C77A1F,Cellerica T-Shirt 2,tshirtcrewneck,Casual,310,175,yes
+CAAB8B55,Rich T-Shirt 4,tshirtcrewneck,Casual,310,175,yes
+D4B0C3DC,T-Shirt 285,tshirtcrewneck,Casual,335,175,yes
+D73AFE3E,Cycling T-Shirt 10,tshirtcrewneck,Casual,310,175,no: same as 4B470893 Cycling T-Shirt 3
+18B2F3A2,T-Shirt 39,tshirtcrewneck,Casual,52,323,no: the game has no 3D model for it
+41D9BBEA,T-Shirt 97,tshirtcrewneck,Casual,52,323,yes
+759498B0,T-Shirt 170,tshirtcrewneck,Casual,52,323,no: same as 41D9BBEA T-Shirt 97
+7AADD0A7,T-Shirt 177,tshirtcrewneck,Casual,52,323,yes
+D0EC0F11,T-Shirt 275,tshirtcrewneck,Casual,52,323,yes
+0C401BD2,Gym Polo Shirt 1,tshirtcrewneck,Casual,13,556,yes
+1A612BC7,Golf Polo Shirt 3,tshirtcrewneck,Sport,36,556,yes
+29277545,Gym Polo Shirt 3,tshirtcrewneck,Casual,36,556,yes
+3CFD8DC8,Boutique Polo Shirt 2,tshirtcrewneck,Work,13,556,yes
+44242BE9,Golf Polo Shirt 19,tshirtcrewneck,Sport,36,556,yes
+46EB74FB,Gym Polo Shirt 4,tshirtcrewneck,Casual,36,556,yes
+4B1945B6,Gym Polo Shirt 6,tshirtcrewneck,Casual,36,556,yes
+577F62C2,Boutique Polo Shirt 4,tshirtcrewneck,Work,13,556,yes
+585BDB0E,Gym Polo Shirt 7,tshirtcrewneck,Casual,13,556,yes
+8568D925,Golf Polo Shirt 35,tshirtcrewneck,Sport,13,556,yes
+8613270F,Gym Polo Shirt 8,tshirtcrewneck,Casual,36,556,yes
+8615D112,Gym Polo Shirt 9,tshirtcrewneck,Casual,36,556,yes
+8B4B21FB,Shop Polo Shirt 7,tshirtcrewneck,Work,13,556,yes
+98B230B7,Gym Polo Shirt 12,tshirtcrewneck,Casual,36,556,yes
+9D472332,Polo Shirt 50,tshirtcrewneck,Casual,36,556,yes
+9DD9A708,Golf Polo Shirt 43,tshirtcrewneck,Sport,36,556,no: same as 44242BE9 Golf Polo Shirt 19
+E08DB924,Cleaner Polo Shirt 3,tshirtcrewneck,Work,13,556,yes
+EC05B1A9,Golf Polo Shirt 66,tshirtcrewneck,Sport,36,556,yes
+F50466A9,Gym Polo Shirt 17,tshirtcrewneck,Casual,36,556,yes
+0C427996,Retiree V Neck T-Shirt 1,tshirtcrewneck,Casual,39,649,yes
+0E6B8D20,Retiree V Neck T-Shirt 2,tshirtcrewneck,Casual,39,649,no: same as 49897C6B Retiree V Neck T-Shirt 5
+150C0A11,Retiree V Neck T-Shirt 3,tshirtcrewneck,Casual,39,649,yes
+2DC3F657,Petra's V Neck T-Shirt,tshirtcrewneck,Story,39,649,yes
+3D0DFEFF,Retiree V Neck T-Shirt 4,tshirtcrewneck,Casual,39,649,yes
+49897C6B,Retiree V Neck T-Shirt 5,tshirtcrewneck,Casual,39,649,yes
+57AA5598,V Neck T-Shirt 9,tshirtcrewneck,Casual,39,649,yes
+5B23FBAF,Retiree V Neck T-Shirt 6,tshirtcrewneck,Casual,39,649,yes
+623EE89A,V Neck T-Shirt 13,tshirtcrewneck,Casual,39,649,yes
+63976D9E,V Neck T-Shirt 14,tshirtcrewneck,Casual,39,649,yes
+6E03A931,Retiree V Neck T-Shirt 7,tshirtcrewneck,Casual,39,649,yes
+73F8206F,V Neck T-Shirt 16,tshirtcrewneck,Casual,39,649,yes
+7CC3882C,Retiree V Neck T-Shirt 8,tshirtcrewneck,Casual,39,649,yes
+997E37EF,Bohemian V Neck T-Shirt,tshirtcrewneck,Casual,39,649,yes
+A4D8AA12,Retiree V Neck T-Shirt 9,tshirtcrewneck,Casual,39,649,yes
+A7B68FCE,V Neck T-Shirt 22,tshirtcrewneck,Casual,39,649,yes
+FBDE26C2,Retiree V Neck T-Shirt 10,tshirtcrewneck,Casual,39,649,yes
+09BEF6BA,Water Sports T-Shirt 1,tshirtcrewneck,Swim,52,813,yes
+1CF62BED,Farmhand T-Shirt 2,tshirtcrewneck,Work,37,813,yes
+2DC2B207,T-Shirt 73,tshirtcrewneck,Story,51,813,yes
+31505AD1,Farmhand T-Shirt 3,tshirtcrewneck,Work,37,813,yes
+43B8C53F,Country T-Shirt 18,tshirtcrewneck,Casual,37,813,yes
+4FDF2AEB,Cleaner T-Shirt 1,tshirtcrewneck,Work,36,813,yes
+5FF7950F,Gym T-Shirt 44,tshirtcrewneck,Casual,52,813,yes
+753D4650,Gym T-Shirt 57,tshirtcrewneck,Casual,52,813,yes
+761BDF91,Gym T-Shirt 58,tshirtcrewneck,Casual,37,813,yes
+83A12AC3,Water Sports T-Shirt 3,tshirtcrewneck,Swim,51,813,yes
+AA2773F7,Gym T-Shirt 84,tshirtcrewneck,Casual,51,813,yes
+AD4F686C,Gym T-Shirt 85,tshirtcrewneck,Casual,52,813,yes
+B029CBF6,Country T-Shirt 53,tshirtcrewneck,Casual,37,813,yes
+B4F40382,Gym T-Shirt 91,tshirtcrewneck,Casual,52,813,yes
+CE110772,Water Sports T-Shirt 4,tshirtcrewneck,Swim,52,813,yes
+D27F5C46,T-Shirt 279,tshirtcrewneck,Story,52,813,yes
+D6F5D751,Gym T-Shirt 112,tshirtcrewneck,Casual,50,813,yes
+E41F26FF,Gym T-Shirt 117,tshirtcrewneck,Casual,51,813,yes
+EB18B2F5,Farmhand T-Shirt 13,tshirtcrewneck,Work,37,813,yes
+EB25B00A,Gym T-Shirt 123,tshirtcrewneck,Casual,37,813,yes
+F70326B7,Gym T-Shirt 126,tshirtcrewneck,Casual,52,813,no: same as AD4F686C Gym T-Shirt 85

@@ -110,7 +110,8 @@ version, the README, the guide, the wiki, the mod's page, the pictures, issues a
   hashes data) and
   `gen_jacket_rack_places.py` (what hangs on the jacket racks without being a jacket),
   `gen_item_names.py` (a garment type without a name goes into `tools/item_names/type_names.tsv`; new words are texts to
-  translate, so run `tools/update_languages.py` after it and fill in `languages/de.po`), and last
+  translate, so run `tools/update_languages.py` after it and fill in `languages/de.po`), `gen_clothing_list.py` (the lists in
+  `docs/styles/clothing`), and last
   `gen_garment_prices.py` (what each piece costs, after who wears it; it also reads the cuts).
 - The mod's page on GitHub Pages (`docs/site/index.html`, Tailwind in `docs/site/site.css`, the mod's menu elements)
   in the look of GTA VI's loading screens (pictures: `tools/gen_site_art.py` -> `docs/images/site/`, a
