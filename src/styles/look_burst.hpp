@@ -49,4 +49,17 @@ private:
     std::map<uint32_t, std::string> filled_by_;
 };
 
+// The bought styles of `worn_before` that are gone from `on` with another style in their slot.
+template <typename FillsSlot>
+std::vector<uint32_t> styles_replaced_by_look(const std::vector<uint32_t>& worn_before, const std::vector<uint32_t>& on,
+                                              FillsSlot fills_slot_of)
+{
+    std::vector<uint32_t> replaced;
+    for (const uint32_t kit : worn_before)
+        if (std::find(on.begin(), on.end(), kit) == on.end() &&
+            std::any_of(on.begin(), on.end(), [&](uint32_t other) { return fills_slot_of(kit, other); }))
+            replaced.push_back(kit);
+    return replaced;
+}
+
 } // namespace extshops

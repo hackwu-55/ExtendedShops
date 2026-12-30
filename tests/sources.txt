@@ -41,6 +41,7 @@ src/game/thread_stop.cpp
 src/game/zip_file.cpp
 src/game/mod_files.cpp
 src/game/other_mods.cpp
+src/game/direct_look_stub.cpp
 src/plugin/folder_migration.cpp
 src/fit/strandless_parts.cpp
 src/fit/body_fit_crash.cpp

@@ -113,6 +113,7 @@
 #include "game/log.hpp"
 #include "game/log_codes.hpp"
 #include "game/mod_files.hpp"
+#include "game/direct_look_stub.hpp"
 #include "game/other_mods.hpp"
 #include "styles/look_burst.hpp"
 #include "game/file_load_turn.hpp"
@@ -966,6 +967,58 @@ void another_mod_is_blamed_only_when_it_was_it()
     CHECK(!with_game.surely_replaced(hair, "looks.asi"));
     with_game.look_fills_slot_of(0x1234, "looks.asi"); // its own look holds a hairstyle
     CHECK(with_game.surely_replaced(hair, "looks.asi"));
+}
+
+// Hair another mod put on without a native: gone from the save's inventory by the time of the check (2026-12-30)
+void a_replaced_style_is_told_by_what_was_worn()
+{
+    const auto fills = [](uint32_t kit, uint32_t other) { return kit != other && kit / 16 == other / 16; };
+    using Kits = std::vector<uint32_t>;
+    CHECK(styles_replaced_by_look({0x10, 0x20}, {0x11, 0x20}, fills) == Kits{0x10});
+    CHECK(styles_replaced_by_look({0x10}, {0x20}, fills).empty()); // off, nothing in its place
+    CHECK(styles_replaced_by_look({0x10}, {0x10, 0x11}, fills).empty());
+}
+
+const void* g_dressed_ped = nullptr;
+const void* g_dressed_from = nullptr;
+void note_dressed(const void* ped, const void* from)
+{
+    g_dressed_ped = ped;
+    g_dressed_from = from;
+}
+
+// The stub stands behind the first 18 bytes, tells the ped and the caller, and gives every argument back.
+void the_direct_look_hook_leaves_the_first_bytes()
+{
+    static constexpr uint8_t kStart[] = {0x56, 0x57, 0x53, 0x48, 0x81, 0xEC, 0x90, 0, 0,
+                                         0,    0x48, 0x8B, 0xB4, 0x24, 0xD8, 0,    0, 0};
+    static constexpr uint8_t kJump[] = {0xFF, 0x25, 0, 0, 0, 0};
+    // lea rax, [rcx + rdx]; add rax, r8; add rax, r9; add rax, rsi; add rsp, 90h; pop rbx, rdi, rsi; ret
+    static constexpr uint8_t kRest[] = {0x48, 0x8D, 0x04, 0x11, 0x4C, 0x01, 0xC0, 0x4C, 0x01, 0xC8, 0x48, 0x01,
+                                        0xF0, 0x48, 0x81, 0xC4, 0x90, 0,    0,    0,    0x5B, 0x5F, 0x5E, 0xC3};
+    static_assert(sizeof kStart == kDressPedStartSize);
+    auto* code = static_cast<uint8_t*>(VirtualAlloc(nullptr, 0x1000, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE));
+    CHECK(code != nullptr);
+    if (!code)
+        return;
+    const auto put = [&](size_t at, const auto& what) { std::memcpy(code + at, &what, sizeof what); };
+    put(0, kStart);
+    put(kDressPedStartSize, kJump);
+    put(kDressPedStartSize + 6, reinterpret_cast<uint64_t>(&direct_look_stub));
+    put(0x40, kRest);
+    g_direct_look_seen = &note_dressed;
+    g_dress_ped_rest = reinterpret_cast<void (*)()>(code + 0x40);
+    using Dress = uint64_t (*)(uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t);
+    const auto dress = reinterpret_cast<Dress>(code);
+    CHECK(dress(0x1000, 0x200, 0x30, 4, 0x70000, 0x80000) == 0x81234);
+    CHECK(g_dressed_ped == reinterpret_cast<const void*>(0x1000));
+    MEMORY_BASIC_INFORMATION here{}, there{};
+    VirtualQuery(reinterpret_cast<const void*>(&note_dressed), &here, sizeof here);
+    VirtualQuery(g_dressed_from, &there, sizeof there);
+    CHECK(here.AllocationBase == there.AllocationBase); // the caller is this program
+    g_direct_look_seen = nullptr;
+    g_dress_ped_rest = nullptr;
+    VirtualFree(code, 0, MEM_RELEASE);
 }
 
 // Last of all tests: a mod found stays found.
@@ -6647,6 +6700,8 @@ int main()
     other_mods_are_told_by_their_modules();
     a_mod_is_named_by_its_file();
     another_mod_is_blamed_only_when_it_was_it();
+    a_replaced_style_is_told_by_what_was_worn();
+    the_direct_look_hook_leaves_the_first_bytes();
     wardrobe_studio_is_told_by_its_mark();
     a_held_colour_key_runs_and_counts_no_press_twice();
     the_looks_of_a_wheel_press_are_told_by_their_order();
