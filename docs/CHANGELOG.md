@@ -92,6 +92,7 @@ Restart needed: yes
   <sub><i>"Bank Aviator Glasses" reads "Pilotenbrille (Bank)" in German. Names without a translation stay English.
   A new language shows in the shops after a restart.</i></sub>
   </details>
+- The search row on the page Play as looks like a text field, without left / right arrows
 
 ### Other Mods
 

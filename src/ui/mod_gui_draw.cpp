@@ -631,9 +631,16 @@ void draw_row(Canvas& c, const GuiRow& r, bool sel, int x, int y, int w, int h, 
     }
     if (r.kind == GuiKind::Choice) {
         HFONT vf = c.text_font(18, FW_NORMAL), af = c.text_font(18, FW_NORMAL);
-        const int arrows = (c.measure(af, L"\x203A").cx + u) * 2;
+        const int arrows = r.typing ? 0 : (c.measure(af, L"\x203A").cx + u) * 2;
         const std::wstring v = value_end(c, vf, wide(r.value), right - lx - ls.cx - arrows - u * 4);
         const SIZE vs = c.measure(vf, v);
+        // A row one types into is a text field, not a list to step through: no arrows (2026-12-31)
+        if (r.typing) {
+            const int vx = right - static_cast<int>(vs.cx);
+            c.text(vf, editing ? kWhite : sel ? kInk : kText2, vx, cy - vs.cy / 2, v);
+            c.text(lf, ink, lx, cy - ls.cy / 2, c.fitted(lf, label, vx - u - lx));
+            return;
+        }
         const int vw = std::max(u * 15, static_cast<int>(vs.cx) + u * 2);
         const SIZE as = c.measure(af, L"\x203A");
         const int arrow_w = as.cx + u;
