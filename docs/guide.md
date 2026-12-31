@@ -903,10 +903,13 @@ stores sell about half of the matching pieces, so stores of the same style have 
   </tr>
   <tr>
     <td width="50%"><img src="screenshots/piercings.jpg?v=2" alt="NPC piercings"><br><sub>NPC piercings</sub></td>
-    <td width="50%"><img src="screenshots/grillz.jpg?v=2" alt="Grillz in the tattoo studio, with the mod's tiles"><br><sub>Grillz in the tattoo studio, with the mod's tiles</sub></td>
+    <td width="50%"><img src="screenshots/piercings-under-clothes.jpg?v=1" alt="Nipple piercings press through tight clothes, here a dress"><br><sub>Nipple piercings press through tight clothes, here a dress</sub></td>
   </tr>
   <tr>
+    <td width="50%"><img src="screenshots/grillz.jpg?v=2" alt="Grillz in the tattoo studio, with the mod's tiles"><br><sub>Grillz in the tattoo studio, with the mod's tiles</sub></td>
     <td width="50%"><img src="screenshots/grillz-two-tone.jpg?v=2" alt="A two-tone grill"><br><sub>A two-tone grill</sub></td>
+  </tr>
+  <tr>
     <td width="50%"><img src="screenshots/makeup-tabs.jpg?v=2" alt="NPC make-up in tabs of its own"><br><sub>NPC make-up in tabs of its own</sub></td>
   </tr>
 </table>
