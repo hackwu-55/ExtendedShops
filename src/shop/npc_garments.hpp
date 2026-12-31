@@ -147,6 +147,13 @@ bool is_jacket(uint32_t kit);
 // Whether both dress the same part of the body, are both jackets, or are of one kind. A lead wears only one of the two at
 // a time, but for a T-shirt under another top (are_tops_worn_together, top_layers.hpp).
 bool garments_share_a_place(uint32_t a, uint32_t b);
+// One of the two is a pair of stockings or arm sleeves and the other is not: they cover no part anybody is bare at and
+// are worn with whatever else hangs on their rack.
+bool are_worn_beside_each_other(uint32_t a, uint32_t b);
+bool hides_stockings(uint32_t kit); // leggings to the ankle
+bool is_one_piece(uint32_t kit);    // a dress, jumpsuit or overalls
+bool is_bra(uint32_t kit);
+bool is_undies(uint32_t kit);
 // The parts of the body (as bits) a garment, the game's or an NPC's, dresses by itself: a shirt the upper body, a dress
 // that and the legs, boots the feet; 0 for what is worn beside others (glasses, bracelets, a jacket).
 uint8_t garment_regions(uint32_t kit);

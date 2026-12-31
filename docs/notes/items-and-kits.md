@@ -441,3 +441,15 @@ written as `<model base>__<hash>.strands` when a known part of that model covers
   the store put no look on, and the mod's dressing in place took all other clothes off: Jason stood there naked
   (2026-12-27, 1.3.5-dev.4364). NPC garments with such a category go by the one in their kit's record (armour
   `F8BB65BE`: takes off armour and coats only).
+- Underwear has no rules of its own (2026-12-31, read from the kit files, the full set): bras are `A997270C`, `E9D037BD`
+  and `4AAC0254` (sports), briefs `768BC00A`. Trousers `1D4C528A`, shorts `917311A8` and dresses leave the briefs on;
+  leggings and compression shorts (`2F063534 0E08B774 E8EED549 6D8881F0 AFBC0048`), swimsuits and jumpsuits take them
+  off. Dresses `E067789F` and `71D534F0` take bras off, `C8BDBE8D` leaves them on. Stockings (`9356AF00`, `7B420F92`) take
+  off only each other. `generated/garment_cover.hpp` lists what covers less than its kind says.
+- Pasties (`B4489362`) take off only pasties, bib overalls (`D6BF1AD0`) bra and briefs but no T-shirt. No game garment has
+  either category; `garment_category_worn` answers with a bra's and with trousers'.
+- The store takes the worn piece of the tile's rack out of a look, whatever the tile's garment covers, and leaves worn
+  overalls in under a jumpsuit, which was then never drawn. `complete_store_look` puts that right just before the look
+  goes on (`shop/store_look_cover.hpp`); underwear it adds to a bought look is marked worn in the inventory.
+- The net dress `F05984F3` (`dressmini_fr1_011`) lies up to 10 mm inside the strapless bra `28D00594` in the game's own
+  models, in the rest pose as on the club dancer; fitting moves no vertex on `fr1`.

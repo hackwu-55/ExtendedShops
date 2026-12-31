@@ -75,6 +75,7 @@
 #include "shop/rack_memory.hpp"
 #include "shop/rack_tabs.hpp"
 #include "shop/rack_looks.hpp"
+#include "shop/store_look_cover.hpp"
 #include "shop/wardrobe_shelves.hpp"
 #include "shop/ask_loop.hpp"
 #include "shop/look_booking.hpp"
@@ -1132,6 +1133,59 @@ void a_piece_of_a_whole_outfit_undresses_nobody()
     // Trousers, dresses and whole-body suits take off what they cover
     for (uint32_t category : {0u, 0x1D4C528Au, 0xE067789Fu, 0xAC82AD6Bu, 0x596DBAB8u, 0x6EA295D5u})
         CHECK(!is_whole_outfit_category(category));
+}
+
+// The club dancer's stockings and pasties, bib overalls (2026-12-31): some are worn with what else covers that place, the
+// others in its place, and nobody ends up bare.
+constexpr uint32_t kStockings = 0xDCA2DF36u, kCompressionShorts = 0x39288386u, kLongTights = 0x44DBE88Bu,
+                   kBibOveralls = 0xFB004A7Fu, kJumpsuit = 0x04CB1B6Du, kPasties = 0x80469961u, kGameBra = 0x3F9BF11Cu,
+                   kGameUndies = 0x03A335C5u, kPlainTee = 0x00233EB5u, kPlainJeans = 0x0161CA1Eu;
+
+void stockings_and_overalls_cover_what_they_cover()
+{
+    CHECK(garment_decent_regions(kStockings) == 0 && garment_decent_regions(kCompressionShorts) == 2);
+    CHECK(garment_decent_regions(0x0A673D6Cu) == 0); // arm sleeves
+    CHECK(garment_decent_regions(0x2A8B7F69u) == 1); // an undershirt
+    CHECK(garment_decent_regions(kBibOveralls) == 2 && garment_decent_regions(kJumpsuit) == 3);
+    CHECK(garment_decent_regions(kPasties) == 1 && garment_decent_regions(kGameBra) == 1);
+    CHECK(are_worn_beside_each_other(kStockings, kCompressionShorts) &&
+          !garments_share_a_place(kStockings, kCompressionShorts));
+    CHECK(!are_worn_beside_each_other(kStockings, kStockings) && garments_share_a_place(kStockings, kStockings));
+    CHECK(!garments_share_a_place(kBibOveralls, kPlainTee) && garments_share_a_place(kBibOveralls, kPlainJeans));
+    CHECK(garments_share_a_place(kBibOveralls, kJumpsuit));
+    // Pasties are worn in place of a bra, overalls like trousers
+    CHECK(garment_category_worn(kPasties, 0xB4489362u) == 0xA997270Cu);
+    CHECK(garment_category_worn(kBibOveralls, 0xD6BF1AD0u) == 0x1D4C528Au);
+    CHECK(garment_category_worn(0x5E566868u, 0xAC82AD6Bu) == 0x1D4C528Au); // a template of the same overalls
+    CHECK(garment_category_worn(kJumpsuit, 0xE067789Fu) == 0xE067789Fu);
+    // A lead whose shorts go for stockings keeps them on
+    CHECK(kept_so_nobody_is_naked({kCompressionShorts}, {kCompressionShorts}, {kStockings}, true) ==
+          Garments{kCompressionShorts});
+}
+
+void a_store_look_leaves_nobody_bare()
+{
+    using Kits = std::vector<uint32_t>;
+    StoreLookChange c = change_for_store_look(kStockings, {kGameBra}, {kCompressionShorts}, true);
+    CHECK(c.back == Kits{kCompressionShorts} && c.out.empty() && !c.bra && !c.undies);
+    // The other way round the stockings stay on
+    c = change_for_store_look(kCompressionShorts, {kGameBra}, {kStockings}, true);
+    CHECK(c.back == Kits{kStockings} && !c.undies);
+    // Long tights would hide the stockings: briefs instead
+    c = change_for_store_look(kStockings, {kGameBra}, {kLongTights}, true);
+    CHECK(c.back.empty() && c.undies && !c.bra);
+    // Another pair is worn in place of the first
+    CHECK(change_for_store_look(kStockings, {kGameBra, kGameUndies}, {0x020D0293u}, true).back.empty());
+    // The jumpsuit's look still held the worn overalls
+    c = change_for_store_look(kJumpsuit, {kPasties, kBibOveralls}, {}, true);
+    CHECK(c.out == Kits{kBibOveralls} && c.back.empty() && !c.bra && !c.undies);
+    // Overalls after a dress that had taken the bra off
+    CHECK(change_for_store_look(kBibOveralls, {}, {kJumpsuit}, true).bra);
+    CHECK(!change_for_store_look(kBibOveralls, {}, {kJumpsuit}, false).bra);
+    CHECK(!change_for_store_look(kBibOveralls, {kPlainTee}, {}, true).bra);
+    // What the store takes out for a piece that covers the place stays out
+    c = change_for_store_look(kPlainTee, {kPlainJeans}, {0x02ECCC5Fu}, true);
+    CHECK(c.back.empty() && c.out.empty() && !c.bra && !c.undies);
 }
 
 // Three kits of a store: an own hairstyle without parts, its base with the open and the tied hair, one that has no
@@ -6773,6 +6827,8 @@ int main()
     nudist_items_are_not_offered();
     npc_garments_take_the_category_of_their_kind();
     a_piece_of_a_whole_outfit_undresses_nobody();
+    stockings_and_overalls_cover_what_they_cover();
+    a_store_look_leaves_nobody_bare();
     garments_without_colour_are_drawn_in_another_way();
     a_shoe_booked_the_plain_way_keeps_its_model();
     a_late_copy_gets_its_look_within_the_same_minute();
