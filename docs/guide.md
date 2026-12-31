@@ -4,7 +4,7 @@
 <p><a href="../README.md">← Back to the short README</a> · <b>English</b> · <a href="guide.de.md">Deutsch</a></p>
 
 ExtendedShops puts the styles and clothes of GTA VI's NPCs into the game's own shops and lets you
-[play as](#play-as) more than 200 story characters. Here is everything about it in one place: installing, features, settings, other mods, help with problems and how it
+[play as](#play-as) more than 200 story characters and almost anyone else in the game. Here is everything about it in one place: installing, features, settings, other mods, help with problems and how it
 works inside. The [README](../README.md) is the short version. The
 [wiki](https://github.com/iMex6K/ExtendedShops/wiki) has the same text, one page per chapter.
 
@@ -61,7 +61,7 @@ works inside. The [README](../README.md) is the short version. The
 
 | Runner | Tested | What to know |
 |---|---|---|
-| **Larp More Better** | Yes, 0.9.1 with VISE 1.1.0 | Version 0.9 loads mods from the folder with `larp.exe`, earlier versions from `bin`. Run the setup again after you update from an earlier version. The row in the pause menu needs VISE 1.1.0 or newer |
+| **Larp More Better** | Yes, 0.9.1 with VISE 1.1.0 and 1.2.2 | Version 0.9 loads mods from the folder with `larp.exe`, earlier versions from `bin`. Run the setup again after you update from an earlier version. The row in the pause menu needs VISE 1.1.0 or newer |
 | **LarpCity** | Yes, v1.4-rc.1, last with ExtendedShops 1.3.0 | Mods are in the `bin` folder. The mod stands still while the pause menu is open, so its menu can open a moment later when you choose it there |
 | **Vodka Continued** | Yes, 1.1.2 with VISE 1.1.0 and ExtendedShops 1.3.4 | It continues the discontinued Vodka. Mods are in the folder with `vodka-continued.exe` |
 | **Vodka** | No longer, last 0.7.6 with ExtendedShops 1.3.2 | Mods are beside `vodka.exe`. Other forks of Vodka are untested |
@@ -290,8 +290,8 @@ The mod adds its styles and clothes to the shop menus of the game, as additional
 - **Grillz in more colours:** every grill design of the game (Panels, Bejeweled, Window Frame, Canine Panels, Gem
   Bejeweled, for Jason and Lucia) in White, Gunmetal, Orange, Pink, Cyan, Lime, Red and Beige, 80 grillz, and
   two-tone ones in 8 colour combinations (gold with coloured stones, white with gold stones) in the tattoo studio's NPC grillz tab
-- **Body piercings:** belly button and nipple piercings that until now only NPCs wear, 5 and 10 pairs for each lead.
-  You can wear one of each at once. Clothes cover nipple piercings; under Lucia's tight tops, bikinis and swimsuits
+- **Body piercings:** belly button and nipple piercings that until now only NPCs wear, 5 for the belly button and
+  10 pairs for the nipples, each for Jason and for Lucia. You can wear one of each at once. Clothes cover nipple piercings; under Lucia's tight tops, bikinis and swimsuits
   they press through the fabric
 - **Variants tab:** NPC hairstyles that use the 3D model of a hairstyle the game sells are in the **Variants** tab.
   The other tabs contain the hairstyles that no shop in the game sells
@@ -299,6 +299,8 @@ The mod adds its styles and clothes to the shop menus of the game, as additional
 - **Names, logo and badge:** every NPC style has a name, such as "Wavy Lob" or "Tourist Lipstick". Its tile shows the
   ExtendedShops logo, and the mod's name is shown where the game shows a pack name. NPC piercings have no metal in the
   game and would be black in the studio. The mod makes them silver
+- **Names in your language:** the names of NPC styles and NPC clothing can be [translated](#translate). German is
+  complete: "Bank Aviator Glasses" is called "Pilotenbrille (Bank)" there
 - **Loading:** the game can only show an NPC style while an NPC outfit that contains it is loaded. The mod loads this
   outfit when the style is shown in a shop or worn. No NPC is spawned
 
@@ -434,8 +436,8 @@ stay on, and the message names the place of the crash.
 </p>
 
 You can play as one of more than 200 story characters. Male characters are available for Jason, female characters for
-Lucia. Through the search you can also play as almost anyone else in the game: people in the street, staff, gangs
-and people from missions, close to 2,000 kinds.
+Lucia. Through the search you can also play as almost anyone else in the game: people from the street, shop staff,
+police, gang members and people from missions, close to 2,000 kinds of people.
 
 - **Choosing a character:** open the menu page **Play as** and select a character. To change back, select Jason or
   Lucia at the top of the list. **Search** filters the list: select it and type. On a controller, choose the first
@@ -447,8 +449,8 @@ and people from missions, close to 2,000 kinds.
   `s_f_x_pg_stripclubdancers_00`; space and underscore (the key right of the digits) work too. The model hash works as
   well, for example `0x56B067BC55B53E42`. This also finds the story characters. Or pick a group in the
   row **Show**, for example **Gangs**, and then a letter. That also works on a controller
-- **Someone else each time:** a kind of passer-by or staff has many faces. You become one of them. Select the same row
-  again to become another one. The save keeps exactly that person
+- **Someone else each time:** most rows stand for several people with different faces, for example the staff of a
+  shop. You become one of them. Select the same row again to become another one. The save keeps exactly that person
 - **Not in the list:** children, animals and shop mannequins
 - **What changes:** face, skin, brows and lashes. If **Body shape and height** is on (default), the body changes as
   well, your clothes are fitted to it, and you stand, walk and run the way the character does
@@ -538,7 +540,7 @@ NPC clothing is sold on the racks of the clothing stores, together with the stor
 (switch `npc_clothing`). For example, NPC polo shirts are on the T-shirt rack and NPC helmets are on the army cap
 rack. Jason's and Lucia's racks only contain NPC pieces made for their body.
 
-The racks also hold the other lead's flat shoes and baseball jerseys (switch `other_lead_clothing`): Lucia's sneakers
+The racks also hold the other character's flat shoes and baseball jerseys (switch `other_lead_clothing`): Lucia's sneakers
 for Jason, Jason's loafers for Lucia. The converter fits a piece to the body when you first look at it, which takes a
 few seconds. High heels are not included.
 
@@ -946,7 +948,7 @@ the menu for a screenshot.
 | Page | What it holds |
 |---|---|
 | **Start** | The four presets: Immersive, Complete, Lite, Custom. Right: the Random look and its combos, your play stats (play time in total and as Jason and as Lucia, styles bought, random looks, the kind of shop you buy most in) |
-| **Play as** | Play as another character of the story: the list with a search on the left, what changes and what stays on the right (see [Play as](#play-as)) |
+| **Play as** | Play as another character of the story or almost anyone else in the game: the list with a search on the left, what changes and what stays on the right (see [Play as](#play-as)) |
 | **Shops** | What the shops sell. **Everything in every shop** is one switch for all; below it one for each kind of shop. LB / RB (or Tab) opens a single kind (barber, tattoo studio, nail salon, clothing): its categories on the left, the tabs of the category as tiles on the right, pink = every shop sells all of it, grey = each shop has its own range. Also here: locked styles, NPC styles, the other character's styles, prices, tile grid and numbers, NPC clothing and the look of the racks |
 | **Settings** | The mod's main switch, how many messages it shows and where, updates (tell me, download, off), this menu's language, button symbols, sounds and shade, **Reset everything on every page** |
 | **Controls** | The combos that open this menu and Random look or report a wrong style in a shop: select a line and press the new keys. Switches for the keys in the shops and, behind a line, for those inside the Random look panel. **Next color or variant** and **Previous color or variant** each take a key of your own, a letter or F1 to F12; **Previous on the controller** takes R3 or L3 |
@@ -1026,9 +1028,9 @@ means off. Changes to the file apply from the next game start.
 | `preload_npc_outfits` | 0 | `1` loads every NPC outfit (about 500) right after the game start instead of when needed. Not recommended |
 | `npc_tiles_always` | 1 | The shop menus list every NPC style from the start, also while its NPC outfit is not loaded yet; the outfit is loaded when the tile is shown |
 | `book_npc_styles` | 1 | A bought NPC style goes into the inventory like a real one |
-| `play_as_body` | 1 | A lead that plays as another character takes its body shape and height too, and the clothes are fitted to that body; 0: only its face and skin |
-| `play_as_scene_height` | 1 | While the game plays a scene made for Jason's or Lucia's height (a hug, a bed, a mirror), a lead that plays as another character has their own height, so hands and faces meet; afterwards it changes back while you walk. 0: the character's height all the time |
-| `play_as_met_only` | 0 (1 with Immersive) | A lead can only play as characters you have already met in this save; the list grows with the story, and a message names each new one (**You met a new playable character**). 0: all characters are available |
+| `play_as_body` | 1 | If you play as another character, you get their body shape and height too, and the clothes are fitted to that body; 0: only their face and skin |
+| `play_as_scene_height` | 1 | While the game plays a scene made for Jason's or Lucia's height (a hug, a bed, a mirror), you have their usual height while you play as another character, so hands and faces meet; afterwards it changes back while you walk. 0: the character's height all the time |
+| `play_as_met_only` | 0 (1 with Immersive) | You can only play as characters you have already met in this save; the list grows with the story, and a message names each new one (**You met a new playable character**). 0: all characters are available |
 | `redress_after_load` | 1 | The mod remembers bought NPC styles itself and puts them back on after loading a save |
 | `remove_entry` | 1 | Menu entries that take the mod's styles off the current character again, one at the barbers (tiles for hairstyles, beards, make-up with brows) and three in the tattoo studios (tattoos, piercings, grillz) |
 | `remove_all_tiles` | 1 | With `remove_entry`: **Remove Mod Tattoos** and **Remove Mod Piercings** get a second tile that takes off every tattoo or piercing, the game's own too (they stay in your inventory) |
@@ -1141,7 +1143,7 @@ the setup's files. All other files are in subfolders. To open the folder, use **
 | `ExtendedShops.ini` | Settings |
 | `ExtendedShops.log`, `ExtendedShops.previous.log` | Log of this and the last session: its header, the mod's core and every warning and error. **Please attach it to bug reports.** |
 | folder `logs\` | One log per part of the mod (`shop`, `styles`, `random`, `convert`, `fit`, `ui`, `update`, `dev`, `reload`, `install`), `summary.txt` (counts and codes of the session), `install_check.txt` (the result of the install check, as on the menu's Help page), `first_start\` (the full logs of the first game start with this version), `archive\` (older logs, deleted after 14 days). See [Logs](#logs) |
-| folder `data\` | Your own data: `KeptStyles.txt` (NPC styles you bought, per character, for putting them back on after loading), `play_as.txt` (the character each lead plays as), `play_as_names.txt` (the names the game gives the characters you have seen, for "only characters you have met"), `category_fixes.txt` and `copy_check.txt` (your sorting from the Styles page), `TattooCameras.txt` (the cameras you picked for NPC tattoos), `RandomLookBackup.txt` and `UnderwearBackup.txt` (your own look while the random look or underwear mode is on, used to restore it, also after a crash), `UnderwearLook.txt` (the underwear sets for the random look), `install_check_seen.txt` (the incompatible mods the install check has already reported), `stats.txt` (the play stats on the menu's Start page). A `.bak` beside a file is its copy from the last start: the mod puts it back when a power cut left the file empty. To start over, delete the file itself; its copy goes with it |
+| folder `data\` | Your own data: `KeptStyles.txt` (NPC styles you bought, per character, for putting them back on after loading), `play_as.txt` (who you play as with Jason and with Lucia), `play_as_names.txt` (the names the game gives the characters you have seen, for "only characters you have met"), `category_fixes.txt` and `copy_check.txt` (your sorting from the Styles page), `TattooCameras.txt` (the cameras you picked for NPC tattoos), `RandomLookBackup.txt` and `UnderwearBackup.txt` (your own look while the random look or underwear mode is on, used to restore it, also after a crash), `UnderwearLook.txt` (the underwear sets for the random look), `install_check_seen.txt` (the incompatible mods the install check has already reported), `stats.txt` (the play stats on the menu's Start page). A `.bak` beside a file is its copy from the last start: the mod puts it back when a power cut left the file empty. To start over, delete the file itself; its copy goes with it |
 | folder `converter\` | The converter that fits styles to your body: `esconvert.exe`, `ExtendedShops Converter.exe` (fits them without the game), `convert_models.txt` (the models it converts), `game_folder.txt` (the game folder, for the converter window), `converted.txt`, `convert_*.txt` (what it fitted, its progress and errors), `convert_tidy.request` (after a finished run: unlisted fitted files are deleted at the next start), `reported_styles.txt` (styles you reported as looking wrong), `body_fit_running.txt`, `body_fit_paused.txt` and `body_fit_unclear_ends.txt` (the crash guard: converted styles in use, switched off after a crash, sessions that did not end normally) and the folder `converted\` with the fitted files and `copies\` with the copies of styles for the other body |
 | folder `languages\` | Your own translations (`es.po`) and `ExtendedShops.pot`, the file to translate from. Made by **Settings > Translate the mod yourself** |
 | folder `cache\` | What the mod learned from the game while you played (`catalog.txt` with shop items, `hair_kit_models.txt`, `pictures\` with the style pictures, ...). If you delete the folder, the mod creates it again |
@@ -1293,7 +1295,8 @@ The mod does not send the file itself. For all buttons and details of both tools
 
 ## Translate the mod
 
-The mod's menu, messages, panels, shop tabs and tiles can be shown in any language. English, German and French are
+The mod's menu, messages, panels, shop tabs and tiles can be shown in any language, and so can the names of NPC
+styles and NPC clothing. English, German and French are
 included. You can add another language or improve one of these. You need no programming, only a text editor or
 [Poedit](https://poedit.net) (free).
 
@@ -1367,7 +1370,7 @@ the plugins that come with VISE. A mod that is not listed here is usually fine t
   - If the other mod's look has no style of a kind, your bought style of that kind stays on.
   - If the other mod's look has its own style of that kind, it replaces yours, also after loading a save.
   - You still own the replaced style. To wear it again, put it on in a shop.
-  - Clothes you bought through ExtendedShops (NPC clothing, the other lead's shoes and jerseys) can be replaced in the
+  - Clothes you bought through ExtendedShops (NPC clothing, the other character's shoes and jerseys) can be replaced in the
     same way. You can also put them on again in the wardrobe.
   - A short message tells you when another mod has replaced such styles or clothes, once per mod until you close the game.
     It names the mod if ExtendedShops can tell which one it was. ExtendedShops does not work around the other mod.

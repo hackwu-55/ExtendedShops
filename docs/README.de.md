@@ -4,7 +4,7 @@
   <img src="images/readme/banner.jpg?v=12" alt="ExtendedShops für GTA VI: jeder Style, jeder Shop" width="100%">
 </p>
 
-<h3 align="center">Die Styles und Kleidung der NPCs von GTA VI, in den Shops des Spiels.<br>Oder spiel als eine von über 200 Story-Figuren. Kein Trainer-Menü.</h3>
+<h3 align="center">Die Styles und Kleidung der NPCs von GTA VI, in den Shops des Spiels.<br>Oder spiel als über 200 Story-Figuren und fast jeder andere im Spiel. Kein Trainer-Menü.</h3>
 
 <p align="center">
   <a href="https://github.com/iMex6K/ExtendedShops/releases"><img src="images/readme/download.de.png" alt="Herunterladen" width="358"></a>
@@ -39,7 +39,7 @@
 <a name="funktionen"></a>
 
 <p align="center">
-  <img src="images/readme/features.de.jpg?v=21" alt="Über 6.400 NPC-Styles · Über 27.700 Teile NPC-Kleidung · Als andere spielen · Alles in jedem Shop · Jason und Lucia · Passt deinem Körper · Zufalls-Look · Einstellungen · Kaufen wie im Spiel · Styles entfernen" width="100%">
+  <img src="images/readme/features.de.jpg?v=22" alt="Über 6.400 NPC-Styles · Über 27.700 Teile NPC-Kleidung · Als andere spielen · Alles in jedem Shop · Jason und Lucia · Passt deinem Körper · Zufalls-Look · Einstellungen · Kaufen wie im Spiel · Styles entfernen" width="100%">
 </p>
 
 **ExtendedShops** bringt Styles in die Shops, die in GTA VI nur NPCs oder die andere Hauptfigur tragen oder die an
@@ -57,13 +57,25 @@ Story-Figuren oder als fast jeder andere im Spiel spielen.
 
 **Neu in Version 1.3.5**
 
-- **Mehr Leute für Play as:** Passanten, Personal und Gangmitglieder, knapp 2.000 Arten, nicht mehr nur die Figuren der
-  Story
+- **Mehr Leute für Play as:** Leute von der Straße, Ladenpersonal, Polizei und Gangmitglieder, knapp 2.000 Arten von
+  Personen. Bisher gab es nur die Figuren der Story
 - **Play as zeigt eine Vorschau**, während du durch die Liste gehst, und du gehst und rennst wie die Figur
-- **Bauchnabel- und Brustpiercings** im Tattoostudio, 15 je Figur
+- **Umarmungen, Küsse und andere Szenen passen**, wenn du als größere oder kleinere Figur spielst
+- **Bauchnabel- und Brustpiercings** im Tattoostudio, je 15 für Jason und Lucia
 - **Flache Schuhe und Baseball-Trikots** der anderen Figur, an den Körper angepasst
+- **Namen von NPC-Styles und NPC-Kleidung sind übersetzbar.** Deutsch ist vollständig, eigene Sprachen kannst du
+  ergänzen
+- **Knöpfe zum Ausziehen von NPC-Kleidung**, alles oder nur eine Art, auf der Menüseite Styles
+- **<kbd>V</kbd> gedrückt halten** (Controller: <kbd>View</kbd>), um schnell durch Farben und Frisuren-Varianten zu
+  gehen, mit <kbd>Umschalt</kbd> oder <kbd>R3</kbd> geht es zurück
+- **Friseure und Läden mit eigenem Sortiment:** Friseure können nur die NPC-Frisuren und -Bärte verkaufen, die zu ihren
+  eigenen Schnitten passen, und Läden nur die NPC-Kleidung, die zu ihrem Stil und ihrer Marke passt
 - **Kleidung, Haare und Bärte passen besser** an Figuren mit größerem Körper und an Gesichter aus anderen Mods
-- **Funktioniert zusammen mit [Mandy's ReLove](https://github.com/iMex6K/ExtendedShops/wiki/Mit-Mandys-ReLove)**
+- **[Mandy's ReLove](https://github.com/iMex6K/ExtendedShops/wiki/Mit-Mandys-ReLove):** Mandy kann die Styles und
+  Kleidung tragen, die du kaufst, mit Einschränkungen. Eine Meldung sagt dir, wenn ein anderer Mod etwas Gekauftes
+  ersetzt hat
+- **Gespeicherte Outfits repariert:** Sie werden nicht mehr geleert, als nicht gespeichert angezeigt oder nach dem Laden
+  ersetzt
 
 **Neu seit Version 1.3**
 
