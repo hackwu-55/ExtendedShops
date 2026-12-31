@@ -173,9 +173,8 @@ struct RandomLookOptions {
     // 0.32.67 (tags): what "Everything" rolls; a kind switched off stays as it is
     bool inc_hair = true, inc_hair_colour = true, inc_makeup = true, inc_tattoos = true, inc_piercings = true,
          inc_grillz = true;
-    bool grill_mouth = true;      // Mouth open while grillz are rolled (ini [Random] grill_mouth)
-    uint32_t underwear_types = 0; // Off until the studio's underwear is known
-    bool underwear_auto = false;  // Underwear only while random mode is on
+    bool grill_mouth = true;     // Mouth open while grillz are rolled (ini [Random] grill_mouth)
+    bool underwear_auto = false; // Underwear only while random mode is on
 };
 void kept_styles_set_random(const RandomLookOptions& o);
 // Fills in what the player chose in the panel since the start (categories, loop, hair rows ...): the panel changes the
