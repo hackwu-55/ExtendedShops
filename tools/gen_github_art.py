@@ -183,6 +183,10 @@ def group(spec):
     return f'<img class="fill bg" src="{scene_picture(spec["background"], "bg")}" style="width:100%;height:100%;object-fit:cover">{people}'
 
 
+def picture(spec):
+    return group(spec["group"]) if "group" in spec else shot(spec)
+
+
 def card_words(spec, number, language):
     return (f'<div class="no">{number:02d}</div><h2>{html.escape(spec["title_" + language])}</h2>'
             f'<p>{html.escape(spec["text_" + language])}</p>')
@@ -191,7 +195,7 @@ def card_words(spec, number, language):
 def card(spec, number, language, height):
     return f"""
 <div class="panel" style="flex:1;height:{height}px">
-  <div class="pic" style="height:{height - 190}px;overflow:hidden">{shot(spec)}</div>
+  <div class="pic" style="height:{height - 190}px;overflow:hidden">{picture(spec)}</div>
   <div class="words">{card_words(spec, number, language)}</div>
 </div>"""
 
@@ -200,7 +204,7 @@ def hero_card(spec, number, language, height):
     """A wide card: the big number and the words on the left, the picture fading in from the right."""
     return f"""
 <div class="panel" style="flex:1;height:{height}px">
-  <div class="fill" style="left:38%;overflow:hidden">{group(spec["group"]) if "group" in spec else shot(spec)}</div>
+  <div class="fill" style="left:38%;overflow:hidden">{picture(spec)}</div>
   <div class="fill" style="background:linear-gradient(90deg,#24252f 39%,rgba(36,37,47,.85) 47%,rgba(36,37,47,0) 66%)"></div>
   <div class="words" style="right:auto;width:46%;top:52px;bottom:auto">
     <div class="big-number" style="margin:0 0 18px -4px">{html.escape(spec["big_" + language])}</div>
