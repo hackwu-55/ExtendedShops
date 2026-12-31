@@ -9,6 +9,14 @@ entry of their own: what they change waits under [Unreleased] for the next relea
 
 ## [Unreleased]
 
+### Bug Fixes
+
+- **Wardrobe**
+  - <details><summary>Fixed NPC clothing being lost from the added outfits of the mod More Saved Outfits</summary>
+    <sub><i>After loading a save, outfits number 11 and up had clothes of the game instead. Save those outfits once more,
+    pieces that are already lost do not come back.</i></sub>
+    </details>
+
 ## [1.3.5] - 2026-12-31
 
 ### Highlights

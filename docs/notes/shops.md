@@ -466,6 +466,13 @@ Part of the [modding notes](../modding-notes.md) (GTA VI 1.0.2.1, RVAs in `game_
   first asked for: after the update to this version a fresh game start is needed. Seen
   in the game with dev.4314 (2026-12-24): Jason's outfits were whole after three restarts, one deleted and one saved
   over stayed as the player left them, also with `npc_clothing=0` in between.
+- The mod More Saved Outfits (`saved_outfits.asi`, MIT, read from its source 1.2.0) gives each lead up to 21 more saved
+  outfits. It puts their names (`5AFE....`) into the game's list of outfit slots (`+0x78ABA60`: address of the entries,
+  then the count; 8 bytes per entry, the name first), so the game stores and saves them as its own ten. Up to 1.3.5 they
+  counted as outfits of the game's own here and nothing put their NPC clothing back after a load (issue 1110).
+  `saved_outfit_slots` takes the added ones from that list, never asking for one the game does not know. 62 outfits do
+  not fit into one blob: `ExtendedShops.outfits2` and `outfits3` hold the rest, only in saves that need them. Not tried in
+  the game yet.
 - Where a lost top, pair of trousers or shoes leaves an outfit bare, the game may put clothing of its own in before the
   mod can look. Lucia's outfit in slot `E251A9C6`, which she wore, came back from the save with the game's top `62D2E13B`
   in place of the NPC top `0C02D6AB`; dev.4314 took that for another outfit and the piece was lost for good. Such a
