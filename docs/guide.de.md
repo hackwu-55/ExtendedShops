@@ -929,7 +929,7 @@ unterscheiden. Die Ladennamen sind die der englischen Spielversion.
   </tr>
   <tr>
     <td width="50%"><img src="screenshots/piercings.jpg?v=2" alt="NPC-Piercings"><br><sub>NPC-Piercings</sub></td>
-    <td width="50%"><img src="screenshots/piercings-under-clothes.jpg?v=1" alt="Brustpiercings drücken sich durch enge Kleidung, hier ein Kleid"><br><sub>Brustpiercings drücken sich durch enge Kleidung, hier ein Kleid</sub></td>
+    <td width="50%"><img src="screenshots/piercings-under-clothes.jpg?v=2" alt="Brustpiercings drücken sich durch enge Kleidung, hier ein T-Shirt"><br><sub>Brustpiercings drücken sich durch enge Kleidung, hier ein T-Shirt</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="screenshots/grillz.jpg?v=2" alt="Grillz im Tattoostudio, mit den Kacheln des Mods"><br><sub>Grillz im Tattoostudio, mit den Kacheln des Mods</sub></td>
