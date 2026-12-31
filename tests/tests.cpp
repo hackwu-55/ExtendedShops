@@ -5792,6 +5792,38 @@ void saved_outfits_get_their_entries_back()
             set_outfit(full, {who, slot, OutfitEntries(10, shirt)});
     outfits_text(full, 4096, &left_out);
     CHECK(full.size() == 20 && !left_out);
+
+    // With the mod More Saved Outfits there are 62: one blob is too small, three hold them (issue 1110)
+    for (const uint32_t who : {kJason, kLucia})
+        for (const uint32_t slot : kAddedOutfitSlots)
+            set_outfit(full, {who, slot, OutfitEntries(10, shirt)});
+    outfits_text(full, 4096, &left_out);
+    CHECK(full.size() == 62 && left_out > 0);
+    const std::vector<std::string> parts = outfits_texts(full, 4096, 3, &left_out);
+    CHECK(parts.size() == 3 && !left_out);
+    SavedOutfits all;
+    for (const std::string& part : parts) {
+        CHECK(part.size() <= 4096 && outfits_from(part, read));
+        for (const SavedOutfit& outfit : read)
+            set_outfit(all, outfit);
+    }
+    CHECK(all == full);
+}
+
+// Issue 1110 (2026-12-31): outfits the mod More Saved Outfits adds were none of the player's for this mod, so nothing
+// put their NPC clothing back after a load.
+void added_outfit_slots_are_the_players()
+{
+    CHECK(is_saved_outfit_slot(0x5AFE03AA) && is_players_outfit(0x5AFEFCCB));
+    CHECK(!is_saved_outfit_slot(0x5AFE0000) && !is_saved_outfit_slot(0x1116FCCB));
+    std::vector<uint64_t> list{0x11112222, 0x5AFE2B72, 0x5AFE0001};
+    const auto added = [&] {
+        return added_outfit_slots_in(reinterpret_cast<const uint8_t*>(list.data()), list.size());
+    };
+    CHECK(added().empty()); // not the game's list
+    list.insert(list.end(), std::begin(kSavedOutfitSlots), std::end(kSavedOutfitSlots));
+    CHECK((added() == std::vector<uint32_t>{0x5AFE2B72}));
+    CHECK(added_outfit_slots_in(nullptr, 0).empty());
 }
 
 void a_beard_and_a_moustache_share_one_place()
@@ -6788,6 +6820,7 @@ int main()
     a_piercing_under_clothes_does_not_count_as_a_difference();
     only_the_check_of_the_worn_outfit_begins_one();
     saved_outfits_get_their_entries_back();
+    added_outfit_slots_are_the_players();
     a_beard_and_a_moustache_share_one_place();
     only_the_mods_shops_get_the_grid();
     thigh_boots_go_over_tight_and_under_wide_trousers();
