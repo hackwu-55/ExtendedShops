@@ -227,6 +227,52 @@
         "0x13B8A20": ["core/src/native_items.cpp"],
         "0x2358620": ["profiles/1.0.2.1.json"]
       }
+    },
+    {
+      "mod": "Kerosene",
+      "why": "compares the first 16 bytes; our hook goes in behind them",
+      "places": {
+        "0x65FC1": ["src/tattoos.cpp", "src/npcclothes/kit_hook.cpp"]
+      }
+    },
+    {
+      "mod": "Kerosene",
+      "why": "takes another mod's jump there and goes on behind it",
+      "places": {
+        "0x37580D0": ["src/npcclothes/kit_hook.cpp"],
+        "0x37580E0": ["src/npcclothes/kit_hook.cpp"]
+      }
+    },
+    {
+      "mod": "Kerosene",
+      "why": "the row belongs to another function that starts the same, named beside it",
+      "places": {
+        "0x4037A10": ["src/wallet.cpp"],
+        "0x54F9A40": ["src/npcclothes/kit_hook.cpp"]
+      }
+    },
+    {
+      "mod": "Kerosene",
+      "why": "compares the first 16 bytes: its Tattoo Anywhere stays shut beside ExtendedShops (told in the guide)",
+      "open": true,
+      "places": {
+        "0x3E49490": ["src/tattoos.cpp"]
+      }
+    },
+    {
+      "mod": "Kerosene",
+      "why": "puts its jump on the native only over the game's own code: names and shelves of its own clothes in the wardrobe can be missing, it logs that and goes on",
+      "open": true,
+      "places": {
+        "0x3E83650": ["src/here_looks.cpp"],
+        "0x3E856A0": ["src/wardrobe.cpp"],
+        "0x3E89DC0": ["src/wardrobe.cpp"],
+        "0x3E8A200": ["src/wardrobe.cpp"],
+        "0x3E8A4B0": ["src/wardrobe.cpp"],
+        "0x3E8CF70": ["src/wardrobe.cpp"],
+        "0x44CB870": ["src/wardrobe.cpp"],
+        "0x44CB930": ["src/wardrobe.cpp"]
+      }
     }
   ]
 }
