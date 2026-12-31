@@ -16,6 +16,8 @@ entry of their own: what they change waits under [Unreleased] for the next relea
     <sub><i>After loading a save, outfits number 11 and up had clothes of the game instead. Save those outfits once more,
     pieces that are already lost do not come back.</i></sub>
     </details>
+- **Updates**
+  - Fixed cut-off sentences in the highlights of the update window
 
 ## [1.3.5] - 2026-12-31
 

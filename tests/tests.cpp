@@ -2336,6 +2336,10 @@ void release_notes_become_plain_lines()
     CHECK(high.size() == 2 && high[0] == "Buying works" && high[1] == "Lashes stay");
     CHECK(release_highlights("### Highlights\n- a\n- b\n- c\n", 2).size() == 2);
     CHECK(release_highlights("## Notes\n- a\n", 6).empty());
+    // a point the changelog breaks over two lines is shown whole, also the last one shown (2026-12-31)
+    const std::vector<std::string> broken = release_highlights(
+        "### Highlights\r\n\r\n- a and\r\n  **b\r\n  c**\r\n- d\r\n  - below\r\n- e\r\n  f\r\n- g\r\n", 3);
+    CHECK(broken.size() == 3 && broken[0] == "a and b c" && broken[1] == "d" && broken[2] == "e f");
     const std::string json =
         R"({"body":"## What's new\r\n\r\n- **Bold** and [a link](https://x) ä \"q\"\n| a | b |\n<!-- hidden -->\n"})";
     const std::string notes = json_text(json, "body");
