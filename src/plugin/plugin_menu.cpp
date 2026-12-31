@@ -1103,6 +1103,8 @@ void remove_one_kind(const std::string& id)
     std::for_each(std::begin(kGuiClothingKinds), std::end(kGuiClothingKinds), remove);
 }
 
+void set_gui_content();
+
 void gui_do(const extshops::GuiInput& in)
 {
     if (shops_page_do(in) || controls_page_do(in) || log_pages_do(in) || install_page_do(in) ||
@@ -1114,8 +1116,12 @@ void gui_do(const extshops::GuiInput& in)
     const int dir = in.dir;
     const auto flip = [&](bool now) { return dir == 0 ? !now : dir > 0; };
     if (id == "__closed") {
+        const bool had_popup = g_update_popup || g_folder_popup;
         g_update_popup = false;
         g_folder_popup = false;
+        // The closed window gets new pages only every 2 s: opened before that, it would show the popup again
+        if (had_popup)
+            set_gui_content();
         // No message after it (1.0.2): the setup's last page already says where the settings are
         if (dir == 1 || !g_setup_done)
             finish_setup();
@@ -1287,6 +1293,16 @@ void gui_do(const extshops::GuiInput& in)
     g_gui_build_wait = 0.0; // show the change at once
 }
 
+// Opens the window on the popup just switched on, the first page. The pages come before the window: opened with the old
+// ones it could show the menu for a moment.
+void show_popup()
+{
+    set_gui_content();
+    if (!extshops::gui_is_open())
+        extshops::gui_open(false);
+    extshops::gui_set_page(0);
+}
+
 // A newer version known at game start: the update popup, a few seconds after the player is in the game and only when
 // no shop menu or window is open.
 void ask_about_update(const vise::Host& host, double dt)
@@ -1296,10 +1312,7 @@ void ask_about_update(const vise::Host& host, double dt)
         g_update_popup_forced = false;
         log_update("auto-update: popup shown (developer menu)");
         g_update_popup = true;
-        g_gui_build_wait = 0.0;
-        if (!extshops::gui_is_open())
-            extshops::gui_open(false);
-        extshops::gui_set_page(0);
+        show_popup();
         return;
     }
     static double since_check = 0.0; // the quiet check again while playing ([ExtendedShops] update_check_minutes)
@@ -1316,9 +1329,7 @@ void ask_about_update(const vise::Host& host, double dt)
         return;
     log_update("auto-update: popup shown");
     g_update_popup = true;
-    g_gui_build_wait = 0.0;
-    extshops::gui_open(false);
-    extshops::gui_set_page(0);
+    show_popup();
 }
 
 // A run asked for with no game folder known: the popup at once over an open window (the player pressed "Start
@@ -1333,10 +1344,7 @@ void ask_about_game_folder(const vise::Host& host)
     waiting = false;
     log_line("game folder popup shown");
     g_folder_popup = true;
-    g_gui_build_wait = 0.0;
-    if (!extshops::gui_is_open())
-        extshops::gui_open(false);
-    extshops::gui_set_page(0);
+    show_popup();
 }
 
 } // namespace
