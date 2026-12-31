@@ -187,11 +187,15 @@ Every menu page and ini switch: [Settings in the wiki](https://github.com/iMex6K
   </tr>
   <tr>
     <td width="50%"><img src="docs/screenshots/piercings.jpg?v=2" alt="NPC piercings"><br><sub>NPC piercings</sub></td>
-    <td width="50%"><img src="docs/screenshots/nails.jpg?v=2" alt="NPC nails in the nail salon"><br><sub>NPC nails in the nail salon</sub></td>
+    <td width="50%"><img src="docs/screenshots/piercings-under-clothes.jpg?v=2" alt="Nipple piercings press through tight clothes, here a T-shirt"><br><sub>Nipple piercings press through tight clothes, here a T-shirt</sub></td>
   </tr>
   <tr>
+    <td width="50%"><img src="docs/screenshots/nails.jpg?v=2" alt="NPC nails in the nail salon"><br><sub>NPC nails in the nail salon</sub></td>
     <td width="50%"><img src="docs/screenshots/grillz.jpg?v=2" alt="Grillz in the tattoo studio, with the mod's tiles"><br><sub>Grillz in the tattoo studio, with the mod's tiles</sub></td>
+  </tr>
+  <tr>
     <td width="50%"><img src="docs/screenshots/remove-tiles.jpg?v=2" alt="Remove Mod Tattoos in the tattoo studio, with its two tiles"><br><sub>Remove Mod Tattoos in the tattoo studio, with its two tiles</sub></td>
+    <td width="50%"><img src="docs/screenshots/grillz-two-tone.jpg?v=2" alt="A two-tone grill"><br><sub>A two-tone grill</sub></td>
   </tr>
 </table>
 

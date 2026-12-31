@@ -195,11 +195,15 @@ Alle Menüseiten und ini-Schalter: [Einstellungen im Wiki](https://github.com/iM
   </tr>
   <tr>
     <td width="50%"><img src="screenshots/piercings.jpg?v=2" alt="NPC-Piercings"><br><sub>NPC-Piercings</sub></td>
-    <td width="50%"><img src="screenshots/nails.jpg?v=2" alt="NPC-Nägel im Nagelstudio"><br><sub>NPC-Nägel im Nagelstudio</sub></td>
+    <td width="50%"><img src="screenshots/piercings-under-clothes.jpg?v=2" alt="Brustpiercings drücken sich durch enge Kleidung, hier ein T-Shirt"><br><sub>Brustpiercings drücken sich durch enge Kleidung, hier ein T-Shirt</sub></td>
   </tr>
   <tr>
+    <td width="50%"><img src="screenshots/nails.jpg?v=2" alt="NPC-Nägel im Nagelstudio"><br><sub>NPC-Nägel im Nagelstudio</sub></td>
     <td width="50%"><img src="screenshots/grillz.jpg?v=2" alt="Grillz im Tattoostudio, mit den Kacheln des Mods"><br><sub>Grillz im Tattoostudio, mit den Kacheln des Mods</sub></td>
+  </tr>
+  <tr>
     <td width="50%"><img src="screenshots/remove-tiles.jpg?v=2" alt="Remove Mod Tattoos im Tattoostudio, mit seinen zwei Kacheln"><br><sub>Remove Mod Tattoos im Tattoostudio, mit seinen zwei Kacheln</sub></td>
+    <td width="50%"><img src="screenshots/grillz-two-tone.jpg?v=2" alt="Ein zweifarbiger Grill"><br><sub>Ein zweifarbiger Grill</sub></td>
   </tr>
 </table>
 
