@@ -566,6 +566,7 @@ std::vector<BodyControl> play_as_learnt_controls(uint32_t model); // as written 
 struct BodyReading play_as_learnt_body(uint32_t model);
 std::string learnt_kits_not_drawn(EntityHandle lead, uint32_t model);
 bool play_as_body_is_on(uint32_t model);
+uint64_t play_as_look_put_on_ms(); // GetTickCount64 of the lead's last look, 0: none yet
 std::string character_kits_not_drawn(EntityHandle lead, uint32_t model, EntityHandle character);
 void play_as_body_check_tick(const vise::Host& host, EntityHandle player, uint32_t model, bool loading);
 // For the developer scan of everyone (kept_styles_body_scan.cpp): it says whom the lead shows instead of the page while

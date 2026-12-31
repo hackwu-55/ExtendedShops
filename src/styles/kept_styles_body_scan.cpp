@@ -55,6 +55,7 @@ struct Scan {
     size_t next = 0;
     uint32_t model = 0;
     uint64_t since = 0;
+    uint64_t asked = 0; // when the lead was to show this person
     bool try_without_left = false, pictures = false;
     std::vector<BodyControl> left;
     std::string line;
@@ -129,7 +130,7 @@ void look_at_next(uint64_t now)
     const bool done = rows.empty();
     play_as_check_looks_at(std::move(rows), !done);
     s.step = done ? Step::Idle : Step::Waiting;
-    s.since = now;
+    s.since = s.asked = now;
     if (done) {
         write_to(L"play_as_scan.txt", "done", L"a");
         write_to(L"play_as_scan_now.txt", "done", L"w");
@@ -260,7 +261,9 @@ void play_as_body_scan_tick(EntityHandle player, uint32_t model, bool loading)
         go_on(now);
         return;
     }
-    if (!p.shown || !play_as_body_is_on(model)) {
+    // Asked for is not on yet: a look that has to wait leaves the body of the one before (2026-12-31: big people were
+    // read half a second too early and seemed to keep the controls of the last one).
+    if (!p.shown || play_as_look_put_on_ms() < s.asked || !play_as_body_is_on(model)) {
         if (s.step == Step::Settling)
             s.step = Step::Waiting;
         return;
