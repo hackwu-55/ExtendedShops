@@ -4018,6 +4018,17 @@ void cursor_follows_its_row()
     CHECK(cursor_after_change(rows({}), -1, rows({"own"})) == -1);
 }
 
+// 2026-12-31: up / down under the update popup went through the menu's pages
+void popup_has_no_page_bar()
+{
+    extshops::GuiPage popup, start;
+    popup.popup = true;
+    const std::vector<extshops::GuiPage> pages = {popup, start};
+    CHECK(!extshops::page_has_bar(pages, 0));
+    CHECK(extshops::page_has_bar(pages, 1));
+    CHECK(!extshops::page_has_bar(pages, 2) && !extshops::page_has_bar(pages, -1));
+}
+
 // With a controller only first letters can be searched for: each must fit the page. No child is ever listed, and
 // nobody the story list has.
 void crowd_table_is_complete_and_grown_up()
@@ -6777,6 +6788,7 @@ int main()
     crowd_is_found_by_name_and_model_name();
     crowd_table_is_complete_and_grown_up();
     cursor_follows_its_row();
+    popup_has_no_page_bar();
     played_character_is_not_picked_again();
     play_as_pick_without_a_seen_load_comes_back();
     own_save_blobs_follow_the_loaded_save();

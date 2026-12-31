@@ -18,6 +18,7 @@ entry of their own: what they change waits under [Unreleased] for the next relea
     </details>
 - **Updates**
   - Fixed cut-off sentences in the highlights of the update window
+  - Fixed the update window changing to the mod's menu and back when pressing up or down
 
 ## [1.3.5] - 2026-12-31
 
