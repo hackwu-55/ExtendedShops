@@ -100,6 +100,7 @@ Restart needed: yes
   You can add names in your own language with Settings > Translate the mod yourself. The names in the shops change at the
   next game start.</i></sub>
   </details>
+- The search row on the page Play as looks like a text field, without left / right arrows
 
 ### Other Mods
 
