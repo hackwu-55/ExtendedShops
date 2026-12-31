@@ -1183,16 +1183,6 @@ void park_underwear_of(uint32_t model); // the player switched away from this le
 void parked_underwear_hand_over(std::vector<uint64_t>& out);
 size_t parked_underwear_take_over(const std::vector<uint64_t>& in);
 
-// The underwear look as the tattoo studio shows it (underwear like at the tattoo artist). The studio
-// dresses its copy of the player in underwear: the probe compares that copy with the player and learns, per model,
-// which clothing categories come off and which kits (the underwear) go on. Kept in UnderwearLook.txt.
-struct UnderwearLook {
-    std::vector<uint32_t> add;                 // kits put on (underwear)
-    std::vector<uint32_t> cats;                // clothing categories taken off
-    std::vector<std::vector<uint32_t>> sets;   // Own sets (bikinis ...) the player wore and remembered
-    std::vector<std::vector<uint32_t>> studio; // Every underwear a studio showed (other bikinis per studio)
-};
-constexpr size_t kUnderwearMaxCats = 8; // A studio diff takes off ~4 categories; more = the copy was another body
 extern std::atomic<int> g_uw_set;
 extern std::atomic<int> g_uw_choice;
 extern std::atomic<uint64_t> g_uw_apply_at;

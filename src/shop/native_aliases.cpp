@@ -1938,6 +1938,9 @@ void note_menu_names_its_list(const NativeCallContext* c)
         note_rack_preview_ped(c);
         if (c->arg_count >= 2 && c->args && names_watched_garment(c->args[1]))
             g_rack_asked_kit.store(low(c->args[1]), std::memory_order_relaxed);
+        if (c->arg_count >= 4 && c->args && !is_own_code(caller) && rack_kit_asked_for() &&
+            names_watched_garment(c->args[1]))
+            complete_store_look(low(c->args[0]), low(c->args[1]), {c->args[2], c->args[3]});
         if (hold_garment_preview_without_kit(c))
             return;
     }

@@ -173,9 +173,8 @@ struct RandomLookOptions {
     // 0.32.67 (tags): what "Everything" rolls; a kind switched off stays as it is
     bool inc_hair = true, inc_hair_colour = true, inc_makeup = true, inc_tattoos = true, inc_piercings = true,
          inc_grillz = true;
-    bool grill_mouth = true;      // Mouth open while grillz are rolled (ini [Random] grill_mouth)
-    uint32_t underwear_types = 0; // Off until the studio's underwear is known
-    bool underwear_auto = false;  // Underwear only while random mode is on
+    bool grill_mouth = true;     // Mouth open while grillz are rolled (ini [Random] grill_mouth)
+    bool underwear_auto = false; // Underwear only while random mode is on
 };
 void kept_styles_set_random(const RandomLookOptions& o);
 // Fills in what the player chose in the panel since the start (categories, loop, hair rows ...): the panel changes the
@@ -365,6 +364,9 @@ void hold_garment_until_fitted(uint32_t kit);
 void prepare_garment_preview(uint32_t kit);
 // Those of `kits` the ped wears now, each with its way of wearing (kept_styles_worn_ways.cpp). Script thread.
 std::vector<std::pair<uint32_t, uint32_t>> ways_worn_now(EntityHandle ped, const std::vector<uint32_t>& kits);
+// The store is about to put its look for a tile's garment on `ped`: what is worn with the garment goes in, a second
+// one-piece garment comes out, and nobody is left bare (kept_styles_store_look.cpp). Script thread.
+void complete_store_look(uint32_t look, uint32_t garment, EntityHandle ped);
 
 // The ped model of an NPC near the player who wears this kit (0: none of them): the outfit to load for a hairstyle
 // the mod does not list yet. Game script thread.

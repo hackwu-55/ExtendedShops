@@ -318,7 +318,8 @@ void put_missing_pieces_in(uint32_t coll, EntityHandle ped, std::array<uint32_t,
         const bool makes_room =
             std::find(out.begin(), out.end(), piece) != out.end() || piece == kit ||
             (top && (is_main_top(piece) || is_tank_top(piece)) && !are_tops_worn_together(piece, kit)) ||
-            (category && kit_category(piece) == category);
+            (is_one_piece(kit) && is_one_piece(piece) && garments_share_a_place(piece, kit)) ||
+            (category && kit_category(piece) == category && !are_worn_beside_each_other(piece, kit));
         // The lead's own NPC trousers go back on too: under a belt tile after a trouser tile the ped stood there without
         // (2026-12-27). Without its kit in the store a garment would only hide what is there.
         const auto is_worn = [&](uint32_t k) { return k && std::find(worn.begin(), worn.end(), k) != worn.end(); };

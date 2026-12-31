@@ -9,14 +9,35 @@ entry of their own: what they change waits under [Unreleased] for the next relea
 
 ## [Unreleased]
 
+### Clothing Stores
+
+- NPC stockings can be worn together with compression shorts
+- NPC pasties take the place of a bra, and a bra that of the pasties
+- NPC overalls leave the T-shirt, bra and briefs under them on
+
+### Shops
+
+- <details><summary>Removed clothing and styles named "Nudist" and all harness bras from the shops</summary>
+  <sub><i>460 items, for example swimwear, jewelry, hats, tattoos and hair colors. They are no longer part of random looks
+  either. You keep pieces you already bought.</i></sub>
+  </details>
+
 ### Bug Fixes
 
 - **Play as**
   - Fixed two women being offered to Jason instead of Lucia (Cal Sister, Sam Billysgang)
+- **Clothing Stores**
+  - Fixed Jason or Lucia standing there without briefs or bra when trying on NPC stockings or overalls
+  - Fixed some NPC jumpsuits not showing while NPC overalls were worn
 - **Wardrobe**
   - <details><summary>Fixed NPC clothing being lost from the added outfits of the mod More Saved Outfits</summary>
     <sub><i>After loading a save, outfits number 11 and up had clothes of the game instead. Save those outfits once more,
     pieces that are already lost do not come back.</i></sub>
+    </details>
+- **Random look**
+  - <details><summary>Fixed "Underwear" showing normal clothes</summary>
+    <sub><i>Clothes tried on in a store were taken for underwear. Jason and Lucia now have ready-made sets, and all their
+    clothes come off. Sets you saved yourself stay.</i></sub>
     </details>
 - **Updates**
   - Fixed cut-off sentences in the highlights of the update window
