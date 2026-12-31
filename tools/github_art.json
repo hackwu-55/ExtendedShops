@@ -1,5 +1,5 @@
 {
-  "_help": "What tools/gen_github_art.py draws. Pictures come only from the page's scenes (docs/images/site/<scene>-bg.webp and <scene>-figure.webp, made by tools/gen_site_art.py from the screenshots in docs/images/shots) and, for the feature cards, from docs/. To swap a picture: put the new screenshot there, make its scene with gen_site_art.py or change the card's shot, run gen_github_art.py. scene = [scene, zoom]: zoom = the picture's width as a share of the box; the person's head is placed near the top by itself. shot = [picture under docs/ without .jpg, x, y, zoom]: x/y = centre of the crop (0..1 of the shot), zoom = share of the shot's height shown. Banner person = [scene, height px, left px, bottom px], the social preview's figure = [scene, height px, distance from the right px, bottom px].",
+  "_help": "What tools/gen_github_art.py draws. Pictures come only from the page's scenes (docs/images/site/<scene>-bg.webp and <scene>-figure.webp, made by tools/gen_site_art.py from the screenshots in docs/images/shots) and, for the feature cards, from docs/. To swap a picture: put the new screenshot there, make its scene with gen_site_art.py or change the card's shot, run gen_github_art.py. scene = [scene, zoom]: zoom = the picture's width as a share of the box; the person's head is placed near the top by itself. shot = [picture under docs/ without .jpg, x, y, zoom]: x/y = centre of the crop (0..1 of the shot), zoom = share of the shot's height shown. group = people of several scenes side by side; street-*, staff-* and gang-* are cut-outs without a place of their own (2026-12-31). Banner person = [scene, height px, left px, bottom px], the social preview's figure = [scene, height px, distance from the right px, bottom px].",
   "banner": {
     "background": "hero",
     "person": ["hero", 1010, 720, -522],
@@ -7,7 +7,7 @@
       "All of Leonida's styles",
       "in its own shops"
     ],
-    "line": "6,400+ NPC styles · 27,700+ clothes · play as 200+ characters"
+    "line": "6,400+ NPC styles · 27,700+ clothes · play as almost anyone"
   },
   "social": {
     "background": "features",
@@ -17,7 +17,7 @@
       "All of Leonida's styles",
       "in its own shops"
     ],
-    "line": "6,400+ NPC styles · 27,700+ clothes · play as 200+ characters"
+    "line": "6,400+ NPC styles · 27,700+ clothes · play as almost anyone"
   },
   "portwatch": {
     "background": "hero",
@@ -26,7 +26,7 @@
       "All of Leonida's styles",
       "in its own shops"
     ],
-    "line": "6,400+ NPC styles · 27,700+ clothes · play as 200+ characters"
+    "line": "6,400+ NPC styles · 27,700+ clothes · play as almost anyone"
   },
   "lineup": {
     "background": "hero",
@@ -225,12 +225,16 @@
         "text_en": "Play as over 200 story characters or almost anyone else in the game. You keep your clothes, styles and save.",
         "title_de": "Als andere spielen",
         "text_de": "Spiele als über 200 Story-Figuren oder fast jeder andere im Spiel. Kleidung, Styles und Spielstand behältst du.",
-        "shot": [
-          "images/shots/person-cal",
-          0.5,
-          0.14,
-          0.5
-        ]
+        "group": {
+          "background": "help",
+          "people": [
+            ["staff-helmet", 480, 0, -215],
+            ["gang-m7", 470, 150, -205],
+            ["street-golfer", 470, 300, -210],
+            ["gang-biker", 480, 60, -265],
+            ["staff-burger", 450, 235, -255]
+          ]
+        }
       },
       {
         "title_en": "Shops sell all styles",

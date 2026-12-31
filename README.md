@@ -1,7 +1,7 @@
 <a name="top"></a>
 
 <p align="center">
-  <img src="docs/images/readme/banner.jpg?v=12" alt="ExtendedShops for GTA VI: every style, every shop" width="100%">
+  <img src="docs/images/readme/banner.jpg?v=13" alt="ExtendedShops for GTA VI: every style, every shop" width="100%">
 </p>
 
 <h3 align="center">The styles and clothes of GTA VI's NPCs, in the game's own shops.<br>Or play as over 200 story characters and almost anyone else in the game. No trainer menu.</h3>
@@ -39,7 +39,7 @@
 <a name="features"></a>
 
 <p align="center">
-  <img src="docs/images/readme/features.jpg?v=22" alt="6,400+ NPC styles · 27,700+ pieces of NPC clothing · Play as others · Shops sell all styles · Jason and Lucia · Fitted to your body · Random look · Settings · Bought like the game's styles · Remove styles" width="100%">
+  <img src="docs/images/readme/features.jpg?v=23" alt="6,400+ NPC styles · 27,700+ pieces of NPC clothing · Play as others · Shops sell all styles · Jason and Lucia · Fitted to your body · Random look · Settings · Bought like the game's styles · Remove styles" width="100%">
 </p>
 
 **ExtendedShops** adds styles to the shops that only NPCs or the other lead wear in GTA VI, or that are tied to
@@ -55,6 +55,10 @@ saved with your game. You can also play as one of over 200 story characters or a
 | **Every shop** | Styles from magazines, chapters, editions and packs are unlocked. The other character's styles are in a separate tab |
 
 **New in version 1.3.5**
+
+<p align="center">
+  <img src="docs/images/readme/news-1.3.5.jpg?v=1" alt="What is new in ExtendedShops 1.3.5" width="100%">
+</p>
 
 - **More people to play as:** people from the street, shop staff, police and gang members, close to 2,000 kinds of
   people. Until now there were only the story characters
@@ -163,11 +167,11 @@ Every menu page and ini switch: [Settings in the wiki](https://github.com/iMex6K
 <table>
   <tr>
     <td width="50%"><img src="docs/screenshots/npc-clothing.jpg?v=3" alt="NPC clothing on a T-shirt rack"><br><sub>NPC clothing on a T-shirt rack</sub></td>
-    <td width="50%"><img src="docs/screenshots/play-as.jpg?v=3" alt="Play as: pick one of over 200 story characters"><br><sub>Play as: pick one of over 200 story characters</sub></td>
+    <td width="50%"><img src="docs/screenshots/play-as.jpg?v=4" alt="Play as: story characters, street NPCs, shop staff and gangs"><br><sub>Play as: story characters, street NPCs, shop staff and gangs</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/screenshots/barber-npc-tab.jpg?v=2" alt="NPC hairstyles by length at the barber, tiles with the mod's logo"><br><sub>NPC hairstyles by length at the barber, tiles with the mod's logo</sub></td>
-    <td width="50%"><img src="docs/screenshots/menu-shops.jpg?v=3" alt="The menu page Shops: what each shop sells"><br><sub>The menu page Shops: what each shop sells</sub></td>
+    <td width="50%"><img src="docs/screenshots/menu-shops.jpg?v=4" alt="The menu page Shops: what each shop sells"><br><sub>The menu page Shops: what each shop sells</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/screenshots/shop-grid.jpg?v=2" alt="NPC hairstyles in the 3 x 3 grid of tiles"><br><sub>NPC hairstyles in the 3 x 3 grid of tiles</sub></td>

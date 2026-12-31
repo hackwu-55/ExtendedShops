@@ -1,7 +1,7 @@
 <a name="top"></a>
 
 <p align="center">
-  <img src="images/readme/banner.jpg?v=12" alt="ExtendedShops für GTA VI: jeder Style, jeder Shop" width="100%">
+  <img src="images/readme/banner.jpg?v=13" alt="ExtendedShops für GTA VI: jeder Style, jeder Shop" width="100%">
 </p>
 
 <h3 align="center">Die Styles und Kleidung der NPCs von GTA VI, in den Shops des Spiels.<br>Oder spiel als über 200 Story-Figuren und fast jeder andere im Spiel. Kein Trainer-Menü.</h3>
@@ -39,7 +39,7 @@
 <a name="funktionen"></a>
 
 <p align="center">
-  <img src="images/readme/features.de.jpg?v=22" alt="Über 6.400 NPC-Styles · Über 27.700 Teile NPC-Kleidung · Als andere spielen · Alles in jedem Shop · Jason und Lucia · Passt deinem Körper · Zufalls-Look · Einstellungen · Kaufen wie im Spiel · Styles entfernen" width="100%">
+  <img src="images/readme/features.de.jpg?v=23" alt="Über 6.400 NPC-Styles · Über 27.700 Teile NPC-Kleidung · Als andere spielen · Alles in jedem Shop · Jason und Lucia · Passt deinem Körper · Zufalls-Look · Einstellungen · Kaufen wie im Spiel · Styles entfernen" width="100%">
 </p>
 
 **ExtendedShops** bringt Styles in die Shops, die in GTA VI nur NPCs oder die andere Hauptfigur tragen oder die an
@@ -56,6 +56,10 @@ Story-Figuren oder als fast jeder andere im Spiel spielen.
 | **Alle Shops** | Styles aus Magazinen, Kapiteln, Editionen und Packs sind freigeschaltet. Die Styles der anderen Figur stehen in einem eigenen Tab |
 
 **Neu in Version 1.3.5**
+
+<p align="center">
+  <img src="images/readme/news-1.3.5.jpg?v=1" alt="Neu in ExtendedShops 1.3.5" width="100%">
+</p>
 
 - **Mehr Leute für Play as:** Leute von der Straße, Ladenpersonal, Polizei und Gangmitglieder, knapp 2.000 Arten von
   Personen. Bisher gab es nur die Figuren der Story
@@ -171,11 +175,11 @@ Alle Menüseiten und ini-Schalter: [Einstellungen im Wiki](https://github.com/iM
 <table>
   <tr>
     <td width="50%"><img src="screenshots/npc-clothing.jpg?v=3" alt="NPC-Kleidung an einem T-Shirt-Ständer"><br><sub>NPC-Kleidung an einem T-Shirt-Ständer</sub></td>
-    <td width="50%"><img src="screenshots/play-as.jpg?v=3" alt="Play as: über 200 Story-Figuren zur Wahl"><br><sub>Play as: über 200 Story-Figuren zur Wahl</sub></td>
+    <td width="50%"><img src="screenshots/play-as.jpg?v=4" alt="Play as: Story-Figuren, Leute von der Straße, Ladenpersonal und Gangs"><br><sub>Play as: Story-Figuren, Leute von der Straße, Ladenpersonal und Gangs</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="screenshots/barber-npc-tab.jpg?v=2" alt="NPC-Frisuren beim Friseur, nach Länge sortiert"><br><sub>NPC-Frisuren beim Friseur, nach Länge sortiert</sub></td>
-    <td width="50%"><img src="screenshots/menu-shops.jpg?v=3" alt="Die Menüseite Shops: was jeder Shop verkauft"><br><sub>Die Menüseite Shops: was jeder Shop verkauft</sub></td>
+    <td width="50%"><img src="screenshots/menu-shops.jpg?v=4" alt="Die Menüseite Shops: was jeder Shop verkauft"><br><sub>Die Menüseite Shops: was jeder Shop verkauft</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="screenshots/shop-grid.jpg?v=2" alt="NPC-Frisuren im 3-x-3-Raster der Kacheln"><br><sub>NPC-Frisuren im 3-x-3-Raster der Kacheln</sub></td>
