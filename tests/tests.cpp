@@ -1109,6 +1109,34 @@ void a_piece_of_a_whole_outfit_undresses_nobody()
         CHECK(!is_whole_outfit_category(category));
 }
 
+// The club dancer's stockings and pasties, bib overalls (2026-12-31): some are worn with what else covers that place, the
+// others in its place, and nobody ends up bare.
+constexpr uint32_t kStockings = 0xDCA2DF36u, kCompressionShorts = 0x39288386u, kLongTights = 0x44DBE88Bu,
+                   kBibOveralls = 0xFB004A7Fu, kJumpsuit = 0x04CB1B6Du, kPasties = 0x80469961u, kGameBra = 0x3F9BF11Cu,
+                   kGameUndies = 0x03A335C5u, kPlainTee = 0x00233EB5u, kPlainJeans = 0x0161CA1Eu;
+
+void stockings_and_overalls_cover_what_they_cover()
+{
+    CHECK(garment_decent_regions(kStockings) == 0 && garment_decent_regions(kCompressionShorts) == 2);
+    CHECK(garment_decent_regions(0x0A673D6Cu) == 0); // arm sleeves
+    CHECK(garment_decent_regions(0x2A8B7F69u) == 1); // an undershirt
+    CHECK(garment_decent_regions(kBibOveralls) == 2 && garment_decent_regions(kJumpsuit) == 3);
+    CHECK(garment_decent_regions(kPasties) == 1 && garment_decent_regions(kGameBra) == 1);
+    CHECK(are_worn_beside_each_other(kStockings, kCompressionShorts) &&
+          !garments_share_a_place(kStockings, kCompressionShorts));
+    CHECK(!are_worn_beside_each_other(kStockings, kStockings) && garments_share_a_place(kStockings, kStockings));
+    CHECK(!garments_share_a_place(kBibOveralls, kPlainTee) && garments_share_a_place(kBibOveralls, kPlainJeans));
+    CHECK(garments_share_a_place(kBibOveralls, kJumpsuit));
+    // Pasties are worn in place of a bra, overalls like trousers
+    CHECK(garment_category_worn(kPasties, 0xB4489362u) == 0xA997270Cu);
+    CHECK(garment_category_worn(kBibOveralls, 0xD6BF1AD0u) == 0x1D4C528Au);
+    CHECK(garment_category_worn(0x5E566868u, 0xAC82AD6Bu) == 0x1D4C528Au); // a template of the same overalls
+    CHECK(garment_category_worn(kJumpsuit, 0xE067789Fu) == 0xE067789Fu);
+    // A lead whose shorts go for stockings keeps them on
+    CHECK(kept_so_nobody_is_naked({kCompressionShorts}, {kCompressionShorts}, {kStockings}, true) ==
+          Garments{kCompressionShorts});
+}
+
 // Three kits of a store: an own hairstyle without parts, its base with the open and the tied hair, one that has no
 // tied-back state.
 struct HairStore {
@@ -6697,6 +6725,7 @@ int main()
     costumes_hang_on_no_rack();
     npc_garments_take_the_category_of_their_kind();
     a_piece_of_a_whole_outfit_undresses_nobody();
+    stockings_and_overalls_cover_what_they_cover();
     garments_without_colour_are_drawn_in_another_way();
     a_shoe_booked_the_plain_way_keeps_its_model();
     a_late_copy_gets_its_look_within_the_same_minute();
