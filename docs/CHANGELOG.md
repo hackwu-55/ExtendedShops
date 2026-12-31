@@ -9,6 +9,8 @@ entry of their own: what they change waits under [Unreleased] for the next relea
 
 ## [Unreleased]
 
+## [1.3.5] - 2026-12-31
+
 ### Highlights
 
 - Play as is no longer limited to about 200 story characters: you can also be people from the street, shop staff,
@@ -100,7 +102,7 @@ Restart needed: yes
   You can add names in your own language with Settings > Translate the mod yourself. The names in the shops change at the
   next game start.</i></sub>
   </details>
-- The search row on the page Play as looks like a text field, without left / right arrows
+- The search on the page Play as now looks like a text field, without left / right arrows: select it and type
 
 ### Other Mods
 
@@ -1288,7 +1290,8 @@ The first public release.
 - **Feels like the original:** bought styles follow the game's own flow (buy, tick, save, remove) and stay in your save.
 - **Off again any time:** "Remove Mod Styles" tiles in the shops, and a setup program with an uninstaller.
 
-[Unreleased]: https://github.com/iMex6K/ExtendedShops/compare/v1.3.4...HEAD
+[Unreleased]: https://github.com/iMex6K/ExtendedShops/compare/v1.3.5...HEAD
+[1.3.5]: https://github.com/iMex6K/ExtendedShops/compare/v1.3.4...v1.3.5
 [1.3.4]: https://github.com/iMex6K/ExtendedShops/compare/v1.3.3...v1.3.4
 [1.3.3]: https://github.com/iMex6K/ExtendedShops/compare/v1.3.2...v1.3.3
 [1.3.2]: https://github.com/iMex6K/ExtendedShops/compare/v1.3.1...v1.3.2
