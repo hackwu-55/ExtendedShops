@@ -9,6 +9,13 @@ entry of their own: what they change waits under [Unreleased] for the next relea
 
 ## [Unreleased]
 
+### Shops
+
+- <details><summary>Removed clothing and styles named "Nudist" from the shops</summary>
+  <sub><i>455 items, for example swimwear, jewelry, hats, tattoos and hair colors. They are no longer part of random looks
+  either. You keep pieces you already bought.</i></sub>
+  </details>
+
 ### Bug Fixes
 
 - **Wardrobe**

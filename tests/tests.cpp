@@ -1083,6 +1083,30 @@ void costumes_hang_on_no_rack()
     CHECK(is_npc_garment(0x0890DC91u) && !is_left_out_of_racks(0x0890DC91u));
 }
 
+// Clothing and styles named after the game's nudists are in no shop and in no random look (2026-12-31); they stay items.
+void nudist_items_are_not_offered()
+{
+    const auto nudist = std::find_if(std::begin(kItemNameWearers), std::end(kItemNameWearers),
+                                     [](const char* w) { return !std::strcmp(w, "Nudist"); });
+    CHECK(nudist != std::end(kItemNameWearers));
+    size_t garments = 0, styles = 0;
+    for (const ItemName& n : kItemNames) {
+        const bool named = n.wearer == nudist - std::begin(kItemNameWearers);
+        CHECK(is_nudist_item(n.kit) == named);
+        if (!named)
+            continue;
+        CHECK(is_left_out_copy(n.kit));
+        if (is_npc_garment(n.kit)) {
+            CHECK(is_left_out_of_racks(n.kit) && garment_template(n.kit) != 0);
+            ++garments;
+        } else {
+            CHECK(is_virtual_item(n.kit));
+            ++styles;
+        }
+    }
+    CHECK(garments > 0 && styles > 0);
+}
+
 // An NPC swimsuit without a garment category of its own is worn like every game swimsuit (2026-12-27: it stayed on
 // under a T-shirt); where the game's garments of a kind differ, and for its own garments, nothing is made up.
 void npc_garments_take_the_category_of_their_kind()
@@ -6695,6 +6719,7 @@ int main()
     own_range_survives_the_ini();
     garments_left_out_of_racks_stay_items();
     costumes_hang_on_no_rack();
+    nudist_items_are_not_offered();
     npc_garments_take_the_category_of_their_kind();
     a_piece_of_a_whole_outfit_undresses_nobody();
     garments_without_colour_are_drawn_in_another_way();
