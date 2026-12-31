@@ -11,6 +11,8 @@ entry of their own: what they change waits under [Unreleased] for the next relea
 
 ### Bug Fixes
 
+- **Play as**
+  - Fixed two women being offered to Jason instead of Lucia (Cal Sister, Sam Billysgang)
 - **Wardrobe**
   - <details><summary>Fixed NPC clothing being lost from the added outfits of the mod More Saved Outfits</summary>
     <sub><i>After loading a save, outfits number 11 and up had clothes of the game instead. Save those outfits once more,
