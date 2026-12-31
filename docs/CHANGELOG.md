@@ -16,6 +16,11 @@ entry of their own: what they change waits under [Unreleased] for the next relea
     <sub><i>After loading a save, outfits number 11 and up had clothes of the game instead. Save those outfits once more,
     pieces that are already lost do not come back.</i></sub>
     </details>
+- **Random look**
+  - <details><summary>Fixed "Underwear" showing normal clothes</summary>
+    <sub><i>Clothes tried on in a store were taken for underwear. Jason and Lucia now have ready-made sets, and all their
+    clothes come off. Sets you saved yourself stay.</i></sub>
+    </details>
 - **Updates**
   - Fixed cut-off sentences in the highlights of the update window
   - Fixed the update window changing to the mod's menu and back when pressing up or down
