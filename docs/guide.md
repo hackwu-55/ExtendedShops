@@ -150,7 +150,7 @@ store. NPC styles load when the shop shows them, so a new tab can take a few sec
 ### Updating
 
 <p align="center">
-  <img src="screenshots/update-popup.jpg?v=2" alt="The mod's update window at game start" width="100%"><br>
+  <img src="screenshots/update-popup.jpg?v=3" alt="The mod's update window at game start" width="100%"><br>
   <sub>The mod's update window at game start</sub>
 </p>
 
@@ -231,7 +231,7 @@ mod's menu (pause menu → **ExtendedShops**) or in `ExtendedShops.ini`. Every s
 [Settings](#settings).
 
 <p align="center">
-  <img src="screenshots/menu.jpg?v=6" alt="The mod's menu, opened from the game's pause menu" width="100%"><br>
+  <img src="screenshots/menu.jpg?v=7" alt="The mod's menu, opened from the game's pause menu" width="100%"><br>
   <sub>The mod's menu, opened from the game's pause menu: four presets and a page for every setting</sub>
 </p>
 
@@ -431,8 +431,8 @@ stay on, and the message names the place of the crash.
 ### Play as
 
 <p align="center">
-  <img src="screenshots/play-as.jpg?v=3" alt="The page Play as in the mod's menu: a list of the story characters" width="100%"><br>
-  <sub>The page Play as in the mod's menu: a list of the story characters</sub>
+  <img src="screenshots/play-as.jpg?v=4" alt="The page Play as in the mod's menu: Show is set to the gangs" width="100%"><br>
+  <sub>The page Play as in the mod's menu: "Show" is set to the gangs</sub>
 </p>
 
 You can play as one of more than 200 story characters. Male characters are available for Jason, female characters for
@@ -499,7 +499,7 @@ police, gang members and people from missions, close to 2,000 kinds of people.
 ### Removing the mod's styles again
 
 <p align="center">
-  <img src="screenshots/menu-styles.jpg?v=2" alt="The page Styles of the mod's menu: take the mod's styles off, sort them, start the random look" width="100%"><br>
+  <img src="screenshots/menu-styles.jpg?v=3" alt="The page Styles of the mod's menu: take the mod's styles off, sort them, start the random look" width="100%"><br>
   <sub>The page Styles of the mod's menu: take the mod's styles off, sort them, start the random look</sub>
 </p>
 
@@ -883,11 +883,11 @@ stores sell about half of the matching pieces, so stores of the same style have 
 <table>
   <tr>
     <td width="50%"><img src="screenshots/npc-clothing.jpg?v=3" alt="NPC clothing on a T-shirt rack"><br><sub>NPC clothing on a T-shirt rack</sub></td>
-    <td width="50%"><img src="screenshots/play-as.jpg?v=3" alt="The page Play as: pick one of over 200 story characters"><br><sub>The page Play as: pick one of over 200 story characters</sub></td>
+    <td width="50%"><img src="screenshots/play-as.jpg?v=4" alt="The page Play as: story characters, street NPCs, shop staff and gangs"><br><sub>The page Play as: story characters, street NPCs, shop staff and gangs</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="screenshots/shop-grid.jpg?v=2" alt="NPC hairstyles at the barber in the 3 x 3 grid"><br><sub>NPC hairstyles at the barber in the 3 x 3 grid</sub></td>
-    <td width="50%"><img src="screenshots/menu-shops.jpg?v=3" alt="The page Shops: everything in every shop, or each shop its own range"><br><sub>The page Shops: everything in every shop, or each shop its own range</sub></td>
+    <td width="50%"><img src="screenshots/menu-shops.jpg?v=4" alt="The page Shops: everything in every shop, or each shop its own range"><br><sub>The page Shops: everything in every shop, or each shop its own range</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="screenshots/barber-npc-tab.jpg?v=2" alt="NPC hairstyles by length at the barber, tiles with the mod's logo"><br><sub>NPC hairstyles by length at the barber, tiles with the mod's logo</sub></td>
@@ -933,15 +933,15 @@ the menu for a screenshot.
 <table>
   <tr>
     <td width="50%"><img src="screenshots/pause-menu.jpg?v=3" alt="The ExtendedShops row in the game's pause menu"><br><sub>The ExtendedShops row in the game's pause menu</sub></td>
-    <td width="50%"><img src="screenshots/menu-conversion.jpg?v=6" alt="The page Fit NPC styles"><br><sub>The page Fit NPC styles</sub></td>
+    <td width="50%"><img src="screenshots/menu-conversion.jpg?v=7" alt="The page Fit NPC styles"><br><sub>The page Fit NPC styles</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="screenshots/menu-shops.jpg?v=3" alt="The page Shops: all shops, then one switch for each kind"><br><sub>The page Shops: all shops, then one switch for each kind</sub></td>
-    <td width="50%"><img src="screenshots/menu-shops-clothing.jpg?v=3" alt="A single kind of shop, here clothing: pink is sold in every store"><br><sub>A single kind of shop, here clothing: pink is sold in every store</sub></td>
+    <td width="50%"><img src="screenshots/menu-shops.jpg?v=4" alt="The page Shops: all shops, then one switch for each kind"><br><sub>The page Shops: all shops, then one switch for each kind</sub></td>
+    <td width="50%"><img src="screenshots/menu-shops-clothing.jpg?v=4" alt="A single kind of shop, here clothing: pink is sold in every store"><br><sub>A single kind of shop, here clothing: pink is sold in every store</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="screenshots/menu-controls.jpg?v=4" alt="The page Controls: select a line and press the new keys"><br><sub>The page Controls: select a line and press the new keys</sub></td>
-    <td width="50%"><img src="screenshots/menu-help.jpg?v=3" alt="The page Help: report a problem, status and logs"><br><sub>The page Help: report a problem, status and logs</sub></td>
+    <td width="50%"><img src="screenshots/menu-controls.jpg?v=5" alt="The page Controls: select a line and press the new keys"><br><sub>The page Controls: select a line and press the new keys</sub></td>
+    <td width="50%"><img src="screenshots/menu-help.jpg?v=4" alt="The page Help: report a problem, status and logs"><br><sub>The page Help: report a problem, status and logs</sub></td>
   </tr>
 </table>
 
@@ -1161,7 +1161,7 @@ the setup's files. All other files are in subfolders. To open the folder, use **
 ### Logs
 
 <p align="center">
-  <img src="screenshots/menu-help.jpg?v=3" alt="The page Help: what the mod is doing, the newest log lines and the log files" width="100%"><br>
+  <img src="screenshots/menu-help.jpg?v=4" alt="The page Help: what the mod is doing, the newest log lines and the log files" width="100%"><br>
   <sub>The page Help: what the mod is doing, the newest log lines and the log files</sub>
 </p>
 
@@ -1201,7 +1201,7 @@ and your own look is restored when you stop.
    character's face and the tool's panel opens. Your character then wears one style after the other.
 
 <p align="center">
-  <img src="screenshots/menu-styles.jpg?v=2" alt="The page Styles of the mod's menu, with the two tools on the right" width="100%"><br>
+  <img src="screenshots/menu-styles.jpg?v=3" alt="The page Styles of the mod's menu, with the two tools on the right" width="100%"><br>
   <sub>The page Styles of the mod's menu, with the two tools on the right</sub>
 </p>
 
@@ -1626,7 +1626,7 @@ If the problem remains, check the [known issues](#known-issues) and [report it](
 ### From the mod's menu
 
 <p align="center">
-  <img src="screenshots/menu-help.jpg?v=3" alt="The page Help with Report a problem on GitHub" width="100%"><br>
+  <img src="screenshots/menu-help.jpg?v=4" alt="The page Help with Report a problem on GitHub" width="100%"><br>
   <sub>The page Help with Report a problem on GitHub</sub>
 </p>
 

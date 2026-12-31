@@ -156,7 +156,7 @@ Sekunden dauern, bis ein neuer Tab vollständig ist.
 ### Aktualisieren
 
 <p align="center">
-  <img src="screenshots/update-popup.jpg?v=2" alt="Das Update-Fenster des Mods beim Spielstart" width="100%"><br>
+  <img src="screenshots/update-popup.jpg?v=3" alt="Das Update-Fenster des Mods beim Spielstart" width="100%"><br>
   <sub>Das Update-Fenster des Mods beim Spielstart</sub>
 </p>
 
@@ -238,7 +238,7 @@ Installation ist **Complete** vorgewählt:
 [Einstellungen](#einstellungen).
 
 <p align="center">
-  <img src="screenshots/menu.jpg?v=6" alt="Das Menü des Mods, geöffnet aus dem Pause-Menü des Spiels" width="100%"><br>
+  <img src="screenshots/menu.jpg?v=7" alt="Das Menü des Mods, geöffnet aus dem Pause-Menü des Spiels" width="100%"><br>
   <sub>Das Menü des Mods, geöffnet aus dem Pause-Menü des Spiels: vier Voreinstellungen und eine Seite für jede Einstellung</sub>
 </p>
 
@@ -450,8 +450,8 @@ Absturzes.
 ### Play as
 
 <p align="center">
-  <img src="screenshots/play-as.jpg?v=3" alt="Die Seite Play as im Menü des Mods: die Liste der Story-Figuren" width="100%"><br>
-  <sub>Die Seite Play as im Menü des Mods: die Liste der Story-Figuren</sub>
+  <img src="screenshots/play-as.jpg?v=4" alt="Die Seite Play as im Menü des Mods: „Show“ steht auf den Gangs" width="100%"><br>
+  <sub>Die Seite Play as im Menü des Mods: „Show“ steht auf den Gangs</sub>
 </p>
 
 Du kannst als eine von über 200 Story-Figuren spielen. Für Jason stehen männliche Figuren zur Auswahl, für Lucia
@@ -522,7 +522,7 @@ Polizei, Gangmitglieder und Leute aus Missionen, knapp 2.000 Arten von Personen.
 ### Mod-Styles wieder entfernen
 
 <p align="center">
-  <img src="screenshots/menu-styles.jpg?v=2" alt="Die Seite Styles im Menü des Mods: Styles abnehmen, sortieren, den Zufalls-Look starten" width="100%"><br>
+  <img src="screenshots/menu-styles.jpg?v=3" alt="Die Seite Styles im Menü des Mods: Styles abnehmen, sortieren, den Zufalls-Look starten" width="100%"><br>
   <sub>Die Seite Styles im Menü des Mods: Styles abnehmen, sortieren, den Zufalls-Look starten</sub>
 </p>
 
@@ -909,11 +909,11 @@ unterscheiden. Die Ladennamen sind die der englischen Spielversion.
 <table>
   <tr>
     <td width="50%"><img src="screenshots/npc-clothing.jpg?v=3" alt="NPC-Kleidung an einem T-Shirt-Ständer"><br><sub>NPC-Kleidung an einem T-Shirt-Ständer</sub></td>
-    <td width="50%"><img src="screenshots/play-as.jpg?v=3" alt="Die Seite Play as: über 200 Story-Figuren zur Wahl"><br><sub>Die Seite Play as: über 200 Story-Figuren zur Wahl</sub></td>
+    <td width="50%"><img src="screenshots/play-as.jpg?v=4" alt="Die Seite Play as: Story-Figuren, Leute von der Straße, Ladenpersonal und Gangs"><br><sub>Die Seite Play as: Story-Figuren, Leute von der Straße, Ladenpersonal und Gangs</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="screenshots/shop-grid.jpg?v=2" alt="NPC-Frisuren beim Friseur im 3-x-3-Raster"><br><sub>NPC-Frisuren beim Friseur im 3-x-3-Raster</sub></td>
-    <td width="50%"><img src="screenshots/menu-shops.jpg?v=3" alt="Die Seite Shops: alles in jedem Shop oder jedem Shop sein eigenes Sortiment"><br><sub>Die Seite Shops: alles in jedem Shop oder jedem Shop sein eigenes Sortiment</sub></td>
+    <td width="50%"><img src="screenshots/menu-shops.jpg?v=4" alt="Die Seite Shops: alles in jedem Shop oder jedem Shop sein eigenes Sortiment"><br><sub>Die Seite Shops: alles in jedem Shop oder jedem Shop sein eigenes Sortiment</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="screenshots/barber-npc-tab.jpg?v=2" alt="NPC-Frisuren nach Länge beim Friseur, Kacheln mit dem Logo des Mods"><br><sub>NPC-Frisuren nach Länge beim Friseur, Kacheln mit dem Logo des Mods</sub></td>
@@ -959,15 +959,15 @@ für einen Screenshot aus.
 <table>
   <tr>
     <td width="50%"><img src="screenshots/pause-menu.jpg?v=3" alt="Die ExtendedShops-Zeile im Pause-Menü des Spiels"><br><sub>Die ExtendedShops-Zeile im Pause-Menü des Spiels</sub></td>
-    <td width="50%"><img src="screenshots/menu-conversion.jpg?v=6" alt="Die Seite Fit NPC styles"><br><sub>Die Seite Fit NPC styles</sub></td>
+    <td width="50%"><img src="screenshots/menu-conversion.jpg?v=7" alt="Die Seite Fit NPC styles"><br><sub>Die Seite Fit NPC styles</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="screenshots/menu-shops.jpg?v=3" alt="Die Seite Shops: alle Shops, darunter ein Schalter für jede Art"><br><sub>Die Seite Shops: alle Shops, darunter ein Schalter für jede Art</sub></td>
-    <td width="50%"><img src="screenshots/menu-shops-clothing.jpg?v=3" alt="Eine einzelne Art Shop, hier Kleidung: Rosa gibt es in jedem Laden"><br><sub>Eine einzelne Art Shop, hier Kleidung: Rosa gibt es in jedem Laden</sub></td>
+    <td width="50%"><img src="screenshots/menu-shops.jpg?v=4" alt="Die Seite Shops: alle Shops, darunter ein Schalter für jede Art"><br><sub>Die Seite Shops: alle Shops, darunter ein Schalter für jede Art</sub></td>
+    <td width="50%"><img src="screenshots/menu-shops-clothing.jpg?v=4" alt="Eine einzelne Art Shop, hier Kleidung: Rosa gibt es in jedem Laden"><br><sub>Eine einzelne Art Shop, hier Kleidung: Rosa gibt es in jedem Laden</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="screenshots/menu-controls.jpg?v=4" alt="Die Seite Controls: Zeile auswählen und die neuen Tasten drücken"><br><sub>Die Seite Controls: Zeile auswählen und die neuen Tasten drücken</sub></td>
-    <td width="50%"><img src="screenshots/menu-help.jpg?v=3" alt="Die Seite Help: Problem melden, Status und Logs"><br><sub>Die Seite Help: Problem melden, Status und Logs</sub></td>
+    <td width="50%"><img src="screenshots/menu-controls.jpg?v=5" alt="Die Seite Controls: Zeile auswählen und die neuen Tasten drücken"><br><sub>Die Seite Controls: Zeile auswählen und die neuen Tasten drücken</sub></td>
+    <td width="50%"><img src="screenshots/menu-help.jpg?v=4" alt="Die Seite Help: Problem melden, Status und Logs"><br><sub>Die Seite Help: Problem melden, Status und Logs</sub></td>
   </tr>
 </table>
 
@@ -1193,7 +1193,7 @@ Ordner.
 ### Logs
 
 <p align="center">
-  <img src="screenshots/menu-help.jpg?v=3" alt="Die Seite Help: was der Mod gerade tut, die neuesten Log-Zeilen und die Logdateien" width="100%"><br>
+  <img src="screenshots/menu-help.jpg?v=4" alt="Die Seite Help: was der Mod gerade tut, die neuesten Log-Zeilen und die Logdateien" width="100%"><br>
   <sub>Die Seite Help: was der Mod gerade tut, die neuesten Log-Zeilen und die Logdateien</sub>
 </p>
 
@@ -1235,7 +1235,7 @@ werden. Beim Sortieren wird nichts gekauft, und dein eigener Look wird wiederher
    dem anderen.
 
 <p align="center">
-  <img src="screenshots/menu-styles.jpg?v=2" alt="Die Seite Styles im Menü des Mods, die beiden Werkzeuge rechts" width="100%"><br>
+  <img src="screenshots/menu-styles.jpg?v=3" alt="Die Seite Styles im Menü des Mods, die beiden Werkzeuge rechts" width="100%"><br>
   <sub>Die Seite Styles im Menü des Mods, die beiden Werkzeuge rechts</sub>
 </p>
 
@@ -1685,7 +1685,7 @@ Besteht das Problem weiter, prüfe die [bekannten Probleme](#bekannte-probleme) 
 ### Aus dem Menü des Mods
 
 <p align="center">
-  <img src="screenshots/menu-help.jpg?v=3" alt="Die Seite Help mit Report a problem on GitHub" width="100%"><br>
+  <img src="screenshots/menu-help.jpg?v=4" alt="Die Seite Help mit Report a problem on GitHub" width="100%"><br>
   <sub>Die Seite Help mit Report a problem on GitHub</sub>
 </p>
 
