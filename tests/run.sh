@@ -11,9 +11,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-CC="${CC:-x86_64-w64-mingw32-gcc-posix}"
 CXX="${CXX:-x86_64-w64-mingw32-g++-posix}"
-command -v "$CXX" >/dev/null 2>&1 || { CC=x86_64-w64-mingw32-gcc; CXX=x86_64-w64-mingw32-g++; }
+command -v "$CXX" >/dev/null 2>&1 || CXX=x86_64-w64-mingw32-g++
+# The C compiler beside the C++ one: the CI on Windows names only CXX=g++
+CC="${CC:-${CXX/g++/gcc}}"
 
 # fopen reads a path in the ANSI code page: a UTF-8 one with an umlaut in it (a Windows user name) names no folder there
 if grep -rnE '(^|[^_[:alnum:]])fopen\(' src --include='*.cpp' --include='*.hpp' | grep -v 'src/generated/'; then
