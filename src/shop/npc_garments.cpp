@@ -98,7 +98,7 @@ bool is_left_out_of_racks(uint32_t kit)
     if (std::find(std::begin(kGarmentsWithoutModels), std::end(kGarmentsWithoutModels), kit) !=
         std::end(kGarmentsWithoutModels))
         return true;
-    if (std::binary_search(std::begin(kCostumeGarments), std::end(kCostumeGarments), kit) || is_nudist_item(kit))
+    if (std::binary_search(std::begin(kCostumeGarments), std::end(kCostumeGarments), kit) || is_nsfw_item(kit))
         return true;
     const auto end = std::begin(kGarmentCopies) + kGarmentCopyCount;
     const auto it = std::lower_bound(std::begin(kGarmentCopies), end, kit,

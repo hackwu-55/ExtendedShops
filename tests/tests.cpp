@@ -1085,16 +1085,17 @@ void costumes_hang_on_no_rack()
     CHECK(is_npc_garment(0x0890DC91u) && !is_left_out_of_racks(0x0890DC91u));
 }
 
-// Clothing and styles named after the game's nudists are in no shop and in no random look (2026-12-31); they stay items.
-void nudist_items_are_not_offered()
+// Clothing and styles named after the game's nudists, and the harness bras, are in no shop and in no random look (2026-12-31); they stay items.
+void nsfw_items_are_not_offered()
 {
     const auto nudist = std::find_if(std::begin(kItemNameWearers), std::end(kItemNameWearers),
                                      [](const char* w) { return !std::strcmp(w, "Nudist"); });
     CHECK(nudist != std::end(kItemNameWearers));
     size_t garments = 0, styles = 0;
     for (const ItemName& n : kItemNames) {
-        const bool named = n.wearer == nudist - std::begin(kItemNameWearers);
-        CHECK(is_nudist_item(n.kit) == named);
+        const bool named =
+            n.wearer == nudist - std::begin(kItemNameWearers) || !std::strcmp(kItemNameItems[n.item], "Harness Bra");
+        CHECK(is_nsfw_item(n.kit) == named);
         if (!named)
             continue;
         CHECK(is_left_out_copy(n.kit));
@@ -6824,7 +6825,7 @@ int main()
     own_range_survives_the_ini();
     garments_left_out_of_racks_stay_items();
     costumes_hang_on_no_rack();
-    nudist_items_are_not_offered();
+    nsfw_items_are_not_offered();
     npc_garments_take_the_category_of_their_kind();
     a_piece_of_a_whole_outfit_undresses_nobody();
     stockings_and_overalls_cover_what_they_cover();

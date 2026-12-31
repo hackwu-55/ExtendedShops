@@ -413,7 +413,7 @@ Absturzes.
 </table>
 
 - **Auswahl:** Die Kleidungsgeschäfte verkaufen über 27.300 Teile, die im Originalspiel nur NPCs tragen: 13.754 für
-  Jason und 13.602 für Lucia. Jede Farbe und jedes Muster ist mitgezählt, identische Kopien nicht. Die Teile hängen an
+  Jason und 13.597 für Lucia. Jede Farbe und jedes Muster ist mitgezählt, identische Kopien nicht. Die Teile hängen an
   den Ständern bei der Kleidung des Ladens von derselben Art. [Wo du NPC-Kleidung findest](#npc-kleidung-staender)
   zeigt jeden Ständer und seine Läden, die [Kleidungslisten](styles/clothing/README.md) nennen jedes einzelne Teil
   (englisch)
@@ -856,7 +856,7 @@ unterscheiden. Die Ladennamen sind die der englischen Spielversion.
 |---|---:|---|
 | Badeanzüge mit tiefem Ausschnitt | 65 | Alpha Sports (alle 6 Läden); Billie's Key Lento Gift Shop; De'Luge Swimwear; Ferruccio Tucci (alle 5 Läden); Key Lento Kahuna; Larry's Lagoon; Lost Mines Souvenirs; Nola (alle 5 Läden); Suburban; The Wonder Whale; This / That (alle 4 Läden); Waves |
 | Badehosen und Bikinihosen | 358 | De'Luge Swimwear; MID (alle 3 Läden); This / That (alle 4 Läden); Thrillbilly Mud Club |
-| Balconette-BHs<br><sub>auch Nippel-Tape</sub> | 73 | Ferruccio Tucci (alle 5 Läden) |
+| Balconette-BHs<br><sub>auch Nippel-Tape</sub> | 68 | Ferruccio Tucci (alle 5 Läden) |
 | Bikini-Oberteile | 549 | Alpha Sports (alle 6 Läden); De'Luge Swimwear; MID (alle 3 Läden); Suburban; This / That (alle 4 Läden); Thrillbilly Mud Club |
 | Bustier-BHs | 4 | Ajax Gym; Alpha Sports (alle 6 Läden); Bargain World; De'Luge Swimwear; Hamlet Thrift; MID (alle 3 Läden); Nifty Threads Island Wear; Nola (alle 5 Läden); Slinger (alle 6 Läden); Suburban |
 | Dessous-Bodys | 8 | Alpha Sports (alle 6 Läden); Ferruccio Tucci (alle 5 Läden); Nola (alle 5 Läden); Suburban |

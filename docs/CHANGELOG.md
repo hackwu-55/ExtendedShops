@@ -17,8 +17,8 @@ entry of their own: what they change waits under [Unreleased] for the next relea
 
 ### Shops
 
-- <details><summary>Removed clothing and styles named "Nudist" from the shops</summary>
-  <sub><i>455 items, for example swimwear, jewelry, hats, tattoos and hair colors. They are no longer part of random looks
+- <details><summary>Removed clothing and styles named "Nudist" and all harness bras from the shops</summary>
+  <sub><i>460 items, for example swimwear, jewelry, hats, tattoos and hair colors. They are no longer part of random looks
   either. You keep pieces you already bought.</i></sub>
   </details>
 
