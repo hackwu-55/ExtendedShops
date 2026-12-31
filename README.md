@@ -187,7 +187,7 @@ Every menu page and ini switch: [Settings in the wiki](https://github.com/iMex6K
   </tr>
   <tr>
     <td width="50%"><img src="docs/screenshots/piercings.jpg?v=2" alt="NPC piercings"><br><sub>NPC piercings</sub></td>
-    <td width="50%"><img src="docs/screenshots/piercings-under-clothes.jpg?v=1" alt="Nipple piercings press through tight clothes, here a dress"><br><sub>Nipple piercings press through tight clothes, here a dress</sub></td>
+    <td width="50%"><img src="docs/screenshots/piercings-under-clothes.jpg?v=2" alt="Nipple piercings press through tight clothes, here a T-shirt"><br><sub>Nipple piercings press through tight clothes, here a T-shirt</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/screenshots/nails.jpg?v=2" alt="NPC nails in the nail salon"><br><sub>NPC nails in the nail salon</sub></td>
