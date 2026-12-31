@@ -53,14 +53,16 @@ uint32_t hair_variant_on_insert(uint32_t kit);
 // follows the count with `page_keys` (the game's key symbol markup for the step key).
 void hair_variants_set_name_buffer(uint32_t tile, char* buffer, size_t size, const std::string& base,
                                    const std::string& word, const std::string& keys);
+// Another `keys` for every tile, written into the names in place (script thread).
+void hair_variants_set_keys(const std::string& keys);
 
 // Script tick: the step keys, the variant put on the preview.
 void hair_variants_tick(const vise::Host& host);
 bool hair_variant_step_running(); // a variant is being put on the preview (script thread)
 // Read by the pad thread (kept_styles.cpp): an NPC hairstyle tile with variants has the focus.
 bool hair_variant_keys();
-bool hair_variant_page_keys();   // the variants step with V / View (and Page Up / Down), not up / down
-void hair_variant_pad(int step); // +1 up (next), -1 down (previous)
+bool hair_variant_page_keys(); // the variants step with V / View (and Page Up / Down), not up / down
+void hair_variant_pad(int step, bool repeat = false); // +1 next, -1 previous; repeat: from a held key
 // Right + left in the shop menu, the shop previews the tile again. `menu_known_open`: the caller knows the menu is
 // open although nothing was previewed for a while (a hot reload, 1.0.48). False when another hop still runs.
 // `gap_ms`: between the two keys and after the second (a rack shows a written colour at once: 1.2.2-dev.4062 felt

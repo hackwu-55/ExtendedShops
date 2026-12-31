@@ -7,6 +7,7 @@
 // ExtendedShops - NPC styles that are copies of another style (see the header).
 #include "shop/style_copies.hpp"
 
+#include "fit/body_piercings.hpp"
 #include "game/safe_lock.hpp"
 #include "generated/proven_copies.hpp"
 #include "shop/virtual_items.hpp"
@@ -33,7 +34,7 @@ uint32_t proven_original(uint32_t kit)
     const ProvenCopy* const end = std::end(kProvenCopies);
     const ProvenCopy* const it = std::lower_bound(std::begin(kProvenCopies), end, kit,
                                                   [](const ProvenCopy& c, uint32_t k) { return c.kit < k; });
-    return it != end && it->kit == kit ? it->original : 0;
+    return it != end && it->kit == kit ? it->original : body_piercing_instead_of(kit);
 }
 
 // The keys of a group line of copy_check.txt, in its order: "D12 same Beard colour: KEY name | KEY name ...".
@@ -85,6 +86,9 @@ constexpr uint32_t kNpcStylesInGameMakeup[] = {
     0xDC1FC815u, 0xDE1AA885u, 0xEF252E09u, 0xF0ABA826u, 0xFCB22A2Fu, 0xFEA19074u,
 };
 
+// The hair of the game's hairstyles with a pin or clip of their own (DF486839 and D5DC5561, 2026-12-28).
+constexpr uint32_t kNpcStylesInGameHair[] = {0x61EE1141u};
+
 // Named by the garment check with the word "styles" (docs/garment-check.md), sorted. Only what was asked for twice with
 // its kit in the store goes in here. 8FD8C03B: looked at once, the next load hung, twice out of two (2026-12-25).
 constexpr uint32_t kStylesThatNeverLoad[] = {
@@ -112,6 +116,7 @@ std::vector<uint32_t> npc_styles_in_game_items()
     for (const KitOfGameItem& k : kKitsOfGameItems)
         kits.push_back(k.kit);
     kits.insert(kits.end(), std::begin(kNpcStylesInGameMakeup), std::end(kNpcStylesInGameMakeup));
+    kits.insert(kits.end(), std::begin(kNpcStylesInGameHair), std::end(kNpcStylesInGameHair));
     return kits;
 }
 
@@ -134,6 +139,8 @@ std::vector<uint32_t> copies_of_original(uint32_t original)
     for (const ProvenCopy& c : kProvenCopies)
         if (c.original == original)
             copies.push_back(c.kit);
+    if (const BodyPiercing* const piercing = body_piercing_of(original); piercing && piercing->replaces)
+        copies.push_back(piercing->replaces);
     std::lock_guard<SafeMutex> g(g_mutex);
     for (const auto& [kit, kept] : g_marked)
         if (kept == original)

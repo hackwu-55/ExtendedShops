@@ -45,6 +45,7 @@ uint32_t changed_look_of(EntityHandle ped, const LookChange& change)
             remove_collection_item(coll, static_cast<uint32_t>(entry));
         for (const uint64_t entry : change.in)
             insert_collection_entry(coll, entry);
+        name_kits_in_own_look(ped, coll); // last: what goes out is named as the ped wears it
         ok = load_outfit_collection(coll);
     }
     g_dressing = was;
@@ -73,6 +74,19 @@ bool make_look_over_ped(EntityHandle ped, uint32_t shop_look, LookOverPed& made)
         made.off.push_back(static_cast<uint32_t>(entry));
     made.in = change.in.size();
     made.clothes = worn.size() - std::min(worn.size(), appearance.size());
+    return made.look != 0;
+}
+
+bool make_look_without(EntityHandle ped, const std::vector<uint32_t>& styles, LookOverPed& made)
+{
+    made = {};
+    if (!ped.valid() || !outfit_calls_ready())
+        return false;
+    const std::vector<uint64_t> worn = entries_of_copy(ped, copy_ped_to_collection);
+    if (worn.empty())
+        return false;
+    made.ped = ped;
+    made.look = changed_look_of(ped, change_without_styles(worn, styles, kit_of_entry));
     return made.look != 0;
 }
 

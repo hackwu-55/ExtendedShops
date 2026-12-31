@@ -4,7 +4,7 @@
 <p><a href="README.de.md">← Zurück zur kurzen README</a> · <a href="guide.md">English</a> · <b>Deutsch</b></p>
 
 ExtendedShops bringt die Styles und Kleidung der NPCs von GTA VI in die Shops des Spiels und lässt dich
-[als eine von über 200 Story-Figuren spielen](#play-as). Hier steht alles darüber an einem Ort: Installation, Funktionen, Einstellungen, andere Mods, Hilfe bei Problemen und wie
+[als eine von über 200 Story-Figuren oder als fast jeder andere im Spiel spielen](#play-as). Hier steht alles darüber an einem Ort: Installation, Funktionen, Einstellungen, andere Mods, Hilfe bei Problemen und wie
 der Mod innen funktioniert. Die [README](README.de.md) ist die Kurzfassung. Im
 [Wiki](https://github.com/iMex6K/ExtendedShops/wiki/Startseite) steht derselbe Text, eine Seite pro Kapitel.
 
@@ -19,7 +19,7 @@ der Mod innen funktioniert. Die [README](README.de.md) ist die Kurzfassung. Im
 - [Einstellungen](#einstellungen): [Das Menü des Mods](#das-menü-des-mods) · [Schalter](#schalter) · [Texte](#texte) · [Logo und Symbol](#logo-und-symbol) · [Dateien](#dateien) · [Logs](#logs)
 - [Styles sortieren helfen](#sortieren-helfen): [Sortieren](#styles-in-die-richtigen-tabs-sortieren) · [Kopien finden](#gleich-aussehende-styles-finden) · [Einschicken](#deine-sortierung-einschicken)
 - [Den Mod übersetzen](#mod-uebersetzen): [Übersetzung anlegen](#eine-übersetzung-anlegen) · [Worauf achten](#worauf-du-achten-musst) · [Einschicken](#deine-übersetzung-einschicken)
-- [Andere Mods](#andere-mods): [Protagonist Swap](#protagonist-swap) · [Modmee](#modmee) · [Kerosene](#kerosene) · [Leonida Outfitters](#wardrobe-studio)
+- [Andere Mods](#andere-mods): [Protagonist Swap](#protagonist-swap) · [Mandy's ReLove](#mandys-relove) · [Modmee](#modmee) · [Kerosene](#kerosene) · [Leonida Outfitters](#wardrobe-studio)
 - [Hilfe bei Problemen](#hilfe): [Der Mod startet nicht](#der-mod-startet-nicht) · [Shops und Styles](#shops-und-styles) · [Deine Figur](#deine-figur) · [Spielstand zurückholen](#einen-spielstand-zurückholen)
 - [Bekannte Probleme](#bekannte-probleme)
 - [Fehler gefunden?](#fehler-gefunden)
@@ -62,9 +62,10 @@ der Mod innen funktioniert. Die [README](README.de.md) ist die Kurzfassung. Im
 
 | Runner | Getestet | Was du wissen solltest |
 |---|---|---|
-| **Larp More Better** | Ja, 0.9.1 mit VISE 1.1.0 | Version 0.9 lädt Mods aus dem Ordner mit der `larp.exe`, frühere Versionen aus `bin`. Starte das Setup noch einmal, wenn du von einer früheren Version aktualisierst. Die Zeile im Pause-Menü braucht VISE 1.1.0 oder neuer |
+| **Larp More Better** | Ja, 0.9.1 mit VISE 1.1.0 und 1.2.2 | Version 0.9 lädt Mods aus dem Ordner mit der `larp.exe`, frühere Versionen aus `bin`. Starte das Setup noch einmal, wenn du von einer früheren Version aktualisierst. Die Zeile im Pause-Menü braucht VISE 1.1.0 oder neuer |
 | **LarpCity** | Ja, v1.4-rc.1, zuletzt mit ExtendedShops 1.3.0 | Mods liegen im Ordner `bin`. Der Mod steht still, solange das Pause-Menü offen ist. Wählst du sein Menü dort aus, kann es deshalb einen Moment später aufgehen |
-| **Vodka** | Nicht mehr, zuletzt 0.7.6 mit ExtendedShops 1.3.2 | Mods liegen neben der `vodka.exe`. Forks von Vodka sind ungetestet |
+| **Vodka Continued** | Ja, 1.1.2 mit VISE 1.1.0 und ExtendedShops 1.3.4 | Er führt den eingestellten Runner Vodka fort. Mods liegen im Ordner mit der `vodka-continued.exe` |
+| **Vodka** | Nicht mehr, zuletzt 0.7.6 mit ExtendedShops 1.3.2 | Mods liegen neben der `vodka.exe`. Andere Forks von Vodka sind ungetestet |
 | **Anachronic** und andere auf Basis von **Hustler** | Nein | Sie brauchen ExtendedShops 1.3.3 und VISE 1.0.0 oder neuer |
 | **Coroq**, **Kelvaroq** | Nein | VISE ist dort ein Script-Hook in einem eigenen Ordner. Entpacke den Download VISE-Kelvaroq, füge seine `vise_kelvaroq_hook.dll` im Tab Mods des Runners hinzu und wähle dann diesen Ordner im Setup. Das Setup installiert und aktualisiert VISE dort nicht |
 | **PengVIn** (Linux) | Nein | Die [Portierung für PengVIn](https://git.gtahub.st/pengvin-community/pengvin-community-mods) macht dessen Community. Bitte melde Probleme damit dort |
@@ -165,6 +166,7 @@ Sekunden dauern, bis ein neuer Tab vollständig ist.
 |---|---|
 | **Start update** | Lädt das Setup von GitHub, prüft seine SHA-256, sichert deine Dateien nach `plugins\ExtendedShops\update\backup-<Version>\` und installiert |
 | **Later** | Fragt beim nächsten Start wieder |
+| **Skip this version** | Fragt erst wieder, wenn eine neuere Version erscheint. Unter **Settings** > Updates gibt es die übersprungene weiterhin |
 | **Open changelog** | Zeigt im Vollbild, was neu ist. <kbd>X</kbd> / <kbd>□</kbd> oder <kbd>Tab</kbd> öffnet die Release-Seite |
 
 - Manche Updates werden bei laufendem Spiel installiert. Wenn das Release einen Neustart braucht oder VISEs
@@ -173,7 +175,9 @@ Sekunden dauern, bis ein neuer Tab vollständig ist.
   Spiel früher, wird das Update beim nächsten Schließen installiert.
 - Schlägt die Installation fehl, werden die vorherigen Dateien wiederhergestellt.
 - Dieselben Knöpfe gibt es auf der Menüseite **Settings** unter Updates. Die [Schalter](#schalter) heißen
-  `check_updates`, `update_check_minutes` und `auto_update`. Ein Update wird nur installiert, wenn du es bestätigst.
+  `check_updates`, `update_check_minutes`, `auto_update` und `skipped_version`. Ein Update wird nur installiert, wenn
+  du es bestätigst.
+- Das Fenster lässt sich unter **Settings** > Updates > **New versions** mit Off abschalten.
 
 **Mit dem Setup:** Starte es noch einmal. Es behält deine Einstellungen, bietet zuerst an, sich selbst zu
 aktualisieren, und fragt nach, bevor es eine ältere Version über eine neuere legt.
@@ -225,7 +229,7 @@ Installation ist **Complete** vorgewählt:
 | **Styles der anderen Figur** | nicht in deinen Shops | in deinen Shops, in einem eigenen Tab | in deinen Shops, in einem eigenen Tab |
 | **NPC-Frisuren** | nur die für den gespielten Körper | für beide Körper | für beide Körper |
 | **Preise** | ein NPC-Style kostet so viel wie der spieleigene Style, auf dem er aufsetzt, NPC-Kleidung so viel wie die Teile ihrer Art in den Läden | wie Immersive | NPC-Styles und NPC-Kleidung sind kostenlos |
-| **Verteilung auf die Shops** | wie im Originalspiel verkauft jeder Shop einen eigenen, festen Teil der Styles; andere Shops verkaufen andere Styles | jeder Shop verkauft alles | jeder Shop verkauft alles |
+| **Verteilung auf die Shops** | wie im Originalspiel verkauft jeder Shop einen eigenen, festen Teil der Styles; andere Shops verkaufen andere Styles. Friseure verkaufen die NPC-Frisuren und NPC-Bärte, die zu ihren eigenen Schnitten passen | jeder Shop verkauft alles | jeder Shop verkauft alles |
 | **Passend für deinen Körper** | ja, aus deinen Spieldateien, sobald du einen Style trägst oder ansiehst | wie Immersive | nicht angepasst: kein zusätzlicher Speicherplatz, dafür schweben mehr Frisuren, Piercings und Grillz oder sitzen falsch |
 | **Play as** | nur Figuren, die du getroffen hast | jede Figur | jede Figur |
 
@@ -251,7 +255,7 @@ Der Mod ergänzt die Shop-Menüs des Spiels um eigene Tabs und Kacheln mit seine
 | **Friseur / Haarsalon** | Jede Frisur, jeder Bart, jede Farbe und jedes Make-up des Spiels, die NPC-Frisuren nach Länge und Art (Short ... Mohawk) und ein Tab **Variants**, NPC-Haarfarben nach Farbfamilie, NPC-Make-up, NPC-Bärte und -Schnurrbärte mit ihren Farben, ein Tab **Jason** bzw. **Lucia** für die Styles der anderen Figur, **Remove Mod Styles** in der Hauptliste |
 | **Tattoostudio** | Jedes Tattoo, Piercing und Grillz, ein NPC-Tab für jede Tattoo-Zone und für Piercings, die Gang-Gesichtstattoos unter Kopf & Hals, NPC-Grillz, die Tattoos der anderen Figur, **Remove Mod Tattoos / Piercings / Grillz** neben Grillz |
 | **Nagelstudio** | Jeder Nagel-Style, dazu die Tabs **Fingernails** und **Toenails** mit den NPC-Nägeln |
-| **Kleidungsgeschäfte** | Die Kleidung, die nur NPCs tragen, an den Ständern ihrer Art, in allen ihren Farben (siehe [NPC-Kleidung](#npc-kleidung)) |
+| **Kleidungsgeschäfte** | Die Kleidung, die nur NPCs tragen, an den Ständern ihrer Art, in allen ihren Farben, und die flachen Schuhe und Baseball-Trikots der anderen Figur (siehe [NPC-Kleidung](#npc-kleidung)) |
 
 - **Volle Shop-Listen:** Jede Filiale verkauft alles, was irgendein Shop dieser Art verkauft. Mit
   `all_styles_everywhere=0` verkauft jeder Shop stattdessen einen eigenen, festen Teil der neuen Styles, wie im
@@ -273,7 +277,8 @@ Der Mod ergänzt die Shop-Menüs des Spiels um eigene Tabs und Kacheln mit seine
   die Haare zurück, damit Gesicht, Hals und Ohren sichtbar sind: eine lange Frisur als eigener Dutt oder Zopf, jede
   andere als Kurzhaarfrisur
 - **Frisuren-Varianten auf einer Kachel:** Frisuren mit demselben 3D-Modell teilen sich eine Kachel. V (Controller:
-  View) wechselt zwischen den Varianten. Ist **Shop tiles** auf eine Reihe gestellt, geht das mit Steuerkreuz hoch /
+  View) wechselt zwischen den Varianten, gedrückt gehalten läuft es schnell durch. Mit Umschalt (Controller: R3) geht
+  es zurück. Ist **Shop tiles** auf eine Reihe gestellt, geht das mit Steuerkreuz hoch /
   runter
 
 ### NPC-Styles
@@ -290,18 +295,23 @@ Der Mod ergänzt die Shop-Menüs des Spiels um eigene Tabs und Kacheln mit seine
   | Friseur, Make-up | **Lipstick**, **Eyeshadow**, **Eyeliner**, **Blush**, **Brows**, **Lashes**, **Other Makeup**. Von jeder Art kannst du eins gleichzeitig tragen. In Brows und Lashes sind auch die Brauen und Wimpern aller NPCs |
   | Nagelstudio | **Fingernails**, **Toenails**. Beides geht gleichzeitig |
   | Tattoostudio, Tattoos | **NPCs** in jeder Zone |
-  | Tattoostudio, Piercings | **Piercing Sets**, **Earrings**, **Nose Piercings**, **Lip Piercings**, **Brow Piercings**, **Other Piercings** |
+  | Tattoostudio, Piercings | **Piercing Sets**, **Earrings**, **Nose Piercings**, **Lip Piercings**, **Brow Piercings**, **Other Piercings**, **Body Piercings** |
   | Tattoostudio, Grillz | Ein Tab für die des Spiels und einer für die NPC-Grillz |
 
 - **Grillz in mehr Farben:** jedes Grill-Design des Spiels (Panels, Bejeweled, Window Frame, Canine Panels, Gem
-  Bejeweled, für Jason und Lucia) in White, Gunmetal, Orange, Pink, Cyan, Lime, Red und Beige, 80 Grillz, und 32
-  zweifarbige (Gold mit farbigen Steinen, Weiß mit goldenen) im NPC-Tab der Grillz im Tattoostudio
+  Bejeweled, für Jason und Lucia) in White, Gunmetal, Orange, Pink, Cyan, Lime, Red und Beige, 80 Grillz, und
+  zweifarbige in 8 Farbkombinationen (Gold mit farbigen Steinen, Weiß mit goldenen) im NPC-Tab der Grillz im Tattoostudio
+- **Körperpiercings:** Bauchnabel- und Brustpiercings, die bisher nur NPCs tragen, 5 für den Bauchnabel und
+  10 Paare für die Brust, jeweils für Jason und für Lucia. Du kannst von beiden eins gleichzeitig tragen. Brustpiercings verschwinden unter Kleidung; unter Lucias engen Oberteilen,
+  Bikinis und Badeanzügen zeichnen sie sich durch den Stoff ab
 - **Tab für Varianten:** NPC-Frisuren, die das 3D-Modell einer Frisur aus dem Shop nutzen, stehen im Tab **Variants**.
   Die anderen Tabs enthalten die Frisuren, die kein Shop des Spiels verkauft
 - **Gang-Gesichtstattoos:** die Gesichtstattoos der NPCs im Tattoostudio unter Kopf & Hals
 - **Namen, Logo und Badge:** Jeder NPC-Style hat einen Namen, zum Beispiel "Wavy Lob" oder "Tourist Lipstick". Seine
   Kachel zeigt das ExtendedShops-Logo, und wo das Spiel einen Pack-Namen zeigt, steht der Name des Mods. NPC-Piercings
   haben im Spiel kein Metall und wären im Studio schwarz. Der Mod macht sie silbern
+- **Namen in deiner Sprache:** Die Namen von NPC-Styles und NPC-Kleidung lassen sich [übersetzen](#mod-uebersetzen).
+  Deutsch ist vollständig: "Bank Aviator Glasses" heißt dort "Pilotenbrille (Bank)"
 - **Laden:** Das Spiel kann einen NPC-Style nur zeigen, solange ein NPC-Outfit geladen ist, das ihn enthält. Der Mod
   lädt dieses Outfit, sobald der Style im Shop gezeigt oder getragen wird. Dafür wird kein NPC erzeugt
 
@@ -402,26 +412,36 @@ Absturzes.
   </tr>
 </table>
 
-- **Auswahl:** Die Kleidungsgeschäfte verkaufen über 27.800 Teile, die im Originalspiel nur NPCs tragen: 13.991 für
-  Jason und 13.836 für Lucia. Jede Farbe und jedes Muster ist mitgezählt, identische Kopien nicht. Die Teile hängen an
+- **Auswahl:** Die Kleidungsgeschäfte verkaufen über 27.700 Teile, die im Originalspiel nur NPCs tragen: 13.928 für
+  Jason und 13.822 für Lucia. Jede Farbe und jedes Muster ist mitgezählt, identische Kopien nicht. Die Teile hängen an
   den Ständern bei der Kleidung des Ladens von derselben Art. [Wo du NPC-Kleidung findest](#npc-kleidung-staender)
-  zeigt jeden Ständer und seine Läden
+  zeigt jeden Ständer und seine Läden, die [Kleidungslisten](styles/clothing/README.md) nennen jedes einzelne Teil
+  (englisch)
+- **Kleidung der anderen Figur:** Jasons Läden verkaufen auch Lucias flache Schuhe und Baseball-Trikots, und Lucias
+  Läden die von Jason. Sie werden an den Körper angepasst, das dauert beim ersten Ansehen ein paar Sekunden. Abschalten
+  kannst du das mit **Schuhe und Trikots der anderen Hauptfigur** auf der Menüseite **Shops**
 - **Farben:** Alle Farben eines Teils teilen sich eine Kachel. Ein Farbrad in der Ecke der Kachel bedeutet, dass es
-  weitere Farben gibt. Mit <kbd>V</kbd> (Controller: View) wechselst du zwischen ihnen. Die Zeile unter dem Namen
-  nennt die aktuelle Farbe
+  weitere Farben gibt. Mit <kbd>V</kbd> (Controller: View) wechselst du zwischen ihnen, gedrückt gehalten läuft
+  es schnell durch. <kbd>Umschalt</kbd> + <kbd>V</kbd> (Controller: <kbd>R3</kbd> + View) geht zurück. Die Zeile unter dem Namen
+  nennt die aktuelle Farbe und die Taste. Hast du die Taste in den Spieleinstellungen umgelegt, gilt sie auch für den
+  Mod. Auf der Menüseite **Controls** kannst du eine eigene Taste hinzufügen
 - **Kleiderschrank:** Gekaufte Teile werden mit dem Spielstand gespeichert und sind im Kleiderschrank und in Umkleiden
   verfügbar. Im Kleiderschrank hat jede Gruppe dafür ein eigenes Fach „ExtendedShops“, zum Beispiel unter Tops >
   Shirts
 - **Läden:** Standardmäßig verkauft jeder Laden alle Teile für seine Ständer. Wenn du den Läden auf der Menüseite
-  **Shops** ein eigenes Sortiment gibst, verkauft jeder Laden nur Teile, die zu seinem Stil passen; Uniformen und
-  Arbeitskleidung gibt es dann in den Secondhandläden. Um NPC-Kleidung aus allen Läden zu entfernen, schalte **NPC
-  clothing** aus
+  **Shops** ein eigenes Sortiment gibst, verkauft jeder Laden nur Teile, die zu seinem Stil und seiner Marke
+  passen. Eris verkauft nur Designs von Eris und markenlose Sportkleidung, Souvenirläden verkaufen weitere Varianten der Kleidung, die sie schon
+  haben, und taktische Ausrüstung gibt es in Waffenläden und Secondhandläden. Um NPC-Kleidung aus allen Läden zu
+  entfernen, schalte **NPC clothing** aus
 - **Preise** liegen im Preisbereich der Teile, die die Läden von derselben Art verkaufen, und richten sich nach den
   NPCs, die das Teil tragen. Kleidung reicher NPCs kostet fast so viel wie das teuerste Teil, Arbeitskleidung und
   Kleidung armer NPCs fast so wenig wie das billigste. Farben desselben Teils können verschieden viel kosten. Ohne
   Preise (Voreinstellung Lite) ist NPC-Kleidung kostenlos
-- **Ausziehen:** Zieh ein anderes Teil an. **Remove all styles of the mod** im Menü des Mods zieht alle NPC-Teile aus
-  und ersetzt sie durch Kleidung des Spiels, die du besitzt. Gekaufte NPC-Teile behältst du
+- **Ausziehen:** Zieh ein anderes Teil an. Oder nutze den Abschnitt **NPC clothing** auf der Menüseite **Styles**:
+  **Take off all NPC clothing** oder nur eine Art, zum Beispiel Oberteile, Schuhe oder Masken. Die Arten sind sortiert
+  wie auf den Kleiderständern. Oberteile, Hosen und Schuhe werden durch Kleidung des Spiels ersetzt, die du besitzt;
+  besitzt du kein passendes Teil, bleibt das NPC-Teil an. Gekaufte NPC-Teile behältst du. **Remove all styles of the
+  mod** zieht ebenfalls alle NPC-Teile aus
 - **Leonida Outfitters** (früher Wardrobe Studio): Solange es geladen ist, ist NPC-Kleidung deaktiviert. Bereits gekaufte Teile
   [können aus deinem Spielstand verloren gehen](#andere-mods)
 - **Darstellungsfehler:** Nicht jedes Teil wurde im Spiel geprüft. Wenn ein Teil falsch aussieht, [melde es
@@ -435,21 +455,37 @@ Absturzes.
 </p>
 
 Du kannst als eine von über 200 Story-Figuren spielen. Für Jason stehen männliche Figuren zur Auswahl, für Lucia
-weibliche.
+weibliche. Über die Suche kannst du auch als fast jeder andere im Spiel spielen: Leute von der Straße, Ladenpersonal,
+Polizei, Gangmitglieder und Leute aus Missionen, knapp 2.000 Arten von Personen.
 
 - **Figur wählen:** Öffne die Menüseite **Play as** und wähle eine Figur. Um zurückzuwechseln, wähle Jason oder Lucia
-  oben in der Liste. **Search** filtert die Liste nach Namen. Am Controller wählst du den Anfangsbuchstaben mit
-  links / rechts
+  oben in der Liste. **Search** filtert die Liste: auswählen und tippen. Am Controller wählst du den
+  Anfangsbuchstaben mit links / rechts
+- **Vorschau:** Während du durch die Liste gehst, zeigt Jason oder Lucia die Figur der Zeile, mit deiner Kleidung und
+  deinen Haaren. Du spielst sie erst, wenn du die Zeile auswählst. Verlässt du sie oder schließt das Menü, bist du
+  wieder wie vorher. Kleidung, die noch nie an einen kräftigen Körper angepasst wurde, wird erst nach der Auswahl
+  angepasst. Über dem Pausenmenü gibt es keine Vorschau
+- **Alle anderen:** Gib mindestens zwei Buchstaben eines Namens oder Modellnamens ein, zum Beispiel `strip club` oder
+  `s_f_x_pg_stripclubdancers_00`; Leertaste und Unterstrich (die Minus-Taste) gehen auch. Der Modell-Hash geht
+  ebenso, zum Beispiel `0x56B067BC55B53E42`. So findest du auch die Story-Figuren. Oder wähle in der Zeile
+  **Anzeigen (Show)** eine Gruppe, zum Beispiel **Gangs**, und dann einen Buchstaben. Das geht auch am Controller
+- **Jedes Mal jemand anderes:** Die meisten Zeilen stehen für mehrere Personen mit verschiedenen Gesichtern, zum
+  Beispiel das Personal eines Ladens. Du wirst eine davon.
+  Wähle dieselbe Zeile noch einmal, um eine andere zu werden. Der Spielstand merkt sich genau diese Person
+- **Nicht in der Liste:** Kinder, Tiere und Schaufensterpuppen
 - **Was sich ändert:** Gesicht, Haut, Brauen und Wimpern. Ist **Body shape and height** an (Standard), ändert sich
-  auch der Körper, und deine Kleidung wird an ihn angepasst
+  auch der Körper, deine Kleidung wird an ihn angepasst, und du stehst, gehst und rennst wie die Figur
+- **Umarmungen, Betten und Spiegel:** Diese Szenen sind für die Größe von Jason und Lucia gemacht. Während eine läuft,
+  hast du ihre übliche Größe, damit Hände und Gesichter zusammenpassen. Danach ändert sich die Größe beim Gehen zurück.
+  **Usual height in scenes** schaltet das ab
 - **Was gleich bleibt:** Kleidung, Haare, gekaufte Styles, Waffen, Geld, Spielstand und Stimme. Deine Styles werden an
   das neue Gesicht angepasst
 - **Nur Figuren, die du getroffen hast (Only characters you have met):** Ist diese Einstellung an, enthält die Liste
   nur Figuren, die du in der Story schon getroffen hast. Kommt eine neue Figur dazu, erscheint eine Meldung. In der
-  Voreinstellung Immersive ist sie an, in den anderen aus
+  Voreinstellung Immersive ist sie an, in den anderen aus. Solange sie an ist, erscheinen nur Story-Figuren
 - Deine Wahl wird pro Spielstand gespeichert, für Jason und Lucia getrennt
-- **Andere Mods:** Play as ist deaktiviert, solange Protagonist Swap oder Modmee geladen ist. Die Seite zeigt dann,
-  welcher Mod der Grund ist. Neben [Kerosene](#kerosene) funktioniert es, Kerosenes Körper-Regler haben dann aber
+- **Andere Mods:** Play as ist deaktiviert, solange Protagonist Swap, Mandy's ReLove oder Modmee geladen ist. Die
+  Seite zeigt dann, welcher Mod der Grund ist. Neben [Kerosene](#kerosene) funktioniert es, Kerosenes Körper-Regler haben dann aber
   kaum oder keine Wirkung
 
 ### Zufalls-Look
@@ -490,8 +526,8 @@ weibliche.
   <sub>Die Seite Styles im Menü des Mods: Styles abnehmen, sortieren, den Zufalls-Look starten</sub>
 </p>
 
-Auf der Menüseite **Styles** nimmst du alle Styles des Mods oder alle Styles einer Art ab, ohne einen Shop zu
-besuchen. Auch die Shops haben dafür Menüpunkte. `remove_entry=0` entfernt diese Menüpunkte ab dem nächsten
+Auf der Menüseite **Styles** nimmst du alle Styles des Mods, alle Styles einer Art oder NPC-Kleidung ab, ohne einen
+Shop zu besuchen. Auch die Shops haben dafür Menüpunkte. `remove_entry=0` entfernt diese Menüpunkte ab dem nächsten
 Spielstart:
 
 | Shop | Menüpunkt | Nimmt ab |
@@ -527,7 +563,11 @@ Tattoostudio ab (**Remove All Tattoos**, **Remove All Piercings**). Du behältst
 
 NPC-Kleidung hängt an den Ständern der Kleidungsgeschäfte, zusammen mit den Teilen des Ladens von derselben Art
 (Schalter `npc_clothing`). NPC-Poloshirts hängen zum Beispiel am T-Shirt-Ständer und NPC-Helme am Army-Cap-Ständer.
-Jasons und Lucias Ständer enthalten nur Teile, die für ihren Körper gemacht sind.
+Jasons und Lucias Ständer enthalten nur NPC-Teile, die für ihren Körper gemacht sind.
+
+An den Ständern hängen auch die flachen Schuhe und Baseball-Trikots der anderen Hauptfigur (Schalter
+`other_lead_clothing`): Lucias Sneaker für Jason, Jasons Loafer für Lucia. Der Konverter passt ein Teil an den Körper
+an, wenn du es zum ersten Mal ansiehst, das dauert ein paar Sekunden. Hohe Absätze sind nicht dabei.
 
 - **Accessoires** (Taschen, Handschuhe, Hüte, Brillen, Schmuck, Uhren, Masken) stehen in der ersten Tabelle jeder
   Figur. Sie nennt für jede Art den Ständer und die Läden, die ihn haben. Arten, für die das Spiel keinen Ständer hat,
@@ -536,9 +576,9 @@ Jasons und Lucias Ständer enthalten nur Teile, die für ihren Körper gemacht s
 - **Standorte** stehen in der letzten Tabelle. Sie zeigt, in welchen Gegenden jede Kette Läden hat.
 
 Die Zahl ist die Gesamtzahl der NPC-Teile für diesen Ständer. Mit `all_styles_everywhere=1` verkauft jeder dieser
-Läden alle davon. Mit `all_styles_everywhere=0` verkauft jeder Laden etwa die Hälfte der Teile, die zu seinem Stil
-passen, und die Auswahl ist in jedem Laden anders. 247 und die meisten Souvenir- und Waffenläden verkaufen dann keine
-NPC-Kleidung. Die Ladennamen sind die der englischen Spielversion.
+Läden alle davon. Mit `all_styles_everywhere=0` verkauft jeder Laden nur die Teile, die zu seinem Stil und
+seiner Marke passen. Große Läden verkaufen etwa die Hälfte der passenden Teile, damit sich Läden mit demselben Stil
+unterscheiden. Die Ladennamen sind die der englischen Spielversion.
 
 <!-- npc-racks:start (written by tools/gen_npc_garments.py, do not edit by hand) -->
 #### Accessoires und Besonderes für Jason
@@ -557,19 +597,18 @@ NPC-Kleidung. Die Ladennamen sind die der englischen Spielversion.
 | Eckige Sonnenbrillen | Eckige Sonnenbrillen | 252 | 247 (alle 11 Läden); A&L Surf Mart; Aline's Thrift Store; Bargain World; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; De'Luge Swimwear; Dr Froogal; Ferruccio Tucci (alle 5 Läden); Flip Flop House; Gellhorn Outfitters; Hamlet Thrift; Iron & Oak; Island Dreams; MID (alle 3 Läden); Nifty Threads Island Wear; Nola (alle 5 Läden); Prestige Firearms; Sarena's Bargain Store; Stock 305; Suburban; The Wonder Whale; This / That (alle 4 Läden); Thrillbilly Mud Club; Vice City Firearms; Xero store (Belville) |
 | Einweg-Armbänder | Einweg-Armbänder | 13 | Aline's Thrift Store; Bargain World; Coquina Box; De'Luge Swimwear; Dock Ring Souvenirs; Dollar Domain; Hamlet Thrift; Island Gifts; Knick Knack Paddle Shack; MID (alle 3 Läden); Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Sunshine Sally's; This / That (alle 4 Läden); Vice Style |
 | Elegante Uhren | Elegante Uhren | 37 | Ferruccio Tucci (alle 5 Läden); Hamlet Thrift; MID (alle 3 Läden); Nola (alle 5 Läden) |
-| Fedoras | Fedoras | 75 | Billie's Key Lento Gift Shop; Little Cuba Souvenir Store |
+| Fedoras | Fedoras | 73 | Billie's Key Lento Gift Shop; Little Cuba Souvenir Store |
 | Fischerhüte | Fischerhüte | 138 | A&L Surf Mart; Bargain World; Beach Please; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; Coastal Souvenirs; De'Luge Swimwear; Dr Froogal; Drip Drops; Eris; Gellhorn Outfitters; Gifts A GoGo; Iron & Oak; Key Lento Kahuna; Larry's Lagoon; Leroy's; Little Cuba Souvenir Store; Lost Mines Souvenirs; Poppers Convenience; Prestige Firearms; Quickscope; Sarena's Bargain Store; Stock 305; Suburban; Telegraphe; The Wonder Whale; Thrillbilly Mud Club; Trotman's; Urban Legendz; Vice City Firearms; Washed Ashore Souvenirs; Waves; Xero store (Ambrosia) |
 | Freizeituhren | Freizeituhren | 216 | Aline's Thrift Store; Bargain World; Ferruccio Tucci (alle 5 Läden); Hamlet Thrift; MID (alle 3 Läden); Nola (alle 5 Läden) |
 | Fußkettchen | Kettenarmbänder | 4 | Aline's Thrift Store; Bargain World; Coquina Box; De'Luge Swimwear; Dock Ring Souvenirs; Dollar Domain; Dr Froogal; Hamlet Thrift; Island Gifts; Knick Knack Paddle Shack; MID (alle 3 Läden); Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Sunshine Sally's; This / That (alle 4 Läden); Vice Style |
 | Geflochtene Armbänder | Geflochtene Armbänder | 25 | Aline's Thrift Store; Bargain World; Coquina Box; De'Luge Swimwear; Dock Ring Souvenirs; Dollar Domain; Hamlet Thrift; Island Gifts; Knick Knack Paddle Shack; MID (alle 3 Läden); Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Sunshine Sally's; This / That (alle 4 Läden); Vice Style |
 | Halsketten | Halsketten | 129 | Aline's Thrift Store; Bargain World; Coquina Box; De'Luge Swimwear; Dock Ring Souvenirs; Dollar Domain; Hamlet Thrift; Island Gifts; Knick Knack Paddle Shack; MID (alle 3 Läden); Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Sunshine Sally's; This / That (alle 4 Läden); Vice Style |
 | Handschuhe | Perlenarmbänder | 142 | Aline's Thrift Store; Bargain World; Coquina Box; De'Luge Swimwear; Dock Ring Souvenirs; Dollar Domain; Hamlet Thrift; Island Gifts; Knick Knack Paddle Shack; MID (alle 3 Läden); Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Sunshine Sally's; The Wonder Whale; This / That (alle 4 Läden); Vice Style |
-| Handtücher und Duschhauben | Badeshorts | 20 | Billie's Key Lento Gift Shop; De'Luge Swimwear; Key Lento Kahuna; Larry's Lagoon; Lost Mines Souvenirs; MID (alle 3 Läden); The Wonder Whale; This / That (alle 4 Läden); Thrillbilly Mud Club; Waves |
-| Helme, Stirnlampen, Helmkameras, Sportlichter | Army-Caps | 153 | A&L Surf Mart; Aline's Thrift Store; Alpha Sports (alle 6 Läden); Bargain World; Beach Please; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; Coastal Souvenirs; De'Luge Swimwear; Dr Froogal; Drip Drops; Endzone (alle 4 Läden); Flip Flop House; Gellhorn Outfitters; Gifts A GoGo; Hamlet Thrift; Iron & Oak; Island Dreams; Key Lento Kahuna; Larry's Lagoon; Leroy's; Little Cuba Souvenir Store; Lost Mines Souvenirs; MID (alle 3 Läden); Nifty Threads Island Wear; Phil's Ammu-Nation; Podium Sports (alle 6 Läden); Poppers Convenience; Prestige Firearms; Quickscope; Sarena's Bargain Store; Slinger (alle 6 Läden); Stock 305; Suburban; Telegraphe; The Wonder Whale; This / That (alle 4 Läden); Thrillbilly Mud Club; Trotman's; Urban Legendz; Vice City Firearms; Vice Vinyl; Washed Ashore Souvenirs; Waves; Xero store (Ambrosia) |
+| Handtücher | Badeshorts | 20 | Billie's Key Lento Gift Shop; De'Luge Swimwear; Key Lento Kahuna; Larry's Lagoon; Lost Mines Souvenirs; MID (alle 3 Läden); The Wonder Whale; This / That (alle 4 Läden); Thrillbilly Mud Club; Waves |
+| Helme, Stirnlampen, Helmkameras | Army-Caps | 151 | A&L Surf Mart; Aline's Thrift Store; Alpha Sports (alle 6 Läden); Bargain World; Beach Please; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; Coastal Souvenirs; De'Luge Swimwear; Dr Froogal; Drip Drops; Endzone (alle 4 Läden); Flip Flop House; Gellhorn Outfitters; Gifts A GoGo; Hamlet Thrift; Iron & Oak; Island Dreams; Key Lento Kahuna; Larry's Lagoon; Leroy's; Little Cuba Souvenir Store; Lost Mines Souvenirs; MID (alle 3 Läden); Nifty Threads Island Wear; Phil's Ammu-Nation; Podium Sports (alle 6 Läden); Poppers Convenience; Prestige Firearms; Quickscope; Sarena's Bargain Store; Slinger (alle 6 Läden); Stock 305; Suburban; Telegraphe; The Wonder Whale; This / That (alle 4 Läden); Thrillbilly Mud Club; Trotman's; Urban Legendz; Vice City Firearms; Vice Vinyl; Washed Ashore Souvenirs; Waves; Xero store (Ambrosia) |
 | Holster, Abzeichen, Namensschilder, Aufnäher, Werkzeuggürtel, SWAT- und Schutzausrüstung, Verbände | Arbeitshosen | 218 | De'Luge Swimwear; Hamlet Thrift; Iron & Oak; MID (alle 3 Läden); Nola (alle 5 Läden); Phil's Ammu-Nation; Suburban |
 | Kettenarmbänder | Kettenarmbänder | 71 | Aline's Thrift Store; Bargain World; Coquina Box; De'Luge Swimwear; Dock Ring Souvenirs; Dollar Domain; Dr Froogal; Hamlet Thrift; Island Gifts; Knick Knack Paddle Shack; MID (alle 3 Läden); Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Sunshine Sally's; This / That (alle 4 Läden); Vice Style |
 | Kopfhörer | Mützen | 41 | A&L Surf Mart; Alpha Convenience Store (Gellhorn); Bargain World; Beach Please; Billie's Key Lento Gift Shop; Coastal Souvenirs; Dr Froogal; Drip Drops; Gifts A GoGo; Iron & Oak; Key Lento Kahuna; Larry's Lagoon; Leroy's; Little Cuba Souvenir Store; Lost Mines Souvenirs; MID (alle 3 Läden); Poppers Convenience; Prestige Firearms; Quickscope; Sarena's Bargain Store; Stock 305; Suburban; Telegraphe; Thrillbilly Mud Club; Trotman's; Urban Legendz; Vice City Firearms; Washed Ashore Souvenirs; Waves; Xero store (Ambrosia) |
-| Kostüme (Tier, Dämon, Held) und ihre Teile | Kapuzenjacken | 51 | Aline's Thrift Store; Alpha Sports (alle 6 Läden); Drip Drops; Stock 305; Suburban; The Wonder Whale; Urban Legendz |
 | Krawatten, Fliegen, Halstücher | Anzugjacken | 76 | Ferruccio Tucci (alle 5 Läden); MID (alle 3 Läden); Nifty Threads Island Wear; Nola (alle 5 Läden); Stock 305; Suburban |
 | Mützen | Mützen | 162 | A&L Surf Mart; Alpha Convenience Store (Gellhorn); Bargain World; Beach Please; Billie's Key Lento Gift Shop; Coastal Souvenirs; Dr Froogal; Drip Drops; Gifts A GoGo; Iron & Oak; Key Lento Kahuna; Larry's Lagoon; Leroy's; Little Cuba Souvenir Store; Lost Mines Souvenirs; MID (alle 3 Läden); Poppers Convenience; Prestige Firearms; Quickscope; Sarena's Bargain Store; Stock 305; Suburban; Telegraphe; Thrillbilly Mud Club; Trotman's; Urban Legendz; Vice City Firearms; Washed Ashore Souvenirs; Waves; Xero store (Ambrosia) |
 | Nippel-Tape | Badehosen und Bikinihosen | 2 | Billie's Key Lento Gift Shop; De'Luge Swimwear; Key Lento Kahuna; Larry's Lagoon; Lost Mines Souvenirs; MID (alle 3 Läden); The Wonder Whale; This / That (alle 4 Läden); Waves |
@@ -579,6 +618,7 @@ NPC-Kleidung. Die Ladennamen sind die der englischen Spielversion.
 | Rechteckige Sonnenbrillen | Rechteckige Sonnenbrillen | 53 | 247 (alle 11 Läden); A&L Surf Mart; Bargain World; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; De'Luge Swimwear; Dr Froogal; Ferruccio Tucci (alle 5 Läden); Flip Flop House; Gellhorn Outfitters; Hamlet Thrift; Iron & Oak; MID (alle 3 Läden); Nifty Threads Island Wear; Nola (alle 5 Läden); Prestige Firearms; Sarena's Bargain Store; Stock 305; Suburban; The Wonder Whale; This / That (alle 4 Läden); Thrillbilly Mud Club; Vice City Firearms; Xero store (Belville) |
 | Runde Sonnenbrillen | Runde Sonnenbrillen | 56 | 247 (alle 11 Läden); A&L Surf Mart; Bargain World; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; De'Luge Swimwear; Dr Froogal; Ferruccio Tucci (alle 5 Läden); Flip Flop House; Gellhorn Outfitters; Hamlet Thrift; Iron & Oak; Island Dreams; MID (alle 3 Läden); Nifty Threads Island Wear; Nola (alle 5 Läden); Prestige Firearms; Sarena's Bargain Store; Stock 305; Suburban; The Wonder Whale; This / That (alle 4 Läden); Thrillbilly Mud Club; Vice City Firearms; Xero store (Belville); Yard sale (Key Lento) |
 | Schlauchschals | Schlauchschals | 45 | Chuck's Tackle & Shot |
+| Schulterlampen | Bomberjacken | 2 | Eris; MID (alle 3 Läden); Nifty Threads Island Wear; Nola (alle 5 Läden); Stock 305; Suburban; This / That (alle 4 Läden) |
 | Schutz-, Sport- und Taucherbrillen | Runde Sonnenbrillen | 40 | 247 (alle 11 Läden); A&L Surf Mart; Bargain World; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; De'Luge Swimwear; Dr Froogal; Ferruccio Tucci (alle 5 Läden); Flip Flop House; Gellhorn Outfitters; Hamlet Thrift; Iron & Oak; Island Dreams; MID (alle 3 Läden); Nifty Threads Island Wear; Nola (alle 5 Läden); Prestige Firearms; Sarena's Bargain Store; Stock 305; Suburban; The Wonder Whale; This / That (alle 4 Läden); Thrillbilly Mud Club; Vice City Firearms; Xero store (Belville); Yard sale (Key Lento) |
 | Schutz-Sonnenbrillen | Schutz-Sonnenbrillen | 17 | 247 (alle 11 Läden); A&L Surf Mart; Bargain World; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; De'Luge Swimwear; Ferruccio Tucci (alle 5 Läden); Flip Flop House; Gellhorn Outfitters; Hamlet Thrift; Iron & Oak; MID (alle 3 Läden); Nola (alle 5 Läden); Prestige Firearms; Sarena's Bargain Store; Stock 305; Suburban; The Wonder Whale; This / That (alle 4 Läden); Thrillbilly Mud Club; Vice City Firearms; Xero store (Belville) |
 | Schutzbrillen | Schutzbrillen | 36 | 247 (alle 11 Läden); A&L Surf Mart; Bargain World; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; De'Luge Swimwear; Ferruccio Tucci (alle 5 Läden); Flip Flop House; Gellhorn Outfitters; Hamlet Thrift; Iron & Oak; MID (alle 3 Läden); Nola (alle 5 Läden); Prestige Firearms; Sarena's Bargain Store; Stock 305; Suburban; The Wonder Whale; This / That (alle 4 Läden); Thrillbilly Mud Club; Vice City Firearms; Xero store (Belville) |
@@ -597,17 +637,17 @@ NPC-Kleidung. Die Ladennamen sind die der englischen Spielversion.
 
 | Hängt an diesem Ständer | NPC-Teile | Läden mit diesem Ständer |
 |---|---:|---|
-| Anzugjacken<br><sub>auch Krawatten, Fliegen, Halstücher</sub> | 188 | Ferruccio Tucci (alle 5 Läden); MID (alle 3 Läden); Nifty Threads Island Wear; Nola (alle 5 Läden); Stock 305; Suburban |
+| Anzugjacken<br><sub>auch Krawatten, Fliegen, Halstücher</sub> | 186 | Ferruccio Tucci (alle 5 Läden); MID (alle 3 Läden); Nifty Threads Island Wear; Nola (alle 5 Läden); Stock 305; Suburban |
 | Arbeitsjacken | 10 | Aline's Thrift Store; Bargain World; Hamlet Thrift; MID (alle 3 Läden); Slinger (alle 6 Läden) |
 | Baseballjacken | 12 | Aline's Thrift Store; Endzone (alle 4 Läden); Hamlet Thrift; MID (alle 3 Läden); Nifty Threads Island Wear; Nola (alle 5 Läden); Stock 305; Suburban |
 | Blazer | 28 | This / That (alle 4 Läden) |
 | Blousons | 14 | Dr Froogal |
-| Bomberjacken | 143 | Eris; MID (alle 3 Läden); Nifty Threads Island Wear; Nola (alle 5 Läden); Stock 305; Suburban; This / That (alle 4 Läden) |
+| Bomberjacken<br><sub>auch Schulterlampen</sub> | 145 | Eris; MID (alle 3 Läden); Nifty Threads Island Wear; Nola (alle 5 Läden); Stock 305; Suburban; This / That (alle 4 Läden) |
 | Coach-Jacken | 22 | Endzone (alle 4 Läden) |
 | Harrington-Jacken | 11 | MID (alle 3 Läden); Nifty Threads Island Wear; Nola (alle 5 Läden); Stock 305; Suburban |
 | Hemdjacken | 20 | This / That (alle 4 Läden) |
 | Jeansjacken | 62 | Aline's Thrift Store; Bargain World; Dr Froogal; Hamlet Thrift; MID (alle 3 Läden); Nifty Threads Island Wear; Nola (alle 5 Läden); Slinger (alle 6 Läden); Stock 305; Suburban |
-| Kapuzenjacken<br><sub>auch Kostüme (Tier, Dämon, Held) und ihre Teile</sub> | 106 | Aline's Thrift Store; Alpha Sports (alle 6 Läden); Drip Drops; Stock 305; Suburban; The Wonder Whale; Urban Legendz |
+| Kapuzenjacken | 55 | Aline's Thrift Store; Alpha Sports (alle 6 Läden); Drip Drops; Stock 305; Suburban; The Wonder Whale; Urban Legendz |
 | Kapuzenpullis | 131 | Aline's Thrift Store; Alpha Sports (alle 6 Läden); Drip Drops; MID (alle 3 Läden); Stock 305; Suburban; The Wonder Whale; Urban Legendz |
 | Leder-Racerjacken | 9 | Dr Froogal |
 | Trainingsjacken | 37 | Aline's Thrift Store; Eris; Hamlet Thrift |
@@ -625,7 +665,7 @@ NPC-Kleidung. Die Ladennamen sind die der englischen Spielversion.
 | Henley-Shirts | 27 | This / That (alle 4 Läden) |
 | Kubahemden | 282 | Aline's Thrift Store; Bargain World; Ferruccio Tucci (alle 5 Läden); MID (alle 3 Läden); Nifty Threads Island Wear; Nola (alle 5 Läden) |
 | Langarmshirts | 153 | 247 (Bayside, Downtown, Millport, Washington Beach); Ajax Gym; Aline's Thrift Store; Alpha Convenience Store (Gellhorn); Alpha Sports (alle 6 Läden); Bargain World; Beach Please; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; Coastal Auto Care; Coastal Souvenirs; Coquina Box; De'Luge Swimwear; Delgado & Sons; Dirt Merchants; Dock Ring Souvenirs; Dollar Domain; Dr Froogal; Drip Drops; Endzone (alle 4 Läden); Eris; Ferruccio Tucci (alle 5 Läden); Frontier Adventure Golf; Gellhorn Outfitters; Gifts A GoGo; Hamlet Thrift; Hollow Earth Stall; Iron & Oak; Island Dreams; Island Gifts; Key Lento Kahuna; Knick Knack Paddle Shack; Larry's Lagoon; Leroy's; Little Cuba Souvenir Store; Lost Mines Souvenirs; MID (alle 3 Läden); Nifty Threads Island Wear; Nola (alle 5 Läden); Phil's Ammu-Nation; Poppers Convenience; Prestige Firearms; Quickscope; Sarena's Bargain Store; Sea Swell Gifts; Slinger (alle 6 Läden); Souvenir Shop; Starboard Souvenirs; Stock 305; Suburban; Sunshine Sally's; Telegraphe; The Rusty Anchor; The Wonder Whale; This / That (alle 4 Läden); Thrillbilly Mud Club; Trotman's; Urban Legendz; Venus Fitness; Vice City Firearms; Vice Style; Vice Vinyl; Washed Ashore Souvenirs; Waves; Xero store (Ambrosia); Xero store (Belville); XYZ Market; Yard sale (Key Lento); Zenith |
-| Poloshirts | 300 | Ferruccio Tucci (alle 5 Läden); MID (alle 3 Läden); Nifty Threads Island Wear; This / That (alle 4 Läden) |
+| Poloshirts | 298 | Ferruccio Tucci (alle 5 Läden); MID (alle 3 Läden); Nifty Threads Island Wear; This / That (alle 4 Läden) |
 | Sport-Basisoberteile | 14 | Eris |
 | Sporttrikots | 66 | Aline's Thrift Store; Endzone (alle 4 Läden); Eris; MID (alle 3 Läden); Nifty Threads Island Wear |
 | Sweatshirts | 44 | Aline's Thrift Store; Alpha Sports (alle 6 Läden); Bargain World; Billie's Key Lento Gift Shop; Drip Drops; Eris; Key Lento Kahuna; Larry's Lagoon; Lost Mines Souvenirs; MID (alle 3 Läden); Nifty Threads Island Wear; Slinger (alle 6 Läden); Stock 305; Suburban; The Wonder Whale; This / That (alle 4 Läden); Urban Legendz; Vice Vinyl; Waves |
@@ -639,14 +679,14 @@ NPC-Kleidung. Die Ladennamen sind die der englischen Spielversion.
 
 | Hängt an diesem Ständer | NPC-Teile | Läden mit diesem Ständer |
 |---|---:|---|
-| Anzughosen | 206 | De'Luge Swimwear; Ferruccio Tucci (alle 5 Läden); Iron & Oak; MID (alle 3 Läden); Nola (alle 5 Läden); Phil's Ammu-Nation; Suburban; This / That (alle 4 Läden) |
+| Anzughosen | 204 | De'Luge Swimwear; Ferruccio Tucci (alle 5 Läden); Iron & Oak; MID (alle 3 Läden); Nola (alle 5 Läden); Phil's Ammu-Nation; Suburban; This / That (alle 4 Läden) |
 | Arbeitshosen<br><sub>auch Holster, Abzeichen, Namensschilder, Aufnäher, Werkzeuggürtel, SWAT- und Schutzausrüstung, Verbände</sub> | 307 | De'Luge Swimwear; Hamlet Thrift; Iron & Oak; MID (alle 3 Läden); Nola (alle 5 Läden); Phil's Ammu-Nation; Suburban |
 | Arbeitsshorts | 38 | Aline's Thrift Store; Alpha Sports (alle 6 Läden); Bargain World; Chuck's Tackle & Shot; De'Luge Swimwear; Endzone (alle 4 Läden); Gellhorn Outfitters; Nola (alle 5 Läden); Phil's Ammu-Nation; Quickscope; Stock 305; Suburban; The Wonder Whale; This / That (alle 4 Läden); Thrillbilly Mud Club; Vice City Firearms |
-| Badeshorts<br><sub>auch Badeanzüge; Handtücher und Duschhauben</sub> | 417 | Billie's Key Lento Gift Shop; De'Luge Swimwear; Key Lento Kahuna; Larry's Lagoon; Lost Mines Souvenirs; MID (alle 3 Läden); The Wonder Whale; This / That (alle 4 Läden); Thrillbilly Mud Club; Waves |
+| Badeshorts<br><sub>auch Badeanzüge; Handtücher</sub> | 417 | Billie's Key Lento Gift Shop; De'Luge Swimwear; Key Lento Kahuna; Larry's Lagoon; Lost Mines Souvenirs; MID (alle 3 Läden); The Wonder Whale; This / That (alle 4 Läden); Thrillbilly Mud Club; Waves |
 | Boardshorts | 56 | Aline's Thrift Store; Alpha Sports (alle 6 Läden); Bargain World; Chuck's Tackle & Shot; De'Luge Swimwear; Endzone (alle 4 Läden); Gellhorn Outfitters; Nola (alle 5 Läden); Phil's Ammu-Nation; Quickscope; Stock 305; Suburban; The Wonder Whale; This / That (alle 4 Läden); Thrillbilly Mud Club; Vice City Firearms |
 | Cargohosen | 278 | De'Luge Swimwear; Dr Froogal; Iron & Oak; MID (alle 3 Läden); Nifty Threads Island Wear; Nola (alle 5 Läden); Phil's Ammu-Nation; Suburban |
-| Cargoshorts | 156 | Aline's Thrift Store; Alpha Sports (alle 6 Läden); Bargain World; Chuck's Tackle & Shot; De'Luge Swimwear; Endzone (alle 4 Läden); Gellhorn Outfitters; Hamlet Thrift; MID (alle 3 Läden); Nifty Threads Island Wear; Nola (alle 5 Läden); Phil's Ammu-Nation; Quickscope; Slinger (alle 6 Läden); Stock 305; Suburban; The Wonder Whale; This / That (alle 4 Läden); Thrillbilly Mud Club; Vice City Firearms |
-| Chinos | 137 | De'Luge Swimwear; Iron & Oak; MID (alle 3 Läden); Nola (alle 5 Läden); Phil's Ammu-Nation; Suburban; This / That (alle 4 Läden) |
+| Cargoshorts | 154 | Aline's Thrift Store; Alpha Sports (alle 6 Läden); Bargain World; Chuck's Tackle & Shot; De'Luge Swimwear; Endzone (alle 4 Läden); Gellhorn Outfitters; Hamlet Thrift; MID (alle 3 Läden); Nifty Threads Island Wear; Nola (alle 5 Läden); Phil's Ammu-Nation; Quickscope; Slinger (alle 6 Läden); Stock 305; Suburban; The Wonder Whale; This / That (alle 4 Läden); Thrillbilly Mud Club; Vice City Firearms |
+| Chinos | 135 | De'Luge Swimwear; Iron & Oak; MID (alle 3 Läden); Nola (alle 5 Läden); Phil's Ammu-Nation; Suburban; This / That (alle 4 Läden) |
 | Chinoshorts | 85 | Aline's Thrift Store; Alpha Sports (alle 6 Läden); Bargain World; Chuck's Tackle & Shot; De'Luge Swimwear; Endzone (alle 4 Läden); Gellhorn Outfitters; Nola (alle 5 Läden); Phil's Ammu-Nation; Quickscope; Stock 305; Suburban; The Wonder Whale; This / That (alle 4 Läden); Thrillbilly Mud Club; Vice City Firearms |
 | Jeans | 518 | Aline's Thrift Store; Bargain World; Dr Froogal; Hamlet Thrift; MID (alle 3 Läden); Nifty Threads Island Wear; Slinger (alle 6 Läden); Stock 305; Suburban; This / That (alle 4 Läden) |
 | Jeansshorts | 99 | Dr Froogal; Hamlet Thrift; MID (alle 3 Läden); Nifty Threads Island Wear; Slinger (alle 6 Läden); Suburban |
@@ -694,6 +734,7 @@ NPC-Kleidung. Die Ladennamen sind die der englischen Spielversion.
 | Cat-Eye-Sonnenbrillen | Cat-Eye-Sonnenbrillen | 318 | 247 (alle 11 Läden); A&L Surf Mart; Bargain World; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; De'Luge Swimwear; Ferruccio Tucci (alle 5 Läden); Flip Flop House; Gellhorn Outfitters; Hamlet Thrift; Iron & Oak; MID (alle 3 Läden); Nola (alle 5 Läden); Prestige Firearms; Sarena's Bargain Store; Stock 305; Suburban; The Wonder Whale; This / That (alle 4 Läden); Thrillbilly Mud Club; Vice City Firearms; Xero store (Belville) |
 | Cowboyhüte | Cowboyhüte | 10 | Yard sale (Port Gellhorn) |
 | Creolen | Creolen | 4 | Aline's Thrift Store; Bargain World; Coquina Box; De'Luge Swimwear; Dock Ring Souvenirs; Dollar Domain; Ferruccio Tucci (alle 5 Läden); Hamlet Thrift; Island Gifts; Knick Knack Paddle Shack; MID (alle 3 Läden); Nola (alle 5 Läden); Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Stock 305; Sunshine Sally's; This / That (alle 4 Läden); Vice Style |
+| Duschhauben | Fischerhüte | 5 | A&L Surf Mart; Bargain World; Beach Please; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; Coastal Souvenirs; De'Luge Swimwear; Dr Froogal; Drip Drops; Eris; Gellhorn Outfitters; Gifts A GoGo; Iron & Oak; Key Lento Kahuna; Larry's Lagoon; Leroy's; Little Cuba Souvenir Store; Lost Mines Souvenirs; Poppers Convenience; Prestige Firearms; Quickscope; Sarena's Bargain Store; Stock 305; Suburban; Telegraphe; The Wonder Whale; Thrillbilly Mud Club; Trotman's; Urban Legendz; Vice City Firearms; Washed Ashore Souvenirs; Waves; Xero store (Ambrosia) |
 | Eckige Brillen | Rechteckige Brillen | 66 | 247 (alle 11 Läden); A&L Surf Mart; Bargain World; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; De'Luge Swimwear; Ferruccio Tucci (alle 5 Läden); Flip Flop House; Gellhorn Outfitters; Hamlet Thrift; Iron & Oak; MID (alle 3 Läden); Nola (alle 5 Läden); Prestige Firearms; Sarena's Bargain Store; Stock 305; Suburban; The Wonder Whale; This / That (alle 4 Läden); Thrillbilly Mud Club; Vice City Firearms; Xero store (Belville) |
 | Eckige Sonnenbrillen | Eckige Sonnenbrillen | 215 | 247 (alle 11 Läden); A&L Surf Mart; Bargain World; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; De'Luge Swimwear; Dr Froogal; Ferruccio Tucci (alle 5 Läden); Flip Flop House; Gellhorn Outfitters; Hamlet Thrift; Iron & Oak; Island Dreams; MID (alle 3 Läden); Nifty Threads Island Wear; Nola (alle 5 Läden); Prestige Firearms; Sarena's Bargain Store; Stock 305; Suburban; The Wonder Whale; This / That (alle 4 Läden); Thrillbilly Mud Club; Vice City Firearms; Xero store (Belville) |
 | Einweg-Armbänder | Einweg-Armbänder | 53 | Aline's Thrift Store; Bargain World; Coquina Box; De'Luge Swimwear; Dock Ring Souvenirs; Dollar Domain; Ferruccio Tucci (alle 5 Läden); Hamlet Thrift; Island Gifts; Knick Knack Paddle Shack; MID (alle 3 Läden); Nola (alle 5 Läden); Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Stock 305; Sunshine Sally's; This / That (alle 4 Läden); Vice Style |
@@ -706,13 +747,12 @@ NPC-Kleidung. Die Ladennamen sind die der englischen Spielversion.
 | Haarbänder und Perücken | Fischerhüte | 19 | A&L Surf Mart; Bargain World; Beach Please; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; Coastal Souvenirs; De'Luge Swimwear; Dr Froogal; Drip Drops; Eris; Gellhorn Outfitters; Gifts A GoGo; Iron & Oak; Key Lento Kahuna; Larry's Lagoon; Leroy's; Little Cuba Souvenir Store; Lost Mines Souvenirs; Poppers Convenience; Prestige Firearms; Quickscope; Sarena's Bargain Store; Stock 305; Suburban; Telegraphe; The Wonder Whale; Thrillbilly Mud Club; Trotman's; Urban Legendz; Vice City Firearms; Washed Ashore Souvenirs; Waves; Xero store (Ambrosia) |
 | Halsketten | Halsketten | 68 | Aline's Thrift Store; Bargain World; Coquina Box; De'Luge Swimwear; Dock Ring Souvenirs; Dollar Domain; Ferruccio Tucci (alle 5 Läden); Hamlet Thrift; Island Gifts; Knick Knack Paddle Shack; MID (alle 3 Läden); Nola (alle 5 Läden); Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Stock 305; Sunshine Sally's; This / That (alle 4 Läden); Vice Style |
 | Handschuhe | Perlenarmbänder | 121 | Aline's Thrift Store; Bargain World; Coquina Box; De'Luge Swimwear; Dock Ring Souvenirs; Dollar Domain; Ferruccio Tucci (alle 5 Läden); Hamlet Thrift; Island Gifts; Knick Knack Paddle Shack; MID (alle 3 Läden); Nola (alle 5 Läden); Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Stock 305; Sunshine Sally's; The Wonder Whale; This / That (alle 4 Läden); Vice Style |
-| Handtücher und Duschhauben | Sport-Badeanzüge | 8 | Alpha Sports (alle 6 Läden); Billie's Key Lento Gift Shop; De'Luge Swimwear; Eris; Ferruccio Tucci (alle 5 Läden); Island Dreams; Key Lento Kahuna; Larry's Lagoon; Lost Mines Souvenirs; Nola (alle 5 Läden); Suburban; The Rusty Anchor; The Wonder Whale; This / That (alle 4 Läden); Venus Fitness; Waves |
-| Helme, Stirnlampen, Helmkameras, Sportlichter | Army-Caps | 110 | A&L Surf Mart; Aline's Thrift Store; Alpha Sports (alle 6 Läden); Bargain World; Beach Please; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; Coastal Souvenirs; De'Luge Swimwear; Dr Froogal; Drip Drops; Endzone (alle 4 Läden); Flip Flop House; Gellhorn Outfitters; Gifts A GoGo; Hamlet Thrift; Iron & Oak; Island Dreams; Key Lento Kahuna; Larry's Lagoon; Leroy's; Little Cuba Souvenir Store; Lost Mines Souvenirs; MID (alle 3 Läden); Nifty Threads Island Wear; Phil's Ammu-Nation; Podium Sports (alle 6 Läden); Poppers Convenience; Prestige Firearms; Quickscope; Sarena's Bargain Store; Slinger (alle 6 Läden); Stock 305; Suburban; Telegraphe; The Wonder Whale; This / That (alle 4 Läden); Thrillbilly Mud Club; Trotman's; Urban Legendz; Vice City Firearms; Vice Vinyl; Washed Ashore Souvenirs; Waves; Xero store (Ambrosia) |
+| Handtücher | Sport-Badeanzüge | 3 | Alpha Sports (alle 6 Läden); Billie's Key Lento Gift Shop; De'Luge Swimwear; Eris; Ferruccio Tucci (alle 5 Läden); Island Dreams; Key Lento Kahuna; Larry's Lagoon; Lost Mines Souvenirs; Nola (alle 5 Läden); Suburban; The Rusty Anchor; The Wonder Whale; This / That (alle 4 Läden); Venus Fitness; Waves |
+| Helme, Stirnlampen, Helmkameras | Army-Caps | 108 | A&L Surf Mart; Aline's Thrift Store; Alpha Sports (alle 6 Läden); Bargain World; Beach Please; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; Coastal Souvenirs; De'Luge Swimwear; Dr Froogal; Drip Drops; Endzone (alle 4 Läden); Flip Flop House; Gellhorn Outfitters; Gifts A GoGo; Hamlet Thrift; Iron & Oak; Island Dreams; Key Lento Kahuna; Larry's Lagoon; Leroy's; Little Cuba Souvenir Store; Lost Mines Souvenirs; MID (alle 3 Läden); Nifty Threads Island Wear; Phil's Ammu-Nation; Podium Sports (alle 6 Läden); Poppers Convenience; Prestige Firearms; Quickscope; Sarena's Bargain Store; Slinger (alle 6 Läden); Stock 305; Suburban; Telegraphe; The Wonder Whale; This / That (alle 4 Läden); Thrillbilly Mud Club; Trotman's; Urban Legendz; Vice City Firearms; Vice Vinyl; Washed Ashore Souvenirs; Waves; Xero store (Ambrosia) |
 | Holster, Abzeichen, Namensschilder, Aufnäher, Werkzeuggürtel, SWAT- und Schutzausrüstung, Verbände | Bomberjacken | 95 | Aline's Thrift Store; Endzone (alle 4 Läden); Eris; Ferruccio Tucci (alle 5 Läden); Nifty Threads Island Wear; Nola (alle 5 Läden); Stock 305; Suburban |
 | Kettenarmbänder | Kettenarmbänder | 97 | Aline's Thrift Store; Bargain World; Coquina Box; De'Luge Swimwear; Dock Ring Souvenirs; Dollar Domain; Dr Froogal; Ferruccio Tucci (alle 5 Läden); Hamlet Thrift; Island Gifts; Knick Knack Paddle Shack; MID (alle 3 Läden); Nola (alle 5 Läden); Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Stock 305; Sunshine Sally's; This / That (alle 4 Läden); Vice Style |
 | Kopfhörer | Fischerhüte | 29 | A&L Surf Mart; Bargain World; Beach Please; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; Coastal Souvenirs; De'Luge Swimwear; Dr Froogal; Drip Drops; Eris; Gellhorn Outfitters; Gifts A GoGo; Iron & Oak; Key Lento Kahuna; Larry's Lagoon; Leroy's; Little Cuba Souvenir Store; Lost Mines Souvenirs; Poppers Convenience; Prestige Firearms; Quickscope; Sarena's Bargain Store; Stock 305; Suburban; Telegraphe; The Wonder Whale; Thrillbilly Mud Club; Trotman's; Urban Legendz; Vice City Firearms; Washed Ashore Souvenirs; Waves; Xero store (Ambrosia) |
 | Kopftücher | Kopftücher | 55 | Aline's Thrift Store; Chuck's Tackle & Shot; De'Luge Swimwear; Gellhorn Outfitters |
-| Kostüme (Tier, Dämon, Held) und ihre Teile | Bodys und Ganzkörperanzüge | 13 | Alpha Sports (alle 6 Läden); Eris; Ferruccio Tucci (alle 5 Läden); Nola (alle 5 Läden); Suburban |
 | Krawatten, Fliegen, Halstücher | Blazer | 31 | Ferruccio Tucci (alle 5 Läden); Nifty Threads Island Wear; Nola (alle 5 Läden); Stock 305; Suburban; This / That (alle 4 Läden) |
 | Körperketten | Perlen-Halsketten | 4 | Aline's Thrift Store; Bargain World; Coquina Box; De'Luge Swimwear; Dock Ring Souvenirs; Dollar Domain; Ferruccio Tucci (alle 5 Läden); Hamlet Thrift; Island Gifts; Knick Knack Paddle Shack; MID (alle 3 Läden); Nola (alle 5 Läden); Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Stock 305; Sunshine Sally's; This / That (alle 4 Läden); Vice Style |
 | Mützen | Mützen | 43 | A&L Surf Mart; Bargain World; Beach Please; Billie's Key Lento Gift Shop; Coastal Souvenirs; Dr Froogal; Drip Drops; Gifts A GoGo; Iron & Oak; Key Lento Kahuna; Larry's Lagoon; Leroy's; Little Cuba Souvenir Store; Lost Mines Souvenirs; Poppers Convenience; Prestige Firearms; Quickscope; Sarena's Bargain Store; Stock 305; Suburban; Telegraphe; Thrillbilly Mud Club; Trotman's; Urban Legendz; Vice City Firearms; Washed Ashore Souvenirs; Waves; Xero store (Ambrosia) |
@@ -725,6 +765,7 @@ NPC-Kleidung. Die Ladennamen sind die der englischen Spielversion.
 | Ringe | Ringe | 167 | Aline's Thrift Store; Bargain World; Coquina Box; De'Luge Swimwear; Dock Ring Souvenirs; Dollar Domain; Ferruccio Tucci (alle 5 Läden); Hamlet Thrift; Island Gifts; Knick Knack Paddle Shack; MID (alle 3 Läden); Nola (alle 5 Läden); Sea Swell Gifts; Souvenir Shop; Starboard Souvenirs; Stock 305; Sunshine Sally's; This / That (alle 4 Läden); Vice Style |
 | Runde Sonnenbrillen | Runde Sonnenbrillen | 70 | 247 (alle 11 Läden); A&L Surf Mart; Bargain World; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; De'Luge Swimwear; Dr Froogal; Ferruccio Tucci (alle 5 Läden); Flip Flop House; Gellhorn Outfitters; Hamlet Thrift; Iron & Oak; Island Dreams; MID (alle 3 Läden); Nifty Threads Island Wear; Nola (alle 5 Läden); Prestige Firearms; Sarena's Bargain Store; Stock 305; Suburban; The Wonder Whale; This / That (alle 4 Läden); Thrillbilly Mud Club; Vice City Firearms; Xero store (Belville); Yard sale (Key Lento) |
 | Schlauchschals | Schlauchschals | 33 | Chuck's Tackle & Shot |
+| Schulterlampen | Bomberjacken | 2 | Aline's Thrift Store; Endzone (alle 4 Läden); Eris; Ferruccio Tucci (alle 5 Läden); Nifty Threads Island Wear; Nola (alle 5 Läden); Stock 305; Suburban |
 | Schutz-, Sport- und Taucherbrillen | Runde Sonnenbrillen | 19 | 247 (alle 11 Läden); A&L Surf Mart; Bargain World; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; De'Luge Swimwear; Dr Froogal; Ferruccio Tucci (alle 5 Läden); Flip Flop House; Gellhorn Outfitters; Hamlet Thrift; Iron & Oak; Island Dreams; MID (alle 3 Läden); Nifty Threads Island Wear; Nola (alle 5 Läden); Prestige Firearms; Sarena's Bargain Store; Stock 305; Suburban; The Wonder Whale; This / That (alle 4 Läden); Thrillbilly Mud Club; Vice City Firearms; Xero store (Belville); Yard sale (Key Lento) |
 | Schutzbrillen | Schutzbrillen | 17 | 247 (alle 11 Läden); A&L Surf Mart; Bargain World; Billie's Key Lento Gift Shop; Chuck's Tackle & Shot; De'Luge Swimwear; Ferruccio Tucci (alle 5 Läden); Flip Flop House; Gellhorn Outfitters; Hamlet Thrift; Iron & Oak; MID (alle 3 Läden); Nola (alle 5 Läden); Prestige Firearms; Sarena's Bargain Store; Stock 305; Suburban; The Wonder Whale; This / That (alle 4 Läden); Thrillbilly Mud Club; Vice City Firearms; Xero store (Belville) |
 | Socken | Sport-Leggings und Basis-Shorts | 16 | Alpha Sports (alle 6 Läden); Eris; Ferruccio Tucci (alle 5 Läden) |
@@ -746,7 +787,7 @@ NPC-Kleidung. Die Ladennamen sind die der englischen Spielversion.
 | Baseballjacken | 2 | Aline's Thrift Store; Endzone (alle 4 Läden) |
 | Bikerjacken | 20 | Bargain World; Dr Froogal; Ferruccio Tucci (alle 5 Läden); Nifty Threads Island Wear; Nola (alle 5 Läden); Stock 305; Suburban |
 | Blazer<br><sub>auch Anzugjacken; Krawatten, Fliegen, Halstücher</sub> | 122 | Ferruccio Tucci (alle 5 Läden); Nifty Threads Island Wear; Nola (alle 5 Läden); Stock 305; Suburban; This / That (alle 4 Läden) |
-| Bomberjacken<br><sub>auch Holster, Abzeichen, Namensschilder, Aufnäher, Werkzeuggürtel, SWAT- und Schutzausrüstung, Verbände</sub> | 220 | Aline's Thrift Store; Endzone (alle 4 Läden); Eris; Ferruccio Tucci (alle 5 Läden); Nifty Threads Island Wear; Nola (alle 5 Läden); Stock 305; Suburban |
+| Bomberjacken<br><sub>auch Holster, Abzeichen, Namensschilder, Aufnäher, Werkzeuggürtel, SWAT- und Schutzausrüstung, Verbände; Schulterlampen</sub> | 222 | Aline's Thrift Store; Endzone (alle 4 Läden); Eris; Ferruccio Tucci (alle 5 Läden); Nifty Threads Island Wear; Nola (alle 5 Läden); Stock 305; Suburban |
 | Jeansjacken | 44 | Aline's Thrift Store; Bargain World; Dr Froogal; Ferruccio Tucci (alle 5 Läden); Hamlet Thrift; MID (alle 3 Läden); Nifty Threads Island Wear; Nola (alle 5 Läden); Slinger (alle 6 Läden); Stock 305; Suburban; This / That (alle 4 Läden) |
 | Kapuzenjacken | 95 | Alpha Sports (alle 6 Läden); Drip Drops; Eris; MID (alle 3 Läden); Nifty Threads Island Wear; Suburban; The Wonder Whale; Urban Legendz; Vice Vinyl |
 | Kapuzenpullis | 63 | Aline's Thrift Store; Alpha Sports (alle 6 Läden); Drip Drops; Eris; Nifty Threads Island Wear; Suburban; The Wonder Whale; Urban Legendz; Vice Vinyl |
@@ -801,7 +842,7 @@ NPC-Kleidung. Die Ladennamen sind die der englischen Spielversion.
 
 | Hängt an diesem Ständer | NPC-Teile | Läden mit diesem Ständer |
 |---|---:|---|
-| Bodys und Ganzkörperanzüge<br><sub>auch Kostüme (Tier, Dämon, Held) und ihre Teile</sub> | 71 | Alpha Sports (alle 6 Läden); Eris; Ferruccio Tucci (alle 5 Läden); Nola (alle 5 Läden); Suburban |
+| Bodys und Ganzkörperanzüge | 58 | Alpha Sports (alle 6 Läden); Eris; Ferruccio Tucci (alle 5 Läden); Nola (alle 5 Läden); Suburban |
 | Cocktail- und Maxikleider | 175 | De'Luge Swimwear; Ferruccio Tucci (alle 5 Läden); MID (alle 3 Läden); Nola (alle 5 Läden); Stock 305; Suburban; This / That (alle 4 Läden) |
 | Jumpsuits | 42 | Alpha Sports (alle 6 Läden); Ferruccio Tucci (alle 5 Läden); Nola (alle 5 Läden); Suburban |
 | Minikleider | 145 | Aline's Thrift Store; Bargain World; De'Luge Swimwear; Ferruccio Tucci (alle 5 Läden); MID (alle 3 Läden); Nola (alle 5 Läden); Stock 305; Suburban; This / That (alle 4 Läden) |
@@ -820,7 +861,7 @@ NPC-Kleidung. Die Ladennamen sind die der englischen Spielversion.
 | Bustier-BHs | 4 | Ajax Gym; Alpha Sports (alle 6 Läden); Bargain World; De'Luge Swimwear; Hamlet Thrift; MID (alle 3 Läden); Nifty Threads Island Wear; Nola (alle 5 Läden); Slinger (alle 6 Läden); Suburban |
 | Dessous-Bodys | 13 | Alpha Sports (alle 6 Läden); Ferruccio Tucci (alle 5 Läden); Nola (alle 5 Läden); Suburban |
 | Neckholder-Badeanzüge | 95 | Billie's Key Lento Gift Shop; De'Luge Swimwear; Key Lento Kahuna; Larry's Lagoon; Lost Mines Souvenirs; The Wonder Whale; This / That (alle 4 Läden); Waves |
-| Sport-Badeanzüge<br><sub>auch Badeanzüge; Handtücher und Duschhauben</sub> | 130 | Alpha Sports (alle 6 Läden); Billie's Key Lento Gift Shop; De'Luge Swimwear; Eris; Ferruccio Tucci (alle 5 Läden); Island Dreams; Key Lento Kahuna; Larry's Lagoon; Lost Mines Souvenirs; Nola (alle 5 Läden); Suburban; The Rusty Anchor; The Wonder Whale; This / That (alle 4 Läden); Venus Fitness; Waves |
+| Sport-Badeanzüge<br><sub>auch Badeanzüge; Handtücher</sub> | 125 | Alpha Sports (alle 6 Läden); Billie's Key Lento Gift Shop; De'Luge Swimwear; Eris; Ferruccio Tucci (alle 5 Läden); Island Dreams; Key Lento Kahuna; Larry's Lagoon; Lost Mines Souvenirs; Nola (alle 5 Läden); Suburban; The Rusty Anchor; The Wonder Whale; This / That (alle 4 Läden); Venus Fitness; Waves |
 | Sport-BHs | 116 | Alpha Sports (alle 6 Läden); Eris |
 | Strings | 192 | De'Luge Swimwear; MID (alle 3 Läden); This / That (alle 4 Läden) |
 | Tangas | 76 | De'Luge Swimwear; MID (alle 3 Läden); This / That (alle 4 Läden) |
@@ -933,12 +974,12 @@ für einen Screenshot aus.
 | Seite | Was dort steht |
 |---|---|
 | **Start** | Die vier Voreinstellungen: Immersive, Complete, Lite, Custom. Rechts: der Zufalls-Look und seine Kombinationen, deine Spielstatistik (Spielzeit gesamt und als Jason und als Lucia, gekaufte Styles, Zufalls-Looks, die Art Shop, in der du am meisten kaufst) |
-| **Play as** | Als andere Figur der Story spielen: links die Liste mit Suche, rechts was sich ändert und was bleibt (siehe [Play as](#play-as)) |
+| **Play as** | Als andere Figur der Story oder als fast jeder andere im Spiel spielen: links die Liste mit Suche, rechts was sich ändert und was bleibt (siehe [Play as](#play-as)) |
 | **Shops** | Was die Shops verkaufen. **Everything in every shop** ist ein Schalter für alles, darunter einer für jede Art Shop. LB / RB (oder Tab) öffnet eine einzelne Art (Friseur, Tattoostudio, Nagelstudio, Kleidung): links ihre Kategorien, rechts die Tabs der Kategorie als Kacheln, rosa = jeder Shop verkauft alles davon, grau = jeder Shop hat sein eigenes Sortiment. Auch hier: gesperrte Styles, NPC-Styles, Styles der anderen Figur, Preise, Raster und Nummern der Kacheln, NPC-Kleidung und das Aussehen der Ständer |
 | **Settings** | Der Hauptschalter des Mods, wie viele Meldungen er zeigt und wo, Updates (melden, laden, aus), Sprache, Tastensymbole, Töne und Dunkelheit dieses Menüs, **Reset everything on every page** |
-| **Controls** | Die Kombinationen, die dieses Menü und den Zufalls-Look öffnen oder einen falschen Style im Shop melden: Zeile auswählen und die neuen Tasten drücken. Schalter für die Tasten in den Shops und, hinter einer Zeile, für die im Panel des Zufalls-Looks |
+| **Controls** | Die Kombinationen, die dieses Menü und den Zufalls-Look öffnen oder einen falschen Style im Shop melden: Zeile auswählen und die neuen Tasten drücken. Schalter für die Tasten in den Shops und, hinter einer Zeile, für die im Panel des Zufalls-Looks. **Next color or variant** und **Previous color or variant** nehmen je eine eigene Taste, einen Buchstaben oder F1 bis F12; **Previous on the controller** nimmt R3 oder L3 |
 | **Fit NPC styles** | Links: der Schalter Fit NPC styles und "When to fit" (On demand oder All in advance). Rechts: der Fortschritt, alle neu anpassen (bei All in advance) und die angepassten Dateien löschen |
-| **Styles** | Links: alle Styles des Mods oder eine Art abnehmen, ohne Shop. Rechts: NPC-Styles in die richtigen Tabs sortieren, gleich aussehende Styles finden, die Sortierung exportieren (siehe [Styles sortieren helfen](#sortieren-helfen)), den Zufalls-Look starten |
+| **Styles** | Links: alle Styles des Mods oder eine Art abnehmen, ohne Shop, und NPC-Kleidung ausziehen, alles oder eine Art. Rechts: NPC-Styles in die richtigen Tabs sortieren, gleich aussehende Styles finden, die Sortierung exportieren (siehe [Styles sortieren helfen](#sortieren-helfen)), den Zufalls-Look starten |
 | **Help** | **Report a problem on GitHub** (Logs als Zip, öffnet das Fehlerformular), **Repair invisible character**, die Anleitung, die Website; Version, Probleme dieser Sitzung, die Installationsprüfung, was gerade läuft; die neuesten Log-Zeilen, die Log-Dateien, Logs leeren; Mod-Info, Panel mit getragenen Styles, **Open the mod folder** |
 
 Ein Knopf mit abgeschnittenen Ecken führt sofort eine Aktion aus. Eine Zeile mit Pfeil › öffnet eine weitere Seite
@@ -988,12 +1029,14 @@ an, `0` bedeutet aus. Änderungen an der Datei gelten ab dem nächsten Spielstar
 | `missing_tabs` | 1 | Mit `cross_character`: ein Shop bekommt auch die Tabs, die nur der Shop der anderen Figur hat |
 | `partner_tab` | 1 | Mit `missing_tabs`: die Styles der anderen Figur stehen in einem eigenen Tab (**Jason** / **Lucia**) statt zwischen deinen eigenen Styles |
 | `npc_styles` | 1 | NPC-Styles als zusätzliche Shop-Artikel |
-| `npc_clothing` | 1 | Die Kleidungsgeschäfte verkaufen Kleidung, die nur NPCs tragen, an den Ständern derselben Art und nur für die Figur, deren Körper sie passt. Hat ein Ständer ein eigenes Sortiment (`all_styles_everywhere` `0` oder `own_range_tabs`), verkauft ein Laden nur Teile, die zu seinem Stil passen; Uniformen und Arbeitskleidung gibt es dann in den Secondhandläden. Deaktiviert, solange Leonida Outfitters (Wardrobe Studio) geladen ist |
+| `npc_clothing` | 1 | Die Kleidungsgeschäfte verkaufen Kleidung, die nur NPCs tragen, an den Ständern derselben Art und nur für die Figur, deren Körper sie passt. Hat ein Ständer ein eigenes Sortiment (`all_styles_everywhere` `0` oder `own_range_tabs`), verkauft ein Laden nur Teile, die zu seinem Stil und seiner Marke passen. Deaktiviert, solange Leonida Outfitters (Wardrobe Studio) geladen ist |
+| `other_lead_clothing` | 1 | Die Kleidungsgeschäfte verkaufen Lucias flache Schuhe und Baseball-Trikots auch an Jason und Jasons an Lucia, an den Körper angepasst. Mit `0` bieten die Läden sie nicht mehr an, gekaufte Teile bleiben. Deaktiviert, solange Leonida Outfitters (Wardrobe Studio) geladen ist |
 | `clothing_sort_by_cut` | 1 | Sortiert die NPC-Kleidung an einem Ständer so, dass alle Farben und Muster eines Teils nebeneinander stehen |
-| `clothing_colours_in_tile` | 1 | Alle Farben und Muster eines Teils der NPC-Kleidung teilen sich eine Kachel. V (Controller: View) oder Bild auf / Bild ab wechselt zwischen ihnen |
+| `clothing_colours_in_tile` | 1 | Alle Farben und Muster eines Teils der NPC-Kleidung teilen sich eine Kachel. V (Controller: View) oder Bild ab zeigt die nächste, Umschalt + V (Controller: R3 + View) oder Bild auf die vorige; gedrückt gehalten läuft es schnell durch |
 | `clothing_look_tabs` | 0 | Die Ständer mit der meisten NPC-Kleidung bekommen Tabs: All (die Teile des Ladens, dann alle NPC-Teile), Casual, Sport, Swim, Going Out, Work, Street und Story. Der Tab richtet sich nach den NPCs, die das Teil tragen. Braucht einen Neustart des Spiels |
 | `npc_tab` | 1 | NPC-Frisuren (Friseur: Short, Medium, Long, Dreads) und NPC-Nägel (Nagelstudio) bekommen eigene Tabs; `0` packt sie unter *Special* bzw. in die Tabs des Nagelstudios |
 | `hair_own_body` | 0 (1 mit Immersive) | `1`: die Friseure führen nur die NPC-Frisuren, die für den gespielten Körper gemacht sind: Männerfrisuren bei Jason, Frauenfrisuren bei Lucia. Gilt ab dem nächsten Friseurbesuch (Shops > Only hair for this body) |
+| `barber_matching_hair` | 0 (1 mit Immersive) | `1`: jeder Friseur verkauft die NPC-Frisuren und NPC-Bärte, die zu den Schnitten passen, die das Spiel dort verkauft: Flechtfrisuren in den Flechtsalons, Vokuhilas dort, wo es Vokuhilas gibt. Jede Frisur gibt es bei mindestens drei Friseuren. `0`: jeder Friseur verkauft einen festen, zufälligen Teil. Wirkt nur, solange die Friseure ein eigenes Sortiment haben; ist **Everything in every shop** an, ist die Einstellung ausgegraut (Shops > Barbers sell matching hair) |
 | `hair_variant_tiles` | 1 | NPC-Frisuren mit demselben 3D-Modell sind eine Kachel; V (Controller: View) wechselt zwischen ihren Varianten (in der Ansicht Eine Reihe Steuerkreuz hoch / runter). `0`: jede Frisur eine eigene Kachel. Braucht einen Neustart |
 | `hair_variant_native` | 1 | Mit `hair_variant_tiles`: die Varianten-Kacheln nutzen die Varianten-Gruppen des Spiels, wie im Tattoostudio |
 | `hair_variants_tab` | 1 | NPC-Frisuren, die das 3D-Modell einer Frisur des Spiels nutzen, kommen in einen Tab **Variants** hinter dem NPC-Tab. Braucht `npc_tab` und einen Neustart |
@@ -1013,6 +1056,7 @@ an, `0` bedeutet aus. Änderungen an der Datei gelten ab dem nächsten Spielstar
 | `npc_tiles_always` | 1 | Die Shop-Menüs listen jeden NPC-Style von Anfang an, auch solange sein NPC-Outfit noch nicht geladen ist; das Outfit wird geladen, wenn die Kachel gezeigt wird |
 | `book_npc_styles` | 1 | Ein gekaufter NPC-Style kommt wie ein echter ins Inventar |
 | `play_as_body` | 1 | Spielt eine Hauptfigur als andere Figur, übernimmt sie auch deren Körperform und Größe, und die Kleidung wird an diesen Körper angepasst; 0: nur Gesicht und Haut |
+| `play_as_scene_height` | 1 | Während das Spiel eine Szene zeigt, die für Jasons oder Lucias Größe gemacht ist (Umarmung, Bett, Spiegel), hat eine Hauptfigur, die als andere Figur spielt, ihre eigene Größe, damit Hände und Gesichter zusammenpassen; danach ändert sie sich beim Gehen zurück. 0: immer die Größe der Figur |
 | `play_as_met_only` | 0 (1 mit Immersive) | Eine Hauptfigur kann nur als Figuren spielen, die du in diesem Spielstand schon getroffen hast; die Liste wächst mit der Geschichte, und eine Meldung nennt jede neue spielbare Figur (**You met a new playable character**). 0: jede Figur |
 | `redress_after_load` | 1 | Der Mod merkt sich gekaufte NPC-Styles selbst und zieht sie nach dem Laden wieder an |
 | `remove_entry` | 1 | Menüpunkte, die die Styles des Mods von der aktuellen Figur wieder entfernen, einer beim Friseur (Kacheln für Frisuren, Bärte, Make-up mit Brauen) und drei im Tattoostudio (Tattoos, Piercings, Grillz) |
@@ -1039,15 +1083,19 @@ an, `0` bedeutet aus. Änderungen an der Datei gelten ab dem nächsten Spielstar
 | Schlüssel | Standard | Bedeutung |
 |---|:---:|---|
 | `menu_key_mod`, `menu_key_vk` | 3, 77 | Die Tastenkombination, die das Menü des Mods überall im Spiel öffnet: die gehaltenen Tasten (0 Strg + Umschalt, 1 Strg + Alt, 2 Umschalt + Alt, 3 Strg, 4 Alt, 5 aus) und die gedrückte Taste (77 = M; ein Buchstabe oder F1 bis F12) |
+| `colour_key` | 0 | Eine eigene Taste für die nächste Farbe bei NPC-Kleidung oder die nächste Variante einer Frisur, zusätzlich zur Taste des Spiels (V): 0 keine, 65 bis 90 = A bis Z, 112 bis 123 = F1 bis F12. E, F, Q, R und T haben in den Shops eine Aufgabe und werden nicht angenommen |
+| `colour_back_key` | 0 | Eine eigene Taste für die vorige Farbe oder Variante, Nummern wie bei `colour_key`. 0: nur die Farbtaste zusammen mit Umschalt, das immer geht |
+| `colour_back_pad` | r3 | Der Controller-Knopf, den du beim Drücken der Farbtaste hältst, um zurückzublättern: `r3` oder `l3` |
 | `menu_pad` | right | Der Controller-Knopf, der das Menü des Mods öffnet, während `[Random] pad_hold` (R3) gehalten wird: `right`, `left`, `up`, `y`, `x` oder `none` |
 | `notifications` | 2 | Wie viele Meldungen der Mod zeigt: 0 keine, 1 nur Probleme, 2 Probleme und Aktionen. Die Meldung, dass angepasste Styles aus sind, erscheint immer in einem Fenster mit OK-Knopf |
 | `shop_notices` | 1 | Meldungen erscheinen im eigenen kleinen Fenster des Mods; `0`: in der Hinweisbox des Spiels |
 | `notice_corner` | 0 | Ecke dieses Fensters: 0 oben rechts, 1 oben links, 2 unten rechts, 3 unten links |
 | `menu_sound_volume` | 20 | Das Menü des Mods spielt die Menü-Töne des Spiels (öffnen, schließen, bewegen, Tabs, auswählen, zurück); `0` schaltet sie aus. Sind die Töne des Spiels nicht verfügbar, spielt der Mod eigene Töne in dieser Lautstärke (0 bis 100) |
 | `menu_shade` | 1 | Wie dunkel die Seiten des Mod-Menüs über dem Spiel sind: `0` hell, `1` normal, `2` dunkel (Einstellungen > Menu shade) |
-| `check_updates` | 1 | Fragt GitHub, ob es ein neueres Release gibt: beim Spielstart wird es in einem Popup angeboten (Start update, Later, Open changelog), später im Spiel nur mit einer kleinen Nachricht, die auf Settings > Updates zeigt |
+| `check_updates` | 1 | Fragt GitHub, ob es ein neueres Release gibt: beim Spielstart wird es in einem Popup angeboten (Start update, Later, Skip this version, Open changelog), später im Spiel nur mit einer kleinen Nachricht, die auf Settings > Updates zeigt |
 | `update_check_minutes` | 30 | Wie oft die Prüfung während des Spielens wiederholt wird (0 = nur beim Spielstart) |
 | `auto_update` | 0 | 1: Das Setup eines neueren Release wird beim Spielstart geladen und mit GitHubs SHA-256 geprüft. Installiert wird es erst, wenn du **Install when the game closes** wählst (Mod-Fenster > Settings > Updates) |
+| `skipped_version` | (leer) | Die Version, bei der du **Skip this version** gewählt hast. Für sie und ältere kommt kein Fenster und keine Nachricht; leer: keine übersprungen |
 | `pause_icon` | 1 | Die ExtendedShops-Zeile im Pause-Menü zeigt das Logo des Mods |
 | `tattoo_hair` | 1 | Die Vorschauen von Kopf & Hals können bei Tattoos und Piercings des Mods die Haare zurückbinden |
 | `logo_size` | 100 | Größe des Logos auf den Kacheln, in Prozent |
@@ -1074,7 +1122,7 @@ Abschnitt `[Texts]`. Die Namen der Tabs, Menüpunkte und Kacheln des Mods und ei
 
 **Sprache:** Die Menüseite **Settings > Language** (**Einstellungen > Sprache**, in der ini `language`) stellt die Sprache
 von Menü, Meldungen, Panels und Shop-Tabs des Mods ein: Automatisch (Standard: die Sprache des Spiels), Englisch, Deutsch oder Französisch. Die Namen in den Shops ändern sich
-beim nächsten Spielstart; die Namen der NPC-Styles, die Logs und das Setup bleiben englisch. Dieses Handbuch nennt die
+beim nächsten Spielstart; die Logs und das Setup bleiben englisch. Dieses Handbuch nennt die
 englischen Namen der Menüseiten.
 
 **Sprache hinzufügen:** **Settings > Translate the mod yourself** (**Mod selbst übersetzen**) legt eine Datei mit
@@ -1126,11 +1174,11 @@ Ordner.
 |---|---|
 | `ExtendedShops.ini` | Einstellungen |
 | `ExtendedShops.log`, `ExtendedShops.previous.log` | Log dieser und der letzten Sitzung: Kopf, Kern des Mods und jede Warnung und jeder Fehler. **Bitte bei Fehlermeldungen anhängen.** |
-| Ordner `logs\` | Ein Log pro Teil des Mods (`shop`, `styles`, `random`, `convert`, `fit`, `ui`, `update`, `dev`, `reload`, `install`), `summary.txt` (Zählung und Codes der Sitzung), `install_check.txt` (das Ergebnis der Installationsprüfung, wie auf der Menüseite Help), `archive\` (ältere Logs, nach 14 Tagen gelöscht). Siehe [Logs](#logs) |
+| Ordner `logs\` | Ein Log pro Teil des Mods (`shop`, `styles`, `random`, `convert`, `fit`, `ui`, `update`, `dev`, `reload`, `install`), `summary.txt` (Zählung und Codes der Sitzung), `install_check.txt` (das Ergebnis der Installationsprüfung, wie auf der Menüseite Help), `first_start\` (die vollständigen Logs vom ersten Spielstart mit dieser Version), `archive\` (ältere Logs, nach 14 Tagen gelöscht). Siehe [Logs](#logs) |
 | Ordner `data\` | Deine eigenen Daten: `KeptStyles.txt` (gekaufte NPC-Styles pro Figur, zum Wiederanziehen nach dem Laden), `play_as.txt` (als welche Figur jede Hauptfigur spielt), `play_as_names.txt` (die Namen, die das Spiel den Figuren gibt, die du gesehen hast, für „nur getroffene Figuren“), `category_fixes.txt` und `copy_check.txt` (deine Sortierung von der Seite Styles), `TattooCameras.txt` (die Kameras, die du für NPC-Tattoos gewählt hast), `RandomLookBackup.txt` und `UnderwearBackup.txt` (dein eigener Look, solange Zufalls-Look oder Unterwäsche-Modus an sind; damit wird er wiederhergestellt, auch nach einem Absturz), `UnderwearLook.txt` (die Unterwäsche-Sets für den Zufalls-Look), `install_check_seen.txt` (die inkompatiblen Mods, die die Installationsprüfung schon gemeldet hat), `stats.txt` (die Spielstatistik auf der Seite Start des Menüs). Eine `.bak` neben einer Datei ist ihre Kopie vom letzten Start: Die Mod stellt sie wieder her, wenn ein Stromausfall die Datei leer hinterlassen hat. Zum Neuanfangen löschst du die Datei selbst; ihre Kopie verschwindet mit |
 | Ordner `converter\` | Der Konverter, der Styles an deinen Körper anpasst: `esconvert.exe`, `ExtendedShops Converter.exe` (passt sie ohne das Spiel an), `convert_models.txt` (die Modelle, die er umwandelt), `game_folder.txt` (der Spielordner, für das Konverter-Fenster), `converted.txt`, `convert_*.txt` (was er angepasst hat, sein Fortschritt und seine Fehler), `convert_tidy.request` (nach einem fertigen Lauf: nicht gelistete angepasste Dateien werden beim nächsten Start gelöscht), `reported_styles.txt` (Styles, die du als falsch gemeldet hast), `body_fit_running.txt`, `body_fit_paused.txt` und `body_fit_unclear_ends.txt` (die Absturz-Sicherung: umgewandelte Styles in Gebrauch, nach einem Absturz abgeschaltet, nicht normal beendete Sitzungen) und der Ordner `converted\` mit den angepassten Dateien und `copies\` mit den Kopien der Styles für den anderen Körper |
 | Ordner `languages\` | Deine eigenen Übersetzungen (`es.po`) und `ExtendedShops.pot`, die Vorlage zum Übersetzen. Angelegt von **Settings > Translate the mod yourself** |
-| Ordner `cache\` | Was der Mod beim Spielen vom Spiel gelernt hat (`catalog.txt` mit Shop-Listen und Artikeln, `hair_kit_models.txt`, `pictures\` mit den Style-Bildern, ...). Wird neu angelegt, wenn du ihn löschst |
+| Ordner `cache\` | Was der Mod beim Spielen vom Spiel gelernt hat (`catalog.txt` mit Shop-Artikeln, `hair_kit_models.txt`, `pictures\` mit den Style-Bildern, ...). Wird neu angelegt, wenn du ihn löschst |
 | Ordner `reports\` | Dateien zum Lesen oder Einschicken: `ExtendedShops_report_<Zeit>.zip` und `ExtendedShops_worn_styles.txt` von der Seite Help, `exports\ExtendedShops_sorting_<Zeit>.txt` von der Seite Styles |
 | Ordner `update\` | Das Update im Spiel: das geladene Setup, sein Installations-Log und `backup-<Version>\` (eine Kopie deiner Dateien von vor dem Update) |
 | Ordner `dev\` | Nur mit `developer=1`: Dumps und Tabellen der Entwickler-Werkzeuge |
@@ -1163,7 +1211,9 @@ Ursache. Dieselbe Zeile viele Male hintereinander wird einmal geschrieben, gefol
 werden archiviert: Eine volle Datei (4 MB bei `ExtendedShops.log`, 2 MB bei einem Teil) kommt nach `logs\archive\`,
 die Dateien der letzten Sitzung bleiben als `.previous.log` und kommen beim nächsten Start ins Archiv, und archivierte
 Dateien werden nach 14 Tagen gelöscht oder sobald das Archiv größer als 64 MB wird (die ältesten zuerst). Nach einem
-Update entfernt der erste Start außerdem Logdateien früherer Versionen, die nichts mehr schreibt. Das Menü des Mods
+Update entfernt der erste Start außerdem Logdateien früherer Versionen, die nichts mehr schreibt. Dieser erste Start schreibt immer die Logs
+aller Teile, auch wenn **Debug logs** aus ist, und behält bis zur nächsten Version eine Kopie in `logs\first_start\`. Die
+Report-Zip enthält sie. Das Menü des Mods
 zeigt sie auf der Seite **Help**. Abschnitt `[Log]` der ini: `level` (`info`, `warn`, `error`), `debug_areas` /
 `trace_areas` (mit `developer=1`: `all` oder eine Liste wie `styles,convert`), `archive_days`, `archive_mb`.
 
@@ -1223,7 +1273,7 @@ zurück in den Tab mit `mod's own`, wird deine Änderung rückgängig gemacht.
 | **Hairstyles** (Frisuren) | **Short**: über den Ohren · **Medium**: bis zum Kinn oder zu den Schultern · **Long**: über die Schultern hinaus · **Braids**: geflochten: Cornrows, Box Braids, französische Zöpfe, Zöpfchen · **Buns**: zu einem Knoten auf dem Kopf gebunden (auch halber Dutt, Top Knot) · **Ponytails**: nach hinten zu einem Zopf gebunden · **Dreads**: Dreadlocks · **Afro**: große runde Naturlocken (auch Afro Puffs) · **Mohawk**: ein Streifen Haar in der Mitte, die Seiten rasiert oder kurz |
 | **Hair colours** (Haarfarben) | **Blonde**: golden oder gelb · **Brown**: hell- bis dunkelbraun · **Black**: schwarz · **Platinum**: sehr hell, silberweiß · **Bleach Blonde**: gebleicht, hell gelblich weiß · **Red & Fantasy**: rot, kupfer und unnatürliche Farben (blau, pink, grün ...) · **Other**: grau, gemischt, zweifarbig |
 | **Beards** (Bärte) | **Beard**: an Kinn und Wangen (auch Stoppeln, Ziegenbart) · **Moustache**: nur Haar über der Oberlippe |
-| **Piercings** | **Set**: mehrere Piercings in einem Style · **Earring**: Ohrläppchen oder oberes Ohr · **Nose**: Nase · **Lips**: in oder um die Lippen · **Brows**: in der Augenbraue · **Other**: nichts davon |
+| **Piercings** | **Set**: mehrere Piercings in einem Style · **Earring**: Ohrläppchen oder oberes Ohr · **Nose**: Nase · **Lips**: in oder um die Lippen · **Brows**: in der Augenbraue · **Body**: am Bauch oder an der Brust · **Other**: nichts davon |
 | **Moustache colours**, **Beard colours** (Schnurrbart- und Bartfarben) | **Black**, **Brown**, **Blonde**, **Red** (auch kupfer), **Grey & White** (auch silber), **Green**, **Blue**, **Other** (pink, lila, gemischt). Sie stehen alle zuerst in **Not sorted**: in den Daten des Spiels haben sie keinen Farbnamen |
 
 So entscheidest du:
@@ -1285,7 +1335,8 @@ Der Mod verschickt die Datei nicht selbst. Alle Tasten und Einzelheiten beider W
 
 ## Den Mod übersetzen
 
-Menü, Meldungen, Panels, Shop-Tabs und Kacheln des Mods lassen sich in jeder Sprache anzeigen. Englisch, Deutsch und
+Menü, Meldungen, Panels, Shop-Tabs und Kacheln des Mods lassen sich in jeder Sprache anzeigen, ebenso die
+Namen von NPC-Styles und NPC-Kleidung. Englisch, Deutsch und
 Französisch sind enthalten. Du kannst eine weitere Sprache hinzufügen oder eine davon verbessern. Programmieren ist nicht
 nötig, ein Texteditor oder [Poedit](https://poedit.net) (kostenlos) genügt.
 
@@ -1311,6 +1362,9 @@ Du musst nicht alles übersetzen. Texte ohne Übersetzung bleiben englisch.
 - **Namen in geschweiften Klammern** wie `{count}` oder `{name}` füllt der Mod aus. Ändere sie nicht. Du kannst sie im Satz
   verschieben. Weichen die Klammern vom englischen Text ab, bleibt der Text englisch.
 - **Länge:** Der Text sollte etwa so lang sein wie der englische. Längerer Text wird kleiner, bricht um oder endet mit „…“.
+- **Item-Namen** bestehen aus zwei Texten: wer das Teil trägt (`Bank`) und was es ist (`Aviator Glasses`).
+  `{wearer} {item}` legt die Reihenfolge fest. Ein Name bleibt englisch, bis beide Teile und die Reihenfolge übersetzt
+  sind.
 - **Sonderzeichen:** `\n` (Zeilenumbruch), `\"` und `\\` müssen erhalten bleiben.
 - **Tasten, Dateien und ini-Schlüssel** wie `LB`, `R3` oder `ExtendedShops.ini` bleiben unverändert.
 
@@ -1327,7 +1381,7 @@ Beiträge](../.github/CONTRIBUTING.md#licence-of-contributions) (englisch).
 
 ### Was englisch bleibt
 
-Die Namen der NPC-Styles und der NPC-Kleidung, die Logs, die Einzelheiten der Installationsprüfung, das Setup, der
+Die Namen der eigenen Grillz-Farben des Mods, die Logs, die Einzelheiten der Installationsprüfung, das Setup, der
 Uninstaller und das Fenster des Konverters lassen sich nicht übersetzen. Mehr dazu steht unter
 [Translating](translating.md) (englisch).
 
@@ -1344,6 +1398,7 @@ des Setups und auf der Menüseite **Help**.
 | Mod | Funktioniert zusammen | Was du wissen solltest |
 |---|---|---|
 | **[Protagonist Swap](#protagonist-swap)** | Ja, mit zwei Einstellungen | Play as ist deaktiviert |
+| **[Mandy's ReLove](#mandys-relove)** | Ja | Play as ist deaktiviert |
 | **[Modmee](#modmee)** | Teilweise | Kann gekaufte Styles entfernen, Play as ist deaktiviert |
 | **[Kerosene](#kerosene)** | Auf eigene Gefahr, es nutzt einen anderen Mod-Loader | Body Shape hat kaum oder keine Wirkung, solange du als andere Figur spielst |
 | **[Leonida Outfitters](#wardrobe-studio)** (früher Wardrobe Studio) | Ja | NPC-Kleidung ist deaktiviert |
@@ -1361,9 +1416,18 @@ Setup zeigt ihn als nicht getestet.
   - Enthält der Look des anderen Mods keinen Style einer Art, bleibt dein gekaufter Style dieser Art an.
   - Enthält er einen eigenen Style dieser Art, ersetzt dieser deinen, auch nach dem Laden eines Spielstands.
   - Der ersetzte Style gehört dir weiter. Um ihn wieder zu tragen, ziehe ihn in einem Shop an.
+  - Kleidung, die du über ExtendedShops gekauft hast (NPC-Kleidung, Schuhe und Trikots der anderen Hauptfigur), kann
+    genauso ersetzt werden. Du kannst sie auch im Kleiderschrank wieder anziehen.
+  - Eine kurze Meldung sagt dir, wenn ein anderer Mod solche Styles oder Kleidung ersetzt hat, einmal pro Mod, bis du das
+    Spiel schließt. Sie nennt den Mod, wenn ExtendedShops erkennt, welcher es war. ExtendedShops arbeitet nicht gegen den
+    anderen Mod an. Wende dich bitte an dessen Autor: Mit der [Mod-API](#mod-api) kann er ihn kompatibel machen.
 - **Körper-Regler anderer Mods:** Sie funktionieren wie gewohnt, solange Jason und Lucia ihren eigenen Körper haben. Nutzt du
   [Play as](#play-as), behält ExtendedShops den Körper der gewählten Figur bei, und die Regler haben kaum oder keine
   Wirkung. Das ist so vorgesehen.
+- **Körper und Gesichter aus anderen Mods:** ExtendedShops passt die Kleidung an den Körper an, den Jason oder Lucia
+  gerade hat, und seine Styles an das Gesicht, egal welcher Mod sie geändert hat. Beim ersten Mal dauert das ein paar
+  Sekunden. Danach folgt die Kleidung den Reglern. Bei einem Körpermodell, das nicht aus dem Spiel stammt, bleibt
+  die Kleidung, wie sie ist.
 - **Mods, die dieselben Spielfunktionen ändern**, etwa die Textsuche: ExtendedShops ruft auch deren Änderungen auf.
 - **Kleidung anderer Mods**, die sie über VISE hinzufügen, lässt sich neben ExtendedShops kaufen.
 - **Tabs anderer Mods** in den Shops bleiben bei der Figur, für die der Mod sie gemacht hat.
@@ -1384,16 +1448,17 @@ wieder verwendet.
 
 ### Einrichten
 
-Im F5-Menü von Protagonist Swap, unter der Figur:
+Öffne das Menü von Protagonist Swap mit **Bild auf** (in älteren Versionen **F5**) und stelle unter der Figur ein:
 
-1. **Body** auf **Lucia's own** (oder Jason's own) stellen. Mit **Body: theirs** umgeht Protagonist Swap den
-   Kleiderschrank, den Friseur und die Shops des Spiels. Du kannst dort dann nichts kaufen oder ansehen.
+1. **Own body** auf **Off** stellen. In älteren Versionen stattdessen **Body** auf **Lucia's own** (oder Jason's own).
+   Mit **Own body: On** (früher **Body: theirs**) umgeht Protagonist Swap den Kleiderschrank, den Friseur und die Shops
+   des Spiels: Was du dort kaufst, ist an der Figur nicht zu sehen.
 2. **Wardrobe** auf **On** stellen. Mit **Off** behält Protagonist Swap sein eigenes Outfit an, und die Shops zeigen
    keine Vorschau.
 3. Speichere und lade diesen Spielstand unter **Spiel laden**. Nutze nicht „Fortsetzen“, weil das den Autosave lädt.
    Kleiderschrank und Shops funktionieren für die neue Figur erst nach diesem Schritt. Wiederhole ihn, wenn du eine
-   andere Figur wählst oder Body änderst. Laut Protagonist Swap ist er ab dessen Version 3.0 nur noch nach einer
-   Änderung von Body nötig.
+   andere Figur wählst oder Own body änderst. Laut Protagonist Swap ist er ab dessen Version 3.0 nur noch nach einer
+   Änderung von Own body nötig.
 
 ### Was mit deinen Styles passiert
 
@@ -1409,10 +1474,52 @@ ein anderes Gesicht, [passt ExtendedShops die Styles daran an](#passend-für-dei
 
 ### Grenzen
 
-Diese Probleme verursacht Protagonist Swap, nicht ExtendedShops:
+Diese Probleme verursacht Protagonist Swap, nicht ExtendedShops. Wende dich damit bitte an seinen Entwickler. Über die
+[Mod-API](#mod-api) von ExtendedShops kann Protagonist Swap lesen, was du gekauft hast, und es anlassen.
 
-- Wählst du im F5-Menü schnell hintereinander Figuren, kann das Spiel abstürzen. Warte nach jeder Wahl etwa eine Sekunde.
+- Ein Spielstand, den du als andere Figur gespeichert hast, zeigt Lucia ohne Haut, wenn du ihn ohne Protagonist Swap
+  lädst. ExtendedShops setzt die fehlenden Teile nach ein paar Sekunden von selbst wieder ein, aber nicht, solange ein
+  anderer Mod geladen ist, der die Figur ändert. Speichere danach.
+- Wählst du in seinem Menü schnell hintereinander Figuren, kann das Spiel abstürzen. Warte nach jeder Wahl etwa eine Sekunde.
 - Bei einigen Figuren, zum Beispiel Raul, zeigen die Vorschauen im Tattoostudio keine gekauften Styles und Grillz.
+- Protagonist Swap legt nach einem Kauf einen eigenen Look an. Gerade gekaufte Kleidung kann danach fehlen. Zieh sie im
+  Kleiderschrank wieder an.
+- Eine Frisur, die du kaufst, sobald der Hinweis „Dieser Style wird an ... angepasst“ verschwindet, kann danach fehlen.
+  Warte vor dem Kauf etwa zehn Sekunden.
+- **Versionen:** 3.1.1 wurde auf Vodka Continued getestet. Auf Larp More Better 0.9.1 fand es das Spiel nicht und
+  schaltete sich ab.
+
+<a name="mandys-relove"></a>
+
+## Mandy's ReLove
+
+Du kannst **Mandy's ReLove** zusammen mit ExtendedShops nutzen. Mandy trägt dann die Frisuren, Brauen, Tattoos,
+Piercings und Kleidung, die du kaufst. [Play as](#play-as) ist deaktiviert, solange
+Mandy's ReLove geladen ist, weil beide Mods Lucia einen anderen Look geben.
+
+ExtendedShops wurde mit Mandy's ReLove 1.5.1 auf Larp More Better getestet, mit beiden Werten der Einstellung
+`lucia_body`.
+
+Mandy's ReLove legt immer wieder Mandys eigenen Look an und überschreibt dabei Dinge, die du in den Shops gekauft hast.
+ExtendedShops lässt den anderen Mod in Ruhe und arbeitet nicht dagegen an. Das kann dir auffallen:
+
+- **Make-up:** Einem gekauften Make-up können Lippenstift, Brauen, Wimpern oder der Haken fehlen, oder es geht ganz ab,
+  zum Beispiel wenn du danach ein anderes ansiehst oder einen Spielstand lädst. Mandys eigener Lippenstift kann nach dem
+  Friseur fehlen. Rouge und Brauen-Make-up halten unter Umständen nicht.
+- **Haare, Nägel und Schmuck:** Mandys eigene können an die Stelle derer treten, die du gekauft hast.
+- **Styles, die du nur angesehen hast**, können an Mandy bleiben oder als gekauft gelten.
+- **Kleidung:** Ein Teil, das du gerade gekauft oder angezogen hast, zum Beispiel ein Oberteil, eine Hose
+  oder ein Blazer, kann nach dem Verlassen des Ladens oder beim nächsten Laden des Spielstands fehlen. Das gilt für
+  NPC-Kleidung und für Kleidung des Spiels. Zieh es im Kleiderschrank wieder an.
+- **Ihr ganzer Look:** Hast du den Großteil ihres Make-ups, ihrer Brauen, Nägel und Kleidung ersetzt oder beim Friseur
+  eine Entfernen-Kachel benutzt, kann Mandy's ReLove seinen Standard-Look anlegen, mit eigenen Haaren und eigener
+  Kleidung.
+
+Wende dich bei Problemen damit bitte an den Entwickler von Mandy's ReLove. Nur dieser Mod kann aufhören, deine Styles zu
+überschreiben: Über die [Mod-API](#mod-api) von ExtendedShops kann er lesen, was du gekauft hast, und es anlassen.
+
+- **Bevor du Mandy's ReLove entfernst**, folge dessen eigener Anleitung. Seine Spielstände enthalten Mandys Körper, und
+  ohne den Mod kann Lucia darin unsichtbar sein.
 
 <a name="modmee"></a>
 
@@ -1426,6 +1533,13 @@ nötig.
 - **Frisuren-Vorschau:** Zeigt der Friseur keine Vorschau der Frisuren, während Lucia eine Modmee-Figur nutzt, trage
   in Modmees `modmee.ini` die Zeile `dress_gate=0` ein. Ohne diese Zeile ersetzt Modmee die Outfits der Vorschau-Figur
   des Shops.
+- **Gekaufte Frisuren:** Modmee kann eine Frisur direkt nach dem Kauf oder nach einem Kleidungskauf wieder abnehmen.
+  Das Geld ist dann weg, und du musst die Frisur neu kaufen. `dress_gate=0` verhindert auch das, dafür kann Modmee beim
+  Laden eines Spielstands das getragene Oberteil weglassen. Zieh es im Kleiderschrank wieder an.
+- **Gekaufte Kleidung:** Hast du in Modmee eine andere Person komplett kopiert, kann Modmee gekaufte Kleidung wieder
+  abnehmen, und Lucia steht dann ohne Kleidung da. `dress_gate=0` verhindert das. Modmee behält dann aber die Kleidung
+  der kopierten Person an, und das gekaufte Oberteil ist nicht zu sehen. Mit Lucias eigenem Look blieben Käufe im Test
+  erhalten, ebenso mit Jasons eigenem Look. Getestet mit Modmee 0.43.8 auf Vodka Continued und Larp More Better.
 - **Gesichter:** ExtendedShops [passt die Styles](#passend-für-deinen-körper) an die Gesichter von Modmee-Figuren an.
 - **[Play as](#play-as)** ist deaktiviert, solange Modmee geladen ist, weil beide Mods Jason und Lucia einen anderen
   Look geben. Die dort gewählte Figur bleibt gespeichert und wird ohne Modmee wieder verwendet.
@@ -1436,8 +1550,8 @@ nötig.
 ## Kerosene
 
 **Kerosene** ist ein Mod-Menü für den Mod-Loader ViceHook. VISE 0.9.8 kann es ebenfalls laden: Kopiere `Kerosene.asi`
-und den Ordner `Kerosene` in den Ordner `mods` neben VISE. So wurde Kerosene 0.14.5 mit ExtendedShops getestet. Den
-eigenen Loader von ViceHook neben VISE nutzt du auf eigene Gefahr.
+und den Ordner `Kerosene` in den Ordner `mods` neben VISE. So wurde Kerosene 0.15.5-alpha mit ExtendedShops getestet.
+Den eigenen Loader von ViceHook neben VISE nutzt du auf eigene Gefahr.
 
 - **Kleidung und Haare**, die du in Kerosenes Kleiderschrank anziehst, folgen den [Regeln für jeden anderen
   Mod](#andere-mods).
@@ -1447,7 +1561,14 @@ eigenen Loader von ViceHook neben VISE nutzt du auf eigene Gefahr.
   shape and height** aus.
 - **Heavy Weight**, eine Erweiterung für Kerosene, ändert denselben Körper. Dafür gilt das Gleiche. Nachdem du Play as
   genutzt hast, wirken seine Fettstufen eventuell nur teilweise. Lade in dem Fall einen Spielstand. Ein Neustart des
-  Spiels ist nicht nötig.
+  Spiels ist nicht nötig. Auf Larp More Better läuft Heavy Weight laut seinem Changelog erst ab Version 1.3.3.
+  Getestet mit Heavy Weight 1.3.4 auf Larp More Better und Vodka Continued.
+- **Shops überall:** Kerosenes Menü **Anywhere** öffnet die Shops des Spiels dort, wo du stehst. In **Barber Anywhere**
+  findest du auch die Frisuren von ExtendedShops, und gekaufte bleiben an. **Tattoo Anywhere** öffnet sich nicht,
+  solange ExtendedShops geladen ist: Kerosene meldet, dass ein anderer Mod denselben Teil des Spiels geändert hat. Geh
+  dafür in ein Tattoo-Studio.
+- **Kerosenes Menü ist nicht zu sehen:** VISE 1.2.2 kann es ausblenden, um Frame Generation zu schützen. Trage in
+  `vise.ini` unter `[vise]` die Zeile `frame_gen_compat = off` ein. Frame Generation ist damit ausgeschaltet.
 - **Body Shape ist gesperrt:** Aktualisiere ExtendedShops und starte das Spiel neu.
 - **ExtendedShops startet nicht mehr:** Die Loader von VISE und Kerosene heißen beide `xinput1_4.dll`. Ersetzt der
   Installer von Kerosene die Datei von VISE, startet VISE nicht mehr. Die ersetzte Datei liegt im Ordner
@@ -1466,9 +1587,16 @@ anderen Styles sind nicht betroffen.
 Bereits gekaufte NPC-Kleidung kann aus deinem Spielstand verloren gehen, wenn Leonida Outfitters das Teil nicht
 selbst enthält. Behalte eine Kopie deines Spielstands von vor der Installation.
 
-Getestet wurde ExtendedShops mit Leonida Outfitters 2.1.0: Laden, Spielen und ein Friseurbesuch als Lucia. Die
-Kleidungsgeschäfte und das Spielen als Jason wurden nicht getestet. Die eigenen Tabs des Mods beim Friseur, etwa Body
-Hair, gehören nicht zu ExtendedShops.
+Getestet wurde ExtendedShops mit Leonida Outfitters 2.1.0 (Immersive + Pause Menu) als Lucia: Speichern und Laden,
+Friseur, Tattoo-Studio, ein Kleidungsgeschäft und der Kleiderschrank. Als Jason wurden mit Leonida Outfitters 2.3.3
+Speichern und Laden, Friseur, Tattoo-Studio und das Öffnen des Kleiderschranks getestet, Kleidung kaufen nicht. Die
+eigenen Tabs des Mods beim Friseur, etwa Body Hair, gehören nicht zu ExtendedShops.
+
+Kaufst du neben Leonida Outfitters eine Frisur, kann eine gekaufte Bartfarbe verloren gehen. Im Test passierte das
+Jason mit einem Bart des Spiels. Ohne Leonida Outfitters blieb die Farbe beim selben Kauf erhalten.
+
+**Larp More Better** startet direkt nach der Installation von Leonida Outfitters nicht: Es verlangt, dass du zuerst das
+Texture Baking abschließt. Klicke im Launcher auf **Resume Texture Bake**, das dauert ein paar Sekunden.
 
 <a name="hilfe"></a>
 
@@ -1510,7 +1638,7 @@ VISE 0.9.8 oder neuer, auf Larp More Better 0.9 VISE 1.1.0 oder neuer. Das Setup
 
 | Was du siehst | Was du tun kannst |
 |---|---|
-| Ein gekaufter Style ist weg | Wahrscheinlich hat ein anderer Mod ihn durch einen eigenen Style ersetzt. Der gekaufte Style gehört dir weiter. Ziehe ihn in einem Shop wieder an |
+| Ein gekaufter Style ist weg | Wahrscheinlich hat ein anderer Mod ihn durch einen eigenen Style ersetzt. Der gekaufte Style gehört dir weiter. Ziehe ihn in einem Shop wieder an. Passiert es erneut, wende dich an den Autor des anderen Mods, siehe [Wie sich ExtendedShops bei jedem anderen Mod verhält](#wie-sich-extendedshops-bei-jedem-anderen-mod-verhält) |
 | Angepasste Styles sind nach einem Absturz aus | Der Mod schaltet sie aus, wenn das Spiel beim Laden eines angepassten Styles abstürzt. Um sie wieder einzuschalten, öffne die Menüseite **Fit NPC styles** und drücke **Use fitted styles again** |
 | Jason oder Lucia ist unsichtbar oder hat keinen Kopf | Warte nach dem Laden ein paar Sekunden. Ändert sich nichts, nimm **Repair invisible character** auf der Menüseite **Help** und speichere danach |
 | Styles fehlen, seit der Mod weg ist | Ohne den Mod kann das Spiel NPC-Styles nicht zeigen. Installiere den Mod wieder, oder halte beim Entfernen die Reihenfolge unter [Deinstallieren](#deinstallieren) ein |
@@ -1531,12 +1659,11 @@ Besteht das Problem weiter, prüfe die [bekannten Probleme](#bekannte-probleme) 
 - **Einige Styles passen nicht richtig.** Haare können schweben oder in den Kopf ragen, und Grillz können an der
   falschen Stelle sitzen. Bitte [melde](#fehler-gefunden) Styles, die nicht passen.
 - **Einige NPC-Kleidung wird falsch dargestellt.** Ein Teil kann eine Stelle des Körpers verdecken oder unsichtbar
-  sein, und kleine Stellen eines Oberteils können durch eine Jacke stechen. Nicht alle der 27.800 Teile wurden im
+  sein, und kleine Stellen eines Oberteils können durch eine Jacke stechen. Nicht alle der 27.700 Teile wurden im
   Spiel geprüft. In einer Umkleide oder am Kleiderschrank kannst du ein Teil ausziehen. Bitte
   [melde](#fehler-gefunden) solche Teile und sammle mehrere davon, mit Namen, in einem Bericht.
-- **Kleidung passt nicht jeder Play-as-Figur.** Einige Figuren haben einen anders gebauten Körper. An ihnen
-  behält Kleidung die Form von Jason oder Lucia, und der Körper kann durchstechen. Bei Figuren mit großem Körper können
-  enge Hosen durch Overknee-Stiefel stechen.
+- **An großen Körpern können enge Hosen durch Overknee-Stiefel stechen.** Das gilt auch für einen großen Körper aus
+  einem anderen Mod.
 - **Eine ausgeblendete Jacke wird beim Kauf eines Hemds ausgezogen.** Blendest du deine Jacke im Laden aus und kaufst
   dann ein Hemd, trägst du die Jacke danach nicht mehr. Das Spiel macht das bei seinen eigenen Hemden genauso. Blende
   die Jacke vor dem Kauf wieder ein oder ziehe sie am Kleiderschrank wieder an.
@@ -1623,7 +1750,9 @@ Details, alle Quelldateien und die Notizen für andere Modder mit allen Hashes u
 auf die Kacheln gebracht, eigene Tabs gebaut, Namen und Badges ersetzt und NPC-Styles ohne NPCs geladen haben.
 [`docs/styles`](styles) listet jeden Style-Artikel des Spiels
 ([`shop_items.csv`](styles/shop_items.csv)), 1.630 NPC-Styles ([`npc_styles.csv`](styles/npc_styles.csv), eine ältere Liste
-ohne die seitdem ergänzten Styles und Namen) und den Vergleich von 4.768 NPC-Styles mit denen des Spiels ([`style_check.csv`](styles/style_check.csv)).
+ohne die seitdem ergänzten Styles und Namen) die [Kleidung, die der
+Mod in die Läden bringt](styles/clothing/README.md) (NPC-Kleidung und was eine Figur von der anderen bekommt, eine Tabelle je
+Sorte), und den Vergleich von 4.768 NPC-Styles mit denen des Spiels ([`style_check.csv`](styles/style_check.csv)).
 
 **Mod-API:** Ein anderer Mod (etwa ein Look-Editor) kann ein laufendes ExtendedShops nach Name und Art jedes
 NPC-Styles und nach den gekauften Styles einer Figur fragen, über einen kleinen C-Header:
@@ -1633,7 +1762,7 @@ NPC-Styles und nach den gekauften Styles einer Figur fragen, über einen kleinen
 
 [`docs/styles`](styles) listet die Styles, die der Mod anbietet, erzeugt aus den Dateien des Spiels: die Style-Artikel
 des Spiels (mit den Shops, die sie verkaufen, und denen, die der Mod ergänzt), die NPC-Styles (Art, Shop und welche
-NPC-Modelle sie tragen), die [Style-Prüfung](styles/style_check.md) von 4.768 NPC-Styles (einzigartig, Variante oder
+NPC-Modelle sie tragen), die [Kleidung](styles/clothing/README.md), die er in die Läden bringt, die [Style-Prüfung](styles/style_check.md) von 4.768 NPC-Styles (einzigartig, Variante oder
 nicht prüfbar) und die [Frisuren-Gruppen](styles/hair_duplicates.md) nach 3D-Modell und die [Styles mit identischen Kit-Daten](styles/identical_styles.md). GitHub zeigt die
 CSV-Dateien als durchsuchbare Tabellen.
 

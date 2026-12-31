@@ -22,6 +22,7 @@ The same table is in `src/game/log_codes.hpp`.
 | `CORE-W11` | a part of the mod's data in the loaded save could not be read: it stays there as it is | the runner's save files are damaged or in use (only where the mod reads saves without VISE) | `src/game/own_save_writer.cpp` |
 | `CORE-W12` | a part of the mod's data could not be written into a save: the save keeps the older one | the runner refused it (only where the mod writes saves without VISE) | `src/game/own_save_writer.cpp` |
 | `CORE-W13` | a new game was begun, the mod's data of the save played before stays in it | VISE did not drop it (a VISE without that call, or it answered an error) | `src/game/save_data.cpp` |
+| `CORE-W14` | the game's file loading waited 5 s for its work buffer, the game may stop now | a character swap mod loads a character's files at once while another thread keeps the buffer | `src/game/file_load_turn.cpp` |
 | `SHOP-W01` | a style asks the shop for its own kits in a loop | how that style is sorted in the game's tables | `src/shop/native_aliases.cpp` |
 | `SHOP-W02` | the mod's logo was dropped from the game's picture store | memory pressure in the game | `src/plugin/plugin_main.cpp` |
 | `SHOP-W03` | no longer written (up to 1.2.2-dev.4264: the shop menu could not be moved off a tile) | kept so the code is never used again | - |
@@ -35,6 +36,7 @@ The same table is in `src/game/log_codes.hpp`.
 | `SHOP-W11` | wardrobe shelves: the game's shop catalog is not loaded; bought NPC clothing stays out of the wardrobe | the game did not load its catalog (catalog_shop_sp) within two minutes, or a game update changed it | `src/shop/wardrobe_shelves.cpp` |
 | `SHOP-W12` | no longer written (up to 1.3.1-dev.4315: the item lookup hook was not back beside VISE's) | kept so the code is never used again | - |
 | `SHOP-W13` | a hairstyle's variant could not be put on the barber's preview, the tile keeps the one before | the variant's kit or look did not load in time | `src/styles/hair_variants.cpp` |
+| `SHOP-W14` | the wardrobe's check of the outfits is not watched: it may empty saved outfits with NPC pieces or refuse to save the current one | another mod holds one of the three outfit natives; the lines `PERSCHAR::...` and `MISC::_GET_ELEMENTS_OF_OUTFIT` in `ExtendedShops.log` say which | `src/shop/native_hooks.cpp` |
 | `STYL-W01` | kept NPC styles could not be put back on after a load | the character was not ready or the kits were not loaded in time | `src/styles/kept_styles.cpp` |
 | `STYL-W02` | the game's purchase record type was not found | first start without a shop visit yet | `src/styles/kept_styles.cpp` |
 | `STYL-W03` | older NPC make-ups or nails could not be used up | the inventory did not answer | `src/styles/kept_styles.cpp` |
@@ -50,14 +52,14 @@ The same table is in `src/game/log_codes.hpp`.
 | `STYL-W13` | the nail salon's camera on the feet could not be made | the game refused a scripted camera | `src/styles/kept_styles_toenail_camera.cpp` |
 | `STYL-W14` | the loaded save plays a lead as a character the mod's file does not hold: the lead plays as itself | `data\play_as.txt` was deleted or comes from another PC; pick the character again | `src/styles/kept_styles_play_as.cpp` |
 | `STYL-W15` | the character picked (or the way back) could not be put into the save's data: the next save keeps the pick it had | VISE refused it (a save was being read, or its save data is off) | `src/styles/kept_styles_play_as.cpp` |
-| `STYL-W16` | a character was picked to play as, but VISE offers no save data: no pick is kept | VISE older than 0.5.2 (update it), or VISE could not wrap the game's save API | `src/styles/kept_styles_play_as.cpp` |
+| `STYL-W16` | a character was picked to play as, but VISE offers no save data: no pick is kept | VISE older than 0.5.2 (update it), or VISE does not reach the runner's saves (native runners before VISE 1.2.0) | `src/styles/kept_styles_play_as.cpp` |
 | `STYL-W17` | after a load, worn NPC garments were not put on again yet: their kits did not come (put on once they do) | the outfit of an NPC that wears them was not loaded within 10 s (the game busy, or the garment table changed) | `src/styles/kept_styles_character_steps.cpp` |
 | `STYL-W18` | a lead without a head or body did not get the own base kits back | the game did not take the kits, or another mod takes them off again | `src/styles/kept_styles_missing_body.cpp` |
 | `STYL-W19` | the styles worn could not be put into the save's data: that save shares the list of all saves | VISE refused it, or one save wears more than fits into its 4096 bytes | `src/styles/kept_styles_per_save.cpp` |
 | `STYL-W20` | the saved outfits could not be put into the save's data whole: NPC clothing may leave them at a game start | VISE refused it, or the outfits need more than 4096 bytes | `src/styles/kept_styles_saved_outfits.cpp` |
-| `STYL-W21` | the limit of NPC outfits held for the session (160) is reached: further NPC clothing is held only while it is wanted | something asked for far more NPC clothing than the leads wear and own, a fault of the mod or another mod walking through all garments | `src/styles/npc_outfits.cpp` |
+| `STYL-W21` | the limit of NPC outfits held for the session (160) is reached and none of them can give its place up (worn, or wanted within the last minute): further NPC clothing is held only while it is wanted | something asked for far more NPC clothing at once than the leads wear and own, a fault of the mod or another mod walking through all garments | `src/styles/npc_outfits.cpp` |
 | `STYL-W22` | a mask did not go back into a look behind the piercings: it is off | the game took it out of the look but did not take it again | `src/styles/kept_styles_masks.cpp` |
-| `STYL-W23` | a lead wears bought styles (the line names them) without their worn mark: their tile cannot take them off, a load may leave them out | the game booked a look that names them otherwise (`shop/look_booking.hpp`), or another mod took the mark | `src/styles/kept_styles_worn_look.cpp` |
+| `STYL-W23` | a lead wears bought styles (the line names them) without their worn mark: their tile cannot take them off, a load may leave them out. Piercings share one mark: told only when none has it | the game booked a look that names them otherwise (`shop/look_booking.hpp`), or another mod took the mark | `src/styles/kept_styles_worn_look.cpp` |
 | `STYL-W24` | a look the mod built did not load in time and was not put on | the game was busy streaming, or a kit of the look cannot be loaded | `src/styles/kept_styles_dressing.cpp` |
 | `STYL-W25` | a worn NPC garment did not come on after three dressings: left off until the next load | the game leaves the piece out of the look, or another mod takes it off | `src/styles/kept_styles_worn_look.cpp` |
 | `STYL-W26` | the kit of the NPC garment bought last did not come: tried again after the next load | the outfit of its NPC could not be loaded | `src/styles/kept_styles_character_steps.cpp` |
@@ -67,13 +69,15 @@ The same table is in `src/game/log_codes.hpp`.
 | `STYL-W30` | the tied-back hair of the tattoo studio did not come off after the visit: left on | the game refused the look with the own hair; the barber or a game restart helps | `src/styles/kept_styles_tied_hair.cpp` |
 | `STYL-W31` | the look before a random look came back only in part at first: put right a moment later | the game was still loading the last roll as random mode ended | `src/styles/kept_styles_look_backup.cpp` |
 | `STYL-W32` | the place that holds how high a played character stands was not found: it stands at the lead's own height, with bent knees or on tiptoe | the ped had no physics yet, or another version of the game | `src/styles/kept_styles_play_as.cpp` |
+| `STYL-W33` | the walk of a played character could not be set: it stands and walks as the lead | another version of the game | `src/styles/kept_styles_play_as.cpp` |
+| `STYL-W34` | the game puts an NPC garment (a mask) on the lead standing by, but its kit is not loaded: it stays off, the next time it is there | the outfit of an NPC that wears it was not held (issue 1084) | `src/styles/kept_styles_picked_garments.cpp` |
 | `RAND-W01` | the random look's face camera could not be made | the game refused a scripted camera | `src/styles/kept_styles_face_camera.cpp` |
 | `RAND-W02` | the clothes could not be saved: nothing was taken off for underwear | the outfit was not readable | `src/styles/kept_styles_underwear.cpp` |
-| `CONV-E01` | esconvert.exe could not be started | file missing (converter\esconvert.exe) or blocked by antivirus | `src/fit/convert.cpp` |
-| `CONV-E02` | the game folder was not found: nothing can be converted | an unusual install; pick it in the window that asks for it, or set [Convert] game_folder= in the ini | `src/fit/convert.cpp` |
+| `CONV-E01` | esconvert.exe could not be started | file missing (converter\esconvert.exe) or blocked by antivirus | `src/fit/converter_run.cpp` |
+| `CONV-E02` | the game folder was not found: nothing can be converted | an unusual install (`looked_in=` lists the folders and drives tried); pick it in the window that asks for it, or set [Convert] game_folder= in the ini | `src/fit/convert.cpp` |
 | `CONV-E03` | the conversion stopped with an error | see convert_errors.txt beside the ini | `src/fit/convert.cpp` |
 | `CONV-E04` | convert_models.txt is missing or empty: no style can be fitted | a copied or damaged install; run the setup again to put `converter\convert_models.txt` back | `src/fit/convert.cpp` |
-| `CONV-W01` | esconvert could not be tied to the game: it may outlive a game crash | Windows refused the job object | `src/fit/convert.cpp` |
+| `CONV-W01` | esconvert could not be tied to the game: it may outlive a game crash | Windows refused the job object | `src/fit/converter_run.cpp` |
 | `CONV-W02` | measuring a kind of style failed | see convert_measure_errors.txt | `src/fit/convert.cpp` |
 | `CONV-W03` | the short run for reported styles could not start | esconvert.exe missing or blocked | `src/fit/convert.cpp` |
 | `CONV-W04` | esconvert stood still for 15 minutes and was ended (started again up to twice a session) | a damaged game file, a blocked disk or a converter bug: send convert_errors.txt | `src/fit/convert.cpp` |

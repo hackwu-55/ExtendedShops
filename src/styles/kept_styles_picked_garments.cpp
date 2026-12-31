@@ -21,9 +21,12 @@
 #include "styles/kept_styles_internal.hpp"
 
 #include "shop/npc_garments.hpp"
+#include "shop/top_layers.hpp"
 #include "styles/wheel_press.hpp"
 
 #include <algorithm>
+#include <cstring>
+#include <unordered_set>
 
 namespace extshops {
 
@@ -142,7 +145,9 @@ void take_off_what_gives_way(uint32_t inv, const std::vector<uint32_t>& on, cons
 {
     for (uint32_t worn : on) {
         if (!(is_npc_garment(worn) || is_game_garment(worn)) ||
-            std::none_of(come.begin(), come.end(), [&](uint32_t kit) { return garments_share_a_place(kit, worn); }))
+            std::none_of(come.begin(), come.end(), [&](uint32_t kit) {
+                return garments_share_a_place(kit, worn) && !are_tops_worn_together(kit, worn);
+            }))
             continue;
         if (inventory_item_equipped(inv, worn) == 1)
             take_off_inventory_item(inv, worn);
@@ -190,6 +195,23 @@ void note_picked_look(const char* native, uint32_t coll)
         worn_look_wheel_used(model);
     if (!g_picked.press.take(from_a_look ? WheelPress::Look::NamesNothing : WheelPress::Look::KitsPutOn))
         g_picked = {}; // something was taken off, or another look is put on
+}
+
+// The game puts a mask on the lead standing by along with the played one. Without its kit it stays off, and the hat it
+// takes the place of is gone all the same (issue 1084).
+void note_look_of_companion(const char* native, uint32_t coll)
+{
+    static std::unordered_set<uint32_t> told;
+    if (!native || std::strncmp(native, "MISC::_FORCE_APPLY_OUTFIT", 25) != 0 || g_in_loading || shop_menu_open())
+        return;
+    for (uint32_t kit : garments_named_in(coll)) {
+        if (!is_npc_garment(kit) || !garment_holder_model(kit) || kit_in_store_now(kit))
+            continue;
+        npc_garment_holder_wanted(garment_holder_model(kit), kit, true); // there the next time
+        if (told.insert(kit).second)
+            warn(LogArea::Styles, "STYL-W34",
+                 "the game puts NPC garment %08X on the lead standing by, its kit is not loaded", kit);
+    }
 }
 
 void hold_garments_of_the_wheel()

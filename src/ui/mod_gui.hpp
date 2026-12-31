@@ -23,6 +23,7 @@
 
 #include <vise.hpp>
 
+#include <cstdlib>
 #include <string>
 #include <utility>
 #include <vector>
@@ -81,16 +82,17 @@ struct GuiRow {
     int card = 0;               // Cards: picked at first (the window keeps its own pick afterwards)
     bool focus = false;         // Info: the cursor stops on it although there is nothing to change (its help shows)
     bool headline = false;      // Text: one large line in the accent colour ("Update available!")
-    // Choice (dev.2592, 2026-12-19: a search field): while it is changed, typed letters and digits come as
+    // Choice (dev.2592, 2026-12-19: a search field): while it is changed, typed letters, digits, space and "_" come as
     // {id, kGuiTyped, "K"} and Backspace as {id, kGuiTyped, "\b"}; left / right still change it, A / B / Enter end it
     bool typing = false;
     // Pick (2026-12-19, PLAY AS: the character played now must stand out): drawn like the preset in use, a
     // grey plate with a pink edge and an ACTIVE chip in place of the value
     bool active = false;
-    bool mixed = false; // Toggle: some of what it switches is on, some off (a half switch)
-    bool half = false;  // Action: half the column wide, the next half one stands beside it
-    std::string note{}; // Toggle: a second line under the label; the row is higher then
-    int picture = -1;   // Toggle with a note: the shop's picture before the label (generated/gui_shops.hpp)
+    bool mixed = false;  // Toggle: some of what it switches is on, some off (a half switch)
+    bool locked = false; // Toggle (grey), Pick: nothing to decide now: the select key does nothing, its help shows
+    bool half = false;   // Action: half the column wide, the next half one stands beside it
+    std::string note{};  // Toggle: a second line under the label; the row is higher then
+    int picture = -1;    // Toggle with a note: the shop's picture before the label (generated/gui_shops.hpp)
     std::vector<std::string> keys{}; // Keys: the combo's caps, empty = off
     GuiCapture capture = GuiCapture::None;
     bool operator==(const GuiRow&) const = default;
@@ -135,6 +137,19 @@ struct GuiPage {
     bool operator==(const GuiPage&) const = default;
 };
 
+// Where the cursor goes when a page's rows change: to the row it was on, the nearest one if two have that id (a person
+// played now stands at the top and in the list). A row that is gone or has no id: the place stays.
+inline int cursor_after_change(const std::vector<GuiRow>& before, int cursor, const std::vector<GuiRow>& now)
+{
+    if (cursor < 0 || cursor >= static_cast<int>(before.size()) || before[cursor].id.empty())
+        return cursor;
+    int best = -1;
+    for (int i = 0; i < static_cast<int>(now.size()); ++i)
+        if (now[i].id == before[cursor].id && (best < 0 || std::abs(i - cursor) < std::abs(best - cursor)))
+            best = i;
+    return best < 0 ? cursor : best;
+}
+
 // dev.2001 (2026-12-18, the menu with the character in the middle): what stands around the pages. The player's
 // line top right, and on the Start page the play stats ("PLAY TIME", "41 h 12 m") under the Random look card.
 struct GuiSide {
@@ -152,7 +167,7 @@ constexpr const char* kGuiReset = "__reset";
 struct GuiInput {
     std::string id;
     int dir = 0;        // 0 select (A / Enter), -1 left, +1 right, kGuiTyped a typed key (in `text`)
-    std::string text{}; // kGuiTyped: the letter or digit (capital), "\b" for Backspace
+    std::string text{}; // kGuiTyped: the letter (capital), digit, space or "_", "\b" for Backspace
     // kGuiKeys: the virtual key or the pad button pressed (0 = switch the combo off) and, on the keyboard, the keys held
     // with it as [Random] key_mod (-1 = none or a set the mod has no combo for)
     int key = 0;

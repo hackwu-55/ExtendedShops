@@ -46,6 +46,7 @@ struct RuleSettings {
     bool price_range = false;             // experimental: NPC style prices spread over the game's price range
     bool npc_styles = true;               // NPC styles (kits without a shop item) as extra shop items
     bool npc_clothing = true;             // NPC clothing on the clothing stores' racks (off with Wardrobe Studio)
+    bool other_lead_clothing = true;      // the other lead's shoes and jerseys on the racks, fitted to this one
     bool clothing_sort_by_cut = true;     // on a rack the colours of one NPC garment cut stand side by side
     bool clothing_colours_in_tile = true; // a cut is one rack tile, Page Up / Down step its colours
     bool clothing_look_tabs = false;      // a rack with many NPC garments gets tabs: Store, then one per look
@@ -54,22 +55,24 @@ struct RuleSettings {
     bool tile_numbers = true;             // tiles of the mod's styles show their place in the tab (bottom right)
     bool npc_tab = true;                  // NPC hairstyles in a tab of their own instead of the Special tab
     bool hair_own_body = false;           // only the NPC hairstyles made for the body played (preset Immersive)
+    bool barber_matching_hair = false;    // own range: a barber sells the NPC hair and beards that suit it (Immersive)
     bool hair_variants_tab = true;        // NPC hairstyles sharing a game hairstyle's 3D model in a tab of their own
     bool hair_variant_native = true;      // The game's own variant groups (menu tree) for those tiles
     bool hair_variant_tiles = true;       // NPC hairstyles of one 3D model = one tile, D-pad up / down = variant
-    bool compare_hair = false;      // NPC hair tab sorted by 3D model, shop hairstyles of the same model beside them
-    bool compare_identical = false; // NPC styles with identical kit data side by side, tiles named with the group
-    bool npc_kind_tabs = true;      // NPC hair colours, make-up, tattoos and piercings in tabs of their own
-    bool npc_list_tabs = true;      // Facial Hair Color and Grillz get tabs (own items, NPC styles)
-    bool piercing_metal = true;     // NPC piercings without a metal get silver (else the shop shows them black)
-    bool remove_all_tiles = true;   // the studios' remove entries hold a second tile for every tattoo / piercing
-    bool book_npc_styles = true;    // a bought NPC style goes into the inventory (item_tables.cpp)
-    bool play_as_body = true;       // playing as another character takes its body shape and height too
-    bool play_as_met_only = false;  // only characters already met can be played (preset Immersive)
-    bool redress_after_load = true; // put bought NPC styles back on after loading a save (kept_styles.cpp)
-    bool npc_outfits = true;        // keep an outfit of every NPC model loaded that brings NPC styles
-    bool face_tattoos = true;       // keep the NPC outfits loaded that bring the gang face tattoos
-    bool npc_body_tattoos = true;   // NPC tattoos below the head
+    bool compare_hair = false;        // NPC hair tab sorted by 3D model, shop hairstyles of the same model beside them
+    bool compare_identical = false;   // NPC styles with identical kit data side by side, tiles named with the group
+    bool npc_kind_tabs = true;        // NPC hair colours, make-up, tattoos and piercings in tabs of their own
+    bool npc_list_tabs = true;        // Facial Hair Color and Grillz get tabs (own items, NPC styles)
+    bool piercing_metal = true;       // NPC piercings without a metal get silver (else the shop shows them black)
+    bool remove_all_tiles = true;     // the studios' remove entries hold a second tile for every tattoo / piercing
+    bool book_npc_styles = true;      // a bought NPC style goes into the inventory (item_tables.cpp)
+    bool play_as_body = true;         // playing as another character takes its body shape and height too
+    bool play_as_met_only = false;    // only characters already met can be played (preset Immersive)
+    bool play_as_scene_height = true; // in scenes with a bed, a mirror or the other lead: the lead's own height
+    bool redress_after_load = true;   // put bought NPC styles back on after loading a save (kept_styles.cpp)
+    bool npc_outfits = true;          // keep an outfit of every NPC model loaded that brings NPC styles
+    bool face_tattoos = true;         // keep the NPC outfits loaded that bring the gang face tattoos
+    bool npc_body_tattoos = true;     // NPC tattoos below the head
     bool list_outfits_body_tattoos = false; // NPC body tattoos in a list load their NPC outfits too (~400 models)
     bool npc_brows = true;                  // NPC brows and lashes in the barbers' Brows and Lashes tabs
     bool other_studio_zones = true;         // zone tabs also take the kinds of the other studio's tattoos of that zone
@@ -105,12 +108,12 @@ public:
     // Known appearance item of an enabled group, or an item of the learned catalog.
     bool is_style_item(uint32_t item) const;
 
-    // The catalog: style lists and items learned in earlier sessions (catalog.txt). Shops whose items are
-    // not in the appearance table (tattoo parlours) are found this way: once one of their lists is known,
-    // every item the shop asks about joins the catalog, and every list that holds one of them is a style list.
-    void load_catalog(const std::vector<uint32_t>& lists, const std::vector<uint32_t>& items);
+    // The catalog: the items of the style shops, from the item database (catalog_seed.hpp) and those a style shop asked
+    // about in earlier sessions (catalog.txt). Which shops are style shops is never learned from their items: the
+    // clothing stores and gun stores sell a few of the same (issue 1086).
+    void load_catalog(const std::vector<uint32_t>& items);
     // Hands out the whole catalog when it grew since the last call; false if nothing changed.
-    bool take_catalog_if_changed(std::vector<uint32_t>& lists, std::vector<uint32_t>& items);
+    bool take_catalog_if_changed(std::vector<uint32_t>& items);
 
     // GET_ITEM_SOURCE_LIST answered with `entries` (`count` of them). Returns a longer list to hand
     // the game instead (stays valid for the life of the plugin), or nullptr to keep the game's.
@@ -150,7 +153,6 @@ private:
 
     mutable SRWLOCK lock_ = SRWLOCK_INIT;
     std::unordered_map<uint32_t, ListInfo> lists_;         // style lists by key (from GET_ITEM_SOURCE_LIST)
-    std::unordered_set<uint32_t> query_lists_;             // lists the game says hold a style item
     std::unordered_map<int, std::vector<uint32_t>> pools_; // kind -> every item of it seen or known
     std::unordered_map<int, std::unordered_set<uint32_t>> pool_sets_;
     std::unordered_set<uint32_t> opened_;        // items we let into a shop

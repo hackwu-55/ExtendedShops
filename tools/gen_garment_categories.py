@@ -13,7 +13,12 @@ lack the property, so the swimsuit 07A0507C stayed on under every T-shirt and to
 category here when all its game garments name one and at least MOST of them the same; for the other kinds (T-shirts,
 jeans) the category depends on the cut, and an NPC garment keeps what its record says.
 
-usage: gen_garment_categories.py <character_kits_streamed.zmt> <repo folder>
+The motocross suit is made to be worn as a whole: chest guard, jersey, trousers and boots each have a category that
+takes off nearly all others, trousers and shoes included. Sold as a single piece on a rack, the chest guard left Jason
+naked (2026-12-27). The categories that take off tops, trousers and shoes at once are listed too, for an NPC garment
+to go by the category in its record instead.
+
+usage: gen_garment_categories.py <character_kits_streamed.zmt> <kit_settings.zmt> <repo folder>
 Writes src/generated/garment_categories.hpp; run tools/licence_headers.py afterwards.
 """
 import os
@@ -22,14 +27,15 @@ import sys
 from collections import Counter, defaultdict
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from garment_category_table import GARMENT_CATEGORY, conflicts  # noqa: E402
 from kit_records import KitRecords  # noqa: E402
 
-GARMENT_CATEGORY = 0xD4A5BD74
 MOST = 0.85
+WHOLE_OUTFIT = {0xB7174333, 0x1D4C528A, 0xD7C6BADD}  # T-shirts, trousers, shoes
 
-if len(sys.argv) != 3:
+if len(sys.argv) != 4:
     sys.exit(__doc__)
-zmt, repo = sys.argv[1:]
+zmt, settings, repo = sys.argv[1:]
 table = open(os.path.join(repo, "src", "generated", "npc_garments.hpp"), encoding="utf-8").read()
 
 
@@ -51,6 +57,8 @@ def category_of(kit):
     return 0
 
 
+whole = sorted(c for c, off in conflicts(settings).items() if WHOLE_OUTFIT <= set(off))
+
 names = re.findall(r'"([^"]*)"', body_of("kGarmentKindNames["))
 kinds = defaultdict(Counter)
 for kit, kind in re.findall(r"\{0x([0-9A-F]{8})u, (\d+)[,}]", body_of("kGameGarments[")):
@@ -69,5 +77,7 @@ with open(os.path.join(repo, "src", "generated", "garment_categories.hpp"), "w",
         "#pragma once\n\n#include <cstdint>\n\nnamespace extshops {\n\nstruct KindGarmentCategory {\n"
         "    uint16_t kind; // index into kGarmentKindNames\n    uint32_t category;\n};\n"
         "inline constexpr KindGarmentCategory kKindGarmentCategories[] = {\n" + "\n".join(rows) + "\n};\n\n"
+        "// Categories that take off tops, trousers and shoes at once: the motocross suit's and one unused. Sorted.\n"
+        "inline constexpr uint32_t kWholeOutfitCategories[] = {" + ", ".join(f"0x{c:08X}u" for c in whole) + "};\n\n"
         "} // namespace extshops\n")
-print(len(rows), "kinds")
+print(len(rows), "kinds,", len(whole), "categories of whole outfits")

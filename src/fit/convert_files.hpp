@@ -15,6 +15,8 @@ namespace extshops {
 
 // esconvert holds it while it runs (tools/esconvert main.rs): one run at a time
 inline constexpr const wchar_t* kEsconvertMutex = L"Local\\ExtendedShopsEsconvert";
+// esconvert: another esconvert holds that mutex
+inline constexpr int kExitAlreadyRunning = 3;
 // The mod holds it while the game runs: the converter window does not start a run then (the game fits the styles)
 inline constexpr const wchar_t* kGameMutex = L"Local\\ExtendedShopsGame";
 // The converter window waits on it while its run goes; the game sets it when it starts and takes the run over (it
@@ -25,13 +27,18 @@ inline constexpr const char* kFitHeader = "esconvert fit 20";
 
 bool named_mutex_exists(const wchar_t* name);
 
+// Whether esconvert fits a listed model to a lead of the body it was made for too, when it is given a face: a piece that
+// sits on the face (the same names as in tools/esconvert main.rs). Lower-case model name.
+bool is_face_piece_model(const std::string& name);
+
 // The game folder (holds packs.rpf), with the backslash
 bool has_packs(const std::wstring& game);
 std::wstring with_slash(std::wstring g);
+// Both searches below add where they looked to `looked_in` when it is given, for the log.
 // The usual install places on every fixed drive; empty when none holds the game
-std::wstring find_game_on_drives();
+std::wstring find_game_on_drives(std::vector<std::wstring>* looked_in = nullptr);
 // The folder of `file` and up to four folders above it, each also with game\ under it; empty when none holds the game
-std::wstring find_game_above(const std::wstring& file);
+std::wstring find_game_above(const std::wstring& file, std::vector<std::wstring>* looked_in = nullptr);
 // The game folder for a folder the player picked: the folder itself, its game\ or a folder up to four above it
 // (a runner's folder under the game was picked); empty when none holds the game
 std::wstring game_folder_of_pick(const std::wstring& picked);

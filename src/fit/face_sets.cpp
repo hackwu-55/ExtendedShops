@@ -47,7 +47,7 @@ bool g_settled = false;
 std::set<uint32_t> g_written; // faces written this session (own faces as 1 and 2)
 bool g_face_unread = false;   // the settled face could not be written yet: its skeleton is read again
 std::set<uint32_t> g_failed;  // sets whose run ended with an error this session: not started again
-HANDLE g_run = nullptr;
+std::unique_ptr<ConverterRun> g_run;
 uint32_t g_run_head = 0;
 int g_run_rig = 0;
 bool g_run_only = false;   // the run fits only the styles reported in a shop (the set's convert_priority.txt)
@@ -90,8 +90,12 @@ std::wstring own_face_file(int rig) { return faces_dir() + L"own_" + std::to_wst
 
 // What a finished set holds; a set made before (other first line of set_done.txt) is fitted again once, the run
 // reuses every part it has and adds the new ones. 2: the lead's own piercings fitted to the face too (12-17:
-// most piercings did nothing on Modmee's Vicki, they sat in Lucia's face shape)
-constexpr const char* kSetContent = "face set 2";
+// most piercings did nothing on Modmee's Vicki, they sat in Lucia's face shape). 3: fitted to the character's own head
+// model (12-28); a set made before is deleted at the next game start. 5: version 4 never found that model
+// (fit/kit_property.hpp). 6: a set of version 5 could belong to the general head kit many people share (head_among)
+constexpr const char* kSetContent = "face set 6";
+// A head kit's property that names its head model (the hash of the name, docs/notes/dressing.md)
+constexpr uint32_t kHeadModelProperty = 0x4BFD27DD;
 // A set that holds only the styles fitted as they were needed: a short run ending well does not make it done
 constexpr const wchar_t* kOnDemandMark = L"on_demand.txt";
 
@@ -169,10 +173,10 @@ std::string own_copy_hash(const std::string& word, uint32_t head)
     return out;
 }
 
-// The words of a strand copy line: copyt 88 <model> <copy> <rig> <path>
+// The words of a strand copy line: copyt|copyot 88 <model> <copy> <rig> <path>
 std::string with_own_copy_hash(const std::string& s, uint32_t head)
 {
-    if (s.rfind("copyt 88 ", 0) != 0)
+    if (s.rfind("copyt 88 ", 0) != 0 && s.rfind("copyot 88 ", 0) != 0)
         return s;
     const int copy_word = 3;
     size_t from = 0;
@@ -190,6 +194,10 @@ bool face_line(std::string s, int rig, uint32_t head, const std::string& prefix,
 {
     while (!s.empty() && (s.back() == '\n' || s.back() == '\r'))
         s.pop_back();
+    if (s.rfind("nostrands ", 0) == 0) { // about the game's file, not about this face
+        out = s + "\n";
+        return true;
+    }
     const size_t path_at = s.find_last_of(' ');
     if (path_at == std::string::npos || (s.rfind("replace", 0) != 0 && s.rfind("copy", 0) != 0))
         return false;
@@ -203,15 +211,16 @@ bool face_line(std::string s, int rig, uint32_t head, const std::string& prefix,
 
 } // namespace
 
+uint32_t face_sets_used_head(int rig) { return rig == 1 || rig == 2 ? g_active[rig].load() : 0; }
+
 uint32_t worn_head_kit(EntityHandle ped)
 {
     std::vector<uint32_t> kits, parts;
     if (!ped_worn_kits(ped, kits, parts))
         return 0;
-    for (uint32_t kit : kits)
-        if (kit_category(kit) == kHeadKitCategory)
-            return kit;
-    return 0;
+    // Another mod can put on a general head alone: taken for the lead's own face, its styles stayed unfitted and that
+    // person's hair was remembered as the lead's own.
+    return head_among(kits, kit_category);
 }
 
 namespace {
@@ -345,11 +354,24 @@ long long prio_served(uint32_t head)
     return g_prio_served[head] = file_size(priority_file(head));
 }
 
+// The converter's argument for the character's own head model; empty when the head kit names none
+std::wstring head_model_argument(uint32_t head)
+{
+    uint32_t model = 0;
+    if (!body_fit_kit_property(head, kHeadModelProperty, model) || !model) {
+        log("face " + narrow(hex(head)) + ": its head kit names no head model, fitted by the face's bones");
+        return {};
+    }
+    return L" --face-head " + hex(model);
+}
+
 // only: a short run for the styles reported in a shop (the set stays done, its other files stay as they are);
 // demand: a short run for the styles worn or looked at while the set is not done (fit mode as needed)
 void start_run(int rig, uint32_t head, bool only = false, bool demand = false)
 {
     CreateDirectoryW(set_dir(head).c_str(), nullptr);
+    if (!has_parts(head))
+        mark_face_set_content(set_dir(head), kSetContent);
     if (!only) {
         DeleteFileW((set_dir(head) + L"set_done.txt").c_str());
         DeleteFileW((set_dir(head) + kOnDemandMark).c_str()); // a run of all styles makes the set whole
@@ -363,7 +385,7 @@ void start_run(int rig, uint32_t head, bool only = false, bool demand = false)
     const long long end = file_size(priority_file(head));
     g_run = convert_start_into(set_dir(head),
                                L"--rig " + std::to_wstring(rig) + L" --face \"" + face_file(head) +
-                                   L"\" --face-own \"" + own_face_file(rig) + L"\"" +
+                                   L"\" --face-own \"" + own_face_file(rig) + L"\"" + head_model_argument(head) +
                                    (only ? L" --only-priority --prio-from " + std::to_wstring(from) : std::wstring()));
     if (!g_run)
         return; // another run is going: tried again at the next settled face check
@@ -435,18 +457,16 @@ void tail_live()
         body_fit_add_lines_later(std::move(lines), true);
 }
 
-void finish_run()
+void finish_run(DWORD code)
 {
-    DWORD code = 1;
-    GetExitCodeProcess(g_run, &code);
-    CloseHandle(g_run);
     g_run = nullptr;
     const uint32_t head = g_run_head;
     g_run_head = 0;
     if (code != 0)
         overlay_busy_clear(kProgressKey); // the success message below takes its place otherwise
-    if (code == 3) {
-        log("another esconvert was running: tried again later");
+    if (code == kExitAlreadyRunning || code == kExitNotStarted) {
+        log(code == kExitNotStarted ? "esconvert could not be started: tried again later"
+                                    : "another esconvert was running: tried again later");
         return;
     }
     if (code != 0 && g_run_demand) {
@@ -489,9 +509,7 @@ void stop_run(const char* why, DWORD wait_ms = 1000)
 {
     if (!g_run)
         return;
-    TerminateProcess(g_run, 1);
-    WaitForSingleObject(g_run, wait_ms);
-    CloseHandle(g_run);
+    g_run->stop(wait_ms);
     g_run = nullptr;
     overlay_busy_clear(kProgressKey);
     log("fitting the styles to face " + narrow(hex(g_run_head)) + " stopped: " + why +
@@ -563,7 +581,9 @@ std::string swap_mod_name_in(const char* line, const std::string& lead)
 
 std::string name_from_swap_mod(int rig)
 {
-    const std::wstring folder = other_mod_folder(OtherMod::ProtagonistSwap);
+    std::wstring folder = other_mod_folder(OtherMod::ProtagonistSwap);
+    if (folder.empty())
+        folder = other_mod_folder(OtherMod::MandysReLove);
     if (folder.empty())
         return {};
     const std::wstring path = folder + L"protagonist-swap.log";
@@ -641,11 +661,12 @@ std::string face_title_name(uint32_t head, int rig)
 
 uint32_t g_worn_unfitted = 0; // the played lead's foreign face that has no set (0: none)
 
-// The change a face makes is measured against the lead's own face: both files whole, and the normal set there
+// The change a face makes is measured against the lead's own face: both files have to be whole.
+// The lead's own list (converted.txt) is no condition: with fitting as needed a lead that wears another mod's face from
+// the first start never gets one, and its styles waited for ever (Protagonist Swap, 2026-12-28 18:35).
 bool can_run(int rig, uint32_t head)
 {
-    return face_file_ready(own_face_file(rig)) && face_file_ready(face_file(head)) &&
-           exists(g_dir + L"converted.txt") && !convert_running();
+    return face_file_ready(own_face_file(rig)) && face_file_ready(face_file(head)) && !convert_running();
 }
 
 // The face stood still for a second: written, and its set used or converted
@@ -751,11 +772,12 @@ std::map<int, uint32_t> faces_worn_last()
     return worn;
 }
 
-void repair_misplaced_sets()
+void drop_unusable_sets()
 {
     std::vector<std::wstring> first;
     for (const auto& [rig, head] : faces_worn_last())
         first.push_back(hex(head));
+    drop_older_face_sets(faces_dir(), kSetContent, first, 4000, log);
     drop_misplaced_face_sets(faces_dir(), first, 4000, log);
 }
 
@@ -769,7 +791,7 @@ void face_sets_configure(const std::wstring& converter_dir, void (*log_fn)(const
     read_names();
     put_in_own_faces();
     if (game_start)
-        repair_misplaced_sets();
+        drop_unusable_sets();
     for (const auto& [rig, head] : faces_worn_last())
         if (!head || set_done(head))
             g_active[rig] = head;
@@ -818,8 +840,8 @@ void face_sets_tick(EntityHandle ped, uint32_t model, PlayedFace played)
         return;
     g_last_ms = now;
     if (g_run) {
-        if (WaitForSingleObject(g_run, 0) == WAIT_OBJECT_0) {
-            finish_run();
+        if (DWORD code = 1; g_run->ended(&code)) {
+            finish_run(code);
             g_settled = false; // the face check below picks the new set
         } else if ((g_shown += 1.0) >= 1.0) {
             g_shown = 0.0;
@@ -944,7 +966,7 @@ void face_sets_hand_over(std::vector<uint64_t>& out)
     if (!g_run)
         return;
     // the process handle stays valid in the same game process: the next copy watches the run to its end
-    out = {reinterpret_cast<uint64_t>(g_run),
+    out = {reinterpret_cast<uint64_t>(g_run->hand_over()),
            g_run_head,
            uint64_t(g_run_rig),
            uint64_t(g_live_off),
@@ -958,7 +980,7 @@ size_t face_sets_take_over(const std::vector<uint64_t>& in)
 {
     if (in.size() < 4 || g_run || !in[0])
         return 0;
-    g_run = reinterpret_cast<HANDLE>(in[0]);
+    g_run = ConverterRun::take_over(reinterpret_cast<HANDLE>(in[0]));
     g_run_head = static_cast<uint32_t>(in[1]);
     g_run_rig = static_cast<int>(in[2]);
     g_run_only = in.size() > 4 && in[4];

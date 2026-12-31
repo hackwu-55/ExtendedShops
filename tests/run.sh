@@ -13,6 +13,8 @@ cd "$(dirname "$0")/.."
 
 CXX="${CXX:-x86_64-w64-mingw32-g++-posix}"
 command -v "$CXX" >/dev/null 2>&1 || CXX=x86_64-w64-mingw32-g++
+# The C compiler beside the C++ one: the CI on Windows names only CXX=g++
+CC="${CC:-${CXX/g++/gcc}}"
 
 # fopen reads a path in the ANSI code page: a UTF-8 one with an umlaut in it (a Windows user name) names no folder there
 if grep -rnE '(^|[^_[:alnum:]])fopen\(' src --include='*.cpp' --include='*.hpp' | grep -v 'src/generated/'; then
@@ -30,16 +32,20 @@ for call in mod_api_publish mod_api_retire; do
 done
 
 mkdir -p build
+# MinHook with its thread snapshot counted (tests.cpp, minhook_thread_snapshot): it stops the game's threads after one
+"$CC" -O2 -w -r -nostdlib -DCreateToolhelp32Snapshot=minhook_thread_snapshot -Ithird_party/minhook/include \
+    third_party/minhook/src/{hook,buffer,trampoline}.c third_party/minhook/src/hde/hde64.c -o build/minhook_tests.o
 # tests/sources.txt: what the tests are built from (also read by CMakeLists.txt)
 "$CXX" -O1 -std=c++20 -Wall -Wextra -DWIN32_LEAN_AND_MEAN -DNOMINMAX -D_WIN32_WINNT=0x0A00 -Isrc -Isdk -Ithird_party/vise \
-    $(tr -d '\r' < tests/sources.txt) \
+    -Ithird_party/minhook/include \
+    $(tr -d '\r' < tests/sources.txt) build/minhook_tests.o \
     -static -o build/tests.exe -lbcrypt
 
 if [[ "$(uname -s)" == Linux ]]; then
     WINE="$(command -v wine64 || command -v wine || echo /usr/lib/wine/wine64)"
     # Wine 9 ends with "free(): invalid pointer" at its start in a shell with a very full environment: a bare one here
     # (with a UTF-8 locale, or no file name outside ASCII can be made)
-    env -i LC_ALL=C.UTF-8 PATH="$PATH" HOME="$HOME" WINEPREFIX="${WINEPREFIX:-$HOME/.wine}" WINEDEBUG=-all "$WINE" build/tests.exe
+    env -i ${DISPLAY:+DISPLAY="$DISPLAY"} LC_ALL=C.UTF-8 PATH="$PATH" HOME="$HOME" WINEPREFIX="${WINEPREFIX:-$HOME/.wine}" WINEDEBUG=-all "$WINE" build/tests.exe
 else
     build/tests.exe
 fi

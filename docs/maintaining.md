@@ -95,14 +95,25 @@ version, the README, the guide, the wiki, the mod's page, the pictures, issues a
 - The guide's tables of NPC clothing racks (between the `npc-racks` marks, both languages) are written by
   `tools/gen_npc_garments.py` when it gets the `docs` folder as its last argument: run it so (after `tools/gen_garment_racks.py`), never edit them by hand.
   The stores' English names there are in `tools/store_names.tsv`.
+- Costumes among the NPC clothes are on no rack until they get a store of their own (`tools/gen_costume_garments.py`;
+  run it after a change of `src/generated/npc_garments.hpp`, before the guide's tables).
+- What a clothing store sells with its own range is decided in `tools/gen_store_ranges.py` (the kinds of the stores and
+  the labels stand at its top). After a change of the garment tables run `gen_npc_garments.py`, `gen_garment_groups.py`,
+  `gen_garment_racks.py` and `gen_store_ranges.py` in this order.
+- Which NPC hairstyles and beards suit a barber is decided in `tools/gen_barber_styles.py` (rules at its top); run it
+  after a change of the hairstyle tables or lists in `docs/styles`.
 - New NPC styles go into the tables with `tools/add_store_styles.py` (it only adds; `gen_npc_styles.py` drops what other
   tools put in), then `gen_item_names.py`. A tattoo kit category no studio sells gets its name in
   `tools/tattoo_category_names.txt` first, and `gen_npc_tattoo_rows.py` picks the studio row.
+- After a change of the NPC style, hairstyle or garment tables run `tools/gen_shared_kit_names.py`; the test
+  `no_two_own_kits_share_a_name` fails without it.
 - After every change of `src/generated/npc_garments.hpp` run the tools that read it: `gen_garment_racks.py` (which
   racks a piece hangs on), `gen_garment_groups.py` (one tile per cut), `gen_garment_copies.py` (copies and empty pieces left out; needs all the per-model kit files and the runtime
   hashes data) and
   `gen_jacket_rack_places.py` (what hangs on the jacket racks without being a jacket),
-  `gen_item_names.py` (a garment type without a name goes into `tools/item_names/type_names.tsv`), and last
+  `gen_item_names.py` (a garment type without a name goes into `tools/item_names/type_names.tsv`; new words are texts to
+  translate, so run `tools/update_languages.py` after it and fill in `languages/de.po`), `gen_clothing_list.py` (the lists in
+  `docs/styles/clothing`), and last
   `gen_garment_prices.py` (what each piece costs, after who wears it; it also reads the cuts).
 - The mod's page on GitHub Pages (`docs/site/index.html`, Tailwind in `docs/site/site.css`, the mod's menu elements)
   in the look of GTA VI's loading screens (pictures: `tools/gen_site_art.py` -> `docs/images/site/`, a

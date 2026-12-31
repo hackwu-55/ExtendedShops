@@ -1,0 +1,80 @@
+kit,name in the store,type,look,price,model,in the stores
+0B01DA5C,Rich Sweatshirt 1,sweatshirtcrewneck,Story,19,1032,yes
+19999780,Sweatshirt 1,sweatshirtcrewneck,Story,22,1032,yes
+1CB26333,Sweatshirt 2,sweatshirtcrewneck,Story,20,1032,yes
+1E882E6D,Sweatshirt 3,sweatshirtcrewneck,Story,23,1032,yes
+21076D69,Sweatshirt 4,sweatshirtcrewneck,Story,22,1032,yes
+2D0E238A,M7 Mara Sweatshirt 1,sweatshirtcrewneck,Story,20,1032,yes
+3AAB7C82,Sweatshirt 6,sweatshirtcrewneck,Story,16,1032,yes
+3AEB14E5,Sweatshirt 7,sweatshirtcrewneck,Story,19,1032,yes
+42714E50,Rich Sweatshirt 2,sweatshirtcrewneck,Story,20,1032,yes
+65D1D574,Sweatshirt 9,sweatshirtcrewneck,Story,26,1032,yes
+74195C06,M7 Mara Sweatshirt 2,sweatshirtcrewneck,Street,21,1032,yes
+A12B16BB,Sweatshirt 11,sweatshirtcrewneck,Story,24,1032,yes
+AEFE633D,M7 Mara Sweatshirt 3,sweatshirtcrewneck,Work,26,1032,yes
+B118E033,Sweatshirt 12,sweatshirtcrewneck,Story,23,1032,yes
+B370D402,Sweatshirt 13,sweatshirtcrewneck,Story,20,1032,yes
+BC2C84B1,Rich Sweatshirt 3,sweatshirtcrewneck,Casual,24,1032,yes
+BFA35C64,Diner Sweatshirt,sweatshirtcrewneck,Work,23,1032,yes
+CA9E0AC5,Tomas' Sweatshirt,sweatshirtcrewneck,Story,23,1032,"no: same as an item of the game, or draws nothing by itself"
+D6CAE9FE,M7 Mara Sweatshirt 4,sweatshirtcrewneck,Street,16,1032,yes
+DC18854A,M7 Mara Sweatshirt 5,sweatshirtcrewneck,Street,26,1032,yes
+EC8FB62E,Bohemian Sweatshirt 4,sweatshirtcrewneck,Casual,20,1032,no: same as 86686436 Bohemian Sweatshirt 2
+F05A0857,Rich Sweatshirt 4,sweatshirtcrewneck,Casual,19,1032,yes
+FB3440B7,Rich Sweatshirt 5,sweatshirtcrewneck,Casual,18,1032,yes
+FDC56B76,M7 Mara Sweatshirt 6,sweatshirtcrewneck,Story,21,1032,yes
+5F2C72F0,Bohemian Sweatshirt 1,sweatshirtcrewneck,Casual,50,1348,yes
+86686436,Bohemian Sweatshirt 2,sweatshirtcrewneck,Story,115,1348,yes
+AFC599BA,Bohemian Sweatshirt 3,sweatshirtcrewneck,Casual,90,1348,yes
+B3125AB1,Street Sweatshirt 1,sweatshirtcrewneck,Casual,50,1348,yes
+D7A679FF,Gang Sweatshirt,sweatshirtcrewneck,Street,145,1348,yes
+F179ABDD,Street Sweatshirt 2,sweatshirtcrewneck,Casual,50,1348,yes
+F7C1F31B,Street Sweatshirt 3,sweatshirtcrewneck,Story,145,1348,yes
+0B60528B,Jason's Sweatshirt 1,sweatshirtcrewneck,Story,50,1576,yes
+1146E09C,Jason's Sweatshirt 2,sweatshirtcrewneck,Story,50,1576,no: same as 0B60528B Jason's Sweatshirt 1
+19F155A1,Jason's Sweatshirt 3,sweatshirtcrewneck,Story,50,1576,"no: same as an item of the game, or draws nothing by itself"
+4406B0EB,Jason's Sweatshirt 4,sweatshirtcrewneck,Story,48,1576,no: same as 0B60528B Jason's Sweatshirt 1
+4DFD91FF,Jason's Sweatshirt 5,sweatshirtcrewneck,Story,27,1576,no: same as 0B60528B Jason's Sweatshirt 1
+9A485D6D,Jason's Sweatshirt 6,sweatshirtcrewneck,Story,43,1576,no: same as 0B60528B Jason's Sweatshirt 1
+9B4D90F3,Jason's Sweatshirt 7,sweatshirtcrewneck,Story,50,1576,yes
+A3875C9C,Jason's Sweatshirt 8,sweatshirtcrewneck,Story,50,1576,no: same as 0B60528B Jason's Sweatshirt 1
+D0A401F9,Jason's Sweatshirt 9,sweatshirtcrewneck,Story,45,1576,no: same as 0B60528B Jason's Sweatshirt 1
+D52C6624,Jason's Sweatshirt 10,sweatshirtcrewneck,Story,50,1576,yes
+D66C6420,Jason's Sweatshirt 11,sweatshirtcrewneck,Story,50,1576,no: same as 0B60528B Jason's Sweatshirt 1
+E8A31B38,Jason's Sweatshirt 12,sweatshirtcrewneck,Story,47,1576,yes
+1DA29261,Mafia Turtleneck 1,sweatshirtcrewneck,Street,63,1681,yes
+1DAA7169,Hipster Turtleneck 1,sweatshirtcrewneck,Story,60,1681,yes
+3BA5D452,Mafia Turtleneck 2,sweatshirtcrewneck,Story,68,1681,yes
+46DC5525,Turtleneck 1,sweatshirtcrewneck,Story,68,1681,yes
+48FDA485,Hipster Turtleneck 2,sweatshirtcrewneck,Casual,55,1681,yes
+5CA89CC7,Turtleneck 2,sweatshirtcrewneck,Story,75,1681,yes
+6A4FCBCE,Mafia Turtleneck 3,sweatshirtcrewneck,Street,60,1681,yes
+7C250809,Hipster Turtleneck 3,sweatshirtcrewneck,Casual,63,1681,yes
+E2BD0ACC,Hipster Turtleneck 4,sweatshirtcrewneck,Story,63,1681,no: same as 1DAA7169 Hipster Turtleneck 1
+F2227C99,Turtleneck 4,sweatshirtcrewneck,Casual,60,1681,yes
+F5789ADF,Boutique Turtleneck,sweatshirtcrewneck,Casual,12,1681,yes
+F87FBF24,Turtleneck 5,sweatshirtcrewneck,Story,68,1681,yes
+157702E9,Suburban V Neck Sweater 1,sweatshirtvneck,Story,79,1093,no: same as AC45774A Suburban V Neck Sweater 4
+20B5F401,Mattia's V Neck Sweater 1,sweatshirtvneck,Story,79,1093,yes
+94F8C428,V Neck Sweater 2,sweatshirtvneck,Story,79,1093,yes
+D2BC4D97,Mattia's V Neck Sweater 2,sweatshirtvneck,Story,79,1093,no: same as 20B5F401 Mattia's V Neck Sweater 1
+FEE2ED86,Mattia's V Neck Sweater 3,sweatshirtvneck,Story,79,1093,yes
+01AA175B,V Neck Sweater 1,sweatshirtvneck,Going Out,79,1396,yes
+1A9B202C,Tourist V Neck Sweater 1,sweatshirtvneck,Going Out,79,1396,yes
+328BE30F,Suburban V Neck Sweater 2,sweatshirtvneck,Casual,79,1396,yes
+3C688BF6,Tourist V Neck Sweater 2,sweatshirtvneck,Going Out,79,1396,yes
+3D3E3060,Tourist V Neck Sweater 3,sweatshirtvneck,Going Out,79,1396,yes
+44AB6300,Tourist V Neck Sweater 4,sweatshirtvneck,Going Out,79,1396,yes
+4D1DEC39,Andrew's V Neck Sweater,sweatshirtvneck,Story,79,1396,yes
+6A3CE519,Tourist V Neck Sweater 5,sweatshirtvneck,Going Out,79,1396,yes
+6AC2E645,Tourist V Neck Sweater 6,sweatshirtvneck,Going Out,79,1396,yes
+9A85F2D5,Suburban V Neck Sweater 3,sweatshirtvneck,Casual,79,1396,yes
+9C226E3E,V Neck Sweater 3,sweatshirtvneck,Going Out,79,1396,yes
+AC106B66,V Neck Sweater 4,sweatshirtvneck,Going Out,79,1396,yes
+AC45774A,Suburban V Neck Sweater 4,sweatshirtvneck,Story,79,1396,yes
+B334C602,Suburban V Neck Sweater 5,sweatshirtvneck,Casual,79,1396,yes
+D60590C4,V Neck Sweater 5,sweatshirtvneck,Going Out,79,1396,yes
+E63BF0F1,Suburban V Neck Sweater 6,sweatshirtvneck,Casual,79,1396,yes
+23C97269,Zip Neck Sweater 1,sweatshirtzipneck,Story,145,1715,no: same as 276B1C7B Zip Neck Sweater 2
+276B1C7B,Zip Neck Sweater 2,sweatshirtzipneck,Story,189,1715,yes
+D849536D,Zip Neck Sweater 3,sweatshirtzipneck,Story,80,1715,yes

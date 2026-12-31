@@ -31,51 +31,7 @@ from collections import Counter, defaultdict
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from model_hash import model_hash  # noqa: E402
 
-THRIFT, CHAIN, BRAND, STREET, SPORT, SWIM = 1, 2, 4, 8, 16, 32
-STYLE_NAMES = {THRIFT: "kGarmentThrift", CHAIN: "kGarmentChain", BRAND: "kGarmentBrand", STREET: "kGarmentStreet",
-               SPORT: "kGarmentSport", SWIM: "kGarmentSwim"}
-
-# Which stores a store's name stands for (stores.tsv names, Portuguese where the data has them). Stores not named here
-# (gift shops, gun stores, 24/7 ...) sell merchandise: they get NPC clothing only with every store selling everything.
-STORE_STYLES = [
-    (r"^Dr Froogal|^Bargain World|^Brech|^Descontos Sarena", THRIFT),
-    (r"^Slinger|^MID\b|^This / That|^Waves|^Zenith|^Leroy|^Big Shots|^Gellhorn Outfitters|^WHS", CHAIN),
-    (r"^Stock 305|^Suburban", BRAND | CHAIN),
-    (r"^Urban Legendz|^Drip Drops", STREET | BRAND),
-    (r"^Ferruccio Tucci|^Nola\b|^Telegraphe|^Eris\b|^Callus|^Vice Vinil|^Iron & Oak|^Delgado", BRAND),
-    (r"^Alpha Sports|^Podium Sports|^Endzone|^Dynamix Fitness|^Venus Fitness|^Dirt Merchants", SPORT),
-    (r"^De'Luge|^Beach Please|^Nifty Threads|^Kahuna|^Loja de Surfe|^Larry's Lagoon|^Casa do Chinelo", SWIM),
-]
-
-# Model names of NPCs whose clothes are work or story clothes (uniforms, mission and story characters): thrift.
-STORY_PREFIXES = ("s_", "m_", "cs_", "csc_", "css_", "player", "ie_", "cmp_", "ag_", "ex_", "com_", "cti_", "fro_",
-                  "ci_", "sws_", "ho_", "con_")
-THRIFT_KINDS = {"uniform", "story_outfit"}
 LEFT_OUT_KINDS = {"piercing"}  # ExtendedShops sells these as styles already
-
-
-def style_of_holder(name):
-    if re.fullmatch(r"[0-9a-f]{16}", name) or not name:
-        return CHAIN
-    if name.startswith("g_"):
-        return STREET
-    if name.startswith(STORY_PREFIXES):
-        return THRIFT
-    if name.startswith("a_"):
-        words = set(name.split("_"))
-        style = 0
-        if "low" in words:
-            style |= THRIFT
-        if "high" in words or "nightlife" in words or "formal" in words:
-            style |= BRAND
-        if "sport" in words or "sports" in words:
-            style |= SPORT
-        if "swim" in words or "beach" in words:
-            style |= SWIM
-        if "mid" in words or "casual" in words or "mixed" in words or not style:
-            style |= CHAIN
-        return style
-    return CHAIN
 
 
 def garment_type_of_item(name):
@@ -99,6 +55,9 @@ def read_tsv(path):
 MIN_STORES = 3
 LEFT_OUT_PREFIXES = ("mannequin", "legacy", "scextrahiddenpoly", "piercing", "earrings", "fingernails", "toenails")
 
+# Not offered until a store of their own is found (gen_costume_garments.py): they hang on these racks, but unseen.
+COSTUMES = ("Costumes (animal, demon, hero) and their parts", "Kostüme (Tier, Dämon, Held) und ihre Teile")
+
 # (name in the guide EN, DE), type name starts, racks in order of preference. The first match wins.
 PLACES = [
     (("Bags, backpacks, fanny packs, belt buckles, suspenders", "Taschen, Rucksäcke, Bauchtaschen, Gürtelschnallen, "
@@ -120,18 +79,32 @@ PLACES = [
     (("Headphones", "Kopfhörer"), ("headphones",), ("bandanaheadband", "wrapbandana", "hatbeanie", "hatbucket")),
     (("Hair bands and wigs", "Haarbänder und Perücken"), ("hairacc", "wigs"),
      ("bandanaheadband", "hatbeanie", "hatbucket")),
-    (("Helmets, head lamps, helmet cameras, sports lights", "Helme, Stirnlampen, Helmkameras, Sportlichter"),
-     ("helmet", "camerahelmet", "fittedheadlamp", "lightssports"), ("hatcaparmy", "hatbucket")),
+    (("Helmets, head lamps, helmet cameras", "Helme, Stirnlampen, Helmkameras"),
+     ("helmet", "camerahelmet", "fittedheadlamp"), ("hatcaparmy", "hatbucket")),
+    # Worn on a strap at the shoulder, not on the head (2026-12-27)
+    (("Shoulder lights", "Schulterlampen"), ("lightssports",), ("jacketbomber",)),
     (("Goggles", "Schutz-, Sport- und Taucherbrillen"), ("goggles",),
      ("shadessafety", "shadesnovelty", "specssafety", "shadesround")),
     (("Square glasses", "Eckige Brillen"), ("specssquare",), ("specssquare", "specsrectangle")),
-    (("Towels and shower caps", "Handtücher und Duschhauben"), ("towel", "fittedshowercap"),
-     ("shortsboard", "swimsuitsport", "shortsswim")),
-    (("Costumes (animal, demon, hero) and their parts", "Kostüme (Tier, Dämon, Held) und ihre Teile"),
+    (("Shower caps", "Duschhauben"), ("fittedshowercap",), ("hatbucket", "hatbeanie")),
+    (("Towels", "Handtücher"), ("towel",), ("shortsboard", "swimsuitsport", "shortsswim")),
+    (COSTUMES,
      ("costume", "capehero", "sc"), ("fullbodybodysuit", "dresscocktail", "hoodiezip", "hoodiepullover")),
     (("Nipple tape", "Nippel-Tape"), ("tapepasties",), ("brabalcony", "brastrapless", "undiesswimming")),
     (("Swimsuits", "Badeanzüge"), ("swimsuit",), ("swimsuitsport", "shortsswim")),
 ]
+
+# What such a piece is worn as: the game type whose item it copies, instead of the first garment of its rack. A store
+# takes out of a tile's look what lies in the item's own place, so socks copied from sports shorts left Jason without
+# trousers at Quickscope, and he got socks for the NPC trousers taken off (2026-12-27). Only on racks of what dresses
+# somebody by itself: beside jackets and bracelets nobody stands there bare.
+WORN_AS = [
+    (("sockssports",), "sockssports"),
+    (("towelshower",), "towelshower"),
+    (("towelneck", "beltattachment", "holsters", "badge", "patch", "pins", "tagname", "armorarm", "armorleg",
+      "armorloadout", "gunstraps", "medicaldressing", "slingsmedical"), "armortorsomilitary"),
+]
+DRESSING_RACKS = ("pants", "shorts", "skirt", "shirt", "tshirt", "swimsuit", "basebottoms")
 
 FAMILIES = [("hat", ("hatcapcasual", "hat")), ("shades", ("shades",)), ("specs", ("specs", "shades")),
             ("watch", ("watch", "bracelet")), ("gilet", ("jacketbomber", "jacket")),
@@ -243,6 +216,17 @@ def place_of(kind):
     for place in PLACES:
         if kind.startswith(place[1]):
             return place
+    return None
+
+
+def worn_as(kind, rack, rig, items):
+    """The game type a piece on this rack is worn as when it is not the rack's, None = the rack's.
+    items: (type, rig) of every game garment."""
+    if not rack.startswith(DRESSING_RACKS):
+        return None
+    for starts, own in WORN_AS:
+        if kind_of_story_type(kind).startswith(starts) and (own, rig) in items:
+            return own
     return None
 
 
@@ -454,12 +438,15 @@ def clothing_group(kind):
 
 
 def kits_left_out(generated):
-    """The garments the racks leave out as exact copies (garment_copies.hpp beside the output)."""
-    path = os.path.join(generated, "garment_copies.hpp")
-    if not os.path.exists(path):
-        return set()
-    with open(path, encoding="utf-8") as f:
-        return {int(k, 16) for k in re.findall(r"^    \{0x([0-9A-F]{8})u, 0x[0-9A-F]{8}u\}", f.read(), re.M)}
+    """The garments the racks leave out: exact copies (garment_copies.hpp beside the output) and costumes
+    (costume_garments.hpp)."""
+    left_out = set()
+    for name in ("garment_copies.hpp", "costume_garments.hpp"):
+        path = os.path.join(generated, name)
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as f:
+                left_out |= {int(k, 16) for k in re.findall(r"^    \{?0x([0-9A-F]{8})u,", f.read(), re.M)}
+    return left_out
 
 
 # The garments that hang on another rack than their garment type says (garment_racks.hpp: sort of clothes), as the guide
@@ -538,19 +525,13 @@ def main():
     for item, tr in sorted(sold.items()):
         templates.setdefault(tr, item)
 
-    # Stock lists of the clothing stores and the styles they sell.
-    list_styles = defaultdict(int)
-    list_female = {}
-    for r in stores:
-        if not r["shop_type"].startswith("st_clothing_"):
-            continue
-        key = int(r["stock_list"], 16)
-        list_female[key] = r["shop_type"].endswith("female")
-        for pattern, style in STORE_STYLES:
-            if re.search(pattern, r["store"]):
-                list_styles[key] |= style
-        list_styles.setdefault(key, 0)
     stores_of = stores_by_type(stock, stores)
+
+    own_types = {own for _starts, own in WORN_AS}
+    own_templates = {}
+    for item, tr in sorted(game_kind.items()):
+        if tr[0] in own_types and tr not in sold_set:
+            own_templates.setdefault(tr, item)
 
     kinds = sorted({t for (t, _r) in sold_types})
     kind_id = {k: i for i, k in enumerate(kinds)}
@@ -577,12 +558,8 @@ def main():
         if not target:
             left_out["no clothing" if is_left_out_type(kind_of_story_type(kind)) else "no rack of its kind"] += 1
             continue
-        styles = 0
-        for n in names:
-            styles |= style_of_holder(n)
-        if r["wardrobe_category"] in THRIFT_KINDS:
-            styles |= THRIFT
-        by_kit[kit] = {"kind": target, "rig": rig, "styles": styles or CHAIN, "tmpl": templates[(target, rig)],
+        own = worn_as(kind, target, rig, own_templates)
+        by_kit[kit] = {"kind": target, "rig": rig, "tmpl": own_templates[(own, rig)] if own else templates[(target, rig)],
                        "place": place_of(kind_of_story_type(kind)) if target != kind_of_story_type(kind) else None}
         holders_of[kit] = names
 
@@ -612,10 +589,7 @@ def main():
         w("// GENERATED by tools/gen_npc_garments.py from the offline garment table and the runtime hash data of game\n")
         w("// build 1.0.2.1 - do not edit. Clothing NPCs wear that no store sells, for the clothing store racks.\n")
         w("#pragma once\n\n#include <cstdint>\n\nnamespace extshops {\n\n")
-        w("// The stores a garment fits (from the NPCs that wear it) and the stores a stock list belongs to.\n")
-        for bit, name in STYLE_NAMES.items():
-            w(f"inline constexpr uint8_t {name} = {bit};\n")
-        w("\n// Garment kinds (the game's garment types the stores sell), for the log.\n")
+        w("// Garment kinds (the game's garment types the stores sell), for the log.\n")
         w(f"inline constexpr const char* kGarmentKindNames[{len(kinds)}] = {{\n")
         for k in kinds:
             w(f'    "{k}",\n')
@@ -629,15 +603,23 @@ def main():
             kid = kind_id[t2] if t2 else 0xFFFF
             w(f"    {{0x{item:08X}u, {kid}}},\n")
         w("};\n\n")
+        own_items = sorted(item for item, tr in game_kind.items() if tr in own_templates)
+        w("// Game garments no store sells that hang beside clothes and dress nobody, sorted by item. What copies one is\n")
+        w("// worn as its type, not as its rack's kind (WORN_AS in the tool).\n")
+        w("struct WornBeside {\n    uint32_t item;\n    const char* type;\n};\n")
+        w(f"inline constexpr WornBeside kWornBeside[{len(own_items)}] = {{\n")
+        for item in own_items:
+            w(f'    {{0x{item:08X}u, "{game_kind[item][0]}"}},\n')
+        w("};\n\n")
         w("// NPC garments, sorted by kit. tmpl: the game garment whose records it copies; holder: index into\n")
         w("// kGarmentHolders of the model whose outfit brings the kit (0xFFFF: in the game's kit store anyway).\n")
         w("struct NpcGarment {\n    uint32_t kit;\n    uint32_t tmpl;\n    uint16_t kind;\n    uint16_t holder;\n")
-        w("    uint8_t styles;\n    bool female;\n};\n")
+        w("    bool female;\n};\n")
         w(f"inline constexpr NpcGarment kNpcGarments[{len(kits)}] = {{\n")
         for kit in kits:
             g = by_kit[kit]
             h = holder_of.get(kit, 0xFFFF)
-            w(f"    {{0x{kit:08X}u, 0x{g['tmpl']:08X}u, {kind_id[g['kind']]}, {h}, {g['styles']}, "
+            w(f"    {{0x{kit:08X}u, 0x{g['tmpl']:08X}u, {kind_id[g['kind']]}, {h}, "
               f"{'true' if g['rig'] == 'fr1' else 'false'}}},\n")
         w("};\n\n")
         w("struct GarmentHolder {\n    uint64_t model;\n    const char* name;\n};\n")
@@ -645,20 +627,15 @@ def main():
         for n in chosen:
             w(f'    {{0x{model_hash(n):016X}ull, "{n}"}},\n')
         w("};\n\n")
-        w("// Stock lists of the clothing stores, sorted: the styles of garments the store sells (0 = merchandise).\n")
-        w("struct ClothingStockList {\n    uint32_t list;\n    uint8_t styles;\n    bool female;\n};\n")
-        w(f"inline constexpr ClothingStockList kClothingStockLists[{len(list_styles)}] = {{\n")
-        for key in sorted(list_styles):
-            w(f"    {{0x{key:08X}u, {list_styles[key]}, {'true' if list_female[key] else 'false'}}},\n")
-        w("};\n\n} // namespace extshops\n")
+        w("} // namespace extshops\n")
     if len(sys.argv) == 5:
         female = {r["stock_list"]: r["shop_type"].endswith("female") for r in stores}
         named = {k: (female[k], v) for k, v in named_stores(stores).items()}
         write_guide_tables(sys.argv[4], by_kit, hang_on_racks(os.path.dirname(out), by_kit, named),
                            kits_left_out(os.path.dirname(out)))
     print(f"{len(kits)} NPC garments ({sum(1 for k in kits if by_kit[k]['rig'] == 'fr1')} Lucia), "
-          f"{len(chosen)} holder models, {len(kinds)} kinds, {len(game_kind)} game garments, "
-          f"{len(list_styles)} stock lists; left out: {dict(left_out)}")
+          f"{len(chosen)} holder models, {len(kinds)} kinds, {len(game_kind)} game garments; "
+          f"left out: {dict(left_out)}")
 
 
 if __name__ == "__main__":

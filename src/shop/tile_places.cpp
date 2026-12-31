@@ -12,6 +12,8 @@
 namespace extshops {
 namespace {
 constexpr uint8_t kMod = 0, kGameUnseen = 1, kGameSeen = 2;
+
+uint64_t stock_key(uint32_t item, uint32_t asked_as) { return uint64_t(asked_as) << 32 | item; }
 } // namespace
 
 int TilePlaces::View::find(uint32_t item) const
@@ -20,8 +22,8 @@ int TilePlaces::View::find(uint32_t item) const
     return it == index.end() ? -1 : static_cast<int>(it->second);
 }
 
-uint32_t TilePlaces::note_list(const void* entries, uint32_t count, size_t stride, bool look_tab, uint32_t rack,
-                               bool whole)
+uint32_t TilePlaces::note_list(const void* entries, uint32_t count, size_t stride, bool look_tab, uint32_t node,
+                               bool whole, uint32_t asked_as)
 {
     // Menus ask for the same lists again and again: a known list is only marked as asked.
     auto known = std::find_if(views_.begin(), views_.end(),
@@ -33,8 +35,8 @@ uint32_t TilePlaces::note_list(const void* entries, uint32_t count, size_t strid
         View v;
         v.entries = entries;
         v.count = count;
-        v.rack = rack;
-        v.look_tab = look_tab;
+        v.node = node;
+        v.asked_as = asked_as;
         v.whole = whole;
         v.keys.resize(count);
         v.state.resize(count);
@@ -50,7 +52,7 @@ uint32_t TilePlaces::note_list(const void* entries, uint32_t count, size_t strid
     }
     known->asked = ++asks_;
     if (!look_tab)
-        current_ = static_cast<size_t>(known - views_.begin());
+        last_asked_ = static_cast<size_t>(known - views_.begin());
     if (!whole)
         return 0;
     uint32_t mods = 0;
@@ -68,20 +70,32 @@ void TilePlaces::forget_oldest()
     for (const auto& [item, i] : oldest->index)
         if (const auto it = in_views_.find(item); it != in_views_.end() && --it->second == 0)
             in_views_.erase(it);
-    current_ = current_ == at ? SIZE_MAX : current_ > at && current_ != SIZE_MAX ? current_ - 1 : current_;
+    if (last_asked_ == at)
+        last_asked_ = SIZE_MAX;
+    else if (last_asked_ != SIZE_MAX && last_asked_ > at)
+        --last_asked_;
     entries_ -= oldest->count;
     views_.erase(oldest);
+}
+
+// Another store's rack of the same number has the same node: the newest list of it is on screen.
+const TilePlaces::View* TilePlaces::shown_view() const
+{
+    const View* shown = nullptr;
+    for (const View& v : views_)
+        if (shown_ && v.node == shown_ && (!shown || v.asked > shown->asked))
+            shown = &v;
+    if (!shown && last_asked_ < views_.size())
+        shown = &views_[last_asked_];
+    return shown;
 }
 
 TilePlaces::View* TilePlaces::holding(uint32_t item, int* index)
 {
     if (!in_views_.count(item))
         return nullptr;
-    if (current_ < views_.size()) {
-        View& v = views_[current_];
-        if ((*index = v.find(item)) >= 0)
-            return &v;
-    }
+    if (const View* const shown = shown_view(); shown && (*index = shown->find(item)) >= 0)
+        return &views_[static_cast<size_t>(shown - views_.data())];
     View* best = nullptr;
     for (View& v : views_) {
         const int i = v.find(item);
@@ -103,65 +117,24 @@ uint32_t TilePlaces::place_in(View& v, uint32_t item)
     return v.places[i];
 }
 
-void TilePlaces::follow_tab(uint32_t item, bool same_tab)
-{
-    if (item == last_bound_)
-        return;
-    const auto rack_all = [&](uint32_t rack) {
-        size_t all = 0;
-        while (all < views_.size() && (views_[all].rack != rack || views_[all].look_tab))
-            ++all;
-        return all;
-    };
-    // Other racks' lists are asked after the one on screen: the item tells the rack first.
-    size_t all = SIZE_MAX;
-    if (current_ < views_.size() && views_[current_].rack)
-        all = rack_all(views_[current_].rack);
-    const bool same_rack = all < views_.size() && views_[all].find(item) >= 0;
-    if (!same_rack) {
-        int i = -1;
-        const View* const v = holding(item, &i);
-        if (!v || !v->rack)
-            return;
-        all = rack_all(v->rack);
-        if (all >= views_.size())
-            return;
-    } else if (views_[current_].look_tab && views_[current_].find(item) >= 0) {
-        return;
-    }
-    size_t tab = 0;
-    while (tab < views_.size() && (views_[tab].rack != views_[all].rack || !views_[tab].look_tab ||
-                                   !views_[tab].count || views_[tab].keys[0] != item))
-        ++tab;
-    // The first tile of "All" can be a tab's first as well: their numbers are the same.
-    const uint32_t place = place_in(views_[all], item);
-    const uint32_t before = !same_rack || views_[current_].look_tab ? 0 : place_in(views_[all], last_bound_);
-    const bool scrolled = before && (before + 1 == place || place + 1 == before);
-    current_ = tab < views_.size() && place != 1 && !scrolled && !same_tab ? tab : all;
-}
-
 // A colour stepped in a rack tile stands on its tile's place. The colour itself can stand in another list the menu got
 // (the wardrobe lists every colour): Shirts' tile 5 read 728 once its colour was stepped, and so did the tiles after it.
 uint32_t TilePlaces::item_on_screen(uint32_t item) const
 {
     const uint32_t tile = tile_of_ ? tile_of_(item) : item;
-    if (tile == item || !in_views_.count(tile) || (current_ < views_.size() && views_[current_].find(item) >= 0))
+    if (tile == item || !in_views_.count(tile))
+        return item;
+    if (const View* const shown = shown_view(); shown && shown->find(item) >= 0)
         return item;
     return tile;
 }
 
-void TilePlaces::note_bound(uint32_t bound, bool same_tab)
+void TilePlaces::note_bound(uint32_t bound)
 {
-    const uint32_t item = item_on_screen(bound);
-    if (in_views_.count(item)) {
-        follow_tab(item, same_tab);
-        last_bound_ = item;
-    }
     int i = -1;
-    View* v = holding(item, &i);
+    View* v = holding(item_on_screen(bound), &i);
     if (!v)
         return;
-    current_ = static_cast<size_t>(v - views_.data());
     if (static_cast<uint32_t>(i) < v->first_bound) {
         v->first_bound = static_cast<uint32_t>(i);
         v->places_valid = false;
@@ -172,13 +145,29 @@ void TilePlaces::note_bound(uint32_t bound, bool same_tab)
     v->places_valid = false;
 }
 
-void TilePlaces::note_stock(uint32_t item, bool sold)
+void TilePlaces::note_stock(uint32_t item, bool sold, uint32_t asked_as)
 {
-    const auto [it, added] = sold_.emplace(item, sold);
+    const auto [it, added] = sold_.emplace(stock_key(item, is_mod_(item) ? asked_as : 0), sold);
     if (!added && it->second == sold)
         return;
     it->second = sold;
     ++stock_changes_;
+    if (!sold && in_views_.count(item))
+        forget_seen(item);
+}
+
+// A store that does not sell a game item shows no tile of it, whatever another store showed before
+void TilePlaces::forget_seen(uint32_t item)
+{
+    for (View& v : views_)
+        if (const int i = v.find(item); i >= 0 && v.state[i] == kGameSeen)
+            v.state[i] = kGameUnseen;
+}
+
+int TilePlaces::sold_in(const View& v, uint32_t entry) const
+{
+    const auto answer = sold_.find(stock_key(v.keys[entry], v.state[entry] == kMod ? v.asked_as : 0));
+    return answer == sold_.end() ? -1 : answer->second;
 }
 
 void TilePlaces::count_places(View& v)
@@ -187,10 +176,12 @@ void TilePlaces::count_places(View& v)
     v.places.assign(v.count, 0);
     uint32_t n = 0;
     const auto shown = [&](uint32_t i) {
-        if (v.state[i] != kGameUnseen)
+        if (v.state[i] == kGameSeen)
             return true;
-        if (const auto answer = sold_.find(v.keys[i]); answer != sold_.end())
-            return answer->second;
+        if (const int sold = sold_in(v, i); sold >= 0)
+            return sold == 1;
+        if (v.state[i] == kMod)
+            return true;
         return !any_game_seen && (v.first_bound == UINT32_MAX || i > v.first_bound);
     };
     for (uint32_t i = 0; i < v.count; ++i)

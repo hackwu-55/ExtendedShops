@@ -31,6 +31,7 @@
 namespace extshops {
 
 struct KeptStylesOptions {
+    bool mod_on = true;   // enabled: off, the mod puts nothing on anybody
     bool remember = true; // note bought NPC styles
     bool redress_after_load = true;
     bool developer = false;                 // log what the inventory holds of the kept styles
@@ -63,7 +64,8 @@ struct KeptStylesOptions {
     // [Developer] play_as_beside_modmee: playing as a character works although Modmee is loaded (never beside
     // Protagonist Swap; test machines)
     bool play_as_beside_modmee = false;
-    bool play_as_met_only = false; // only characters the player has met can be played (preset Immersive)
+    bool play_as_met_only = false;    // only characters the player has met can be played (preset Immersive)
+    bool play_as_scene_height = true; // the lead's own height while the game plays a scene made for it
     // [Developer] makeup_mark_probe (developer only): which kept make-up the game marks worn when the mod dresses the
     // player. 1 = the newest NPC make-up goes into the look last, 2 = first; both without marking it afterwards.
     int makeup_mark_probe = 0;
@@ -157,7 +159,10 @@ struct RandomLookOptions {
     uint16_t pad_menu = 0x0008; // D-pad right
     int report_key_mod = 0;     // Ctrl + Shift + C in a shop: report a wrong style (as key_mod, 5 off)
     int report_key_vk = 'C';
-    uint32_t keys_off = 0; // KeyBinding bits switched off on the Controls tab
+    int colour_key = 0;                // the player's own key for the next colour / variant beside the game's (0 none)
+    int colour_back_key = 0;           // the player's own key for the one before (0: only the colour key with Shift)
+    uint16_t pad_colour_back = 0x0080; // held with the colour key: back (R3 or L3)
+    uint32_t keys_off = 0;             // KeyBinding bits switched off on the Controls tab
     bool pad_messages = true;
     bool panel = true;           // a panel with the settings and buttons while random mode is on
     int sound = 50;              // Volume (percent) of the mod's sound on each change; 0 = none
@@ -238,18 +243,33 @@ std::string take_shop_visit_state(const std::map<std::string, std::vector<uint64
 void kept_styles_configure(const KeptStylesOptions& o, const std::wstring& file, void (*log)(const std::string&));
 void kept_styles_set_options(const KeptStylesOptions& o);
 
+// After a script copied a lead's appearance into look `look`: beside another mod's face the copy names the game's kits
+// instead of the mod's fitted copies (shop/appearance_copy.hpp).
+void name_kits_for_another_mods_face(EntityHandle ped, uint32_t look);
+// The same for a look the mod itself copied from the ped of the lead served now, before it is put on.
+void name_kits_in_own_look(EntityHandle ped, uint32_t look);
+
 // Observers on the game's natives (native_aliases.cpp).
-void on_style_tile_shown(uint32_t kit);                        // a menu shows the tile of an NPC style
-void on_preview_kit(uint32_t kit);                             // a shop put a kit into a preview collection
+void on_style_tile_shown(uint32_t kit); // a menu shows the tile of an NPC style
+// A kit goes into an outfit collection: a shop's preview, or (`shown_by_shop` false) a look another mod makes
+void on_preview_kit(uint32_t kit, bool shown_by_shop);
 uint32_t last_previewed_kit(uint64_t* at_ms);                  // the kit a shop put into a preview last, and when
 void before_mask_goes_in(uint32_t collection, uint32_t mask);  // before the game puts a mask into a look
 void on_preview_collection(uint32_t collection, uint32_t kit); // after the game put the previewed kit in
+// The shop fills a look from others, the tile's own first: worn pieces the tile replaces leave the rest (shop/look_sources.hpp)
+void before_tile_look_filled(const std::vector<uint32_t>& sources);
+// A shop asked whether `ped` wears `kit` and the game said `on_ped`: the answer it gets (styles/worn_answer.hpp)
+bool lead_wears_for_shop(EntityHandle ped, uint32_t kit, bool on_ped);
 void on_purchase_checked(uint32_t error); // _INVENTORY_VALIDATE_ITEM_LIST answered (0 = the purchase goes ahead)
 // Clothes and jewellery: what the game leaves out of a copy of the appearance (shop/appearance_copy.hpp).
 bool is_put_on_over_appearance(uint32_t kit);
-void on_purchase_add_record(uint32_t item); // The item a purchase puts in (the game's own record)
-void on_purchase_out_record(uint32_t item); // The item a purchase takes out (research)
-void on_purchase_applied(bool ok);          // _INVENTORY_APPLY_ITEM_COLLECTION ran
+void dev_log_beard_kits_stored(uint32_t coll); // Developer: the beard kits on the player and in a look being stored
+void on_purchase_add_record(uint32_t item);    // The item a purchase puts in (the game's own record)
+void on_purchase_out_record(uint32_t item);    // The item a purchase takes out (research)
+void on_purchase_applied(bool ok);             // _INVENTORY_APPLY_ITEM_COLLECTION ran
+// A script of the game took `kit` out of a look. UNEQUIP on the tile of a piercing without a worn mark (all piercings
+// share one) is told by nothing else: no purchase is applied (2026-12-27 20:55:17, navel piercing beside a face set).
+void on_kit_taken_out_of_look(uint32_t kit);
 void on_purchase_item_lookup(uint32_t kit); // the transaction code looked an NPC style up
 // _ADD_/_APPLY_INVENTORY_ITEM_TO_PED ran. `other_mod`: the module that called it when that was neither the game
 // nor this mod, else null.
@@ -259,6 +279,7 @@ void on_ped_dressed(uint64_t ped_lo, uint64_t ped_hi, const char* other_mod);
 // A native that puts a look on a ped (or takes kits off one) ran: when its arguments name the player and the mod is
 // not dressing, the event is noted for the "why did the bought styles leave the look" line
 // (kept_styles_look_loss.cpp). `by`: another mod's file name, null for the game. Any thread, no game calls.
+bool is_players_ped(uint64_t lo, uint64_t hi); // a native's two cells of a ped handle
 void on_player_look_call(const char* native, const uint64_t* args, int count, const char* by);
 // Another mod is about to put look `collection` on a ped (MISC::_FORCE_APPLY_OUTFIT_..., `args` as the native got
 // them, `by` its file name): when that is the player, the bought styles it leaves out go into its look where it left
@@ -302,6 +323,8 @@ EntityHandle style_preview_ped();
 uint32_t hair_look_of(EntityHandle who, const std::vector<uint32_t>& want, const std::vector<uint32_t>& off);
 // Puts a loaded look on a style shop's preview ped as the mod's own dressing. Script thread.
 bool put_look_on_preview_ped(EntityHandle ped, const OutfitRequest& request);
+// The own hairstyle of the lead whose hair the studio shows tied back (kept_styles_tied_hair.cpp). Any thread.
+std::vector<uint32_t> own_hair_while_tied_back();
 void set_beard_off_item(uint32_t item); // The game's shave item on the NPC beard tab's Clean Shaven tile
 // The colour family of a hair colour (1-7 as in hair_colour_families.hpp, 0 not known yet): the generated table, else
 // the kit store's property 7B0E292D. Script thread. The barbers' hair colour tabs sort by it (1.1.0-dev.92).
@@ -315,14 +338,13 @@ uint8_t hair_colour_family_listed(uint32_t kit);
 void on_style_shop_visit(); // a style shop asked for a list (native_hooks.cpp)
 
 // Another mod was seen putting a look on the player, and the mod yields to it (KeptStylesOptions).
-bool other_look_mod_seen();              // another mod put a look on the player in this session (shown in the menu)
-bool shop_menu_open_for_guard();         // Shop ped still there since the last preview (15 min)
-bool focus_just_moved_to(uint32_t tile); // the menu's focus came to this tile within the last ticks
-uint32_t focused_tile_this_tick();       // the shop tile the menu's focus was on in this tick (0: none known)
-bool shop_tile_focused();                // the menu's focus is on a tile, or between two of them
-bool shop_menu_open();                   // a style shop's menu is open (its own ped is there)
-bool in_style_shop();                    // the shop's item list within minutes while its ped is there
-uint32_t kept_makeup_of_page(int page);  // the NPC make-up of that category worn (kept, held), 0: none
+bool other_look_mod_seen();             // another mod put a look on the player in this session (shown in the menu)
+bool shop_menu_open_for_guard();        // Shop ped still there since the last preview (15 min)
+uint32_t focused_tile_this_tick();      // the shop tile the menu's focus was on in this tick (0: none known)
+bool shop_tile_focused();               // the menu's focus is on a tile, or between two of them
+bool shop_menu_open();                  // a style shop's menu is open (its own ped is there)
+bool in_style_shop();                   // the shop's item list within minutes while its ped is there
+uint32_t kept_makeup_of_page(int page); // the NPC make-up of that category worn (kept, held), 0: none
 bool player_owns_mod_style_for_tile(uint32_t tile); // owns a mod style the remove tile would take off
 bool shop_closed_since_preview();                   // The shop's ped left after the last preview
 
@@ -332,10 +354,15 @@ uint64_t ms_since_last_preview();
 // kept_styles_fit_wait.cpp: the style is being fitted to the played body right now; looks leave it out until then, so no
 // shop shows the unfitted shape. False once it fits, or once it is known that nothing fits it. Any thread.
 bool style_waits_for_fit(uint32_t kit);
+// A garment the lead whose rack is open wears as a copy fitted to its body. Script thread.
+bool is_garment_to_fit(uint32_t kit);
 // The same for a clothing rack's garment while the lead plays as a character of the big body. Script thread.
 bool garment_waits_for_fit(uint32_t kit);
 // Such a garment's preview was held back: it goes on in place once it is fitted. Script thread.
 void hold_garment_until_fitted(uint32_t kit);
+// A rack is about to build the preview of a garment that has its fitted copy: the copy is made ready for the game first,
+// or the look draws the game's own model until the rack is opened again. Script thread.
+void prepare_garment_preview(uint32_t kit);
 // Those of `kits` the ped wears now, each with its way of wearing (kept_styles_worn_ways.cpp). Script thread.
 std::vector<std::pair<uint32_t, uint32_t>> ways_worn_now(EntityHandle ped, const std::vector<uint32_t>& kits);
 
@@ -381,7 +408,9 @@ void on_item_used_up(uint32_t inventory, uint32_t item);
 void on_preview_without_kept(uint32_t collection, uint32_t tile);
 void kept_styles_remove_all(uint32_t tile);
 // The mod window's Help page: take the mod's styles off the current character like a shop's remove tile.
-// Bits 0-7 = StyleGroup bits, 0x100 hairstyles only, 0x200 hair colours only. Done by the next tick.
+// Bits 0-7 = StyleGroup bits, 0x100 hairstyles only, 0x200 hair colours only, from kHelpGarmentShift on the sorts of NPC
+// clothing (sort_bit); all StyleGroup bits take all NPC clothing off too. Done by the next tick.
+constexpr unsigned kHelpGarmentShift = 16;
 void kept_styles_help_remove(uint32_t ask);
 // The mod window's Help page: base kits (head, eyes, body) a lead's look lost go on again, the look is loaded anew.
 void kept_styles_repair_body();
@@ -432,15 +461,19 @@ struct PlayAsPerson {
     std::string name;
     bool female = false;
     bool met = false;
+    const char* model_name = ""; // "cs_raina_koleva"
 };
 std::vector<PlayAsPerson> play_as_people();
-// The name the list gives a character, "" when it is not listed.
+// The name the list gives a character, or one of the crowd (play_as_crowd.hpp); "" when neither knows it.
 std::string play_as_person_name(uint64_t model);
 
 // Script thread (kept_styles_play_as_pick.cpp). The PLAY AS page picked `character`: once the game runs and no
 // dressing or shop is busy, a ped of it is made that nobody sees, its look is read and the lead plays as it from the
-// next dressing on. A pick while one runs takes its place.
+// next dressing on. A pick while one runs takes its place. A crowd model picked again is another person of it.
 void play_as_pick(uint64_t character, const std::string& name);
+// Every tick while the page is open: its row under the cursor and those around it (rows_to_prepare), empty else. The lead
+// shows the first one as soon as it is ready, those after it are made ready ahead.
+void play_as_look_at(std::vector<struct PlayAsRow> rows);
 uint64_t play_as_picking(); // the character being picked now, 0 when none
 
 } // namespace extshops

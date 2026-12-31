@@ -8,6 +8,7 @@
 #include "shop/category_fixes.hpp"
 #include "game/language.hpp"
 
+#include "fit/body_piercings.hpp"
 #include "game/safe_lock.hpp"
 #include "game/saved_state.hpp"
 #include "generated/default_category_fixes.hpp"
@@ -52,8 +53,8 @@ constexpr const char* kHairColourNames[] = {nullptr,
                                             tr_later("Red & Fantasy"),
                                             tr_later("Other")};
 constexpr const char* kBeardNames[] = {tr_later("Beard"), tr_later("Moustache")};
-constexpr const char* kPiercingNames[] = {tr_later("Other"), tr_later("Set"),  tr_later("Earring"),
-                                          tr_later("Nose"),  tr_later("Lips"), tr_later("Brows")};
+constexpr const char* kPiercingNames[] = {tr_later("Other"), tr_later("Set"),   tr_later("Earring"), tr_later("Nose"),
+                                          tr_later("Lips"),  tr_later("Brows"), tr_later("Body")};
 // What belongs in each kind, shown under the list (2026-12-15: unclear what some names mean).
 constexpr const char* kHairstyleMeanings[] = {tr_later("Above the ears"),
                                               tr_later("Down to the chin or shoulders"),
@@ -79,7 +80,8 @@ constexpr const char* kPiercingMeanings[] = {tr_later("None of the others"),
                                              tr_later("In the ear: lobe or upper ear"),
                                              tr_later("In the nose"),
                                              tr_later("In or around the lips"),
-                                             tr_later("In the eyebrow")};
+                                             tr_later("In the eyebrow"),
+                                             tr_later("On the belly or the chest")};
 constexpr const char* kFacialColourNames[] = {tr_later("Not sorted"), tr_later("Black"), tr_later("Brown"),
                                               tr_later("Blonde"),     tr_later("Red"),   tr_later("Grey & White"),
                                               tr_later("Green"),      tr_later("Blue"),  tr_later("Other")};
@@ -210,7 +212,7 @@ uint8_t data_category(FixList list, uint32_t kit)
     case FixList::Beard:
         return std::binary_search(std::begin(kMoustacheKits), std::end(kMoustacheKits), kit) ? 1 : 0;
     case FixList::Piercing:
-        return style_kind(kPiercingKinds, kit);
+        return body_piercing_of(kit) ? kBodyPiercingKind : style_kind(kPiercingKinds, kit);
     case FixList::MoustacheColour:
     case FixList::BeardColour:
         return facial_colour_family(kit);

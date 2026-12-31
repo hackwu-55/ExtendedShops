@@ -36,11 +36,15 @@ EXTRA = {"MISC::_INSERT_OUTFIT_COLLECTION_ITEM", "MISC::_GET_KIT_PROPERTY_VALUES
          "MISC::_GET_INCLUDED_KITS_FOR_MODEL", "MISC::_FETCH_OUTFIT_COLLECTION_KITS_ASYNC",
          # the tattoo studio copies the lead's hair and styles into the look it makes its tiles' looks from
          "MISC::_COPY_APPEARANCE_OF_PED_TO_OUTFIT_COLLECTION",
+         # makes the look the studio puts on a ped out of the tile's own and a copy of the lead (shop/look_sources.hpp)
+         "MISC::_FILL_OUTFIT_COLLECTION_WITH_FILTER_ASYNC",
          # the game puts a look on a ped: watched for the log line that says why bought styles left the look
          "MISC::_FORCE_APPLY_OUTFIT_FROM_COLLECTION_TO_PED",
          "MISC::_FORCE_APPLY_OUTFIT_AND_OVERRIDES_FROM_COLLECTION_TO_PED", "PED::_SET_PRESET_OUTFIT_FOR_PED",
          "PED::_REMOVE_PED_RESTRICTED_OUTFIT_ITEMS", "PED::_REMOVE_OUTFIT_KIT_FROM_PED",
          # the barber's remove prompt: its text and the UI field it goes into (shop/remove_prompt.hpp)
+         # the shop menu names the list it shows in the player's blackboard (shop/tile_places.hpp)
+         "PED::_SET_PED_BLACKBOARD_HASH",
          "HUD::_CREATE_LOCALIZED_TEXT", "UIEVENTS::_EVENTS_UI_NOTIFY_FIELD_CHANGED",
          # the game's calls that end a script camera: the nail salon's feet camera (kept_styles_toenail_camera.cpp)
          "CAMERA::RENDER_SCRIPT_CAMS", "CAMERA::SET_CAM_ACTIVE", "CAMERA::DESTROY_CAM",

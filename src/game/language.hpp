@@ -31,6 +31,7 @@ struct TextValue {
 // Any thread
 std::string tr(std::string_view english);
 std::string tr(std::string_view english, std::initializer_list<TextValue> values);
+bool has_translation(std::string_view english); // the language in use has the text, also when it reads the same
 std::wstring tr_wide(std::string_view english); // for the drawing code
 // Marks a text of a constant table for the translators; tr() is called where it is shown
 constexpr const char* tr_later(const char* english) { return english; }

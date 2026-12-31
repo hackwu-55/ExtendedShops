@@ -8,6 +8,7 @@
 #include "game/log.hpp"
 
 #include "generated/hair_duplicates.hpp"
+#include "ui/colour_control.hpp"
 #include "ui/input_device.hpp"
 #include "ui/notify.hpp"
 #include "ui/game_window.hpp"
@@ -251,6 +252,16 @@ void hair_variants_set_name_buffer(uint32_t tile, char* buffer, size_t size, con
     write_name(*g);
 }
 
+void hair_variants_set_keys(const std::string& keys)
+{
+    if (!g_page_keys)
+        return;
+    for (Group* g : g_groups) {
+        g->keys = keys;
+        write_name(*g);
+    }
+}
+
 bool hair_variant_keys()
 {
     if (!g_on || g_native || !g_focus.load(std::memory_order_relaxed) || !key_binding_on(KeyBinding::HairVariant))
@@ -262,7 +273,7 @@ bool hair_variant_keys()
 
 bool hair_variant_page_keys() { return g_page_keys; }
 
-void hair_variant_pad(int step) { g_pad_steps.fetch_add(step); }
+void hair_variant_pad(int step, bool repeat) { queue_key_step(g_pad_steps, step, repeat); }
 
 namespace {
 

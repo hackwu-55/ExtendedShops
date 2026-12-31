@@ -51,6 +51,8 @@ Part of the [modding notes](../modding-notes.md) (GTA VI 1.0.2.1, RVAs in `game_
   `{vtable 0x06501A20, words}`; slot 1 of that vtable (`0x03756770`) hands out the words. Answering labels the game
   does not know gives any number of own texts. `VISE::_SET_TEXT_LABEL` only overrides existing labels (at most 64),
   too few for 1,600 item names. VISE 0.4.0 detours this function itself with an `FF 25` jump: chain after it.
+  The mod's hook sits at `+0x10` (`shop/text_lookup_stub.hpp`), or at the start when another mod's jump is there: Larp
+  More Better has a lookup of its own behind its jump, so the game's rest never runs.
 - **UI data** (names and pictures of an item): object B (`0xABB75A0`) `+0x110` entries (48 bytes, sorted by key),
   `+0x118` count (u16). Entry: `{labels*, u16 count, u16 cap}` at `+0x10`, `{images*, count}` at `+0x20`. A label is
   24 bytes `{u32 type, 0, u32* values, u16 count, u16 cap}`; type `1E32A1BB` is always the name, `73186832` /
@@ -111,6 +113,14 @@ Part of the [modding notes](../modding-notes.md) (GTA VI 1.0.2.1, RVAs in `game_
   one marked worn (shared.cs func_60592A). The focus and press paths ask `ITEMDATABASE_FILLOUT_ITEM_INFO` of the
   tile right before; the confirm asks it of `184FA700`. The game's dressing asks the same slot with the kit
   category in the slot argument's high half.
+- The list is read entry by entry, and a log line in between can cost 60 ms: the first entry decides for which tile
+  the whole list is read (`shop/slot_list_reading.hpp`). A limit of 50 ms per entry left the worn eyeliner unnamed, so
+  the remove took nothing off and it was back after a load (2026-12-29).
+- A purchase reads the same list: it takes the first child out whose item category is that of the bought one (shared.cs
+  around line 1467837), and every make-up of the mod borrows the same one. So an eyeliner took a lipstick, brows or
+  lashes out of the save, one more with each purchase (seen beside Mandy's ReLove, 2026-12-29 10:40:31 to 10:41:32;
+  the lead's own kept ones came back with the next dressing). For a tile of the mod's make-ups the children of
+  other categories are read as no item (`is_makeup_of_another_category`).
 - func_43AD46 sets the prompt only on make-up (`4BDD4939`) and nails (`2610E645`) tiles and returns on any other
   item without touching it. Its UI object: text field +0x98 (`_CREATE_LOCALIZED_TEXT` result, then
   `_EVENTS_UI_NOTIFY_FIELD_CHANGED(&+0x98)`), shown bytes +0x90 and +0x91 (func_29B1BB / func_29B272, each told to
@@ -137,6 +147,8 @@ Part of the [modding notes](../modding-notes.md) (GTA VI 1.0.2.1, RVAs in `game_
   FRONTEND_UP / DOWN / LEFT = arrows, FRONTEND_PAUSE = Esc; unknown names draw nothing. No action shows Page Up / Down
   or the mouse wheel. At a rack C, V, Ctrl, left click do nothing, right click closes, the wheel moves a row. The
   colour line names V (View on a pad, one key that cycles) that way; `[Developer] colour_keys` replaces them (read at the start and at a hot reload).
+  The step listens to that control (`ui/colour_control.hpp`), not to V: a player who had moved the control saw "M" and M
+  did nothing (2026-12-26). `[ExtendedShops] colour_key` adds a key of the player's own, named before the symbol.
 
 - The female store tree (`9D28EA9C`) is one root `44C6B5A1` with 254 racks as its children: the racks are the tabs of
   a row whose header the rack menu does not show. A rack opens straight at its node, and the menu asks
@@ -184,8 +196,9 @@ Part of the [modding notes](../modding-notes.md) (GTA VI 1.0.2.1, RVAs in `game_
   `stock_items.tsv`; 116 of 117 racks compared, the other one is only in the stock list). A model's name says its
   sleeves (`tshirtcrewneck_mr1_014_disheveled_cc_un_non_full`: none; `short`, `long`, `mid`, `roll`, `cap`), and the game
   hangs a cut by its look, not by its type: sleeveless T-shirts with the tank tops. `tools/gen_garment_racks.py` makes
-  the racks of the NPC garments from that. Not seen in the game yet: that the "store rules" argument below is the store's
-  stock list (`clothing racks: store ... asks` in the shop log tells); if not, a piece can hang on several racks.
+  the racks of the NPC garments from that. The "store rules" argument below is the store's stock list
+  (Slinger, both leads, shop log of 2026-12-27), so a store is known at its racks: `generated/store_ranges.hpp` names
+  what it sells with its own range (issue 942).
 - What a store leaves out: it keeps an entry only when `IS_SOURCE_LIST_ITEM(item, shop type, store rules, node, 0)`
   says yes. The source list pairs each item with the key of the rack it hangs on, so the node must be the rack. Asked
   for the mod's first tab ("All", `E58xxxxF`) the game said no to every garment of the store; the detour puts the rack
@@ -229,6 +242,37 @@ Part of the [modding notes](../modding-notes.md) (GTA VI 1.0.2.1, RVAs in `game_
   NPC shirts tried (`24890903`, `052AE6B1`, `499964A2`) have none.
 - Every real jacket, the game's or an NPC's, is of kit category `B82D0DBA`; bags, straps, armour, badges and aprons on
   the jacket racks are of others (`jacket_rack_places.hpp`, `is_jacket`).
+
+- A store takes out of a tile's look what lies in the place of the tile's item (its item category: tops `E1452659`,
+  shorts `192CC69E`, socks `EB0A5F65`, body armour `1D2C5001`, towels `857A36BB`). An NPC garment has the place of the
+  item it copies: socks copied from sports shorts took the shorts off, so Jason stood there without trousers at
+  Quickscope's tiles `020C2245` and `2CE91EB6` (2026-12-27, dev.4375). What only hangs beside clothes for want of a rack
+  copies a game item of its own type now (`WORN_AS` in `tools/gen_npc_garments.py`, `kWornBeside`).
+- The menu binds a rack's tiles anew 0.3 s after a purchase started, before the item is put in, and one step left from
+  the first tile binds the whole last page at once. Neither is a tab that opens. Putting on a piece the player owns binds
+  them anew too, with no purchase check. So the open tab cannot be told from the tiles: numbers that guessed it broke in
+  dev.4259, 4375 and 4379. The menu's script says it (shared.cs func_64531B, at every list change and before the tiles):
+  it writes the shop type (`2C47B34C`), the open node (`FB84369B`) and the open tab's node (`5DF47896`, 0 without tabs)
+  into the player's blackboard with `PED::_SET_PED_BLACKBOARD_HASH`. The order is recorded for the first of the three
+  (2026-12-18, barber and studio), the other two are read from the script only. Two stores can get the very same list
+  (same address and count): what one store showed is no sign for the next, its "no" is.
+
+- A piece the mod puts on in place goes into a copy of what the ped wears, and the garment of the tile before goes out.
+  After an NPC trouser tile the lead's own NPC trousers were missing under every belt and holster until the store dressed
+  the ped itself (2026-12-27, dev.4377: gone whenever the tile before was trousers or overalls).
+
+- Garments of story scenes that dress nobody (2026-12-27, read from the models): the 10 `cs_ghost_*` pieces share a shader
+  no other garment has (`B8916043`): on the lead trousers `4DC56633` are invisible, `83281B06` blotchy cyan and open.
+  `cs_mister_mangrove_skirtcustom` is a ring of loose fringes. They are left out with the costumes
+  (`COSTUME_MODELS` in `tools/gen_costume_garments.py`) and stay items.
+
+## Style shops and stores that share items (issue 1086, 2026-12-30, found in a catalog.txt and the code)
+- 23 piercings of the style catalog are garments too: the clothing stores ask for them with `st_clothing_female` /
+  `_male` as the list. The mod took every list with a style in it for a style shop's, kept it in `catalog.txt` and then
+  answered yes to every piece any store asked about, for good. A developer's catalog held `9D28EA9C` (women's clothing)
+  and `15812A9B` (st_ammunation) with 1,021 of the game's garments.
+- Which shops are style shops comes from the item database only (`kSeedShopTypes`). For a garment asked for in another
+  list the game's answer stands. Files up to 1.3.4 are not read, as their items cannot be told apart.
 
 ## The game's script memory (2026-12-20, 1.2.2-dev.4066)
 - One block set up at the game start: 13 MB (`mov qword [rdi], 0xD00000` at 0x29DEBDE), the first 2 MB for new
@@ -302,8 +346,11 @@ Part of the [modding notes](../modding-notes.md) (GTA VI 1.0.2.1, RVAs in `game_
   does not (2026-12-26: `STYL-W07` at every pick). For a player with a pad the press therefore goes into what the game
   reads of the pad: `IGameInputReading::GetGamepadState`, slot 22 of the runner's method table (`larp_runtime.dll`
   0.9.1: table `+0x18A90B8`, one match), changed only while the button is held (`ui/pad_press.cpp`).
-- The key symbol in the name covered the number of the tile counter: the menu seems to measure the line without the
-  symbol (read from one picture, not from code). No-break spaces behind it make the room.
+- The key symbol in the name covered the number of the tile counter: the counter stands at the right edge of its box
+  (`GRD_Description_And_Counter_Container`, narrowed for the grid), not behind the text, so no spaces in the text move
+  it (2026-12-27; the same place at a rack with a short line and at the barber with a long one). A box as wide as the
+  longest name put the number far from the grid, so it stands beside the grid's last row, at the bottom (part `128` in
+  `docs/ui-trees.md`).
 
 - The shop knows only the tile: the purchase books the tile's own hairstyle and dresses the player in it. The look is no
   help (the variant put into it right before `_ADD_INVENTORY_ITEM_TO_PED` did not show, dev.4267): the call's 4th
@@ -335,7 +382,8 @@ Part of the [modding notes](../modding-notes.md) (GTA VI 1.0.2.1, RVAs in `game_
 - A tab's first tile can go on the shop's ped without its own kit while its neighbours' looks hold theirs (fit log of
   2026-12-23: every neighbour's kit object was asked for, the tile's own only at the second visit): a bald preview. Which
   step of the shop loses it is not known. The ped is read 400 ms after each look the shop puts on it, and the focused
-  tile's hairstyle goes on in place where it is missing (`kept_styles_tile_hair.cpp`).
+  tile's hairstyle goes on in place where it is missing (`kept_styles_tile_hair.cpp`). Beards too since 2026-12-28: a
+  beard's look built while the beard was being fitted holds the worn one, and the shop does not put its tile on again.
 - The barbers' hairstyles with a headband or a tie (`29BD2A5F`, `866E9471` ..., 20 of them seen) are items without hair:
   the shop makes two looks for the tile, 5 ms apart. A small one starts with the item (kit category 0); the mod saw no
   hair in it and put the kept NPC hairstyle in, which hid the one looked at, and the purchase was undone 0.1 s later
@@ -396,6 +444,14 @@ Part of the [modding notes](../modding-notes.md) (GTA VI 1.0.2.1, RVAs in `game_
   garment was the outfit's first entry, `_ITEMDATABASE_IS_KEY_VALID` said no, func_5195E5 left the label list empty and
   the script walked it: crash at `+0x3DE5CEA`, script `08D17348` offset `8B45D6` (issue 968, read from the script and the
   reporter's log, not reproduced). Since then the ask for the hash must come right before (`begins_worn_outfit_check`).
+- The passing over ended after 100 ms of wall time up to 1.3.5-dev. A pause of the game in the middle of a check left the
+  other kits as items not owned: outfit emptied, saving locked (2026-12-29, made
+  in the game with a 300 ms pause put into the check and `npc_clothing=0`: three outfits emptied with the limit, none
+  without it). No
+  time ends it now, only what follows in the script (read from it): after a failed check of a saved outfit func_76BB79
+  asks for its handle again, after the check of the worn one func_6BA60D asks whether `8C5DDAC7` (its tile) is an item,
+  and the mod's tick runs on the same thread, never inside a check. Without one of the three hooks nothing is passed
+  over at all: `SHOP-W14`.
 - A saved outfit holds clothing only: wearing one left a removed NPC beard off (1.3.1-dev.4311, 2026-12-24).
 - `_GET_ELEMENTS_OF_OUTFIT` hands out an array object, not a plain count and cells (dev.4311 could not read it that way).
   It is laid out as the one of `_GET_ALL_INVENTORY_ITEMS_FOR_SLOT` (count +8, entry size +0x10, entries from +0x28).
@@ -417,6 +473,33 @@ Part of the [modding notes](../modding-notes.md) (GTA VI 1.0.2.1, RVAs in `game_
   comes where the player had saved nothing: an outfit of NPC trousers and shoes got a top (dev.4315).
 - The list ticks every saved outfit whose entries are exactly what the ped's base outfit holds (func_02B8EE,
   func_00580F), so two outfits with the same content are both ticked, without the mod too.
+- "Outfit not saved" (text `9C5A4851`) stands on "Current Outfit" while none of them is ticked. The ped's base outfit
+  names a fitted copy by its own name (`48D8BFD7` for `04B4F338`, `C2FCCCD0` for the game's top `8E90803F`), the saved
+  outfit by the game's: with a fitted copy on, nothing matched (2026-12-29, dev.4437, 323 comparisons logged). The way
+  tags were the same, the order does not matter. The list the script compares with gets the game's names
+  (`is_compared_with_saved_outfit`); every other list of a look keeps the own ones, the looks are built from them.
+- A breast piercing under clothes is not on the ped's list (dressing.md), so it is missing in the base outfit too: a saved
+  outfit with one had 6 entries against 5 and never got its tick (2026-12-29, dev.4440), and one saved with the piercing
+  under the clothes went into the save without it. The script reads the length of the saved list only after the base
+  outfit was listed, so the covered pair goes out of that list just then (`leave_out_entries`), and into the
+  outfit while the wardrobe stores one (`put_covered_pair_into`).
+- An outfit saved without piercings takes the bought ones off, and the mod puts them on again 1 s later, as bought styles
+  stay on whatever is worn. The base outfit has them then and the saved one does not, so it had no tick (dev.4441): what the
+  mod keeps on goes out of the base outfit's list for the comparison, where the saved outfit does not name it.
+- The outfit worn now (`9D26590D`) loses its NPC clothing at a load as well. The lead stands there dressed right, but
+  the wardrobe dresses from that outfit: opened before the mod wrote the whole look into it (3 s after its dressing)
+  it took top and boots off (2026-12-29 09:12:33). What the lead wears goes back in with the first look at the outfits
+  after the load, which no longer waits when a wardrobe opens.
+- The stored appearance (`3DB5F65A`) loses the bought hair, beard and other styles at that load too. An outfit put on
+  before the mod wrote the look came with "hair none": Jason stood without hair and beard for 1.5 s, 2 of 2
+  (2026-12-29 14:00:59). The styles worn go back into it at the same moment as the clothes.
+- The same for the lead not played: the game dresses the lead it switches to from that lead's stored appearance. At the
+  first switch after a load Jason was bald and beardless for 3.5 s, until the mod's dressing (2026-12-29 16:06:09). His
+  kept styles go into it at that first look too.
+- `_INSERT_OUTFIT_COLLECTION_ITEM` refuses a kit the collection holds. A look copied from a ped that wears the garment
+  takes it out before it puts it in, else the preview in place was tried anew on every tick.
+- "Buy and wear" can leave NPC glasses off the lead (`198988E7`, first purchase, one of eight in two rounds,
+  2026-12-29 13:40:58): the game's look for the lead came without them. Cause open; they are put on as the shop closes.
 
 ## Remove tiles the game does not book: their price (2026-12-21, 1.2.2-dev.4197 to dev.4198)
 

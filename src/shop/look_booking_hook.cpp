@@ -72,6 +72,7 @@ constexpr uint32_t kItemKitsRva = 0x03E479A0u;       // (store, item) -> its rec
 constexpr uint32_t kKitLookupRva = 0x00065FB0u;      // (store, kit) -> the kit's record
 constexpr uint32_t kMakeupSlot = 0xD1845892u, kBeardSlot = 0x1EEEB258u;
 constexpr uint32_t kDefinitionKit = 0x28; // in an item's definition: the kit it is worn by, compared at 027C69EF
+constexpr uint32_t kCategoryInRecord = 0x18, kHairCategory = 0x864B03AEu;
 constexpr size_t kMostKits = 128, kMostItems = 4096, kMostItemKits = 64;
 constexpr size_t kKitsAPage = 3, kKitCount = 0x160, kPages = 0x168, kKitHash = 0x50, kKitRecordSize = 0x58;
 
@@ -130,9 +131,32 @@ std::vector<uint32_t> kits_of_item(uint32_t item)
     return kits;
 }
 
+std::vector<uint32_t> hair_among(const std::vector<uint32_t>& kits)
+{
+    const auto kit_record = reinterpret_cast<uintptr_t (*)(uint32_t, uint32_t)>(g_base + kKitLookupRva);
+    std::vector<uint32_t> hair;
+    std::copy_if(kits.begin(), kits.end(), std::back_inserter(hair), [&](uint32_t kit) {
+        const uintptr_t record = kit ? kit_record(0, kit) : 0;
+        return record && value_at<uint32_t>(record + kCategoryInRecord) == kHairCategory;
+    });
+    return hair;
+}
+
+// The kits of a game item that puts on several, one of which can be an NPC style of the mod as well: a make-up, a beard,
+// or a hairstyle with a pin. D5DC5561 was gone 0.12 s after each purchase, paid: its hair 61EE1141 was booked as the
+// NPC style it is too and took its place (2026-12-28, 3 of 3). Empty: an item of one kit.
+std::vector<uint32_t> kits_booked_as_one(uint32_t item, uint32_t slot)
+{
+    std::vector<uint32_t> kits = kits_of_item(item);
+    if (slot == kMakeupSlot || slot == kBeardSlot)
+        return kits;
+    const std::vector<uint32_t> hair = hair_among(kits);
+    return hair.empty() || hair == std::vector<uint32_t>{item} ? std::vector<uint32_t>{} : kits;
+}
+
 struct OwnedItems {
-    std::vector<GameItemKits> makeups_and_beards; // of the game: several kits each
-    std::vector<uint32_t> kits;                   // the kit of each other item
+    std::vector<GameItemKits> with_several_kits; // of the game: make-ups, beards, hairstyles with a pin
+    std::vector<uint32_t> kits;                  // the kit of each other item
 };
 
 OwnedItems items_of(uint32_t index)
@@ -150,14 +174,23 @@ OwnedItems items_of(uint32_t index)
         if (!key)
             continue;
         const auto slot = value_at<uint32_t>(item + 0x40);
-        if (std::vector<uint32_t> kits =
-                slot == kMakeupSlot || slot == kBeardSlot ? kits_of_item(key) : std::vector<uint32_t>{};
-            !kits.empty())
-            found.makeups_and_beards.push_back({key, std::move(kits), (value_at<uint8_t>(item + 0x44) & 1) != 0});
+        if (std::vector<uint32_t> kits = kits_booked_as_one(key, slot); !kits.empty())
+            found.with_several_kits.push_back({key, std::move(kits), (value_at<uint8_t>(item + 0x44) & 1) != 0});
         else if (const auto kit = value_at<uint32_t>(definition + kDefinitionKit))
             found.kits.push_back(kit);
     }
     return found;
+}
+
+std::string kits_text(const std::vector<uint32_t>& kits)
+{
+    std::string text;
+    for (const uint32_t kit : kits) {
+        char one[12];
+        std::snprintf(one, sizeof one, " %08X", kit);
+        text += one;
+    }
+    return text.empty() ? std::string(" none") : text;
 }
 
 void tell_renamed(const std::vector<uint32_t>& kits, const std::vector<RenamedKit>& renamed)
@@ -210,6 +243,77 @@ void add_bought_styles(const std::vector<uint32_t>& look, std::vector<uint32_t>&
     }
 }
 
+// `kits`: the look's. Its hairstyles under the game's names.
+std::vector<uint32_t> hair_as_booked(const BookingPlan& plan, std::vector<uint32_t> kits)
+{
+    for (const RenamedKit& r : plan.renamed)
+        kits[r.index] = r.kit;
+    return hair_among(kits);
+}
+
+// The studio ties the hair back for a neck tattoo, and the short hair booked in its place took the bought hairstyle out
+// of the inventory until the studio was left. The game saves by itself about 30 s after a purchase: a game ended in the
+// studio after that had lost the hairstyle, paid (2026-12-30 17:16, 0383ED60).
+void keep_own_hair_while_tied_back(BookingPlan& plan, const std::vector<uint32_t>& kits, const OwnedItems& owned)
+{
+    const std::vector<uint32_t> own = own_hair_while_tied_back();
+    if (own.empty())
+        return;
+    std::vector<uint32_t> items = owned.kits;
+    for (const GameItemKits& item : owned.with_several_kits)
+        items.insert(items.end(), item.kits.begin(), item.kits.end());
+    const std::vector<uint32_t> look_hair = hair_as_booked(plan, kits);
+    if (leave_stand_in_hair_out(plan, look_hair, hair_among(items), own))
+        log_debug(LogArea::Shop, "dev: a look is booked with the hair" + kits_text(look_hair) +
+                                     " tied back for the studio, in place of" + kits_text(own) + ": not booked");
+}
+
+// `kits`: the look's, `owned`: the inventory's with the bought styles the look draws.
+void keep_bought_hair_through_a_load(BookingPlan& plan, const std::vector<uint32_t>& kits,
+                                     const std::vector<uint32_t>& owned)
+{
+    std::vector<uint32_t> bought = kept_styles_of_model(kLuciaModel);
+    const std::vector<uint32_t> jasons = kept_styles_of_model(kJasonModel);
+    bought.insert(bought.end(), jasons.begin(), jasons.end());
+    const std::vector<uint32_t> look_hair = hair_as_booked(plan, kits), owned_hair = hair_among(owned);
+    if (leave_stand_in_hair_out(plan, look_hair, owned_hair, bought))
+        log_text<LogArea::Shop>("load: a look is booked with the hair" + kits_text(look_hair) +
+                                " in place of the bought hairstyle" + kits_text(owned_hair) + ": not booked");
+}
+
+// Developer: which hairstyle a booked look shows and which the inventory holds. A bought one gone from the inventory was
+// booked away here, or no look with it was booked again (beside another mod's look, 2026-12-28).
+void tell_hair_booked(uint32_t index, const std::vector<uint32_t>& look, const std::vector<uint32_t>& owned)
+{
+    log_debug(LogArea::Shop, "dev: a look of ped " + std::to_string(index) +
+                                 " is booked: " + std::to_string(look.size()) + " kits, hair" +
+                                 kits_text(hair_among(look)) + "; owned hair" + kits_text(hair_among(owned)));
+}
+
+// Developer: a make-up or beard of the game keeps its worn mark only while the look shows all of its kits. After a cold
+// start the mark of D7286217 was gone though all of them were on (2026-12-29 20:08:39): tells each change.
+void tell_marks_booked(uint32_t index, const std::vector<uint32_t>& look, const std::vector<GameItemKits>& items)
+{
+    std::string text;
+    for (const GameItemKits& item : items) {
+        if (item.kits.size() < 2)
+            continue;
+        std::vector<uint32_t> missing;
+        std::copy_if(item.kits.begin(), item.kits.end(), std::back_inserter(missing), [&](uint32_t kit) {
+            return std::none_of(look.begin(), look.end(),
+                                [kit](uint32_t on) { return on == kit || copies_is_own_kit_of(on, kit); });
+        });
+        if (item.worn || missing.size() < item.kits.size())
+            text +=
+                kits_text({item.item}) + (item.worn ? " worn" : " not worn") + ", missing" + kits_text(missing) + ";";
+    }
+    static thread_local std::string told;
+    text = "dev: game items of several kits as a look of ped " + std::to_string(index) + " is booked:" + text;
+    if (text != told)
+        log_debug(LogArea::Shop, text);
+    told = std::move(text);
+}
+
 void* look_to_book(uint32_t index)
 {
     const GameCallMark mark("shop hook", "look_to_book");
@@ -223,10 +327,17 @@ void* look_to_book(uint32_t index)
     std::transform(t_look.entries, t_look.entries + count, kits.begin(),
                    [](const LookEntry& e) { return e.kit ? value_at<uint32_t>(e.kit + kKitHash) : 0; });
     add_bought_styles(kits, owned.kits);
-    BookingPlan plan = plan_look_booking(kits, owned.makeups_and_beards, owned.kits, &copies_is_own_kit_of);
+    if (log_wants(LogLevel::Debug, LogArea::Shop)) {
+        tell_hair_booked(index, kits, owned.kits);
+        tell_marks_booked(index, kits, owned.with_several_kits);
+    }
+    BookingPlan plan = plan_look_booking(kits, owned.with_several_kits, owned.kits, &copies_is_own_kit_of);
     if (const size_t left_out = leave_removed_styles_out(plan, kits, styles_removed_in_shop()))
         log_text<LogArea::Shop>("a look is booked that still draws " + std::to_string(left_out) +
                                 " styles the shop's remove took off: not booked");
+    if (a_load_dresses())
+        keep_bought_hair_through_a_load(plan, kits, owned.kits);
+    keep_own_hair_while_tied_back(plan, kits, owned);
     t_no_items = plan.no_items;
     if (plan.renamed.empty())
         return reinterpret_cast<void*>(look);

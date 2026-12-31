@@ -32,6 +32,7 @@
 #include <atomic>
 #include <cstdio>
 #include <iterator>
+#include <memory>
 #include <mutex>
 #include <set>
 #include <unordered_map>
@@ -53,7 +54,7 @@ void (*g_log)(const std::string&) = nullptr;
 int g_count[kConvKinds] = {};
 std::atomic<uint64_t> g_bytes[kConvKinds];
 bool g_want[kConvKinds] = {true, true, true, true};
-HANDLE g_proc = nullptr;
+std::unique_ptr<ConverterRun> g_proc;
 double g_poll = 0.0, g_since_start = 0.0;
 bool g_only = false;         // g_proc is a short run for reported styles (--only-priority)
 bool g_copies_run = false;   // that run brings the close-up copies of an older list
@@ -93,8 +94,7 @@ StallWatch g_stall;
 int g_hang_restarts = 0;
 TimeLeft g_time_left; // of the run under way, for its progress message
 constexpr const char* kProgressKey = "convert_progress";
-HANDLE g_game_mutex = nullptr;         // kGameMutex: the converter window sees that the game runs
-constexpr int kExitAlreadyRunning = 3; // esconvert: another esconvert holds Local\ExtendedShopsEsconvert
+HANDLE g_game_mutex = nullptr; // kGameMutex: the converter window sees that the game runs
 std::atomic<bool> g_measuring{false};
 // The measuring runs (esconvert --measure, one per kind) wait on their own thread. Plugin shutdown (a hot reload)
 // sets the event: the running measure is ended and the thread joined, so it never writes the ini or the log of a
@@ -109,6 +109,7 @@ std::unordered_map<std::string, int> g_model_kind; // listed model name (with "_
 // Listed model (its hash, game/model_hash.hpp) -> the body a fitted copy of it is for (1 Lucia, 2 Jason). Filled once
 // at the configure, read from the game thread afterwards.
 std::unordered_map<uint64_t, int> g_model_body;
+std::unordered_set<uint64_t> g_face_pieces; // those of them that sit on the face
 std::atomic<int> g_real_count[kConvKinds];
 std::atomic<uint64_t> g_real_bytes[kConvKinds];
 std::atomic<bool> g_have_real{false};
@@ -175,104 +176,88 @@ void ini_set(const wchar_t* key, const std::wstring& v)
 }
 bool exists(const std::wstring& p) { return GetFileAttributesW(p.c_str()) != INVALID_FILE_ATTRIBUTES; }
 
+std::vector<std::wstring> g_game_looked_in; // where the last search looked, for CONV-E02
+
 // The game folder (holds packs.rpf): [Convert] game_folder, else the folder of the module the game image came
 // from or of the runner's exe and the folders above them, else the usual install places on every drive.
 std::wstring find_game(uintptr_t base)
 {
+    g_game_looked_in.clear();
     wchar_t buf[MAX_PATH] = {};
     GetPrivateProfileStringW(L"Convert", L"game_folder", L"", buf, MAX_PATH, g_ini.c_str());
     if (std::wstring g = with_slash(buf); has_packs(g))
         return g;
+    else if (!g.empty())
+        g_game_looked_in.push_back(g + L" ([Convert] game_folder)");
     // the game image's module first (0: none known, then that entry asks the exe as well), then the runner's exe
     for (const HMODULE module : {reinterpret_cast<HMODULE>(base), HMODULE{nullptr}}) {
         wchar_t m[MAX_PATH] = {};
         if (GetModuleFileNameW(module, m, MAX_PATH))
-            if (std::wstring g = find_game_above(m); !g.empty())
+            if (std::wstring g = find_game_above(m, &g_game_looked_in); !g.empty())
                 return g;
     }
-    return find_game_on_drives();
+    return find_game_on_drives(&g_game_looked_in);
 }
 
-// Runs esconvert; returns the process (nullptr on failure). Output goes to convert_errors.txt in its out folder
-// (converter\, or a face's set: fit/face_sets.cpp).
-HANDLE launch(const std::wstring& extra, bool wait, DWORD* exit_code = nullptr, const std::wstring& out_dir = {},
-              bool keep_earlier_output = false)
+void log_game_not_found(const char* what_now)
+{
+    std::string places;
+    for (const std::wstring& place : g_game_looked_in)
+        places += (places.empty() ? "" : "; ") + narrow(place);
+    log_error(LogArea::Convert, "CONV-E02", std::string("game folder (packs.rpf) not found: ") + what_now,
+              {{"looked_in", places}});
+}
+
+// The command line and the output file of a run into this folder (converter\, or a face's set: fit/face_sets.cpp).
+// False: esconvert.exe is missing.
+bool describe_run(const std::wstring& extra, const std::wstring& out_dir, bool measuring, bool add_to_output,
+                  ConverterStart& start)
 {
     const std::wstring& out = out_dir.empty() ? g_dir : out_dir;
     // The Setup's files: in converter\ (1.1.0), at the top in a folder an earlier version left untidied
     const std::wstring exe = mod_file(ModPlace::Converter, L"esconvert.exe");
     if (!exists(exe)) {
         log("esconvert.exe is missing in " + narrow(g_dir));
-        return nullptr;
+        return false;
     }
-    std::wstring cmd = L"\"" + exe + L"\" --game \"" + g_game.substr(0, g_game.size() - 1) + L"\" --out \"" +
-                       out.substr(0, out.size() - 1) + L"\" --list \"" +
-                       mod_file(ModPlace::Converter, L"convert_models.txt") + L"\" " + extra;
-    SECURITY_ATTRIBUTES sa{sizeof sa, nullptr, TRUE};
-    // Short runs follow one another within seconds in a shop: each adds to the output of the ones before (up to
-    // 512 KB), else the next run wiped why a wanted style was not taken (12-19 round 3)
-    const std::wstring err_path = out + (wait ? L"convert_measure_errors.txt" : L"convert_errors.txt");
-    const bool add = keep_earlier_output && file_bytes(err_path) < 512 * 1024;
-    HANDLE err = CreateFileW(err_path.c_str(), add ? FILE_APPEND_DATA : GENERIC_WRITE, FILE_SHARE_READ, &sa,
-                             add ? OPEN_ALWAYS : CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
-    if (add && err != INVALID_HANDLE_VALUE) {
-        SYSTEMTIME t;
-        GetLocalTime(&t);
-        char head[48];
-        const int n = std::snprintf(head, sizeof head, "--- short run %02u:%02u:%02u\n", t.wHour, t.wMinute, t.wSecond);
-        DWORD written = 0;
-        WriteFile(err, head, static_cast<DWORD>(n), &written, nullptr);
+    start.command = L"\"" + exe + L"\" --game \"" + g_game.substr(0, g_game.size() - 1) + L"\" --out \"" +
+                    out.substr(0, out.size() - 1) + L"\" --list \"" +
+                    mod_file(ModPlace::Converter, L"convert_models.txt") + L"\" " + extra;
+    start.work_dir = g_dir;
+    start.output_file = out + (measuring ? L"convert_measure_errors.txt" : L"convert_errors.txt");
+    start.add_to_output = add_to_output;
+    return true;
+}
+
+// Starts esconvert for the mod's own ticks; nullptr when it is missing. One that Windows could not start ends with
+// kExitNotStarted.
+std::unique_ptr<ConverterRun> launch(const std::wstring& extra, const std::wstring& out_dir = {},
+                                     bool add_to_output = false)
+{
+    ConverterStart start;
+    return describe_run(extra, out_dir, false, add_to_output, start) ? ConverterRun::start(std::move(start)) : nullptr;
+}
+
+// Runs esconvert to its end (the measuring thread only). False when it could not start.
+bool run_and_wait(const std::wstring& extra, DWORD& exit_code)
+{
+    ConverterStart start;
+    if (!describe_run(extra, {}, true, false, start))
+        return false;
+    const HANDLE process = start_converter_process(start);
+    if (!process)
+        return false;
+    const HANDLE ends[] = {process, g_measure_stop};
+    const DWORD r = WaitForMultipleObjects(g_measure_stop ? 2 : 1, ends, FALSE, 120000);
+    if (r != WAIT_OBJECT_0) {
+        if (r != WAIT_OBJECT_0 + 1)
+            log("esconvert did not end within 2 minutes: ended");
+        TerminateProcess(process, 1);
+        WaitForSingleObject(process, 5000);
     }
-    STARTUPINFOW si{};
-    si.cb = sizeof si;
-    si.dwFlags = STARTF_USESTDHANDLES;
-    si.hStdOutput = err;
-    si.hStdError = err;
-    PROCESS_INFORMATION pi{};
-    std::wstring line = cmd;
-    const BOOL ok = CreateProcessW(nullptr, line.data(), nullptr, nullptr, TRUE,
-                                   CREATE_NO_WINDOW | BELOW_NORMAL_PRIORITY_CLASS | CREATE_SUSPENDED, nullptr,
-                                   g_dir.c_str(), &si, &pi);
-    if (err != INVALID_HANDLE_VALUE)
-        CloseHandle(err);
-    if (!ok) {
-        log_error(LogArea::Convert, "CONV-E01", "could not start esconvert.exe",
-                  {{"error", std::to_string(GetLastError())}});
-        return nullptr;
-    }
-    // Esconvert ends with the game (it kept running after the game was closed and the game would not
-    // start again, 21:28): a job that kills its processes when the game's last handle to it goes
-    static HANDLE job = [] {
-        HANDLE j = CreateJobObjectW(nullptr, nullptr);
-        if (j) {
-            JOBOBJECT_EXTENDED_LIMIT_INFORMATION li{};
-            li.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
-            SetInformationJobObject(j, JobObjectExtendedLimitInformation, &li, sizeof li);
-        }
-        return j;
-    }();
-    if (job && !AssignProcessToJobObject(job, pi.hProcess))
-        log_warn(LogArea::Convert, "CONV-W01", "esconvert could not be tied to the game: it may outlive the game",
-                 {{"error", std::to_string(GetLastError())}});
-    ResumeThread(pi.hThread); // started suspended: it is in the job before its first instruction runs
-    CloseHandle(pi.hThread);
-    if (wait) {
-        const HANDLE ends[] = {pi.hProcess, g_measure_stop};
-        const DWORD r = WaitForMultipleObjects(g_measure_stop ? 2 : 1, ends, FALSE, 120000);
-        if (r != WAIT_OBJECT_0) {
-            if (r != WAIT_OBJECT_0 + 1)
-                log("esconvert did not end within 2 minutes: ended");
-            TerminateProcess(pi.hProcess, 1);
-            WaitForSingleObject(pi.hProcess, 5000);
-        }
-        DWORD code = 1;
-        GetExitCodeProcess(pi.hProcess, &code);
-        if (exit_code)
-            *exit_code = code;
-        CloseHandle(pi.hProcess);
-        return reinterpret_cast<HANDLE>(1);
-    }
-    return pi.hProcess;
+    GetExitCodeProcess(process, &exit_code);
+    CloseHandle(process);
+    return true;
 }
 
 std::string mb(uint64_t b)
@@ -290,7 +275,7 @@ DWORD WINAPI measure_kinds(void*)
 {
     for (int k = 0; k < kConvKinds && WaitForSingleObject(g_measure_stop, 0) != WAIT_OBJECT_0; ++k) {
         DWORD code = 1;
-        if (!launch(std::wstring(L"--measure --kinds ") + kKindKey[k], true, &code) || code != 0) {
+        if (!run_and_wait(std::wstring(L"--measure --kinds ") + kKindKey[k], code) || code != 0) {
             log_warn(LogArea::Convert, "CONV-W02",
                      std::string("measuring ") + kKindName[k] + " failed (see convert_measure_errors.txt)");
             continue;
@@ -393,6 +378,8 @@ static void note_listed_model(const char* name, int body, int kind)
         c = static_cast<char>(tolower(static_cast<unsigned char>(c)));
     const uint64_t h = model_hash(lower);
     g_model_body[h] = body;
+    if (is_face_piece_model(lower))
+        g_face_pieces.insert(h);
     g_model_kind_of_hash[h] = kind;
 }
 
@@ -473,8 +460,7 @@ void convert_configure(const std::wstring& dir, const std::wstring& ini, uintptr
         std::to_string(g_count[1]) + ", grillz " + std::to_string(g_count[2]) + ", make-up/brows/nails/beards " +
         std::to_string(g_count[3]));
     if (g_game.empty())
-        log_error(LogArea::Convert, "CONV-E02",
-                  "game folder not found: the player picks it when fitting starts ([Convert] game_folder=)");
+        log_game_not_found("the player picks it when fitting starts ([Convert] game_folder=)");
     else if (!g_bytes[0] || !g_bytes[1] || !g_bytes[2] || !g_bytes[3])
         measure_all();
 }
@@ -483,6 +469,19 @@ int convert_body_needing_copy(uint64_t model)
 {
     const auto it = g_model_body.find(model);
     return it == g_model_body.end() ? 0 : it->second;
+}
+
+bool convert_is_own_face_piece(uint64_t model, int rig)
+{
+    const int needs_copy = convert_body_needing_copy(model);
+    return needs_copy && needs_copy != rig && g_face_pieces.count(model) != 0;
+}
+
+bool convert_is_fitted_to_own_face(uint64_t model, int rig)
+{
+    const auto kind = g_model_kind_of_hash.find(model);
+    return convert_is_own_face_piece(model, rig) && kind != g_model_kind_of_hash.end() &&
+           kind->second != kConvPiercings;
 }
 
 int convert_count(int k)
@@ -526,7 +525,7 @@ static std::wstring chosen_kinds()
     return kinds;
 }
 
-void* convert_start_into(const std::wstring& out_dir, const std::wstring& extra)
+std::unique_ptr<ConverterRun> convert_start_into(const std::wstring& out_dir, const std::wstring& extra)
 {
     const std::wstring kinds = chosen_kinds();
     if (g_proc || esconvert_running_elsewhere() || kinds.empty())
@@ -538,7 +537,7 @@ void* convert_start_into(const std::wstring& out_dir, const std::wstring& extra)
     const std::wstring kit_models = g_dir + L"kit_models.txt";
     return launch(L"--kinds " + kinds + (exists(kit_models) ? L" --kitmodels \"" + kit_models + L"\"" : L"") + L" " +
                       extra,
-                  false, nullptr, out_dir);
+                  out_dir);
 }
 
 bool convert_take_game_folder_question() { return std::exchange(g_folder_question, false); }
@@ -578,7 +577,7 @@ void convert_start(bool fresh)
         g_game = find_game(g_base);
     if (g_game.empty()) {
         // 12-17: the mod window asks for the folder; the run starts once it is picked
-        log_error(LogArea::Convert, "CONV-E02", "game folder not found: the player is asked to pick it");
+        log_game_not_found("the player is asked to pick it");
         g_folder_question = true;
         g_run_after_pick = true;
         g_fresh_after_pick = fresh;
@@ -595,7 +594,7 @@ void convert_start(bool fresh)
     g_proc = launch(L"--kinds " + kinds + (fresh ? L" --fresh" : L"") +
                         (prio_from > 0 ? L" --prio-from " + std::to_wstring(prio_from) : L"") +
                         (km ? L" --kitmodels \"" + g_dir + L"kit_models.txt\"" : L""),
-                    false, nullptr, {}, true);
+                    {}, true);
     g_since_start = 0.0;
     if (g_proc)
         g_want_unserved = false; // a full run reads the wanted styles first
@@ -620,10 +619,7 @@ namespace {
 void stop_conversion()
 {
     if (g_proc) {
-        TerminateProcess(g_proc, 1);
-        // its mutex goes with the process: a run started right after must not find it still held (exit code 3)
-        WaitForSingleObject(g_proc, 2000);
-        CloseHandle(g_proc);
+        g_proc->stop(2000);
         g_proc = nullptr;
     }
     overlay_busy_clear(kProgressKey);
@@ -772,6 +768,8 @@ void convert_shutdown()
 
 bool esconvert_running_elsewhere()
 {
+    if (converter_run_started_last_works())
+        return true;
     if (HANDLE m = OpenMutexW(SYNCHRONIZE, FALSE, kEsconvertMutex)) {
         CloseHandle(m);
         return true;
@@ -838,7 +836,7 @@ static void start_priority_run()
     g_proc = launch(L"--kinds " + all_kinds() + L" --only-priority --serve " + std::to_wstring(kServeSeconds) +
                         L" --prio-from " + std::to_wstring(g_prio_served) +
                         (km ? L" --kitmodels \"" + g_dir + L"kit_models.txt\"" : L""),
-                    false, nullptr, {}, true);
+                    {}, true);
     g_only = g_proc != nullptr;
     if (g_proc) {
         g_want_unserved = false;
@@ -1408,8 +1406,8 @@ void convert_tick(double dt)
             e.pop_back();
         if (g_game.empty())
             g_game = find_game(g_base);
-        if (HANDLE h = launch(e, false)) {
-            CloseHandle(h);
+        static std::unique_ptr<ConverterRun> research; // left to itself
+        if ((research = launch(e))) {
             log("research run of esconvert started: " + narrow(e));
         }
     }
@@ -1425,7 +1423,8 @@ void convert_tick(double dt)
         return;
     ConvertProgress p;
     const bool have = read_convert_progress(g_dir, p);
-    const bool ended = WaitForSingleObject(g_proc, 0) == WAIT_OBJECT_0;
+    DWORD code = 1;
+    const bool ended = g_proc->ended(&code);
     if (!ended && restart_stuck_run(have, p))
         return;
     const unsigned done = p.done, total = p.total;
@@ -1435,14 +1434,17 @@ void convert_tick(double dt)
         show_progress(have, p);
         return;
     }
-    DWORD code = 1;
-    GetExitCodeProcess(g_proc, &code);
-    CloseHandle(g_proc);
     g_proc = nullptr;
     const bool was_only = g_only;
     g_only = false;
     const bool was_report = std::exchange(g_report_run, false);
-    live_tail(); // the last lines (esconvert removes the file at the end; the list covers the rest)
+    live_tail();                   // the last lines (esconvert removes the file at the end; the list covers the rest)
+    if (code == kExitNotStarted) { // said in the log by fit/converter_run.cpp
+        overlay_busy_clear(kProgressKey);
+        if (!was_only)
+            notify(Notice::Problem, "convert", tr("Fitting NPC styles could not start (see the log)"));
+        return;
+    }
     if (code == kExitAlreadyRunning) {
         overlay_busy_clear(kProgressKey);
         g_want_unserved = true; // asked again once that run has ended

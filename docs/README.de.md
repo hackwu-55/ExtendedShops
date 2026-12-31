@@ -4,7 +4,7 @@
   <img src="images/readme/banner.jpg?v=12" alt="ExtendedShops für GTA VI: jeder Style, jeder Shop" width="100%">
 </p>
 
-<h3 align="center">Die Styles und Kleidung der NPCs von GTA VI, in den Shops des Spiels.<br>Oder spiel als eine von über 200 Story-Figuren. Kein Trainer-Menü.</h3>
+<h3 align="center">Die Styles und Kleidung der NPCs von GTA VI, in den Shops des Spiels.<br>Oder spiel als über 200 Story-Figuren und fast jeder andere im Spiel. Kein Trainer-Menü.</h3>
 
 <p align="center">
   <a href="https://github.com/iMex6K/ExtendedShops/releases"><img src="images/readme/download.de.png" alt="Herunterladen" width="358"></a>
@@ -18,7 +18,7 @@
   <a href="TERMS.de.md"><img src="https://img.shields.io/badge/Lizenz-PolyForm%20Strict%201.0.0-8a5cff?style=for-the-badge" alt="Lizenz: PolyForm Strict 1.0.0, Quellcode einsehbar"></a>
   <br>
   <img src="https://img.shields.io/badge/GTA%20VI-1.0.2.1-1f1f2e?style=for-the-badge" alt="GTA VI 1.0.2.1">
-  <img src="https://img.shields.io/badge/getestet%20auf-Larp%20More%20Better%20%7C%20LarpCity-1f1f2e?style=for-the-badge" alt="Getestet auf Larp More Better und LarpCity">
+  <img src="https://img.shields.io/badge/getestet%20auf-Larp%20More%20Better%20%7C%20LarpCity%20%7C%20Vodka%20Continued-1f1f2e?style=for-the-badge" alt="Getestet auf Larp More Better, LarpCity und Vodka Continued">
   <a href="https://github.com/letilav0/VISE"><img src="https://img.shields.io/badge/VISE-0.9.8%2B-1f1f2e?style=for-the-badge" alt="VISE 0.9.8 oder neuer"></a>
 </p>
 
@@ -39,23 +39,45 @@
 <a name="funktionen"></a>
 
 <p align="center">
-  <img src="images/readme/features.de.jpg?v=20" alt="Über 6.400 NPC-Styles · Über 27.800 Teile NPC-Kleidung · Als andere spielen · Alles in jedem Shop · Jason und Lucia · Passt deinem Körper · Zufalls-Look · Einstellungen · Kaufen wie im Spiel · Styles entfernen" width="100%">
+  <img src="images/readme/features.de.jpg?v=22" alt="Über 6.400 NPC-Styles · Über 27.700 Teile NPC-Kleidung · Als andere spielen · Alles in jedem Shop · Jason und Lucia · Passt deinem Körper · Zufalls-Look · Einstellungen · Kaufen wie im Spiel · Styles entfernen" width="100%">
 </p>
 
 **ExtendedShops** bringt Styles in die Shops, die in GTA VI nur NPCs oder die andere Hauptfigur tragen oder die an
 Editionen und Story-Kapitel gebunden sind. Du kaufst sie beim Friseur, im Tattoostudio, im Nagelstudio oder im
 Kleidungsgeschäft, und sie werden mit deinem Spielstand gespeichert. Außerdem kannst du als eine von über 200
-Story-Figuren spielen.
+Story-Figuren oder als fast jeder andere im Spiel spielen.
 
 | Shop | Was der Mod ergänzt |
 |---|---|
 | **Friseur** | Frisuren, Bärte, Haarfarben, Make-up, Brauen und Wimpern der NPCs |
-| **Tattoostudio** | NPC-Tattoos für jede Körperzone, Gang-Tattoos, Piercings, Grillz in mehr Farben |
+| **Tattoostudio** | NPC-Tattoos für jede Körperzone, Gang-Tattoos, Piercings für Gesicht und Körper, Grillz in mehr Farben |
 | **Nagelstudio** | NPC-Nägel für Finger und Zehen |
-| **Kleidungsgeschäfte** | Über 27.800 Teile, die nur NPCs tragen ([welcher Ständer, welcher Laden](https://github.com/iMex6K/ExtendedShops/wiki/NPC-Kleidung-Staender)) |
+| **Kleidungsgeschäfte** | Über 27.700 Teile, die nur NPCs tragen ([welcher Ständer, welcher Laden](https://github.com/iMex6K/ExtendedShops/wiki/NPC-Kleidung-Staender)), dazu die flachen Schuhe und Baseball-Trikots der anderen Figur |
 | **Alle Shops** | Styles aus Magazinen, Kapiteln, Editionen und Packs sind freigeschaltet. Die Styles der anderen Figur stehen in einem eigenen Tab |
 
-**Neu in Version 1.3**
+**Neu in Version 1.3.5**
+
+- **Mehr Leute für Play as:** Leute von der Straße, Ladenpersonal, Polizei und Gangmitglieder, knapp 2.000 Arten von
+  Personen. Bisher gab es nur die Figuren der Story
+- **Play as zeigt eine Vorschau**, während du durch die Liste gehst, und du gehst und rennst wie die Figur
+- **Umarmungen, Küsse und andere Szenen passen**, wenn du als größere oder kleinere Figur spielst
+- **Bauchnabel- und Brustpiercings** im Tattoostudio, je 15 für Jason und Lucia
+- **Flache Schuhe und Baseball-Trikots** der anderen Figur, an den Körper angepasst
+- **Namen von NPC-Styles und NPC-Kleidung sind übersetzbar.** Deutsch ist vollständig, eigene Sprachen kannst du
+  ergänzen
+- **Knöpfe zum Ausziehen von NPC-Kleidung**, alles oder nur eine Art, auf der Menüseite Styles
+- **<kbd>V</kbd> gedrückt halten** (Controller: <kbd>View</kbd>), um schnell durch Farben und Frisuren-Varianten zu
+  gehen, mit <kbd>Umschalt</kbd> oder <kbd>R3</kbd> geht es zurück
+- **Friseure und Läden mit eigenem Sortiment:** Friseure können nur die NPC-Frisuren und -Bärte verkaufen, die zu ihren
+  eigenen Schnitten passen, und Läden nur die NPC-Kleidung, die zu ihrem Stil und ihrer Marke passt
+- **Kleidung, Haare und Bärte passen besser** an Figuren mit größerem Körper und an Gesichter aus anderen Mods
+- **[Mandy's ReLove](https://github.com/iMex6K/ExtendedShops/wiki/Mit-Mandys-ReLove):** Mandy kann die Styles und
+  Kleidung tragen, die du kaufst, mit Einschränkungen. Eine Meldung sagt dir, wenn ein anderer Mod etwas Gekauftes
+  ersetzt hat
+- **Gespeicherte Outfits repariert:** Sie werden nicht mehr geleert, als nicht gespeichert angezeigt oder nach dem Laden
+  ersetzt
+
+**Neu seit Version 1.3**
 
 - **NPC-Kleidung** in den Kleidungsgeschäften, an den Ständern ihrer Art
 - **[Play as](https://github.com/iMex6K/ExtendedShops/wiki/Funktionen#play-as):** Spiel als eine von über 200 Story-Figuren, mit ihrem Gesicht und Körper, aber deiner Kleidung,
@@ -88,7 +110,7 @@ Die ganze Liste steht im [Changelog](CHANGELOG.md) (englisch).
 | Du brauchst | |
 |---|---|
 | **Spiel** | GTA VI Build 1.0.2.1. Auf anderen Builds funktioniert der Mod nicht. Nur für den Einzelspieler |
-| **Runner** | Einen larp-basierten Runner. Getestet mit Larp More Better 0.9.1 und LarpCity v1.4-rc.1, andere sind ungetestet. [Was du über die einzelnen Runner wissen solltest](https://github.com/iMex6K/ExtendedShops/wiki/Installieren#runner) |
+| **Runner** | Einen larp-basierten Runner. Getestet mit Larp More Better 0.9.1, LarpCity v1.4-rc.1 und Vodka Continued 1.1.2, andere sind ungetestet. [Was du über die einzelnen Runner wissen solltest](https://github.com/iMex6K/ExtendedShops/wiki/Installieren#runner) |
 | **VISE** | 0.9.8 oder neuer (1.1.0 für die Zeile im Pause-Menü auf Larp More Better 0.9); das Setup kann es installieren |
 | **Andere Mod-Loader** | Nur VISE ist getestet. ViceHook (Kerosene) und andere nutzt du auf eigene Gefahr, sie können Fehler auslösen |
 
@@ -187,16 +209,19 @@ Alle Menüseiten und ini-Schalter: [Einstellungen im Wiki](https://github.com/iM
 Die meisten Mods funktionieren ohne weitere Einstellungen zusammen mit ExtendedShops. ExtendedShops überschreibt
 keinen Look, den ein anderer Mod deiner Figur gibt.
 
-- **Protagonist Swap:** In seinem F5-Menü unter der Figur **Body: Lucia's own** (oder Jason's own) und **Wardrobe:
-  On** einstellen, dann einmal speichern und laden. Mit **Body: theirs** funktionieren die Shops nicht.
+- **Protagonist Swap:** In seinem Menü (**Bild auf**) unter der Figur **Own body: Off** und **Wardrobe: On**
+  einstellen, dann einmal speichern und laden. Mit **Own body: On** funktionieren die Shops nicht. In älteren Versionen
+  öffnet **F5** das Menü, und die Einstellung heißt **Body: Lucia's own** (oder Jason's own).
   [Mehr](https://github.com/iMex6K/ExtendedShops/wiki/Mit-Protagonist-Swap)
+- **Mandy's ReLove:** Mandy trägt die Frisuren, Brauen, Tattoos, Piercings und Kleidung, die du kaufst, aber der Mod kann
+  manches davon, vor allem Make-up, mit seinem eigenen Look überschreiben. Getestet mit Version 1.5.1. [Mehr](https://github.com/iMex6K/ExtendedShops/wiki/Mit-Mandys-ReLove)
 - **Modmee Character Editor:** noch nicht vollständig unterstützt. Modmee kann gekaufte Styles entfernen, wenn es
   seinen eigenen Look anlegt. Dafür ist ein Update von Modmee nötig.
   [Mehr](https://github.com/iMex6K/ExtendedShops/wiki/Mit-Modmee)
 - **Kerosene:** nutzt einen anderen Mod-Loader, du verwendest es also auf eigene Gefahr. Seine Regler unter Body Shape
   haben kaum oder keine Wirkung, solange du Play as nutzt. [Mehr](https://github.com/iMex6K/ExtendedShops/wiki/Mit-Kerosene)
 - **Leonida Outfitters** (früher Wardrobe Studio): NPC-Kleidung ist deaktiviert, solange es geladen ist. [Mehr](https://github.com/iMex6K/ExtendedShops/wiki/Mit-Wardrobe-Studio)
-- **Play as** ist deaktiviert, solange Protagonist Swap oder Modmee geladen ist.
+- **Play as** ist deaktiviert, solange Protagonist Swap, Mandy's ReLove oder Modmee geladen ist.
 - **Ohne weitere Einstellungen:** PandaMart, SkipPlayerSelect, FlyingCars und vi-vignette.
 - **Alle anderen Mods:** [Andere Mods im Wiki](https://github.com/iMex6K/ExtendedShops/wiki/Andere-Mods)
 
@@ -207,12 +232,11 @@ keinen Look, den ein anderer Mod deiner Figur gibt.
 - **Einige Styles passen nicht richtig.** Haare können schweben oder in den Kopf ragen, und Grillz können an der
   falschen Stelle sitzen. Bitte [melde](#fehler-gefunden) Styles, die nicht passen.
 - **Einige NPC-Kleidung wird falsch dargestellt.** Ein Teil kann eine Stelle des Körpers verdecken oder unsichtbar
-  sein, und kleine Stellen eines Oberteils können durch eine Jacke stechen. Nicht alle der 27.800 Teile wurden im
+  sein, und kleine Stellen eines Oberteils können durch eine Jacke stechen. Nicht alle der 27.700 Teile wurden im
   Spiel geprüft. In einer Umkleide oder am Kleiderschrank kannst du ein Teil ausziehen. Bitte
   [melde](#fehler-gefunden) solche Teile und sammle mehrere davon, mit Namen, in einem Bericht.
-- **Kleidung passt nicht jeder Play-as-Figur.** Einige Figuren haben einen anders gebauten Körper. An ihnen
-  behält Kleidung die Form von Jason oder Lucia, und der Körper kann durchstechen. Bei Figuren mit großem Körper können
-  enge Hosen durch Overknee-Stiefel stechen.
+- **An großen Körpern können enge Hosen durch Overknee-Stiefel stechen.** Das gilt auch für einen großen Körper aus
+  einem anderen Mod.
 - **Eine ausgeblendete Jacke wird beim Kauf eines Hemds ausgezogen.** Blendest du deine Jacke im Laden aus und kaufst
   dann ein Hemd, trägst du die Jacke danach nicht mehr. Das Spiel macht das bei seinen eigenen Hemden genauso. Blende
   die Jacke vor dem Kauf wieder ein oder ziehe sie am Kleiderschrank wieder an.
@@ -261,7 +285,7 @@ Fehlerberichten](https://github.com/iMex6K/ExtendedShops/wiki/Fehler-melden)
 | **[Einstellungen](https://github.com/iMex6K/ExtendedShops/wiki/Einstellungen)** | Das Menü des Mods Seite für Seite, jeder ini-Schalter, Texte, Dateien, Logs |
 | **[Bilder](https://github.com/iMex6K/ExtendedShops/wiki/Bilder)** | Bilder aus dem Spiel |
 | **[Hilfe&nbsp;bei&nbsp;Problemen](https://github.com/iMex6K/ExtendedShops/wiki/Hilfe-bei-Problemen)** | Menü öffnet sich nicht, Tab ist leer, Style fehlt, Spielstand zurückholen |
-| **[Andere Mods](https://github.com/iMex6K/ExtendedShops/wiki/Andere-Mods)** | Wie sich ExtendedShops mit jedem anderen Mod verhält, und je eine Seite für [Protagonist Swap](https://github.com/iMex6K/ExtendedShops/wiki/Mit-Protagonist-Swap), [Modmee](https://github.com/iMex6K/ExtendedShops/wiki/Mit-Modmee), [Kerosene](https://github.com/iMex6K/ExtendedShops/wiki/Mit-Kerosene) und [Wardrobe Studio](https://github.com/iMex6K/ExtendedShops/wiki/Mit-Wardrobe-Studio) |
+| **[Andere Mods](https://github.com/iMex6K/ExtendedShops/wiki/Andere-Mods)** | Wie sich ExtendedShops mit jedem anderen Mod verhält, und je eine Seite für [Protagonist Swap](https://github.com/iMex6K/ExtendedShops/wiki/Mit-Protagonist-Swap), [Mandy's ReLove](https://github.com/iMex6K/ExtendedShops/wiki/Mit-Mandys-ReLove), [Modmee](https://github.com/iMex6K/ExtendedShops/wiki/Mit-Modmee), [Kerosene](https://github.com/iMex6K/ExtendedShops/wiki/Mit-Kerosene) und [Wardrobe Studio](https://github.com/iMex6K/ExtendedShops/wiki/Mit-Wardrobe-Studio) |
 | **[Styles sortieren](https://github.com/iMex6K/ExtendedShops/wiki/Styles-sortieren-helfen)** | Styles in die richtigen Tabs sortieren, Kopien finden, Sortierung einschicken |
 | **[Mod übersetzen](https://github.com/iMex6K/ExtendedShops/wiki/Mod-uebersetzen)** | Füge dem Menü deine Sprache hinzu, ohne Programmieren |
 | **[Für Modder](https://github.com/iMex6K/ExtendedShops/wiki/Für-Modder)** | Wie es funktioniert, [Modding-Notizen](modding-notes.md) (englisch), [Mod-API](https://github.com/iMex6K/ExtendedShops/wiki/Mod-Schnittstelle), [alle Styles](styles), Bauen |

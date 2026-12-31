@@ -20,6 +20,8 @@
 #include "styles/outfit_record.hpp"
 
 #include <algorithm>
+#include <cstdio>
+#include <map>
 #include <optional>
 #include <utility>
 
@@ -144,19 +146,114 @@ void look_at_outfits_of(uint32_t character, bool after_load)
         }
 }
 
+// Up to 1.3.4 the mod copied the lead's whole look into the outfit worn at home, and the save kept it (issue 1083). Told by
+// the lead's own head: the game's outfits are clothes only. The game resets these outfits the same way for a new chapter.
+void repair_home_outfits()
+{
+    for (const auto& [model, outfit] : {std::pair{kJasonModel, kJasonHomeOutfit}, {kLuciaModel, kLuciaHomeOutfit}}) {
+        const uint32_t character = character_of_model(model);
+        const uint32_t stored = stored_outfit_in(character, outfit);
+        const std::vector<uint64_t> held = stored ? entries_of_look(stored, true) : std::vector<uint64_t>{};
+        if (std::none_of(held.begin(), held.end(),
+                         [&](uint64_t e) { return kit_of_entry(e) == own_head_of(lead_of_model(model)); }))
+            continue;
+        const bool reset = reset_stored_outfit(character, outfit);
+        const uint32_t now = stored_outfit_in(character, outfit);
+        log("%s's outfit for the home held a whole look:%s; the game's own again (%s):%s", name_of(character),
+            keys_of(held).c_str(), reset ? "reset" : "the call is missing",
+            now ? keys_of(entries_of_look(now, true)).c_str() : " none");
+    }
+}
+
+// The mod also wrote that whole look into an outfit saved in the wardrobe while the lead wore it. With hair and head in
+// it the game emptied two of Lucia's outfits at the load after she had bought another hairstyle ("Buzz Cut", 6 of 6,
+// 2026-12-30); outfits of clothes only stayed. What is no clothing goes out, as in every outfit the game saves.
+void repair_saved_outfits()
+{
+    const OwnOutfitCalls own;
+    for (const uint32_t model : {kJasonModel, kLuciaModel}) {
+        const uint32_t character = character_of_model(model), head = own_head_of(lead_of_model(model));
+        for (const uint32_t slot : kSavedOutfitSlots) {
+            const std::optional<OutfitEntries> clothes = entries_of_slot(character, slot);
+            const uint32_t stored = clothes && !clothes->empty() ? stored_outfit_in(character, slot) : 0;
+            if (!stored)
+                continue;
+            const OutfitEntries out = appearance_in_outfit(entries_of_look(stored, true), *clothes, head);
+            if (out.empty())
+                continue;
+            for (const uint64_t entry : out)
+                remove_collection_item(stored, static_cast<uint32_t>(entry));
+            const OutfitEntries left = outfit_without(entries_of_look(stored, true), *clothes);
+            log("%s's saved outfit %08X held a whole look, all but the clothes taken out:%s; still in it:%s",
+                name_of(character), slot, keys_of(out).c_str(), left.empty() ? " none" : keys_of(left).c_str());
+        }
+    }
+}
+
 void first_look_after_load()
 {
-    if (!g_first_look_due || !g_quiet_since || GetTickCount64() - g_quiet_since < kFirstLookMs ||
-        !current_player_ped().valid())
+    if (!g_first_look_due || !g_quiet_since || !current_player_ped().valid() ||
+        (GetTickCount64() - g_quiet_since < kFirstLookMs && !shop_menu_open())) // the wardrobe reads the outfits itself
         return;
     g_first_look_due = false;
     take_listed_outfits(); // listed before anything went back
+    repair_home_outfits();
+    repair_saved_outfits();
     for (const uint32_t model : {kJasonModel, kLuciaModel})
         look_at_outfits_of(character_of_model(model), g_give_back);
+    if (g_give_back) {
+        give_worn_look_back_to_stored_outfits();
+        const uint32_t played = g_player_model.load(std::memory_order_relaxed);
+        for (const uint32_t model : {kJasonModel, kLuciaModel})
+            if (is_lead_model(played) && lead_of_model(model) != lead_of_model(played))
+                give_kept_look_back_to_stored_appearance(model, character_of_model(model));
+    }
     g_give_back = false;
     g_ask_until = GetTickCount64() + kAskForKitsMs;
     log("saved outfits read: %zu with kits of the mod, %zu wait for pieces the load dropped", g_record.size(),
         g_waiting.size());
+}
+
+std::string keys_and_tags_of(const OutfitEntries& entries)
+{
+    std::string text;
+    for (const uint64_t e : entries) {
+        char part[24];
+        std::snprintf(part, sizeof part, " %08X:%08X", static_cast<uint32_t>(e), static_cast<uint32_t>(e >> 32));
+        text += part;
+    }
+    return text;
+}
+
+// Two saved outfits were empty after a restart and nobody saw when they lost their clothes (2026-12-30): while the game
+// ran, with the save or with the load. From the end of each loading screen on, before the mod dresses anybody, every
+// change of how much a saved outfit holds is told. Developer only, 20 outfits once a second.
+void tell_changed_outfits(bool loading)
+{
+    static std::map<std::pair<uint32_t, uint32_t>, size_t> held; // character and slot
+    static uint64_t looked_at = 0;
+    if (loading)
+        held.clear();
+    if (loading || !g_options.developer || GetTickCount64() - looked_at < 1000)
+        return;
+    looked_at = GetTickCount64();
+    for (const uint32_t model : {kJasonModel, kLuciaModel}) {
+        const uint32_t character = character_of_model(model);
+        if (!stored_outfit_of(character))
+            continue;
+        for (const uint32_t slot : kSavedOutfitSlots) {
+            const std::optional<OutfitEntries> now = entries_of_slot(character, slot);
+            if (!now)
+                continue;
+            const auto [it, is_first] = held.try_emplace({character, slot}, now->size());
+            const size_t before = std::exchange(it->second, now->size());
+            if (is_first ? !now->empty() : before != now->size())
+                log("dev: %s's saved outfit %08X holds %zu entries (%s):%s; with the appearance:%s", name_of(character),
+                    slot, now->size(), is_first ? "first look" : ("before " + std::to_string(before)).c_str(),
+                    keys_and_tags_of(*now).c_str(),
+                    keys_and_tags_of(entries_of_look(stored_outfit_in(character, slot), true)).c_str());
+        }
+    }
 }
 
 // The wardrobe lists an outfit once it was saved, and one deleted there is seen as the menu closes.
@@ -335,6 +432,7 @@ void saved_outfits_tick(bool loading)
         followed_at = now;
         follow_loaded_save(loading);
     }
+    tell_changed_outfits(loading);
     if (loading || g_followed == kNoSave) {
         g_quiet_since = 0;
         return;

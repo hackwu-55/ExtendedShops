@@ -75,7 +75,7 @@ uint32_t body_fit_register_copy_file(const std::string& relative_path, uint64_t 
 bool body_fit_strand_store_full();
 // Part models a kit draws (variants through their base kit), -1 while it is not in the kit store; cached
 int body_fit_kit_model_count(uint32_t kit);
-// First value of property `key` of the kit's store record (properties: +0x30 entries, +0x38 u16 count,
+// First value of property `key` of the kit's store record, else of the kit it is made from (properties: +0x30 entries, +0x38 u16 count,
 // entry 24 B = key, count at +8, value array at +16). false while the kit is not in the store or has no such key.
 bool body_fit_kit_property(uint32_t kit, uint32_t key, uint32_t& value);
 // Address of the kit's record (0x58 bytes) in the kit store the game dresses from, 0 while it is not there.

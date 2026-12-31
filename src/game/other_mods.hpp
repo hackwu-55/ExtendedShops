@@ -16,7 +16,7 @@
 
 namespace extshops {
 
-enum class OtherMod : uint8_t { None, Modmee, ProtagonistSwap, WardrobeStudio };
+enum class OtherMod : uint8_t { None, Modmee, ProtagonistSwap, MandysReLove, WardrobeStudio };
 
 // What is known of a loaded module. `proxy_with_swap_files`: it passes winmm's functions on and Protagonist Swap's
 // ini or log lies beside it.
@@ -26,6 +26,18 @@ struct ModuleSigns {
 };
 // The mod a module belongs to, None for any other module.
 OtherMod other_mod_of(const ModuleSigns& module);
+
+// The name players know a mod by, "" for None.
+const char* other_mod_title(OtherMod mod);
+// What to call the mod a look came from, told by its module's file name: its title when it is one of the above, else
+// the name of its .asi without the hot copy's numbers. "" when the file names no mod: a .dll is a loader that runs
+// other people's scripts or a stand-in for a system file (so is an .asi named after a script hook), and a name in the
+// ANSI code page is no text to show.
+// `file_is_swap_proxy`: the winmm.dll beside the exe is Protagonist Swap.
+std::string mod_title_of_file(const std::string& file, bool file_is_swap_proxy);
+// Whether a module's file (whole path) lies in a folder mods are loaded from: a loader's `plugins` or `mods`, with
+// the hot copies. The runner's own modules lie beside the game's exe.
+bool is_in_mods_folder(const std::wstring& path);
 
 // Looks through the loaded modules now. Any thread, about half a millisecond; no file is read for ordinary modules.
 void look_for_other_mods();

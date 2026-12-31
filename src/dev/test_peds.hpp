@@ -25,6 +25,24 @@ namespace extshops {
 bool spawn_test_peds_step(const vise::Host& host, EntityHandle player, int count, void (*log)(const std::string&),
                           uint64_t model = 0, bool hidden = false);
 
+// One ped of `model` made on its own, beside the list above (the people the PLAY AS page prepares). It must stay where it is
+// in memory while the game works on it (busy): the game's task is pinned to it.
+struct SpawnedPed {
+    enum class Step { Idle, Model, Spawning, Done, Failed };
+    Step step = Step::Idle;
+    uint64_t model = 0, since = 0;
+    uint64_t holder[4] = {};
+    uint32_t strong = 0;
+    vise::Vec3 at{};
+    EntityHandle ped{};
+    bool ended() const { return step == Step::Done || step == Step::Failed; }
+    bool busy() const { return strong != 0; } // a task of the game runs: neither freed nor started anew
+};
+// Call each tick until it returns true (there, or given up). `place` of `count` on the half circle in front of `player`;
+// `hidden` as above. `i` is only for the log line.
+bool spawn_ped_step(const vise::Host& host, EntityHandle player, SpawnedPed& p, size_t place, size_t count, bool hidden,
+                    void (*log)(const std::string&));
+
 // The spawned NPCs that still exist.
 std::vector<EntityHandle> test_peds(const vise::Host& host);
 

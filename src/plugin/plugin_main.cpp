@@ -20,6 +20,8 @@
 #include "dev/shop_trigger_probe.hpp"
 #include "dev/test_state.hpp"
 #include "game/frontend_sound.hpp"
+#include "game/direct_looks.hpp"
+#include "game/file_load_turn.hpp"
 #include "game/mod_files.hpp"
 #include "game/other_mods.hpp"
 #include "game/own_save_writer.hpp"
@@ -31,8 +33,10 @@
 #include "plugin/update_test_source.hpp"
 #include "shop/rack_colours.hpp"
 #include "shop/npc_garments.hpp"
+#include "shop/other_lead_garments.hpp"
 #include "shop/rack_overview.hpp"
 #include "shop/remove_prompt.hpp"
+#include "shop/saved_outfits.hpp"
 #include "shop/category_fixes.hpp"
 #include "shop/style_copies.hpp"
 #include "shop/list_coverage.hpp"
@@ -43,6 +47,7 @@
 #include "ui/menu_sound.hpp"
 #include "ui/own_tones.hpp"
 #include "ui/pad_press.hpp"
+#include "ui/wine_window.hpp"
 
 #include <algorithm>
 #include <iterator>
@@ -50,7 +55,7 @@
 namespace es_plugin {
 
 // The version. The release workflow and the installer read it from this line.
-constexpr const char* kVersion = "1.3.4";
+constexpr const char* kVersion = "1.3.5";
 
 std::string g_mod_name = "ExtendedShops", g_removed_text;
 
@@ -89,7 +94,8 @@ bool g_outfit_repair = false; // [Developer] outfit_repair=1: see kept_styles re
 
 extshops::KeptStylesOptions kept_options(const extshops::RuleSettings& s)
 {
-    return {s.enabled && s.npc_styles,
+    return {s.enabled,
+            s.enabled && s.npc_styles,
             s.enabled && s.redress_after_load,
             s.developer,
             g_mod_name,
@@ -107,12 +113,13 @@ extshops::KeptStylesOptions kept_options(const extshops::RuleSettings& s)
             g_tidy_old_styles,
             g_unworn_grillz,
             g_tattoo_hair,
-            g_tattoo_hair_jason,
-            g_tattoo_hair_lucia,
+            s.enabled ? g_tattoo_hair_jason : 0,
+            s.enabled ? g_tattoo_hair_lucia : 0,
             s.enabled && s.cross_character && s.missing_tabs,
             s.play_as_body,
             s.developer && g_play_as_beside_modmee,
             s.play_as_met_only,
+            s.play_as_scene_height,
             s.developer ? g_makeup_mark_probe : 0};
 }
 
@@ -241,7 +248,7 @@ void save_catalog_if_changed(double dt)
         return;
     g_since_catalog_save = 0.0;
     extshops::Catalog c;
-    if (g_rules.take_catalog_if_changed(c.lists, c.items))
+    if (g_rules.take_catalog_if_changed(c.items))
         extshops::save_catalog_file(extshops::mod_file(extshops::ModPlace::Cache, L"catalog.txt"), c);
 }
 
@@ -356,6 +363,25 @@ void run_npc_outfits(const extshops::RuleSettings& s, bool npc_styles, double dt
     extshops::npc_outfits_tick(g_image_base, dt, wishes, &log_styles);
 }
 
+// The first round at once, then one line for all rounds of ten minutes: a round comes with every outfit loaded, and a
+// line for each filled ExtendedShops.log (issue 1059, 2026-12-29).
+void log_piercing_metal(size_t changed, size_t in_store)
+{
+    constexpr uint64_t kEveryMs = 10 * 60 * 1000;
+    static uint64_t last_line = 0;
+    static size_t rounds = 0, changes = 0;
+    ++rounds;
+    changes += changed;
+    const uint64_t now = GetTickCount64();
+    if (last_line && now - last_line < kEveryMs)
+        return;
+    log_line("NPC piercings: " + std::to_string(changes) +
+             " changes for silver as their metal or the game's colouring in " + std::to_string(rounds) +
+             " rounds since the last such line (" + std::to_string(in_store) + " NPC piercings in the kit store)");
+    last_line = now;
+    rounds = changes = 0;
+}
+
 // NPC piercings get a metal once their kits are in the store. The game builds a kit's record anew from its file each
 // time an outfit loads (metal 0 again), so this is redone, but only when a piercing may be seen: the mod's outfits
 // changed the store (a shop tab's tiles), a piercing is previewed, or a kept style came back into the store.
@@ -389,9 +415,7 @@ void give_npc_piercings_their_metal(const extshops::RuleSettings& s, bool npc_st
         return;
     walking = false;
     if (changed)
-        log_line("NPC piercings: " + std::to_string(changed) +
-                 " changes for silver as their metal or the game's colouring (" + std::to_string(in_store) +
-                 " NPC piercings in the kit store)");
+        log_piercing_metal(changed, in_store);
 }
 
 void log_whether_own_window_is_up(double dt)
@@ -733,16 +757,20 @@ void write_shop_list_coverage(const extshops::RuleSettings& s, double dt)
 void VISE_CALL on_tick(void*, double dt)
 {
     const extshops::RuleSettings& s = g_rules.settings();
-    extshops::log_tick(dt);
-    extshops::install_hooks_of_the_first_tick();
-    extshops::start_watch_tick();
     extshops::hook_times_tick(dt, &log_dev); // before the timer below: this tick is in the next second's line
     const extshops::HookTimer timer(extshops::Timed::Tick);
     extshops::tick_began();
     struct TickEnd {
         ~TickEnd() { extshops::tick_ended(); }
     } tick_end;
+    extshops::log_tick(dt);
+    extshops::tick_step("hooks of the first tick");
+    extshops::install_hooks_of_the_first_tick();
+    extshops::tick_step("start watch, input");
+    extshops::start_watch_tick();
+    extshops::end_outfit_check();
     extshops::input_device_game_tick(g_host); // The game's own accept controls, before anything acts on them
+    extshops::tick_step("menu entries");
     if (!g_menu_done)
         try_register_menu(dt);
     extshops::tick_step("menu window");
@@ -759,9 +787,12 @@ void VISE_CALL on_tick(void*, double dt)
     run_npc_outfits(s, npc_styles, dt);
     extshops::tick_step("NPC garments");
     extshops::set_garment_settings({s.enabled && s.npc_clothing, s.all_styles_everywhere, s.own_range});
+    extshops::set_other_lead_garments(s.enabled && s.other_lead_clothing);
     extshops::set_rack_settings({s.clothing_sort_by_cut, s.clothing_colours_in_tile, s.clothing_look_tabs});
     extshops::item_marks_research(s.developer, &log_shop);
     extshops::other_mods_tick();
+    extshops::file_load_turn_tick(g_image_base);
+    extshops::direct_looks_tick(g_image_base);
     extshops::garments_tick(&log_styles);
     give_npc_piercings_their_metal(s, npc_styles, dt);
     extshops::tick_step("kept styles");
@@ -1058,7 +1089,7 @@ void load_catalog()
 {
     const extshops::Catalog c =
         extshops::load_catalog_file(extshops::mod_file(extshops::ModPlace::Cache, L"catalog.txt"));
-    g_rules.load_catalog(c.lists, c.items);
+    g_rules.load_catalog(c.items);
 }
 
 void configure_developer_dumps(const extshops::RuleSettings& s)
@@ -1316,6 +1347,9 @@ void start_update_check()
         static_cast<int>(GetPrivateProfileIntW(L"ExtendedShops", L"update_check_minutes", 30, g_ini.c_str())), 0, 1440);
     const bool download = GetPrivateProfileIntW(L"ExtendedShops", L"auto_update", 0, g_ini.c_str()) != 0;
     set_update_test_source();
+    wchar_t skipped[64] = {};
+    GetPrivateProfileStringW(L"ExtendedShops", L"skipped_version", L"", skipped, 64, g_ini.c_str());
+    extshops::auto_update_skip(extshops::narrow(skipped));
     extshops::auto_update_configure(g_dir, kVersion, download, runs_from_hot_copy());
     if (GetPrivateProfileIntW(L"ExtendedShops", L"check_updates", 1, g_ini.c_str()) != 0 || download)
         extshops::update_check_start(kVersion, &log_update);
@@ -1426,10 +1460,12 @@ void write_log_header(const vise_host_api_v1* host, const extshops::RuleSettings
     extshops::log_header({
         {"mod", std::string("ExtendedShops ") + kVersion + (g_hot_reloaded ? " (hot reload)" : "")},
         {"runner", extshops::narrow(exe)},
+        {"system", extshops::wine_version().empty() ? "Windows" : "Wine " + extshops::wine_version()},
         {"VISE ABI", std::to_string(host->abi_major) + "." + std::to_string(host->abi_minor)},
         {"game", describe_game_image()},
         {"character", "written as soon as the game says (line \"played character\")"},
         {"log", std::string("level ") + extshops::log_level_name(ls.level) + (s.developer ? ", developer=1" : "") +
+                    (extshops::log_is_first_start() ? ", debug logs on for the first start with this version" : "") +
                     "; areas in plugins\\ExtendedShops\\logs, codes in docs/logging.md"},
         {"switches", switches},
         {"ini", "body_fit=" + std::to_string(g_body_fit) + " self_test=" + std::to_string(g_self_test)},

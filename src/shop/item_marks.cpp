@@ -367,7 +367,7 @@ std::vector<uint32_t> take_new_tile_styles()
 
 namespace {
 SafeMutex g_places_mutex;
-bool is_numbered_item(uint32_t item) { return is_virtual_item(item) || is_npc_garment(item); }
+bool is_numbered_item(uint32_t item) { return is_virtual_item(item) || is_mods_rack_garment(item); }
 TilePlaces g_places(is_numbered_item, rack_tile_of); // the mod's items: their place in the view the menu shows
 
 uint32_t place_of(uint32_t key)
@@ -378,29 +378,18 @@ uint32_t place_of(uint32_t key)
     return g_places.place(key);
 }
 
-// Developer research: the order in which the menu binds a rack's tiles, 400 lines per list asked. Tabs of a rack share
-// their garments with its "All", and nothing asks when the player changes the tab: the order must tell the tab.
+// Developer research: the order in which the menu binds a rack's tiles, 400 lines per list asked.
 std::atomic<bool> g_tile_research{false};
 void (*g_tile_log)(const std::string&) = nullptr;
 std::atomic<int> g_bound_lines{0};
-
-// Whether a tile bound now cannot be a tab opening: see tile_places.hpp.
-std::atomic<uint64_t> g_bought_ms{0};
-bool tab_stays(uint32_t key)
-{
-    constexpr uint64_t kBoundAnewWithinMs = 3000;
-    const uint64_t bought = g_bought_ms.load(std::memory_order_relaxed);
-    return focus_just_moved_to(key) || (bought && GetTickCount64() - bought < kBoundAnewWithinMs);
-}
 
 void note_bound_tile(uint32_t key)
 {
     uint32_t place = 0;
     const bool told = g_tile_research.load(std::memory_order_relaxed) && g_bound_lines.load() > 0;
-    const bool same_tab = tab_stays(key);
     {
         std::lock_guard<SafeMutex> g(g_places_mutex);
-        g_places.note_bound(key, same_tab);
+        g_places.note_bound(key);
         if (told)
             place = g_places.place(key);
     }
@@ -413,12 +402,13 @@ void note_bound_tile(uint32_t key)
 
 } // namespace
 
-void note_tile_places(const void* entries, uint32_t count, size_t stride, bool look_tab, uint32_t rack, bool whole)
+void note_tile_places(const void* entries, uint32_t count, size_t stride, bool look_tab, uint32_t node, bool whole,
+                      uint32_t asked_as)
 {
     uint32_t highest = 0;
     {
         std::lock_guard<SafeMutex> g(g_places_mutex);
-        highest = g_places.note_list(entries, count, stride, look_tab, rack, whole);
+        highest = g_places.note_list(entries, count, stride, look_tab, node, whole, asked_as);
     }
     g_bound_lines.store(400);
     bool wheels = false;
@@ -426,7 +416,7 @@ void note_tile_places(const void* entries, uint32_t count, size_t stride, bool l
     for (uint32_t i = 0; i < count && !wheels; ++i, at += stride) {
         uint32_t item;
         std::memcpy(&item, at, 4);
-        wheels = is_npc_garment(item) && rack_tile_has_colours(item);
+        wheels = rack_tile_has_colours(item);
     }
     tile_numbers_want(highest); // a longer list than numbers made: the rest is made once no shop menu is open
     tile_wheels_want(wheels ? highest : 0);
@@ -438,12 +428,23 @@ std::vector<uint32_t> tiles_beside(uint32_t item, size_t ahead)
     return g_places.neighbours(item, ahead);
 }
 
-void note_tiles_bound_anew() { g_bought_ms.store(GetTickCount64(), std::memory_order_relaxed); }
+void note_shown_list(uint32_t node)
+{
+    {
+        std::lock_guard<SafeMutex> g(g_places_mutex);
+        g_places.note_shown(node);
+    }
+    if (!g_tile_research.load(std::memory_order_relaxed) || !g_tile_log)
+        return;
+    char line[60];
+    std::snprintf(line, sizeof line, "dev: the menu shows list %08X", node);
+    g_tile_log(line);
+}
 
-void note_garment_stock(uint32_t item, bool sold)
+void note_garment_stock(uint32_t item, bool sold, uint32_t asked_as)
 {
     std::lock_guard<SafeMutex> g(g_places_mutex);
-    g_places.note_stock(item, sold);
+    g_places.note_stock(item, sold, asked_as);
 }
 
 namespace {
@@ -508,7 +509,7 @@ int mark_tile_picture(void* value, size_t size, uint64_t picture, bool number)
     if (number)
         note_bound_tile(key);
     // NPC garments on a clothing rack are the game's items, without a picture of their own: they get the logo too.
-    const bool garment = is_npc_garment(key);
+    const bool garment = is_mods_rack_garment(key);
     if (!is_virtual_item(key) && !garment)
         return 0;
     const bool tile = is_reset_item(key);

@@ -116,6 +116,8 @@ extshops::GuiPage random_panel_keys_page();
 bool controls_page_do(const extshops::GuiInput& in);
 void reset_controls();
 std::string random_key_text(); // "Ctrl + R", "" when off
+std::string colour_key_text(); // the player's own colour key, "" for the game's alone
+bool is_colour_key(int vk);    // a key the player may give the next colour: none a shop or the mod uses there
 std::string random_pad_text();
 std::string menu_combo_text(); // "Ctrl + M", the controller's combo when the keyboard's is off
 // The state and the logs on the Help page (plugin_log_pages.cpp): its rows, and what they do (true = handled)
@@ -237,8 +239,9 @@ struct GuiPreset {
     const char* name;
     const char* help;
     bool locked, npc, cross, prices, every, convert;
-    bool met_only; // play as only characters already met
-    bool own_body; // only the NPC hairstyles made for the body played
+    bool met_only;      // play as only characters already met
+    bool own_body;      // only the NPC hairstyles made for the body played
+    bool matching_hair; // barbers sell the NPC hair that suits them (no effect where every shop sells everything)
 };
 constexpr int kPresetCount = 3;
 constexpr int kRecommendedPreset =
@@ -249,7 +252,7 @@ struct GuiHelpKind {
     const char* button; // the kind alone, on its button
     const char* label;
     const char* help;
-    uint32_t ask; // kept_styles_help_remove: StyleGroup bits, 0x100 hairstyles only, 0x200 hair colours only
+    uint32_t ask; // for kept_styles_help_remove
 };
 void gui_main_tick(double dt);
 void count_play_time(double dt); // the play stats' clock (game/play_stats.hpp), every tick

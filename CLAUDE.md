@@ -50,6 +50,10 @@ when the work touches one of them.
   (`game/body_control_stub.cpp`), only once its feature is used and as late as it can. `tools/check_other_mods.py`
   reports a new hook on a function's start; one that has to be there goes under `at_start` in
   `tools/other_mods.json`, and the pull request says why.
+- A hook put in while the game runs goes on one instruction of at least 5 bytes (`enable_late_hooks` in
+  `game/hook_code.hpp`): only then MinHook need not stop every thread of the game, which the player sees as a hitch.
+  Its log line says how long it took. No new process, file walk or other wait for Windows on the script thread
+  (`fit/converter_run.hpp`).
 - A detour made once per entry of a table (a template over the site number) only passes its number and its caller
   on to one shared function; the work is never in the template (190 copies of one body were 2.3 MB and a minute
   of every build).
@@ -97,7 +101,8 @@ when the work touches one of them.
 - A search through game memory walks a little per tick under a time budget, tries a known place (checked by a hash)
   first, asks `VirtualQuery` once per region (not per step). Research probes live in `dev/`, cost nothing once
   answered and are removed then; what they proved goes into its topic in `docs/notes/`.
-- Game memory is read only after `readable()` (`game/game_image.hpp`); text through `narrow()` / `wide()`; shared
+- Game memory is read only after `readable()`, for a ped and other live objects in the game's large heaps
+  `readable_now()` (each `VirtualQuery` there takes milliseconds; `game/game_image.hpp`); text through `narrow()` / `wide()`; shared
   state guarded by `SafeMutex`.
 - No try/catch or SEH around game calls. Game calls go through marking wrappers (`game_calls`, `invoke_marked`, never
   `host.invoke_native`), a new detour starts with a `GameCallMark` (string literal names).
@@ -130,7 +135,10 @@ when the work touches one of them.
   test one guess at a time. Not reproducible: add the log line first, no fix on suspicion.
 - Fix where the wrong state is made. No repairing afterwards ("put on again"), no timer, retry or wait, no exception
   for a single hash; a caught "can't happen" writes a warning with its code.
-- A workaround only where the cause is out of reach (game, loader, other mod); it is called one in code and pull
+- Another mod that overwrites what this mod put on is left alone: no code against it. What a player notices of it goes
+  into the guide (both languages), with the hint that its maker can use the mod API (2026-12-30). Our own faults beside
+  another mod are fixed like any other.
+- A workaround only where the cause is out of reach (game, loader); it is called one in code and pull
   request, with when it can go.
 - Each fix: its own commit, a test that fails without it, the same cause searched elsewhere, old workarounds removed.
   After two failed fixes no third: take them back and propose a better design.

@@ -7,7 +7,7 @@
       "All of Leonida's styles",
       "in its own shops"
     ],
-    "line": "6,400+ NPC styles · 27,800+ clothes · play as 200+ characters"
+    "line": "6,400+ NPC styles · 27,700+ clothes · play as 200+ characters"
   },
   "social": {
     "background": "features",
@@ -17,7 +17,7 @@
       "All of Leonida's styles",
       "in its own shops"
     ],
-    "line": "6,400+ NPC styles · 27,800+ clothes · play as 200+ characters"
+    "line": "6,400+ NPC styles · 27,700+ clothes · play as 200+ characters"
   },
   "portwatch": {
     "background": "hero",
@@ -26,7 +26,7 @@
       "All of Leonida's styles",
       "in its own shops"
     ],
-    "line": "6,400+ NPC styles · 27,800+ clothes · play as 200+ characters"
+    "line": "6,400+ NPC styles · 27,700+ clothes · play as 200+ characters"
   },
   "lineup": {
     "background": "hero",
@@ -217,14 +217,14 @@
           0.35,
           0.77
         ],
-        "big_en": "27,800+",
-        "big_de": "Über 27.800"
+        "big_en": "27,700+",
+        "big_de": "Über 27.700"
       },
       {
         "title_en": "Play as others",
-        "text_en": "Play as one of more than 200 story characters. You keep your clothes, styles and save.",
+        "text_en": "Play as over 200 story characters or almost anyone else in the game. You keep your clothes, styles and save.",
         "title_de": "Als andere spielen",
-        "text_de": "Spiele als eine von über 200 Story-Figuren. Kleidung, Styles und Spielstand behältst du.",
+        "text_de": "Spiele als über 200 Story-Figuren oder fast jeder andere im Spiel. Kleidung, Styles und Spielstand behältst du.",
         "shot": [
           "images/shots/person-cal",
           0.5,

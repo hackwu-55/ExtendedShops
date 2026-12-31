@@ -13,6 +13,7 @@
 #include "ui/overlay_toast.hpp"
 
 #include "ui/input_device.hpp"
+#include "ui/pad_state.hpp"
 
 #include <windows.h>
 
@@ -56,19 +57,8 @@ bool accept_down()
 {
     if (game_is_foreground() && ((GetAsyncKeyState(VK_RETURN) | GetAsyncKeyState(VK_SPACE)) & 0x8000))
         return true;
-    struct PadState {
-        DWORD packet;
-        WORD buttons;
-        BYTE rest[10];
-    };
-    using GetState = DWORD(WINAPI*)(DWORD, PadState*);
-    static const GetState get = [] {
-        const HMODULE pad = GetModuleHandleW(L"xinput1_4.dll");
-        return pad ? reinterpret_cast<GetState>(reinterpret_cast<void*>(GetProcAddress(pad, "XInputGetState")))
-                   : nullptr;
-    }();
     PadState state{};
-    return get && get(0, &state) == 0 && (state.buttons & 0x1000) != 0; // XINPUT_GAMEPAD_A
+    return read_pads(state) && (state.buttons & 0x1000) != 0; // XINPUT_GAMEPAD_A
 }
 } // namespace
 

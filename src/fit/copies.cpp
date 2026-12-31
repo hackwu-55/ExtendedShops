@@ -17,18 +17,23 @@
 #include "game/game_image.hpp"
 #include "game/log.hpp"
 #include "fit/list_line.hpp"
+#include "fit/hair_shapes.hpp"
 #include "fit/strand_list.hpp"
+#include "fit/strandless_parts.hpp"
 #include "game/safe_lock.hpp"
 #include "game/state_file.hpp"
 #include "game/text.hpp"
+#include "shop/other_lead_garments.hpp"
 
 #include <map>
 #include <windows.h>
 
 #include <algorithm>
+#include <array>
 #include <cstdio>
 #include <cstring>
 #include <deque>
+#include <iterator>
 #include <unordered_set>
 
 namespace extshops::copies_parts {
@@ -53,17 +58,19 @@ void log_line(const std::string& text)
         g_log("copies: " + text);
 }
 
-// "copy <original> <copy> <rig> <path>", "copyt 88 <original> <copy> <rig> <path>" (a strand part) or
-// "copyb <original> <copy> fb1|mb1|fr1|mr1|ov1|ov2|ov3 <path>"
+// "copy <original> <copy> <rig> <path>", "copyt 88 <original> <copy> <rig> <path>" (a strand part), the same with
+// "copyo" and "copyot" for a piece of the face of the lead's own body (own_face_rig) or
+// "copyb <original> <copy> lf1|lm1|fb1|mb1|fr1|mr1|ov1|ov2|ov3|pr1|... <path>"
 bool parse_copy_line(const char* line, CopyEntry& c, uint32_t& type)
 {
     ListLine l(line);
     const std::string_view word = l.word();
+    const bool own_face = word == "copyo" || word == "copyot";
     type = 4;
-    if (word == "copyt") {
+    if (word == "copyt" || word == "copyot") {
         if (!l.number(type) || type != 88)
             return false;
-    } else if (word != "copy" && word != "copyb") {
+    } else if (word != "copy" && word != "copyo" && word != "copyb") {
         return false;
     }
     uint64_t original = 0, copy = 0;
@@ -74,7 +81,11 @@ bool parse_copy_line(const char* line, CopyEntry& c, uint32_t& type)
         rig = uint32_t(body_of_tag(l.word()));
     else if (!l.number(rig))
         return false;
+    if (own_face)
+        rig = rig == 1 || rig == 2 ? uint32_t(own_face_rig(int(rig))) : 0;
     std::string path = l.rest();
+    if (word == "copyb" && path.ends_with(".strands"))
+        type = 88; // the shapes hair collides with, fitted to a big body (fit/hair_shapes.hpp)
     if (rig < 1 || rig >= unsigned(kRigs) || !original || !copy || path.empty())
         return false;
     c.original = original;
@@ -311,11 +322,10 @@ bool read_strand_list(uint64_t model, uint8_t (&head)[kObjectSize], uint8_t (&st
 template <typename Each>
 void for_each_strand(const CopyList& l, int rig, const uint8_t (&strands)[kStrandListSize], const Each& each)
 {
-    const auto& parts = l.strand_of_original[rig];
     for (size_t at = 4; at + 8 <= kStrandListSize; at += 4) {
         uint64_t part = 0;
         std::memcpy(&part, strands + at, 8);
-        if (const auto it = parts.find(part); it != parts.end() && each(at, it->second))
+        if (const uint32_t* const strand = l.strand_copy(part, rig); strand && each(at, *strand))
             at += 4; // the next part starts behind this one
     }
 }
@@ -342,7 +352,7 @@ uint8_t* copy_model_data(const CopyList& l, const CopyEntry& c)
     // a garment for another body: its list names its cloth parts (particles and springs in the shape of the lead's
     // body, which pull the garment back under the bigger body's skin: the skin under a T-shirt's collar on a big
     // body, 2026-12-18); the copy hangs on the body's bones alone
-    if (c.rig > 2)
+    if (c.is_garment())
         std::memset(own_list, 0, 4);
     const uint64_t own_list_at = reinterpret_cast<uintptr_t>(own_list);
     std::memcpy(object + 0x10, &own_list_at, 8);
@@ -407,7 +417,7 @@ bool register_model(const CopyList& l, uint32_t idx, int depth)
     own[1] = value[1] ? detail_copy_of(l, value[1], c.rig) : 0;
     own[2] = value[2] ? detail_copy_of(l, value[2], c.rig) : 0;
     own[3] = value[3];
-    if (c.rig > 2 && log_wants(LogLevel::Debug, LogArea::Fit)) {
+    if (c.is_garment() && log_wants(LogLevel::Debug, LogArea::Fit)) {
         // developer research (2026-12-18: a T-shirt under a jacket keeps the lead's shape on a big body): which
         // far and close-up models the copy hands out; goes once the cause is in docs/notes/dressing.md
         char line[320];
@@ -430,15 +440,14 @@ bool lacks_listed_strands(const CopyList& l, uint32_t model)
 {
     const CopyEntry& c = l.models[model];
     const uint8_t* const object = l.model_state[model].data.load(std::memory_order_acquire);
-    if (!object || c.rig > 2)
+    if (!object || c.is_garment())
         return false;
     uint64_t list = 0;
     std::memcpy(&list, object + 0x10, 8);
-    const auto& copies = l.strand_of_original[c.rig];
     const std::vector<uint64_t> parts = named_strands(reinterpret_cast<const uint8_t*>(list), kStrandListSize);
     return std::any_of(parts.begin(), parts.end(), [&](uint64_t part) {
-        const auto it = copies.find(part);
-        return it != copies.end() && l.strand_state[it->second].state.load() != CopyState::Failed;
+        const uint32_t* const strand = l.strand_copy(part, c.rig);
+        return strand && l.strand_state[*strand].state.load() != CopyState::Failed;
     });
 }
 
@@ -508,15 +517,23 @@ bool register_next_file_of(const CopyList& l, uint32_t model)
     return false;
 }
 
-// The copies of `model` that looks of `rig` may draw: its own and, for the female body, those of boots over tight trousers
-// (which of them, the trousers of the look decide).
+// The copies of `model` that looks of `rig` may draw: its own, for the female body those of boots over tight trousers and
+// of tops over a piercing (which of them, the rest of the look decides) and the one fitted to the head the lead wears.
 std::vector<uint32_t> copies_drawn_for(const CopyList& l, uint64_t model, int rig)
 {
     std::vector<uint32_t> out;
     if (const int from = l.copy_rig(model, rig))
         out.push_back(l.model_of_original[from].find(model)->second);
-    for (int over = kOverTightRig; rig == 1 && over < kRigs; ++over)
+    for (int over = kOverTightRig; rig == 1 && over < kOverTightRig + kShaftWidths; ++over)
         if (const auto it = l.model_of_original[over].find(model); it != l.model_of_original[over].end())
+            out.push_back(it->second);
+    // a collar of the lead as themselves is drawn on the body's skin: both
+    for (const int body : {rig, rig == 1 ? body_skin_rig(1) : 0})
+        for (int first = first_pressed_rig(body), top = first; first && top < first + kPiercingShapes; ++top)
+            if (const auto it = l.model_of_original[top].find(model); it != l.model_of_original[top].end())
+                out.push_back(it->second);
+    if (const int own = own_face_rig(base_rig(rig)); own != rig)
+        if (const auto it = l.model_of_original[own].find(model); it != l.model_of_original[own].end())
             out.push_back(it->second);
     return out;
 }
@@ -528,6 +545,7 @@ void give_copies_their_model_data(const CopyList& l, uint32_t kit, int rig)
     std::vector<uint64_t> models;
     if (!kit || !kit_models(kit, models))
         return;
+    rig = rig_that_draws(kit, rig);
     for (uint64_t model : models)
         for (uint32_t at : copies_drawn_for(l, model, rig))
             if (l.model_state[at].state.load() == CopyState::Ready)
@@ -549,6 +567,7 @@ std::unordered_map<uint64_t, uint64_t> g_kits_asked_ms; // kit << 8 | rig -> whe
 // The model copies a kit draws for a body (listed, not registered yet or without all their strand parts)
 std::vector<uint32_t> waiting_models_of(const CopyList& l, uint32_t kit, int rig)
 {
+    rig = rig_that_draws(kit, rig);
     std::vector<uint32_t> out;
     std::vector<uint64_t> models;
     if (!kit || !kit_models(kit, models))
@@ -585,13 +604,10 @@ void note_preview_prepared(const CopyList& l, uint32_t kit, int rig)
     bool finished = false;
     if (!kit || !kit_models(kit, models, &finished))
         return; // not in the kit store yet
-    for (uint64_t model : models) {
-        const int from = l.copy_rig(model, rig);
-        if (!from)
-            continue;
-        const uint32_t at = l.model_of_original[from].find(model)->second;
-        finished = finished && (l.model_state[at].state.load() == CopyState::Failed || !wants_model_data(l, at));
-    }
+    const int drawn_by = rig_that_draws(kit, rig);
+    for (uint64_t model : models)
+        for (uint32_t at : copies_drawn_for(l, model, drawn_by))
+            finished = finished && (l.model_state[at].state.load() == CopyState::Failed || !wants_model_data(l, at));
     g_prepared[uint64_t(kit) << 8 | uint64_t(rig)] = finished ? ~0ull : GetTickCount64() + kUnfinishedKitMs;
 }
 
@@ -608,6 +624,7 @@ void note_needed_models(const CopyList& l, uint32_t kit, int rig, uint64_t now)
     std::vector<uint64_t> models;
     if (!kit || !kit_models(kit, models))
         return;
+    rig = rig_that_draws(kit, rig);
     for (uint64_t m : models)
         for (uint32_t copy : copies_drawn_for(l, m, rig)) {
             uint64_t& at = g_needed[{m, l.models[copy].rig}];
@@ -653,10 +670,24 @@ void register_strands_waiting(const CopyList& l)
         waiting.swap(g_strands_waiting);
     }
     for (const auto& [original, rig] : waiting) {
-        const auto it = l.strand_of_original[rig].find(original);
-        if (it != l.strand_of_original[rig].end())
-            register_strand(l, it->second, 0);
+        if (const uint32_t* const strand = l.strand_copy(original, rig))
+            register_strand(l, *strand, 0);
     }
+}
+
+// g_register_mutex held. The hair collision shapes fitted to a big body, once for each list: two small files, there before
+// a look asks for them.
+void register_hair_shapes(const CopyList& l)
+{
+    static uint32_t done_for = 0;
+    const uint32_t serial = g_list_serial.load(std::memory_order_acquire);
+    if (std::exchange(done_for, serial) == serial)
+        return;
+    for (int rig = 1; rig < kRigs; ++rig)
+        for (const uint64_t shapes : hair_shapes_to_fit(rig))
+            if (const auto it = l.strand_of_original[rig].find(shapes);
+                it != l.strand_of_original[rig].end() && register_strand(l, it->second, 0))
+                hair_shapes_fitted(rig, shapes, l.strands[it->second].copy);
 }
 
 void queue_models(const std::vector<uint32_t>& models)
@@ -682,17 +713,19 @@ bool queue_kit(const CopyList& l, const ExpectedKit& e)
     std::vector<uint64_t> models;
     if (!kit_models(e.kit, models))
         return false;
+    const int rig = rig_that_draws(e.kit, e.rig);
     bool all_loaded = true;
     std::vector<uint32_t> wanted;
     for (uint64_t model : models) {
-        const int from = l.copy_rig(model, e.rig);
-        if (!from)
+        const std::vector<uint32_t> copies = copies_drawn_for(l, model, rig);
+        if (copies.empty())
             continue;
-        const uint32_t at = l.model_of_original[from].find(model)->second;
-        if (!model_data_of(model))
+        if (!model_data_of(model)) {
             all_loaded = false; // registered now it would get no strand parts: they would all come at the preview
-        else if (has_work_left(l, at))
-            wanted.push_back(at);
+            continue;
+        }
+        std::copy_if(copies.begin(), copies.end(), std::back_inserter(wanted),
+                     [&](uint32_t at) { return has_work_left(l, at); });
     }
     queue_models(wanted);
     return all_loaded;
@@ -798,10 +831,16 @@ int CopyList::copy_rig(uint64_t model, int rig) const
 {
     if (rig < 1 || rig >= kRigs)
         return 0;
-    if (model_of_original[rig].count(model))
-        return rig;
-    const int base = base_rig(rig);
-    return base != rig && model_of_original[base].count(model) ? base : 0;
+    while (rig && !model_of_original[rig].count(model))
+        rig = rig_below(rig);
+    return rig;
+}
+
+const uint32_t* CopyList::strand_copy(uint64_t part, int rig) const
+{
+    if (const auto it = strand_of_original[rig].find(part); it != strand_of_original[rig].end())
+        return &it->second;
+    return is_own_face_rig(rig) ? strand_copy(part, base_rig(rig)) : nullptr;
 }
 
 const CopyEntry* CopyList::ready_model(uint64_t model, int rig) const
@@ -842,12 +881,12 @@ void copies_load_list(const std::wstring& file)
     // the copies of a face set (fit/face_sets.hpp) come first: a copy listed twice keeps its first line
     std::vector<std::string> lines;
     for (std::string& line : face_set_lines())
-        if (!std::strncmp(line.c_str(), "copy", 4))
+        if (!note_strandless_part(line.c_str()) && !std::strncmp(line.c_str(), "copy", 4))
             lines.push_back(std::move(line));
     if (FILE* f = _wfopen(file.c_str(), L"r")) {
         char line[512];
         while (fgets(line, sizeof line, f))
-            if (!std::strncmp(line, "copy", 4))
+            if (!note_strandless_part(line) && !std::strncmp(line, "copy", 4))
                 lines.emplace_back(line);
         fclose(f);
     }
@@ -873,7 +912,7 @@ void copies_add_lines(const std::vector<std::string>& lines)
 {
     std::vector<std::string> mine;
     for (const std::string& x : lines)
-        if (!x.compare(0, 4, "copy"))
+        if (!note_strandless_part(x.c_str()) && !x.compare(0, 4, "copy"))
             mine.push_back(x);
     if (mine.empty())
         return;
@@ -912,8 +951,16 @@ bool copies_copy_is_from_face_set(uint64_t model, int rig)
     const CopyList* l = g_list.load(std::memory_order_acquire);
     if (!l || rig < 1 || rig > 2)
         return false;
-    const auto it = l->model_of_original[rig].find(model);
-    return it != l->model_of_original[rig].end() && is_face_set_path(l->models[it->second].path);
+    return std::ranges::any_of(std::array{rig, own_face_rig(rig)}, [&](int r) {
+        const auto it = l->model_of_original[r].find(model);
+        return it != l->model_of_original[r].end() && is_face_set_path(l->models[it->second].path);
+    });
+}
+
+bool copies_has_own_face_copy(uint64_t model, int rig)
+{
+    const CopyList* l = g_list.load(std::memory_order_acquire);
+    return l && (rig == 1 || rig == 2) && l->model_of_original[own_face_rig(rig)].count(model) != 0;
 }
 
 bool copies_has_copy(uint64_t model, uint32_t type, int rig)
@@ -937,7 +984,7 @@ std::vector<uint64_t> copies_unfitted_strands(uint64_t model, int rig)
     if (!copies_has_copy(model, 4, rig))
         return {};
     std::vector<uint64_t> parts = copies_strand_parts(model);
-    std::erase_if(parts, [&](uint64_t part) { return copies_has_copy(part, 88, rig); });
+    std::erase_if(parts, [&](uint64_t part) { return copies_has_copy(part, 88, rig) || is_strandless_part(part); });
     return parts;
 }
 
@@ -976,7 +1023,9 @@ void copies_want_kits(const std::vector<uint32_t>& kits, int rig, bool worn)
         if (models.empty())
             continue;
         queue_models(models);
-        if (worn && g_worn_waiting.size() < 64)
+        // a collar stays on: its next look draws the copy. Taken off to be put on again it would leave the chest bare.
+        // The other lead's shoes stay on too: the look is built anew once they are fitted (kept_styles_play_as.cpp).
+        if (worn && rig_that_draws(kit, rig) == rig && !is_made_for_other_lead(kit, rig) && g_worn_waiting.size() < 64)
             g_worn_waiting.push_back({kit, std::move(models)});
     }
 }
@@ -996,10 +1045,32 @@ void copies_prepare_preview(uint32_t kit, int rig)
     note_preview_prepared(*l, kit, rig);
 }
 
+bool copies_worn_clothes_ready(EntityHandle ped, int body)
+{
+    const CopyList* l = list_now();
+    std::vector<uint32_t> kits, parts;
+    if (!l || l->models.empty() || body < 1 || body >= kRigs || !ped_worn_kits(ped, kits, parts))
+        return true;
+    std::lock_guard<SafeMutex> g(g_register_mutex);
+    bool ready = true;
+    for (uint32_t kit : kits) {
+        std::vector<uint32_t> models = waiting_models_of(*l, kit, body);
+        if (const int pressed = pressed_rig_of_worn(kits, kit, body)) // one look for both
+            for (const uint32_t m :
+                 waiting_models_of(*l, copies_game_kit_of(kit) ? copies_game_kit_of(kit) : kit, pressed))
+                models.push_back(m);
+        std::erase_if(models, [&](uint32_t m) { return l->model_state[m].state.load() != CopyState::NotYet; });
+        queue_models(models);
+        ready = ready && models.empty();
+    }
+    return ready;
+}
+
 void copies_expect_preview(uint32_t kit, int rig)
 {
     if (!kit || rig < 1 || rig >= kRigs)
         return;
+    note_kit_offered(kit);
     std::lock_guard<SafeMutex> g(g_expected_mutex);
     // the menu binds a tile many times: once per style and body, anew with another list
     static uint32_t serial = 0;
@@ -1028,6 +1099,7 @@ void copies_early()
         fclose(f);
         return;
     }
+    register_hair_shapes(*l);
     char line[128];
     int ready = 0, failed = 0;
     while (fgets(line, sizeof line, f)) {
@@ -1045,6 +1117,14 @@ void copies_early()
         log_line("save being read: " + std::to_string(ready) + " copies of last session's styles registered" +
                  (failed ? ", " + std::to_string(failed) + " could not be" : ""));
 }
+
+std::atomic<bool> copies_parts::g_relief_news{false};
+bool copies_take_relief_news() { return g_relief_news.exchange(false); }
+
+namespace {
+bool g_reliefs_registered = false, g_reliefs_ready = false; // script thread: some were, and none is left to register
+}
+bool copies_take_reliefs_ready() { return std::exchange(g_reliefs_ready, false); }
 
 void copies_tick()
 {
@@ -1067,6 +1147,7 @@ void copies_tick()
     queue_expected_kits(*l);
     save_needed_models();
     register_strands_waiting(*l);
+    register_hair_shapes(*l);
     if (g_queue.empty() && g_worn_waiting.empty())
         return;
     LARGE_INTEGER t0;
@@ -1075,9 +1156,15 @@ void copies_tick()
         const uint32_t m = g_queue.front();
         if (m < l->models.size() && register_next_file_of(*l, m))
             continue;
+        if (m < l->models.size() && is_pressed_rig(l->models[m].rig)) {
+            g_relief_news.store(true, std::memory_order_relaxed); // the preview of an open shop
+            g_reliefs_registered = true;                          // the lead, wherever the top was put on
+        }
         g_queue.pop_front();
         g_queued.erase(m);
     }
+    if (g_queue.empty() && std::exchange(g_reliefs_registered, false))
+        g_reliefs_ready = true;
     // worn styles whose copies are all there now: dressed again once (kept_styles' refit)
     for (auto it = g_worn_waiting.begin(); it != g_worn_waiting.end();) {
         const bool done = std::all_of(it->models.begin(), it->models.end(), [&](uint32_t m) {
@@ -1106,6 +1193,7 @@ std::vector<uint32_t> copies_take_ready()
 
 void copies_shutdown()
 {
+    body_copies_shutdown();
     const std::string text = hook_counts_text();
     if (!text.empty())
         log_write(LogLevel::Debug, LogArea::Fit, nullptr, "dev: copies: " + text);

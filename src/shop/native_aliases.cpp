@@ -20,9 +20,11 @@
 #include "shop/rack_overview.hpp"
 #include "shop/remove_prompt.hpp"
 #include "shop/saved_outfits.hpp"
+#include "shop/shop_menu_kind.hpp"
 #include "game/game_call_mark.hpp"
 #include "game/hook_count.hpp"
 #include "game/log.hpp"
+#include "game/other_mods.hpp"
 #include "ui/input_device.hpp"
 #include "ui/notify.hpp"
 #include "styles/hair_variants.hpp"
@@ -256,6 +258,7 @@ size_t g_fillout_item_info = SIZE_MAX;
 size_t g_children_in_slot_item = SIZE_MAX;
 size_t g_create_text = SIZE_MAX;
 size_t g_notify_field = SIZE_MAX;
+size_t g_set_blackboard_hash = SIZE_MAX;
 size_t g_start_new_story = SIZE_MAX;
 size_t g_fillout_item_by_name = SIZE_MAX;
 size_t g_insert_outfit_item = SIZE_MAX;
@@ -282,6 +285,7 @@ size_t g_add_to_ped = SIZE_MAX;
 size_t g_apply_to_ped = SIZE_MAX;
 size_t g_fetch_kits = SIZE_MAX;
 size_t g_copy_appearance = SIZE_MAX;
+size_t g_fill_look = SIZE_MAX;
 size_t g_has_tag = SIZE_MAX;
 size_t g_has_any_tag = SIZE_MAX;
 size_t g_is_key_valid = SIZE_MAX;
@@ -332,9 +336,14 @@ void note_rack_dresses_lead(const NativeCallContext* c)
         g_rack_dressed_lead.store(true, std::memory_order_relaxed);
 }
 
+// Whether a preview call's item names a garment the mod looks after: with the plain way of wearing, or one drawn from a
+// fitted copy in whatever way. The game names its own shoes with another one (1E2F0834), and Jason's on Lucia were
+// neither held back until they were fitted nor drawn from the copy at once (issue 406, 2026-12-27).
+bool names_watched_garment(uint64_t item) { return (item >> 32) == kKitRefTag || is_garment_to_fit(low(item)); }
+
 void note_rack_preview_ped(const NativeCallContext* c)
 {
-    if (c->arg_count < 4 || !c->args || (c->args[1] >> 32) != kKitRefTag)
+    if (c->arg_count < 4 || !c->args || !names_watched_garment(c->args[1]))
         return;
     g_rack_ped_lo.store(c->args[2], std::memory_order_relaxed);
     g_rack_ped_hi.store(c->args[3], std::memory_order_relaxed);
@@ -517,14 +526,37 @@ void keep_worn_pieces_meanwhile(const NativeCallContext* c, uint32_t garment)
     mark_own_collection_calls(marked);
 }
 
+// The way of wearing the open rack or wardrobe named a garment with last (its first one, or what "Wear style" picked).
+SafeMutex g_rack_ways_mutex;
+std::unordered_map<uint32_t, uint32_t> g_rack_ways;
+
+void note_rack_way(uint32_t kit, uint32_t way)
+{
+    std::lock_guard<SafeMutex> g(g_rack_ways_mutex);
+    g_rack_ways[kit] = way;
+}
+
+// The look goes on the player: worn from now on, no preview.
+bool is_look_for_the_player(const NativeCallContext* c)
+{
+    return c->arg_count >= 4 && is_players_ped(c->args[2], c->args[3]);
+}
+
 bool hold_garment_preview_without_kit(NativeCallContext* c)
 {
-    if (c->arg_count < 2 || !c->args || (c->args[1] >> 32) != kKitRefTag)
+    if (c->arg_count < 2 || !c->args || !names_watched_garment(c->args[1]))
         return false;
     const uint32_t kit = low(c->args[1]);
-    const bool unfitted = garment_waits_for_fit(kit);
+    if ((c->args[1] >> 32) != kKitRefTag)
+        note_rack_way(kit, static_cast<uint32_t>(c->args[1] >> 32)); // put on in place in the same way later
+    // Bought while it was still being fitted, the garment was kept out of the purchase's look for the player and the top
+    // worn before went back in: the game booked that one as worn (A3D061D4, 2026-12-29 04:58:35). Worn, it goes on as
+    // it is; the dressing after the fitting run puts the fitted one on.
+    const bool unfitted = !is_look_for_the_player(c) && garment_waits_for_fit(kit);
     if (unfitted)
         hold_garment_until_fitted(kit);
+    else
+        prepare_garment_preview(kit);
     if (!is_npc_garment(kit) || !npc_clothing_on() || kit_in_store_now(kit)) {
         if (unfitted && c->result)
             c->result[0] = 1;
@@ -538,16 +570,6 @@ bool hold_garment_preview_without_kit(NativeCallContext* c)
     if (c->result)
         c->result[0] = 1;
     return true;
-}
-
-// The way of wearing the open rack or wardrobe named a garment with last (its first one, or what "Wear style" picked).
-SafeMutex g_rack_ways_mutex;
-std::unordered_map<uint32_t, uint32_t> g_rack_ways;
-
-void note_rack_way(uint32_t kit, uint32_t way)
-{
-    std::lock_guard<SafeMutex> g(g_rack_ways_mutex);
-    g_rack_ways[kit] = way;
 }
 
 // A bare template bought before the racks left it out never gets onto a ped (hospital gown 640582EB in the wardrobe,
@@ -587,8 +609,7 @@ bool refuse_garment_of_other_body(const NativeCallContext* c)
     if (c->arg_count < 2 || !c->args || !rack_kit_asked_for())
         return false;
     const uint32_t kit = low(c->args[1]);
-    const int body = npc_garment_body(kit), lead = clothing_shop_body(rack_type_asked_last());
-    if (!body || !lead || body == lead)
+    if (!is_garment_of_other_body_at(kit, rack_type_asked_last(), menu_is_wardrobe()))
         return false;
     if (c->result)
         c->result[0] = 1;
@@ -693,6 +714,17 @@ void take_put_on_kits_out_of_appearance(EntityHandle ped, uint32_t look)
         return;
     for (const uint32_t kit : own_kits_to_leave_appearance(worn, copies_game_kit_of, is_put_on_over_appearance))
         remove_collection_item(look, kit);
+}
+
+// The list of looks a fill reads: their count at +0x08, their numbers from +0x28 on.
+std::vector<uint32_t> looks_in_list(uint64_t list)
+{
+    constexpr uint32_t kMostLooks = 8;
+    const auto* words = reinterpret_cast<const uint32_t*>(list);
+    if (list < 0x10000 || !readable_now(words, 0x28) || !words[2] || words[2] > kMostLooks ||
+        !readable_now(words + 10, words[2] * sizeof *words))
+        return {};
+    return {words + 10, words + 10 + words[2]};
 }
 
 void before_look_is_put_on(const NativeCallContext* c)
@@ -1057,6 +1089,26 @@ const char* other_caller(void* return_address)
     return name;
 }
 
+// Whether a mod that gives the leads a look of its own is calling. Modmee 0.43 puts a kit into a look of its own every
+// second: taken for a shop's preview, the shop's menu counted as open all the time (2026-12-30).
+bool is_look_mod_calling(void* return_address)
+{
+    if (is_game_address(return_address) ||
+        !(other_mod_loaded(OtherMod::Modmee) || other_mod_loaded(OtherMod::MandysReLove) ||
+          other_mod_loaded(OtherMod::ProtagonistSwap)))
+        return false;
+    const HMODULE self = module_at(reinterpret_cast<const void*>(&is_look_mod_calling));
+    const HMODULE vise = GetModuleHandleW(L"vise_core.dll");
+    HMODULE caller = module_at(return_address);
+    if (caller && caller == vise)
+        caller = caller_through_vise(caller, self);
+    if (!caller || caller == self || caller == vise)
+        return false;
+    wchar_t path[1024];
+    const DWORD n = GetModuleFileNameW(caller, path, static_cast<DWORD>(std::size(path)));
+    return n && n < std::size(path) && is_in_mods_folder(std::wstring(path, n));
+}
+
 // Items a remove tile just took off. The game unequips by a request it works off a moment later, but the shop's
 // menu asks what is equipped right after the purchase and would keep the style in the look it goes back to.
 struct Unworn {
@@ -1372,6 +1424,21 @@ std::string costliest_item_natives()
     return text;
 }
 
+// _SET_PED_BLACKBOARD_HASH(ped (two words), key, value, -1): the shop menu's script names the node it has open and then
+// the tab of it, 0 without tabs, before it fills the tiles (shared.cs func_64531B).
+void note_menu_names_its_list(const NativeCallContext* c)
+{
+    constexpr uint32_t kOpenNode = 0xFB84369Bu, kOpenTab = 0x5DF47896u;
+    static std::atomic<uint32_t> open_node{0};
+    if (c->arg_count < 4 || !c->args)
+        return;
+    const uint32_t key = low(c->args[2]), value = low(c->args[3]);
+    if (key == kOpenNode)
+        open_node.store(value, std::memory_order_relaxed);
+    else if (key == kOpenTab)
+        note_shown_list(value ? value : open_node.load(std::memory_order_relaxed));
+}
+
 // One body for every item native: the detours below only pass their number and their caller on (as a template body
 // each of the ~190 was a full copy of this function: 2.3 MB of the .asi and a minute of every build). The static
 // counters and lists in it each belong to the one native their branch asks for.
@@ -1391,6 +1458,11 @@ std::string costliest_item_natives()
     }
     if (I == g_start_new_story)
         save_data_note_new_story();
+    if (I == g_set_blackboard_hash) { // many scripts write there: it only passes by
+        note_menu_names_its_list(c);
+        g_orig[I](c);
+        return;
+    }
     // The barber's remove prompt (remove_prompt.hpp): two UI natives the menus call often, so they only pass by.
     if (I == g_notify_field) {
         if (c->arg_count >= 1 && c->args) {
@@ -1443,9 +1515,12 @@ std::string costliest_item_natives()
         const uint32_t look = low(c->args[2]);
         g_orig[I](c);
         take_put_on_kits_out_of_appearance(ped, look);
+        name_kits_for_another_mods_face(ped, look);
         lead_copied_into_look(ped, look);
         return;
     }
+    if (I == g_fill_look && c->arg_count >= 2 && c->args && !is_own_code(caller))
+        before_tile_look_filled(looks_in_list(c->args[1]));
     if (I == g_fetch_kits && c->arg_count >= 1 && c->args)
         before_look_kits_fetched(low(c->args[0]));
     if (I == g_insert_outfit_item && c->arg_count >= 2 && c->args && (c->args[1] >> 32) != kKitRefTag &&
@@ -1475,8 +1550,10 @@ std::string costliest_item_natives()
     }
     if (I == g_insert_outfit_item && c->arg_count >= 2 && c->args && (c->args[1] >> 32) == kKitRefTag) {
         const HookTimer kit_timer(Timed::PreviewKit);
-        on_preview_kit(low(c->args[1]));
-        recorder_trigger("preview", low(c->args[1]));
+        const bool shown_by_shop = !is_look_mod_calling(caller);
+        on_preview_kit(low(c->args[1]), shown_by_shop);
+        if (shown_by_shop)
+            recorder_trigger("preview", low(c->args[1]));
         // An NPC hairstyle tile that stands for its 3D model group puts in the variant picked last (the
         // game's own calls only; the mod's own dressing puts in exactly what it names).
         // LarpCity / Vodka call natives from code outside the game's image, so only the mod's own calls
@@ -1859,7 +1936,7 @@ std::string costliest_item_natives()
     if (I == g_apply_with_overrides) {
         note_look_overrides(c);
         note_rack_preview_ped(c);
-        if (c->arg_count >= 2 && c->args && (c->args[1] >> 32) == kKitRefTag)
+        if (c->arg_count >= 2 && c->args && names_watched_garment(c->args[1]))
             g_rack_asked_kit.store(low(c->args[1]), std::memory_order_relaxed);
         if (hold_garment_preview_without_kit(c))
             return;
@@ -1879,8 +1956,8 @@ std::string costliest_item_natives()
     // _INVENTORY_GET_CHILDREN_IN_SLOT_ITEM(inventory, parent*, slot, index, out record) -> found. The game's dressing
     // asks the make-up slot with the category in the high half; the barber's prompt with 1 there.
     if (I == g_children_in_slot_item && c->arg_count >= 5 && c->args && c->result && (c->result[0] & 0xFF) &&
-        (c->args[2] >> 32) != 0x4BDD4939u && c->args[4] > 0x10000)
-        remove_prompt_on_slot_child(low(c->args[2]), reinterpret_cast<uint8_t*>(c->args[4]));
+        (c->args[2] >> 32) != 0x4BDD4939u && c->args[4] > 0x10000 && !is_own_code(caller))
+        remove_prompt_on_slot_child(low(c->args[2]), low(c->args[3]), reinterpret_cast<uint8_t*>(c->args[4]));
     if (I == g_insert_outfit_item && c->arg_count >= 2 && c->args && (c->args[1] >> 32) == kKitRefTag &&
         !is_own_outfit_call()) {
         const HookTimer look_timer(Timed::PreviewLook);
@@ -1888,20 +1965,24 @@ std::string costliest_item_natives()
     }
     if (I == g_insert_outfit_item && c->arg_count >= 2 && c->args && !is_own_code(caller) && rack_kit_asked_for())
         note_store_look_piece(low(c->args[0]), c->args[1]);
-    if (I == g_apply_item_collection && c->arg_count >= 1 && c->result) {
+    if (I == g_apply_item_collection && c->arg_count >= 1 && c->result)
         on_purchase_applied(c->result[0] != 0);
-        note_tiles_bound_anew();
-    }
     // IS_META_PED_USING_COMPONENT(ped, kit): the studio reads "Applied" from it. A style drawn from its per-character
     // copy is worn under the copy's own kit, so the game's kit read as not worn and the tile said "Owned" (round 13,
     // 2026-12-18 12:18:43, grill EAD5F724 on Lucia): asked again with the own kits.
     if (I == g_using_component && c->arg_count >= 3 && c->args && c->result)
         call_again_for_own_kits(I, c, 2, OwnKitCall::FirstYes);
+    if (I == g_using_component && c->arg_count >= 3 && c->args && c->result && !is_own_code(caller)) {
+        const bool on_ped = (c->result[0] & 0xFF) != 0;
+        if (const bool worn = lead_wears_for_shop({c->args[0], c->args[1]}, low(c->args[2]), on_ped); worn != on_ped)
+            c->result[0] = worn ? 1 : 0;
+    }
     // The same for a script that takes a kit off: UNEQUIP on a worn piercing takes the game's kit out of the tile's look.
     // The own kit stayed in, went back on and brought the worn mark back (Jason's piercing 08CD164A, worn as 77876A5F,
     // 2026-12-26 16:54).
     if (I == g_remove_outfit_item && c->arg_count >= 2 && c->args && c->result && !is_own_code(caller)) {
         note_own_kits_taken(low(c->args[0]), low(c->args[1]), call_again_for_own_kits(I, c, 1, OwnKitCall::Every));
+        on_kit_taken_out_of_look(low(c->args[1]));
         // A T-shirt rack hides the jacket; the mod put it back on the preview, and the purchase went without it
         // (2026-12-26 17:35).
         // Not only while a rack is open: the first tile's look is made before the rack asks for its garment.
@@ -1965,6 +2046,8 @@ int install_alias_hooks(uintptr_t base, std::string& details)
             g_create_text = i;
         else if (std::strcmp(name, "UIEVENTS::_EVENTS_UI_NOTIFY_FIELD_CHANGED") == 0)
             g_notify_field = i;
+        else if (std::strcmp(name, "PED::_SET_PED_BLACKBOARD_HASH") == 0)
+            g_set_blackboard_hash = i;
         else if (std::strcmp(name, "MISC::_START_NEW_STORY_MODE") == 0)
             g_start_new_story = i;
         else if (std::strcmp(name, "ITEMDATABASE::ITEMDATABASE_FILLOUT_ITEM_BY_NAME") == 0)
@@ -2019,6 +2102,8 @@ int install_alias_hooks(uintptr_t base, std::string& details)
             g_fetch_kits = i;
         else if (std::strcmp(name, "MISC::_COPY_APPEARANCE_OF_PED_TO_OUTFIT_COLLECTION") == 0)
             g_copy_appearance = i;
+        else if (std::strcmp(name, "MISC::_FILL_OUTFIT_COLLECTION_WITH_FILTER_ASYNC") == 0)
+            g_fill_look = i;
         const uintptr_t target = base + kAliasSites[i].rva;
         // every native left out is named, so a short count in the log says which one
         if (!is_native_handler(target, kAliasSites[i].hash)) {

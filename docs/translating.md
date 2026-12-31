@@ -1,6 +1,7 @@
 # Translating ExtendedShops
 
-The mod's menu, messages, panels and the names of its shop tabs and tiles can be shown in any language. Each language
+The mod's menu, messages, panels, the names of its shop tabs and tiles and those of the NPC styles and NPC clothing can
+be shown in any language. Each language
 is one file, `languages/<code>.po`; the English text itself is the key, so a text without a translation simply stays
 English. You need no programming, only a text editor, or better [Poedit](https://poedit.net) (free).
 
@@ -29,6 +30,11 @@ You don't have to finish it: what is empty stays English.
 - **Upper case** is made by the mod where it needs it. Write words as in a sentence.
 - **`\n`** is a line break, `\"` a quotation mark, `\\` a backslash. Keep them.
 - **Where a text is used** is in the line above it (`#: src/plugin/plugin_menu.cpp`). One text can be in several places.
+- **Item names** are put together from two texts: who wears the item in the game (`Bank`, `Raul's`) and what it is
+  (`Aviator Glasses`). The line above a text says which part it is (`item name: wearer` or `item name: item`).
+  `{wearer} {item}` sets their order: `{item} de {wearer}`, or `{item} ({wearer})` as in German. Translate that one
+  first. A name of two parts stays English as a whole until both parts and the order are translated, so no name is half
+  and half. Give different items different names: their numbers ("T-Shirt 3") are the same in every language.
 - Names of buttons, files and ini keys (`LB`, `R3`, `ExtendedShops.ini`) stay as they are.
 
 ## Send it in
@@ -44,8 +50,7 @@ someone translates them.
 
 ## What stays English
 
-The names of the NPC styles and NPC clothing (made from the game's own data), logs and the details of the install
-check, developer tools, the Setup, the uninstaller and the converter's window.
+The names of the mod's own grillz colors, logs and the details of the install check, developer tools, the Setup, the uninstaller and the converter's window.
 
 ## For the code
 
@@ -53,6 +58,9 @@ check, developer tools, the Setup, the uninstaller and the converter's window.
   `tr("Loaded {count} styles", {{"count", n}})`, `tr_wide("...")` in drawing code, `tr_later("...")` in constant tables
   (translated with `tr` where it is shown). Whole sentences, never glued from parts. Each text needs its own `tr`:
   `on ? tr("On") : tr("Off")`, not `tr(on ? "On" : "Off")`. Log lines are not translated.
+- The parts of the item names come from `tools/item_names/*.tsv` and `tools/gen_item_names.py`
+  (`src/generated/item_names.hpp`); `shop/item_names.cpp` puts them together. A test wants each of them in German,
+  and no two items with the same German name.
 - After a change of texts run `tools/update_languages.py` (needs GNU gettext). It collects the texts into
   `languages/ExtendedShops.pot`, brings every `.po` up to date and builds them into the mod
   (`src/generated/language_files.cpp`). A changed English text is marked `fuzzy` in the languages and shows English

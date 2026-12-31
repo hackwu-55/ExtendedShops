@@ -105,8 +105,33 @@ copy's hash. What the game asks of a copy, each answered by a hook in `src/fit/c
 - An own kit is the game kit's hash XOR `9E3779B9` (female) / `7F4A7C15` (male), its record the game's with the
   copies in its parts and, where the base kit draws one, the own base kit at +4 (a variant drawn with the game's base
   kit showed the base's parts, dev.233). The kit store's lookup 0x65FB0 answers it when the game's lookup misses.
+  Such a name can be a real kit's hash: the NPC glasses `07545FCB` are the game's `5C85B65E` with the bits of body 5. Asked
+  for before their models were in, they were read as its own kit, stored in the worn outfit as `5C85B65E`, and the watch
+  bought next took them off (2026-12-29). A hash in the mod's tables is never an own name (`fit/own_kit_names.hpp`); an own
+  name that would be one gets further bits flipped.
+  Two pairs of game kit and body can also come to one name: `9AE7D2B2` was the bikini top `84B51295` on body 16 and the dog's
+  head mask `3A91CFD7` on body 8. The lookup takes the lowest body, so the figure in the tattoo studio wore the mask
+  (2026-12-30 13:15:11). The 114 names of this kind are in `generated/shared_kit_names.hpp`; each pair gets one of its own.
   Never put an own kit into the store's slots: the store rebuilds its record array when NPC outfits come and go, and
   a slot's record index then points into nothing (dev.341 crash at 0x3E47955).
+- A piece of the face made for the lead's own body (beard, moustache, brow, lash, grill; piercings only for a foreign head) is
+  fitted to the lead's head too. Until esconvert 1322 it had only a "replace" line, which nothing draws since 1.1.3:
+  male beards kept the base head's shape on Jason and on everyone he plays. Its copy (`_fs1_` / `_ms1_`, lines "copyo"
+  and "copyot") has rigs of its own (`own_face_rig`), because rig 1 and 2 are drawn on every NPC of that body as well:
+  only a look that shows the head it was fitted to gets it (`look_shows_the_fitted_head`: the lead's own head kit, or
+  the head of the face set in use). An older list gets the copies with the first short run that a wanted piece starts.
+- Which head a face piece was modelled on (measured 2026-12-28, median distance of the strand roots to the skin):
+  general beards, brows, lashes and hair lie on the shared base head (0.08 to 0.26 mm). Of 27 beards named after a
+  character 23 lie on that character's own head (Cal's stubble 0.05 mm against 5.0 from the base head) and 4 on the
+  base head (Billy, Doug, Kordell, Tower Able). 9 of the 10 general moustaches and chin goatees are made for Jason's
+  head (0.6 to 0.76 mm against 1.7 to 2.9; `mustachechevron_mr1_002` on the base head): fitted from the base head they
+  sank 2 mm under his skin. So are 14 other general beards (`beardstubble_mr1_003` to `_007`, `beardgoatee_mr1_019`
+  ...), and 5 women's brows lie on Lucia's head (`browsround_fr1_000` to `_002`, `browsflat_fr1_007`, `_008`). The hair of named characters lies about as near to both. Since esconvert 1341 the converter
+  measures it for every beard, brow and lash (`made_on.rs`: base head, the lead's, the named character's) and fits the
+  piece from the head it lies on.
+- 19,936 of the game's 39,938 strand files (type 88) have no physical part and no points; what they hold is unknown. A
+  style can list one beside its real parts (`BB713DECE1422553` in Isabella's headband hair, kit `0226B5BE`). It gets no
+  copy; the converter's list names it (`nostrands <hash>`), so that the style counts as fitted without it.
 - The original model's slots keep the game's file from the start of the game; marking them later came too late once
   a look held the slot (dev.341).
 - Worn-kit reads map an own kit back to the game kit (`copies_game_kit_of`), or the mod's own-hair rule dressed the
@@ -174,10 +199,14 @@ before that build.
 - A swap mod's look on Jason or Lucia (Protagonist Swap default mode) keeps the lead's model, `IS_PED_MALE` and
   played character; only the worn kits change (about 30 to 40). Its "Body: theirs" changes the model only after a
   save and load (e.g. `E4A0783A`), and the played character stays the lead's (`D058819F` for Lucia).
+- After such a swap the lead's worn garments go onto the new look, but a top alone does not replace a dress of it
+  (`kept_off_by_whole_pieces`): Kat stood there in a top and underwear (2026-12-28).
+- Fitted as needed, a set for such a face takes the pieces made for the lead's own body too (`convert_is_own_face_piece`):
+  they never had a copy, so nothing asked for one and a lip piercing lay under Vicki's skin (2026-12-28).
 - The head kits (category `378AD10C`) of Lucia (`144E6EE3`, the head the game puts on her) and a story woman
   (`E76EE9CC`; taken for Lucia's until 1.2.2-dev.1121) carry the same model
-  `CABDB7BFF241A3EC` = `head_fr1_base_000_m_full`; Jason's (`1FFA54DC`) carries `512D17003DF0721D`. A face is the
-  shared base head, its face and skin parts and the ped's body controls.
+  `CABDB7BFF241A3EC` = `head_fr1_base_000_m_full`; Jason's (`1FFA54DC`) carries `512D17003DF0721D`. The model part is
+  the shared base head only; the character's own shape is a second head model that the kit names (below).
 - Body controls: shape values keyed by hash, about 150 to 190 a ped, read by `ped_body_controls`
   (`src/game/game_calls.cpp`, path through the entity object described there). The value setter is at `0x4F95310`
   (body, control hash, float).
@@ -195,10 +224,27 @@ before that build.
   ped's space, in the same order.
 - A face from a look mod (Modmee, same model, other head kit with the same base head mesh `512D17003DF0721D`)
   changes about 160 bone sizes and 330 bone positions; the values still move for about a second after the switch.
-  Back on the lead's own face they are exactly as before. So the played face is the shared base head deformed by
-  these bones.
+  Back on the lead's own face they are exactly as before. The bones are not the whole shape: about 78 % of the base
+  head's weight hangs on `SKEL_Head`, over 80 saved faces its front moves 0 to 3 mm, all over alike.
+- The shape itself (2026-12-28): the head kit's property `4BFD27DD` is the joaat of the character's own head model
+  (`FCB53480` its `_lod`, `EFE31ADC` `_lod2`, `2138FD87` `_lod3`). Jason's `1FFA54DC` names
+  `player_story000_01_head_mr1_cau_000_m`, Lucia's `144E6EE3` `player_story000_00_head_fr1_lat_000_m`, the models the
+  leads' styles were always fitted to; Cal's `cs_cal_head_mr1_cau_000_m_full`. 592 of 610 head kits have it, most
+  not in their own record but in that of the kit they are made from (`144E6EE3` from `202CC73F`). Cal's
+  model lies 18 mm (beard) and 23 mm (hair) from Jason's at the 95 % distance. All fr1/mr1 heads share one vertex
+  layout but not its order: pair them by the texture coordinates.
+- 324 of the 1483 fr1/mr1 heads have the base head's front; only 5 of them are used by the characters whose files we
+  can name. `packs/base/facial_identity` (234 entries) is named by none of them.
+- Measured offline (2026-12-28, all parts against the character's own model, median of the 90 % distance): beards on
+  Cal 7.1 -> 0.6 mm, on Vicki 9.6 -> 0.7; hair 7.1 -> 1.2 and 5.4 -> 0.8; brows 4.7 -> 0.8 and 3.7 -> 0.6.
+- The heads of the bodies `fb1`, `mb1`, `fo1` and `mo1` stand in the same place and pair with the others; `mo1` has 8988
+  vertices instead of 8983. Eleven heads have a layout of their own (`cs_ghost_*`, an alien, a demon, six of the crowd):
+  they are fitted by the bones as before.
 - The mod uses this since 1.2.2-dev.981 (`src/fit/face_sets.cpp`): a head kit other than the lead's own (Jason
-  `1FFA54DC`, Lucia `144E6EE3`) gets a set of the lead's styles fitted to its face (esconvert `--rig --face --face-own`).
+  `1FFA54DC`, Lucia `144E6EE3`) gets a set of the lead's styles fitted to its face (esconvert `--rig --face --face-own --face-head`). Since
+  esconvert 1319 the target is the character's own head model, the bones only where the kit names none.
+- Protagonist Swap keeps clothes for each character it offers and changes them with the character. What the lead wore
+  before the change stays off where the new character wears clothes of its own (`kept_off_by_swapped_look`).
 - Playing as a character, the look keeps the lead's own head kit and draws the character's (aliases, below), so the
   worn head kit names the lead's own face. Until dev.3912 the face sets took that for the own face: styles stayed
   fitted to Jason's face on Cal, and `faces\own_<rig>.txt` was written with Cal's face shape. Since then the face check
@@ -218,7 +264,9 @@ before that build.
 ## Playing as another character (2026-12-18 and 19, 1.2.2-dev.1941 to dev.2311)
 
 - The lead keeps its model, character, inventory and save; only kits change. A character's face is its eyes kit
-  (category `EA24B45E`), head kit (`F87BA513`; the leads' heads are `378AD10C`), brows and lashes; its body is the
+  (category `EA24B45E`), head kits (its own of category `378AD10C`, like the leads', and beside it often a
+  general one of `F87BA513` that many people share, `ADB206B7` on Shanese, Raina and Vicki: `head_among` takes the own
+  one, the general one names no head model), brows and lashes; its body is the
   hands kit (`3817131D`, torso and arms) and the feet kit (`44925BFD`, legs). With the body kits of a big character
   the lead's skeleton grows from 617 to 934 bones: the body shape comes with the kits, the body controls refine it.
 - Big bodies: the skeleton fragment in `metapeds.zmt` (+0x10 of a model's 384-byte record, the name hash of
@@ -231,8 +279,54 @@ before that build.
   and kept Lucia's shape on Bailey Moore (2026-12-26). esconvert 1305 makes copies for them too (`fr1`, `mr1`): the
   garment stays in place and only takes the body's skin. By the nearest point of the body alone that skin jumps where
   cloth spans a fold: under Bailey's breasts jackets broke into a ledge and their pockets stood off (game, 2026-12-26).
-  esconvert 1306 (body fit 5) gives cloth that hangs free the skin of the body around it. Bodies `fo1` / `mo1`
-  (another mesh, up to 12 cm apart) get no copies yet.
+  esconvert 1306 (body fit 5) gives cloth that hangs free the skin of the body around it.
+- XXL bodies (`hand_fo1_000_nude_cull` `018F2EBA7C1F31C3`, `hand_mo1_000_nude_cull` `A8559B5958DBF836`; skeletons
+  `ambient_femalexxl` / `ambient_malexxl`; 13 women and 14 men, none in the Play as list without the search): esconvert
+  1317, body fit 11 (2026-12-28). `mo1` pairs with `mr1` vertex by vertex by the whole key. Of the `fo1` torso only 9 %
+  do; the last UV set, the layout of the skin, is the same on both (at most 1 of 8192 apart), so a part with few equal
+  keys is paired by it (`twins_of`). Trunk, hips and thighs are up to 13 cm apart, hands and feet are the same. Measured on
+  21 garments (far models, rest pose): 50 to 99 % of the vertices lay inside the body, fitted mostly under 3 %; the
+  man's backpack `bagstrapbackpack_mr1_000` keeps 15 %. The female base head has no `cau` in its name.
+- Cloth that spans a fold of the body (2026-12-28, tried in the game): a vertex moves with the skin nearest to
+  it, in a fold that is the fold itself. On `fo1` a T-shirt stood 187 mm in front of the middle at the breast, 169 in the
+  fold and 203 on the belly; the game's own `tshirtscoop_fo1_000` runs 190, 191, 200. esconvert 1324 (body fit 14,
+  `reskin/drape.rs`) fills every dip a garment did not have on the lead, seen strip by strip in upright cuts through the
+  trunk: 188, 188, 201. Tight cloth, sleeves, the back and a garment's lower edge keep their place. On `fb1` and `mb1` it
+  is 2 to 9 mm, on `mo1` next to nothing. Read from the triangles, not the vertices: the far models are too coarse.
+  On `fr1` nothing is moved: there jackets lie up to 9 mm nearer under a bigger breast than with the game's own bones.
+- Layers over a fold (2026-12-28, tried in the game: shirt under a blazer, jeans, tight tops; not while crouching): a
+  garment took its skin on the big body. In the armpit of `fo1` arm and breast touch, so a T-shirt hung on the arm and
+  the blazer over it on the breast, and the swinging arm brought the shirt out through the blazer: shirt and blazer
+  differed by up to 63 % of their weights there (90 % limit), on the lead by 21. esconvert 1339 (body fit 26) gives a
+  garment its skin before it is moved, on the lead's body with the weights of the big one (`lead_in_their_skin`): 22 %,
+  and in five poses fewer edges are pulled long (`fo1` blazer 118 -> 59). Still open: on `fo1` the right sock shows up
+  to 3 mm through the front of a slim trouser hem at rest: the shape, not the bones (the sock moves out 5.4 mm there,
+  the trousers 3.9 mm).
+- Collars and neck bands (2026-12-28): the neck belongs to the head model. Garments were kept outside the neck of the
+  body's base head only; Raina's own head has a neck 2.3 mm thicker on average, 8.6 at most, and the band of top
+  `8E90803F` lay in it with 147 of 987 points. esconvert 1337 (body fit 24, `reskin/necks.rs`) keeps them outside the
+  necks of all heads that go with the body (`head_models.txt`: 12 on `fb1`, 32 `mb1`, 44 `fo1`, 49 `mo1`), by 12 mm at
+  most. The rim of the head model lies under the torso's skin, at the nape of `fo1` 24 mm deep; cloth went by it as the
+  nearest skin and was drawn into the back. What the torso covers is no surface any more. Her back also rises 38 to 49 mm
+  over the lead's neck: there the lead's neck has its place on the skin above it (`Skin::place_of`). `fr1` and `mr1`
+  copies keep their place, so a thicker neck there is not looked after.
+- The index data of a model does hold its triangle count (u32 at +4). The converter guessed it: right in 566 of 567
+  models, one short in `head_fr1_base_000_m_full+hi`, whose neck then had no usable surface.
+- The body another mod gives a lead (2026-12-28, not tried in the game yet): `note_present_body` reads once a second
+  which torso the ped draws and whether a body control stands off the lead's own value
+  (`generated/lead_body_shapes.hpp`: 122 controls that stood still in 10411 readings of Lucia and 11959 of Jason; 15
+  more change together on Lucia without any mod, cause unknown, and are left out). The worn head kit marks the lead's
+  looks. A slider needs no copies of its own: a fitted garment hangs on the same bones with the same weights as the
+  skin under it. A shape once seen counts until another head or torso is worn, because each look sets some controls
+  back for a moment. A mesh the game does not have is left alone. The mod's dressing took every head of other people off
+  a lead; now only one it knows as its own leftover (`is_leftover_head`).
+  A person Play as was used for before counts as another mod's look too when `dress_after_look_swap` saw the head come
+  while the game ran (`is_look_of_another_mod`). At a load nothing tells the two apart: such a look is then taken for a
+  leftover until the other mod puts it on again.
+- Body piercings sit right on Lucia's, Jason's and the big female body as they are (under 1 mm off, measured on the
+  models). On the big male body they lay 2 to 4 cm inside; moved vertex by vertex they came out a third to a half too
+  big. esconvert 1312 (body fit 10) moves each navel or nipple as one piece, turned with the skin (`shift_pieces`). They
+  are out of the head fit: it put Jason's about 1 cm into Lucia's breast, and each lead has the same designs.
 - What a garment does not take from the body (esconvert 1307, body fit 6, checked on the models, 2026-12-26). The skin
   of another limb: in the pose garments are made in, a jacket's side panel is nearer to the arm than to the ribs, and
   one row of its vertices went with the arm; now the garment's own bones tell which limb a vertex belongs to. The head:
@@ -247,6 +341,12 @@ before that build.
   the blazer `07F3FE2B` it did not, the blazer did. So a second model without a copy leaves the garment in the lead's
   shape under a jacket (also polo `050333E1`, top `7A6DEAB8`). It is fitted and replaced like the part's own model
   (`fit/kit_part_models.hpp`). Not traced: the instruction that picks it for drawing.
+- A wrong second model (2026-12-27, dev.4377): the hospital gown `dresshospital_mr1_000_loose_mid` (record `640582EB`)
+  names that of `tshirtcrewneck_mr1_012` (z down to -0.15, the gown reaches -0.44): under a hoodie it ended at the hips,
+  and it had taken the trousers off. Compared by model name, all other of the 397 pairs swap a top for a top.
+  `0x3E4D790` (kit object, out) answers the second model to the look build (`0x27906F3`) and to the drawn zones
+  (`0x27B0B57`); the mod answers the gown's own there. The function is 48 bytes long with a call at +0x0D, so the hook
+  sits on its start.
 - A part without a model only brings colours, the model comes from the base record (1303 kits have such parts in every
   slot of their base, for example shirt `1DEDADEC`). Counted as "replaces the base", they kept such garments from ever
   drawing their copies ("own 00000000" in the log, 2026-12-27).
@@ -266,6 +366,52 @@ before that build.
   fitted too 435 mm² and 1.3 mm. That rest is in the game's files: untouched and in the shape they are made in, this
   swimsuit stands 1.2 mm out of this blazer there (327 mm²); `swimsuitsport_fr1_004` stays 3.8 mm inside it. The spots
   lie in the swimsuit's zone 2 (front middle), which the blazer does not hide (it hides 10 and 40).
+- Sleeves of a tight shirt (2026-12-27, read from the models, kit files and game code): the second model of
+  `basetopssports_mr1_006` (`..._cull_00`) holds six pairs of sleeves on top of each other, all down to the wrist, from
+  whole ones (zone byte 10) over 12, 14, 16, 18 to cuffs (20), one bit lower in a hidden zone set. A garment above hides
+  all but one pair: gilets leave the whole ones, long jackets the cuffs. The shirt's own model (`..._full`) has zone
+  byte 0 everywhere: nothing of it can be hidden.
+- Which of the two models is drawn (2026-12-27, from the code): `0x27B0490` collects the hidden zones of a built look
+  (called by `0x27BB3B0` when the look is drawn, not by the look build `0x2795BD0`). For each garment it asks the base
+  record again through `0x4EAB7F0` (kit, store -> record +8). A layer named in the list of a garment above gets the
+  second model (`0x27BC3B3`, `0x27BDA40`), any other keeps its own. The waistcoat `8EFEC780`, the turtleneck
+  `E2BD0ACC` and others have no entry for the tight shirts' layer `07429D18`, so the shirt was drawn whole: its elbows
+  stood out under the waistcoat, and it came through the turtleneck it lies 1 to 7 mm inside of. Their entry for
+  T-shirts (`15793985`) is there; in most records with both, the two are the same. `fit/tight_shirt_sleeves.hpp` adds
+  the entry in what `0x4EAB7F0` answers. In dev.4371 it was added in the look build only: no effect in the game.
+- Hem and short sleeves of a shirt below (2026-12-27, measured in the game's files). Hem: bands 4 and 5 in front, 21 and
+  22 at the back. T-shirts end at z -0.12 to -0.17 and hang out under a sweater, so its entry for them leaves 5 and 22;
+  a tight shirt ends at -0.06 to -0.09, inside the turtleneck (-0.12), and came through it while walking. The game's
+  crewneck `EC8FB62E` has both entries and hides the whole hem of the tight shirt. Copied from the T-shirts' entry, the
+  last band goes where the one above it is hidden: nothing opens, the garment reaches down to where that band begins.
+  Sleeves: the body's arms are zones 164 (wrist) to 177 (shoulder) and 204 to 217 of layer `B4D9D470`. Garments with
+  short sleeves hide 176 and 177 and leave 172 to 175 or more; nearly all leave the shirt's sleeves 13 (from the upper
+  arm, x 0.19). The hoodie `7666081C` (`hoodiepullover_mr1_009`, kit file only) hides all six with its hood up and leaves
+  the cuffs plain: over a long-sleeved shirt, which takes the arms off, it has no forearms. Short T-shirts have
+  no sleeve of band 13, so they do not change.
+- Garments without an entry for tight shirts and T-shirts (2026-12-27): mostly uniform shirts (`DF1535AD`,
+  `shirtduty_mr1_000`), T-shirts and tank tops. Got whole sleeves and the whole hem at first: a tight shirt hung out over
+  the trousers under the tucked-in ones. Now the skin they cover (layer `B4D9D470`) decides. Hem: covered with all hip
+  zones (40 to 43, 46, 64 to 66, 74 to 76, 108 to 110). Sleeves, as the records with entries have them: shoulders 185
+  and 186 bare (sleeveless) 9; arm bare up to 172 or higher 13 (79 of about 90 short-sleeved ones), to 169 15, to 167
+  17, only 166 19, covered none.
+  Trunk (dev.4377: the hem was gone, the belly came through the front of buttoned shirts): a part goes where all the skin
+  it lies on is covered. Nearest zones measured between `basetopssports_mr1_006_..._cull_00` and the nude trunk
+  (`hand_mr1_000_nude_cull`): chest 1, belly 2, ribs 6, waist 7. Of the game's 283 records with both lists at most 5 a part
+  are covered there and leave the shirt in. A shirt open over the belly (`67E18CA0`) keeps 1 and 2: the tight shirt has to
+  show in the opening, and what comes through beside it cannot be told apart by zones.
+  T-shirts the same (2026-12-27, dev.4379: `7E208713` came through all six uniform shirts, which have no entry for
+  their layer either, so it was drawn in its own model, whole). The second model of a T-shirt has the tight shirt's zones,
+  and the game's 124 shirt records with an entry for T-shirts follow the rule already: chest, belly and waist are hidden
+  in all of them where the skin below is covered, the ribs in 91 of 93.
+- Collars (2026-12-27, measured in the game's files): the collar of `sweatshirtturtleneck_mr1_000` hangs whole on bones
+  of its own at the lower neck (`GM_U01_C_Neck1_*`), the skin at that height (z 0.58 to 0.62) up to 79 % on `BM_Head`.
+  The skin turns with the head, the collar does not, and Jason has 1.5 to 2.2 mm of room there (the head base 3.6 to 7):
+  his neck came through at the side. On a character played with his body type the garment is drawn from its body copy
+  (`copies\body`, rigs 5 and 6), whose collar takes the skin of the body, and there the neck stays covered. So the lead
+  as themselves gets that copy too (`rig_that_draws`). Which garments: those that hide the lowest neck ring of the head
+  (layer `C31870ED`, zones 124 and 129; `fit/collar_zones.hpp`): turtleneck and zip neck, the crop top
+  `tshirtcrop_fr1_002` and the scuba suit.
 - Trousers and boots (2026-12-27, read from the game's files): `kit_settings.zmt` holds the 64 layers from inner to
   outer; tight trousers `A9E764EB` (24), boots `BF1F8F5F` (25), wide trousers `64B4D967` (26). A trouser model is on the
   wide layer when its calf is wider than a boot, also one named slim (`pantsjeans_fr1_009`). The bits of a hidden zone
@@ -337,7 +483,8 @@ before that build.
   (2026-12-22: no kit object asked after a switch between two characters): clothes made for the body before, or while
   their copy was not registered, stay as they are. When the body drawn changes or copies come, the worn clothes with
   a body copy get their other name in the look (`copies_ask_clothes_anew`: the game's kit instead of the big body's
-  own one, or the other way round), with the tag of the way they are worn.
+  own one, or the other way round), with the tag of the way they are worn. Beside another mod's face the
+  nails keep the game's name: that mod counts them ([items and kits](items-and-kits.md)).
 - After a hot reload the body copies are listed, but not registered for some seconds. A garment asked for in that
   time gets a placeholder record with its own name (it stays on, drawn as the game has it); a placeholder is never
   answered from the cache, own hashes of a big-body look are asked as their game kits, and once the copies are
@@ -440,6 +587,79 @@ before that build.
   of named characters (`cs_vicki_hairbun_fr1_...`); a guess the game does not have (`STREAMING::IS_MODEL_IN_CDIMAGE`)
   is left out at run time (79 of 117 are in the game). Research: [met probe](../met-probe.md).
 
+## How a character walks (2026-12-28, from the game files)
+
+- The style of standing, walking and running is the key at +0x18 of a model's record in `metapeds.zmt`, one of
+  `archetypes/human.zmt` (71 in use). Lucia (`2FE5AF54`) and Jason (`257E5BAC`) have one each that nobody else has, so
+  every character walks another way than the lead. Most have `ambient_female` or `ambient_male`.
+- With a lead's arm poses 63 to 95 % of the forearm and hand points of the `fo1` body lie inside its trunk. The game has
+  the styles `xxl_female` `407F5545` and `xxl_male` `A9F6DD5C`; the records of these people say `ambient_*`,
+  `pedpersonality.zmt` gives them the xxl style by a trait.
+- `PED::_SET_PED_WALK_STYLE(ped, style)` writes component +0x1610 and does nothing one can see on the player (tried
+  2026-12-28 with Shanese, Raina, a police officer): what reads it takes numbers from it, no clips.
+- The clips come from the set (0x04F8C00): the personality's (traits component of the ped's id, 0x4E59150, [+0x88]
+  +0x64), else the one given to the ped (+0x124), else the model's (+0x1FC). The motion component (0x4D9F7C0) keeps the
+  chosen one at +0x2120 and chooses anew when +0x63C9 is set. A change of personality (0xC7FC50) writes +0x124 and
+  +0x63C9, but turns some peds away, the player most likely. `game/ped_walk_set.*` writes the same two.
+  Tried on Shanese (2026-12-28): at once and without loading anything, hands 28 -> 35 cm from the trunk's axis standing,
+  31 -> 40 walking; it outlived an arrest. The leads have their own set in +0x124 from the start. Play as gives it with
+  the height (`walk_as`), and leaves a set alone that no character has: the game's own for the moment.
+- `tools/play_as_walk_styles.txt` holds what was read, `styles/walk_styles.cpp` answers for a character. Test:
+  [walk style test](../walk-style-test.md).
+
+## What keeps hair off the body (2026-12-28)
+
+- Strands collide with invisible capsules on the bones: `haircollisions_<body>_<part>`, type 88, in the pack of the
+  strands. `fr1` and `mr1` have body, head and shoulder, `fb1` only shoulder and lower body, `mb1` a body, `mo1` a
+  shoulder, `fo1` only a head. Which code gives a ped those of its body is unknown; a lead playing as somebody bigger
+  keeps too slim ones, and the game's long hair (`59A05B59`, `E5B081A3`) went through nape and back.
+- `characters_secondary_motion_asset_map` gives each model its parts (the list in the model data object). 164 hoods, hats,
+  masks and one wig name a shape there, always in the second group (header >> 3). A hairstyle can name one the same way
+  (game, dev.4418, `59A05B59`): with `mo1_shoulder` + `mb1_body` it lies on Shanese's nape, back and shoulders, with
+  `fb1_shoulder` + `fb1_lowerbody` close on Raina's nape. `mb1_body` alone leaves Shanese's nape open and holds the hair off
+  Raina's chest like a cape. `src/fit/hair_shapes.cpp` does it for each hairstyle a look of such a body draws. The men's
+  bodies get the game's shapes of their size; seen on Abel over a jacket only.
+- `fb1_lowerbody` is waist and hips, no arms: strands of `E5B081A3` and `59A05B59` sank into Raina's shoulders (game,
+  dev.4424). Measured offline, each body's skin in its bind pose above the breast against the capsules on the bones of
+  `ambient_femalebody`: `fr1` with its own shapes has 12 % of the skin more than 20 mm outside them, `fb1` with
+  `fb1_shoulder` + `fb1_lowerbody` 49 %, with `fb1_shoulder` + `fr1_body` 14 %. `mb1` with `mb1_body` 10 %, with
+  `mr1_shoulder` added 3 %. For `fo1` and `mo1` nothing the game has fits better than what they get (17 and 8 %).
+  Shapes of two files can carry the same key; what the game does then is unknown, so no body gets such a pair.
+- `fb1`: what stayed open are the upper arms. `fr1_body` is as wide as a normal woman, so 25 % of the skin on the outside of
+  Raina's upper arms lies more than 10 mm outside every capsule in the bind pose (up to 44 mm), 37 to 51 % in recorded
+  poses with the arms down; `fr1` with its own shapes has 2 %. No file of the game covers them. So the converter writes
+  own versions of `fb1_shoulder` and `fr1_body` for that body (`tools/esconvert/src/hair_shapes.rs`, 2026-12-29): the six
+  capsules of trapezius, shoulder and upper arm fitted to the skin in place, both radii the same, everything else as it
+  was. They are registered as type 88 copies and named instead of the game's (`hair_shapes_fitted`). Computed: 0 to 2 % of
+  the outer arm in all poses but one (6 %, arm raised), back of the shoulder 0 to 2 % (before 11 to 47 %). That is as
+  close as `fr1` is covered by the game's own shapes. Game, dev.4449: `E5B081A3` lies on the shoulder where it was inside
+  before, `59A05B59` in part, `FDC422D2` hardly differs; single thin strands still end in the skin, and the strap of a
+  halter top shows through at the nape as before. The first look after the converter wrote the files gets the game's
+  shapes for a moment, then the fitted ones.
+- The strand parts are asked for by the first word of the registry's value (278D69A -> 278C190 -> 694620), not by the
+  model the kit names: an entry that only points to the game's own drawable cannot bring other parts along.
+- Shape file: count +28h, shapes +30h, 90h bytes each: position +0, quaternion +10h, bone and weight up to 4 times +28h,
+  sizes +50h, kind +80h (1 box, 3 capsule, 4 tapered capsule, 6 ellipsoid), the long axis is y.
+- `metapeds.zmt` +0x168 has one value per body type (`fr1` `C2025E07`, `fb1` `786252E4`, `fo1` `B7D91B9E`, `mr1`
+  `58EEB7E9`, `mb1` `6332E5B5`, `mo1` `4B269021`), +0x16C the bounds by sex. What the first one names is unknown.
+
+## The crowd as Play-as characters (2026-12-27, from the game files; tried in the game 2026-12-28)
+
+- `tools/gen_play_as_crowd.py` lists the 1962 named human models that are not story characters of the other list, from
+  the kits of every character model. Women carry the torso kit `FA713808`, men `2DFAD671` or `0E7BA402`.
+- Children: all eight child models carry the kit `24CD4D3F`; child heads hang on `F934E9F8`, babies on `2FC91CEB`. The
+  generator leaves out whoever has one of them, or a head on a base that no known adult has. Models without a name are
+  left out as well.
+- A crowd model is not one person: its outfits name many heads (53 for the club dancers). So a pick is the model and a
+  number made from the kits and body controls read (`person_number`).
+- A kit of a person is not in every outfit of the model. After a start the mod holds the model's outfits one after the
+  other until the one that brings the person's kits is loaded, and remembers its number in `play_as.txt`.
+- Self-test 2026-12-28 (dev.4387): 120 people, height right and all body parts drawn on each; head there after two cold
+  starts, a load, a character switch and a death.
+- The body controls read from a person include those of its clothes and hair; a lead that does not wear them has no such
+  control ("none" in the body check), which most likely is no fault.
+- The outfits held for characters no longer played are given back once the next look is on (`npc_outfits_hold_only`).
+
 ## Clothing racks: who draws what (2026-12-22, 1.2.2-dev.4239 to dev.4251)
 
 - About 80 ms after a key the rack puts the new tile's look on its own ped with `INVENTORY::_ADD_INVENTORY_ITEM_TO_PED`;
@@ -468,6 +688,10 @@ before that build.
   crash of issue 864 (NPC mask `C961C1DE`, 2026-12-24) fits that: the script interpreter read address 0x8 (game
   +0x3DE915C) while that script ran, about 10 s after the mask came on. 158 of 498 NPC masks have no list; they get the one of a game mask with `44E21C90` alone
   (`answer_ways_of_garment`). Read from the crash log, the scripts and the kit files; not yet seen in the game.
+- The game books all clothes the plain way (`44E21C90`), its racks wear shoes as `1E2F0834`. The Rook 5 High (`104F0B36`) has
+  its model (`672D48A32B2817E6`) in `1E2F0834`, `C90F7944` and `3D26F8C9` only; in the other ten ways its template draws a
+  white shoe (`C463F5D4F6DFCCE2`) with the unset material. A piece of the other lead is therefore drawn in the way that
+  has its colour (`way_of_other_leads_garment`; Jason had the wrong shoe after a change of clothes or a load, 2026-12-27).
 - The material of a part is 24 bytes at +0x10 (three u64, each taken from the first record of the chain that sets it).
   `D2288F458AC8C7E2 13B3A5B916AC7F30 8DC90D4805245ED9` is the unset one the templates carry: the piece shows without
   its colours or not at all. No garment of the game is worn in a way with it; 872 NPC garments were (122 T-shirts, 112
@@ -607,11 +831,20 @@ because the other brings its kits, and those kits stay when it is taken off (`of
   on over it. The pick goes into the save's look now.
 - A garment whose kit is not in the kit store is left off without a word, and its worn mark goes. So the outfits of the
   NPC masks, hats and glasses the leads own are held from the load on (`kept_styles_picked_garments.cpp`).
+- The holds for the session end at 160 outfits. Every piece bought or tried on counted until the game ended, so after 90
+  minutes of play with much shopping nothing new was held (`STYL-W21` in the log of issue 1084): a mask bought later lost
+  its kit after 20 s. The played lead got it a moment after the press, the lead standing by, whom the game masks along,
+  only lost the hat. Since then the piece unused for longest gives its place up, never a worn one
+  (`styles/session_holds.hpp`). Read from the log and the code, not seen in the game.
 - The game dresses the lead behind the loading screen: in six loads on 2026-12-26 its last look went on 1.5 to 33 s before
   the player was there, none after it. The save's look is booked about 0.2 s before the kits of the NPC styles are in, so
   a bought hairstyle is left out, and NPC clothes, whose kits leave the store at the load and are back 1 to 7 s later. The
   mod puts them on behind the screen, once the game has put its looks on and as soon as the kits are in, and dresses the
   lead again as the screen goes, for what is still missing (`styles/load_settle.hpp`).
+- In a load while playing the lead stands there first in the game's default clothes (`18CD978D DAF6AC13 6539DB49 4F4A1246`);
+  the clothes of the save come up to 8 s later, the game's counted looks after them. Until 2026-12-28 the looks of an
+  earlier load counted for the next one, so the mod copied the lead too early, and its look took the trousers of the save
+  off again (`AF27CFAB`, jeans in their place; the next autosave kept them). A cold start was right: no look before it.
 - Sleeping and loading take masks off, the game's own too. So the mask of a save is not put back after a load
   (`without_masks_but`): the mod had it on for 8 s then (2026-12-26). One pressed since the load stays.
 
@@ -621,3 +854,91 @@ The save made after putting sleepwear on in the wardrobe holds the sleepwear as 
 the day clothes again, at getting up and at a load. NPC clothing among them has no kit at the load and is left off:
 Jason stood there barefoot. `KeptLists::look_before` holds the last look with NPC clothing that was replaced whole; when
 the lead stands in it after a load, it is the look put back. Whether sleepwear is on stays the game's business.
+
+## The outfits of the game's own (2026-12-30, issue 1083)
+
+Read from the shared script. A lead's outfits have names (PERSCHAR): the picked clothes `9D26590D`, the ten saved ones
+(`kSavedOutfitSlots`), the appearance `3DB5F65A`, and outfits of the game's own. What Jason wears at home and in bed is
+`89DB5AEC`, Lucia `1116FCCB` (`func_36335C`); others are for the shower, a job or a mission. Each chapter has its own version:
+the game drops them all with `PERSCHAR::_RESET_STORED_PERSCHAR_OUTFIT` as the story goes on. No menu changes them.
+
+- `_GET_ACTIVE_PERSCHAR_OUTFIT_HASH(character, 0)` names the one that is on. While that is one of the game's own, the game
+  books new clothes into `9D26590D` (`func_5F931A`) and puts the lead back into it later.
+- Up to 1.3.4 `store_players_look` copied the whole look of the lead into whatever outfit was on (logs of 2026-12-18: at the
+  switch to the lead at home into `89DB5AEC` and `1116FCCB`). Bought gloves put on after a load, or a shirt still on, then
+  stayed in the underwear until the next chapter. Now clothes are written into `9D26590D` only, garments of the save wait
+  until the picked clothes are on, and nothing seen at home changes the record of what is worn.
+- `repair_home_outfits` resets a home outfit that holds the lead's head: such a whole look is only there from the mod.
+- The same copy went into outfits saved in the wardrobe while the lead wore one. Such an outfit holds the lead's head,
+  skin, hair and make-up besides its clothes (`_GET_ELEMENTS_OF_OUTFIT` tells them only when asked with the appearance);
+  one the game saves holds clothes only. Two of Lucia's with a whole look were empty after a load once she had bought the
+  hairstyle `1D013211` and the game was saved (6 of 6, VISE 1.1.0 and 1.2.2), never those of clothes only, nor after
+  `B213371A` or `E2796878`. In the running game they were whole until the load. Why this hairstyle does it is not known.
+  `repair_saved_outfits` takes all but the clothes out at a load.
+- An outfit put on outside the wardrobe leaves garments behind without anything in their place (gloves). What the outfit
+  does not name leaves the record (`left_with_old_outfit`), else the next load put it onto the new outfit.
+- An outfit out of the trunk of a car makes its saved slot the active outfit (`E251A9C6`, dev.4473). The trunk counts as an
+  open menu for 8 s through its preview, but has no shop's ped, so no close is ever seen: up to dev.4472 what the scripts
+  put on there was dropped and the record kept the old outfit. `scripts_dressed_while` tells it from a shop, and the lead
+  is looked at 1.5 s after the menu. Compared with the same save (2026-12-30): a cap taken off that way was back on after
+  a cold start with dev.4472, and stayed off with dev.4473.
+
+## Breast piercings under clothes (2026-12-28)
+
+- The jewellery stands 4 to 9 mm out of the skin. Lucia's bra and Jason's T-shirt lie closer and it came through; the
+  game has no rule for it, as its NPCs wear these pieces bare or under loose clothes.
+- A look that holds a garment over them leaves them out (`fit/piercing_cover.hpp`). What covers is told by the garment's
+  layer (bras, dresses, swimsuits, tight shirts, T-shirts) or by the skin it hides on the trunk: bits 235 and 242 on the
+  female body, 18 and 20 on the male one.
+- The ped's own list of kits (`ped_drawn_kits`) does not hold a covered pair at all: a kit with no piece in sight is not
+  listed (37 kits read on Lucia and on the rack's ped, 2026-12-28). Whether one is worn is told by the mod's list of
+  worn styles (`copies_set_worn_pair`); dev.4413 asked the ped, and no rack was made ahead and no preview renewed.
+  A look copied from the ped lacks the pair as well (the figure in the wardrobe's overview): it is added there, but for
+  the tiles that take styles off.
+- A shop builds the looks of the tiles beside the focused one ahead, and a studio's figure wears a bikini of its own
+  (`B2613700`): looks built before the copies of it were there stayed smooth (2.7 s late at the first pair, dev.4415).
+  `FigureRelief` compares what the figure draws with the pair of its tile and puts the right copy on in place. The studio's
+  figure is `shown_shop_ped`: `store_ped_shown` only knows the ped of the call the racks and the wardrobe use.
+- In the look a covered pair stands under its left-out name. `_REMOVE_OUTFIT_KIT_FROM_PED` asks the kit store for the kit
+  first and does nothing for a name it does not know: the pair could not be taken off (dev.4399). A record with a part
+  without a model was worse: the game stood still inside that call and ended itself 30 s later (dev.4406, three of three
+  starts; the last lookup before was the covered name). So the record keeps the model, and its part hides every piece
+  (`fit/body_piercings.cpp`).
+- A tight top of Lucia shows them as a relief: esconvert 1336 (body fit 23) makes a second copy of it, one for each kind of
+  jewellery: `pr` a bar, `pu` an upright bar, `po` a ring (`shape_of_piercing`). The digit is the body: 1 the garment as
+  the game has it, 2 drawn on the body's skin (`fr1`, other breast sizes), 3 the big body (`fb1`), 4 XXL (`fo1`). The
+  relief is pressed on Lucia's body and goes to the other one with the cloth: 2 to 3 mm beside the jewellery there.
+- A bra gets one up to 8.5 mm from the skin, a top up to 10 mm, and none when it hangs loose at the waist (more than
+  16 mm, a tank top 25.5): the slim polo stays smooth. Under a hoodie or closed jacket all stays smooth.
+- A copy took 5 s until 2026-12-28, nearly all of it the converter's start (looking up every kit's model). Now 0.7 s for
+  one top and 1.4 s for thirty, so an opened rack has all its tops made at once (`kept_styles_relief.cpp`).
+- The store builds the looks of the tiles beside the focused one ahead. A top whose copy came after that stood there smooth
+  until the tile was left and entered again; it is put on anew in place, once, under the copy's own name (with the game's
+  name the finished parts stay).
+
+## A character swap mod loads files at once (2026-12-29)
+
+Protagonist Swap and Mandy's ReLove call the game's look loader +5BAFA20 with "wait" set when the player picks another
+character. If a file of the look is not loaded yet, the game waits in +59634C0 -> +1C82B20: a loop over one loading step
+(+9D8EC0 -> +9D9030) until nothing is left. The step takes the one work buffer of the game (record at [+764B400], byte
++0xC = taken; taken at +9D9C10, given back at +5DF6F0). Taken already: `int3` at +9D9C1F, the game ends. The other user
+is +1EB80E0, which takes files out of memory and holds the buffer until its jobs are done.
+
+- Seen four times beside Protagonist Swap 3.1.1 (picks of another character while a shop was open or our dressing after
+  the change ran), never with Protagonist Swap alone (19 picks) or with fitted styles off (23 picks). The character is
+  taken inside the first call to dress, build or put together a look after the pick, so any call of ours or of a game
+  script in that moment starts the wait. Who held the buffer is not known; the log line names it.
+- The loader leaves a step out by itself while files are taken out ([+764B240]+0x16989 = 0).
+- `game/file_load_turn.cpp` (a workaround, the wait is the other mod's) does the same while the buffer is taken: the
+  loop comes back to it. After 5 s the step runs as before.
+
+## Showing a character at once (Play as rows, 2026-12-28)
+- A hidden ped of a character is there 0.1 to 0.45 s after it is asked for, and its kits, body controls and height are
+  complete about 0.1 s later: read then and after 4 s they were the same (developer log "read ... ms after its ped was
+  there against"). Two readings 50 ms apart that agree are enough; the 4 s wait of the first versions was not needed.
+- Building the lead's look takes 0.13 s. The game then builds the control table anew within 16 to 32 ms and may set some
+  controls back up to a moment later (`keep_body_after_look`). From the key to the body: median 0.26 s, worst 1.0 s.
+- A look does not reset controls the new body does not list: Shanese lists 100, and 11 of the person shown before her
+  stayed at that one's value. What the mod moved on a lead is remembered (`moved_controls`).
+- A check of the game's memory by `VirtualQuery` costs milliseconds in its large regions. Following a ped's task with
+  `readable()` every tick made 40 ms ticks and the menu lost short key presses: `readable_now()` there.

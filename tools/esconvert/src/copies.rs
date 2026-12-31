@@ -46,15 +46,25 @@ fn body_tag(stem: &str) -> Option<(usize, u8)> {
         .min_by_key(|(p, _)| *p)
 }
 
-/// The name of the copy for body `rig`; None when the name has no body tag or already names that body.
+/// The name of the copy for body `rig`; None when the name has no body tag. A piece of the face made for that very body
+/// is fitted to the lead's own head and gets a tag of its own: `piercinghoop_fr1_002` and `piercinghoop_mr1_002` would
+/// share one otherwise.
 pub fn copy_name(stem: &str, rig: u8) -> Option<String> {
     let (at, native) = body_tag(stem)?;
-    if native == rig {
-        return None;
-    }
+    let tag = match (rig, native == rig) {
+        (1, false) => "fx1",
+        (_, false) => "mx1",
+        (1, true) => "fs1",
+        (_, true) => "ms1",
+    };
     let mut s = stem.to_string();
-    s.replace_range(at..at + 3, if rig == 1 { "fx1" } else { "mx1" });
+    s.replace_range(at..at + 3, tag);
     Some(s)
+}
+
+/// Whether the name says that the model or part was made for body `rig` itself.
+fn is_made_for(stem: &str, rig: u8) -> bool {
+    body_tag(stem).is_some_and(|(_, native)| native == rig)
 }
 
 /// Two characters that change with the converter's build (40 builds until one comes again), the letter one of `letters`.
@@ -71,12 +81,31 @@ fn over_mark() -> u32 {
 /// The letters for copies made for the big bodies, and for the lead's own body type in a character's shape.
 const BIG: [char; 5] = ['y', 'z', 'w', 'v', 'u'];
 const SHAPED: [char; 5] = ['q', 'j', 'g', 'h', 'd'];
+/// The letters for copies of the other lead's garments for a lead as themselves.
+const LEAD: [char; 5] = ['a', 'e', 'l', 'n', 't'];
+/// The first letter of the copies for the XXL bodies, by whether the body is female and the garment the other lead's;
+/// the big bodies' letters follow it.
+const XXL: [(bool, bool, &str); 4] = [
+    (true, false, "o"),
+    (true, true, "u"),
+    (false, false, "n"),
+    (false, true, "w"),
+];
+
+/// The tags of tops over a breast piercing (main.rs, pressed_tag).
+const PRESSED: [&str; 12] = [
+    "pr1", "pr2", "pr3", "pr4", "pu1", "pu2", "pu3", "pu4", "po1", "po2", "po3", "po4",
+];
 
 /// The name of a garment's copy for a lead playing a character (`body` "fb1" / "mb1": the big female / male body, "fr1" /
-/// "mr1": the lead's own body type in the character's shape; "ov1" to "ov3": boots over tight trousers): the body tag becomes `_fy1_` / `_my1_` and the like (same length, no game file uses them). None when the
+/// "mr1": the lead's own body type in the character's shape; "fo1" / "mo1": the XXL bodies; "ov1" to "ov3": boots over tight trousers): the body tag becomes `_fy1_` / `_my1_` and the like (same length, no game file uses them). None when the
 /// name has no lead body tag.
+/// A garment made for the other lead ("lf1" / "lm1": for the female / male lead as themselves) gets `_x??_` on a female
+/// body and `_z??_` on a male one: both leads have shoes of the same name, whose copies would share theirs otherwise.
 pub fn body_copy_name(stem: &str, body: &str) -> Option<String> {
-    let (at, _) = body_tag(stem)?;
+    let (at, native) = body_tag(stem)?;
+    let female = body.starts_with('f') || body == "lf1";
+    let crossed = !body.starts_with(['o', 'p']) && (native == 1) != female;
     // the letter changes with the converter's build: a copy made anew gets a name the game has not loaded yet (round
     // 21: the game kept drawing the first copy of the same name after a re-run)
     let tag = match body {
@@ -84,15 +113,34 @@ pub fn body_copy_name(stem: &str, body: &str) -> Option<String> {
         "mb1" => format!("m{}", build_mark(BIG)),
         "fr1" => format!("f{}", build_mark(SHAPED)),
         "mr1" => format!("m{}", build_mark(SHAPED)),
+        "fo1" | "mo1" => {
+            let first = XXL.iter().find(|x| (x.0, x.1) == (female, crossed))?.2;
+            format!("{first}{}", build_mark(BIG))
+        }
+        "lf1" => format!("f{}", build_mark(LEAD)),
+        "lm1" => format!("m{}", build_mark(LEAD)),
         // boots over tight trousers (reskin/shaft.rs), one letter a group
         "ov1" => format!("fk{}", over_mark()),
         "ov2" => format!("fm{}", over_mark()),
         "ov3" => format!("fp{}", over_mark()),
+        // tops over a breast piercing (reskin/press.rs), one letter a kind of jewellery and body
+        _ if PRESSED.contains(&body) => {
+            let at = PRESSED.iter().position(|b| *b == body)? as u8;
+            format!("p{}{}", (b'a' + at) as char, over_mark())
+        }
         _ => return None,
     };
     let mut s = stem.to_string();
     s.replace_range(at..at + 3, &tag);
+    if crossed && !matches!(body, "fo1" | "mo1") {
+        s.replace_range(at..at + 1, if female { "x" } else { "z" });
+    }
     Some(s)
+}
+
+/// Whether a garment's name says it was made for the female lead's body; None: the name has no lead body tag.
+pub fn made_for_female(stem: &str) -> Option<bool> {
+    body_tag(stem).map(|(_, body)| body == 1)
 }
 
 /// A strand part converted from the other body: its copy's hash. Named parts are renamed like models; unnamed ones
@@ -100,12 +148,12 @@ pub fn body_copy_name(stem: &str, body: &str) -> Option<String> {
 fn strand_copy_hash(stem: &str, hash: u64, rig: u8) -> Option<u64> {
     let unnamed = stem.len() == 16 && stem.chars().all(|c| c.is_ascii_hexdigit());
     if unnamed || stem.contains("__") {
-        if let Some((_, native)) = body_tag(stem) {
-            if native == rig {
-                return None;
-            }
-        }
-        return Some(name64(&format!("es_copy_r{rig}_{hash:016x}")));
+        let whose = if is_made_for(stem, rig) {
+            "own"
+        } else {
+            "copy"
+        };
+        return Some(name64(&format!("es_{whose}_r{rig}_{hash:016x}")));
     }
     copy_name(stem, rig).map(|n| name64(&n))
 }
@@ -194,7 +242,8 @@ fn write_model_copy(
 }
 
 /// The copy line of one converted.txt line, writing the model's copy file when needed; None for a line that is no
-/// conversion from the other body (or whose copy name a game file already has).
+/// conversion (or whose copy name a game file already has). "copy" / "copyt" are made from the other body for every
+/// look of this one, "copyo" / "copyot" from this body for the lead's own head: only looks with that head draw them.
 pub fn copy_line(
     line: &str,
     out: &Path,
@@ -232,7 +281,12 @@ pub fn copy_line(
                 return None;
             }
             c.models += 1;
-            Some(format!("copy {hash:016X} {ch:016X} {rig} {dst}"))
+            let word = if is_made_for(stem, rig) {
+                "copyo"
+            } else {
+                "copy"
+            };
+            Some(format!("{word} {hash:016X} {ch:016X} {rig} {dst}"))
         }
         Some(&"replacet") if w.len() >= 5 && w[1] == "88" => {
             let (Ok(hash), Ok(rig)) = (u64::from_str_radix(w[2], 16), w[3].parse::<u8>()) else {
@@ -245,7 +299,12 @@ pub fn copy_line(
                 return None;
             }
             c.strands += 1;
-            Some(format!("copyt 88 {hash:016X} {ch:016X} {rig} {}", w[4]))
+            let word = if is_made_for(stem, rig) {
+                "copyot"
+            } else {
+                "copyt"
+            };
+            Some(format!("{word} 88 {hash:016X} {ch:016X} {rig} {}", w[4]))
         }
         _ => None,
     }
@@ -275,6 +334,23 @@ mod tests {
     use super::*;
 
     #[test]
+    fn a_strand_part_of_the_own_body_is_for_the_leads_own_head() {
+        let line = |body: u8| {
+            let stem = "beardfull_mr1_010_straight_l05_m_beard";
+            let l = format!(
+                "replacet 88 {:016X} {body} converted\\r{body}\\{stem}.strands",
+                name64(stem)
+            );
+            copy_line(&l, Path::new(""), &|_| false, &mut Counts::default()).unwrap()
+        };
+        assert!(line(1).starts_with("copyt 88 "));
+        assert!(line(2).starts_with("copyot 88 "));
+        assert!(
+            line(2).ends_with(" 2 converted\\r2\\beardfull_mr1_010_straight_l05_m_beard.strands")
+        );
+    }
+
+    #[test]
     fn names() {
         assert_eq!(
             copy_name("hairbuzzcut_mr1_010_straight_l03_f02_sf_n_full", 1).as_deref(),
@@ -284,7 +360,15 @@ mod tests {
             copy_name("hairbun_fr1_001_x_full+hi", 2).as_deref(),
             Some("hairbun_mx1_001_x_full+hi")
         );
-        assert_eq!(copy_name("hairbun_fr1_001_x_full", 1), None);
+        // the lead's own body: a piece of the face fitted to the lead's own head
+        assert_eq!(
+            copy_name("beardfull_mr1_010_straight_l05_m_full", 2).as_deref(),
+            Some("beardfull_ms1_010_straight_l05_m_full")
+        );
+        assert_eq!(
+            copy_name("piercinghoop_fr1_002_nose_c_full", 1).as_deref(),
+            Some("piercinghoop_fs1_002_nose_c_full")
+        );
         assert_eq!(copy_name("teethmodular_x", 1), None);
         // the proven copy of French Crop (2026-12-16): its key at file offset 0x6C0
         assert_eq!(
@@ -316,6 +400,32 @@ mod tests {
             body_copy_name("shirtcasual_mr1_001_slim_c_oc_un_long_full", "mr1"),
             Some(format!("shirtcasual_m{shaped}_001_slim_c_oc_un_long_full"))
         );
+        // both leads have a shoe of this name: their copies for one body are two
+        let (hers, his) = (
+            "shoessneakers_fr1_016_low_fh_full",
+            "shoessneakers_mr1_016_low_fh_full",
+        );
+        let bodies = ["fb1", "mb1", "fr1", "mr1", "fo1", "mo1", "lf1", "lm1"];
+        for body in bodies {
+            assert_ne!(body_copy_name(hers, body), body_copy_name(his, body));
+        }
+        // and a garment has a copy of its own for every body
+        for model in [hers, his] {
+            let mut names: Vec<_> = bodies.map(|b| body_copy_name(model, b)).to_vec();
+            names.sort();
+            names.dedup();
+            assert_eq!(names.len(), bodies.len());
+        }
+        // copies that go beside those of the bodies: boots over trousers, tops over a piercing
+        let top = "tshirtcrop_fr1_010_regular_cc_un_short_full";
+        let mut names: Vec<_> = ["fr1", "fb1", "fo1", "ov1", "ov2", "ov3"]
+            .iter()
+            .chain(&PRESSED)
+            .map(|b| body_copy_name(top, b).unwrap())
+            .collect();
+        names.push(top.to_string());
+        assert!(names.iter().all(|n| n.len() == top.len()));
+        assert_eq!(names.iter().collect::<HashSet<_>>().len(), names.len());
         assert_eq!(body_copy_name("teethmodular_x", "fb1"), None);
     }
 

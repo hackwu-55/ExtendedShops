@@ -13,13 +13,30 @@
 
 #include <windows.h>
 
+#include <algorithm>
 #include <cstdio>
 #include <cstring>
 #include <filesystem>
+#include <iterator>
 #include <unordered_set>
 #include <vector>
 
 namespace extshops {
+
+bool is_face_piece_model(const std::string& name)
+{
+    // a word of the name, so that a character's own piece counts too ("cs_cal_beardstubble_mr1_...")
+    constexpr const char* kStarts[] = {"beard",    "mustache", "chingoatee",      "brows",
+                                       "eyebrows", "lashes",   "teethaccsgrills", "piercing"};
+    for (size_t at = 0; at < name.size(); at = name.find('_', at) + 1) {
+        if (std::any_of(std::begin(kStarts), std::end(kStarts),
+                        [&](const char* start) { return name.compare(at, std::strlen(start), start) == 0; }))
+            return true;
+        if (name.find('_', at) == std::string::npos)
+            break;
+    }
+    return false;
+}
 
 bool named_mutex_exists(const wchar_t* name)
 {
@@ -40,7 +57,7 @@ std::wstring with_slash(std::wstring g)
         g += L'\\';
     return g;
 }
-std::wstring find_game_on_drives()
+std::wstring find_game_on_drives(std::vector<std::wstring>* looked_in)
 {
     // 1.0.22: a game folder right on a drive was not found (outside report 2026-12-14, drive Z:)
     const wchar_t* places[] = {L"Grand Theft Auto VI\\game\\",
@@ -57,7 +74,10 @@ std::wstring find_game_on_drives()
         if (!(drives & (1u << d)))
             continue;
         const std::wstring root = std::wstring(1, wchar_t(L'A' + d)) + L":\\";
-        if (GetDriveTypeW(root.c_str()) != DRIVE_FIXED)
+        const bool fixed = GetDriveTypeW(root.c_str()) == DRIVE_FIXED;
+        if (looked_in)
+            looked_in->push_back(root + (fixed ? L" (usual install folders)" : L" (skipped: not a fixed drive)"));
+        if (!fixed)
             continue;
         for (const wchar_t* p : places)
             if (has_packs(root + p))
@@ -68,10 +88,12 @@ std::wstring find_game_on_drives()
 
 // A runner in a folder of its own under the game (report 2026-12-17: G:\GTAVI\Grand Theft Auto VI\larpmod\bin\larp.exe):
 // the game is some folders above it, which the places on the drives miss.
-std::wstring find_game_above(const std::wstring& file)
+std::wstring find_game_above(const std::wstring& file, std::vector<std::wstring>* looked_in)
 {
     std::wstring dir = file.substr(0, file.find_last_of(L"\\/") + 1);
     for (int up = 0; up < 5 && dir.size() > 3; ++up) {
+        if (looked_in)
+            looked_in->push_back(dir);
         if (has_packs(dir))
             return dir;
         if (has_packs(dir + L"game\\"))
@@ -152,7 +174,7 @@ std::vector<std::string> converted_list_lines(const std::wstring& dir)
         return lines;
     char line[512];
     while (fgets(line, sizeof line, f))
-        if (!strncmp(line, "replace", 7) || !strncmp(line, "copy", 4))
+        if (!strncmp(line, "replace", 7) || !strncmp(line, "copy", 4) || !strncmp(line, "nostrands", 9))
             lines.emplace_back(line);
     fclose(f);
     return lines;

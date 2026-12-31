@@ -48,6 +48,23 @@ inline HookTarget hook_target_kind(const uint8_t* found, const uint8_t* code, si
     return HookTarget::kForeignJump;
 }
 
+// Whether the function starts with a jump to an import stub (jmp rel32 to jmp [rip+x]): a runner's own version of it,
+// built into its program (Larp More Better 0.9: 452 functions). It checks them once while it starts and does not run on
+// when a hook sits there. VISE 1.2 loads the mod before that check, VISE 1.1 after it (2026-12-30). No native of the
+// game itself starts with such a jump. `start` must be readable for 5 bytes, `is_readable` is asked before the stub.
+template <typename IsReadable>
+bool starts_with_runner_jump(const uint8_t* start, IsReadable is_readable)
+{
+    constexpr size_t kJumpSize = 5, kStubStart = 2;
+    if (start[0] != 0xE9)
+        return false;
+    int32_t distance = 0;
+    std::memcpy(&distance, start + 1, sizeof distance);
+    const auto* stub = reinterpret_cast<const uint8_t*>(reinterpret_cast<uintptr_t>(start) + kJumpSize +
+                                                        static_cast<intptr_t>(distance));
+    return is_readable(stub, kStubStart) && stub[0] == 0xFF && stub[1] == 0x25;
+}
+
 // Whether the mod may call the function: it is the game's own, or one a runner or another mod put its own body in the
 // place of behind a jump, which every caller in the game goes through too (Larp More Better 0.9.1 replaces the lock at
 // 0x4B40 like that, 2026-12-26).

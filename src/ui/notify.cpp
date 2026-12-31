@@ -26,7 +26,6 @@ namespace {
 
 constexpr uint64_t kRepeatMs = 60000;        // the same message at most this often
 constexpr uint64_t kActionMaxWaitMs = 90000; // an action message older than this is dropped (no stale news)
-constexpr float kShownSeconds = 5.0f;
 constexpr size_t kMostWaiting = 6;
 constexpr double kAlertAfterWorldSeconds = 4.0; // the world up this long before an alert (not over loading screens)
 constexpr float kAlertFallbackSeconds = 30.0f;  // the small window, only when the game's alert cannot be shown
@@ -36,6 +35,7 @@ struct Pending {
     std::string key, text;
     uint64_t at;
     int tries = 0;
+    float seconds = kShortTextSeconds;
 };
 
 std::mutex g_mutex;
@@ -64,7 +64,7 @@ void notify_configure(int level, const std::string& title, void (*log_fn)(const 
     g_log = log_fn;
 }
 
-void notify(Notice kind, const char* key, const std::string& text)
+void notify(Notice kind, const char* key, const std::string& text, float seconds)
 {
     std::lock_guard<std::mutex> g(g_mutex);
     if (static_cast<int>(kind) > g_level || text.empty())
@@ -75,12 +75,13 @@ void notify(Notice kind, const char* key, const std::string& text)
         return;
     for (Pending& p : g_queue)
         if (p.key == key) {
+            p.seconds = seconds;
             p.text = text; // newer wording of the same message replaces the waiting one
             return;
         }
     if (g_queue.size() >= kMostWaiting)
         g_queue.pop_front();
-    g_queue.push_back({kind, key, text, now, 0});
+    g_queue.push_back({kind, key, text, now, 0, seconds});
 }
 
 void notify_alert(const char* key, const std::string& text)
@@ -195,7 +196,7 @@ void notify_tick(const vise::Host& host, double dt, bool in_shop)
     if (!player_in_game(host))
         return;
     const char* how = "";
-    const bool shown = show_small(host, g_title, p.text, kShownSeconds, in_shop, &how, p.kind == Notice::Problem);
+    const bool shown = show_small(host, g_title, p.text, p.seconds, in_shop, &how, p.kind == Notice::Problem);
     std::lock_guard<std::mutex> g(g_mutex);
     for (auto it = g_queue.begin(); it != g_queue.end(); ++it)
         if (it->key == p.key) {
@@ -205,7 +206,7 @@ void notify_tick(const vise::Host& host, double dt, bool in_shop)
         }
     if (shown) {
         g_last_shown[p.key] = GetTickCount64();
-        next_in = kShownSeconds + 1.0;
+        next_in = p.seconds + 1.0;
         log(std::string("notice shown as ") + how + ": " + p.text);
     } else {
         next_in = 2.0; // another message is up: try again a little later

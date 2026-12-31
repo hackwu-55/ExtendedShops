@@ -7,6 +7,7 @@
 // Tick steps around loads and the game start: settling after a load, timers, make-up and nails left over,
 // parking styles of the old shape, the own hair.
 #include "styles/kept_styles_internal.hpp"
+#include "styles/refit_pieces.hpp"
 
 #include "game/mod_files.hpp"
 #include "game/game_call_mark.hpp"
@@ -16,6 +17,7 @@
 #include "fit/copies.hpp"
 #include "fit/face_sets.hpp"
 #include "fit/kit_templates.hpp"
+#include "shop/barber_styles.hpp"
 #include "shop/look_booking.hpp"
 #include "shop/style_copies.hpp"
 
@@ -85,8 +87,31 @@ void save_kept_list_if_changed()
     }
 }
 
+// The game's start counts as a load until its loading screen is over (shop/look_booking.cpp). A mod that came into a
+// running game sees none: over once a lead has stood there for a while.
+void end_the_start_without_a_load(bool loading)
+{
+    constexpr uint64_t kInGameMs = 5000;
+    static bool over = false;
+    static uint64_t in_game_since = 0;
+    if (over || loading) {
+        over = true; // note_loading_change does the rest
+        return;
+    }
+    const uint64_t now = GetTickCount64();
+    if (!g_player_model.load(std::memory_order_relaxed))
+        in_game_since = 0;
+    else if (!in_game_since)
+        in_game_since = now;
+    if (in_game_since && now - in_game_since > kInGameMs) {
+        over = true;
+        note_load_over();
+    }
+}
+
 void note_loading_change(bool loading)
 {
+    end_the_start_without_a_load(loading);
     static bool was_loading = false;
     if (loading && !was_loading) {
         random_look_end_at_loading();
@@ -128,7 +153,7 @@ void tell_player_map_cell(const vise::Host& host, EntityHandle ped, bool loading
             if (cell != last && g_options.developer)
                 log("dev: player at %.0f %.0f %.0f, map cell %08X", at.x, at.y, at.z, cell);
             last = cell;
-            set_player_cell(cell);
+            set_player_place(cell, barber_at(at.x, at.y));
         }
     }
 }
@@ -167,25 +192,28 @@ bool look_behind_screen_still_loads(EntityHandle ped)
 
 // So bought hair and clothes are there when the picture opens. The dressing after the load comes all the same, for what
 // has no kit until then.
-void dress_behind_loading_screen(EntityHandle ped, uint32_t model, bool loading)
+void dress_behind_loading_screen(EntityHandle ped, uint32_t model, LoadSettle& settle)
 {
-    static DressedBehindScreen game;
-    if (!game.step(loading, looks_put_on_the_player()) || !ped.valid() || !is_lead_model(model))
+    if (!settle.game_has_dressed() || !ped.valid() || !is_lead_model(model))
         return;
     const std::vector<uint32_t> styles = styles_the_load_left_off(ped, model),
-                                garments = garments_the_load_left_off(ped, model);
+                                garments = garments_the_load_left_off(ped, model),
+                                own = own_hair_and_beard_the_save_lacks(ped, model);
     std::vector<uint32_t> missing = styles;
+    missing.insert(missing.end(), own.begin(), own.end());
     std::copy_if(garments.begin(), garments.end(), std::back_inserter(missing), kit_in_store_now);
     const uint32_t character = play_as_kit_to_draw_now(model);
     if (character)
         missing.push_back(character);
-    if (!game.not_tried_yet(missing))
+    if (!settle.not_tried_yet(missing))
         return;
     if (character)
         log("behind the loading screen: the character played as is drawn");
-    log("behind the loading screen: the game has dressed the lead, bought styles it left off:%s; NPC garments:%s",
-        keys_text(styles).c_str(), keys_text(garments).c_str());
+    log("behind the loading screen: the game has dressed the lead, bought styles it left off:%s; NPC garments:%s; "
+        "own hair and beard the studio had off:%s",
+        keys_text(styles).c_str(), keys_text(garments).c_str(), keys_text(own).c_str());
     put_garments_on_with_dressing(ped, model, garments);
+    put_own_hair_and_beard_on_with_dressing(ped, model, own);
     start_dressing(ped, model, true);
     g_behind_screen = {g_state == Dress::Loading ? g_coll : 0, ped, looks_put_on_the_player()};
 }
@@ -195,7 +223,8 @@ void dress_behind_loading_screen(EntityHandle ped, uint32_t model, bool loading)
 bool settle_after_load_or_new_ped(EntityHandle ped, uint32_t model, bool loading)
 {
     static LoadSettle settle;
-    if (double waited = 0.0; settle.step(loading, !ped.valid() || !(ped == g_last_ped), waited)) {
+    if (double waited = 0.0;
+        settle.step(loading, !ped.valid() || !(ped == g_last_ped), looks_put_on_the_player(), waited)) {
         if (loading && look_behind_screen_still_loads(ped))
             return true;
         if (loading) {
@@ -217,7 +246,7 @@ bool settle_after_load_or_new_ped(EntityHandle ped, uint32_t model, bool loading
             g_after_load = true;
             g_state = Dress::Settling;
             g_waited = waited;
-            dress_behind_loading_screen(ped, model, loading);
+            dress_behind_loading_screen(ped, model, settle);
         }
         return true;
     }
@@ -260,6 +289,8 @@ void dress_after_look_swap(EntityHandle ped, uint32_t model, bool loading)
     remember_character_look(ped, model, head);
     if (!before)
         return;
+    play_as_note_head_of_other_mod(model, head);
+    worn_look_swapped(model);
     // The lead keeps what they wore, as in the game: the styles their inventory wears go onto the new look too
     // (12-17), the mod's bought styles come with the dressing as ever.
     size_t game_kits = 0;
@@ -312,6 +343,10 @@ bool tidy_old_makeup_and_nails(uint32_t model)
         const uint32_t inv = inventory_of_model(model);
         if (g_tidy_wait >= 15.0 && inv) {
             g_tidied = true;
+            // The make-up of another mod's character is no leftover, worn or not: used up here, her lipstick was gone
+            // for good after a shop had left it off once (2026-12-29 09:36:07)
+            if (wears_another_mods_face(ped_of_lead(model), model))
+                return true;
             int used = 0, failed = 0, worn = 0;
             std::vector<uint32_t> kept;
             {
@@ -319,6 +354,11 @@ bool tidy_old_makeup_and_nails(uint32_t model)
                 if (const auto it = g_kept.find(model); it != g_kept.end())
                     kept = it->second;
             }
+            // A swap mod's character brings make-up of its own, which the game books without a mark: used up, it was gone
+            // from the stored outfit, and the mod had to put it on anew over each of the shop's looks (Mandy's lashes
+            // and lips, 2026-12-29). What the lead has on is no leftover.
+            std::vector<uint32_t> on, parts;
+            ped_worn_kits(ped_of_lead(model), on, parts);
             // the look before a random look counts as kept too while its backup is held
             if (std::vector<uint32_t> before, off; backup_lists_of(model, before, off))
                 kept.insert(kept.end(), before.begin(), before.end());
@@ -363,7 +403,8 @@ bool tidy_old_makeup_and_nails(uint32_t model)
                 }
                 // Make-ups of the other categories (dev.100) and toenails beside fingernails (1.1.3) are worn beside
                 // the one the inventory marks worn: the kept list says which.
-                if (inventory_item_worn(inv, v.hash) || is_kept(v.hash) || is_kept_copy(v.hash)) {
+                if (inventory_item_worn(inv, v.hash) || is_kept(v.hash) || is_kept_copy(v.hash) ||
+                    std::find(on.begin(), on.end(), v.hash) != on.end()) {
                     ++worn;
                     continue;
                 }
@@ -476,7 +517,10 @@ void drop_styles_of_the_other_lead(std::vector<uint32_t>& due, EntityHandle ped,
 
 } // namespace
 
-// body fit: worn styles whose grill parts were fixed or whose copies came only now go off and on again
+// body fit: worn styles whose grill parts were fixed or whose copies came only now are put on anew. They stay on until the
+// look holding them is applied: taken off first, the game booked the ped without them and answered with a look of its
+// own, which came now 10 ms before the mod's look and now 90 ms after it. Then the lips of a bought make-up were gone
+// (2026-12-29 17:38:03 and 19:52:47).
 bool refit_worn_styles(EntityHandle ped, uint32_t model, double dt)
 {
     static std::vector<uint32_t> due;
@@ -496,11 +540,14 @@ bool refit_worn_styles(EntityHandle ped, uint32_t model, double dt)
     tick_step("look: refit: dress again, park");
     drop_styles_of_the_other_lead(due, ped, model);
     if (!due.empty() && g_state == Dress::Idle && !shop_menu_open() && ms_since_last_preview() >= 6000) {
-        for (uint32_t kit : due)
-            take_style_off_ped(ped, kit);
-        g_put_on_extra.insert(g_put_on_extra.end(), due.begin(), due.end());
-        log("body fit: %zu worn styles taken off to be put on again with their fitted parts", due.size());
-        due.clear();
+        std::vector<uint32_t> on, parts;
+        ped_worn_kits(ped, on, parts);
+        const RefitPieces pieces = refit_pieces(std::exchange(due, {}), on, parts);
+        std::vector<uint32_t>& renew = g_renew_on_apply[model];
+        renew.insert(renew.end(), pieces.renew.begin(), pieces.renew.end());
+        g_put_on_extra.insert(g_put_on_extra.end(), pieces.put_on.begin(), pieces.put_on.end());
+        log("body fit: %zu worn styles are put on anew with their fitted parts, %zu more go on", pieces.renew.size(),
+            pieces.put_on.size());
         start_dressing(ped, model, true);
         return true;
     }

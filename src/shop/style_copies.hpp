@@ -9,7 +9,8 @@
 // Two sources (2026-12-15: "of what is marked as a copy only one may be in the shop, over all tabs, the game's
 // and ours"):
 // - proven copies (generated/proven_copies.hpp, tools/gen_identical_styles.py): hair and beard colours,
-//   hairstyles, piercings and nails whose data makes the same look; they are out of the mod for everyone.
+//   hairstyles, piercings and nails whose data makes the same look; they are out of the mod for everyone. So are
+//   two face piercings that sit on the breasts and are sold as body piercings (fit/body_piercings.hpp).
 // - copies marked by the player in the copy check (copy_check.txt beside the ini, groups with the verdict "same"):
 //   the group's first style stays, the others are hidden. Read at start; the shop rows are made once per game, so
 //   a new mark shows after a restart.
@@ -29,7 +30,8 @@ uint32_t original_of_copy(uint32_t kit);
 // The game shop item whose own kit `kit` is, or 0. Such an NPC style is that item's look (Pencil Mustache 013D77F8
 // puts on 9CE0FB76 = "NPC Beard 196"): the shops list the game item only. Bought before, it stays kept as it is.
 uint32_t game_item_of_kit(uint32_t kit);
-std::vector<uint32_t> npc_styles_in_game_items(); // NPC styles that are a kit of a beard or make-up of the game's
+std::vector<uint32_t>
+npc_styles_in_game_items(); // NPC styles that are a kit of a beard, make-up or hairstyle of the game's
 // A style whose look the game never finishes loading: nothing to see on its tile, and the next saved game waits for that
 // look behind its loading screen for good.
 bool never_loads(uint32_t kit);

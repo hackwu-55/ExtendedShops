@@ -62,6 +62,11 @@ Sorted arrays of fixed-size entries, item key in the first 4 bytes, `{T* entries
   mod answers a rack from a list made once, so each ask looks for items that are new in the game's list
   (`take_items_other_mods_put_on_rack`). VISE's counter functions hook four `PLAYER::` interaction natives, again only
   on untouched code: the developer trace leaves those alone when VISE offers them (`wide_trace_leave_rack_natives`).
+- Larp More Better 0.9.1 brings its own version of 452 functions (`larp.exe`: jmp rel32 to an import stub `FF 25`) and
+  ends its start ("misdirected extra detour") when one of those jumps has been changed. VISE 1.2 loads the mod about
+  1.5 s before that check, VISE 1.1 after it. Two natives of the developer trace are such places
+  (`_RESET_WEATHER_OVERRIDES` `0x3E8FC40`, `PLAYER_PED_ID` `0x4504480`): it leaves them alone
+  (`starts_with_runner_jump`, 2026-12-30).
 
 ## The kit store counts its holders (2026-12-24)
 
@@ -202,8 +207,40 @@ written as `<model base>__<hash>.strands` when a known part of that model covers
 - The game leaves a piercing off when a look holds a piercing set (`1B2AE76C`) and an ear lobe piercing (`CC2298F7`),
   although their categories differ; upper ear, nose, brow and lip go with a set. With a lobe piercing worn all 62 set
   tiles showed nothing (2026-12-23). The mod counts both as one place (`styles/piercing_places.hpp`).
-- `copies_hooks` detours the kit lookup `0x65FB0`: a check of its bytes after that sees the mod's own jump. NPC
-  piercings stayed black because the step that gives them their metal was switched off by such a check (2026-12-23).
+- Body piercings (read from the files 2026-12-26, issue 747): one model per body (`bodypiercingsmulti_fr1_000`,
+  `..._mr1_000`) and one chain of kits, category `800930D2` (`bodypiercings`), which no shop item has. Women: template
+  `41B72B4D`, made from it `A6F78952` (metal `99DACB59...`), from that the worn `809A989F`; men `07552547`,
+  `BC14197F`, `7797ABFF`. The template's 21 (22) ways each hide all pieces but one design, by the second byte of vertex
+  slot 26 minus 1: navel 14 to 18 (ways `AEFFA9B4 04AD5512 1370F299 E91A9DED 67E81B86`, the second is Bae-Luxe's),
+  nipple pairs 0 to 13, the other ways combine two or three of them. `80D01CDE` and `DAECEEB7`
+  (`piercingsmulti_?r1_026`) have the category of the face sets and hold three more pairs. A shop names no way, so
+  `fit/body_piercings.cpp` answers the lookup for a kit of the mod's own per design: the template's record with that
+  way's part as the plain one and the metal of the kits made from it, all in the mod's memory.
+  `800930D2` takes off itself, so the breast designs have `1D6C8B51` instead (game test 2026-12-27: before, the second
+  piercing pushed the first off). It is the garment category the game gives `B468CDA8`, made from `80D01CDE`. That kit and
+  `5D33CB22` are black; the metal is in `1A342614` and `1886794A`, made from them.
+- Pieces hidden under `275822C4` count for a layer, not for a part (game test 2026-12-27): of all worn parts with the
+  same own layer (+0x40) one list is used for all. A navel and a breast piercing on `BC768C55` showed only the one put on
+  last; the pairs of `80D01CDE` / `DAECEEB7`, on `8FF4334D` like the face sets, showed the pieces 0 and 10 for every way
+  while a face set that leaves those (`08CD164A`) was worn. So the breast designs are on `036191EA`, one of the 64 layers of
+  `kit_settings.zmt` that no part of the game has or hides (counted over all kit files). Beside each layer the file
+  lists the kit categories on it (`8FF4334D`: `1B2AE76C`, `BC768C55`: `800930D2`).
+- The same between a set and the single piercings, which have the sets' layer too (2026-12-29). An NPC wears a set in a way that
+  hides most of its pieces: Vicki's `222A479C` shows only ear rings and hides piece 31 in most of its ways. Nearly all nose
+  piercings and the lip piercing `B2327D3B` are zone 31, so a lip piercing bought as Protagonist Swap's Vicki was never drawn, in
+  its fitted copy, drawn out to a 13 mm pin or as the game holds it. Lucia wears the same set in the plain way, which leaves 31, and shows
+  both. Zones of the single models: nose 31 (`nosehoop_fr1_004` 0), lip 31, 36 and 0, upper ear 0, 2 and 12, lobe 1 and 11, brow 21,
+  26 and 27. `fit/single_piercings.cpp` puts those of nose, lip and the upper ear ones of zone 2 and 12 on layer `4B46CDA3`, which
+  no part has or hides. Headgear hides 0, 1, 10, 11, 20, 25, 26, 27, 30 and 35 of the sets' layer, so the others stay on it.
+- A tattoo studio fills a tile's look from the tile's own look and a copy of the lead that lasts the whole visit (look trail
+  2026-12-28, dev.4386). The mod's kept styles were in that copy, and the fill takes both body piercings of a place (`E57D682A`
+  and the worn `E57D6829`); the ped then shows the worn one on every tile. So a piercing or grill leaves the copy once a tile's
+  own look holds another for its place, and goes back in for a look with none (`shop/look_sources.hpp`). `_COPY_APPEARANCE_OF_PED_TO_OUTFIT_COLLECTION` holds no
+  piercings.
+- `copies_hooks` detours the kit lookup `0x65FB0` at the jump that ends it (`0x65FC1`, to the search `0x3E24460` with the
+  store's place in rcx), so its first 17 bytes stay the game's. On the first bytes the hook switched off whoever checks
+  them: our own step that gives NPC piercings their metal (2026-12-23) and Mandy's ReLove, which then knew no slot of
+  a piece and left the mod's hairstyles off its Lucia (2026-12-28).
 - NPC piercing sets have templates too (2026-12-18): 25 NPC piercings draw with the palette set `D2288F45` and a
   palette name `8FF4334D`, tints `FF FF FF`, and showed nothing in the studio. The kits made from them name
   `D01C36CA...` or `2E679672...` materials (per model), either on every part slot or only on the slots of their
@@ -293,11 +330,91 @@ written as `<model base>__<hash>.strands` when a known part of that model covers
   bed's clothes, which holds the hairstyle worn when it was stored, then the look worn. A bought hairstyle drawn by an
   own kit named no item in the second one and was gone with the next save (Jason, 2026-12-26 16:04:52 and 16:17:35). So
   the bought styles count as owned there while the inventory lacks them (`bought_styles_drawn`).
+  The short hair the studio ties the hair back to is an item as well (`BF6FF707`): booked, it held the place of the
+  bought hairstyle until the studio was left. The game saves by itself about 30 s after a purchase, in the studio too,
+  and a game ended there after that had lost the hairstyle (Lucia, 2026-12-30 17:16). `own_hair_while_tied_back` names
+  the own one for that time, and any other hair a look shows is no item then (`leave_stand_in_hair_out`).
+  The save still holds the tied-back hair as the look, and at the game's start that look is booked 0.3 s before the
+  loading screen is seen (17:43:38.255): the start counts as a load as well (`g_load_dresses_until`).
+  That guards bought NPC hairstyles only. Jason lost a hairstyle of the game and his beard the same way (18:00:54). So
+  a save made in that moment names them in the mod's own data (`KeptLists::hair_tied_back`, `beard_off_with_it`), and
+  after the load they go back on as after a visit; the look booked then brings the items back.
+  A game beard of several kits came back with one of them after a load (Jason, `8C5B9DDA`, 2026-12-30): right after the
+  purchase the game copies the ped's appearance and stores it, and there `put_game_kits_into` swaps the fitted copy for
+  the game's kit `E8E55D0E`. That kit is an NPC style as well, so the insert passed for a style looked at and the worn
+  beard's kits left the look. The swap is marked as the mod's own calls now (`detour_copy_to_stored`).
   Taking a kit off a ped has the game book its look some 20 ms later. Lucia bought the NPC brows `06A6DFCF` and took them
   off 1.6 s later, 4 ms after the mod had taken the brows before them off her: the count went to 0, and 23 ms later it was
   1 again and worn (2026-12-26 18:44:44.536 to .577), as she still had them on in the look booked then. What a shop's
   remove took off is no item for a booking until it is bought again or the visit ends (`leave_removed_styles_out`).
+  So a worn kit that only has to be drawn anew is never taken off first: the game answers that booking with a look of its
+  own, which races the mod's. Taken off in the tick the look goes on it was no better: the answer came 90 to 420 ms later
+  without the pieces and the lashes of a bought make-up were gone (beside Mandy's ReLove, 2026-12-29 22:40:48, 22:51:48
+  and 23:00:31; no such answer after a dressing that took nothing off). It gets another name in the look instead
+  (`copies_name_to_draw_anew`): the game's where the ped draws the fitted copy, the copy's where it draws the game's. Only
+  a piece without a fitted copy (a grill whose parts were changed in place) still comes off (`g_renew_on_apply`).
+  The booking's last pass (`0x27C77FD`) goes through the items of make-ups, beards and hairstyles: the worn mark is set
+  while the look shows each kit of the item's list in the listed way (`{kit, way}`, 8 bytes each), else taken off. The
+  pass before it (`0x27C6B31`) marks the item of each kit in the look that is not marked yet. A look's entry points to a
+  kit object, name at `+0x50`; the store's record of the kit is as big (0x58) and has the name at `+0x00`.
+  Mandy's ReLove puts Mandy's brows and lashes in place of those of a game make-up (`17401627` and `0EE54B75` of
+  D7286217), so the look never shows it in full: the booking takes its mark, the save drops its colours and a cold start
+  its lashes. It also puts each tile's look on the lead, and its default look over a tile once fewer than 26 of its 39
+  pieces are left, hair included. The game books what the lead wears. That is that mod's to change (docs/mod-api.md), the
+  guide names it.
   `MISC::_GET_ELEMENTS_OF_OUTFIT` with a last argument of 0 does not list hair and make-up, though the outfit holds them.
+  With 1 it does.
+  A shop takes the lead's appearance from the stored outfit `3DB5F65A` and copies the ped only when that is empty (shared
+  script, `func_39B841`). A load drops NPC styles from it, so the mod stores the look anew after its dressing. Beside
+  another mod's face it did not (that face would get into the save): a clothing store left the lead bald after a load, or
+  brought back the tied-back hair the studio had stored (Mandy's ReLove, 2026-12-28 08:35 and 08:45). Then the mod puts
+  only its worn styles into the stored outfit (`styles/stored_appearance.hpp`), and the bought clothes into the stored
+  outfit of clothes: a necklace bought later brought the top worn before back (2026-12-28 18:02:29).
+  Beside Mandy's ReLove and Protagonist Swap the look a dressing asks for is not always on the ped when that booking
+  comes: they answer with a look of their own and wait for its files, while the script books 10 ms later. The top just
+  bought is booked as not worn, the one before as worn (2026-12-29 03:40:34), and the previews that follow end that mod's
+  second try. With Mandy's own look on, the looks of the shop's preview ped go on the player too and are booked: a style
+  only looked at is owned then. Both are left to those mods.
+  `STYL-W01` beside that mod says it answered a dressing before its own look was loaded; the next try 1.5 s later takes.
+  `_REMOVE_OUTFIT_COLLECTION_ITEM` always answers 1, also for a kit that is not in the look (1093 of 1093 calls,
+  2026-12-29): whether one was there has to be read from the look first (`kits_in_look`). Into its shop looks the game
+  copies what the ped wears by its own name, so beside a swap mod's face our fitted copies come in as pieces of their
+  own; `style_named_as_the_games` puts the game's kit in their place.
+  Mandy's ReLove takes an outfit as its character's only while two thirds of her pieces are in it (26 of 39), known by
+  the kits' names. Under the names of the mod's fitted copies four of them were missing, so it put her whole default
+  look over the tile (after a cold start, 2026-12-28 17:11:48). Beside another mod's face the copy of the appearance
+  names the game's kits (`name_kits_for_another_mods_face`), and so do the looks the mod copies from the ped itself: a
+  cap put on the preview in place showed the default look for a moment (2026-12-28 22:39:53, 25 of 39). These inserts
+  count as the mod's own, else the shop's look takes the first of them for the style looked at.
+  Of the lead's own clothes none is among her pieces, so their names do not matter; her toenails are (`F2399373`). Ten or
+  eleven of the 39 are her clothes, so 28 or 29 are left with the lead's on, and bought make-up, brows or nails take the
+  place of more. With 26 left one own name was one too many: a remove in the barber gave 25, her default look and then
+  that mod's "everyday clothes" went on, and the lead's trousers and jewellery were booked away (2026-12-29 07:54:48,
+  the figure's look with a piercing's relief). So nails keep the game's name when worn clothes get their other name
+  (`fit/clothes_names.hpp`), and looks copied from the shop's ped are named as the game's too. Taking worn clothes off
+  the ped instead, to have them drawn anew under the same name, loses them: that mod asks for its own look in between
+  (socks and trousers, two cold starts, 2026-12-29).
+  Three more pieces go after a remove in the barber: the game brings the lead's own brows, brow colour and lashes for it
+  (`2E50B2E8 776B20B8 5305781B`), and that mod's default look follows. That is left to it.
+  `_REMOVE_OUTFIT_KIT_FROM_PED` makes the game dress the ped anew from the kits it draws, by the fitted copies' names. A
+  style only looked at was taken off the shop's ped that way: 24 and 25 of her pieces, her default look on the figure, and the
+  player got that as the shop closed (2026-12-29 22:44:02, 2026-12-30 00:00:52). Beside another mod's face the
+  figure's own look without the style goes on instead (`kept_styles_shown_off.cpp`). The game's copy of the player for the
+  shop's figure (`_CLONE_PED_ALT_ASYNC`) has the copies' names too; that mod puts the worn look on it, so nothing is lost.
+  `_GET_ELEMENTS_OF_OUTFIT` never named nails in the logs, with hair and make-up asked for too: her toenails kept our name in every
+  look the mod copied without naming clothes anew, and a cold start with a bought game make-up (her lipstick, brows and
+  lashes out for it) had 25 (2026-12-29 16:21:49). They are named from the kits the ped draws.
+  Once the player's purchases alone leave fewer than 26, no name helps. A bought brow make-up is put on by the mod and
+  taken off again by that mod within a second: it puts its composed look on anew, with her own brows (10:05:21).
+  That mod's character brings make-up, brows and lashes of its own, some of them NPC styles the shops sell, and the
+  game books them in the lead's inventory: owned and worn is no sign of a purchase there.
+  Every game make-up brings brows and lashes, so the game takes the lead's own out for it and never puts them back by
+  itself. An NPC make-up brings none: after EA0CE93C the tile of `063E4C97` and the lead who bought it had no brows
+  (2026-12-28). `complete_own_face_in_parts` puts the own ones into the copy of the worn look before the shop makes the
+  tile's look from it, `take_out_of_stored_appearance` into the stored outfit at a purchase. Put into the finished look
+  right before it goes on they were not drawn (2026-12-29 12:26:05).
+  Mandy's ReLove leaves `5A8E7E54`, one kit of the make-up `6F7E211C`, on the player when that tile was only looked at,
+  and takes Mandy's own lipstick off beside any make-up that paints lips. That is left to it.
   Five make-ups name Lucia's face set (`2E50B2E8 776B20B8 5305781B 72C83830`) for either lead. In Jason's shop look they
   took the place of his `025F155A` and `5D08BCE5`; `keep_own_face_with_game_makeup` puts his back.
   The shops leave such an NPC style out (`game_item_of_kit`, `shop/style_copies.cpp`); all shop
@@ -311,3 +428,16 @@ written as `<model base>__<hash>.strands` when a known part of that model covers
 - Game swimsuits name `6EA295D5` there, polos `B83A569E`; most T-shirts name none. Many NPC garments lack the property:
   the swimsuit `07A0507C` and a T-shirt left each other on. `shop/garment_category.cpp` answers for them with the
   category all game garments of the kind share (`generated/garment_categories.hpp`).
+- Tops over each other (2026-12-30, read from the kit files): T-shirts are `B7174333`, long-sleeved ones often `072C7253`,
+  fitted ones `DF53B6D5`; shirts (`1B3E549C`), sweatshirts (`690FFEE0`, not over fitted ones) and hoodies (`70D4BE6A`,
+  `B70A8435`, zipped `43E94BE9`, `F9DB3235`) leave them on. Hoodies `E4928B96` go over nothing. The NPC tops have the same
+  categories, crop tops too (most `B7174333`): about 5,900 of 6,200 tops are listed in `generated/top_layers.hpp`. The
+  mod left one single top beside an NPC top until then, so a long-sleeved shirt was gone from under an NPC hoodie at the
+  next dressing.
+- The table of what comes off is in `kit_settings.zmt` (2069 categories, 40-byte entries of block type `0x108`: category,
+  count at +0x10, list at +0x18). The motocross suit is worn as a whole there: chest guard `84FA8D2E`, jersey `54FC4306`,
+  trousers `0E825D83` and boots `BC4489B3` each take off 233 categories, tops, trousers and shoes included. So the look
+  build refused the chest guard `078920DD` beside the lead's trousers (answer 0, all 28 times in one visit, no other tile),
+  the store put no look on, and the mod's dressing in place took all other clothes off: Jason stood there naked
+  (2026-12-27, 1.3.5-dev.4364). NPC garments with such a category go by the one in their kit's record (armour
+  `F8BB65BE`: takes off armour and coats only).

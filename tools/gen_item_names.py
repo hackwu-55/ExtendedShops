@@ -14,6 +14,9 @@ from its kind. Who wears it comes from the NPC models that hold the kit (tools/i
 the style's theme (generated/style_themes.hpp). Items that end up with the same name are numbered in the order of
 their kits ("Tourist T-Shirt 3"), so a name stays the same as long as the tables do.
 
+The table keeps the two parts of a name, the wearer and the item, not the finished text: each part is one text for the
+translators (docs/translating.md). Run tools/update_languages.py afterwards.
+
 Inputs (besides the repository's own tables):
   npc_garments_all.tsv   the offline garment table (kit, model name, garment type, rig, holders), the one
                          tools/gen_npc_garments.py reads
@@ -258,6 +261,11 @@ def joined(*words):
     return " ".join(w for w in words if w)
 
 
+def name_of(wearer, item):
+    """A name in its two parts, the wearer "" when nobody is known."""
+    return wearer or "", item
+
+
 def style_name(kit, group, page, types, rules, models, holders, themes, families):
     hair_families, facial_families, shop_colour = families
     wearer, plain = model_words(models.get(kit), types, rules)
@@ -265,17 +273,17 @@ def style_name(kit, group, page, types, rules, models, holders, themes, families
     # Colours: the name of the game colour it matches, else its family; the kind only when that says nothing.
     if group == "Hair" and page == 1:
         if shop_colour.get(kit):
-            return joined(origin, shop_colour[kit])
-        return joined(origin, HAIR_FAMILIES.get(hair_families.get(kit, 7), ""), "Hair Color")
+            return name_of(origin, shop_colour[kit])
+        return name_of(origin, joined(HAIR_FAMILIES.get(hair_families.get(kit, 7), ""), "Hair Color"))
     if group == "FacialHair" and page in (4, 6):
         family, colour = facial_families.get(kit, (8, ""))
         if colour:
-            return joined(origin, colour)
-        return joined(origin, FACIAL_FAMILIES.get(family, ""), kind_word(group, page))
+            return name_of(origin, colour)
+        return name_of(origin, joined(FACIAL_FAMILIES.get(family, ""), kind_word(group, page)))
     if plain:
         # A model of its own says what it is; who wears it only for story pieces and pieces sold to many kinds.
-        return joined(wearer, plain)
-    return joined(origin, kind_word(group, page))
+        return name_of(wearer, plain)
+    return name_of(origin, kind_word(group, page))
 
 
 def garment_name(row, types, rules):
@@ -287,20 +295,29 @@ def garment_name(row, types, rules):
     origin = wearer or origin_of_holders(row["holder_names"].split(","), rules)
     if origin and plain.startswith(origin + " "):  # "Biker Boots" of a biker, not "Biker Biker Boots"
         origin = None
-    return joined(origin, plain)
+    return name_of(origin, plain)
 
 
 def number_names(units):
-    """units: (sort key, name) -> name with a number where the name is not unique."""
+    """units: sort key -> (wearer, item); gives each its number where the whole name is not unique, else 0."""
     by_name = defaultdict(list)
     for key, name in units.items():
-        by_name[name].append(key)
+        by_name[joined(*name)].append(key)
     out = {}
-    for name, keys in by_name.items():
+    for keys in by_name.values():
         keys.sort()
         for i, key in enumerate(keys):
-            out[key] = (name, i + 1 if len(keys) > 1 else 0)
+            out[key] = (*units[key], i + 1 if len(keys) > 1 else 0)
     return out
+
+
+def text_table(name, part, texts):
+    """A table of texts to translate; the comment tells the translators which part of a name each one is."""
+    lines = ["inline constexpr const char* %s[%d] = {" % (name, len(texts))]
+    for text in texts:
+        quoted = '"%s"' % text.replace("\\", "\\\\").replace('"', '\\"')
+        lines.append("    /* item name: %s */ tr_later(%s)," % (part, quoted) if text else "    " + quoted + ",")
+    return lines + ["};", ""]
 
 
 def main():
@@ -327,7 +344,7 @@ def main():
     units = {}
     for unit, kit in first_kit.items():
         wearer, plain = model_words(models.get(kit), types, rules)
-        units[kit] = joined(wearer, plain or "Hairstyle")
+        units[kit] = name_of(wearer, plain or "Hairstyle")
     style_names = {kit: style_name(kit, g, p, types, rules, models, holders, themes, families)
                    for kit, (g, p) in styles.items() if kit not in unit_of}
     rows = {int(r["kit"], 16): r for r in read_tsv(garments_tsv)}
@@ -342,15 +359,19 @@ def main():
     names.update({kit: numbered[kit] for kit in garment_names})
     both = len([k for k in garment_keys if k in style_names])
 
-    bases = sorted({b for b, _ in names.values()})
-    base_id = {b: i for i, b in enumerate(bases)}
-    if len(bases) > 0xFFFF or max(n for _, n in names.values()) > 0xFFFF:
+    wearers = [""] + sorted({w for w, _, _ in names.values() if w})
+    items = sorted({i for _, i, _ in names.values()})
+    wearer_id = {w: i for i, w in enumerate(wearers)}
+    item_id = {t: i for i, t in enumerate(items)}
+    if max(len(wearers), len(items), max(n for _, _, n in names.values())) > 0xFFFF:
         sys.exit("too many names for 16-bit fields")
     lines = [
         "// GENERATED by tools/gen_item_names.py - do not edit (change tools/item_names/*.tsv or the script).",
-        "// The names of the NPC styles and NPC garments: a base (what it is, who wears it) and a number when other",
-        "// items have the same base. The hairstyles of one 3D model share theirs.",
+        "// The names of the NPC styles and NPC garments: who wears it, what it is, and a number when other items have",
+        "// the same name. The hairstyles of one 3D model share theirs. shop/item_names.cpp puts them together.",
         "#pragma once",
+        "",
+        '#include "game/language.hpp"',
         "",
         "#include <cstdint>",
         "",
@@ -358,20 +379,23 @@ def main():
         "",
         "struct ItemName {",
         "    uint32_t kit;",
-        "    uint16_t base;   // kItemNameBases",
-        "    uint16_t number; // 0 = the only one of its base",
+        "    uint16_t wearer; // kItemNameWearers, 0 = nobody known",
+        "    uint16_t item;   // kItemNameItems",
+        "    uint16_t number; // 0 = the only one of its name",
         "};",
         "",
-        "inline constexpr const char* kItemNameBases[%d] = {" % len(bases),
     ]
-    lines += ['    "%s",' % b.replace("\\", "\\\\").replace('"', '\\"') for b in bases]
-    lines += ["};", "", "// Sorted by kit.", "inline constexpr ItemName kItemNames[%d] = {" % len(names)]
-    lines += ["    {0x%08Xu, %d, %d}," % (kit, base_id[b], n) for kit, (b, n) in sorted(names.items())]
+    lines += text_table("kItemNameWearers", "wearer", wearers)
+    lines += text_table("kItemNameItems", "item", items)
+    lines += ["// Sorted by kit.", "inline constexpr ItemName kItemNames[%d] = {" % len(names)]
+    lines += ["    {0x%08Xu, %d, %d, %d}," % (kit, wearer_id[w], item_id[i], n)
+              for kit, (w, i, n) in sorted(names.items())]
     lines += ["};", "", "} // namespace extshops", ""]
     with open(out, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(lines))
-    print("%d names (%d hairstyles, %d styles, %d garments, %d garments that are styles too), %d bases" %
-          (len(names), len(hair), len(style_names), len(garment_names), both, len(bases)))
+    print("%d names (%d hairstyles, %d styles, %d garments, %d garments that are styles too), %d wearers, "
+          "%d items" %
+          (len(names), len(hair), len(style_names), len(garment_names), both, len(wearers) - 1, len(items)))
 
 
 if __name__ == "__main__":

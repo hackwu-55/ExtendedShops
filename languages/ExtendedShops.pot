@@ -257,7 +257,9 @@ msgstr ""
 msgid "{name}'s face"
 msgstr ""
 
+#. item name: wearer
 #: src/game/play_stats.cpp src/plugin/plugin_shops_page.cpp
+#: src/generated/item_names.hpp
 msgid "Barber"
 msgstr ""
 
@@ -406,10 +408,6 @@ msgstr ""
 
 #: src/plugin/plugin_controls_page.cpp src/ui/mod_gui_draw.cpp
 msgid "Shift"
-msgstr ""
-
-#: src/plugin/plugin_controls_page.cpp
-msgid "Alt"
 msgstr ""
 
 #: src/plugin/plugin_controls_page.cpp
@@ -602,6 +600,10 @@ msgid "{count} of {all} keys on"
 msgstr ""
 
 #: src/plugin/plugin_controls_page.cpp
+msgid "a key of the shop menu"
+msgstr ""
+
+#: src/plugin/plugin_controls_page.cpp
 msgid "Hold Ctrl, Alt or Shift + Ctrl / Alt and press a letter or F1 to F12"
 msgstr ""
 
@@ -611,6 +613,54 @@ msgstr ""
 
 #: src/plugin/plugin_controls_page.cpp
 msgid "{what} takes one of these: {names}"
+msgstr ""
+
+#: src/plugin/plugin_controls_page.cpp
+msgid "Next color or variant"
+msgstr ""
+
+#: src/plugin/plugin_controls_page.cpp
+msgid "Previous color or variant"
+msgstr ""
+
+#: src/plugin/plugin_controls_page.cpp
+msgid "Press one letter or F1 to F12 alone, without Ctrl, Alt or Shift"
+msgstr ""
+
+#: src/plugin/plugin_controls_page.cpp
+msgid "Color key"
+msgstr ""
+
+#: src/plugin/plugin_controls_page.cpp
+msgid "The game's key"
+msgstr ""
+
+#: src/plugin/plugin_controls_page.cpp
+msgid "Shows the next color of NPC clothing or the next variant of a hairstyle. The key the game shows under the name always works; here you can add one of your own."
+msgstr ""
+
+#: src/plugin/plugin_controls_page.cpp
+msgid "Hold the key to run through them."
+msgstr ""
+
+#: src/plugin/plugin_controls_page.cpp
+msgid "Select, then press a letter or F1 to F12 alone. Delete: only the game's key."
+msgstr ""
+
+#: src/plugin/plugin_controls_page.cpp
+msgid "Goes back to the color or variant before. Shift with the color key always works; here you can add a key of your own."
+msgstr ""
+
+#: src/plugin/plugin_controls_page.cpp
+msgid "Select, then press a letter or F1 to F12 alone. Delete: only Shift with the color key."
+msgstr ""
+
+#: src/plugin/plugin_controls_page.cpp
+msgid "Previous on the controller"
+msgstr ""
+
+#: src/plugin/plugin_controls_page.cpp
+msgid "Hold this button and press the color key to go back to the color or variant before. Select, then press R3 or L3."
 msgstr ""
 
 #: src/plugin/plugin_controls_page.cpp
@@ -753,7 +803,7 @@ msgid "Language"
 msgstr ""
 
 #: src/plugin/plugin_language.cpp
-msgid "The language of the mod's menu, messages and panels. Automatic: the one the game is set to. The names in the shops change at the next game start. NPC styles keep their English names."
+msgid "The language of the mod's menu, messages and panels. Automatic: the one the game is set to. The names in the shops change at the next game start."
 msgstr ""
 
 #: src/plugin/plugin_language.cpp
@@ -801,7 +851,7 @@ msgid "Debug logs"
 msgstr ""
 
 #: src/plugin/plugin_log_pages.cpp
-msgid "On: every part of the mod writes its own log. Turn it on before you reproduce a problem for a bug report. Off: only the start, warnings and errors are written, so the logs stay small."
+msgid "On: every part of the mod writes its own log. Turn it on before you reproduce a problem for a bug report. Off: only the start, warnings and errors are written, so the logs stay small. The first game start with a new version always writes them, in the folder logs\\first_start."
 msgstr ""
 
 #: src/plugin/plugin_log_pages.cpp
@@ -833,7 +883,7 @@ msgid "Clear all logs"
 msgstr ""
 
 #: src/plugin/plugin_log_pages.cpp
-msgid "Clears this session's logs and deletes all older ones. Use it before you reproduce a problem for a bug report, so that the logs only contain this problem."
+msgid "Clears this session's logs and deletes all older ones. Use it before you reproduce a problem for a bug report, so that the logs only contain this problem. The logs of the first start with this version are kept."
 msgstr ""
 
 #: src/plugin/plugin_log_pages.cpp
@@ -1042,8 +1092,10 @@ msgstr ""
 msgid "On"
 msgstr ""
 
+#. item name: item
 #: src/plugin/plugin_menu.cpp src/shop/shop_ranges.cpp
 #: src/styles/kept_styles_copy_check.cpp src/styles/kept_styles_internal.hpp
+#: src/generated/item_names.hpp
 msgid "Hairstyle"
 msgstr ""
 
@@ -1068,9 +1120,10 @@ msgstr ""
 msgid "The NPC hair color comes off."
 msgstr ""
 
+#. item name: item
 #: src/plugin/plugin_menu.cpp src/shop/category_fixes.cpp
 #: src/styles/kept_styles_copy_check.cpp src/styles/kept_styles_internal.hpp
-#: src/styles/kept_styles_random_panel.cpp
+#: src/styles/kept_styles_random_panel.cpp src/generated/item_names.hpp
 msgid "Beard"
 msgstr ""
 
@@ -1094,8 +1147,10 @@ msgstr ""
 msgid "NPC eyebrows come off."
 msgstr ""
 
+#. item name: item
 #: src/plugin/plugin_menu.cpp src/shop/shop_ranges.cpp
 #: src/styles/kept_styles_internal.hpp src/styles/kept_styles_random_panel.cpp
+#: src/generated/item_names.hpp
 msgid "Makeup"
 msgstr ""
 
@@ -1134,9 +1189,10 @@ msgstr ""
 msgid "NPC piercings and the other character's piercings come off."
 msgstr ""
 
+#. item name: item
 #: src/plugin/plugin_menu.cpp src/shop/shop_ranges.cpp
 #: src/styles/kept_styles_copy_check.cpp src/styles/kept_styles_internal.hpp
-#: src/styles/kept_styles_random_panel.cpp
+#: src/styles/kept_styles_random_panel.cpp src/generated/item_names.hpp
 msgid "Grillz"
 msgstr ""
 
@@ -1148,7 +1204,9 @@ msgstr ""
 msgid "NPC grillz and the other character's grillz come off."
 msgstr ""
 
+#. item name: item
 #: src/plugin/plugin_menu.cpp src/styles/kept_styles_copy_check.cpp
+#: src/generated/item_names.hpp
 msgid "Nails"
 msgstr ""
 
@@ -1158,6 +1216,139 @@ msgstr ""
 
 #: src/plugin/plugin_menu.cpp
 msgid "NPC nails come off."
+msgstr ""
+
+#: src/plugin/plugin_menu.cpp src/shop/shop_ranges.cpp
+msgid "Tops"
+msgstr ""
+
+#: src/plugin/plugin_menu.cpp
+msgid "Take off NPC tops"
+msgstr ""
+
+#: src/plugin/plugin_menu.cpp
+msgid "NPC shirts, T-shirts, sweatshirts, hoodies and tank tops come off."
+msgstr ""
+
+#: src/plugin/plugin_menu.cpp src/shop/shop_ranges.cpp
+msgid "Jackets"
+msgstr ""
+
+#: src/plugin/plugin_menu.cpp
+msgid "Take off NPC jackets"
+msgstr ""
+
+#: src/plugin/plugin_menu.cpp
+msgid "NPC jackets and vests come off."
+msgstr ""
+
+#: src/plugin/plugin_menu.cpp
+msgid "Trousers and skirts"
+msgstr ""
+
+#: src/plugin/plugin_menu.cpp
+msgid "Take off NPC trousers and skirts"
+msgstr ""
+
+#: src/plugin/plugin_menu.cpp
+msgid "NPC trousers, shorts and skirts come off."
+msgstr ""
+
+#: src/plugin/plugin_menu.cpp src/shop/shop_ranges.cpp
+msgid "Dresses"
+msgstr ""
+
+#: src/plugin/plugin_menu.cpp
+msgid "Take off NPC dresses"
+msgstr ""
+
+#: src/plugin/plugin_menu.cpp
+msgid "NPC dresses, jumpsuits and rompers come off."
+msgstr ""
+
+#: src/plugin/plugin_menu.cpp src/shop/shop_ranges.cpp
+msgid "Shoes"
+msgstr ""
+
+#: src/plugin/plugin_menu.cpp
+msgid "Take off NPC shoes"
+msgstr ""
+
+#: src/plugin/plugin_menu.cpp
+msgid "NPC shoes and boots come off."
+msgstr ""
+
+#: src/plugin/plugin_menu.cpp src/shop/shop_ranges.cpp
+#: src/styles/kept_styles_random_panel.cpp
+msgid "Underwear"
+msgstr ""
+
+#: src/plugin/plugin_menu.cpp
+msgid "Take off NPC underwear"
+msgstr ""
+
+#: src/plugin/plugin_menu.cpp
+msgid "NPC underwear, swimwear, sports tops, tights and socks come off."
+msgstr ""
+
+#: src/plugin/plugin_menu.cpp
+msgid "Headwear"
+msgstr ""
+
+#: src/plugin/plugin_menu.cpp
+msgid "Take off NPC headwear"
+msgstr ""
+
+#: src/plugin/plugin_menu.cpp
+msgid "NPC hats, helmets, headphones and headbands come off."
+msgstr ""
+
+#: src/plugin/plugin_menu.cpp src/shop/shop_ranges.cpp
+msgid "Masks"
+msgstr ""
+
+#: src/plugin/plugin_menu.cpp
+msgid "Take off NPC masks"
+msgstr ""
+
+#: src/plugin/plugin_menu.cpp
+msgid "NPC masks, balaclavas and bandanas for the face come off."
+msgstr ""
+
+#: src/plugin/plugin_menu.cpp src/shop/shop_ranges.cpp
+msgid "Glasses"
+msgstr ""
+
+#: src/plugin/plugin_menu.cpp
+msgid "Take off NPC glasses"
+msgstr ""
+
+#: src/plugin/plugin_menu.cpp
+msgid "NPC glasses, sunglasses and goggles come off."
+msgstr ""
+
+#: src/plugin/plugin_menu.cpp
+msgid "Jewelry"
+msgstr ""
+
+#: src/plugin/plugin_menu.cpp
+msgid "Take off NPC jewelry"
+msgstr ""
+
+#: src/plugin/plugin_menu.cpp
+msgid "NPC necklaces, bracelets, rings, watches and gloves come off."
+msgstr ""
+
+#: src/plugin/plugin_menu.cpp
+msgid "Bags and gear"
+msgstr ""
+
+#: src/plugin/plugin_menu.cpp
+msgid "Take off NPC bags and gear"
+msgstr ""
+
+#: src/plugin/plugin_menu.cpp
+msgid "NPC bags, straps, holsters, body armor and badges come off."
 msgstr ""
 
 #: src/plugin/plugin_menu.cpp
@@ -1257,6 +1448,10 @@ msgid "The update is installed when you close the game. The Setup waits in the b
 msgstr ""
 
 #: src/plugin/plugin_menu.cpp
+msgid "To turn this window off: Settings > Updates > New versions."
+msgstr ""
+
+#: src/plugin/plugin_menu.cpp
 msgid "Downloading"
 msgstr ""
 
@@ -1329,6 +1524,14 @@ msgid "Closes this window. If you do not start the update, the window appears ag
 msgstr ""
 
 #: src/plugin/plugin_menu.cpp
+msgid "Skip this version"
+msgstr ""
+
+#: src/plugin/plugin_menu.cpp
+msgid "Closes this window. It appears again when a newer version than this one is available. Until then, the page Settings still offers this version."
+msgstr ""
+
+#: src/plugin/plugin_menu.cpp
 msgid "Tell me"
 msgstr ""
 
@@ -1345,7 +1548,7 @@ msgid "New versions"
 msgstr ""
 
 #: src/plugin/plugin_menu.cpp
-msgid "Tell me: checks GitHub at game start and shows a message if a newer version is available. Download: also downloads and checks its Setup. Updates are only installed after you confirm. Off: does not check."
+msgid "Tell me: checks GitHub at game start and opens a window if a newer version is available. Download: also downloads and checks its Setup. Updates are only installed after you confirm. Off: does not check and opens no window."
 msgstr ""
 
 #: src/plugin/plugin_menu.cpp
@@ -1640,6 +1843,18 @@ msgstr ""
 msgid "Or only one kind"
 msgstr ""
 
+#: src/plugin/plugin_menu.cpp src/plugin/plugin_shops_page.cpp
+msgid "NPC clothing"
+msgstr ""
+
+#: src/plugin/plugin_menu.cpp
+msgid "Take off all NPC clothing"
+msgstr ""
+
+#: src/plugin/plugin_menu.cpp
+msgid "Takes all NPC clothing off the current character. Hair, tattoos and other styles stay on. Tops, trousers and shoes are replaced with clothes of the game that you own. You keep the NPC clothing you bought."
+msgstr ""
+
 #: src/plugin/plugin_menu.cpp
 msgid "Start Random look"
 msgstr ""
@@ -1776,6 +1991,10 @@ msgstr ""
 msgid "Taking all styles of the mod off ..."
 msgstr ""
 
+#: src/plugin/plugin_menu.cpp
+msgid "Taking all NPC clothing off ..."
+msgstr ""
+
 #: src/plugin/plugin_menu.cpp src/ui/mod_gui_draw.cpp
 msgid "Mod menu"
 msgstr ""
@@ -1805,7 +2024,79 @@ msgid "Favourite shop"
 msgstr ""
 
 #: src/plugin/plugin_play_as_page.cpp
+msgid "People in the street"
+msgstr ""
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "Staff and police"
+msgstr ""
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "Gangs"
+msgstr ""
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "People from missions"
+msgstr ""
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "Minor story characters"
+msgstr ""
+
+#: src/plugin/plugin_play_as_page.cpp
 msgid "Play as"
+msgstr ""
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "You play as this person now. Select again to become someone else of this kind. ({model})"
+msgstr ""
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "Changes face and skin, and the body and height if Body shape is on. Everyone of this kind has another face, you become one of them. Clothes, hair, bought styles, weapons, money and save of {lead} do not change. ({model})"
+msgstr ""
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "getting ready ..."
+msgstr ""
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "More people"
+msgstr ""
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "{group} · {count}"
+msgstr ""
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "{count} more"
+msgstr ""
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "Search for more letters to see them."
+msgstr ""
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "Only {lead} can play as \"{name}\""
+msgstr ""
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "Jason can play as men, Lucia as women. Switch to {lead} to play as this person."
+msgstr ""
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "No one you met is called \"{name}\""
+msgstr ""
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "\"Only characters you have met\" is on. Switch it off to find everyone else."
+msgstr ""
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "No one is called \"{name}\""
+msgstr ""
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "Change the search, or clear it with Backspace or left / right."
 msgstr ""
 
 #: src/plugin/plugin_play_as_page.cpp
@@ -1829,6 +2120,18 @@ msgid "Characters · {count} of {all} met"
 msgstr ""
 
 #: src/plugin/plugin_play_as_page.cpp
+msgid "Show"
+msgstr ""
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "Story characters"
+msgstr ""
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "Who the list shows. With the story characters, the search also finds everyone else in the game from two letters on, by name or by model name."
+msgstr ""
+
+#: src/plugin/plugin_play_as_page.cpp
 msgid "Search"
 msgstr ""
 
@@ -1837,7 +2140,7 @@ msgid "Everyone"
 msgstr ""
 
 #: src/plugin/plugin_play_as_page.cpp
-msgid "Select it, then type a name on the keyboard (Backspace erases) or pick a first letter with left / right on the controller. Select or Back again ends the search."
+msgid "Select it, then type a name, a model name or a model hash (0x...) on the keyboard. Backspace erases. On the controller, pick a first letter with left / right. Select or Back again ends the search."
 msgstr ""
 
 #: src/plugin/plugin_play_as_page.cpp
@@ -1850,18 +2153,6 @@ msgstr ""
 
 #: src/plugin/plugin_play_as_page.cpp
 msgid "Changes face, skin, brows and lashes to {name}'s, and the body and height if Body shape is on. Clothes, hair, bought styles, weapons, money and save of {lead} do not change."
-msgstr ""
-
-#: src/plugin/plugin_play_as_page.cpp
-msgid "getting ready ..."
-msgstr ""
-
-#: src/plugin/plugin_play_as_page.cpp
-msgid "No one you met is called \"{name}\""
-msgstr ""
-
-#: src/plugin/plugin_play_as_page.cpp
-msgid "Change the search, or clear it with Backspace or left / right."
 msgstr ""
 
 #: src/plugin/plugin_play_as_page.cpp
@@ -1897,6 +2188,14 @@ msgid "On: body shape and height also change, and your clothes are fitted to the
 msgstr ""
 
 #: src/plugin/plugin_play_as_page.cpp
+msgid "Usual height in scenes"
+msgstr ""
+
+#: src/plugin/plugin_play_as_page.cpp
+msgid "On: while you hug someone, lie in a bed or stand at a mirror, you have {name}'s usual height, so hands and faces meet. Afterwards the height changes back while you walk. Off: you always keep the height of the character. Only matters while Body shape and height is on."
+msgstr ""
+
+#: src/plugin/plugin_play_as_page.cpp
 msgid "Only characters you have met"
 msgstr ""
 
@@ -1929,7 +2228,7 @@ msgid "The voice does not change."
 msgstr ""
 
 #: src/plugin/plugin_play_as_page.cpp
-msgid "Play as another story character. Your clothes, hair, styles, weapons, money and save do not change."
+msgid "Play as another person of the game. Your clothes, hair, styles, weapons, money and save do not change."
 msgstr ""
 
 #: src/plugin/plugin_play_as_page.cpp
@@ -2040,10 +2339,6 @@ msgid "Clothing stores"
 msgstr ""
 
 #: src/plugin/plugin_shops_page.cpp
-msgid "NPC clothing"
-msgstr ""
-
-#: src/plugin/plugin_shops_page.cpp
 msgid "Everything in every store"
 msgstr ""
 
@@ -2084,6 +2379,14 @@ msgid "On: the barber only lists NPC hairstyles made for the body you play: men'
 msgstr ""
 
 #: src/plugin/plugin_shops_page.cpp
+msgid "Barbers sell matching hair"
+msgstr ""
+
+#: src/plugin/plugin_shops_page.cpp
+msgid "On: each barber sells the NPC hairstyles and beards that go with its own cuts, such as braids at a braiding salon. Off: each barber sells a fixed random part. Needs \"Everything in every shop\" off. On in the preset Immersive."
+msgstr ""
+
+#: src/plugin/plugin_shops_page.cpp
 msgid "NPC styles have prices"
 msgstr ""
 
@@ -2101,6 +2404,14 @@ msgstr ""
 
 #: src/plugin/plugin_shops_page.cpp
 msgid "Clothing stores also sell clothing that only NPCs wear, on the racks of the same kind. Disabled while Wardrobe Studio is loaded."
+msgstr ""
+
+#: src/plugin/plugin_shops_page.cpp
+msgid "Shoes and jerseys of the other lead"
+msgstr ""
+
+#: src/plugin/plugin_shops_page.cpp
+msgid "Clothing stores also sell Lucia's flat shoes and baseball jerseys to Jason and Jason's to Lucia, fitted to the body. Bought ones stay when this is off. Disabled while Wardrobe Studio is loaded."
 msgstr ""
 
 #: src/plugin/plugin_shops_page.cpp
@@ -2432,7 +2743,9 @@ msgstr ""
 msgid "Afro"
 msgstr ""
 
+#. item name: item
 #: src/shop/category_fixes.cpp src/shop/item_texts.cpp src/shop/shop_ranges.cpp
+#: src/generated/item_names.hpp
 msgid "Mohawk"
 msgstr ""
 
@@ -2456,7 +2769,9 @@ msgstr ""
 msgid "Platinum"
 msgstr ""
 
+#. item name: item
 #: src/shop/category_fixes.cpp src/shop/item_texts.cpp src/shop/shop_ranges.cpp
+#: src/generated/item_names.hpp
 msgid "Bleach Blonde"
 msgstr ""
 
@@ -2469,7 +2784,8 @@ msgstr ""
 msgid "Other"
 msgstr ""
 
-#: src/shop/category_fixes.cpp
+#. item name: item
+#: src/shop/category_fixes.cpp src/generated/item_names.hpp
 msgid "Moustache"
 msgstr ""
 
@@ -2489,9 +2805,14 @@ msgstr ""
 msgid "Lips"
 msgstr ""
 
+#. item name: item
 #: src/shop/category_fixes.cpp src/shop/item_texts.cpp src/shop/shop_ranges.cpp
-#: src/styles/kept_styles_random_panel.cpp
+#: src/styles/kept_styles_random_panel.cpp src/generated/item_names.hpp
 msgid "Brows"
+msgstr ""
+
+#: src/shop/category_fixes.cpp src/shop/shop_ranges.cpp
+msgid "Body"
 msgstr ""
 
 #: src/shop/category_fixes.cpp
@@ -2518,7 +2839,8 @@ msgstr ""
 msgid "Tied back into one tail"
 msgstr ""
 
-#: src/shop/category_fixes.cpp
+#. item name: item
+#: src/shop/category_fixes.cpp src/generated/item_names.hpp
 msgid "Dreadlocks"
 msgstr ""
 
@@ -2587,6 +2909,10 @@ msgid "In the eyebrow"
 msgstr ""
 
 #: src/shop/category_fixes.cpp
+msgid "On the belly or the chest"
+msgstr ""
+
+#: src/shop/category_fixes.cpp
 msgid "Red"
 msgstr ""
 
@@ -2594,7 +2920,8 @@ msgstr ""
 msgid "Grey & White"
 msgstr ""
 
-#: src/shop/category_fixes.cpp
+#. item name: item
+#: src/shop/category_fixes.cpp src/generated/item_names.hpp
 msgid "Green"
 msgstr ""
 
@@ -2638,28 +2965,45 @@ msgstr ""
 msgid "Beard colours"
 msgstr ""
 
+#: src/shop/item_names.cpp
+msgid "{wearer} {item}"
+msgstr ""
+
+#: src/shop/item_texts.cpp
+msgid "Belly Button Piercing"
+msgstr ""
+
+#: src/shop/item_texts.cpp
+msgid "Nipple Piercings"
+msgstr ""
+
+#. item name: item
 #: src/shop/item_texts.cpp src/shop/shop_ranges.cpp
-#: src/styles/kept_styles_internal.hpp
+#: src/styles/kept_styles_internal.hpp src/generated/item_names.hpp
 msgid "Lipstick"
 msgstr ""
 
+#. item name: item
 #: src/shop/item_texts.cpp src/shop/shop_ranges.cpp
-#: src/styles/kept_styles_internal.hpp
+#: src/styles/kept_styles_internal.hpp src/generated/item_names.hpp
 msgid "Eyeshadow"
 msgstr ""
 
+#. item name: item
 #: src/shop/item_texts.cpp src/shop/shop_ranges.cpp
-#: src/styles/kept_styles_internal.hpp
+#: src/styles/kept_styles_internal.hpp src/generated/item_names.hpp
 msgid "Eyeliner"
 msgstr ""
 
+#. item name: item
 #: src/shop/item_texts.cpp src/shop/shop_ranges.cpp
-#: src/styles/kept_styles_internal.hpp
+#: src/styles/kept_styles_internal.hpp src/generated/item_names.hpp
 msgid "Blush"
 msgstr ""
 
+#. item name: item
 #: src/shop/item_texts.cpp src/shop/shop_ranges.cpp
-#: src/styles/kept_styles_internal.hpp
+#: src/styles/kept_styles_internal.hpp src/generated/item_names.hpp
 msgid "Lashes"
 msgstr ""
 
@@ -2671,7 +3015,9 @@ msgstr ""
 msgid "Fingernails"
 msgstr ""
 
+#. item name: item
 #: src/shop/item_texts.cpp src/shop/shop_ranges.cpp
+#: src/generated/item_names.hpp
 msgid "Toenails"
 msgstr ""
 
@@ -2683,11 +3029,13 @@ msgstr ""
 msgid "Earrings"
 msgstr ""
 
-#: src/shop/item_texts.cpp
+#. item name: item
+#: src/shop/item_texts.cpp src/generated/item_names.hpp
 msgid "Nose Piercings"
 msgstr ""
 
-#: src/shop/item_texts.cpp
+#. item name: item
+#: src/shop/item_texts.cpp src/generated/item_names.hpp
 msgid "Lip Piercings"
 msgstr ""
 
@@ -2697,6 +3045,10 @@ msgstr ""
 
 #: src/shop/item_texts.cpp
 msgid "Other Piercings"
+msgstr ""
+
+#: src/shop/item_texts.cpp
+msgid "Body Piercings"
 msgstr ""
 
 #: src/shop/item_texts.cpp
@@ -2803,15 +3155,19 @@ msgstr ""
 msgid "Loading this color..."
 msgstr ""
 
-#: src/shop/rack_overview.cpp
+#. item name: wearer
+#: src/shop/rack_overview.cpp src/generated/item_names.hpp
 msgid "Casual"
 msgstr ""
 
+#. item name: wearer
 #: src/shop/rack_overview.cpp src/shop/shop_ranges.cpp
+#: src/generated/item_names.hpp
 msgid "Sport"
 msgstr ""
 
-#: src/shop/rack_overview.cpp
+#. item name: wearer
+#: src/shop/rack_overview.cpp src/generated/item_names.hpp
 msgid "Swim"
 msgstr ""
 
@@ -2823,7 +3179,8 @@ msgstr ""
 msgid "Work"
 msgstr ""
 
-#: src/shop/rack_overview.cpp
+#. item name: wearer
+#: src/shop/rack_overview.cpp src/generated/item_names.hpp
 msgid "Street"
 msgstr ""
 
@@ -2839,7 +3196,8 @@ msgstr ""
 msgid "All {all} tabs"
 msgstr ""
 
-#: src/shop/shop_ranges.cpp
+#. item name: item
+#: src/shop/shop_ranges.cpp src/generated/item_names.hpp
 msgid "Hair Color"
 msgstr ""
 
@@ -2860,15 +3218,7 @@ msgid "All {all} zones"
 msgstr ""
 
 #: src/shop/shop_ranges.cpp
-msgid "Tops"
-msgstr ""
-
-#: src/shop/shop_ranges.cpp
 msgid "All {all} racks"
-msgstr ""
-
-#: src/shop/shop_ranges.cpp
-msgid "Jackets"
 msgstr ""
 
 #: src/shop/shop_ranges.cpp
@@ -2881,10 +3231,6 @@ msgstr ""
 
 #: src/shop/shop_ranges.cpp
 msgid "Underwear & Swimwear"
-msgstr ""
-
-#: src/shop/shop_ranges.cpp
-msgid "Shoes"
 msgstr ""
 
 #: src/shop/shop_ranges.cpp
@@ -2979,7 +3325,8 @@ msgstr ""
 msgid "Cardigans & Vests"
 msgstr ""
 
-#: src/shop/shop_ranges.cpp
+#. item name: item
+#: src/shop/shop_ranges.cpp src/generated/item_names.hpp
 msgid "Jeans"
 msgstr ""
 
@@ -2991,16 +3338,13 @@ msgstr ""
 msgid "Leggings & Track"
 msgstr ""
 
-#: src/shop/shop_ranges.cpp
+#. item name: item
+#: src/shop/shop_ranges.cpp src/generated/item_names.hpp
 msgid "Shorts"
 msgstr ""
 
 #: src/shop/shop_ranges.cpp
 msgid "Sport Shorts"
-msgstr ""
-
-#: src/shop/shop_ranges.cpp
-msgid "Dresses"
 msgstr ""
 
 #: src/shop/shop_ranges.cpp
@@ -3015,10 +3359,6 @@ msgstr ""
 msgid "Bras"
 msgstr ""
 
-#: src/shop/shop_ranges.cpp src/styles/kept_styles_random_panel.cpp
-msgid "Underwear"
-msgstr ""
-
 #: src/shop/shop_ranges.cpp
 msgid "Corsets"
 msgstr ""
@@ -3027,11 +3367,13 @@ msgstr ""
 msgid "Swimwear"
 msgstr ""
 
-#: src/shop/shop_ranges.cpp
+#. item name: item
+#: src/shop/shop_ranges.cpp src/generated/item_names.hpp
 msgid "Boots"
 msgstr ""
 
-#: src/shop/shop_ranges.cpp
+#. item name: item
+#: src/shop/shop_ranges.cpp src/generated/item_names.hpp
 msgid "Sneakers"
 msgstr ""
 
@@ -3056,10 +3398,6 @@ msgid "Bandanas"
 msgstr ""
 
 #: src/shop/shop_ranges.cpp
-msgid "Masks"
-msgstr ""
-
-#: src/shop/shop_ranges.cpp
 msgid "Necklaces"
 msgstr ""
 
@@ -3067,16 +3405,13 @@ msgstr ""
 msgid "Bracelets"
 msgstr ""
 
-#: src/shop/shop_ranges.cpp
+#. item name: item
+#: src/shop/shop_ranges.cpp src/generated/item_names.hpp
 msgid "Rings"
 msgstr ""
 
 #: src/shop/shop_ranges.cpp
 msgid "Watches"
-msgstr ""
-
-#: src/shop/shop_ranges.cpp
-msgid "Glasses"
 msgstr ""
 
 #: src/styles/kept_styles_copy_check.cpp
@@ -3116,11 +3451,13 @@ msgstr ""
 msgid "Make-up"
 msgstr ""
 
-#: src/styles/kept_styles_copy_check.cpp
+#. item name: item
+#: src/styles/kept_styles_copy_check.cpp src/generated/item_names.hpp
 msgid "Tattoo"
 msgstr ""
 
-#: src/styles/kept_styles_copy_check.cpp
+#. item name: item
+#: src/styles/kept_styles_copy_check.cpp src/generated/item_names.hpp
 msgid "Piercing"
 msgstr ""
 
@@ -3321,8 +3658,7 @@ msgstr ""
 msgid "Move up / down"
 msgstr ""
 
-#: src/styles/kept_styles_fit_wait.cpp src/styles/kept_styles_play_as.cpp
-#: src/styles/kept_styles_play_as_pick.cpp
+#: src/styles/kept_styles_fit_wait.cpp src/styles/kept_styles_play_as_pick.cpp
 msgid "this character"
 msgstr ""
 
@@ -3398,7 +3734,8 @@ msgstr ""
 msgid "Balanced"
 msgstr ""
 
-#: src/styles/kept_styles_internal.hpp
+#. item name: wearer
+#: src/styles/kept_styles_internal.hpp src/generated/item_names.hpp
 msgid "Glam"
 msgstr ""
 
@@ -3418,7 +3755,8 @@ msgstr ""
 msgid "Wild"
 msgstr ""
 
-#: src/styles/kept_styles_internal.hpp
+#. item name: wearer
+#: src/styles/kept_styles_internal.hpp src/generated/item_names.hpp
 msgid "Gang"
 msgstr ""
 
@@ -3430,11 +3768,13 @@ msgstr ""
 msgid "Rockabilly"
 msgstr ""
 
-#: src/styles/kept_styles_internal.hpp
+#. item name: wearer
+#: src/styles/kept_styles_internal.hpp src/generated/item_names.hpp
 msgid "Raver"
 msgstr ""
 
-#: src/styles/kept_styles_internal.hpp
+#. item name: wearer
+#: src/styles/kept_styles_internal.hpp src/generated/item_names.hpp
 msgid "Biker"
 msgstr ""
 
@@ -3530,6 +3870,14 @@ msgstr ""
 msgid "Play {lead} first: their own look has not been restored yet after the random look"
 msgstr ""
 
+#: src/styles/kept_styles_look_loss.cpp
+msgid "Another mod has replaced styles or clothes you bought. Please contact the author of that mod: the ExtendedShops API lets them make it compatible."
+msgstr ""
+
+#: src/styles/kept_styles_look_loss.cpp
+msgid "{mod} has replaced styles or clothes you bought. Please contact the author of that mod: the ExtendedShops API lets them make it compatible."
+msgstr ""
+
 #: src/styles/kept_styles_met.cpp
 msgid "You met a new playable character: {name}"
 msgstr ""
@@ -3560,6 +3908,10 @@ msgstr ""
 
 #: src/styles/kept_styles_play_as.cpp
 msgid "VISE is too old: update it to 0.9.8 or newer"
+msgstr ""
+
+#: src/styles/kept_styles_play_as.cpp
+msgid "VISE cannot store the character in saves on this runner. VISE 1.2.0 or newer can fix this"
 msgstr ""
 
 #: src/styles/kept_styles_play_as.cpp
@@ -3610,7 +3962,7 @@ msgstr ""
 msgid "Loading hairstyle..."
 msgstr ""
 
-#: src/styles/kept_styles_purchase.cpp
+#: src/styles/kept_styles_purchase.cpp src/styles/kept_styles_tile_hair.cpp
 msgid "Loading style..."
 msgstr ""
 
@@ -3896,6 +4248,22 @@ msgstr ""
 
 #: src/styles/kept_styles_removal.cpp
 msgid "A style could not be removed. Try again or reload the save."
+msgstr ""
+
+#: src/styles/kept_styles_removal.cpp
+msgid "The NPC clothing could not be taken off just now. Try again in a moment."
+msgstr ""
+
+#: src/styles/kept_styles_removal.cpp
+msgid "You are not wearing any NPC clothing of this kind."
+msgstr ""
+
+#: src/styles/kept_styles_removal.cpp
+msgid "Some NPC clothing stays on because you own no matching clothing of the game. Put on a piece of the game from a store or the wardrobe."
+msgstr ""
+
+#: src/styles/kept_styles_removal.cpp
+msgid "The NPC clothing was taken off. You still own it."
 msgstr ""
 
 #: src/styles/kept_styles_removal.cpp
@@ -4187,6 +4555,10 @@ msgid "OPEN"
 msgstr ""
 
 #: src/ui/mod_gui_draw.cpp
+msgid "TYPE"
+msgstr ""
+
+#: src/ui/mod_gui_draw.cpp
 msgid "CHANGE"
 msgstr ""
 
@@ -4284,4 +4656,4344 @@ msgstr ""
 
 #: src/ui/notify.cpp
 msgid "Press Enter or A to close"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Abe's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Alex's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Ali's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Alicia's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Alt"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Alvan's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Ammu-Nation"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Andrea's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Andres'"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Andrew's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Andy's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Annabelle's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Aquarium"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Arlo's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Arnica's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Arnold's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Art Scene"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Asher's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Baelux's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Bailey's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Bank"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Bar"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Barista"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Basketball"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Beach"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Beau's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Belinda's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Benedict's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Benicio's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Bert's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Big Shot"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Billy's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Bledar's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Bohemian"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Bones'"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Boutique"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Bradley's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Bret's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Brian's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Briana's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Brinley's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Brittney's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Burger Shot"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Burim's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Bush's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Cal's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Cameron's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Camila's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Camper"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Car Wash"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Carter's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Cash City"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Cass'"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Castro's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Cecilia's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Cellerica"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Cerise's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Cesar's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Charles'"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Chester's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Chris'"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Chuck's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Cisco's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Cleaner"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Club"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Club Dancer"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Concession"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Construction"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Country"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Country Club"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Courtney's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Cullen's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Cycling"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "DJ"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Danny's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Dante's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Dardan's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Darianna's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Dave's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Debora's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Dick's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Diego's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Diner"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Dj's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Dock"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Donatello's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Donnie's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Dorean's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Doug's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Drequan's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Driver"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Dylan's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "EJ's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Elonzo's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Emelda's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Emilio's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Enrique's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Erin's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Erjon's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Ernesto's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Evelyn's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Fabi's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Fabien's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Facetat's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Factory"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Farm Monster Man's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Farmhand"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Fast Food"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Felipe's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Final Chapter"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Firefighter"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Fishing"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Florencio's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Floyd's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Food Truck"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Francisco's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Frank's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Frankie's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Freddie's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Gabriel's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Gardener"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Gas Station"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Geraldo's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Gil's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Giorgio's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Golf"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Guardia"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Guillerma's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Gustavo's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Gym"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Hank's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Hannah's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Harvey's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Heather's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Hector's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Herbert's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Hiking"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Hip-Hop"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Hippie"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Hipster"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Hotel"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Hunting"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Ian's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Ines'"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Iris'"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Isabella's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Jacki's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Jackson's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Jada's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Jalen's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Janet's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Janice's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Jasir's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Jason's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Jeff's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Jeremy's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Jermaine's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Jerry's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Jess'"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Jeweler"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Jimmy's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Joey's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Jojo's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Jose's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Judd's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Julia's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Justin's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Kai's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Karim's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Kat's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Kenny's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Kent's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Kenton's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Kevin's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Kiara's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Kiki's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Kingfishers"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Kitchen"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Kolt"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Kordell's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Kyle's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Lavaughn's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Leif's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Levi's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Lexy's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Li's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Liliana's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Linda's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Liz's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Lorena's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Lori's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Lucia's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Luis'"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "M7 Mara"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Mafia"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Maleek's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Mandy's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Manny's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Manuel's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Marcel's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Marco's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Marina"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Mario's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Marissa's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Marta's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Marv's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Maryam's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Mason's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Mattia's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Mechanic"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Medic"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Mendez's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Mia's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Mike's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Missy's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Mona Lisa's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Moses'"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Motocross"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Mud Park"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Municipal"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Museum"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Nancy's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Nasty Dimez'"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Nate's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Nicole's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Nightlife"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Noah's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Nolan's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Nudist"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Office"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Omar's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Park Staff"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Parlour"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Patriot"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Pawn Shop"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Pete's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Petra's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Phil's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Pilot"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Police"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Polilla Negra"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Pricilla's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Promo"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Psychic"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Rafa's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Raina's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Ranch"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Randy's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Ranger"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Raul's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Raymond's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Restaurant"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Retiree"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Rhonda's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Rich"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Ricky's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Rita's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Rob's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Roman's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Roscoe's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Rosella's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Roxy's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Royce's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Salon"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Sam's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "San4San"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Sandy's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Sanitation"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Santiago's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Scarlet's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Scrapyard"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Scuba"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Sebastian's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Selina's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Shane's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Shanese's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Shanika's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Shannon's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Shirley's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Shooting Range"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Shop"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Shopper"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Skater"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Sparky's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Speedway"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Sports Fan"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Stefanie's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Street Art"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Streetwear"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Suburban"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Sugar Baby"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Sugar Daddy"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Swamp"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Sweat's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Tactical"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Tal's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Tennis"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Terro's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Thiago's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Tip Dollaz's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Todd's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Toll Booth"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Tomas'"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Tourist"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Trailer Park"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Trucker"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Tyler's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Tyrone's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Valentina's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Valet"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Vice City"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Vicki's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Vinny's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Wade's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Waiter"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Warehouse"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Water Sports"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Winery"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Worker"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Wyman's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Yacht"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Yago's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Yasmani's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Yoga"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Yolanda's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Yvonne's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Zach's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Zaria's"
+msgstr ""
+
+#. item name: wearer
+#: src/generated/item_names.hpp
+msgid "Zookeeper"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Animal Costume"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Ankle Boots"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Ankle Monitor"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Ankle Weights"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Arm Sling"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Army Cap"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Ash Blonde"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Aviator Glasses"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Aviators"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "B&G Watch"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Backpack"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Badge Pin"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Balcony Bra"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Bandage"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Bandana"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Bandeau"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Bangle"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Base Layer Top"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Baseball Jacket"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Bead Necklace"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Beaded Bracelet"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Beanie"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Beard Color"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Beard and Moustache"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Belt Harness"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Bib Apron"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Bicycle Helmet"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Biker Boots"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Biker Goggles"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Biker Jacket"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Biker Pants"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Biker Rings"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Biker Vest"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Bikini Bottoms"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Bikini Top"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Black Hair Color"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Black-Blonde Ombré"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Blazer"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Bleach Blonde Balayage"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Bleach Blonde Hair Color"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Bleach Blonde Highlights"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Blonde Balayage"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Blonde Hair Color"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Blonde-Brown Ombré"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Blouse"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Blouson Dress"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Blouson Jacket"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Board Shorts"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Boat Shoes"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Boater Hat"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Bob"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Bob Wig"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Body Armor"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Body Chain"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Bodysuit"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Boho Skirt"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Bomber Jacket"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Bondage Costume"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Bow Tie"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Box Braids"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Boxed Beard"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Boxers"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Bracelet Set"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Braided Afro"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Braided Bun"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Braided Half Bun"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Braided Knot"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Braided Pigtails"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Braided Ponytail"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Braided Topknot"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Briefs"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Bright Copper Brown"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Bright Pink"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Brogues"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Brow Color"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Brow Makeup"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Brown Ash"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Brown Balayage"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Brown Hair Color"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Brown Highlights"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Brown with Blonde Highlights"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Brown-Blonde Ombré"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Bucket Hat"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Bun"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Bustier"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Bustier Bra"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Butterfly Glasses"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Butterfly Shades"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Buzz Cut"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Caesar Cut"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Campaign Hat"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Canvas Bag"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Canvas Shoes"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Cap"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Cardigan"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Cargo Shorts"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Cargos"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Cat Eye Glasses"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Cat Eye Shades"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Cat Lashes"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Chain Anklet"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Chain Bracelet"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Chain Necklace"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Chelsea Boots"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Chemical Gloves"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Chest Guard"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Chestnut Brown"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Chevron Moustache"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Chino Shorts"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Chinos"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Choker"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Chore Jacket"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Clogs"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Coach Jacket"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Cocktail Dress"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Comb Over"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Combat Boots"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Copper Blonde"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Copper Brown Highlights"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Cornrows"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Corset"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Costume Helmet"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Costume Piece"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Costume Tail"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Coveralls"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Cowboy Boots"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Cowboy Hat"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Cravat"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Crew Cut"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Crop Shirt"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Crop Top"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Cropped Pants"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Cropped Tank"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Crowex Watch"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Cuban Shirt"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Cuff Anklet"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Cuff Bracelet"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Curly Afro"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Curly Afro Puff"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Curly Bob"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Curly Bouffant"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Curly Boxed Beard"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Curly Bun"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Curly Buzz Cut"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Curly Caesar Cut"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Curly Comb Over"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Curly Crew Cut"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Curly Flow"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Curly Goatee"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Curly Half Bun"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Curly High Top"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Curly Knot"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Curly Lob"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Curly Mohawk"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Curly Mullet"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Curly Pixie Cut"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Curly Ponytail"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Curly Receding Hair"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Curtains"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Custom Skirt"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Dangle Earrings"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Dark Blonde"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Dark Blonde-Brown Ombré"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Dark Brown"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Dark Brown Balayage"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Dark Brown Variegated"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Dark Chestnut Brown"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Dark Strawberry Blonde"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Demon Costume Legs"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Demon Costume Piece"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Demon Costume Top"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Demon Helmet"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Demon Horns"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Demon Mouth"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Denim Blue"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Denim Jacket"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Denim Shorts"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Derby Shoes"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Diamond Anklet"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Diamond Bracelet"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Disposable Gloves"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Diving Mask"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Doll Lashes"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Dress Pants"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Dress Shirt"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Dress Watch"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Drop Earrings"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Dust Mask"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Dusty Pink & Brown"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Dutch Beard"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Dutch Braid"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Duty Pants"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Duty Shirt"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Ear Tuck"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Earbuds"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Elbow Guards"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Extra Light Blonde"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Face Tattoo"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Faint Platinum Rose"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Fanny Pack"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Fantasy Hair Color"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Faux Hawk"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Fedora"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Festoon Necklace"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Firefighter Coat"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Firefighter Helmet"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Firefighter Pants"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Flat Brows"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Flat Cap"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Flat Top"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Flats"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Flight Suit"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Flip Flops"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Flippers"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Flow"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Football Helmet"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Football Leg Pads"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Frame Belt Buckle"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "French Braid"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Full Beard"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Full Cup Bra"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Fur Jacket"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "G-String"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Gas Mask"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Gilet"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Gloves"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Goatee"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Golden Bleach Blonde"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Golden Blonde"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Golden Dark Blonde"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Gun Strap"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Hair Band"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Hair Cuff"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Half Bun"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Halter Swimsuit"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Hand Wraps"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Hard Hat"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Harness Bra"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Harrington Jacket"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Head Lamp"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Head Tattoo"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Headband"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Headphones"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Headscarf"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Heat Gloves"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Heels"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Helmet Camera"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Henley"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Hero Cape"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Hi-Vis Vest"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Hipster Briefs"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Hood"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Hoop Earrings"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Hospital Gown"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Hot Pants"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Iced Rings"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Intense Bleach Blonde"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Intense Blonde Balayage"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Intense Brown Highlights"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Intense Dark Brown"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Intense Jet Black"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Intense Light Blonde"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Intense Orange"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Intense Platinum"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Intense Red"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Jammers"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Jersey"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Joggers"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Jumpsuit"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Knee Guards"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Knee High Boots"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Lab Coat"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Lash Makeup"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Layered Necklace"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Left Brow Bar"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Left Brow Hoop"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Left Ear Piercings"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Left Ear Stud"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Leggings"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Life Vest"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Light Blue"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Light Brown"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Light Brown Highlights"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Light Copper Blonde"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Light Green"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Lilac"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Lilac Blue"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Lingerie Bodysuit"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Lip Hoop"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Loafers"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Lob"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Lob Wig"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Lobe Hoops"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Lobe Piercings"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Lobe Studs"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Logger Boots"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Long Beauty Nails"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Long Sleeve Swimsuit"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Magenta & Black"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Masquerade Mask"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Maxi Skirt"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Medici Watch"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Medium Bleach Blonde"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Medium Red"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Military Belt Gear"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Military Pin"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Mini Dress"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Mini Skirt"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Moccasins"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Motocross Boots"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Motorcycle Helmet"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Moustache Color"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Mousy Dark Brown"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Mullet"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Muted Ash Blonde"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Muted Platinum Rose"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Nail Art"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Name Necklace"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Name Tag"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Natural Lashes"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Neck Gaiter"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Neck Towel"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Nightgown"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Nose Hoop"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Nose Stud"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Novak Laurent Watch"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Novelty Belt Piece"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Novelty Gloves"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Novelty Goggles"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Novelty Hat"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Novelty Mask"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Novelty Shades"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Novelty Shoes"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Off Black"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Off Shoulder Top"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Officer Badge"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Open Lashes"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Outdoor Belt Gear"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Overalls"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Oxfords"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Padded Gilet"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Pajama Pants"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Pajama Shirt"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Pajama Shorts"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Pale Brown"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Pale Light Blonde"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Pastel Lilac"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Pastel Peach Blonde"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Pastel Pink"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Pasties"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Pendant"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Piercing Set"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Pigtails"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Pink"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Pink-Blonde Ombré"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Pixie Cut"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Plate Belt Buckle"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Platinum Blonde"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Platinum Hair Color"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Platinum Rose"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Platinum-Brown Ombré"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Playsuit"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Plunge Swimsuit"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Police Badge"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Police Belt Gear"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Police Holster"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Police Patch"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Police Shoulder Holster"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Police Vest"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Polo Shirt"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Pompadour"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Ponytail"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Prison Wristband"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Pullover Hoodie"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Pussy Bow"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Quiff"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Racer Jacket"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Raglan Top"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Raincoat"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Receding Hair"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Rectangle Glasses"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Rectangle Shades"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Respirator"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Riding Boots"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Right Brow Bar"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Right Brow Hoop"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Right Ear Bar"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Right Ear Hoop"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Right Ear Piercings"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Right Ear Stud"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Ring Set"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Riviere Necklace"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Robe"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Romper"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Rose Gold Blonde"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Round Brows"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Round Glasses"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Round Shades"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "SWAT Arm Guards"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "SWAT Gear"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "SWAT Leg Guards"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "SWAT Patch"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "SWAT Vest"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Safety Glasses"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Safety Goggles"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Safety Shades"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Sailor Tie"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Sandals"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Scoop Neck T-Shirt"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Scrub Pants"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Scrubs Top"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Scuba Hood"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Shacket"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Shawl Waistcoat"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Sheriff Badge"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Shield Shades"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Shirt"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Shoe Covers"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Shower Cap"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Shower Towel"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Signet Ring"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Silver & Faint Blue"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Ski Mask"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Sling Backpack"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Smartwatch"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Special Piece"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Spiky Hair"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Sports Bodysuit"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Sports Bra"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Sports Gloves"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Sports Goggles"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Sports Jersey"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Sports Light"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Sports Shades"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Sports Shorts"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Sports Socks"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Sports Suit"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Sports Top"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Sports Watch"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Square Glasses"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Square Shades"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Stethoscope"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Strawberry Blonde"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Stubble"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Studs"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Suit Jacket"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Sun Hat"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Sundress"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Surgical Mask"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Suspenders"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Sweatshirt"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Swim Shorts"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Swimsuit"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "T-Shirt"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "T-Shirt Dress"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Tactical Boots"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Tactical Gloves"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Tactical Goggles"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Tactical Helmet"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Tactical Leg Holster"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Tactical Mask"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Tactical Pants"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Tactical Shirt"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Tactical Shoes"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Tactical Shorts"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Tactical Shoulder Holster"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Tactical Vest"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Tall Boots"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Tanga"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Tank Backpack"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Tank Top"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Tankini"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Teddy"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Thong"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Tie"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Tights"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Tool Belt"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Top Hat"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Topknot"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Tote Bag"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Track Jacket"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Track Shorts"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Triangle Bra"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Turtleneck"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Uniform Cap"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Uniform Dress"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Utility Leg Holster"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "V Neck Sweater"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "V Neck T-Shirt"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "VR Headset"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Visor"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Vivid Copper Brown"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Waist Apron"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Waistcoat"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Warm Brown Highlights"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Warm Dark Blonde"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Warm Jet Black"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Warm Platinum"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Watch"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Wavy Bob"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Wavy Boxed Beard"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Wavy Bun"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Wavy Buzz Cut"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Wavy Caesar Cut"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Wavy Comb Over"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Wavy Crew Cut"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Wavy Curtains"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Wavy Ear Tuck"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Wavy Faux Hawk"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Wavy Finger Waves"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Wavy Flow"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Wavy Full Beard"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Wavy Half Bun"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Wavy High Top"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Wavy Imperial"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Wavy Lob"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Wavy Mohawk"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Wavy Mullet"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Wavy Pigtails"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Wavy Pixie Cut"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Wavy Ponytail"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Wavy Quiff"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Wavy Receding Hair"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Wavy Topknot"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Wavy Van Dyke"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Wetsuit"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Wingsuit Pants"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Winter Boots"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Work Boots"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Work Gloves"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Work Pants"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Work Shorts"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Woven Bracelet"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Woven Necklace"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Wrap Dress"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Wrap Shades"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Wristband"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Zip Neck Sweater"
+msgstr ""
+
+#. item name: item
+#: src/generated/item_names.hpp
+msgid "Zipped Hoodie"
 msgstr ""

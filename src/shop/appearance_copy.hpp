@@ -28,4 +28,38 @@ std::vector<uint32_t> own_kits_to_leave_appearance(const std::vector<uint32_t>& 
     return leave;
 }
 
+// A swap mod knows its character's outfit by the names of the kits in it. Under the names of the mod's fitted copies,
+// Mandy's own lipstick, lashes and brows were not among them, too few of her pieces were left, and Mandy's ReLove put her
+// whole default look on over the tile and its purchase (2026-12-28 17:11:48). So the copy names the game's kits, which
+// are drawn from the copies all the same. Clothes keep their names, those are the lead's own. `entries`: the kit in the low half, its way of being worn in the high half.
+struct OwnKitName {
+    uint64_t own, game;
+};
+template <class GameKitOf, class DrawsCharacter, class IsPutOn>
+std::vector<OwnKitName> own_kits_to_name_as_the_game(const std::vector<uint64_t>& entries, GameKitOf game_kit_of,
+                                                     DrawsCharacter draws_character, IsPutOn is_put_on)
+{
+    std::vector<OwnKitName> names;
+    for (const uint64_t entry : entries) {
+        const auto kit = static_cast<uint32_t>(entry);
+        if (const uint32_t game = game_kit_of(kit); game && game != kit && !draws_character(kit) && !is_put_on(game))
+            names.push_back({entry, (entry & ~uint64_t(0xFFFFFFFFu)) | game});
+    }
+    return names;
+}
+
+// The nails among them. The game's list of a look's entries leaves nails out, so they are taken from the kits the ped
+// draws (`drawn`, by the names it draws them under), which the look was copied from. Under the own name of her toenails
+// 25 of Mandy's 39 pieces were left after a cold start with a game make-up, one too few (2026-12-29 16:21:49).
+template <class GameKitOf, class IsNails>
+std::vector<OwnKitName> own_nails_to_name_as_the_game(const std::vector<uint32_t>& drawn, GameKitOf game_kit_of,
+                                                      IsNails is_nails)
+{
+    std::vector<OwnKitName> names;
+    for (const uint32_t kit : drawn)
+        if (const uint32_t game = game_kit_of(kit); game && game != kit && is_nails(game))
+            names.push_back({kit, game});
+    return names;
+}
+
 } // namespace extshops

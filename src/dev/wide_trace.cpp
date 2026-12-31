@@ -28,6 +28,7 @@
 
 #include "generated/alias_sites.hpp"
 #include "game/game_image.hpp"
+#include "game/hook_target.hpp"
 #include "game/safe_lock.hpp"
 #include "generated/wide_sites.hpp"
 
@@ -375,13 +376,18 @@ int install_wide_trace(uintptr_t base, void (*log)(const std::string&), std::str
     const auto* nt = reinterpret_cast<const IMAGE_NT_HEADERS64*>(base + dos->e_lfanew);
     g_game_lo = base;
     g_game_hi = base + nt->OptionalHeader.SizeOfImage;
-    int hooked = 0;
+    int hooked = 0, left_to_runner = 0;
     for (size_t i = 0; i < kSites; ++i) {
         if (g_leave_rack_natives && is_rack_native(kWideSites[i].name))
             continue;
         const uintptr_t target = base + kWideSites[i].rva;
         if (!is_native_handler(target, kWideSites[i].hash))
             continue;
+        if (starts_with_runner_jump(reinterpret_cast<const uint8_t*>(target),
+                                    [](const void* p, size_t n) { return readable(p, n); })) {
+            ++left_to_runner;
+            continue;
+        }
         void* trampoline = nullptr;
         if (MH_CreateHook(reinterpret_cast<void*>(target), reinterpret_cast<void*>(detours[i]), &trampoline) != MH_OK)
             continue;
@@ -390,7 +396,8 @@ int install_wide_trace(uintptr_t base, void (*log)(const std::string&), std::str
         if (MH_QueueEnableHook(reinterpret_cast<void*>(target)) == MH_OK)
             ++hooked;
     }
-    details += "wide trace: " + std::to_string(hooked) + " of " + std::to_string(kSites) + " natives hooked\n";
+    details += "wide trace: " + std::to_string(hooked) + " of " + std::to_string(kSites) + " natives hooked, " +
+               std::to_string(left_to_runner) + " left to the runner\n";
     return hooked;
 }
 

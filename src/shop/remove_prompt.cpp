@@ -11,8 +11,10 @@
 #include "game/log.hpp"
 #include "generated/appearance_items.hpp"
 #include "generated/shop_item_kinds.hpp"
+#include "shop/game_look_items.hpp"
 #include "shop/look_layers.hpp"
 #include "shop/native_aliases.hpp"
+#include "shop/slot_list_reading.hpp"
 #include "styles/kept_styles.hpp"
 
 #include <algorithm>
@@ -32,12 +34,11 @@ constexpr uint32_t kRemoveMakeupLabel = 0xF8C0D865u;  // "Remove Makeup"
 constexpr uint32_t kRemovePolishLabel = 0xEF364213u;  // "Remove Polish"
 constexpr size_t kWornByte = 0x28;                    // in a slot child record (item at +0x10)
 constexpr uint64_t kTextField = 0x98;                 // the prompt's text field; its two shown bytes at +0x90/+0x91
-constexpr uint64_t kSameCallMs = 50;                  // the item info asked right before, in the same script call
 
 // The item whose info the script asked for last on this thread: the tile it checks (focus and press) or the
 // prompt's action (its confirm).
-thread_local uint32_t t_info_key = 0;
-thread_local uint64_t t_info_ms = 0;
+thread_local SlotListReading t_reading;
+std::atomic<uint64_t> g_ticks{0}; // the mod's ticks so far
 // The text the script made for a remove prompt, until the field it goes into is told to the UI.
 thread_local uint64_t t_remove_text = 0;
 thread_local int t_notices_since_text = 0;
@@ -49,13 +50,6 @@ std::atomic<uint64_t> g_other_tile_ms{0}; // when a tile of another kind (hair, 
 std::atomic<uint32_t> g_other_tile{0};
 std::atomic<uint64_t> g_prompt_field{0}; // the prompt's text field (script memory), 0: not found yet
 std::atomic<uint64_t> g_prompt_text{0};  // ... and the text it held then
-
-bool is_game_makeup(uint32_t key)
-{
-    const auto* k = std::lower_bound(std::begin(kShopItemKinds), std::end(kShopItemKinds), key,
-                                     [](const ShopItemKind& e, uint32_t v) { return e.item < v; });
-    return k != std::end(kShopItemKinds) && k->item == key && k->kind == PriceKind::MakeUp;
-}
 
 // The NPC make-up category (appearance page 11-17) of a tile, 0 for a game make-up, -1 for anything else. NPC brows
 // and lashes are the brow / lash make-up category they are sold in.
@@ -75,45 +69,43 @@ bool has_remove_prompt(uint32_t tile)
         return true;
     if (AppearanceItem a{}; describe_style(tile, a))
         return a.group == StyleGroup::Nails;
-    const auto* k = std::lower_bound(std::begin(kShopItemKinds), std::end(kShopItemKinds), tile,
-                                     [](const ShopItemKind& e, uint32_t v) { return e.item < v; });
-    return k != std::end(kShopItemKinds) && k->item == tile && k->kind == PriceKind::Nails;
+    return is_game_nails(tile);
 }
 
 // The make-up tile the script is checking in this call: the one whose info it asked for right before, or, on the
 // prompt's confirm, the make-up tile checked last. 0: the call is not the prompt's.
-uint32_t makeup_tile_in_this_call()
+uint32_t makeup_tile_in_this_call(uint32_t index)
 {
     const uint64_t now = GetTickCount64();
-    if (!t_info_key || now - t_info_ms > kSameCallMs)
+    const uint32_t info = t_reading.info_for_entry(index, now, g_ticks.load(std::memory_order_relaxed));
+    if (!info)
         return 0;
-    if (t_info_key == kRemoveMakeupAction)
+    if (info == kRemoveMakeupAction)
         return now - g_makeup_focus_ms.load(std::memory_order_relaxed) < 10 * 60 * 1000
                    ? g_makeup_focus.load(std::memory_order_relaxed)
                    : 0;
-    if (makeup_page_of(t_info_key) < 0)
+    if (makeup_page_of(info) < 0)
         return 0;
-    if (g_makeup_focus.exchange(t_info_key, std::memory_order_relaxed) != t_info_key) {
+    if (g_makeup_focus.exchange(info, std::memory_order_relaxed) != info) {
         // another tile: the plain look of the tile the remove was pressed on ends
         g_hold_tile.store(0, std::memory_order_relaxed);
     }
     g_makeup_focus_ms.store(now, std::memory_order_relaxed);
-    return t_info_key;
+    return info;
 }
 
 } // namespace
 
 void remove_prompt_note_item_info(uint32_t key)
 {
-    t_info_key = key;
-    t_info_ms = GetTickCount64();
+    t_reading.info_asked(key, GetTickCount64(), g_ticks.load(std::memory_order_relaxed));
 }
 
-void remove_prompt_on_slot_child(uint32_t slot, uint8_t* record)
+void remove_prompt_on_slot_child(uint32_t slot, uint32_t index, uint8_t* record)
 {
     if (slot != kMakeupSlot || !record || !shop_menu_open_for_guard())
         return;
-    const uint32_t tile = makeup_tile_in_this_call();
+    const uint32_t tile = makeup_tile_in_this_call(index);
     const int page = tile ? makeup_page_of(tile) : -1;
     if (page <= 0)
         return; // not the prompt's question, or a game make-up (a whole look, the game's own rule)
@@ -121,6 +113,21 @@ void remove_prompt_on_slot_child(uint32_t slot, uint8_t* record)
         return;
     uint32_t item = 0;
     std::memcpy(&item, record + 0x10, 4);
+    if (is_makeup_of_another_category(page, makeup_page_of(item))) {
+        // No item: the script passes over it, for the prompt as for a purchase
+        constexpr uint32_t kNoItem = 0;
+        std::memcpy(record + 0x10, &kNoItem, 4);
+        record[kWornByte] = 0;
+        static std::atomic<int> passed{0};
+        if (passed.fetch_add(1) < 40) {
+            char line[160];
+            std::snprintf(line, sizeof line,
+                          "make-up tile %08X (category page %d): %08X of another category passed over", tile, page,
+                          item);
+            log_info(LogArea::Shop, line);
+        }
+        return;
+    }
     const uint32_t wanted = kept_makeup_of_page(page);
     const bool worn = item && item == wanted;
     if ((record[kWornByte] != 0) == worn)
@@ -216,6 +223,7 @@ bool remove_prompt_holds_tile(uint32_t kit)
 
 void remove_prompt_tick()
 {
+    g_ticks.fetch_add(1, std::memory_order_relaxed);
     const uint64_t field = g_prompt_field.load(std::memory_order_relaxed);
     if (!field)
         return;

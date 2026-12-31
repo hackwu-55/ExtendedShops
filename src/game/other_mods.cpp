@@ -16,15 +16,17 @@
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <cctype>
 #include <cwctype>
 #include <mutex>
+#include <string_view>
 #include <vector>
 
 namespace extshops {
 namespace {
 
 constexpr ULONGLONG kLookEveryMs = 5000;
-constexpr size_t kMods = 4; // OtherMod's values
+constexpr size_t kMods = 5; // OtherMod's values
 
 std::array<std::atomic<bool>, kMods> g_loaded{};
 std::array<std::wstring, kMods> g_folders; // guarded by g_mutex
@@ -90,12 +92,67 @@ OtherMod other_mod_of(const ModuleSigns& module)
     // lucia_mandy.asi is Modmee before its 0.20.0
     if (name.find(L"modmee") != std::wstring::npos || name.starts_with(L"lucia_mandy"))
         return OtherMod::Modmee;
+    // Built on Protagonist Swap and with its files beside it (mandy-love.asi)
+    if (name.starts_with(L"mandy-love") || name.starts_with(L"mandys-relove"))
+        return OtherMod::MandysReLove;
     if (name.find(L"protagonist") != std::wstring::npos || module.proxy_with_swap_files)
         return OtherMod::ProtagonistSwap;
     // Not its pause-menu row (0-WardrobeStudioRow.asi) nor WardrobeStudioArchives.dll: they can be loaded without it
     if (name.starts_with(L"wardrobestudio") && !name.starts_with(L"wardrobestudioarchives"))
         return OtherMod::WardrobeStudio;
     return OtherMod::None;
+}
+
+const char* other_mod_title(OtherMod mod)
+{
+    switch (mod) {
+    case OtherMod::Modmee:
+        return "Modmee";
+    case OtherMod::ProtagonistSwap:
+        return "Protagonist Swap";
+    case OtherMod::MandysReLove:
+        return "Mandy's ReLove";
+    case OtherMod::WardrobeStudio:
+        return "Leonida Outfitters";
+    case OtherMod::None:
+        break;
+    }
+    return "";
+}
+
+std::string mod_title_of_file(const std::string& file, bool file_is_swap_proxy)
+{
+    if (std::any_of(file.begin(), file.end(), [](unsigned char c) { return c < 0x20 || c >= 0x80; }))
+        return {};
+    std::string lower = file;
+    std::transform(lower.begin(), lower.end(), lower.begin(), [](unsigned char c) { return std::tolower(c); });
+    const bool swap_proxy = file_is_swap_proxy && lower == "winmm.dll";
+    const OtherMod known = other_mod_of({std::wstring(file.begin(), file.end()), swap_proxy});
+    if (known != OtherMod::None)
+        return other_mod_title(known);
+    constexpr std::string_view kEnding = ".asi";
+    const bool runs_scripts = lower.find("hook") != std::string::npos || lower.starts_with("viper") ||
+                              lower.starts_with("vise") || lower.find("loader") != std::string::npos;
+    if (!lower.ends_with(kEnding) || runs_scripts)
+        return {};
+    std::string name = file.substr(0, file.size() - kEnding.size());
+    // VISE's hot copy: "<name>.<n>.<pid>"
+    for (int numbers = 0; numbers < 2; ++numbers) {
+        const size_t dot = name.rfind('.');
+        if (dot == std::string::npos || dot == 0 || dot + 1 == name.size() ||
+            name.find_first_not_of("0123456789", dot + 1) != std::string::npos)
+            break;
+        name.resize(dot);
+    }
+    return name;
+}
+
+bool is_in_mods_folder(const std::wstring& path)
+{
+    std::wstring lower = path;
+    std::transform(lower.begin(), lower.end(), lower.begin(), towlower);
+    std::replace(lower.begin(), lower.end(), L'/', L'\\');
+    return lower.find(L"\\plugins\\") != std::wstring::npos || lower.find(L"\\mods\\") != std::wstring::npos;
 }
 
 void look_for_other_mods()

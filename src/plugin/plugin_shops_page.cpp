@@ -72,6 +72,11 @@ const ShopSwitch kAddSwitches[] = {
               "Lucia. Off: both are listed. Hairstyles you own are kept. Applies from the next visit to a barber. On "
               "in the preset Immersive."),
      false},
+    {"matching_hair", &RuleSettings::barber_matching_hair, tr_later("Barbers sell matching hair"),
+     tr_later("On: each barber sells the NPC hairstyles and beards that go with its own cuts, such as braids at a "
+              "braiding salon. Off: each barber sells a fixed random part. Needs \"Everything in every shop\" off. On "
+              "in the preset Immersive."),
+     false},
     {"prices", &RuleSettings::prices, tr_later("NPC styles have prices"),
      tr_later("On: NPC styles and NPC clothing cost as much as similar shop items. Off: both are free. The game's own "
               "items always keep their prices."),
@@ -84,6 +89,11 @@ const ShopSwitch kNpcClothing = {"clothes", &RuleSettings::npc_clothing, tr_late
                                  tr_later("Clothing stores also sell clothing that only NPCs wear, on the racks of the "
                                           "same kind. Disabled while Wardrobe Studio is loaded."),
                                  true};
+const ShopSwitch kOtherLeadClothing = {
+    "other_lead", &RuleSettings::other_lead_clothing, tr_later("Shoes and jerseys of the other lead"),
+    tr_later("Clothing stores also sell Lucia's flat shoes and baseball jerseys to Jason and Jason's to Lucia, fitted "
+             "to the body. Bought ones stay when this is off. Disabled while Wardrobe Studio is loaded."),
+    true};
 const ShopSwitch kRackTabs = {"looks", &RuleSettings::clothing_look_tabs, tr_later("Racks with tabs"),
                               tr_later("The racks with the most NPC clothing get tabs: All first, then Casual, Sport, "
                                        "Swim, Going Out, Work, Street and Story. Takes a game restart."),
@@ -162,9 +172,18 @@ GuiRow range_switch(const std::string& id, const std::string& label, const std::
     return r;
 }
 
+// A setting that has nothing to decide right now: shown grey, cannot be changed
+bool is_locked(const ShopSwitch& w)
+{
+    return w.field == &RuleSettings::barber_matching_hair && !extshops::barber_hair_has_own_range(g_rules.settings());
+}
+
 GuiRow setting_row(const ShopSwitch& w)
 {
-    return toggle_row(w.id, tr(w.label), tr(w.help), g_rules.settings().*(w.field), w.rec);
+    const bool locked = is_locked(w);
+    GuiRow r = toggle_row(w.id, tr(w.label), tr(w.help), !locked && g_rules.settings().*(w.field), w.rec);
+    r.locked = locked;
+    return r;
 }
 
 void add_strip(GuiPage& page)
@@ -319,6 +338,7 @@ GuiPage single_shop_page(int shop)
     if (clothing) {
         page.rows.push_back(section_row(tr("How the racks look")));
         page.rows.push_back(setting_row(kNpcClothing));
+        page.rows.push_back(setting_row(kOtherLeadClothing));
         page.rows.push_back(rack_colours_row());
         page.rows.push_back(setting_row(kRackTabs));
     }
@@ -330,7 +350,7 @@ std::string first_row_of(int tab) { return tab == 0 ? kAll : kMasterRow + std::t
 
 void set_recommended_racks(RuleSettings& s)
 {
-    s.npc_clothing = s.clothing_sort_by_cut = s.clothing_colours_in_tile = true;
+    s.npc_clothing = s.other_lead_clothing = s.clothing_sort_by_cut = s.clothing_colours_in_tile = true;
     s.clothing_look_tabs = false;
 }
 
@@ -383,7 +403,7 @@ const ShopSwitch* find_switch(const std::string& id)
     for (const ShopSwitch& w : kAddSwitches)
         if (id == w.id)
             return &w;
-    for (const ShopSwitch* w : {&kTileNumbers, &kNpcClothing, &kRackTabs})
+    for (const ShopSwitch* w : {&kTileNumbers, &kNpcClothing, &kOtherLeadClothing, &kRackTabs})
         if (id == w->id)
             return w;
     return nullptr;
@@ -425,9 +445,9 @@ void reset_shop_settings()
     auto s = g_rules.settings();
     extshops::set_range(s, {}, true);
     set_recommended_racks(s);
-    s.tile_numbers = s.play_as_body = true;
+    s.tile_numbers = s.play_as_body = s.play_as_scene_height = true;
     set_games_tabs_first_choice(false);
-    s.hair_own_body = false;
+    s.hair_own_body = s.barber_matching_hair = false;
     set_grid_choice(1);
     apply_settings(s);
 }
@@ -469,6 +489,8 @@ bool shops_page_do(const extshops::GuiInput& in)
         s.clothing_colours_in_tile = !s.clothing_colours_in_tile;
         s.clothing_sort_by_cut = true;
     } else if (const ShopSwitch* w = find_switch(id)) {
+        if (is_locked(*w))
+            return true;
         s.*(w->field) = flip(s.*(w->field));
     } else {
         return false;

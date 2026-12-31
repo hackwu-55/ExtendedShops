@@ -34,6 +34,27 @@ inline std::vector<uint64_t> named_strands(const uint8_t* list, size_t size)
     return parts;
 }
 
+// The list with more files at its end. The header's low three bits count the first group, the rest the second one, in
+// which the game's own lists name hair collision shapes (hats, hoods, one wig; 2026-12-28). Empty: no such list.
+inline std::vector<uint8_t> list_with_more(const uint8_t* list, size_t size, const std::vector<uint64_t>& more)
+{
+    uint32_t header = 0;
+    if (size < sizeof header)
+        return {};
+    std::memcpy(&header, list, sizeof header);
+    const size_t count = size_t{header >> 3} + (header & 7);
+    if (!count || count > (size - sizeof header) / sizeof(uint64_t))
+        return {};
+    const size_t used = sizeof header + count * sizeof(uint64_t);
+    std::vector<uint8_t> longer(list, list + used);
+    longer.resize(used + more.size() * sizeof(uint64_t));
+    if (!more.empty())
+        std::memcpy(longer.data() + used, more.data(), more.size() * sizeof(uint64_t));
+    header += static_cast<uint32_t>(more.size()) << 3;
+    std::memcpy(longer.data(), &header, sizeof header);
+    return longer;
+}
+
 // A line of convert_priority.txt: "<model> <kit>", with the model's strand parts " parts <hash> <hash> ..." where known
 inline std::string priority_line(uint64_t model, uint32_t kit, const std::vector<uint64_t>& strands)
 {

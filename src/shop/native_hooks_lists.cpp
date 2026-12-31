@@ -9,7 +9,8 @@
 #include "shop/native_hooks_internal.hpp"
 #include "game/language.hpp"
 #include "fit/copies.hpp"
-#include "fit/grill_colours.hpp"
+#include "fit/body_piercings.hpp"
+#include "fit/own_kits.hpp"
 
 #include "game/game_call_mark.hpp"
 #include "game/script_heap.hpp"
@@ -17,11 +18,13 @@
 #include "generated/identical_styles.hpp"
 #include "generated/npc_tattoo_rows.hpp"
 #include "game/log.hpp"
+#include "shop/barber_styles.hpp"
 #include "shop/hair_bodies.hpp"
 #include "shop/list_coverage.hpp"
 #include "shop/look_layers.hpp"
 #include "shop/item_texts.hpp"
 #include "shop/npc_garments.hpp"
+#include "shop/other_lead_garments.hpp"
 #include "shop/rack_memory.hpp"
 #include "shop/rack_overview.hpp"
 #include "shop/shop_ranges.hpp"
@@ -264,6 +267,13 @@ uint32_t usual_pose_item(uint32_t category, const std::vector<SetEntry>& merged,
     return fallback;
 }
 
+// The game tattoo whose camera and pose a body piercing borrows: Stars on the stomach, Eagle in the middle of the chest
+// (generated/tattoo_poses.hpp: the positions of the kit categories tattoostomach and tattoochestctr).
+constexpr uint32_t body_piercing_pose_item(BodyPiercingPlace place)
+{
+    return place == BodyPiercingPlace::Navel ? 0x27CFCA85u : 0x1D0AC77Cu;
+}
+
 // The order NPC styles join a list: as kVirtualStyleKits has them, or with compare_identical the styles of each
 // group of identical kit data first, group after group, so a group stands together. Read once (needs a restart).
 const std::vector<size_t>& npc_style_order()
@@ -358,8 +368,8 @@ size_t add_npc_styles(std::vector<SetEntry>& merged, std::unordered_set<uint32_t
         const uint32_t kit = kVirtualStyleKits[i].hash;
         if (is_reset_item(kit))
             continue; // only in the mod's own menu entry
-        if (is_hidden_grill_colour(kit))
-            continue; // a palette test colour: developer=1 only
+        if (is_own_kit_of_other_body(kit))
+            continue; // made for the other lead
         if (is_left_out_copy(kit))
             continue; // the style it copies is listed (shop/style_copies.hpp)
         if (is_own_toenail_kit(kit))
@@ -407,6 +417,8 @@ size_t add_npc_styles(std::vector<SetEntry>& merged, std::unordered_set<uint32_t
                 pose = face_pose_item(studio);
             else if (kVirtualStyleKits[i].group == StyleGroup::Tattoos && cat)
                 pose = usual_pose_item(cat, merged, own, more_models, pose);
+            else if (const BodyPiercing* const piercing = body_piercing_of(kit))
+                pose = body_piercing_pose_item(piercing->place);
             set_pose_stand_in(studio, kit, pose);
         }
         SetEntry e = *model;
@@ -439,6 +451,8 @@ bool is_head_neck_node(uint32_t studio, uint32_t node)
     constexpr uint32_t kBackRow = 0x12D4399Au;
     // 0.32.154 (17:13): and the Piercings row (its zone leaves and the NPC piercing tab).
     constexpr uint32_t kPiercingRow = 0x9AB9D8BEu, kNpcPiercingTab = 0xE57D5A4Eu;
+    if (node == kBodyPiercingTabNode)
+        return false; // belly and chest
     if (node == kHeadNeckNode || node == kNpcTattooTabNode + 0 || node == kBackRow || node == kNpcTattooTabNode + 2 ||
         node == kPiercingRow || node == kNpcPiercingTab)
         return true;
@@ -624,12 +638,12 @@ void answer_clothing_rack(NativeCallContext* c, uint32_t type, uint32_t node)
     struct Made {
         const SetEntry* from = nullptr;
         uint32_t from_count = 0;
-        bool on = false;
+        int on = 0; // which of the mod's garments are in it
         std::vector<SetEntry> list;
         ULONGLONG told = 0;
     };
     static std::unordered_map<uint64_t, Made> made;
-    const bool on = npc_clothing_on();
+    const int on = (npc_clothing_on() ? 1 : 0) + (other_lead_garments_on() ? 2 : 0);
     std::lock_guard<SafeMutex> g(g_merged_mutex);
     Made& m = made[(static_cast<uint64_t>(type) << 32) | node];
     if (developer() && g_log && GetTickCount64() - m.told >= 1000) { // when racks ask (once on opening, 1.2.2-dev.4051)
@@ -643,6 +657,8 @@ void answer_clothing_rack(NativeCallContext* c, uint32_t type, uint32_t node)
         for (uint32_t i = 0; i < span->count; ++i)
             items[i] = span->entries[i].item;
         std::vector<uint32_t> garments = garments_for_rack(type, node, items.data(), items.size());
+        const std::vector<uint32_t> other_leads = other_lead_garments_for_rack(type, node);
+        garments.insert(garments.end(), other_leads.begin(), other_leads.end());
         std::vector<SetEntry> list(span->entries, span->entries + span->count);
         list.reserve(list.size() + garments.size());
         const std::unordered_set<uint32_t> listed(items.begin(), items.end()); // wardrobe_shelves.cpp adds some too
@@ -656,8 +672,8 @@ void answer_clothing_rack(NativeCallContext* c, uint32_t type, uint32_t node)
         if (g_log && (developer() || m.from == nullptr)) {
             char line[160];
             std::snprintf(line, sizeof line,
-                          "clothing rack node %08X of %08X: %u items of its own list, +%zu NPC garments", node, type,
-                          span->count, list.size() - span->count);
+                          "clothing rack node %08X of %08X: %u items of its own list, +%zu garments of the mod's", node,
+                          type, span->count, list.size() - span->count);
             g_log(line);
         }
         g_retired_lists.push_back(std::move(m.list)); // the game may still read the span it was given
@@ -935,21 +951,25 @@ void answer_set_entries(NativeCallContext* c)
 // in every game session. The game's own items of a list are never touched.
 constexpr uint32_t kShopSharePercent = 40;
 
-std::atomic<uint32_t> g_player_cell{0};
+struct ShopPlace {
+    uint32_t cell = 0;
+    int32_t barber = kNoBarber;
+};
+std::atomic<ShopPlace> g_player_place{};
 
 uint32_t g_test_location = 0; // self-test only: the place to answer for
 
 // The place the lists are made for. Held while lists keep being asked, so a shop does not change its range
 // because the player crosses a cell border inside it.
-uint32_t shop_location()
+ShopPlace shop_place()
 {
     static uint64_t last_ask = 0;
-    static uint32_t held = 0;
+    static ShopPlace held;
     if (g_test_location)
-        return g_test_location;
+        return {g_test_location, kNoBarber};
     const uint64_t now = GetTickCount64();
-    if (now - last_ask > 60000 || !held)
-        held = g_player_cell.load(std::memory_order_relaxed);
+    if (now - last_ask > 60000 || !held.cell)
+        held = g_player_place.load(std::memory_order_relaxed);
     last_ask = now;
     return held;
 }
@@ -963,6 +983,13 @@ bool sold_at(uint32_t item, uint32_t location)
     h *= 0xC2B2AE35u;
     h ^= h >> 16;
     return h % 100 < kShopSharePercent;
+}
+
+// Whether a shop sells a style of the mod: a barber that sells what suits it by the table, all else by the place alone.
+bool style_sold_at(uint32_t item, const ShopPlace& place)
+{
+    const int suits = barber_sells(item, place.barber);
+    return suits < 0 ? sold_at(item, place.cell) : suits == 1;
 }
 
 // One summary line per barber and place for its variant groups instead of one line per group.
@@ -993,9 +1020,12 @@ void spread_over_shops(NativeCallContext* c, uint32_t type, uint32_t node)
         uint32_t from_count = 0;
         std::vector<SetEntry> list;
     };
-    static std::map<std::pair<uint64_t, uint32_t>, Made> made;
-    const uint32_t location = shop_location();
-    Made& m = made[{(static_cast<uint64_t>(type) << 32) | node, location}];
+    static std::map<std::tuple<uint64_t, uint32_t, int32_t>, Made> made;
+    ShopPlace place = shop_place();
+    if (!g_rules->settings().barber_matching_hair || (type != kBarberJason && type != kBarberLucia))
+        place.barber = kNoBarber;
+    const uint32_t location = place.cell;
+    Made& m = made[{(static_cast<uint64_t>(type) << 32) | node, location, place.barber}];
     if (m.from != span->entries || m.from_count != span->count) {
         // The game's own items of this list: what it answers without the mod.
         uint64_t args[3] = {c->args[0], c->args[1], c->arg_count > 2 ? c->args[2] : 0};
@@ -1008,7 +1038,7 @@ void spread_over_shops(NativeCallContext* c, uint32_t type, uint32_t node)
             for (uint32_t i = 0; i < own->count; ++i)
                 own_items.insert(own->entries[i].item);
         std::vector<SetEntry> list;
-        const SetEntry* first_added = nullptr;
+        const SetEntry *first_added = nullptr, *first_known = nullptr; // known: the barber's table has it
         size_t added = 0, kept = 0;
         for (uint32_t i = 0; i < span->count; ++i) {
             const SetEntry& e = span->entries[i];
@@ -1019,7 +1049,9 @@ void spread_over_shops(NativeCallContext* c, uint32_t type, uint32_t node)
             ++added;
             if (!first_added)
                 first_added = &e;
-            if (sold_at(e.item, location)) {
+            if (!first_known && barber_sells(e.item, place.barber) >= 0)
+                first_known = &e;
+            if (style_sold_at(e.item, place)) {
                 list.push_back(e);
                 ++kept;
             }
@@ -1028,7 +1060,7 @@ void spread_over_shops(NativeCallContext* c, uint32_t type, uint32_t node)
         // into every shop. A group is sold here as a whole by its first hairstyle, then with its part of the
         // variants; a group not sold here answers no hairstyles.
         const bool group = hair_group_node(node);
-        const bool group_sold = group && added && sold_at(first_added->item, location);
+        const bool group_sold = group && added && style_sold_at((first_known ? first_known : first_added)->item, place);
         if (group && !group_sold) {
             list.erase(
                 std::remove_if(list.begin(), list.end(), [&](const SetEntry& e) { return !own_items.count(e.item); }),
@@ -1040,10 +1072,11 @@ void spread_over_shops(NativeCallContext* c, uint32_t type, uint32_t node)
         if (group && added) {
             note_group_spread(type, location, group_sold);
         } else if (g_log && added) {
-            char line[180];
+            char line[220];
             std::snprintf(line, sizeof line,
-                          "node %08X of %08X at place %08X: %zu of the mod's %zu styles are sold here", node, type,
-                          location, kept ? kept : size_t{1}, added);
+                          "node %08X of %08X at place %08X%s%s: %zu of the mod's %zu styles are sold here", node, type,
+                          location, place.barber < 0 ? "" : ", what suits ", barber_name(place.barber),
+                          kept ? kept : size_t{1}, added);
             g_log(line);
         }
         g_retired_lists.push_back(std::move(m.list)); // the game may still read the span it was given
@@ -1105,13 +1138,13 @@ void note_list_places(NativeCallContext* c)
     if (!span->entries || span->count == 0 || span->stride != sizeof(SetEntry))
         return;
     const uint32_t node = arg_u32(c, 1);
-    note_tile_places(span->entries, span->count, sizeof(SetEntry), is_look_tab(node), rack_of_tab(arg_u32(c, 0), node),
-                     !is_wardrobe_type(arg_u32(c, 0)));
+    note_tile_places(span->entries, span->count, sizeof(SetEntry), is_look_tab(node), node,
+                     !is_wardrobe_type(arg_u32(c, 0)), rack_asked_as(arg_u32(c, 0), node));
 }
 
 } // namespace
 
-uint32_t current_shop_place() { return shop_location(); }
+uint32_t current_shop_place() { return shop_place().cell; }
 
 // Shops and wardrobes ask for their lists before their menu's layout is read. Not every ask is a menu: after a change
 // of the inventory the game reads the wardrobe's lists in the background, so a store opened again just after a purchase
@@ -1434,6 +1467,6 @@ size_t styles_listed_at(uint32_t type, uint32_t node, uint32_t location, uint32_
     return span->entries ? span->count : 0;
 }
 
-void set_player_cell(uint32_t cell) { g_player_cell.store(cell, std::memory_order_relaxed); }
+void set_player_place(uint32_t cell, int barber) { g_player_place.store({cell, barber}, std::memory_order_relaxed); }
 
 } // namespace extshops

@@ -607,8 +607,6 @@ Wearer wearer_of(EntityHandle ped)
 }
 } // namespace
 
-std::atomic<uint32_t (*)(uint32_t)> g_worn_kit_original{nullptr};
-
 void set_worn_kit_original(uint32_t (*original_of)(uint32_t)) { g_worn_kit_original.store(original_of); }
 
 namespace {
@@ -842,11 +840,7 @@ int set_ped_body_controls(EntityHandle ped, const std::vector<BodyControl>& want
     ControlTable t;
     if (!control_table_of(ped, t))
         return -1;
-    MEMORY_BASIC_INFORMATION mbi{};
-    constexpr DWORD kWritable = PAGE_READWRITE | PAGE_EXECUTE_READWRITE | PAGE_WRITECOPY | PAGE_EXECUTE_WRITECOPY;
-    if (!VirtualQuery(t.values, &mbi, sizeof mbi) || !(mbi.Protect & kWritable) ||
-        reinterpret_cast<uintptr_t>(t.values) + size_t(t.value_count) * 4 >
-            reinterpret_cast<uintptr_t>(mbi.BaseAddress) + mbi.RegionSize)
+    if (!readable_now(t.values, size_t(t.value_count) * 4, true))
         return -1;
     if (!is_still_the_table(t)) // last: the checks above can take milliseconds
         return -1;
@@ -1350,13 +1344,13 @@ uint32_t stored_outfit_in(uint32_t character, uint32_t outfit)
     return handle == 0xFFFFFFFFu ? 0 : handle;
 }
 
-bool elements_of_collection(uint32_t coll, const void*& list)
+bool elements_of_collection(uint32_t coll, const void*& list, bool with_appearance)
 {
     list = nullptr;
     if (!coll || !g_elements_handler)
         return false;
     uint64_t out[4] = {}, res[4] = {};
-    uint64_t args[] = {coll, reinterpret_cast<uint64_t>(&out[0]), 0};
+    uint64_t args[] = {coll, reinterpret_cast<uint64_t>(&out[0]), with_appearance};
     NativeCallContext c{args, res, 3, 0};
     const GameCallMark mark("game", kElementsSite.name);
     g_elements_handler(&c);
@@ -1382,15 +1376,18 @@ bool copy_appearance_to_collection(EntityHandle ped, uint32_t coll)
     return coll && call_character(kCopyAppearance, {ped.lo, ped.hi, coll}, res) && (res[0] & 0xFF) != 0;
 }
 
+uint32_t played_character()
+{
+    uint64_t res[4];
+    if (!call_character(kPlayerIndex, {}, res) || !call_character(kPlayerCharacter, {uint64_t(res[0])}, res))
+        return 0;
+    return static_cast<uint32_t>(res[0]);
+}
+
 uint32_t stored_outfit_of_player(uint32_t* character, uint32_t* outfit)
 {
     uint64_t res[4];
-    if (!call_character(kPlayerIndex, {}, res))
-        return 0;
-    const uint64_t player = res[0];
-    if (!call_character(kPlayerCharacter, {player}, res))
-        return 0;
-    const uint32_t who = static_cast<uint32_t>(res[0]);
+    const uint32_t who = played_character();
     if (!who || !call_character(kActiveOutfit, {who, 0}, res))
         return 0;
     const uint32_t active = static_cast<uint32_t>(res[0]);
@@ -1402,6 +1399,19 @@ uint32_t stored_outfit_of_player(uint32_t* character, uint32_t* outfit)
         return 0;
     const uint32_t handle = static_cast<uint32_t>(res[0]);
     return handle == 0xFFFFFFFFu ? 0 : handle;
+}
+
+bool reset_stored_outfit(uint32_t character, uint32_t outfit)
+{
+    constexpr uint64_t kResetStoredOutfit = 0xA70D7ED4A603BE28ull;
+    if (!g_host || !character || !outfit)
+        return false;
+    uint64_t out[4] = {}; // the scripts hand it one cell and do not read it
+    vise::NativeCall c;
+    c.push_u32(character);
+    c.push_u32(outfit);
+    c.push_u64(reinterpret_cast<uint64_t>(&out[0]));
+    return invoke_marked(vise::Host(g_host), "game", kResetStoredOutfit, c) == VISE_OK;
 }
 
 void set_game_calls_host(const vise_host_api_v1* host) { g_host = host; }

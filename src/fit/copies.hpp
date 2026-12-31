@@ -16,6 +16,7 @@
 #include "game/hook_tally.hpp"
 
 #include <cstdint>
+#include <functional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -41,11 +42,16 @@ std::vector<uint64_t> copies_strand_parts(uint64_t model);
 std::vector<uint64_t> copies_unfitted_strands(uint64_t model, int rig);
 // The copy of `model` for `rig` comes from the set of a face another mod gave the lead (fit/face_sets.hpp)
 bool copies_copy_is_from_face_set(uint64_t model, int rig);
+// A piece of the face made for the lead's own body has a copy fitted to the lead's head
+bool copies_has_own_face_copy(uint64_t model, int rig);
 // Styles the characters wear or keep (game thread): their copies are registered by copies_tick.
 // worn: the played character's ped wears them; once their copies are ready they come back from copies_take_ready.
 void copies_want_kits(const std::vector<uint32_t>& kits, int rig, bool worn);
 // A shop previews a kit on the played body (script thread, before the look is built): its copies at once.
 void copies_prepare_preview(uint32_t kit, int rig);
+// Whether the copies of the clothes the ped wears are registered for this body (those that could not be count as done).
+// The missing ones are queued: a look built before draws the game's own models.
+bool copies_worn_clothes_ready(EntityHandle ped, int body);
 // A shop's menu shows a tile of this style: its copies are registered by copies_tick, so that the preview finds them
 // ready. Any thread.
 void copies_expect_preview(uint32_t kit, int rig);
@@ -64,7 +70,8 @@ std::vector<uint32_t> copies_take_ready();
 uint32_t copies_game_kit_of(uint32_t kit);
 // Whether `kit` would be the name of an own kit made for `game_kit`. Asks nothing and waits for no lock: any thread.
 bool copies_is_own_kit_of(uint32_t kit, uint32_t game_kit);
-// The same for the own kit made for the body of one lead (1 Lucia, 2 Jason).
+// The same for the own kits made for the body of one lead (1 Lucia, 2 Jason) in any shape: a bought collar or pair of
+// boots drawn from a special copy counts as worn too.
 bool copies_is_own_kit_for(uint32_t kit, uint32_t game_kit, int rig);
 // Whether an own kit draws a character a lead plays as (its face, its body, a garment on a big body). In a worn look it
 // must keep its name: under the game's name the lead's own body showed at each tile (2026-12-19 and 12-22).
@@ -110,34 +117,75 @@ void copies_hide_body_zones(const std::vector<int>& zones);
 // when the run ends. Game thread. False: nothing to fit, or another run is going (ask again at the next event).
 bool copies_fit_clothes_for_body(EntityHandle lead, int body, const std::string& name);
 // The same for garment kits the lead does not wear yet (a clothing rack's tiles while the lead plays as a character of
-// the big body): their kits must be in the kit store. Game thread.
+// the big body, or body 1 / 2: pieces made for the other lead): their kits must be in the kit store. Game thread.
 bool copies_fit_kits_for_body(const std::vector<uint32_t>& kits, int body, const std::string& name);
 // Whether a garment's model was never fitted to that body (nor tried): the next run makes a copy of it. Game thread.
 bool copies_kit_needs_fit(uint32_t kit, int body);
 // True once after a look of the lead's big body was built with a garment that has no copy for that body (drawn in
 // the lead's own shape meanwhile): the worn clothes are to be fitted. Any thread.
 bool copies_take_body_copy_missing();
-// True once after a look of a big body held a garment whose copy was listed and not registered yet (it drew the
-// game's own model): the look is built anew a moment later, when the tick has registered the copy.
+// True once when a copy is registered that a look of a character's body had to do without (it drew the game's own
+// model): the look is built anew.
 bool copies_take_body_copy_waited();
 // The player's clothes drawn for another body, or before their copies were ready, are named anew in `coll` (a copy of
 // the player's look): the game keeps a kit's finished parts from look to look as long as its name stays the same.
-// How many. Game thread.
-size_t copies_ask_clothes_anew(uint32_t coll, int lead_rig, uint64_t ped_lo, uint64_t ped_hi);
+// How many. `keeps_game_name` tells the kits a swap mod looks for by the game's name (fit/clothes_names.hpp). Game thread.
+size_t copies_ask_clothes_anew(uint32_t coll, int lead_rig, uint64_t ped_lo, uint64_t ped_hi,
+                               bool (*keeps_game_name)(uint32_t) = nullptr);
+// The worn pieces of `renew` get another name in `coll` (a copy of the ped's look that names them as the game does) than
+// the ped draws them by, so the game draws them anew with nothing taken off. Those are taken out of `renew`; what stays
+// in it has no other name. `own_head`: the ped shows the lead's own head. How many. Game thread.
+size_t copies_name_to_draw_anew(uint32_t coll, int lead_rig, uint64_t ped_lo, uint64_t ped_hi, bool own_head,
+                                std::vector<uint32_t>& renew, const std::function<bool(uint32_t)>& keeps_game_name);
+// The lead of `lead_rig` as themselves wears a piece that is drawn as the game has it though its copy is there by now: one
+// made for the other lead, or a tight top over a breast piercing. Game thread.
+bool copies_lead_wears_unfitted(int lead_rig, uint64_t ped_lo, uint64_t ped_hi);
+// The played or served female lead `ped` wears a breast piercing: the copies through which it shows are made and
+// registered for those of `garments` that are tight, before a shop shows them. What is not in the kit store yet stays in
+// the list to be asked for again. Game thread.
+void copies_make_reliefs(uint64_t ped_lo, uint64_t ped_hi, std::vector<uint32_t>& garments);
+// The styles the female lead wears, every tick: a pair under clothes is not on her ped's list. Game thread.
+// `left_out`: a shop shows a tile that takes styles off, whose look lacks a pair on purpose.
+void copies_set_worn_pair(const std::vector<uint32_t>& styles, bool left_out);
+void copies_set_worn_pair_of_male_lead(const std::vector<uint32_t>& styles);
+uint32_t copies_worn_pair_of(uint32_t character); // that lead's, also under clothes; 0: none
+// `kit` is a breast piercing that lead wears: by the mod's list, or by its worn mark where an outfit was just put on
+bool copies_wears_breast_piercing(uint32_t character, uint32_t kit);
+bool copies_is_breast_piercing(uint32_t kit);
+// True once after a shop has shown a tile of a breast piercing. Game thread.
+bool copies_take_piercings_offered();
+// The copies through which a breast piercing shows, for the clothes `ped` wears and every kind of jewellery. False: what the
+// ped wears cannot be read at the moment. Game thread.
+bool copies_make_reliefs_of_worn(uint64_t ped_lo, uint64_t ped_hi);
+void copies_make_reliefs_of_kits(const std::vector<uint32_t>& drawn); // the same for what a ped draws
+// How many tops the figure `ped` of a shop draws otherwise than over the pair it stands for (`pair`, 0 for none), though the
+// right copy is ready; one that is not made yet is asked for. With `coll`, a copy of its look, they are named anew in it, and the pair goes in. Game thread.
+size_t copies_renew_reliefs(uint32_t coll, uint64_t ped_lo, uint64_t ped_hi, uint32_t pair);
+// The name under which `kit` shows the breast piercing on `ped`, where the ped draws it without though that copy is ready;
+// else 0. `worn`: the ped draws the garment at all by now. Game thread.
+uint32_t copies_relief_missing(uint64_t ped_lo, uint64_t ped_hi, uint32_t kit, bool& worn);
+// True once after such copies were registered.
+bool copies_take_relief_news();
+// True once after a run fitted such pieces to a lead, or a look was built before their copies were ready. Any thread.
+bool copies_take_lead_fit_news();
+// True once after the last of the copies a breast piercing shows through was registered. Game thread.
+bool copies_take_reliefs_ready();
 // Developer research (2026-12-22: a big body's feet stand bare and flat in heels after some dressings): the player's
 // body and clothes as drawn now, the name, the ped's list entry and the state of the copies. Goes once answered.
 void copies_tell_worn_kits();
 // The body a character's torso kit draws, which the lead's clothes are fitted to: 3 fb1 and 4 mb1 (the big bodies),
-// 5 fr1 and 6 mr1 (the lead's own body type, shaped by the character's body controls); 0 for any other kit.
+// 5 fr1 and 6 mr1 (the lead's own body type, shaped by the body controls), 7 fo1 and 8 mo1 (the XXL bodies); 0 for any
+// other kit.
 int copies_fit_body_of_kit(uint32_t kit);
 // True once after a run of copies_fit_clothes_for_body ended with new copies: the lead's look is to be built anew, so
 // that it draws them. Any thread.
 bool copies_take_body_fit_ended();
-// The map of the lead's body zones onto big body `body` (3 fb1, 4 mb1) is known: else the next fit run asks for it.
+// The map of the lead's body zones onto big body `body` (3 fb1, 4 mb1, 7 fo1, 8 mo1) is known: else the next fit run asks for it.
 bool copies_body_zones_known(int body);
 // The same flag for a shop that is open when the run ends: its preview is shown again. Any thread.
 // A run of copies_fit_*_for_body is going. Game thread.
 bool copies_body_fit_running();
+bool copies_body_fit_must_wait(); // a run of the converter is going: asked again once it ended
 // The kit is in the kit store and the model data of one of its part models is loaded: it can be drawn. A kit record
 // can be there without its models (the kit file holds every kit of an NPC model, an outfit streams only its own
 // models). False says little: the game keeps model data of some models only (69 of 106 tiles of a rack read "not

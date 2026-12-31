@@ -26,6 +26,11 @@
 // Codes (game/log_codes.hpp): every warning and error has a fixed code such as CONV-E01; docs/notes/log-codes.md lists
 // them with what they mean, the likely cause and where in the code they are written.
 //
+// The first game start with a version (2026-12-29): every part writes as with debug_log=1 until the game closes, and
+// what is written goes to logs\first_start\ as well (each file up to its cap: the beginning counts). Nothing cleans
+// that folder up; the first start of the next version replaces it. So a report has the logs of the start on which
+// most install problems show, though the player had no reason to switch debug logs on yet.
+//
 // Rotation, invisible to the player: a file over its size goes to logs\archive\ (with its time in the name) and a new
 // one begins; at a fresh game start the last session's files become <name>.previous.log and the files before those
 // go to the archive; archived files older than [Log] archive_days (14) are deleted, and the archive never holds more
@@ -78,14 +83,16 @@ struct LogSettings {
     std::string version;     // the mod's version, for the header and the summary
     bool hot_reload = false; // the mod was loaded again into a running game: its files go on
     bool developer = false;
-    bool every_area = true;               // Info lines of every area; false: only of core, update and install
-    LogLevel level = LogLevel::Info;      // the lowest level written in every area (Info, Warn or Error)
-    unsigned debug_areas = 0;             // bit per area: Debug lines (developer only)
-    unsigned trace_areas = 0;             // bit per area: Trace lines (developer only)
-    uint64_t main_bytes = 4ull << 20;     // ExtendedShops.log goes to the archive above this
-    uint64_t area_bytes = 2ull << 20;     // an area's file goes to the archive above this
-    int archive_days = 14;                // archived files older than this are deleted
-    uint64_t archive_bytes = 64ull << 20; // the archive's size at most (oldest go first)
+    bool every_area = true;                       // Info lines of every area; false: only of core, update and install
+    LogLevel level = LogLevel::Info;              // the lowest level written in every area (Info, Warn or Error)
+    unsigned debug_areas = 0;                     // bit per area: Debug lines (developer only)
+    unsigned trace_areas = 0;                     // bit per area: Trace lines (developer only)
+    uint64_t main_bytes = 4ull << 20;             // ExtendedShops.log goes to the archive above this
+    uint64_t area_bytes = 2ull << 20;             // an area's file goes to the archive above this
+    uint64_t first_start_main_bytes = 2ull << 20; // first_start\ExtendedShops.log ends there
+    uint64_t first_start_area_bytes = 1ull << 20; // an area's file in first_start\ ends there
+    int archive_days = 14;                        // archived files older than this are deleted
+    uint64_t archive_bytes = 64ull << 20;         // the archive's size at most (oldest go first)
 };
 
 // [Log] of the ini: level, debug_areas, trace_areas, archive_days, archive_mb (written with defaults when missing).
@@ -94,6 +101,8 @@ LogSettings log_settings_from_ini(const std::wstring& ini, bool developer, bool 
 // Opens the files (moving last session's aside on a fresh start). Before it, lines are kept in memory and written
 // once it runs.
 void log_open(const LogSettings& s);
+// This session is the first game start with this version (also in a copy hot reloaded into it).
+bool log_is_first_start();
 // After the settings changed in the game (debug_log or developer switched): levels only.
 void log_set_levels(const LogSettings& s);
 // The session's header block in ExtendedShops.log: one "key: value" line each.
@@ -183,14 +192,16 @@ struct LogFileInfo {
     std::wstring path;
     std::string name; // as shown: "ExtendedShops.log", "logs\styles.log", "logs\archive (12 files)"
     uint64_t bytes = 0;
-    bool current = false; // written in this session
-    bool old = false;     // a .previous.log or archived file
-    uint64_t age_s = 0;   // since it was last written
+    bool current = false;     // written in this session
+    bool old = false;         // a .previous.log or archived file
+    bool first_start = false; // kept from the first start with this version
+    uint64_t age_s = 0;       // since it was last written
 };
 
 std::vector<LogFileInfo> log_files();
 std::wstring log_folder(); // plugins\ExtendedShops\logs\ (with the trailing backslash)
-// Empties this session's files (a line says so) and deletes the old ones. Returns the bytes freed.
+// Empties this session's files (a line says so) and deletes the old ones, except logs\first_start\. Returns the bytes
+// freed.
 uint64_t log_clear_all();
 // Deletes the .previous.log files and the archive. Returns the bytes freed.
 uint64_t log_remove_old();

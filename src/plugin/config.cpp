@@ -49,6 +49,9 @@ constexpr Switch kSwitches[] = {
     {L"npc_clothing", nullptr, &RuleSettings::npc_clothing,
      "1: clothing only NPCs wear (no store sells it) on the clothing stores' racks of its kind, for the lead\n"
      ";    whose body it is made for. Off by itself while Wardrobe Studio is loaded."},
+    {L"other_lead_clothing", nullptr, &RuleSettings::other_lead_clothing,
+     "1: the clothing stores also sell Lucia's flat shoes and baseball jerseys to Jason and his to Lucia,\n"
+     ";    fitted to the body. Bought ones stay with 0. Off by itself while Wardrobe Studio is loaded."},
     {L"clothing_sort_by_cut", nullptr, &RuleSettings::clothing_sort_by_cut,
      "1: on a rack the colours and prints of one cut of the NPC clothing stand side by side. 0: in the order of the\n"
      ";    mod's table."},
@@ -83,6 +86,10 @@ constexpr Switch kSwitches[] = {
     {L"hair_own_body", nullptr, &RuleSettings::hair_own_body,
      "1: the barbers list only the NPC hairstyles made for the body you play (male at Jason's, female at Lucia's).\n"
      ";    0: those of both bodies. On in the preset Immersive."},
+    {L"barber_matching_hair", nullptr, &RuleSettings::barber_matching_hair,
+     "1: a barber with its own range sells the NPC hairstyles and beards that go with the cuts the game sells there\n"
+     ";    (barber_styles). 0: a fixed random part. No effect with all_styles_everywhere=1. On in the preset "
+     "Immersive."},
     {L"hair_variants_tab", nullptr, &RuleSettings::hair_variants_tab,
      "1: NPC hairstyles that use the 3D model of a hairstyle the game sells (variants) are in a tab of their own\n"
      ";    behind the NPC tab (its title: [Texts] variants_tab); the NPC tab keeps the hairstyles only the mod\n"
@@ -128,6 +135,9 @@ constexpr Switch kSwitches[] = {
     {L"play_as_met_only", nullptr, &RuleSettings::play_as_met_only,
      "1 (preset Immersive): a lead can only play as characters it has already met in this save (the game's own\n"
      ";    list of known names); the list grows as the story goes on. 0: every character."},
+    {L"play_as_scene_height", nullptr, &RuleSettings::play_as_scene_height,
+     "1: while the game plays a scene made for the lead's height (a hug, a bed, a mirror), a lead that plays as\n"
+     ";    another character has its own height, so hands and faces meet. 0: the character's height all the time."},
     {L"npc_outfits", nullptr, &RuleSettings::npc_outfits,
      "1: loads one outfit of an NPC model when a style it holds is shown in a shop or worn (the game only has\n"
      ";    such a style while an NPC outfit with it is loaded). 0: only what face_tattoos asks."},
@@ -255,6 +265,7 @@ bool add_missing_immersive_switch(const std::wstring& ini, const wchar_t* key)
 void bring_old_ini_up_to_date(const std::wstring& ini)
 {
     add_missing_immersive_switch(ini, L"hair_own_body");
+    add_missing_immersive_switch(ini, L"barber_matching_hair");
     if (add_missing_immersive_switch(ini, L"play_as_met_only") && has_key(ini, L"npc_brows"))
         WritePrivateProfileStringW(kSection, L"npc_brows", L"1", ini.c_str());
 }

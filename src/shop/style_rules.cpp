@@ -7,6 +7,7 @@
 #include "shop/style_rules.hpp"
 
 #include "generated/catalog_seed.hpp"
+#include "shop/npc_garments.hpp"
 #include "shop/virtual_items.hpp"
 
 #include <algorithm>
@@ -71,23 +72,20 @@ bool StyleRules::is_style_item(uint32_t item) const
     return catalog_items_.count(item) != 0;
 }
 
-void StyleRules::load_catalog(const std::vector<uint32_t>& lists, const std::vector<uint32_t>& items)
+void StyleRules::load_catalog(const std::vector<uint32_t>& items)
 {
     ExclusiveGuard g(lock_);
-    query_lists_.insert(lists.begin(), lists.end());
     catalog_items_.insert(items.begin(), items.end());
     opened_.insert(items.begin(), items.end());
 }
 
-bool StyleRules::take_catalog_if_changed(std::vector<uint32_t>& lists, std::vector<uint32_t>& items)
+bool StyleRules::take_catalog_if_changed(std::vector<uint32_t>& items)
 {
     ExclusiveGuard g(lock_);
     if (!catalog_changed_)
         return false;
     catalog_changed_ = false;
-    lists.assign(query_lists_.begin(), query_lists_.end());
     items.assign(catalog_items_.begin(), catalog_items_.end());
-    std::sort(lists.begin(), lists.end());
     std::sort(items.begin(), items.end());
     return true;
 }
@@ -222,16 +220,11 @@ bool StyleRules::on_source_list_query(uint32_t item, uint32_t list, bool game_an
     if (!settings_.enabled || item == 0)
         return game_answer;
     const bool style_list = is_style_list(list);
+    // Some piercings hang in the clothing stores too: there the game knows which store sells them, and one of them does
+    // not make the store a style shop (issue 1086: from then on every store sold every garment).
+    if (!style_list && is_game_garment(item))
+        return game_answer;
     if (game_answer) {
-        // A list the game really uses for a hairstyle or tattoo belongs to a style shop.
-        if (!style_list && is_style_item(item)) {
-            {
-                ExclusiveGuard g(lock_);
-                query_lists_.insert(list);
-                catalog_changed_ = true;
-            }
-            log("style list " + hex(list) + " seen in a shop query");
-        }
         if (style_list || is_style_item(item))
             remember_item(item, "sold here"); // so its unlock check opens too
         return true;
@@ -259,7 +252,7 @@ bool StyleRules::is_style_list(uint32_t list) const
     if (seed_items_for(list))
         return true;
     SharedGuard g(lock_);
-    return lists_.count(list) != 0 || query_lists_.count(list) != 0;
+    return lists_.count(list) != 0;
 }
 
 void StyleRules::remember_item(uint32_t item, const char* why)

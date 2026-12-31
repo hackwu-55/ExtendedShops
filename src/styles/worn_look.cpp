@@ -8,6 +8,7 @@
 #include "styles/worn_look.hpp"
 
 #include "shop/npc_garments.hpp"
+#include "shop/top_layers.hpp"
 
 #include <algorithm>
 
@@ -59,10 +60,48 @@ Garments worn_look_followed(const Garments& record, const Garments& on, const st
     return out;
 }
 
+Garments garments_replaced_by_look(const Garments& record, const Garments& on_before, const Garments& on_now,
+                                   const std::function<bool(uint32_t)>& in_store)
+{
+    Garments out;
+    std::copy_if(record.begin(), record.end(), std::back_inserter(out), [&](uint32_t kit) {
+        return has(on_before, kit) && !has(on_now, kit) && in_store(kit) && any_in_place_of(on_now, on_before, kit);
+    });
+    return out;
+}
+
+Garments garments_a_look_replaces(const Garments& garments, const Garments& chosen)
+{
+    Garments out;
+    std::copy_if(garments.begin(), garments.end(), std::back_inserter(out),
+                 [&](uint32_t kit) { return !has(chosen, kit) && any_in_place_of(chosen, garments, kit); });
+    return out;
+}
+
+Garments left_with_old_outfit(const Garments& record, const Garments& on, const Garments& outfit,
+                              const std::function<bool(uint32_t)>& in_store)
+{
+    Garments out;
+    if (outfit.empty()) // not readable
+        return out;
+    std::copy_if(record.begin(), record.end(), std::back_inserter(out),
+                 [&](uint32_t kit) { return !has(on, kit) && !has(outfit, kit) && in_store(kit); });
+    return out;
+}
+
+ScriptsDressed scripts_dressed_while(bool menu_open, bool shops_ped_there, bool at_rack)
+{
+    if (at_rack || (menu_open && shops_ped_there))
+        return ScriptsDressed::LeaveToShop;
+    return menu_open ? ScriptsDressed::LookAfterMenu : ScriptsDressed::LookNow;
+}
+
 Garments worn_look_after_pick(const Garments& record, uint32_t kit)
 {
     Garments out = record;
-    std::erase_if(out, [&](uint32_t k) { return k == kit || garments_share_a_place(k, kit); });
+    std::erase_if(out, [&](uint32_t k) {
+        return k == kit || (garments_share_a_place(k, kit) && !are_tops_worn_together(k, kit));
+    });
     if (belongs_into_worn_look(kit) && out.size() < kMostInWornLook)
         out.push_back(kit);
     return out;
@@ -75,6 +114,15 @@ Garments worn_look_after_wardrobe(const Garments& record, const Garments& unmark
     for (uint32_t kit : marked_on)
         if (!has(out, kit) && belongs_into_worn_look(kit))
             out = worn_look_after_pick(out, kit);
+    return out;
+}
+
+Garments marks_left_by_wardrobe(const Garments& record, const Garments& now, const Garments& on,
+                                const std::function<bool(uint32_t)>& is_marked)
+{
+    Garments out;
+    std::copy_if(record.begin(), record.end(), std::back_inserter(out),
+                 [&](uint32_t kit) { return !has(now, kit) && !has(on, kit) && is_marked(kit); });
     return out;
 }
 
@@ -103,6 +151,25 @@ bool shares_clothes(const Garments& look, const Garments& now)
     return std::any_of(look.begin(), look.end(), [&](uint32_t kit) { return dresses_the_body(kit) && has(now, kit); });
 }
 } // namespace
+
+EarlyVisit worn_look_after_early_visit(const Garments& record, const Garments& on_before, const Garments& on_now,
+                                       const std::function<bool(uint32_t)>& in_store)
+{
+    Garments picked;
+    std::copy_if(on_now.begin(), on_now.end(), std::back_inserter(picked), [&](uint32_t kit) {
+        return !has(on_before, kit) && !has(record, kit) && belongs_into_worn_look(kit);
+    });
+    EarlyVisit now;
+    std::partition_copy(record.begin(), record.end(), std::back_inserter(now.worn), std::back_inserter(now.taken_over),
+                        [&](uint32_t kit) {
+                            return has(on_now, kit) || !in_store(kit) ||
+                                   std::none_of(picked.begin(), picked.end(),
+                                                [&](uint32_t p) { return takes_the_place_of(p, kit); });
+                        });
+    if (!now.taken_over.empty())
+        now.worn.insert(now.worn.end(), picked.begin(), picked.end());
+    return now;
+}
 
 bool is_whole_other_look(const Garments& before, const Garments& now)
 {
@@ -143,6 +210,38 @@ Garments stand_ins_of(const Garments& going_on, const Garments& still_missing, c
         if (!has(record, kit) && !has(going_on, kit) && in_place_of_any(kit, going_on) &&
             !in_place_of_any(kit, still_missing))
             out.push_back(kit);
+    return out;
+}
+
+Garments kept_off_by_whole_pieces(const Garments& coming, const Garments& on, const Garments& record)
+{
+    const auto gives_way = [&](uint32_t kit) {
+        return !has(coming, kit) && !has(record, kit) && std::any_of(coming.begin(), coming.end(), [&](uint32_t piece) {
+            return takes_the_place_of(kit, piece);
+        });
+    };
+    uint8_t dressed = 0; // once `coming` is on
+    for (uint32_t kit : coming)
+        dressed |= garment_regions(kit);
+    for (uint32_t kit : on)
+        if (!gives_way(kit))
+            dressed |= garment_regions(kit);
+    Garments out;
+    std::copy_if(coming.begin(), coming.end(), std::back_inserter(out), [&](uint32_t piece) {
+        return std::any_of(on.begin(), on.end(), [&](uint32_t kit) {
+            return gives_way(kit) && takes_the_place_of(kit, piece) && (garment_regions(kit) & ~dressed);
+        });
+    });
+    return out;
+}
+
+Garments kept_off_by_swapped_look(const Garments& coming, const Garments& left_behind, const Garments& on,
+                                  const Garments& record)
+{
+    Garments out;
+    std::copy_if(coming.begin(), coming.end(), std::back_inserter(out), [&](uint32_t piece) {
+        return has(left_behind, piece) && !has(on, piece) && any_in_place_of(on, record, piece);
+    });
     return out;
 }
 
@@ -221,6 +320,8 @@ Garments garments_to_put_back(const Garments& marked, const Garments& record,
     Garments others;
     for (uint32_t kit : marked)
         if (!has(out, kit) && std::none_of(record.begin(), record.end(), [&](uint32_t piece) {
+                if (has(record, kit) && are_tops_worn_together(piece, kit))
+                    return false; // the save knows the T-shirt under the hoodie; one it does not only kept its mark
                 return has(out, piece) ? garments_share_a_place(piece, kit) || covers_undershirt(piece, kit)
                                        : !is_npc_garment(piece) && covers_undershirt(piece, kit);
             }))

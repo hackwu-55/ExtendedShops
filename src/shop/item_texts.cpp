@@ -8,7 +8,9 @@
 #include "game/language.hpp"
 #include "game/text.hpp"
 #include "shop/item_texts.hpp"
+#include "shop/item_names.hpp"
 #include "shop/rack_overview.hpp"
+#include "fit/body_piercings.hpp"
 #include "fit/grill_colours.hpp"
 #include "shop/mod_actions.hpp"
 #include "shop/npc_garments.hpp"
@@ -18,7 +20,6 @@
 #include "shop/wardrobe_shelves.hpp"
 #include "generated/hair_duplicates.hpp"
 #include "generated/identical_styles.hpp"
-#include "generated/item_names.hpp"
 #include "styles/hair_variants.hpp"
 #include "generated/virtual_hair.hpp"
 #include "generated/added_styles.hpp"
@@ -28,10 +29,11 @@
 #include <cctype>
 #include <atomic>
 #include <cstdio>
+#include <cstring>
 #include <iterator>
 #include <mutex>
 #include <unordered_map>
-#include <unordered_set>
+#include <utility>
 #include <vector>
 
 namespace extshops {
@@ -51,6 +53,13 @@ constexpr uint32_t mix(uint32_t key)
     h *= 0x85EBCA77u;
     h ^= h >> 13;
     return h ? h : 1;
+}
+
+std::string body_piercing_name(const BodyPiercing& piercing)
+{
+    const std::string kind =
+        piercing.place == BodyPiercingPlace::Navel ? tr("Belly Button Piercing") : tr("Nipple Piercings");
+    return kind + " " + std::to_string(piercing.number);
 }
 
 // 1.1.0-dev.92 (2026-12-15): the mod's tabs of one kind of style are named after the kind.
@@ -83,6 +92,7 @@ constexpr KindTabTitle kKindTabTitles[] = {
     {kNpcPiercingKindTabNode + 2, tr_later("Lip Piercings")},
     {kNpcPiercingKindTabNode + 3, tr_later("Brow Piercings")},
     {kNpcPiercingKindTabNode + 4, tr_later("Other Piercings")},
+    {kBodyPiercingTabNode, tr_later("Body Piercings")},
     {kNpcHairColorTabNode, tr_later("Blonde")},
     {kNpcHairColourFamilyTabNode + 3, tr_later("Bleach Blonde")},
     {kNpcHairColourFamilyTabNode + 2, tr_later("Platinum")},
@@ -134,20 +144,6 @@ std::string identical_suffix(const IdenticalGroups& groups, uint32_t kit)
     return text;
 }
 
-// The generated name of an NPC style or garment ("Wavy Lob", "Tourist T-Shirt 3"), empty when the table has none
-// (a kit added after it was made: that one keeps a kind and a number).
-std::string generated_name(uint32_t kit)
-{
-    const auto it = std::lower_bound(std::begin(kItemNames), std::end(kItemNames), kit,
-                                     [](const ItemName& n, uint32_t k) { return n.kit < k; });
-    if (it == std::end(kItemNames) || it->kit != kit)
-        return {};
-    std::string name = kItemNameBases[it->base];
-    if (it->number)
-        name += " " + std::to_string(it->number);
-    return name;
-}
-
 // Texts added after the table above was built (tab titles that depend on the game's shop tree). A fixed block,
 // filled front to back: the game may hold a pointer to an entry.
 constexpr size_t kMostLateTexts = 96;
@@ -159,20 +155,59 @@ SafeMutex g_late_mutex;
 // Down lie on no action that has one. Set before item_texts_configure, on the script thread.
 std::string g_colour_keys = "~INPUT_FRONTEND_SOCIAL_CLUB~";
 
-std::unordered_set<uint32_t> g_colour_lines; // the labels of the garments' colour lines; written before g_ready
-const std::string kBeforeKeys = "  \xC2\xB7  ";
-// Behind the key symbol in a hairstyle's name: the menu leaves a symbol out when it measures the line and drew it over
-// the tile counter ("16 / 91", 2026-12-22). No-break spaces, about as wide as the symbol.
-const std::string kSymbolRoom =
-    "\xC2\xA0\xC2\xA0\xC2\xA0\xC2\xA0\xC2\xA0\xC2\xA0\xC2\xA0\xC2\xA0\xC2\xA0\xC2\xA0\xC2\xA0";
+std::string g_own_colour_key; // the player's own key for the same step, named before the symbol; empty = none
 
-// The text of variant `k` of a hairstyle tile after a step showed it (hair_variants.cpp puts its label in).
+// A text that ends with the colour key: rewritten in place when the player picks another one, the game holds pointers.
+struct KeyLine {
+    size_t head;  // the text's length before the key
+    bool garment; // a garment's colour line (no key in the wardrobe), else a hairstyle variant's name
+};
+std::unordered_map<uint32_t, KeyLine> g_key_lines; // by label; filled before g_ready
+constexpr size_t kOwnKeyRoom = 8;                  // "F12 / "
+std::atomic<bool> g_garment_keys_shown{true};
+SafeMutex g_key_lines_mutex; // one writer of the texts at a time
+const std::string kBeforeKeys = "  \xC2\xB7  ";
+
+std::string colour_keys_text() { return (g_own_colour_key.empty() ? "" : g_own_colour_key + " / ") + g_colour_keys; }
+
+// Writes the colour key behind a text's head, or ends the text there. A reader never sees a text without its end.
+void write_keys(std::string& words, const KeyLine& line)
+{
+    char* const at = words.data() + line.head;
+    *at = 0;
+    if (line.garment && !g_garment_keys_shown)
+        return;
+    const std::string keys = kBeforeKeys + colour_keys_text();
+    if (line.head + keys.size() > words.size())
+        return;
+    std::memcpy(at + 1, keys.c_str() + 1, keys.size()); // with its end
+    *at = keys[0];
+}
+
+// Gives the texts with a colour key their room, once they are in their place (never reallocated afterwards).
+void make_room_for_keys()
+{
+    const size_t room = kBeforeKeys.size() + kOwnKeyRoom + g_colour_keys.size();
+    for (OwnText& t : g_texts)
+        if (const auto line = g_key_lines.find(t.label); line != g_key_lines.end()) {
+            t.words.resize(line->second.head + room);
+            write_keys(t.words, line->second);
+        }
+}
+
+// The name of variant `k` of a hairstyle tile after a step showed it (hair_variants.cpp puts its label in).
 std::string variant_text(const std::string& base, const std::string& word, uint32_t k, uint32_t count)
 {
-    std::string text = base + " \xC2\xB7 " + word + " " + std::to_string(k + 1) + "/" + std::to_string(count);
-    if (hair_variant_page_keys())
-        text += kBeforeKeys + g_colour_keys + kSymbolRoom;
-    return text;
+    return base + " \xC2\xB7 " + word + " " + std::to_string(k + 1) + "/" + std::to_string(count);
+}
+
+void write_all_keys(bool only_garments)
+{
+    std::lock_guard<SafeMutex> g(g_key_lines_mutex);
+    for (OwnText& t : g_texts)
+        if (const auto line = g_key_lines.find(t.label);
+            line != g_key_lines.end() && (line->second.garment || !only_garments))
+            write_keys(t.words, line->second);
 }
 
 OwnText* late_text(uint32_t label)
@@ -237,7 +272,7 @@ void item_texts_configure(const std::string& mod_name, const std::string& npc_ta
         texts.push_back({kNpcTattooTabNode + zone, npc_tab.empty() ? "NPCs" : npc_tab, {}});
     texts.push_back({kNpcGrillzTabNode, npc_tab.empty() ? "NPCs" : npc_tab, {}});
     const IdenticalGroups identical = identical_groups ? identical_groups_by_kit() : IdenticalGroups{};
-    char name[96];
+    const ItemNames names;
     // Numbered per kind in the order of the lists (sorted by key), so a style keeps its number.
     // Hairstyles of one 3D model are one tile with variants and count once (16:57): they share the
     // number, the tile's name shows the variant shown now (a text buffer of its own, rewritten on each step).
@@ -265,29 +300,29 @@ void item_texts_configure(const std::string& mod_name, const std::string& npc_ta
                                                     [&](const HairDuplicate& h) { return h.kit == kit; })
                                      : std::end(kHairDuplicates);
         // One name for the whole 3D model group: the generated name of its first kit.
-        std::string base = generated_name(model_first);
-        if (base.empty()) {
-            base = tr(style_kind_name(StyleGroup::Hair, 0)) + " " + std::to_string(number);
-        }
+        std::string name = names.of(model_first); // empty: a kit added after the table was made
+        if (name.empty())
+            name = tr(style_kind_name(StyleGroup::Hair, 0)) + " " + std::to_string(number);
         if (dup != std::end(kHairDuplicates))
-            std::snprintf(name, sizeof name, "%s \xC2\xB7 G%u", base.c_str(), static_cast<unsigned>(dup->group));
+            name += " \xC2\xB7 G" + std::to_string(dup->group);
         else
-            std::snprintf(name, sizeof name, "%s%s", base.c_str(), identical_suffix(identical, kit).c_str());
+            name += identical_suffix(identical, kit);
         const uint32_t count = hair_variant_count(kit);
         if (kit == tile && count > 1)
-            for (uint32_t k = 0; k < count; ++k)
-                texts.push_back(
-                    {colour_line_label(hair_variant_at(tile, k)), variant_text(name, variant_word, k, count), {}});
+            for (uint32_t k = 0; k < count; ++k) {
+                const uint32_t label = colour_line_label(hair_variant_at(tile, k));
+                texts.push_back({label, variant_text(name, variant_word, k, count), {}});
+                if (hair_variant_page_keys())
+                    g_key_lines[label] = {texts.back().words.size(), false};
+            }
         if (count > 1 && tile != kit) {
             uint32_t k = 0;
             while (k < count && hair_variant_at(tile, k) != kit)
                 ++k;
-            char full[kVariantNameBytes];
-            std::snprintf(full, sizeof full, "%s \xC2\xB7 %s %u", name, variant_word.c_str(), k + 1);
-            texts.push_back({mix(kit), full, {}});
+            texts.push_back({mix(kit), name + " \xC2\xB7 " + variant_word + " " + std::to_string(k + 1), {}});
         } else if (count > 1) {
             texts.push_back({mix(kit), name, {}});
-            g_variant_names.push_back({mix(kit), tile, std::string(name)});
+            g_variant_names.push_back({mix(kit), tile, name});
         } else {
             texts.push_back({mix(kit), name, {}});
         }
@@ -309,16 +344,19 @@ void item_texts_configure(const std::string& mod_name, const std::string& npc_ta
                     texts.push_back({mix(v.hash), c->name, {}}); // named, not numbered: no NPC style changes number
                 continue;
             }
+            if (const BodyPiercing* const piercing = body_piercing_of(v.hash)) {
+                if (!later)
+                    texts.push_back({mix(v.hash), body_piercing_name(*piercing), {}}); // numbered on its own
+                continue;
+            }
             const char* kind = style_kind_name(v.group, v.sub_page);
             auto it = std::find_if(counters.begin(), counters.end(), [&](const Counter& c) { return c.kind == kind; });
             if (it == counters.end())
                 it = counters.insert(counters.end(), {kind, 0});
             ++it->n; // counted for every style, so a kit without a generated name keeps the number it had
-            const std::string base = generated_name(v.hash);
-            if (base.empty())
-                std::snprintf(name, sizeof name, "%s %zu", tr(kind).c_str(), it->n);
-            else
-                std::snprintf(name, sizeof name, "%s", base.c_str());
+            std::string name = names.of(v.hash);
+            if (name.empty())
+                name = tr(kind) + " " + std::to_string(it->n);
             texts.push_back({mix(v.hash), name + identical_suffix(identical, v.hash), {}});
         }
     // NPC garments: a name of their own instead of the game garment they copy (item_tables.cpp gives them the label).
@@ -326,20 +364,20 @@ void item_texts_configure(const std::string& mod_name, const std::string& npc_ta
     // the keys (2026-12-20: always visible, near the game's own look; a bare "3/12" after the name was read as
     // the tile counter).
     for (const GarmentPair& g : garment_pairs()) {
-        if (std::string garment = generated_name(g.key); !garment.empty())
+        if (std::string garment = names.of(g.key); !garment.empty())
             texts.push_back({mix(g.key), std::move(garment), {}});
         size_t index = 0, count = 0;
         if (garment_colours && garment_colour_place(g.key, &index, &count)) {
             texts.push_back({colour_line_label(g.key),
                              tr("Color {number}/{count}",
-                                {{"number", std::to_string(index + 1)}, {"count", std::to_string(count)}}) +
-                                 kBeforeKeys + g_colour_keys,
+                                {{"number", std::to_string(index + 1)}, {"count", std::to_string(count)}}),
                              {}});
-            g_colour_lines.insert(colour_line_label(g.key));
+            g_key_lines[colour_line_label(g.key)] = {texts.back().words.size(), true};
         }
     }
     std::sort(texts.begin(), texts.end(), [](const OwnText& a, const OwnText& b) { return a.label < b.label; });
     g_texts = std::move(texts);
+    make_room_for_keys();
     // Tiles with variants: their text points into a fixed buffer that hair_variants.cpp rewrites.
     for (const VariantName& v : g_variant_names) {
         const auto it = std::lower_bound(g_texts.begin(), g_texts.end(), v.label,
@@ -349,7 +387,7 @@ void item_texts_configure(const std::string& mod_name, const std::string& npc_ta
         it->words.assign(kVariantNameBytes, ' '); // capacity for every variant's name, never reallocated
         it->words[0] = 0;
         hair_variants_set_name_buffer(v.tile, it->words.data(), kVariantNameBytes, v.base, variant_word,
-                                      kBeforeKeys + g_colour_keys + kSymbolRoom);
+                                      kBeforeKeys + colour_keys_text());
     }
     g_ready = true;
 }
@@ -389,16 +427,17 @@ void item_texts_set_colour_keys(const std::string& keys)
 
 void item_texts_show_colour_keys(bool show)
 {
-    static std::atomic<bool> shown{true};
-    if (!g_ready.load() || shown.exchange(show) == show)
+    if (!g_ready.load() || g_garment_keys_shown.exchange(show) == show)
         return;
-    // Ended or opened in place: the game holds pointers to the words.
-    const std::string keys = kBeforeKeys.substr(1) + g_colour_keys;
-    for (OwnText& t : g_texts) {
-        if (!g_colour_lines.count(t.label) || t.words.size() <= keys.size() || !t.words.ends_with(keys))
-            continue;
-        t.words[t.words.size() - keys.size() - 1] = show ? kBeforeKeys[0] : '\0';
-    }
+    write_all_keys(true);
+}
+
+void item_texts_set_own_colour_key(const std::string& name)
+{
+    if (name.size() + 3 > kOwnKeyRoom || std::exchange(g_own_colour_key, name) == name || !g_ready.load())
+        return;
+    write_all_keys(false);
+    hair_variants_set_keys(kBeforeKeys + colour_keys_text());
 }
 
 void item_texts_set_vtable(const void* plain_text_vtable) { g_vtable = plain_text_vtable; }

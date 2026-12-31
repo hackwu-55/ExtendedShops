@@ -43,13 +43,6 @@ void key_event(WORD vk, bool up)
     SendInput(1, &in, sizeof(INPUT));
 }
 
-HWND game_window()
-{
-    std::pair<HWND, long> game{nullptr, 0};
-    EnumWindows(find_game_window, reinterpret_cast<LPARAM>(&game));
-    return game.first;
-}
-
 // Looked up by name: both came with Windows 10 1607, and MinGW's headers hide them behind the Windows version.
 template <class Fn>
 Fn user32_function(const char* name)
@@ -73,6 +66,13 @@ RECT reach_screen_edges(RECT area, HMONITOR monitor)
 }
 
 } // namespace
+
+HWND game_window()
+{
+    std::pair<HWND, long> game{nullptr, 0};
+    EnumWindows(find_game_window, reinterpret_cast<LPARAM>(&game));
+    return game.first;
+}
 
 ScreenPixelScope::ScreenPixelScope()
 {

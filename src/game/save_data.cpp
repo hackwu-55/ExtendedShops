@@ -22,6 +22,7 @@ namespace {
 // VISE's table, copied once it is published (the core answers 0 before that, so it is asked again later).
 vise_gameui_api_v1 g_ui{};
 bool g_has_save_data = false;
+bool g_saves_out_of_reach = false; // VISE's last answer: it could not wrap the game's save API on this runner
 uint64_t g_asked_at = 0;
 
 bool save_data_calls()
@@ -46,16 +47,20 @@ bool save_data_calls()
 SaveData read_through_vise(const char* name)
 {
     SaveData out;
-    if (!save_data_calls())
+    if (!save_data_calls()) {
+        out.saves_out_of_reach = g_saves_out_of_reach; // not asked again yet
         return out;
+    }
     const GameCallMark mark("game", "VISE save data: read");
     char buffer[4096];
     uint32_t size = 0;
     int32_t present = 0;
     const vise_status_t status =
         g_ui.save_data_get(g_ui.ctx, name, &out.generation, buffer, sizeof buffer, &size, &present);
-    if (status == VISE_ERR_UNAVAILABLE) {
-        g_has_save_data = false; // the game's save API could not be wrapped: asked again in a while
+    g_saves_out_of_reach = status == VISE_ERR_UNAVAILABLE;
+    if (g_saves_out_of_reach) {
+        g_has_save_data = false; // asked again in a while
+        out.saves_out_of_reach = true;
         return out;
     }
     if (status != VISE_OK) {

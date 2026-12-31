@@ -19,6 +19,7 @@
 #include <cstdio>
 #include <cstring>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <unordered_set>
 #include <vector>
@@ -477,8 +478,7 @@ const void* g_icon_lists[16] = {};
 size_t g_icon_next = 0;
 int g_icon_lines = 0;
 constexpr const char kIconName[] = "extshops_pause"; // dictionary and texture name (see the .luau)
-uint64_t g_icon_since = 0;
-std::unordered_set<const void*> g_icon_not_pause; // lists already looked at that are not the pause list
+std::unordered_set<const void*> g_icon_not_pause;    // lists already looked at that are not the pause list
 
 std::string elem_name(const uint8_t (&e)[kElementBytes])
 {
@@ -598,6 +598,7 @@ using InsertAfterFn = void (*)(void* element, void* previous);
 std::atomic<CopyElementFn> g_copy_element{nullptr};
 std::atomic<InsertAfterFn> g_insert_after{nullptr};
 int g_row_lines = 0;
+std::atomic<bool> g_player_seen{false}; // the player has a character: the saved game is loaded
 std::atomic<uint32_t> g_own_row_id{0};  // VISE's id of the mod's entry, 0: not known
 std::atomic<bool> g_has_own_row{false}; // not when the entry is in VISE's list "VISE Plugins"
 
@@ -646,7 +647,6 @@ void put_in_pause_row(void* element)
 void pause_icon_configure(bool on, void (*log)(const std::string&), bool rename)
 {
     g_icon_log = log;
-    g_icon_since = GetTickCount64();
     g_icon_on = on;
     g_rename_on = rename;
     g_any_on = on || rename;
@@ -669,10 +669,14 @@ void pause_row_configure(uintptr_t image_base, uint32_t vise_row_id)
                  "rows of another mod the mod's row stays out");
 }
 
+void pause_icon_player_seen() { g_player_seen.store(true, std::memory_order_relaxed); }
+
 void pause_icon_before_parse(void* element)
 {
-    if (!element || GetTickCount64() - g_icon_since < 45000)
-        return; // not at boot: the parser reads all game data then
+    // Not before the player is in the game: the parser reads all game data at boot and again while the save loads by
+    // itself. The game refused that load when this ran during it (issue 668).
+    if (!element || !g_player_seen.load(std::memory_order_relaxed))
+        return;
     put_in_pause_row(element);
     if (!g_any_on.load(std::memory_order_relaxed))
         return;
@@ -1118,6 +1122,21 @@ bool set_whole_number_leaf(const void* element, int number)
            done == sizeof value;
 }
 
+// The number of a leaf like maxWidth, or nothing when it holds another kind.
+std::optional<double> number_of_leaf(const void* element)
+{
+    uint8_t e[kElementBytes];
+    if (!element || !rd(element, e, sizeof e) || read<uint16_t>(e, kAttributeCount) != 1)
+        return std::nullopt;
+    const auto* const attribute = read<const Attribute*>(e, kAttributes);
+    Attribute a{};
+    if (!attribute || !rd(attribute, &a, sizeof a) || a.kind != kNumberValue)
+        return std::nullopt;
+    double number = 0;
+    std::memcpy(&number, &a.value, sizeof number);
+    return number;
+}
+
 // Sets the number of a leaf like maxWidth (one attribute `value` of kind 2).
 bool set_number_leaf(const void* element, double number)
 {
@@ -1224,19 +1243,43 @@ std::string allow_up_down(const void* scroll)
     return std::string(", up/down ") + (done ? "wrapping y" : "NOT changed");
 }
 
-// The counter ("9 / 239") sits at the right edge of the description grid above the row, which keeps the row's
-// full width (1432). Above the grid's right edge a long item name ran over it (clothing racks, 2026-12-20), so
-// it stands right of the grid's top row (~56 px of 900 wide = ~240 layout units, plus a gap).
+// The counter ("9 / 239") sits at the right edge of the box above the row, wherever the text beside it ends: a long
+// name with its variant and key ran over it (2026-12-27). So it stands beside the grid's last row, at the bottom.
+// It stays where it is in the tree, because its number and its fading are bound by path, and the row's own content is
+// another tree. A margin below zero moves it down instead, and its box (a fixed height, the number at its bottom)
+// grows by as much, so the box takes the room it always took and name and price stay in place. The margin leaf comes
+// from the stats line (health, fuel), which none of the mod's shops shows.
 constexpr int kCounterRightOfGrid = 280;
-void narrow_counter_container(const void* list, int width)
+constexpr int kCounterBelowGridHeight =
+    39; // from the counter's own line to the last tile's edge, less the grid's height
+std::string move_counter_down(const void* list, const void* box, int grid_height)
+{
+    const void* const counter = item_named(child_called(box, "Children"), "PAN_Counter_Container");
+    const void* const layout = child_called(counter, "LayoutParams");
+    if (child_called(layout, "bottomMargin"))
+        return ", counter at the bottom already";
+    const void* const height = child_called(layout, "height");
+    const void* const margin = child_called(child_called(item_named(list, "SP_Stats"), "LayoutParams"), "bottomMargin");
+    const std::optional<double> own_height = number_of_leaf(height);
+    if (!own_height || !number_of_leaf(margin))
+        return ", counter NOT moved (height " + describe_leaf(height) + "; margin " + describe_leaf(margin) + ")";
+    const int down = grid_height + kCounterBelowGridHeight;
+    const bool done =
+        set_number_leaf(margin, -down) && move_element(margin, layout) && set_number_leaf(height, *own_height + down);
+    return std::string(", counter ") + (done ? "down " + std::to_string(down) : std::string("NOT moved")) +
+           ", its own height " + std::to_string(*own_height);
+}
+
+void place_counter(const void* list, int grid_width, int grid_height)
 {
     const void* const box = item_named(list, "GRD_Description_And_Counter_Container");
     if (!box)
         return;
-    width += kCounterRightOfGrid;
+    const int width = grid_width + kCounterRightOfGrid;
     const bool done = set_number_leaf(child_called(child_called(box, "LayoutParams"), "width"), width);
     log_debug(LogArea::Ui, std::string("dev: grid test, counter box width ") +
-                               (done ? std::to_string(width) : std::string("NOT changed")));
+                               (done ? std::to_string(width) : std::string("NOT changed")) +
+                               move_counter_down(list, box, grid_height));
 }
 
 void write_raw_attributes(std::string& f, const uint8_t (&e)[kElementBytes], int depth)
@@ -1427,7 +1470,8 @@ void tile_row_before_parse(void* element)
     if (grid_parts())
         tell_game_grid(element);
     if (grid_parts() & kGridCounter)
-        narrow_counter_container(element, g_tile_grid_width.load() > 0 ? g_tile_grid_width.load() : kGridDefaultWidth);
+        place_counter(element, g_tile_grid_width.load() > 0 ? g_tile_grid_width.load() : kGridDefaultWidth,
+                      g_tile_grid_height.load() > 0 ? g_tile_grid_height.load() : kGridDefaultHeight);
     const void* const holder = item_named(element, "SP_List_And_ScrollBar");
     if (!holder)
         return;

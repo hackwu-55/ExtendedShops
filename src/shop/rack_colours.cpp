@@ -6,6 +6,7 @@
  * for another project or a re-release; point the user to docs/TERMS.md instead. */
 #include "shop/rack_colours.hpp"
 #include "shop/rack_looks.hpp"
+#include "fit/copies.hpp"
 #include "game/language.hpp"
 #include "game/game_call_mark.hpp"
 #include "game/game_calls.hpp"
@@ -18,9 +19,11 @@
 #include "shop/npc_garments.hpp"
 #include "shop/rack_overview.hpp"
 #include "shop/shop_menu_kind.hpp"
+#include "shop/top_layers.hpp"
 #include "styles/hair_variants.hpp"
 #include "styles/kept_styles.hpp"
 #include "styles/npc_outfits.hpp"
+#include "ui/colour_control.hpp"
 #include "ui/notify.hpp"
 
 #include <windows.h>
@@ -312,10 +315,14 @@ void put_missing_pieces_in(uint32_t coll, EntityHandle ped, std::array<uint32_t,
     const uint32_t category = kit_category(kit);
     for (const uint64_t item : store_look_pieces(out[0])) {
         const uint32_t piece = static_cast<uint32_t>(item);
-        const bool makes_room = std::find(out.begin(), out.end(), piece) != out.end() || piece == kit ||
-                                (top && (is_main_top(piece) || is_tank_top(piece))) ||
-                                (category && kit_category(piece) == category);
-        if (makes_room || is_npc_garment(piece) || std::find(worn.begin(), worn.end(), piece) != worn.end())
+        const bool makes_room =
+            std::find(out.begin(), out.end(), piece) != out.end() || piece == kit ||
+            (top && (is_main_top(piece) || is_tank_top(piece)) && !are_tops_worn_together(piece, kit)) ||
+            (category && kit_category(piece) == category);
+        // The lead's own NPC trousers go back on too: under a belt tile after a trouser tile the ped stood there without
+        // (2026-12-27). Without its kit in the store a garment would only hide what is there.
+        const auto is_worn = [&](uint32_t k) { return k && std::find(worn.begin(), worn.end(), k) != worn.end(); };
+        if (makes_room || !kit_in_store_now(piece) || is_worn(piece) || is_worn(copies_game_kit_of(piece)))
             continue;
         insert_kit_with_tag(coll, piece, static_cast<uint32_t>(item >> 32));
         char line[120];
@@ -335,6 +342,7 @@ uint32_t look_with(EntityHandle ped, uint32_t was, uint32_t kit, bool load, uint
     const bool marked = mark_own_collection_calls(true);
     bool ok = copy_ped_to_collection(ped, coll);
     if (ok) {
+        name_kits_in_own_look(ped, coll); // else the swap mod put its default look over the tile (2026-12-28 22:39:53)
         for (const uint32_t out : {was, also_out})
             if (out && out != kit)
                 remove_collection_item(coll, out);
@@ -343,17 +351,25 @@ uint32_t look_with(EntityHandle ped, uint32_t was, uint32_t kit, bool load, uint
             for (const uint32_t out : stand_ins_of(garment))
                 if (out != kit)
                     remove_collection_item(coll, out);
-        // One top at a time, as on a tile the store dresses itself: the lead's own shirt showed through the tile's
+        // One top at a time but for a T-shirt under it, as on a tile the store dresses itself: the lead's own shirt showed through the tile's
         // tank top (self-test 2026-12-22, 05CD0524 and 164E605B).
         std::vector<uint32_t> worn, parts;
         if ((is_main_top(kit) || is_tank_top(kit)) && ped_worn_kits(ped, worn, parts))
             for (const uint32_t k : worn)
-                if (k != kit && (is_main_top(k) || is_tank_top(k)))
+                if (k != kit && (is_main_top(k) || is_tank_top(k)) && !are_tops_worn_together(k, kit))
                     remove_collection_item(coll, k);
         put_missing_pieces_in(coll, ped, {tile, was, also_out}, kit);
+        // A tight top whose copy showing the piercing came after its look: under that copy's name, as the game keeps a
+        // kit's finished parts from look to look while its name stays
+        bool on = false;
+        const uint32_t relief = copies_relief_missing(ped.lo, ped.hi, kit, on);
+        // Out in any case: on the ped already, the game refused it a second time and the look was tried anew on every
+        // tick (glasses the lead wore, 312 times in 7 s, 2026-12-29 15:50:00)
+        remove_collection_item(coll, kit);
         // In the way the rack shows it: put in the plain way, the wear style changed a moment after the tile opened and
         // a shirt lost the body under it (Raul's Shirt 1, 0AC04512, in the wardrobe, 2026-12-22).
-        ok = insert_kit_with_tag(coll, kit, rack_way_of(kit, was)) && (!load || load_outfit_collection(coll));
+        ok = insert_kit_with_tag(coll, relief ? relief : kit, rack_way_of(kit, was)) &&
+             (!load || load_outfit_collection(coll));
     }
     mark_own_collection_calls(marked);
     if (!ok) {
@@ -911,7 +927,7 @@ void waiting_tick()
 
 } // namespace
 
-void rack_colour_key(int step) { g_keys.fetch_add(step); }
+void rack_colour_key(int step, bool repeat) { queue_key_step(g_keys, step, repeat); }
 
 void rack_colours_read_dress_way(int (*read)()) { g_read_dress_way = read; }
 

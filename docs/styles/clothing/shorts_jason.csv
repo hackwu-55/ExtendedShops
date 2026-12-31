@@ -1,0 +1,788 @@
+kit,name in the store,type,look,price,model,in the stores
+1A8D517F,Gym Board Shorts 1,shortsboard,Casual,18,978,yes
+1EC772D0,Board Shorts 2,shortsboard,Story,18,978,yes
+38C4D3CF,Swim Board Shorts 1,shortsboard,Swim,18,978,yes
+49CF70D2,Swim Board Shorts 2,shortsboard,Swim,18,978,yes
+5471695C,Board Shorts 5,shortsboard,Story,18,978,yes
+5509D30D,Swim Board Shorts 3,shortsboard,Swim,18,978,yes
+68FFDF2A,Cycling Board Shorts 2,shortsboard,Casual,18,978,yes
+6A86C31B,Gym Board Shorts 2,shortsboard,Casual,18,978,yes
+7DBC9308,Gym Board Shorts 3,shortsboard,Casual,18,978,yes
+83BD746B,Board Shorts 9,shortsboard,Story,18,978,yes
+8849971D,Gym Board Shorts 4,shortsboard,Casual,18,978,yes
+927E9AD7,Speedway Board Shorts 1,shortsboard,Work,18,978,yes
+A024F87B,Swim Board Shorts 4,shortsboard,Swim,18,978,yes
+B86212D5,Swim Board Shorts 5,shortsboard,Swim,18,978,yes
+BFA355B9,Gym Board Shorts 5,shortsboard,Story,18,978,yes
+CD18177D,Fabien's Board Shorts,shortsboard,Story,18,978,yes
+DE53F305,Gym Board Shorts 7,shortsboard,Casual,18,978,yes
+E0C7C193,Gym Board Shorts 8,shortsboard,Casual,18,978,yes
+EDC17FBE,Gym Board Shorts 9,shortsboard,Casual,18,978,yes
+EFDD4D69,Board Shorts 11,shortsboard,Story,18,978,yes
+F282EFF5,Board Shorts 12,shortsboard,Story,18,978,yes
+F98F5756,Speedway Board Shorts 2,shortsboard,Work,30,978,yes
+056EE44F,Retiree Board Shorts 1,shortsboard,Casual,18,1174,yes
+0FFAE069,Retiree Board Shorts 2,shortsboard,Casual,18,1174,yes
+126FFFE6,Cisco's Board Shorts,shortsboard,Story,18,1174,no: same as 018AB857 Cisco's Sports Shorts 1
+1466D0E1,Retiree Board Shorts 3,shortsboard,Casual,18,1174,yes
+2BD3C05F,Board Shorts 3,shortsboard,Casual,18,1174,no: same as 157C2F11 Beach Denim Shorts 3
+3A5B0D4F,Cycling Board Shorts 1,shortsboard,Sport,18,1174,yes
+5B7EBFE6,Fishing Board Shorts 1,shortsboard,Casual,18,1174,yes
+67CEC036,Board Shorts 8,shortsboard,Story,18,1174,yes
+6949E3FE,Casual Board Shorts 4,shortsboard,Casual,18,1174,no: same as 0CBCC656 Casual Denim Shorts 3
+7BA1CAA9,Fishing Board Shorts 2,shortsboard,Casual,18,1174,yes
+85138B00,Retiree Board Shorts 4,shortsboard,Casual,18,1174,yes
+9C3A8A08,Retiree Board Shorts 5,shortsboard,Casual,18,1174,yes
+9FAD6AA1,Retiree Board Shorts 6,shortsboard,Casual,18,1174,yes
+ADAD27B8,Retiree Board Shorts 7,shortsboard,Casual,18,1174,yes
+C38A2955,Board Shorts 10,shortsboard,Casual,18,1174,no: same as 0F3A9DB0 Gym Sports Shorts 5
+C6620CE6,Retiree Board Shorts 8,shortsboard,Casual,18,1174,yes
+D71AD29B,Retiree Board Shorts 9,shortsboard,Casual,18,1174,yes
+E484C2B7,Fishing Board Shorts 4,shortsboard,Casual,18,1174,yes
+F1B83D2B,Beach Board Shorts,shortsboard,Casual,18,1174,no: same as 126FFFE6 Cisco's Board Shorts
+0D25E4BE,Casual Board Shorts 1,shortsboard,Casual,18,1187,yes
+112E836B,Country Board Shorts 1,shortsboard,Casual,18,1187,yes
+150B3033,Board Shorts 1,shortsboard,Casual,18,1187,yes
+19E5E058,Casual Board Shorts 2,shortsboard,Casual,18,1187,yes
+41F8B46A,Casual Board Shorts 3,shortsboard,Casual,18,1187,yes
+49C474BD,Doug's Board Shorts,shortsboard,Story,18,1187,yes
+51496400,Street Board Shorts 1,shortsboard,Casual,18,1187,yes
+5F757DBC,Board Shorts 7,shortsboard,Casual,18,1187,yes
+8163424D,Street Board Shorts 2,shortsboard,Casual,18,1187,yes
+8BE7399C,Street Board Shorts 3,shortsboard,Work,18,1187,yes
+98B96D2A,Casual Board Shorts 5,shortsboard,Casual,18,1187,yes
+9DB5B5DB,Casual Board Shorts 6,shortsboard,Casual,18,1187,yes
+9DD3DD4A,Fishing Board Shorts 3,shortsboard,Casual,18,1187,yes
+B4FA89FF,Casual Board Shorts 7,shortsboard,Casual,30,1187,yes
+B76CBD10,Country Board Shorts 2,shortsboard,Swim,18,1187,yes
+D0B0ADAA,Gym Board Shorts 6,shortsboard,Work,18,1187,yes
+DFA231FD,Street Board Shorts 4,shortsboard,Casual,18,1187,yes
+E86E8E1E,Fishing Board Shorts 5,shortsboard,Casual,18,1187,yes
+ED67430D,Casual Board Shorts 8,shortsboard,Casual,18,1187,yes
+FB6573A6,Board Shorts 13,shortsboard,Casual,18,1187,yes
+0E4A1F2E,Cargo Shorts 2,shortscargo,Story,130,1140,yes
+0F2496BB,Geraldo's Cargo Shorts,shortscargo,Story,130,1140,no: same as 9989D4B9 Geraldo's Boxers 2
+1161AF35,Cargo Shorts 5,shortscargo,Story,130,1140,yes
+DE78C960,Cargo Shorts 36,shortscargo,Story,130,1140,no: same as 1161AF35 Cargo Shorts 5
+F593C1A4,Cargo Shorts 39,shortscargo,Story,130,1140,no: same as 0E4A1F2E Cargo Shorts 2
+F5E0FE09,Cargo Shorts 40,shortscargo,Story,130,1140,yes
+F95627BD,Big Shot Cargo Shorts,shortscargo,Casual,130,1140,no: same as 6BE89CCE Gym Track Shorts 23
+0D43143B,Fishing Cargo Shorts 3,shortscargo,Casual,28,1277,yes
+11D48CB8,Cargo Shorts 6,shortscargo,Casual,27,1277,yes
+1CF2FB5B,Country Cargo Shorts 2,shortscargo,Casual,28,1277,yes
+1F3D9532,Cargo Shorts 8,shortscargo,Casual,28,1277,yes
+2929D64A,Country Cargo Shorts 3,shortscargo,Casual,20,1277,yes
+340DD12A,Cargo Shorts 12,shortscargo,Casual,28,1277,yes
+3CAB52AD,Tourist Cargo Shorts 1,shortscargo,Casual,23,1277,yes
+4672CAC8,Country Cargo Shorts 4,shortscargo,Casual,20,1277,yes
+4CDDDDF0,Gym Cargo Shorts 3,shortscargo,Casual,17,1277,yes
+517C8352,Casual Cargo Shorts 3,shortscargo,Casual,22,1277,yes
+55413FBE,Casual Cargo Shorts 5,shortscargo,Casual,28,1277,yes
+579F829F,Casual Cargo Shorts 6,shortscargo,Casual,20,1277,yes
+60E6108A,Street Cargo Shorts 8,shortscargo,Casual,22,1277,yes
+6A4726E1,Gym Cargo Shorts 4,shortscargo,Casual,28,1277,yes
+71144B32,Cargo Shorts 19,shortscargo,Casual,27,1277,yes
+7A8C9B75,Cargo Shorts 23,shortscargo,Work,17,1277,yes
+7A9A7EA0,Casual Cargo Shorts 11,shortscargo,Casual,20,1277,yes
+7ACC5EA6,Cargo Shorts 24,shortscargo,Story,27,1277,yes
+7E0A5828,Country Cargo Shorts 8,shortscargo,Casual,27,1277,yes
+7FA2E84F,Cargo Shorts 25,shortscargo,Casual,27,1277,yes
+8398E185,Street Cargo Shorts 12,shortscargo,Casual,28,1277,yes
+89612B35,Country Cargo Shorts 9,shortscargo,Casual,27,1277,yes
+8AC1C848,Street Cargo Shorts 14,shortscargo,Casual,28,1277,yes
+8E51DB2A,Gym Cargo Shorts 6,shortscargo,Work,17,1277,yes
+9D986DF5,Country Cargo Shorts 10,shortscargo,Casual,28,1277,yes
+9ED0A30C,Gym Cargo Shorts 7,shortscargo,Casual,22,1277,yes
+A8BF3C6C,Mud Park Cargo Shorts,shortscargo,Casual,27,1277,yes
+AA6268E4,Country Cargo Shorts 12,shortscargo,Casual,27,1277,yes
+AFCED273,Brian's Cargo Shorts,shortscargo,Story,28,1277,yes
+B3600A93,Country Cargo Shorts 13,shortscargo,Casual,27,1277,yes
+BCE094AB,Tal's Cargo Shorts,shortscargo,Story,28,1277,yes
+D6CAF001,Fishing Cargo Shorts 17,shortscargo,Casual,28,1277,yes
+D91077C0,Kingfishers Cargo Shorts 4,shortscargo,Street,28,1277,yes
+00C125A6,Kingfishers Cargo Shorts 1,shortscargo,Street,39,1335,yes
+069D801D,Beach Cargo Shorts 1,shortscargo,Casual,39,1335,yes
+23DC2802,Cargo Shorts 10,shortscargo,Story,39,1335,yes
+296B10E2,Beach Cargo Shorts 2,shortscargo,Casual,39,1335,yes
+36F23AE4,Fishing Cargo Shorts 6,shortscargo,Work,33,1335,yes
+3B28A1F0,Beach Cargo Shorts 3,shortscargo,Casual,39,1335,yes
+3E411FBA,Beach Cargo Shorts 4,shortscargo,Casual,39,1335,yes
+4C8A587D,Fishing Cargo Shorts 9,shortscargo,Casual,39,1335,yes
+52C6F758,Beach Cargo Shorts 5,shortscargo,Casual,39,1335,yes
+539CE545,Cargo Shorts 17,shortscargo,Casual,39,1335,yes
+54EA38EC,Tourist Cargo Shorts 2,shortscargo,Casual,33,1335,yes
+659C991F,Gang Cargo Shorts 2,shortscargo,Street,39,1335,yes
+7167BA00,Gang Cargo Shorts 3,shortscargo,Street,39,1335,yes
+8A5A62F6,Beach Cargo Shorts 6,shortscargo,Casual,39,1335,yes
+A7CAE0CD,Beach Cargo Shorts 7,shortscargo,Casual,39,1335,yes
+B84FE104,Beach Cargo Shorts 8,shortscargo,Casual,39,1335,yes
+CA9E23ED,Beach Cargo Shorts 9,shortscargo,Work,33,1335,yes
+CD545F6C,Tourist Cargo Shorts 6,shortscargo,Story,33,1335,yes
+D856A8A2,Casual Cargo Shorts 19,shortscargo,Casual,33,1335,yes
+F41D3E50,Casual Cargo Shorts 22,shortscargo,Casual,39,1335,yes
+0E9967BD,Cargo Shorts 3,shortscargo,Story,33,1440,yes
+0FC23463,Retiree Cargo Shorts 2,shortscargo,Casual,28,1440,yes
+17788E4C,Trucker Cargo Shorts,shortscargo,Story,39,1440,yes
+1E336133,Retiree Cargo Shorts 4,shortscargo,Casual,33,1440,yes
+2016D2C1,Concession Cargo Shorts 1,shortscargo,Story,39,1440,yes
+20238AD5,Cargo Shorts 9,shortscargo,Work,33,1440,yes
+27E8EF4E,Retiree Cargo Shorts 5,shortscargo,Casual,33,1440,yes
+35C83F6B,Bar Cargo Shorts,shortscargo,Work,32,1440,yes
+3654F0C5,Retiree Cargo Shorts 7,shortscargo,Casual,39,1440,yes
+3A38B38F,Retiree Cargo Shorts 9,shortscargo,Work,28,1440,yes
+43997D8A,Marina Cargo Shorts 2,shortscargo,Work,32,1440,yes
+4F716970,Cargo Shorts 15,shortscargo,Work,39,1440,no: same as 20238AD5 Cargo Shorts 9
+584DD3F0,Gang Cargo Shorts 1,shortscargo,Work,33,1440,yes
+62D6FB89,Retiree Cargo Shorts 12,shortscargo,Work,28,1440,yes
+82C45015,Cargo Shorts 26,shortscargo,Work,33,1440,no: same as 20238AD5 Cargo Shorts 9
+83E2115D,Retiree Cargo Shorts 14,shortscargo,Casual,33,1440,yes
+84ADDA09,Retiree Cargo Shorts 15,shortscargo,Casual,28,1440,yes
+8B7CB5D9,Cargo Shorts 27,shortscargo,Story,33,1440,yes
+99B67DF9,Cargo Shorts 28,shortscargo,Work,33,1440,no: same as 20238AD5 Cargo Shorts 9
+A32EEF1C,Trailer Park Cargo Shorts,shortscargo,Casual,28,1440,yes
+A3AA22F5,Retiree Cargo Shorts 16,shortscargo,Work,33,1440,yes
+B1E4E682,Omar's Cargo Shorts,shortscargo,Work,32,1440,yes
+B26283A4,Retiree Cargo Shorts 18,shortscargo,Casual,39,1440,yes
+BD42FBB9,Retiree Cargo Shorts 19,shortscargo,Work,28,1440,yes
+C4D0F70B,Retiree Cargo Shorts 20,shortscargo,Casual,33,1440,yes
+C9BE7C72,Pilot Cargo Shorts,shortscargo,Work,28,1440,yes
+CBC4B72A,Concession Cargo Shorts 2,shortscargo,Work,28,1440,yes
+DBE4472D,Retiree Cargo Shorts 21,shortscargo,Work,32,1440,yes
+E3452DAB,Retiree Cargo Shorts 22,shortscargo,Casual,33,1440,yes
+E807F21B,Cargo Shorts 37,shortscargo,Work,39,1440,yes
+009A50CC,Fishing Cargo Shorts 1,shortscargo,Casual,44,1529,yes
+09F4DA29,Fishing Cargo Shorts 2,shortscargo,Casual,44,1529,yes
+209CDB26,Street Cargo Shorts 3,shortscargo,Story,44,1529,yes
+276FC040,Hiking Cargo Shorts 2,shortscargo,Casual,44,1529,yes
+339291B6,Fishing Cargo Shorts 5,shortscargo,Casual,44,1529,yes
+3AF7424E,Street Cargo Shorts 5,shortscargo,Story,44,1529,yes
+3E1AD7A8,Hiking Cargo Shorts 5,shortscargo,Casual,44,1529,yes
+3FB43417,Fishing Cargo Shorts 8,shortscargo,Casual,44,1529,yes
+475EC4BA,Street Cargo Shorts 6,shortscargo,Casual,44,1529,yes
+52114F49,Speedway Cargo Shorts 3,shortscargo,Casual,44,1529,yes
+5FA42700,Fishing Cargo Shorts 11,shortscargo,Story,44,1529,yes
+6FBDB9A8,Fishing Cargo Shorts 14,shortscargo,Casual,44,1529,yes
+74642012,Retiree Cargo Shorts 13,shortscargo,Swim,44,1529,no: same as 9035779B Street Cargo Shorts 15
+85568ADC,Speedway Cargo Shorts 4,shortscargo,Casual,33,1529,yes
+9035779B,Street Cargo Shorts 15,shortscargo,Casual,44,1529,yes
+C5C6E82A,Fishing Cargo Shorts 15,shortscargo,Casual,44,1529,yes
+CF55103E,Fishing Cargo Shorts 16,shortscargo,Story,44,1529,yes
+E1279E0C,Hiking Cargo Shorts 14,shortscargo,Story,44,1529,yes
+E184903B,Fishing Cargo Shorts 18,shortscargo,Casual,44,1529,yes
+076E6559,Gym Cargo Shorts 1,shortscargo,Casual,27,1539,no: same as 2F49BF3B Gym Cargo Shorts 2
+0C451C91,Street Cargo Shorts 1,shortscargo,Casual,23,1539,yes
+2F49BF3B,Gym Cargo Shorts 2,shortscargo,Casual,27,1539,yes
+327F9558,Hip-Hop Cargo Shorts 1,shortscargo,Casual,33,1539,yes
+38151E64,Street Cargo Shorts 4,shortscargo,Casual,27,1539,yes
+39C37E94,Casual Cargo Shorts 2,shortscargo,Casual,28,1539,yes
+48B56EAB,Country Cargo Shorts 5,shortscargo,Casual,33,1539,yes
+534FDA3A,Hip-Hop Cargo Shorts 2,shortscargo,Casual,27,1539,yes
+56382838,Street Cargo Shorts 7,shortscargo,Casual,33,1539,yes
+6086207D,Hip-Hop Cargo Shorts 3,shortscargo,Story,33,1539,yes
+6616C432,Street Cargo Shorts 9,shortscargo,Casual,27,1539,yes
+6D2342F3,Casual Cargo Shorts 8,shortscargo,Casual,33,1539,yes
+6DF4A83A,Casual Cargo Shorts 9,shortscargo,Casual,23,1539,yes
+762019E3,Casual Cargo Shorts 10,shortscargo,Casual,33,1539,yes
+77393C4F,Street Cargo Shorts 10,shortscargo,Casual,27,1539,yes
+79A02CB1,Cargo Shorts 22,shortscargo,Story,33,1539,yes
+7D655A3B,Street Cargo Shorts 11,shortscargo,Story,33,1539,yes
+887B1879,Gym Cargo Shorts 5,shortscargo,Story,33,1539,yes
+9F4421BA,Cash City Cargo Shorts,shortscargo,Story,33,1539,yes
+A2CC89FA,Casual Cargo Shorts 13,shortscargo,Casual,33,1539,yes
+A5235D5A,Casual Cargo Shorts 14,shortscargo,Casual,27,1539,yes
+A8F34DAD,Casual Cargo Shorts 15,shortscargo,Casual,27,1539,yes
+A9541696,Cargo Shorts 29,shortscargo,Story,33,1539,yes
+A9B15FCC,Cargo Shorts 30,shortscargo,Story,33,1539,yes
+C32794AD,Casual Cargo Shorts 17,shortscargo,Casual,27,1539,yes
+CDC33A8A,Street Cargo Shorts 18,shortscargo,Story,33,1539,yes
+D683F95B,Casual Cargo Shorts 18,shortscargo,Casual,27,1539,yes
+DABF8E6E,Street Cargo Shorts 19,shortscargo,Story,33,1539,yes
+F7C48CD6,Gym Cargo Shorts 8,shortscargo,Casual,33,1539,yes
+0129C96C,Retiree Cargo Shorts 1,shortscargo,Casual,130,1545,yes
+016A3A89,Casual Cargo Shorts 1,shortscargo,Casual,44,1545,yes
+055B2F1D,Cargo Shorts 1,shortscargo,Casual,130,1545,yes
+16C86559,Retiree Cargo Shorts 3,shortscargo,Casual,130,1545,no: same as 016A3A89 Casual Cargo Shorts 1
+17171F10,Speedway Cargo Shorts 1,shortscargo,Work,39,1545,yes
+178A4209,Cargo Shorts 7,shortscargo,Work,44,1545,yes
+2946E582,Camper Cargo Shorts 1,shortscargo,Casual,44,1545,no: same as 178A4209 Cargo Shorts 7
+34518190,Retiree Cargo Shorts 6,shortscargo,Casual,130,1545,yes
+39BF15E0,Retiree Cargo Shorts 8,shortscargo,Casual,130,1545,yes
+465D3082,Yacht Cargo Shorts,shortscargo,Casual,130,1545,yes
+519FBC2C,Retiree Cargo Shorts 10,shortscargo,Casual,130,1545,no: same as 34518190 Retiree Cargo Shorts 6
+53CE4B64,Casual Cargo Shorts 4,shortscargo,Casual,130,1545,no: same as 465D3082 Yacht Cargo Shorts
+566F7F05,Retiree Cargo Shorts 11,shortscargo,Casual,130,1545,yes
+59A1109F,Cargo Shorts 18,shortscargo,Story,130,1545,yes
+5D0D8470,Camper Cargo Shorts 2,shortscargo,Casual,130,1545,yes
+67B4F1CB,Casual Cargo Shorts 7,shortscargo,Casual,130,1545,no: same as 39BF15E0 Retiree Cargo Shorts 8
+6AAAA777,Tourist Cargo Shorts 3,shortscargo,Casual,39,1545,yes
+77550532,Tourist Cargo Shorts 4,shortscargo,Casual,130,1545,yes
+7A14C183,Tourist Cargo Shorts 5,shortscargo,Casual,130,1545,yes
+82B89E07,Casual Cargo Shorts 12,shortscargo,Casual,130,1545,yes
+8B4F60F3,Hippie Cargo Shorts,shortscargo,Casual,44,1545,yes
+A6877DA4,Retiree Cargo Shorts 17,shortscargo,Casual,130,1545,yes
+AB223179,Casual Cargo Shorts 16,shortscargo,Casual,130,1545,yes
+B0DA865D,Cargo Shorts 31,shortscargo,Casual,130,1545,yes
+C50AC65F,Speedway Cargo Shorts 5,shortscargo,Work,44,1545,yes
+D8606D0A,Casual Cargo Shorts 20,shortscargo,Casual,44,1545,no: same as C50AC65F Speedway Cargo Shorts 5
+D8927E7D,Cargo Shorts 35,shortscargo,Work,44,1545,no: same as 7A14C183 Tourist Cargo Shorts 5
+DF256EDF,Tourist Cargo Shorts 7,shortscargo,Casual,130,1545,yes
+E34ABCA8,Country Cargo Shorts 15,shortscargo,Casual,130,1545,yes
+F0F5FA80,Street Art Cargo Shorts,shortscargo,Casual,130,1545,yes
+F1DD59CD,Casual Cargo Shorts 21,shortscargo,Casual,130,1545,no: same as E34ABCA8 Country Cargo Shorts 15
+F22FFAE6,Tourist Cargo Shorts 8,shortscargo,Casual,130,1545,no: same as 77550532 Tourist Cargo Shorts 4
+F6FF3579,Casual Cargo Shorts 23,shortscargo,Casual,130,1545,yes
+FAFBE696,Tourist Cargo Shorts 9,shortscargo,Casual,130,1545,no: same as 17171F10 Speedway Cargo Shorts 1
+FEEFA632,Marina Cargo Shorts 5,shortscargo,Work,44,1545,yes
+048030BE,Custom Skirt 1,shortscargo,Story,27,1781,no: a costume
+F011286B,Custom Skirt 2,shortscargo,Story,27,1781,no: a costume
+0DE5AA5D,Chino Shorts 2,shortschinos,Story,95,979,yes
+31EB84B7,Chino Shorts 7,shortschinos,Story,95,979,yes
+3560149E,Chino Shorts 8,shortschinos,Story,95,979,yes
+C9D57992,Chino Shorts 29,shortschinos,Story,95,979,yes
+100D7902,Chino Shorts 3,shortschinos,Story,370,1123,yes
+35051043,Golf Chino Shorts 5,shortschinos,Casual,370,1123,yes
+56592758,Tourist Chino Shorts 14,shortschinos,Casual,370,1123,yes
+5C1E80C9,Guardia Chino Shorts 1,shortschinos,Street,95,1123,yes
+617266CB,Golf Chino Shorts 7,shortschinos,Casual,370,1123,yes
+62AC207E,Tourist Chino Shorts 16,shortschinos,Casual,95,1123,yes
+6ADF53AD,Tourist Chino Shorts 17,shortschinos,Casual,95,1123,yes
+81E4156F,Tourist Chino Shorts 18,shortschinos,Casual,95,1123,yes
+84A9219C,Chino Shorts 15,shortschinos,Casual,95,1123,yes
+8B7A55E2,Tourist Chino Shorts 20,shortschinos,Casual,95,1123,yes
+9445A217,Golf Chino Shorts 8,shortschinos,Sport,370,1123,yes
+99F74C38,Chino Shorts 17,shortschinos,Casual,95,1123,yes
+9AEBBF2E,Tourist Chino Shorts 24,shortschinos,Casual,95,1123,yes
+9E8B4CC9,Tourist Chino Shorts 26,shortschinos,Casual,95,1123,yes
+A3FCC01D,Golf Chino Shorts 10,shortschinos,Casual,95,1123,yes
+A82EE8A7,Chino Shorts 19,shortschinos,Casual,370,1123,yes
+A96FDE4D,Casual Chino Shorts 8,shortschinos,Casual,370,1123,yes
+B2AC1C42,Chino Shorts 22,shortschinos,Casual,95,1123,yes
+B3F0610E,Tourist Chino Shorts 30,shortschinos,Casual,370,1123,yes
+C886C7F7,Chino Shorts 28,shortschinos,Casual,95,1123,no: same as B2AC1C42 Chino Shorts 22
+CD1182B7,Guardia Chino Shorts 2,shortschinos,Street,95,1123,yes
+D01DDD4D,Cycling Chino Shorts,shortschinos,Casual,95,1123,yes
+D99CD414,Tourist Chino Shorts 37,shortschinos,Casual,95,1123,yes
+DDEA56C9,Golf Chino Shorts 11,shortschinos,Casual,95,1123,yes
+EF93C22A,Golf Chino Shorts 12,shortschinos,Casual,95,1123,yes
+F283A1EB,Golf Chino Shorts 13,shortschinos,Casual,370,1123,yes
+00160EBE,Chino Shorts 1,shortschinos,Story,370,1340,yes
+204860BD,Chino Shorts 5,shortschinos,Story,370,1340,no: same as 00160EBE Chino Shorts 1
+36D79F4A,Chino Shorts 9,shortschinos,Story,370,1340,yes
+56811E7F,Chino Shorts 10,shortschinos,Story,370,1340,yes
+7C39FF8B,Chino Shorts 14,shortschinos,Story,370,1340,yes
+839A3C8A,Chester's Chino Shorts,shortschinos,Story,370,1340,no: same as 4296B6F9 Chester's Sports Shorts 1
+8D692F69,Chino Shorts 16,shortschinos,Story,370,1340,yes
+9B5D6648,Chino Shorts 18,shortschinos,Story,370,1340,no: same as 3935AE8F Gym Track Shorts 18
+AAD1B10F,Chino Shorts 20,shortschinos,Story,370,1340,yes
+C0899A93,Chino Shorts 25,shortschinos,Story,370,1340,yes
+C4A81EBA,Chino Shorts 26,shortschinos,Story,370,1340,yes
+05F644C0,Tourist Chino Shorts 1,shortschinos,Casual,485,1721,yes
+1058C61B,Retiree Chino Shorts 1,shortschinos,Casual,370,1721,yes
+13B7155E,Street Chino Shorts 1,shortschinos,Story,370,1721,yes
+1B5590BF,Tourist Chino Shorts 3,shortschinos,Casual,389,1721,yes
+1EA9D1B8,Tourist Chino Shorts 4,shortschinos,Casual,389,1721,yes
+213F176F,Tourist Chino Shorts 5,shortschinos,Casual,389,1721,yes
+2707803E,Tourist Chino Shorts 6,shortschinos,Casual,485,1721,yes
+2A5399D2,Tourist Chino Shorts 7,shortschinos,Casual,459,1721,yes
+2F4C91DA,Golf Chino Shorts 3,shortschinos,Casual,389,1721,yes
+31D59499,Tourist Chino Shorts 8,shortschinos,Casual,459,1721,yes
+3264F90E,Retiree Chino Shorts 3,shortschinos,Casual,389,1721,yes
+34D7C571,Golf Chino Shorts 4,shortschinos,Casual,459,1721,yes
+3B438C4E,Tourist Chino Shorts 9,shortschinos,Casual,389,1721,yes
+3B85E368,Tourist Chino Shorts 10,shortschinos,Going Out,419,1721,yes
+467E7AA7,Tourist Chino Shorts 12,shortschinos,Casual,389,1721,yes
+4B3F6DFF,Tourist Chino Shorts 13,shortschinos,Casual,389,1721,yes
+569E95DB,Golf Chino Shorts 6,shortschinos,Sport,389,1721,yes
+56E0ED24,Chino Shorts 11,shortschinos,Casual,389,1721,yes
+5F5AA0C1,Chino Shorts 12,shortschinos,Casual,389,1721,yes
+64BA8633,Yacht Chino Shorts 1,shortschinos,Casual,389,1721,yes
+891057A6,Tourist Chino Shorts 19,shortschinos,Casual,389,1721,yes
+8E8FA50C,Tourist Chino Shorts 21,shortschinos,Casual,370,1721,yes
+8FE82A74,Tourist Chino Shorts 22,shortschinos,Casual,485,1721,yes
+9520A6D1,Retiree Chino Shorts 7,shortschinos,Casual,370,1721,yes
+97CD48B1,Casual Chino Shorts 6,shortschinos,Casual,389,1721,yes
+9A498BE7,Tourist Chino Shorts 23,shortschinos,Casual,459,1721,yes
+9D822C2F,Tourist Chino Shorts 25,shortschinos,Swim,89,1721,yes
+9D88C6F4,Yacht Chino Shorts 2,shortschinos,Casual,370,1721,yes
+A27704CF,Tourist Chino Shorts 27,shortschinos,Casual,419,1721,yes
+A5BF31B5,Retiree Chino Shorts 8,shortschinos,Casual,419,1721,yes
+A75621E5,Casual Chino Shorts 7,shortschinos,Casual,389,1721,yes
+A7B9E2A2,Tourist Chino Shorts 28,shortschinos,Casual,389,1721,yes
+ADCF0F20,Tourist Chino Shorts 29,shortschinos,Casual,419,1721,yes
+AE0947B5,Chino Shorts 21,shortschinos,Casual,389,1721,yes
+B092CC8E,Street Chino Shorts 2,shortschinos,Casual,89,1721,yes
+B7977E77,Tourist Chino Shorts 31,shortschinos,Casual,389,1721,yes
+B965CE0E,Chino Shorts 23,shortschinos,Casual,370,1721,yes
+BBB38EE6,Tourist Chino Shorts 32,shortschinos,Casual,389,1721,yes
+BE29F708,Chino Shorts 24,shortschinos,Casual,389,1721,yes
+C0429CAB,Tourist Chino Shorts 33,shortschinos,Casual,419,1721,yes
+C456865F,Jermaine's Chino Shorts,shortschinos,Story,370,1721,yes
+C4CC73DE,Chino Shorts 27,shortschinos,Story,370,1721,yes
+C8B4824C,Tourist Chino Shorts 35,shortschinos,Casual,459,1721,yes
+CE193F81,Tourist Chino Shorts 36,shortschinos,Story,389,1721,yes
+D68D6E55,Retiree Chino Shorts 11,shortschinos,Casual,389,1721,yes
+DCE3382C,Yacht Chino Shorts 3,shortschinos,Casual,389,1721,yes
+DE189FEE,Chino Shorts 30,shortschinos,Casual,389,1721,yes
+FED640D5,Golf Chino Shorts 14,shortschinos,Casual,389,1721,yes
+07737A07,Denim Shorts 1,shortsjeans,Casual,60,1181,yes
+157C2F11,Beach Denim Shorts 3,shortsjeans,Casual,60,1181,yes
+2D77D3CD,Tourist Denim Shorts 11,shortsjeans,Casual,50,1181,yes
+5E219F5D,Country Denim Shorts 9,shortsjeans,Casual,50,1181,yes
+74847D47,Beach Denim Shorts 9,shortsjeans,Casual,60,1181,yes
+9101251C,Casual Denim Shorts 19,shortsjeans,Casual,54,1181,yes
+9858BFF7,Tourist Denim Shorts 24,shortsjeans,Casual,50,1181,yes
+B0B21FEB,Camper Denim Shorts,shortsjeans,Casual,54,1181,yes
+B31C2CBD,Beach Denim Shorts 17,shortsjeans,Casual,60,1181,yes
+C442B142,Beach Denim Shorts 19,shortsjeans,Casual,60,1181,yes
+D95FD8CB,Denim Shorts 45,shortsjeans,Casual,60,1181,yes
+E64742B5,Casual Denim Shorts 31,shortsjeans,Casual,60,1181,yes
+EB3BCECB,Casual Denim Shorts 32,shortsjeans,Casual,50,1181,yes
+F5A79A90,Denim Shorts 48,shortsjeans,Casual,60,1181,yes
+F8D74959,Tourist Denim Shorts 39,shortsjeans,Casual,54,1181,yes
+4422DC2B,Casual Denim Shorts 8,shortsjeans,Casual,55,1224,yes
+4A5DD47F,Mud Park Denim Shorts 5,shortsjeans,Casual,55,1224,yes
+4B303BE9,Mud Park Denim Shorts 6,shortsjeans,Casual,55,1224,yes
+504E4085,Hip-Hop Denim Shorts 2,shortsjeans,Casual,55,1224,yes
+5FE02924,Casual Denim Shorts 10,shortsjeans,Casual,33,1224,yes
+7FFE4D79,Mud Park Denim Shorts 7,shortsjeans,Casual,55,1224,yes
+AD1DAD79,Casual Denim Shorts 23,shortsjeans,Casual,55,1224,yes
+F578D17C,Casual Denim Shorts 34,shortsjeans,Casual,33,1224,yes
+1F8E8B00,Denim Shorts 4,shortsjeans,Story,68,1255,yes
+272492AE,Kolt Denim Shorts 1,shortsjeans,Story,68,1255,yes
+3E686756,Denim Shorts 12,shortsjeans,Story,69,1255,yes
+41F921EA,Kolt Denim Shorts 3,shortsjeans,Story,68,1255,yes
+61B24150,Street Denim Shorts 6,shortsjeans,Casual,68,1255,yes
+6648CB2C,Street Denim Shorts 7,shortsjeans,Casual,60,1255,yes
+7B354BBA,Denim Shorts 26,shortsjeans,Story,69,1255,yes
+7EE6039E,Street Denim Shorts 12,shortsjeans,Casual,68,1255,yes
+8631B631,Street Denim Shorts 15,shortsjeans,Story,60,1255,yes
+87C47BFE,Sweat's Denim Shorts,shortsjeans,Story,69,1255,yes
+B03BC7A6,Kolt Denim Shorts 6,shortsjeans,Story,68,1255,yes
+BF97E699,Kolt Denim Shorts 7,shortsjeans,Street,60,1255,yes
+E2238E26,Street Denim Shorts 23,shortsjeans,Casual,60,1255,yes
+0368C381,Tourist Denim Shorts 5,shortsjeans,Casual,31,1336,yes
+0B70F164,Casual Denim Shorts 2,shortsjeans,Casual,31,1336,yes
+0BBAA9A0,Tourist Denim Shorts 7,shortsjeans,Casual,33,1336,yes
+0C8FB904,Tourist Denim Shorts 8,shortsjeans,Casual,13,1336,yes
+185EC94F,Casual Denim Shorts 4,shortsjeans,Story,33,1336,yes
+1E71325A,Casual Denim Shorts 5,shortsjeans,Casual,33,1336,yes
+693E39EF,Casual Denim Shorts 12,shortsjeans,Casual,33,1336,yes
+80A1F63F,Driver Denim Shorts 2,shortsjeans,Story,33,1336,yes
+833963A4,Casual Denim Shorts 14,shortsjeans,Casual,33,1336,yes
+98C72893,Casual Denim Shorts 21,shortsjeans,Casual,31,1336,yes
+A32AED8B,Tourist Denim Shorts 27,shortsjeans,Casual,31,1336,yes
+A92C7FD7,Casual Denim Shorts 22,shortsjeans,Casual,30,1336,yes
+B8EFE2E5,Casual Denim Shorts 26,shortsjeans,Casual,31,1336,yes
+BA22812D,Tourist Denim Shorts 30,shortsjeans,Casual,31,1336,yes
+BDA2CC7E,Casual Denim Shorts 27,shortsjeans,Casual,31,1336,yes
+57FBFFDA,Gang Denim Shorts 1,shortsjeans,Street,69,1363,yes
+737751AA,Denim Shorts 25,shortsjeans,Casual,69,1363,yes
+B5C3653D,Gang Denim Shorts 2,shortsjeans,Casual,71,1363,yes
+09597126,Parlour Denim Shorts 1,shortsjeans,Work,33,1551,yes
+0CBCC656,Casual Denim Shorts 3,shortsjeans,Casual,50,1551,yes
+1CEF5C73,Streetwear Denim Shorts 1,shortsjeans,Casual,33,1551,yes
+29A39DBD,Streetwear Denim Shorts 2,shortsjeans,Casual,33,1551,yes
+32618FC0,Denim Shorts 9,shortsjeans,Casual,46,1551,yes
+4DFF46FB,Denim Shorts 17,shortsjeans,Casual,50,1551,no: same as 32618FC0 Denim Shorts 9
+5E8254BA,Casual Denim Shorts 9,shortsjeans,Casual,33,1551,yes
+603C6B75,Denim Shorts 21,shortsjeans,Casual,50,1551,yes
+6AEEBC53,Donnie's Denim Shorts,shortsjeans,Story,46,1551,yes
+6E5D36F4,Streetwear Denim Shorts 3,shortsjeans,Casual,33,1551,yes
+836B6CE4,Casual Denim Shorts 15,shortsjeans,Casual,50,1551,yes
+89A90651,Casual Denim Shorts 16,shortsjeans,Casual,33,1551,yes
+8A9095E7,Casual Denim Shorts 17,shortsjeans,Casual,46,1551,yes
+8CDADA77,Casual Denim Shorts 18,shortsjeans,Casual,46,1551,yes
+9FD6C29B,Speedway Denim Shorts 9,shortsjeans,Story,50,1551,yes
+B637630C,Casual Denim Shorts 24,shortsjeans,Story,50,1551,yes
+D273EBB0,Speedway Denim Shorts 12,shortsjeans,Casual,50,1551,yes
+D377E081,Denim Shorts 43,shortsjeans,Casual,50,1551,yes
+D67B5A9F,Casual Denim Shorts 30,shortsjeans,Casual,46,1551,yes
+DC9D0D3F,Speedway Denim Shorts 13,shortsjeans,Casual,46,1551,yes
+E55FBDA1,Streetwear Denim Shorts 4,shortsjeans,Casual,33,1551,yes
+E7C4BA0B,Country Denim Shorts 20,shortsjeans,Casual,46,1551,yes
+EDAEA8FB,Streetwear Denim Shorts 5,shortsjeans,Casual,33,1551,yes
+F95C1DB6,Denim Shorts 49,shortsjeans,Casual,33,1551,yes
+00E7FD5F,Tourist Denim Shorts 1,shortsjeans,Casual,385,1637,yes
+1CB29290,Street Denim Shorts 2,shortsjeans,Casual,29,1637,yes
+1FDE1549,Denim Shorts 5,shortsjeans,Casual,28,1637,yes
+2D85ADA8,Kolt Denim Shorts 2,shortsjeans,Street,29,1637,yes
+2F4B9A34,Tourist Denim Shorts 12,shortsjeans,Casual,385,1637,yes
+35AB3421,Motocross Denim Shorts 1,shortsjeans,Casual,9,1637,yes
+5A6B3061,Street Denim Shorts 5,shortsjeans,Casual,9,1637,yes
+6B3ACE8A,Street Denim Shorts 9,shortsjeans,Casual,11,1637,yes
+7033BA82,Denim Shorts 23,shortsjeans,Casual,29,1637,yes
+756D8EDA,Street Denim Shorts 10,shortsjeans,Casual,9,1637,yes
+76CFA829,Tourist Denim Shorts 18,shortsjeans,Casual,11,1637,yes
+789808C6,Motocross Denim Shorts 2,shortsjeans,Story,28,1637,yes
+9978526F,Tourist Denim Shorts 25,shortsjeans,Casual,12,1637,yes
+9A158693,Tourist Denim Shorts 26,shortsjeans,Casual,385,1637,yes
+A22E70B1,Kenton's Denim Shorts,shortsjeans,Story,29,1637,yes
+BF3FEFC0,Street Denim Shorts 18,shortsjeans,Story,29,1637,yes
+C1E03F10,Street Denim Shorts 20,shortsjeans,Casual,29,1637,yes
+D2D4C761,Street Denim Shorts 21,shortsjeans,Casual,29,1637,yes
+D99DB5F0,Denim Shorts 46,shortsjeans,Story,29,1637,yes
+F6AD1717,Street Denim Shorts 25,shortsjeans,Casual,29,1637,yes
+F9D9D36A,Street Denim Shorts 26,shortsjeans,Story,29,1637,yes
+FB06E5AA,Tourist Denim Shorts 40,shortsjeans,Going Out,385,1637,yes
+0A23F173,Kordell's Pajama Shorts,shortsports,Story,139,1375,"no: same as an item of the game, or draws nothing by itself"
+4829D134,Scuba Pajama Shorts,shortsports,Story,139,1375,no: same as 44EDF5A0 Scuba Jammers 1
+9931C338,Pajama Shorts 1,shortsports,Story,139,1375,yes
+9E0CBABD,Pajama Shorts 2,shortsports,Story,139,1375,yes
+0BBE669F,Sports Suit 1,shortssports,Story,52,993,yes
+56F0A98D,Sports Suit 10,shortssports,Story,52,993,yes
+633940B9,Sports Suit 13,shortssports,Story,52,993,yes
+755FE506,Sports Suit 14,shortssports,Story,52,993,yes
+97567D09,Sports Suit 21,shortssports,Story,52,993,yes
+BF85A8C5,Sports Suit 25,shortssports,Story,52,993,yes
+4296B6F9,Chester's Sports Shorts 1,shortssports,Story,45,1114,yes
+5E201F6A,Chester's Sports Shorts 2,shortssports,Story,45,1114,yes
+C2C68885,Sports Shorts 36,shortssports,Story,45,1114,yes
+E012F5FC,Sports Shorts 47,shortssports,Story,45,1114,yes
+F4AAB31C,Omar's Sports Shorts,shortssports,Story,45,1114,yes
+07D3011C,Gym Sports Socks 3,shortssports,Sport,37,1175,yes
+0B01F34E,Street Sports Socks 1,shortssports,Casual,16,1175,yes
+14901DE6,Boutique Sports Socks,shortssports,Work,5,1175,yes
+242144C2,Mendez's Sports Socks,shortssports,Work,14,1175,yes
+28EF5AC8,Tourist Sports Socks 1,shortssports,Casual,5,1175,yes
+2982787F,Street Sports Socks 2,shortssports,Casual,11,1175,yes
+2A4693CF,Sports Socks 1,shortssports,Casual,33,1175,no: same as 73A5CDA2 Sports Socks 7
+3600DCE9,Office Sports Socks 1,shortssports,Casual,38,1175,yes
+386842E8,Tourist Sports Socks 2,shortssports,Casual,9,1175,yes
+42169C81,Tourist Sports Socks 3,shortssports,Casual,37,1175,yes
+4370D287,Trucker Sports Socks,shortssports,Work,13,1175,yes
+486D98A5,Gym Sports Socks 6,shortssports,Casual,33,1175,yes
+4CD9977D,Zookeeper Sports Socks,shortssports,Work,9,1175,yes
+51D43BFC,Sports Socks 4,shortssports,Casual,30,1175,yes
+5AA59E75,Sports Socks 6,shortssports,Casual,38,1175,yes
+606F9B44,Street Sports Socks 3,shortssports,Story,33,1175,yes
+6250931B,Street Sports Socks 4,shortssports,Casual,13,1175,yes
+65909161,Tourist Sports Socks 6,shortssports,Casual,38,1175,yes
+67A667A0,Street Sports Socks 5,shortssports,Casual,8,1175,yes
+68BF6FF4,Tourist Sports Socks 7,shortssports,Casual,33,1175,yes
+6A25F461,Bohemian Sports Socks,shortssports,Casual,33,1175,yes
+73A5CDA2,Sports Socks 7,shortssports,Casual,33,1175,yes
+73EA0B7E,Trailer Park Sports Socks,shortssports,Story,33,1175,yes
+786D6BEC,Parlour Sports Socks,shortssports,Work,14,1175,yes
+7B0E0E6F,Sports Socks 8,shortssports,Casual,37,1175,yes
+7D55F842,Sports Socks 9,shortssports,Casual,37,1175,yes
+807F4F2C,Country Sports Socks 1,shortssports,Casual,38,1175,yes
+833502EC,Ernesto's Sports Socks,shortssports,Story,38,1175,yes
+84119147,Street Sports Socks 6,shortssports,Casual,16,1175,yes
+860A6379,Tourist Sports Socks 8,shortssports,Casual,17,1175,yes
+957539B8,Street Sports Socks 7,shortssports,Casual,37,1175,yes
+96512367,Tourist Sports Socks 9,shortssports,Casual,13,1175,yes
+9BE36116,Tourist Sports Socks 11,shortssports,Casual,8,1175,yes
+9D393281,Office Sports Socks 2,shortssports,Going Out,114,1175,yes
+9F863FA6,Street Sports Socks 8,shortssports,Casual,13,1175,yes
+A33D8685,Tourist Sports Socks 12,shortssports,Casual,19,1175,yes
+A8AAF150,Street Sports Socks 9,shortssports,Casual,19,1175,yes
+B0CEBDFE,Office Sports Socks 3,shortssports,Casual,38,1175,yes
+B30664CA,Sports Socks 13,shortssports,Story,33,1175,yes
+B6129F21,Sports Socks 14,shortssports,Casual,37,1175,yes
+BCCA0230,Sports Socks 15,shortssports,Story,33,1175,yes
+BD42A182,Dylan's Sports Socks 1,shortssports,Story,37,1175,yes
+C15BDB60,Tourist Sports Socks 14,shortssports,Story,38,1175,yes
+C317CE45,Office Sports Socks 4,shortssports,Going Out,114,1175,yes
+CF49CB2A,Casual Sports Socks,shortssports,Casual,11,1175,yes
+D3299990,Street Sports Socks 10,shortssports,Casual,5,1175,yes
+DAF1A188,Retiree Sports Socks,shortssports,Casual,13,1175,yes
+DC8FB5A0,Sports Socks 16,shortssports,Story,33,1175,yes
+DF334279,Gym Sports Socks 15,shortssports,Casual,33,1175,yes
+DFB15BA1,Country Sports Socks 2,shortssports,Casual,37,1175,yes
+E42AEB90,Street Sports Socks 11,shortssports,Casual,17,1175,yes
+E4DAC74E,Dylan's Sports Socks 2,shortssports,Story,33,1175,yes
+E56BE329,Street Sports Socks 12,shortssports,Work,33,1175,yes
+E71C57E7,Tourist Sports Socks 16,shortssports,Casual,33,1175,yes
+EB8912CA,Sports Socks 17,shortssports,Story,40,1175,yes
+F6CB6E4F,Geraldo's Sports Socks,shortssports,Story,33,1175,yes
+0427EB13,Gym Sports Shorts 1,shortssports,Casual,40,1218,yes
+081B3B77,Basketball Sports Shorts 1,shortssports,Casual,40,1218,yes
+0A4B4E29,Gym Sports Shorts 3,shortssports,Casual,30,1218,yes
+0F3A9DB0,Gym Sports Shorts 5,shortssports,Casual,30,1218,yes
+1B3F73A9,Gym Sports Shorts 6,shortssports,Casual,30,1218,yes
+1E35A6AB,Mud Park Sports Shorts,shortssports,Casual,30,1218,yes
+1ED8803C,Gym Sports Shorts 7,shortssports,Casual,38,1218,yes
+227A3C0C,Roscoe's Sports Shorts,shortssports,Story,40,1218,yes
+2A642314,Sports Shorts 7,shortssports,Story,40,1218,yes
+3151D9BB,San4San Sports Shorts 1,shortssports,Story,40,1218,yes
+37D78283,Gym Sports Shorts 9,shortssports,Casual,40,1218,yes
+38226651,Gym Sports Shorts 10,shortssports,Casual,30,1218,yes
+383725DA,Gym Sports Shorts 11,shortssports,Casual,37,1218,yes
+3E1E3D3C,Tourist Sports Shorts 4,shortssports,Casual,40,1218,yes
+4EA530A8,M7 Mara Sports Shorts,shortssports,Street,40,1218,yes
+4F0C5BF9,Sports Shorts 12,shortssports,Casual,40,1218,yes
+52093FE8,Basketball Sports Shorts 5,shortssports,Casual,40,1218,yes
+6389B9CC,Gym Sports Shorts 19,shortssports,Casual,37,1218,yes
+672D79B6,Tourist Sports Shorts 5,shortssports,Casual,139,1218,yes
+6914D00B,Vice City Sports Shorts 1,shortssports,Casual,114,1218,yes
+6BA30911,Gym Sports Shorts 22,shortssports,Casual,33,1218,yes
+6EE54B80,Beach Sports Shorts 8,shortssports,Casual,40,1218,yes
+71AD9691,Gym Sports Shorts 24,shortssports,Casual,40,1218,yes
+74339132,Hip-Hop Sports Shorts 2,shortssports,Casual,114,1218,yes
+786767E5,Tennis Sports Shorts,shortssports,Casual,40,1218,yes
+79F0C257,Vice City Sports Shorts 2,shortssports,Casual,40,1218,yes
+8A69D3F7,Tourist Sports Shorts 6,shortssports,Casual,139,1218,yes
+8B64BF71,Gym Sports Shorts 30,shortssports,Casual,33,1218,yes
+8E97D8D4,Basketball Sports Shorts 8,shortssports,Casual,40,1218,yes
+95D3F94D,Vice City Sports Shorts 3,shortssports,Casual,114,1218,yes
+991877F7,Motocross Sports Shorts 1,shortssports,Casual,139,1218,yes
+9B6EB4BE,Vice City Sports Shorts 4,shortssports,Casual,40,1218,yes
+A652B27D,Sports Shorts 33,shortssports,Story,40,1218,yes
+A793313B,Gym Sports Shorts 34,shortssports,Casual,40,1218,yes
+AE715D2F,Sports Shorts 34,shortssports,Story,40,1218,yes
+C59F8B79,Sports Shorts 37,shortssports,Story,40,1218,yes
+CD3C72B5,Vice City Sports Shorts 5,shortssports,Casual,40,1218,yes
+D532DB74,Vice City Sports Shorts 6,shortssports,Casual,114,1218,yes
+D6F734BA,Vice City Sports Shorts 7,shortssports,Casual,114,1218,yes
+D700540F,Tyrone's Sports Shorts,shortssports,Story,40,1218,yes
+D99C2CB5,Hip-Hop Sports Shorts 5,shortssports,Casual,139,1218,yes
+DCD4538A,Motocross Sports Shorts 2,shortssports,Casual,33,1218,yes
+E0E05FA6,Basketball Sports Shorts 16,shortssports,Casual,40,1218,yes
+E12430B5,Tourist Sports Shorts 9,shortssports,Casual,139,1218,yes
+E4C30E49,San4San Sports Shorts 3,shortssports,Story,40,1218,yes
+E4C8F247,Basketball Sports Shorts 17,shortssports,Casual,40,1218,yes
+EC92D2D0,Gym Sports Shorts 45,shortssports,Casual,33,1218,yes
+EDFF77DA,Sports Fan Sports Shorts,shortssports,Casual,139,1218,yes
+F2C9D400,Casual Sports Shorts 9,shortssports,Story,40,1218,yes
+F7F635DA,Gym Sports Shorts 47,shortssports,Casual,38,1218,yes
+FCBDE733,Vice City Sports Shorts 8,shortssports,Casual,114,1218,yes
+FFE37051,Gym Sports Shorts 48,shortssports,Casual,40,1218,yes
+0047BF81,Beach Sports Shorts 1,shortssports,Casual,65,1230,yes
+018AB857,Cisco's Sports Shorts 1,shortssports,Story,65,1230,yes
+0ADD32A6,Basketball Sports Shorts 2,shortssports,Casual,65,1230,yes
+158B8D8C,Sports Shorts 3,shortssports,Casual,65,1230,yes
+1855B0A1,Beach Sports Shorts 3,shortssports,Story,65,1230,yes
+1AE34CA3,Sports Shorts 4,shortssports,Story,65,1230,yes
+1E4554C0,Beach Sports Shorts 4,shortssports,Casual,65,1230,yes
+248FB228,Sports Shorts 6,shortssports,Casual,65,1230,yes
+36659438,Hip-Hop Sports Shorts 1,shortssports,Casual,65,1230,yes
+3874D9F2,Sports Shorts 8,shortssports,Casual,65,1230,yes
+3899D32E,Sports Shorts 9,shortssports,Casual,65,1230,yes
+3965C2D1,Cisco's Sports Shorts 2,shortssports,Story,65,1230,yes
+54984145,Casual Sports Shorts 3,shortssports,Casual,45,1230,yes
+54B9B631,Gym Sports Shorts 17,shortssports,Casual,65,1230,yes
+5C1E3E0D,Sports Shorts 17,shortssports,Casual,65,1230,yes
+60514521,Streetwear Sports Shorts 1,shortssports,Story,210,1230,yes
+616A2BE0,Sports Shorts 19,shortssports,Casual,65,1230,yes
+67943BB0,Sports Shorts 20,shortssports,Casual,89,1230,yes
+6BE54452,Sports Shorts 21,shortssports,Casual,65,1230,no: same as 67943BB0 Sports Shorts 20
+6C75BB63,Sports Shorts 22,shortssports,Casual,89,1230,no: same as 158B8D8C Sports Shorts 3
+7018A22B,Streetwear Sports Shorts 2,shortssports,Story,65,1230,yes
+790DFCB5,Casual Sports Shorts 4,shortssports,Story,65,1230,yes
+815CCFF7,Gym Sports Shorts 27,shortssports,Casual,65,1230,yes
+82B9597B,Sports Shorts 24,shortssports,Casual,65,1230,no: same as 3899D32E Sports Shorts 9
+8496D65F,Gym Sports Shorts 28,shortssports,Casual,89,1230,yes
+86C09351,Sports Shorts 25,shortssports,Casual,65,1230,yes
+8DB569C6,Casual Sports Shorts 5,shortssports,Casual,65,1230,yes
+8F090A99,Sports Shorts 26,shortssports,Casual,65,1230,yes
+9A2020C7,Sports Shorts 28,shortssports,Casual,65,1230,no: same as 67943BB0 Sports Shorts 20
+9BA60489,Street Sports Shorts,shortssports,Story,65,1230,yes
+9DA00A57,Sports Shorts 30,shortssports,Story,65,1230,yes
+A975B907,Gym Sports Shorts 35,shortssports,Casual,65,1230,yes
+B024C4AD,Hip-Hop Sports Shorts 3,shortssports,Casual,65,1230,yes
+B5A5510E,Beach Sports Shorts 12,shortssports,Casual,139,1230,yes
+BE4AE91C,Sports Shorts 35,shortssports,Casual,65,1230,no: same as 67943BB0 Sports Shorts 20
+C3B8D53B,Water Sports Sports Shorts 1,shortssports,Casual,89,1230,yes
+C967E00C,Basketball Sports Shorts 14,shortssports,Casual,139,1230,yes
+D1F671B6,Sports Shorts 41,shortssports,Story,65,1230,yes
+D3A866EA,Sports Shorts 42,shortssports,Story,89,1230,yes
+D742C5F2,San4San Sports Shorts 2,shortssports,Work,89,1230,yes
+DAD51EB4,Sports Shorts 44,shortssports,Casual,65,1230,no: same as 248FB228 Sports Shorts 6
+E0484B18,Basketball Sports Shorts 15,shortssports,Story,65,1230,yes
+E3AD5ED8,Beach Sports Shorts 15,shortssports,Story,65,1230,yes
+E43D48EF,Casual Sports Shorts 6,shortssports,Casual,89,1230,yes
+E57197A6,Tourist Sports Shorts 10,shortssports,Story,65,1230,yes
+E81A8B36,Gym Sports Shorts 43,shortssports,Casual,65,1230,yes
+F0A545D5,Casual Sports Shorts 8,shortssports,Casual,65,1230,yes
+F1277D4E,Tourist Sports Shorts 11,shortssports,Casual,89,1230,no: same as 76CFA829 Tourist Denim Shorts 18
+F48E0205,Casual Sports Shorts 10,shortssports,Casual,65,1230,yes
+F6DD28BB,Country Sports Shorts 5,shortssports,Story,65,1230,yes
+F712BB65,San4San Sports Shorts 5,shortssports,Street,65,1230,yes
+FDD6C570,Water Sports Sports Shorts 2,shortssports,Casual,65,1230,yes
+047D3536,Jason's Sports Shorts 1,shortssports,Casual,65,1426,yes
+0B9268F4,Jason's Sports Shorts 2,shortssports,Story,55,1426,yes
+1A492FAE,Jason's Sports Shorts 3,shortssports,Story,65,1426,yes
+2408DDED,Jason's Sports Shorts 4,shortssports,Casual,55,1426,no: same as 0146F064 Tourist Swim Shorts 1
+3B465D54,Jason's Sports Shorts 5,shortssports,Casual,55,1426,yes
+410BAF22,Jason's Sports Shorts 6,shortssports,Casual,55,1426,yes
+472840F6,Jason's Sports Shorts 7,shortssports,Casual,65,1426,yes
+4CC5283F,Jason's Sports Shorts 8,shortssports,Casual,65,1426,yes
+5043488E,Jason's Sports Shorts 9,shortssports,Casual,65,1426,yes
+5EBFE8F8,Jason's Sports Shorts 10,shortssports,Casual,55,1426,yes
+7523924E,Jason's Sports Shorts 11,shortssports,Casual,45,1426,yes
+8108C6E5,Jason's Sports Shorts 12,shortssports,Casual,55,1426,no: same as DE189FEE Chino Shorts 30
+84760FBA,Jason's Sports Shorts 13,shortssports,Story,65,1426,yes
+93E90312,Jason's Sports Shorts 14,shortssports,Casual,65,1426,no: same as 0686AE1B Gym Track Shorts 1
+C5E30281,Jason's Sports Shorts 15,shortssports,Story,55,1426,yes
+D9587882,Jason's Sports Shorts 16,shortssports,Casual,65,1426,yes
+E3CB6F98,Jason's Sports Shorts 17,shortssports,Story,65,1426,yes
+E8DEA5A9,Jason's Sports Shorts 18,shortssports,Casual,65,1426,no: same as 5C575C0B Swim Shorts 34
+F3013979,Jason's Sports Shorts 19,shortssports,Casual,65,1426,yes
+FA4FD685,Jason's Sports Shorts 20,shortssports,Casual,65,1426,yes
+FD3DCC4B,Jason's Sports Shorts 21,shortssports,Casual,55,1426,yes
+FE721367,Jason's Sports Shorts 22,shortssports,Story,65,1426,yes
+0CAF03B6,Sports Suit 2,shortssports,Story,30,1577,yes
+100A241E,Sport Sports Suit 1,shortssports,Sport,30,1577,yes
+12709313,Sport Sports Suit 2,shortssports,Sport,30,1577,yes
+1EDC8E18,Sports Suit 3,shortssports,Story,30,1577,yes
+3BE630A5,Sport Sports Suit 3,shortssports,Story,30,1577,yes
+40845B23,Sports Suit 5,shortssports,Story,30,1577,yes
+57B94347,Sports Suit 11,shortssports,Story,30,1577,yes
+5A26B48B,Beau's Sports Suit,shortssports,Story,30,1577,yes
+6C805542,Sport Sports Suit 4,shortssports,Story,30,1577,no: same as 0BBE669F Sports Suit 1
+84EB4758,Sports Suit 17,shortssports,Story,30,1577,yes
+8713811E,Sports Suit 18,shortssports,Story,30,1577,yes
+8C6B9653,Sport Sports Suit 5,shortssports,Story,30,1577,yes
+92597120,Sports Suit 19,shortssports,Story,30,1577,yes
+95041196,Sport Sports Suit 6,shortssports,Sport,30,1577,yes
+98548E8E,Sports Suit 22,shortssports,Story,30,1577,yes
+16BE2FF1,Fishing Sports Shorts 1,shortssports,Casual,41,1611,yes
+1AAA4641,Fishing Sports Shorts 2,shortssports,Casual,41,1611,yes
+1ED3C1EC,Fishing Sports Shorts 3,shortssports,Casual,41,1611,yes
+200EE862,Sports Shorts 5,shortssports,Story,45,1611,no: same as 0129C96C Retiree Cargo Shorts 1
+6CE42542,Gym Sports Shorts 23,shortssports,Work,38,1611,yes
+99744D40,Fishing Sports Shorts 5,shortssports,Casual,41,1611,yes
+9D88ECB8,Sports Shorts 29,shortssports,Story,41,1611,yes
+A0285959,Sports Shorts 31,shortssports,Story,40,1611,yes
+A5417C4D,Fishing Sports Shorts 6,shortssports,Casual,45,1611,yes
+D8F12F7A,Sports Shorts 43,shortssports,Story,40,1611,yes
+DD6DAD92,Sports Shorts 46,shortssports,Story,41,1611,yes
+F49AE7B6,Jalen's Sports Shorts 1,shortssports,Story,40,1611,yes
+F667FCA3,Jalen's Sports Shorts 2,shortssports,Story,41,1611,yes
+020C2245,Gym Sports Socks 1,shortssports,Story,45,1644,yes
+02E71B97,Gym Sports Socks 2,shortssports,Story,45,1644,no: same as 020C2245 Gym Sports Socks 1
+37936B80,Gym Sports Socks 5,shortssports,Story,45,1644,yes
+57CE23F0,Sports Socks 5,shortssports,Story,45,1644,yes
+58EFC386,Gym Sports Socks 7,shortssports,Story,45,1644,yes
+6AEA677B,Gym Sports Socks 8,shortssports,Casual,45,1644,no: same as 58EFC386 Gym Sports Socks 7
+8D503A18,Gym Sports Socks 10,shortssports,Casual,45,1644,yes
+9F89DE8B,Gym Sports Socks 11,shortssports,Casual,45,1644,no: same as 8D503A18 Gym Sports Socks 10
+A39FA75C,Sports Socks 12,shortssports,Story,45,1644,yes
+FFA8324B,Sports Socks 19,shortssports,Story,45,1644,yes
+142A5C21,Yoga Sports Shorts 1,shortssports,Sport,45,1736,yes
+3E83C699,Yoga Sports Shorts 3,shortssports,Sport,45,1736,yes
+44B201AD,Basketball Sports Shorts 4,shortssports,Sport,45,1736,yes
+5058527C,Yoga Sports Shorts 4,shortssports,Story,45,1736,yes
+536351BF,Basketball Sports Shorts 6,shortssports,Sport,45,1736,yes
+57D677F5,Sports Shorts 16,shortssports,Story,45,1736,yes
+76E86DF3,Basketball Sports Shorts 7,shortssports,Story,45,1736,yes
+795C07C4,Sports Shorts 23,shortssports,Story,45,1736,yes
+7D7DCAA8,Nolan's Sports Shorts,shortssports,Story,45,1736,yes
+80F5EC72,Yoga Sports Shorts 6,shortssports,Sport,45,1736,yes
+96CB00B6,Basketball Sports Shorts 9,shortssports,Sport,45,1736,yes
+9D50F203,Basketball Sports Shorts 10,shortssports,Sport,45,1736,yes
+AFFFC281,Basketball Sports Shorts 11,shortssports,Sport,45,1736,yes
+C0C4EC22,Basketball Sports Shorts 12,shortssports,Sport,45,1736,yes
+C63C420E,Basketball Sports Shorts 13,shortssports,Sport,45,1736,yes
+EA2FFF76,Basketball Sports Shorts 18,shortssports,Sport,45,1736,yes
+2CE91EB6,Basketball Sports Socks 3,shortssports,Story,50,1757,yes
+4967A31F,Tourist Sports Socks 5,shortssports,Story,45,1757,yes
+7F942A55,Kolt Sports Socks,shortssports,Story,50,1757,yes
+82EBB2C1,Basketball Sports Socks 4,shortssports,Casual,45,1757,yes
+9141085C,Sports Socks 11,shortssports,Story,45,1757,yes
+9A76A2D8,Tourist Sports Socks 10,shortssports,Casual,50,1757,no: same as D98E1798 Basketball Sports Socks 6
+9D72BA56,Enrique's Sports Socks,shortssports,Story,45,1757,yes
+BFD0FBE3,Tourist Sports Socks 13,shortssports,Casual,45,1757,yes
+D98E1798,Basketball Sports Socks 6,shortssports,Story,45,1757,yes
+E4547BA4,Tourist Sports Socks 15,shortssports,Story,50,1757,yes
+F3622BA9,Basketball Sports Socks 8,shortssports,Casual,50,1757,yes
+0AFF5E10,Tactical Shorts 1,shortstactical,Story,26,1430,yes
+3AB0FB87,Gang Tactical Shorts 1,shortstactical,Street,26,1430,yes
+4EEB526D,Tactical Shorts 2,shortstactical,Story,26,1430,yes
+58834208,Tactical Shorts 3,shortstactical,Story,26,1430,yes
+AD96FFE1,Gang Tactical Shorts 2,shortstactical,Street,26,1430,yes
+C1029309,Tactical Shorts 4,shortstactical,Story,26,1430,yes
+D35837B4,Tactical Shorts 5,shortstactical,Story,26,1430,yes
+0686AE1B,Gym Track Shorts 1,shortstrack,Story,45,1117,yes
+09BBE8E4,Gym Track Shorts 3,shortstrack,Casual,45,1117,yes
+0CD5A207,Gym Track Shorts 4,shortstrack,Casual,45,1117,yes
+1B0A7CBD,Gym Track Shorts 7,shortstrack,Casual,45,1117,yes
+1DE25827,Gym Track Shorts 8,shortstrack,Casual,49,1117,yes
+2190292F,Gym Track Shorts 9,shortstrack,Casual,40,1117,yes
+26FE18F2,Gym Track Shorts 10,shortstrack,Casual,45,1117,yes
+2C4A5B85,Gym Track Shorts 12,shortstrack,Casual,40,1117,yes
+349ADEB6,Gym Track Shorts 14,shortstrack,Casual,49,1117,yes
+3545805F,Gym Track Shorts 16,shortstrack,Casual,40,1117,yes
+395EB649,Track Shorts 4,shortstrack,Story,49,1117,yes
+3CBACB1D,Track Shorts 5,shortstrack,Casual,49,1117,yes
+5D7508D7,Gym Track Shorts 19,shortstrack,Casual,40,1117,yes
+62207646,Gym Track Shorts 20,shortstrack,Casual,45,1117,yes
+622D6606,Gym Track Shorts 21,shortstrack,Casual,45,1117,yes
+6DD57A5B,Cycling Track Shorts,shortstrack,Sport,49,1117,yes
+7120ABC7,Gym Track Shorts 24,shortstrack,Casual,49,1117,yes
+72E77D0E,Gym Track Shorts 25,shortstrack,Casual,49,1117,yes
+78500E2D,Gym Track Shorts 26,shortstrack,Casual,40,1117,yes
+88D8D10E,Track Shorts 9,shortstrack,Story,45,1117,yes
+9365DF6C,Gym Track Shorts 30,shortstrack,Casual,45,1117,yes
+94437401,Gym Track Shorts 31,shortstrack,Casual,45,1117,yes
+995A1A1A,Gym Track Shorts 33,shortstrack,Casual,45,1117,yes
+A000DB8A,Gym Track Shorts 34,shortstrack,Casual,40,1117,yes
+A37FE46F,Track Shorts 10,shortstrack,Story,40,1117,yes
+AAD1F3FF,Track Shorts 11,shortstrack,Story,49,1117,yes
+CCE36746,Track Shorts 12,shortstrack,Story,49,1117,yes
+E4335478,Gym Track Shorts 40,shortstrack,Casual,45,1117,yes
+F0C8DC60,Gym Track Shorts 43,shortstrack,Casual,49,1117,yes
+FFBA2006,Gym Track Shorts 44,shortstrack,Casual,40,1117,yes
+3935AE8F,Gym Track Shorts 18,shortstrack,Story,65,1145,yes
+98165754,Gym Track Shorts 32,shortstrack,Work,45,1145,yes
+D3D0CD94,Track Shorts 13,shortstrack,Story,49,1145,yes
+0243BEB3,Track Shorts 1,shortstrack,Casual,40,1405,yes
+079663D8,Tennis Track Shorts 1,shortstrack,Sport,40,1405,yes
+10C43ECE,Tourist Track Shorts 1,shortstrack,Casual,40,1405,yes
+2213715E,Rich Track Shorts,shortstrack,Casual,40,1405,yes
+25E623AF,Basketball Track Shorts 1,shortstrack,Casual,40,1405,yes
+29A7FCE9,Gym Track Shorts 11,shortstrack,Casual,40,1405,yes
+38B91565,Gym Track Shorts 17,shortstrack,Casual,40,1405,yes
+46976ED8,Casual Track Shorts 3,shortstrack,Casual,40,1405,yes
+4A0273B1,Basketball Track Shorts 3,shortstrack,Casual,40,1405,"no: same as an item of the game, or draws nothing by itself"
+6BE89CCE,Gym Track Shorts 23,shortstrack,Casual,40,1405,yes
+7C53407A,Gym Track Shorts 28,shortstrack,Casual,40,1405,yes
+98761054,Tennis Track Shorts 2,shortstrack,Sport,40,1405,yes
+A1229ED6,Basketball Track Shorts 6,shortstrack,Casual,40,1405,yes
+ABBB7B97,Tourist Track Shorts 9,shortstrack,Casual,40,1405,yes
+AC873362,Gym Track Shorts 35,shortstrack,Casual,40,1405,yes
+D954546E,Track Shorts 14,shortstrack,Casual,40,1405,yes
+DB27F091,Gym Track Shorts 38,shortstrack,Casual,40,1405,yes
+E25AF821,Jalen's Track Shorts,shortstrack,Story,40,1405,yes
+E41E4644,Gym Track Shorts 39,shortstrack,Casual,40,1405,yes
+E882355D,Tourist Track Shorts 12,shortstrack,Casual,40,1405,yes
+EAACC677,Gym Track Shorts 41,shortstrack,Casual,40,1405,yes
+EFB42B87,Gym Track Shorts 42,shortstrack,Casual,40,1405,yes
+2D4938BC,Cal's Work Shorts 1,shortswork,Story,32,1016,yes
+36124FB5,M7 Mara Work Shorts 1,shortswork,Street,32,1016,yes
+3B075438,M7 Mara Work Shorts 2,shortswork,Street,32,1016,yes
+3C415862,Cal's Work Shorts 2,shortswork,Story,32,1016,yes
+421370F2,Parlour Work Shorts,shortswork,Work,32,1016,yes
+4582B068,Cal's Work Shorts 3,shortswork,Story,32,1016,yes
+560B6AA6,Cal's Work Shorts 4,shortswork,Story,32,1016,yes
+5DC08902,M7 Mara Work Shorts 3,shortswork,Street,32,1016,yes
+61231739,Cal's Work Shorts 5,shortswork,Story,32,1016,yes
+6724DB79,Work Shorts 1,shortswork,Story,32,1016,yes
+677E65B0,Work Shorts 2,shortswork,Story,32,1016,yes
+7718F5F5,Cal's Work Shorts 6,shortswork,Story,32,1016,yes
+7E7F464A,Gang Work Shorts 1,shortswork,Work,32,1016,yes
+9488A8B1,M7 Mara Work Shorts 4,shortswork,Street,32,1016,yes
+A34AD207,M7 Mara Work Shorts 5,shortswork,Street,32,1016,yes
+C87F5934,Gang Work Shorts 2,shortswork,Street,32,1016,yes
+CE9F55CA,M7 Mara Work Shorts 6,shortswork,Street,32,1016,yes
+CEB2AD4A,Cal's Work Shorts 7,shortswork,Story,32,1016,yes
+091BE298,Street Work Shorts 1,shortswork,Story,32,1322,yes
+17838CFC,Ranch Work Shorts 1,shortswork,Story,32,1322,yes
+17E50C57,Beach Work Shorts 1,shortswork,Casual,32,1322,yes
+1A57A5E9,Street Work Shorts 2,shortswork,Story,32,1322,yes
+28BAD25F,Beach Work Shorts 2,shortswork,Casual,32,1322,yes
+29C78839,Ranch Work Shorts 2,shortswork,Casual,32,1322,yes
+2CA59DF2,Ranch Work Shorts 3,shortswork,Casual,32,1322,yes
+7A50F889,Street Work Shorts 3,shortswork,Casual,32,1322,yes
+7FC5F1E3,Beach Work Shorts 3,shortswork,Story,32,1322,yes
+803254D7,Beach Work Shorts 4,shortswork,Casual,32,1322,yes
+98EF1575,Street Work Shorts 4,shortswork,Casual,32,1322,yes
+A310D271,Mud Park Work Shorts,shortswork,Casual,32,1322,yes
+A611E7FD,Street Work Shorts 5,shortswork,Casual,32,1322,yes
+AD567E82,Work Shorts 3,shortswork,Story,32,1322,yes
+B264DBD9,Ranch Work Shorts 4,shortswork,Story,32,1322,yes
+B3128A15,Street Work Shorts 6,shortswork,Casual,32,1322,yes
+C01EAD60,Beach Work Shorts 5,shortswork,Casual,32,1322,yes
+D0176E27,Street Work Shorts 7,shortswork,Casual,32,1322,yes
+F2AE10A0,Beach Work Shorts 6,shortswork,Casual,32,1322,yes
+F661B64F,Street Work Shorts 8,shortswork,Casual,32,1322,yes

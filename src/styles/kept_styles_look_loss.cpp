@@ -16,9 +16,12 @@
 #include "styles/kept_styles_internal.hpp"
 #include "dev/recorder.hpp"
 #include "game/game_call_mark.hpp"
+#include "game/other_mods.hpp"
 #include "shop/item_texts.hpp"
 #include <map>
+#include <set>
 #include <string>
+#include <utility>
 
 namespace extshops {
 
@@ -31,6 +34,7 @@ constexpr uint64_t kQuietAfterEventMs = 1200;
 SafeMutex g_event_mutex;
 std::string g_event_what; // the call that changed the look last (guarded by g_event_mutex)
 std::string g_event_by;   // who made it: "game", another mod's file name, "the mod"
+LookBurst g_burst;        // who put looks on since the last check (guarded by g_event_mutex)
 std::atomic<uint64_t> g_event_ms{0};
 std::atomic<uint32_t> g_events{0};     // events since the last check
 std::atomic<uint32_t> g_game_looks{0}; // looks others than the mod put on the player, since the start
@@ -154,7 +158,7 @@ void give_slots_to_other_mod(uint32_t model, const std::vector<uint32_t>& kits, 
 // others stay off for it. The character's own hairstyle (the one the bought hair replaced) fills no slot: a look built
 // from the base outfit brings it back without the other mod choosing a hairstyle.
 void put_back_where_slot_is_empty(EntityHandle ped, uint32_t model, const std::vector<uint32_t>& lost,
-                                  const std::string& by)
+                                  const std::string& by, const LookBurst& burst)
 {
     std::vector<uint32_t> on, parts;
     if (!ped_worn_kits(ped, on, parts))
@@ -173,8 +177,11 @@ void put_back_where_slot_is_empty(EntityHandle ped, uint32_t model, const std::v
                  " go on again where its look left the slot empty, " + std::to_string(filled.size()) +
                  " stay off (its own style in their slot)",
              {{"by", by}, {"back", back.empty() ? "-" : styles_text(back)}});
-    if (!filled.empty() && !is_game_through_vise(by.c_str())) // a look of the game's own takes no slot for good
+    // A look of the game's own takes no slot for good
+    if (!filled.empty() && !is_game_through_vise(by.c_str())) {
         give_slots_to_other_mod(model, filled, by);
+        tell_player_of_other_mod(filled, by, burst);
+    }
     if (!back.empty())
         g_redress_asked = true;
 }
@@ -245,6 +252,34 @@ void tell_back(const std::vector<uint32_t>& back, const std::string& cause, int 
 }
 
 } // namespace
+
+bool is_in_slot_of_style(uint32_t kit, uint32_t other)
+{
+    AppearanceItem a{};
+    return describe(kit, a) && fills_slot_of(kit, a, other);
+}
+
+// Only when it is sure that it was that mod (`burst`): the author of a mod must not be written to for what a scene of the
+// game did. The styles and garments stay off either way.
+void tell_player_of_other_mod(const std::vector<uint32_t>& kits, const std::string& by, const LookBurst& burst)
+{
+    if (!burst.surely_replaced(kits, by)) {
+        log_debug(LogArea::Styles, "no message about the other mod: other looks came with its look", {{"by", by}});
+        return;
+    }
+    static std::set<std::string> told; // script thread only
+    const std::string mod = mod_title_of_file(by, other_mod_loaded(OtherMod::ProtagonistSwap));
+    if (!told.insert(mod).second)
+        return;
+    const std::string text =
+        mod.empty()
+            ? tr("Another mod has replaced styles or clothes you bought. Please contact the author of that mod: the "
+                 "ExtendedShops API lets them make it compatible.")
+            : tr("{mod} has replaced styles or clothes you bought. Please contact the author of that mod: the "
+                 "ExtendedShops API lets them make it compatible.",
+                 {{"mod", mod}});
+    notify(Notice::Problem, ("overwritten by " + mod).c_str(), text, kLongTextSeconds);
+}
 
 namespace kept_styles_parts {
 
@@ -332,7 +367,9 @@ void note_player_look_event(const char* what, const char* by)
         std::lock_guard<SafeMutex> g(g_event_mutex);
         g_event_what = what ? what : "?";
         g_event_by = by ? by : "game";
+        g_burst.look_by(g_event_by);
     }
+    kept_styles_parts::note_look_over_garments(by ? by : "game");
     g_event_ms.store(GetTickCount64(), std::memory_order_relaxed);
     g_events.fetch_add(1, std::memory_order_relaxed);
     if (log_wants(LogLevel::Debug, LogArea::Styles))
@@ -341,6 +378,12 @@ void note_player_look_event(const char* what, const char* by)
 }
 
 uint32_t kept_styles_parts::looks_put_on_the_player() { return g_game_looks.load(std::memory_order_relaxed); }
+
+bool is_players_ped(uint64_t lo, uint64_t hi)
+{
+    return (lo || hi) && lo == g_player_lo.load(std::memory_order_relaxed) &&
+           hi == g_player_hi.load(std::memory_order_relaxed);
+}
 
 void on_player_look_call(const char* native, const uint64_t* args, int count, const char* by)
 {
@@ -355,6 +398,12 @@ void on_player_look_call(const char* native, const uint64_t* args, int count, co
             note_player_look_event(native, by);
             g_game_looks.fetch_add(1, std::memory_order_relaxed);
             kept_styles_parts::note_picked_look(native, static_cast<uint32_t>(args[0]));
+            return;
+        }
+    const EntityHandle other = g_companion;
+    for (int i = 0; other.valid() && i + 1 < count; ++i)
+        if (args[i] == other.lo && args[i + 1] == other.hi) {
+            kept_styles_parts::note_look_of_companion(native, static_cast<uint32_t>(args[0]));
             return;
         }
 }
@@ -392,6 +441,7 @@ void before_other_mod_look(const uint64_t* args, int count, const char* by)
     std::vector<uint32_t> kits = kept_of(model);
     kept_styles_parts::filter_by_save(model, kits, false);
     const std::vector<uint32_t> chosen = chosen_items_of(coll);
+    kept_styles_parts::note_items_over_garments(model, chosen, by);
     const std::vector<uint32_t> own_hair = own_hair_to_put_back(model);
     size_t in = 0, filled = 0, failed = 0;
     std::string in_list;
@@ -405,6 +455,8 @@ void before_other_mod_look(const uint64_t* args, int count, const char* by)
         if (describe(kit, a) &&
             std::any_of(chosen.begin(), chosen.end(), [&](uint32_t c) { return fills_slot_of(kit, a, c); })) {
             ++filled;
+            std::lock_guard<SafeMutex> g(g_event_mutex);
+            g_burst.look_fills_slot_of(kit, by);
             continue;
         }
         if (a.group == StyleGroup::Hair && a.sub_page == 0)
@@ -466,10 +518,12 @@ void explain_lost_styles(const vise::Host& host, EntityHandle ped, uint32_t mode
         return;
     const uint32_t events = g_events.exchange(0, std::memory_order_relaxed);
     std::string cause, by;
+    LookBurst burst;
     {
         std::lock_guard<SafeMutex> g(g_event_mutex);
         cause = g_event_what + " by " + g_event_by;
         by = g_event_by;
+        burst = std::exchange(g_burst, {});
     }
     if (events > 1)
         cause += " (last of " + std::to_string(events) + " looks)";
@@ -499,7 +553,7 @@ void explain_lost_styles(const vise::Host& host, EntityHandle ped, uint32_t mode
     const bool by_vise = is_game_through_vise(by.c_str());
     const bool by_rack = (by == "game" || by_vise) && at_a_rack();
     if (!lost.empty() && by != "game" && by != "the mod" && !by_rack)
-        put_back_where_slot_is_empty(ped, model, lost, by);
+        put_back_where_slot_is_empty(ped, model, lost, by, burst);
     if (by_rack)
         for (uint32_t kit : lost)
             if (!holds(g_lost_at_rack, kit))

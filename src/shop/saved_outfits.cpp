@@ -7,6 +7,7 @@
 #include "shop/saved_outfits.hpp"
 
 #include "game/game_call_mark.hpp"
+#include "game/game_calls.hpp"
 #include "game/game_image.hpp"
 #include "game/log.hpp"
 #include "game/safe_lock.hpp"
@@ -20,6 +21,7 @@
 #include <cstring>
 #include <iterator>
 #include <mutex>
+#include <set>
 #include <string>
 #include <unordered_map>
 #include <utility>
@@ -38,7 +40,9 @@ constexpr uint32_t kMostEntries = 512;
 // one cell: the key, then its tag; 4 bytes without the tag are read too.
 constexpr size_t kEntryCountAt = 0x08, kEntrySizeAt = 0x10, kEntriesAt = 0x28;
 constexpr uint32_t kEntrySize = 8, kEntrySizeNoTag = 4;
-constexpr uint64_t kCheckMs = 100; // the script checks the entries right after it listed them, without a pause
+// What the wardrobe calls its tile "Current Outfit". The page behind it (func_6BA60D) asks for this name right after its
+// check of the worn outfit, whichever way that went.
+constexpr uint32_t kCurrentOutfitTile = 0x8C5DDAC7;
 
 // The script asks for the outfit's handle, its entries and each entry in one go on one thread.
 thread_local uint32_t t_slot = 0, t_handle = 0, t_character = 0;
@@ -46,9 +50,13 @@ thread_local bool t_is_worn_outfit = false; // t_slot is the outfit worn now, no
 thread_local uint32_t t_asked_character = 0, t_asked_outfit = 0; // the worn outfit a script just asked for
 thread_local bool t_own_calls = false;
 thread_local std::vector<uint32_t> t_pass_over;
-thread_local uint64_t t_pass_over_until = 0;
 thread_local uint32_t t_first_entry = 0;
 thread_local bool t_check_began = false;
+thread_local bool t_saved_just_listed = false; // a script listed a saved outfit and has asked for nothing since
+// That outfit: the script's array object, what it held, whose it is
+thread_local void* t_saved_list = nullptr;
+thread_local std::vector<uint64_t> t_saved_entries;
+thread_local uint32_t t_saved_character = 0;
 
 constexpr size_t kMostGarments = 128;
 SafeMutex g_garments_mutex;
@@ -149,6 +157,11 @@ bool is_saved_outfit_slot(uint32_t slot)
     return std::find(std::begin(kSavedOutfitSlots), std::end(kSavedOutfitSlots), slot) != std::end(kSavedOutfitSlots);
 }
 
+bool is_players_outfit(uint32_t slot)
+{
+    return slot == kPickedClothesOutfit || slot == kOutfitBeingSaved || is_saved_outfit_slot(slot);
+}
+
 void note_worn_outfit_asked(uint32_t character, uint32_t outfit)
 {
     t_asked_character = character;
@@ -179,8 +192,8 @@ bool entries_of_list(const void* list, std::vector<uint64_t>& entries)
     return true;
 }
 
-OwnOutfitCalls::OwnOutfitCalls() { t_own_calls = true; }
-OwnOutfitCalls::~OwnOutfitCalls() { t_own_calls = false; }
+OwnOutfitCalls::OwnOutfitCalls() : before_(std::exchange(t_own_calls, true)) {}
+OwnOutfitCalls::~OwnOutfitCalls() { t_own_calls = before_; }
 bool is_own_outfit_call() { return t_own_calls; }
 
 std::vector<ListedOutfit> take_listed_outfits()
@@ -193,6 +206,7 @@ int saved_outfit_listed(const void* list, uint32_t* count, bool saved)
 {
     t_pass_over.clear();
     t_check_began = false;
+    t_saved_just_listed = saved;
     std::vector<uint64_t> entries;
     if (!entries_of_list(list, entries))
         return -1;
@@ -202,19 +216,118 @@ int saved_outfit_listed(const void* list, uint32_t* count, bool saved)
             t_pass_over.push_back(key);
     if (saved)
         note_garments(t_pass_over);
-    t_pass_over_until = GetTickCount64() + kCheckMs;
     if (count)
         *count = static_cast<uint32_t>(entries.size());
     return static_cast<int>(t_pass_over.size());
 }
 
+bool is_compared_with_saved_outfit() { return std::exchange(t_saved_just_listed, false); }
+
+int name_entries_as_the_game(void* list, uint32_t (*game_kit_of)(uint32_t))
+{
+    std::vector<uint64_t> entries;
+    if (!entries_of_list(list, entries))
+        return 0;
+    auto* const head = static_cast<uint8_t*>(list);
+    uint32_t size = 0;
+    std::memcpy(&size, head + kEntrySizeAt, 4);
+    int named = 0;
+    for (size_t i = 0; i < entries.size(); ++i) {
+        const auto kit = static_cast<uint32_t>(entries[i]);
+        const uint32_t game = game_kit_of(kit);
+        if (!game || game == kit)
+            continue;
+        std::memcpy(head + kEntriesAt + i * size, &game, sizeof game);
+        ++named;
+    }
+    return named;
+}
+
+int leave_out_entries(void* list, const std::vector<uint64_t>& listed, const std::vector<uint64_t>& other,
+                      const std::function<bool(uint32_t)>& is_no_difference)
+{
+    std::vector<uint64_t> entries;
+    if (!entries_of_list(list, entries) || entries != listed)
+        return 0;
+    const size_t before = entries.size();
+    std::erase_if(entries, [&](uint64_t entry) {
+        const auto kit = static_cast<uint32_t>(entry);
+        return std::none_of(other.begin(), other.end(), [&](uint64_t o) { return static_cast<uint32_t>(o) == kit; }) &&
+               is_no_difference(kit);
+    });
+    if (entries.size() == before)
+        return 0;
+    auto* const head = static_cast<uint8_t*>(list);
+    uint32_t size = 0;
+    std::memcpy(&size, head + kEntrySizeAt, 4);
+    for (size_t i = 0; i < entries.size(); ++i)
+        std::memcpy(head + kEntriesAt + i * size, &entries[i], size);
+    const auto count = static_cast<uint32_t>(entries.size());
+    std::memcpy(head + kEntryCountAt, &count, sizeof count);
+    return static_cast<int>(before - entries.size());
+}
+
+namespace {
+// Once per change: the wardrobe compares its ten outfits at every step
+void tell_comparison(int beside, int covered, const void* worn)
+{
+    static SafeMutex mutex;
+    static std::set<std::string> told;
+    const std::string text = "dev: a saved outfit of" + keys_in(t_saved_list) + " is compared with" + keys_in(worn) +
+                             ": left out " + std::to_string(beside) + " bought styles kept on and " +
+                             std::to_string(covered) + " piercing under the clothes";
+    std::lock_guard<SafeMutex> g(mutex);
+    if (told.size() < 64 && told.insert(text).second)
+        log_write(LogLevel::Debug, LogArea::Shop, nullptr, text);
+}
+
+// The script is about to compare the saved outfit it listed with `worn`, the clothes of the ped
+void make_outfits_comparable(void* worn)
+{
+    // The ped wears fitted copies under their own names and the saved outfit holds the game's: the wardrobe took what
+    // was just saved for something else, "Outfit not saved" stayed and no outfit was ticked (2026-12-29).
+    name_entries_as_the_game(worn, &worn_kit_original);
+    std::vector<uint64_t> on;
+    if (!t_saved_list || !entries_of_list(worn, on))
+        return;
+    // Bought styles stay on over an outfit saved without them (put_back_where_slot_is_empty): that outfit is worn all the
+    // same. It had no tick, and "Outfit not saved" stood there (2026-12-29, dev.4441).
+    const auto keeps = g_keeps_style_on.load();
+    const int beside = keeps ? leave_out_entries(worn, on, t_saved_entries,
+                                                 [&](uint32_t kit) { return keeps(t_saved_character, kit); })
+                             : 0;
+    // A breast piercing under clothes is not on the ped's list: an outfit with one never got its tick (2026-12-29)
+    const auto wears = g_wears_breast_piercing.load();
+    const int covered = wears ? leave_out_entries(t_saved_list, t_saved_entries, on,
+                                                  [&](uint32_t kit) { return wears(t_saved_character, kit); })
+                              : 0;
+    if ((beside || covered) && log_wants(LogLevel::Debug, LogArea::Shop))
+        tell_comparison(beside, covered, worn);
+}
+
+// The saved outfit just listed, for the comparison that may follow
+void remember_saved_list(void* list)
+{
+    t_saved_list = entries_of_list(list, t_saved_entries) ? list : nullptr;
+    t_saved_character = t_character;
+}
+} // namespace
+
+void end_outfit_check()
+{
+    t_pass_over.clear();
+    t_saved_just_listed = false;
+}
+
 bool saved_outfit_check_passes_over(bool asks_for_validity, uint32_t key)
 {
     t_asked_outfit = 0;
+    t_saved_just_listed = false;
     if (t_pass_over.empty())
         return false;
-    if (GetTickCount64() > t_pass_over_until || (!t_check_began && !(asks_for_validity && key == t_first_entry))) {
-        t_pass_over.clear();
+    const bool worn_check_is_over = asks_for_validity && key == kCurrentOutfitTile;
+    if (worn_check_is_over || (!t_check_began && !(asks_for_validity && key == t_first_entry))) {
+        end_outfit_check();
         return false;
     }
     t_check_began = true;
@@ -253,6 +366,7 @@ void detour_saved_outfit_handle(NativeCallContext* c)
     g_orig_saved_outfit_handle(c);
     if (own)
         return;
+    t_saved_just_listed = false;
     t_pass_over.clear(); // a check that failed asks for the handle again to empty the outfit: it is over
     const bool saved = is_saved_outfit_slot(slot);
     t_is_worn_outfit = begins_worn_outfit_check(character, slot) && !saved;
@@ -271,14 +385,19 @@ void detour_outfit_elements(NativeCallContext* c)
         return;
     t_pass_over.clear();
     const uint32_t slot = std::exchange(t_slot, 0);
+    if (is_compared_with_saved_outfit() && !slot && out && c->result && (c->result[0] & 0xFF) &&
+        readable_now(out, sizeof *out))
+        make_outfits_comparable(reinterpret_cast<void*>(out[0]));
     if (!slot || !out || handle != t_handle || !c->result || !(c->result[0] & 0xFF) || !readable_now(out, sizeof *out))
         return;
     const void* list = reinterpret_cast<const void*>(out[0]);
     uint32_t entries = 0;
     const int passed_over = saved_outfit_listed(list, &entries, !t_is_worn_outfit);
     log_check(slot, entries, passed_over, out);
-    if (!t_is_worn_outfit)
+    if (!t_is_worn_outfit) {
         note_listed(t_character, slot, list);
+        remember_saved_list(reinterpret_cast<void*>(out[0]));
+    }
 }
 
 } // namespace extshops

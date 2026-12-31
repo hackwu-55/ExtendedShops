@@ -390,6 +390,26 @@ static VOID Unfreeze(PFROZEN_THREADS pThreads)
 }
 
 //-------------------------------------------------------------------------
+// ExtendedShops: whether the jump can be written while the other threads run. No thread can stand inside the five
+// bytes when they belong to one instruction, and eight aligned bytes are written at once. Stopping all threads of the
+// game took longer than a hundred milliseconds in the middle of playing.
+static BOOL GoesInAtOnce(const HOOK_ENTRY *pHook)
+{
+    UINT i;
+
+    if (pHook->patchAbove || ((ULONG_PTR)pHook->pTarget & 7) + sizeof(JMP_REL) > 8)
+        return FALSE;
+
+    for (i = 0; i < pHook->nIP; ++i)
+    {
+        if (pHook->oldIPs[i] != 0 && pHook->oldIPs[i] < sizeof(JMP_REL))
+            return FALSE;
+    }
+
+    return TRUE;
+}
+
+//-------------------------------------------------------------------------
 static MH_STATUS EnableHookLL(UINT pos, BOOL enable)
 {
     PHOOK_ENTRY pHook = &g_hooks.pItems[pos];
@@ -406,7 +426,22 @@ static MH_STATUS EnableHookLL(UINT pos, BOOL enable)
     if (!VirtualProtect(pPatchTarget, patchSize, PAGE_EXECUTE_READWRITE, &oldProtect))
         return MH_ERROR_MEMORY_PROTECT;
 
-    if (enable)
+    if (enable && GoesInAtOnce(pHook))
+    {
+        // ExtendedShops: other threads may run this code now, so the jump comes into being in one write.
+        volatile LONG64 *pWord = (volatile LONG64 *)((ULONG_PTR)pPatchTarget & ~(ULONG_PTR)7);
+        SIZE_T at = (ULONG_PTR)pPatchTarget & 7;
+        LONG64 before, after;
+        do
+        {
+            JMP_REL jmp;
+            jmp.opcode  = 0xE9;
+            jmp.operand = (INT32)((LPBYTE)pHook->pDetour - (pPatchTarget + sizeof(JMP_REL)));
+            before = after = *pWord;
+            memcpy((LPBYTE)&after + at, &jmp, sizeof(jmp));
+        } while (InterlockedCompareExchange64(pWord, after, before) != before);
+    }
+    else if (enable)
     {
         PJMP_REL pJmp = (PJMP_REL)pPatchTarget;
         pJmp->opcode = 0xE9;
@@ -851,8 +886,17 @@ MH_STATUS WINAPI MH_ApplyQueued(VOID)
 
         if (first != INVALID_HOOK_POS)
         {
-            FROZEN_THREADS threads;
-            status = Freeze(&threads, ALL_HOOKS_POS, ACTION_APPLY_QUEUED);
+            // ExtendedShops: threads are stopped only for hooks that need it (GoesInAtOnce).
+            FROZEN_THREADS threads = {0};
+            BOOL freeze = FALSE;
+            for (i = first; i < g_hooks.size; ++i)
+            {
+                PHOOK_ENTRY pHook = &g_hooks.pItems[i];
+                if (pHook->isEnabled != pHook->queueEnable && !(pHook->queueEnable && GoesInAtOnce(pHook)))
+                    freeze = TRUE;
+            }
+            if (freeze)
+                status = Freeze(&threads, ALL_HOOKS_POS, ACTION_APPLY_QUEUED);
             if (status == MH_OK)
             {
                 for (i = first; i < g_hooks.size; ++i)

@@ -7,7 +7,10 @@
 #include "shop/rack_overview.hpp"
 #include "game/language.hpp"
 #include "generated/garment_groups.hpp"
+#include "generated/other_lead_garments.hpp"
 #include "shop/npc_garments.hpp"
+#include "shop/other_lead_garments.hpp"
+#include "shop/rack_tabs.hpp"
 
 #include <algorithm>
 #include <atomic>
@@ -56,7 +59,7 @@ std::vector<std::vector<TabItem>> g_replaced_answers; // the game may still read
 // item), and the tile of each colour.
 std::unordered_map<uint32_t, std::vector<uint32_t>> g_cut_colours;
 std::unordered_map<uint32_t, uint32_t> g_tile_of_colour;
-uint64_t g_last_asked = 0; // the rack list the game asked for last
+std::atomic<uint64_t> g_last_asked{0}; // the rack list the game asked for last
 uint32_t g_asks = 0;
 
 uint64_t answer_key(uint32_t type, uint32_t node) { return (static_cast<uint64_t>(type) << 32) | node; }
@@ -79,7 +82,8 @@ struct Rack {
     std::vector<TabItem> items; // the store's own (also when an earlier load moved them into the first tab)
     std::vector<uint32_t> by_look[kGarmentLookCount];
     size_t garments = 0;
-    size_t listed = 0; // NPC garments the rack's own list held already
+    size_t listed = 0;     // NPC garments the rack's own list held already
+    bool has_tabs = false; // an earlier load gave it tabs: they stand in the game's tree
 };
 
 // A garment with its cut, looked up once: the racks of both store types hold some 60,000, and asking for the cut in
@@ -88,6 +92,14 @@ struct CutKit {
     uint32_t kit = 0;
     uint16_t group = 0xFFFF; // 0xFFFF: no cut
 };
+
+// The cut of a garment the mod puts on a rack; those of the other lead's are numbered behind the NPCs'.
+uint16_t cut_of(uint32_t kit)
+{
+    static_assert(kGarmentGroupCount + kOtherLeadCutCount < 0xFFFF);
+    const uint16_t other_leads = other_lead_garment_cut(kit);
+    return other_leads == 0xFFFF ? garment_group(kit) : static_cast<uint16_t>(kGarmentGroupCount + other_leads);
+}
 
 // The table's order within a cut, the cuts in the order their first garment has in the table.
 void sort_by_cut(std::vector<CutKit>& kits)
@@ -142,6 +154,7 @@ void join_racks_of_one_key(std::vector<Rack>& racks)
             out.push_back(std::move(r));
             continue;
         }
+        out.back().has_tabs |= r.has_tabs;
         std::vector<TabItem>& items = out.back().items;
         for (const TabItem& t : r.items)
             if (std::none_of(items.begin(), items.end(), [&](const TabItem& o) { return o.item == t.item; }))
@@ -153,14 +166,14 @@ void join_racks_of_one_key(std::vector<Rack>& racks)
 // A rack's garments by look, sorted and put together by cut as the settings say.
 void put_on_rack(Rack& r, const std::vector<uint32_t>& kits)
 {
-    const bool tabs = g_look_tabs.load();
+    const bool tabs = g_look_tabs.load() || r.has_tabs;
     const bool one_tile = g_colours_in_tile.load();
     std::vector<CutKit> by_look[kGarmentLookCount];
     // With the colours in one tile a cut stays in one look tab (its first garment's), so a tile has all its
     // colours and the "3/12" in the names counts right.
     std::unordered_map<uint16_t, uint8_t> look_of_cut;
     for (uint32_t kit : kits) {
-        const CutKit k{kit, garment_group(kit)};
+        const CutKit k{kit, cut_of(kit)};
         uint8_t look = 0;
         if (const auto cut = look_of_cut.find(k.group); tabs && cut != look_of_cut.end()) {
             look = cut->second;
@@ -199,6 +212,7 @@ std::vector<Rack> racks_of(uintptr_t image_base, uint32_t type)
             continue; // a rack of the game's with tabs of its own (E03EC1CD): it keeps every garment in one list
         Rack r;
         r.key = own_tab ? n.parent : n.key;
+        r.has_tabs = own_tab;
         r.items = std::move(n.items);
         out.push_back(std::move(r));
     }
@@ -227,6 +241,8 @@ std::vector<Rack> racks_of(uintptr_t image_base, uint32_t type)
         for (uint32_t kit : listed)
             if (!of_kinds.count(kit) && !is_left_out_of_racks(kit))
                 kits.push_back(kit);
+        const std::vector<uint32_t> other_leads = other_lead_garments_for_rack(type, r.key);
+        kits.insert(kits.end(), other_leads.begin(), other_leads.end());
         put_on_rack(r, kits);
     }
     return out;
@@ -302,7 +318,7 @@ void set_rack_settings(const RackSettings& s)
 bool prepare_racks(uintptr_t image_base, void (*log)(const std::string&))
 {
     static bool done = false;
-    if (done || !image_base || !npc_clothing_on() ||
+    if (done || !image_base || (!npc_clothing_on() && !other_lead_garments_on()) ||
         (!g_cuts_together.load() && !g_colours_in_tile.load() && !g_look_tabs.load()))
         return false;
     std::vector<Rack> racks[std::size(kClothingTypes)];
@@ -314,21 +330,21 @@ bool prepare_racks(uintptr_t image_base, void (*log)(const std::string&))
     done = true;
     for (size_t t = 0; t < std::size(kClothingTypes); ++t) {
         const uint32_t type = kClothingTypes[t];
-        // The racks with the most garments get their tabs first, as long as the budget lasts.
-        std::vector<const Rack*> order;
+        std::vector<const Rack*> answered;
+        std::vector<RackForTabs> choice;
         for (const Rack& r : racks[t])
-            if (r.garments && !r.items.empty() && r.number < kMostRacks)
-                order.push_back(&r);
-        std::stable_sort(order.begin(), order.end(),
-                         [](const Rack* a, const Rack* b) { return a->garments > b->garments; });
-        size_t budget = g_look_tabs.load() ? kMostAddedTabs : 0;
+            if ((r.garments || r.has_tabs) && !r.items.empty() && r.number < kMostRacks) {
+                answered.push_back(&r);
+                choice.push_back({r.garments, tabs_needed(r), r.has_tabs});
+            }
+        choose_racks_with_tabs(choice, g_look_tabs.load() ? kMostAddedTabs : 0);
         size_t with_tabs = 0, again = 0, failed = 0, tab_nodes = 0, garments = 0;
         const size_t listed = std::accumulate(racks[t].begin(), racks[t].end(), size_t{0},
                                               [](size_t n, const Rack& r) { return n + r.listed; });
-        for (const Rack* rack : order) {
+        for (size_t i = 0; i < answered.size(); ++i) {
+            const Rack* const rack = answered[i];
             garments += rack->garments;
-            const size_t need = tabs_needed(*rack);
-            if (need > budget || need < 2) {
+            if (!choice[i].gets_tabs) {
                 answer_in_one_list(type, *rack);
                 continue;
             }
@@ -338,8 +354,7 @@ bool prepare_racks(uintptr_t image_base, void (*log)(const std::string&))
                 answer_in_one_list(type, *rack);
                 continue;
             }
-            budget -= need;
-            tab_nodes += need;
+            tab_nodes += choice[i].tabs;
             ++(n > 0 ? with_tabs : again);
         }
         if (log) {
@@ -348,7 +363,7 @@ bool prepare_racks(uintptr_t image_base, void (*log)(const std::string&))
                           "clothing racks of %08X: %zu racks, %zu tiles of garments on %zu of them%s; look tabs on "
                           "%zu racks (%zu tabs, %zu from an earlier load, %zu failed); %zu NPC garments their own "
                           "lists held already",
-                          type, racks[t].size(), garments, order.size(),
+                          type, racks[t].size(), garments, answered.size(),
                           g_colours_in_tile.load() ? ", a cut's colours in one tile"
                           : g_cuts_together.load() ? ", a cut's colours side by side"
                                                    : "",
@@ -415,6 +430,12 @@ size_t show_items_put_on_rack(uint32_t type, uint32_t rack, const TabItem* items
 
 uint32_t rack_type_asked_last() { return static_cast<uint32_t>(g_last_asked >> 32); }
 
+bool is_mods_rack_garment(uint32_t kit)
+{
+    // Beside Leonida Outfitters it is that mod which sells the NPC garments: its tiles keep their pictures.
+    return (is_npc_garment(kit) && !wardrobe_studio_loaded()) || is_other_leads_at(kit, rack_type_asked_last());
+}
+
 uint32_t rack_list_asks() { return g_asks; }
 
 const std::vector<TabItem>* rack_list_asked_last()
@@ -453,7 +474,7 @@ bool is_rack_answer_memory(uintptr_t address)
 const std::vector<uint32_t>* cut_colours(uint32_t kit, uint32_t* tile)
 {
     const auto t = g_tile_of_colour.find(kit);
-    if (t == g_tile_of_colour.end())
+    if (t == g_tile_of_colour.end() || !is_mods_rack_garment(kit))
         return nullptr;
     const auto c = g_cut_colours.find(t->second);
     if (c == g_cut_colours.end() || c->second.size() < 2)
@@ -484,18 +505,24 @@ const std::vector<TabItem>* rack_list_holding(uint32_t item, size_t* index)
 uint32_t rack_tile_of(uint32_t kit)
 {
     const auto t = g_tile_of_colour.find(kit);
-    return t == g_tile_of_colour.end() ? kit : t->second;
+    return t == g_tile_of_colour.end() || !is_mods_rack_garment(kit) ? kit : t->second;
 }
 
 bool rack_tile_has_colours(uint32_t kit)
 {
-    const auto c = g_cut_colours.find(rack_tile_of(kit));
-    return c != g_cut_colours.end() && c->second.size() > 1;
+    uint32_t tile = 0;
+    return cut_colours(kit, &tile) != nullptr;
 }
 
 bool is_look_tab(uint32_t node) { return is_tab_key(node) && (node & 0xF) != kOwnLook; }
 
 uint32_t rack_of_tab(uint32_t type, uint32_t node) { return is_tab_key(node) ? type ^ node >> 4 : 0; }
+
+uint32_t rack_asked_as(uint32_t type, uint32_t node)
+{
+    const uint32_t rack = rack_of_tab(type, node);
+    return rack ? rack : node;
+}
 
 const char* rack_tab_title(uint32_t label)
 {

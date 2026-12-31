@@ -9,7 +9,11 @@ It holds one of these:
 
 - `all` (or nothing): every character of the played lead's body on the PLAY AS page, about 15 to 20 s each
 - `some 25`: 25 of them, spread over the list
+- `crowd 120`: 120 of the crowd (`generated/play_as_crowd.hpp`), spread over the groups
 - 64-bit model hashes, e.g. `95FDE9269319160E`
+
+Every ped of a crowd model is another person, so there is no ped to compare with: the lead is compared once with what was
+read at the pick, and `body parts` names head, eyes, torso and legs of that person that are not drawn.
 
 Each character is picked the way the page does it. When the look is on and has been quiet for 3 s, three new hidden
 peds of the character are made (peds of one character differ among themselves, by their clothes for example) and the

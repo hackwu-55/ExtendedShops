@@ -12,6 +12,7 @@
 #include "plugin/release_info.hpp"
 #include "game/mod_files.hpp"
 #include "game/text.hpp"
+#include "shop/npc_garments.hpp"
 #include "shop/shop_ranges.hpp"
 #include "shop/tile_numbers.hpp"
 #include "ui/folder_pick.hpp"
@@ -162,15 +163,15 @@ const GuiPreset kPresets[] = {
      tr_later("Closer to the original game. Each shop sells its own part of the styles, only your character's styles "
               "and NPC hairstyles for your body. Play as only lists characters you have met. NPC styles are fitted to "
               "your character. Styles cost money."),
-     true, true, false, true, false, true, true, true},
+     true, true, false, true, false, true, true, true, true},
     {tr_later("Complete"),
      tr_later("Every shop sells everything, including the other character's styles. NPC styles are fitted to your "
               "character. An NPC style costs as much as the game style it is based on."),
-     true, true, true, true, true, true, false, false},
+     true, true, true, true, true, true, false, false, false},
     {tr_later("Lite"),
      tr_later("Every shop sells everything for free, including the other character's styles. NPC styles are not fitted "
               "and need no extra disk space."),
-     true, true, true, false, true, false, false, false},
+     true, true, true, false, true, false, false, false, false},
 };
 
 } // namespace
@@ -201,7 +202,8 @@ int matching_preset()
         const GuiPreset& p = kPresets[i];
         if (s.enabled && s.unlock_locked_styles == p.locked && s.npc_styles == p.npc && s.cross_character == p.cross &&
             s.prices == p.prices && (p.every ? sold.is_all() : sold.is_none()) && s.play_as_met_only == p.met_only &&
-            s.hair_own_body == p.own_body && extshops::convert_fitting_on() == p.convert)
+            s.hair_own_body == p.own_body && (p.every || s.barber_matching_hair == p.matching_hair) &&
+            extshops::convert_fitting_on() == p.convert)
             return i;
     }
     return -1;
@@ -344,6 +346,37 @@ const GuiHelpKind kGuiHelpKinds[] = {
      help_bit(extshops::StyleGroup::Nails)},
 };
 
+constexpr uint32_t garment_ask(extshops::GarmentSort s) { return extshops::sort_bit(s) << extshops::kHelpGarmentShift; }
+
+// The NPC clothing by sort, under the styles. Where the body would be bare a piece of the game goes on.
+const GuiHelpKind kGuiClothingKinds[] = {
+    {"help_wear_tops", tr_later("Tops"), tr_later("Take off NPC tops"),
+     tr_later("NPC shirts, T-shirts, sweatshirts, hoodies and tank tops come off."),
+     garment_ask(extshops::GarmentSort::Tops)},
+    {"help_wear_jackets", tr_later("Jackets"), tr_later("Take off NPC jackets"),
+     tr_later("NPC jackets and vests come off."), garment_ask(extshops::GarmentSort::Jackets)},
+    {"help_wear_bottoms", tr_later("Trousers and skirts"), tr_later("Take off NPC trousers and skirts"),
+     tr_later("NPC trousers, shorts and skirts come off."), garment_ask(extshops::GarmentSort::Bottoms)},
+    {"help_wear_dresses", tr_later("Dresses"), tr_later("Take off NPC dresses"),
+     tr_later("NPC dresses, jumpsuits and rompers come off."), garment_ask(extshops::GarmentSort::Dresses)},
+    {"help_wear_shoes", tr_later("Shoes"), tr_later("Take off NPC shoes"), tr_later("NPC shoes and boots come off."),
+     garment_ask(extshops::GarmentSort::Shoes)},
+    {"help_wear_underwear", tr_later("Underwear"), tr_later("Take off NPC underwear"),
+     tr_later("NPC underwear, swimwear, sports tops, tights and socks come off."),
+     garment_ask(extshops::GarmentSort::Underwear)},
+    {"help_wear_headwear", tr_later("Headwear"), tr_later("Take off NPC headwear"),
+     tr_later("NPC hats, helmets, headphones and headbands come off."), garment_ask(extshops::GarmentSort::Headwear)},
+    {"help_wear_masks", tr_later("Masks"), tr_later("Take off NPC masks"),
+     tr_later("NPC masks, balaclavas and bandanas for the face come off."), garment_ask(extshops::GarmentSort::Masks)},
+    {"help_wear_glasses", tr_later("Glasses"), tr_later("Take off NPC glasses"),
+     tr_later("NPC glasses, sunglasses and goggles come off."), garment_ask(extshops::GarmentSort::Glasses)},
+    {"help_wear_jewelry", tr_later("Jewelry"), tr_later("Take off NPC jewelry"),
+     tr_later("NPC necklaces, bracelets, rings, watches and gloves come off."),
+     garment_ask(extshops::GarmentSort::Jewelry)},
+    {"help_wear_bags", tr_later("Bags and gear"), tr_later("Take off NPC bags and gear"),
+     tr_later("NPC bags, straps, holsters, body armor and badges come off."), garment_ask(extshops::GarmentSort::Bags)},
+};
+
 // The update popup (2026-12-15: ask in game, never update on its own): the first page of the mod window while it
 // is up, with what the player can do now. "Later" asks again at the next game start.
 bool g_update_popup = false;
@@ -461,6 +494,10 @@ extshops::GuiPage update_popup_page()
                   : tr("The update is installed when you close the game. The Setup waits in the background. Your "
                        "settings, bought styles and saves are kept. The current files and saves are backed up first.");
     page.rows.push_back(t);
+    extshops::GuiRow off;
+    off.kind = extshops::GuiKind::Text;
+    off.label = tr("To turn this window off: Settings > Updates > New versions.");
+    page.rows.push_back(off);
     switch (u.stage) {
     case extshops::UpdateStage::Downloading: {
         extshops::GuiRow r;
@@ -503,6 +540,10 @@ extshops::GuiPage update_popup_page()
     page.rows.push_back(action_row("upd_later", u.stage == extshops::UpdateStage::Armed ? tr("Close") : tr("Later"),
                                    tr("Closes this window. If you do not start the update, the window appears again at "
                                       "the next game start. The page Settings has the same buttons under Updates.")));
+    if (u.stage == extshops::UpdateStage::Offered || u.stage == extshops::UpdateStage::Downloaded)
+        page.rows.push_back(action_row("upd_skip", tr("Skip this version"),
+                                       tr("Closes this window. It appears again when a newer version than this one is "
+                                          "available. Until then, the page Settings still offers this version.")));
     page.rows.push_back(changelog_row(u.version));
     page.rows.back().kind = extshops::GuiKind::Action; // a button beside the popup's others
     return page;
@@ -528,8 +569,9 @@ void add_update_rows(extshops::GuiPage& page, bool setup)
     page.rows.push_back(section_row(tr("Updates")));
     page.rows.push_back(choice_row(
         "updates", tr("New versions"),
-        tr("Tell me: checks GitHub at game start and shows a message if a newer version is available. Download: also "
-           "downloads and checks its Setup. Updates are only installed after you confirm. Off: does not check."),
+        tr("Tell me: checks GitHub at game start and opens a window if a newer version is available. Download: also "
+           "downloads and checks its Setup. Updates are only installed after you confirm. Off: does not check and "
+           "opens no window."),
         tr(kUpdateModeNames[update_mode()]), tr("Tell me")));
     if (setup)
         return;
@@ -786,6 +828,14 @@ extshops::GuiPage styles_page()
     page.rows.push_back(section_row(tr("Or only one kind")));
     for (const GuiHelpKind& k : kGuiHelpKinds)
         page.rows.push_back(half_button(k.id, tr(k.button), tr(k.help)));
+    page.rows.push_back(section_row(tr("NPC clothing")));
+    page.rows.push_back(action_row(
+        "help_wear", tr("Take off all NPC clothing"),
+        tr("Takes all NPC clothing off the current character. Hair, tattoos and other styles stay on. Tops, trousers "
+           "and "
+           "shoes are replaced with clothes of the game that you own. You keep the NPC clothing you bought.")));
+    for (const GuiHelpKind& k : kGuiClothingKinds)
+        page.rows.push_back(half_button(k.id, tr(k.button), tr(k.help)));
     page.right_from = static_cast<int>(page.rows.size());
     const extshops::GuiPage tools = style_tools_page();
     page.rows.insert(page.rows.end(), tools.rows.begin(), tools.rows.end());
@@ -900,6 +950,7 @@ void apply_preset(int i, bool keep_fitting = false)
     extshops::set_range(s, {}, p.every);
     s.play_as_met_only = p.met_only;
     s.hair_own_body = p.own_body;
+    s.barber_matching_hair = p.matching_hair;
     apply_settings(s);
     if (!keep_fitting)
         extshops::convert_set_fitting(p.convert);
@@ -1038,6 +1089,20 @@ void finish_setup()
     g_convert_on_finish = false;
 }
 
+// A button of the page Styles that takes one kind of style or NPC clothing off
+void remove_one_kind(const std::string& id)
+{
+    const auto remove = [&](const GuiHelpKind& k) {
+        if (id != k.id)
+            return;
+        extshops::kept_styles_help_remove(k.ask);
+        log_line(std::string("menu window: help: ") + k.label);
+        menu_message(tr(k.label) + " ...", "help-remove");
+    };
+    std::for_each(std::begin(kGuiHelpKinds), std::end(kGuiHelpKinds), remove);
+    std::for_each(std::begin(kGuiClothingKinds), std::end(kGuiClothingKinds), remove);
+}
+
 void gui_do(const extshops::GuiInput& in)
 {
     if (shops_page_do(in) || controls_page_do(in) || log_pages_do(in) || install_page_do(in) ||
@@ -1132,6 +1197,12 @@ void gui_do(const extshops::GuiInput& in)
     } else if (id == "upd_later") {
         log_update("auto-update: popup: later");
         extshops::gui_close();
+    } else if (id == "upd_skip") {
+        const std::string version = extshops::auto_update_state().version;
+        log_update("auto-update: popup: skip version " + version);
+        extshops::auto_update_skip(version);
+        ini_write(L"ExtendedShops", L"skipped_version", extshops::wide(version));
+        extshops::gui_close();
     } else if (id == "upd_notes") {
         // 2026-12-15: full screen, laid out like the release page on GitHub
         const std::string title =
@@ -1206,13 +1277,12 @@ void gui_do(const extshops::GuiInput& in)
         extshops::kept_styles_help_remove(0xFFu);
         log_line("menu window: help: remove all styles of the mod");
         menu_message(tr("Taking all styles of the mod off ..."), "help-remove");
+    } else if (id == "help_wear") {
+        extshops::kept_styles_help_remove(extshops::kEveryGarmentSort << extshops::kHelpGarmentShift);
+        log_line("menu window: help: take off all NPC clothing");
+        menu_message(tr("Taking all NPC clothing off ..."), "help-remove");
     } else if (id.rfind("help_", 0) == 0) {
-        for (const GuiHelpKind& k : kGuiHelpKinds)
-            if (id == k.id) {
-                extshops::kept_styles_help_remove(k.ask);
-                log_line(std::string("menu window: help: ") + k.label);
-                menu_message(tr(k.label) + " ...", "help-remove");
-            }
+        remove_one_kind(id);
     }
     g_gui_build_wait = 0.0; // show the change at once
 }

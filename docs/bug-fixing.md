@@ -30,7 +30,8 @@ Each rule says why it exists and how to check it. "The pull request says" means 
    Check: the pull request says in one sentence what is always true now; a test holds it where one can.
 10. **Catching a fault must not hide it.** A silent "if empty, return" makes the next bug invisible.
     Check: what should never happen writes a warning with its code from `game/log_codes.hpp`.
-11. **A workaround is the exception and is called one.** Some causes lie in the game, the loader or another mod.
+11. **A workaround is the exception and is called one.** Some causes lie in the game or the loader. Another mod that
+    overwrites something of ours gets none: the guide names it, its maker can use the mod API.
     Check: the code says why it is there and when it can go; the pull request says "Workaround: yes" and the open
     points get an entry.
 

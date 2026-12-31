@@ -102,6 +102,7 @@ constexpr TabEntry kTabs[] = {
     {{7, "studio.lips", tr_later("Lips")}, kNpcPiercingKindTabNode + 2, nullptr},
     {{7, "studio.brow_piercings", tr_later("Brows")}, kNpcPiercingKindTabNode + 3, nullptr},
     {{7, "studio.piercings_other", tr_later("Other")}, kNpcPiercingKindTabNode + 4, nullptr},
+    {{7, "studio.body_piercings", tr_later("Body")}, kBodyPiercingTabNode, nullptr},
     {{8, "studio.grillz", tr_later("Grillz")}, kGrillzList, nullptr},
     {{9, "studio.other_character", tr_later("Other character's styles")}, 0, nullptr},
     {{10, "nails.finger", tr_later("Fingernails")}, kNpcNailsTabNode, nullptr},
@@ -217,6 +218,12 @@ RangeCount count_range(const RuleSettings& s, const RangePart& part)
             n.everywhere += is_sold_everywhere(s, static_cast<int>(i)) ? 1 : 0;
         }
     return n;
+}
+
+bool barber_hair_has_own_range(const RuleSettings& s)
+{
+    constexpr int kBarberShop = static_cast<int>(RangeShop::Barber), kHairstyles = 0, kFacialHair = 2; // kCategories
+    return !count_range(s, {kBarberShop, kHairstyles}).is_all() || !count_range(s, {kBarberShop, kFacialHair}).is_all();
 }
 
 void set_range(RuleSettings& s, const RangePart& part, bool everywhere)

@@ -13,17 +13,19 @@
 #include "styles/kept_styles_internal.hpp"
 
 #include "fit/copies.hpp"
+#include "fit/face_sets.hpp"
+#include "shop/appearance_copy.hpp"
 #include "shop/npc_garments.hpp"
 #include "shop/saved_outfits.hpp"
 
 namespace extshops::kept_styles_parts {
 
-std::vector<uint64_t> entries_of_look(uint32_t coll)
+std::vector<uint64_t> entries_of_look(uint32_t coll, bool with_appearance)
 {
     const OwnOutfitCalls own;
     const void* list = nullptr;
     std::vector<uint64_t> entries;
-    if (!elements_of_collection(coll, list) || !list || !entries_of_list(list, entries))
+    if (!elements_of_collection(coll, list, with_appearance) || !list || !entries_of_list(list, entries))
         entries.clear();
     return entries;
 }
@@ -139,6 +141,12 @@ bool insert_as_worn(uint32_t coll, uint32_t model, uint32_t kit)
 
 namespace extshops {
 
+bool wears_another_mods_face(EntityHandle ped, uint32_t model)
+{
+    const uint32_t head = is_lead_model(model) ? kept_styles_parts::kit_of_entry(worn_head_kit(ped)) : 0;
+    return head && head != own_head_of(lead_of_model(model));
+}
+
 std::vector<std::pair<uint32_t, uint32_t>> ways_worn_now(EntityHandle ped, const std::vector<uint32_t>& kits)
 {
     std::vector<std::pair<uint32_t, uint32_t>> worn;
@@ -147,6 +155,67 @@ std::vector<std::pair<uint32_t, uint32_t>> ways_worn_now(EntityHandle ped, const
         if (const auto it = on.find(kit); it != on.end())
             worn.emplace_back(kit, it->second);
     return worn;
+}
+
+namespace {
+
+// The mod's own calls, else the shop's look counts the kits as put in by the shop: it took Mandy's brows for the style
+// looked at, gave the look the hairstyle of that tile and threw the bought one out (2026-12-28 22:20:24).
+void name_kits_in_look_of_lead(EntityHandle ped, uint32_t model, uint32_t look)
+{
+    if (!wears_another_mods_face(ped, model))
+        return;
+    const OwnOutfitCalls own_calls;
+    const bool marked = mark_own_collection_calls(true);
+    std::vector<uint32_t> named, refused;
+    for (const OwnKitName& name :
+         own_kits_to_name_as_the_game(kept_styles_parts::entries_of_look(look, true), copies_game_kit_of,
+                                      copies_kit_draws_character, is_put_on_over_appearance)) {
+        const auto game = static_cast<uint32_t>(name.game);
+        if (!remove_collection_item(look, static_cast<uint32_t>(name.own)))
+            continue;
+        if (insert_collection_entry(look, name.game))
+            named.push_back(game);
+        else if (!insert_collection_entry(look, name.own))
+            refused.push_back(game);
+    }
+    std::vector<uint32_t> drawn, parts;
+    if (ped_drawn_kits(ped, drawn, parts))
+        for (const OwnKitName& name : own_nails_to_name_as_the_game(drawn, copies_game_kit_of, is_nails_kit)) {
+            const auto own = static_cast<uint32_t>(name.own), game = static_cast<uint32_t>(name.game);
+            if (remove_collection_item(look, own) && insert_kit(look, game))
+                named.push_back(game);
+            else
+                refused.push_back(game);
+        }
+    mark_own_collection_calls(marked);
+    static std::vector<uint32_t> told; // the same for every tile looked at
+    if (!refused.empty() || (!named.empty() && named != told))
+        log("look %08X: another mod's face is on, fitted copies named as the game's "
+            "kits: %s; not taken back: %s",
+            look, kept_styles_parts::keys_text(named).c_str(), kept_styles_parts::keys_text(refused).c_str());
+    if (!named.empty())
+        told = std::move(named);
+}
+
+} // namespace
+
+void name_kits_for_another_mods_face(EntityHandle ped, uint32_t look)
+{
+    if (!look || !ped.valid())
+        return;
+    const uint32_t model = ped == kept_styles_parts::ped_of_lead(kLuciaModel)   ? kLuciaModel
+                           : ped == kept_styles_parts::ped_of_lead(kJasonModel) ? kJasonModel
+                           : ped == kept_styles_parts::shown_shop_ped()         ? kept_styles_parts::shop_lead_model()
+                                                                                : 0;
+    if (model)
+        name_kits_in_look_of_lead(ped, model, look);
+}
+
+void name_kits_in_own_look(EntityHandle ped, uint32_t look)
+{
+    if (look && ped.valid())
+        name_kits_in_look_of_lead(ped, kept_styles_parts::shop_lead_model(), look);
 }
 
 } // namespace extshops

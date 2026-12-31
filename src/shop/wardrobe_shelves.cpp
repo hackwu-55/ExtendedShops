@@ -9,6 +9,7 @@
 #include "game/game_image.hpp"
 #include "game/log.hpp"
 #include "shop/npc_garments.hpp"
+#include "shop/other_lead_garments.hpp"
 #include "shop/shop_tabs.hpp"
 
 #include <windows.h>
@@ -38,13 +39,26 @@ const std::unordered_map<uint32_t, std::vector<uint32_t>>& garments_by_template(
     return out;
 }
 
-// The entries for the garments of the templates in `list` that `listed` does not hold yet; it gets them.
-void append_missing_garments(const ItemList& list, std::unordered_set<uint32_t>& listed, std::vector<TabItem>& out)
+// The same with the other lead's garments, each at a piece it hangs beside: for the wardrobes, whose shelves show what
+// is owned. The racks get them when they open (rack_overview.cpp).
+const std::unordered_map<uint32_t, std::vector<uint32_t>>& wardrobe_garments_by_like()
 {
-    const auto& by_template = garments_by_template();
+    static const auto out = [] {
+        auto map = garments_by_template();
+        for (const OtherLeadShelfPair& g : other_lead_wardrobe_pairs())
+            map[g.like].push_back(g.kit);
+        return map;
+    }();
+    return out;
+}
+
+// The entries for the garments that belong beside those in `list` and that `listed` does not hold yet; it gets them.
+void append_missing_garments(const ItemList& list, const std::unordered_map<uint32_t, std::vector<uint32_t>>& beside,
+                             std::unordered_set<uint32_t>& listed, std::vector<TabItem>& out)
+{
     for (uint16_t i = 0; i < list.count; ++i) {
-        const auto found = by_template.find(list.items[i].item);
-        if (found == by_template.end())
+        const auto found = beside.find(list.items[i].item);
+        if (found == beside.end())
             continue;
         for (const uint32_t garment : found->second)
             if (listed.insert(garment).second) {
@@ -61,7 +75,7 @@ size_t add_missing_garments(ItemList& rack)
     std::unordered_set<uint32_t> listed;
     for (const TabItem& t : items)
         listed.insert(t.item);
-    append_missing_garments(rack, listed, items);
+    append_missing_garments(rack, garments_by_template(), listed, items);
     const size_t added = items.size() - rack.count;
     return added && replace_items(rack, items) ? added : 0;
 }
@@ -99,7 +113,7 @@ size_t fill_own_shelf(uintptr_t image_base, uint32_t wardrobe, const ShelfGroup&
         if (is_own_shelf(key))
             continue;
         const size_t before = added.size();
-        append_missing_garments(*list, listed, added);
+        append_missing_garments(*list, wardrobe_garments_by_like(), listed, added);
         if (!model && added.size() != before)
             model = key;
         take_garments_off(*list);
@@ -136,7 +150,7 @@ bool put_garments_on_shelves(uintptr_t image_base)
             count(fill_own_shelf(image_base, wardrobe, group));
     }
     if (lists)
-        log_info(LogArea::Shop, "wardrobe shelves: " + std::to_string(garments) + " NPC garments put on " +
+        log_info(LogArea::Shop, "wardrobe shelves: " + std::to_string(garments) + " garments of the mod's put on " +
                                     std::to_string(on_racks) + " racks of the game's shop catalog and " +
                                     std::to_string(lists - on_racks) + " shelves of the mod's in the wardrobes");
     return true;

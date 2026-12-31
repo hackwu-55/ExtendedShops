@@ -15,6 +15,7 @@
 #include <vector>
 #include <vise.h>
 
+#include <atomic>
 #include <cstdint>
 #include <string>
 
@@ -75,6 +76,7 @@ bool insert_kit(uint32_t coll, uint32_t kit); // MISC::_INSERT_OUTFIT_COLLECTION
 // The same with the kit's variant tag in place of kKitRefTag (a garment's wear style: knotted, open ...).
 bool insert_kit_with_tag(uint32_t coll, uint32_t kit, uint32_t tag);
 bool remove_collection_item(uint32_t coll, uint32_t item); // MISC::_REMOVE_OUTFIT_COLLECTION_ITEM
+uint32_t played_character(); // PLAYER::_GET_PLAYER_CHARACTER_HASH, 0 when it cannot be told
 // The outfit collection the game stores the player character's look in (PERSCHAR), 0 when it cannot be told.
 // `character` and `outfit` get the character's and the active outfit's hash.
 uint32_t stored_outfit_of_player(uint32_t* character = nullptr, uint32_t* outfit = nullptr);
@@ -84,10 +86,14 @@ uint32_t stored_outfit_of(uint32_t character, uint32_t* outfit = nullptr);
 uint32_t stored_outfit_in(uint32_t character, uint32_t outfit);
 // MISC::_GET_ELEMENTS_OF_OUTFIT: `list` gets the script's array object of the collection's entries, nullptr when it
 // has none. False: the call is missing.
-bool elements_of_collection(uint32_t coll, const void*& list);
+// `with_appearance` lists hair, make-up and the like too, which the game else leaves out.
+bool elements_of_collection(uint32_t coll, const void*& list, bool with_appearance = false);
 bool insert_collection_entry(uint32_t coll, uint64_t entry); // key and tag as such a list holds them
 // MISC::_COPY_OUTFIT_COLLECTION_TO_PERSCHAR_OUTFIT: what the game's scripts do after a look changed.
 bool copy_collection_to_stored_outfit(uint32_t character, uint32_t coll, uint32_t outfit);
+// PERSCHAR::_RESET_STORED_PERSCHAR_OUTFIT: an outfit of the game's own is again as the game made it for this chapter. False:
+// the call is missing.
+bool reset_stored_outfit(uint32_t character, uint32_t outfit);
 // MISC::_COPY_APPEARANCE_OF_PED_TO_OUTFIT_COLLECTION: hair, tattoos ... without the clothes. The game keeps that
 // per character in the stored outfit kAppearanceOutfit.
 bool copy_appearance_to_collection(EntityHandle ped, uint32_t coll);
@@ -196,11 +202,23 @@ const uint8_t* game_ped_object(EntityHandle ped);
 // A look built for one body can hold the mod's own copy of a game kit (per-character copies, 1.1.3): the worn list
 // names the game's kit again through this function (set by fit/body_fit; 0 = not a copy).
 void set_worn_kit_original(uint32_t (*original_of)(uint32_t));
+inline std::atomic<uint32_t (*)(uint32_t)> g_worn_kit_original{nullptr};
+// The game's kit an own kit stands for, 0: none
+inline uint32_t worn_kit_original(uint32_t kit)
+{
+    const auto original_of = g_worn_kit_original.load();
+    return original_of ? original_of(kit) : 0;
+}
+// The lead `character` wears the breast piercing `kit`, also under clothes, where the ped does not list it (set by fit/body_fit)
+inline std::atomic<bool (*)(uint32_t character, uint32_t kit)> g_wears_breast_piercing{nullptr};
+// The mod keeps the bought style `kit` on the lead `character`, whatever outfit is put on (set by styles/kept_styles)
+inline std::atomic<bool (*)(uint32_t character, uint32_t kit)> g_keeps_style_on{nullptr};
 // The other way: the own kits that stand for a game kit in looks (one per body: female, male, and the leads playing as
 // a character), so that taking the game's kit off a ped or out of a look also takes its copy (set by
 // fit/body_fit). Returns how many it wrote.
-constexpr int kMostOwnKits =
-    10; // one per body, three for boots over tight trousers, and the name of a style left out while it is fitted (fit/left_out_name.hpp)
+// one per body, three for boots over tight trousers, twelve for tops over a piercing, two for the leads' own faces, and
+// the name of a style left out while it is fitted (fit/left_out_name.hpp)
+constexpr int kMostOwnKits = 26;
 void set_own_kits_of(int (*own_kits_of)(uint32_t kit, uint32_t (&own)[kMostOwnKits]));
 // The peds the game's scanner of this ped knows (what PED::GET_PED_NEARBY_PEDS lists, up to 24). False: none read.
 bool nearby_peds(EntityHandle ped, std::vector<EntityHandle>& out);

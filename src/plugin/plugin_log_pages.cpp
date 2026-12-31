@@ -176,9 +176,10 @@ std::string files_text()
     std::string text;
     for (const extshops::LogFileInfo& f : files_now())
         text += f.name + ": " + bytes_text(f.bytes) + ", " + age_text(f.age_s) +
-                (f.current ? ""
-                 : f.old   ? ", earlier session"
-                           : ", not written now") +
+                (f.current       ? ""
+                 : f.first_start ? ", first start with this version"
+                 : f.old         ? ", earlier session"
+                                 : ", not written now") +
                 "\n";
     return text.empty() ? std::string("No log files") : text;
 }
@@ -224,7 +225,8 @@ void add_log_rows(extshops::GuiPage& page)
     page.rows.push_back(toggle_row(
         "debug_log", tr("Debug logs"),
         tr("On: every part of the mod writes its own log. Turn it on before you reproduce a problem for a bug report. "
-           "Off: only the start, warnings and errors are written, so the logs stay small."),
+           "Off: only the start, warnings and errors are written, so the logs stay small. The first game start with a "
+           "new version always writes them, in the folder logs\\first_start."),
         settings().debug_log, false));
     page.rows.push_back(open_row("log_show_latest", tr("Newest log lines"),
                                  tr("Opens the newest 60 lines of every part of the mod in a window over this menu.")));
@@ -241,7 +243,8 @@ void add_log_rows(extshops::GuiPage& page)
     page.rows.push_back(
         half_button("log_clear_all", tr("Clear all logs"),
                     tr("Clears this session's logs and deletes all older ones. Use it before you reproduce a problem "
-                       "for a bug report, so that the logs only contain this problem.")));
+                       "for a bug report, so that the logs only contain this problem. The logs of the first start with "
+                       "this version are kept.")));
 }
 
 namespace {

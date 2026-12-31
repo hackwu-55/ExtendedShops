@@ -34,18 +34,53 @@ bool belongs_into_worn_look(uint32_t kit);
 Garments worn_look_followed(const Garments& record, const Garments& on, const std::function<bool(uint32_t)>& in_store,
                             bool players_pick);
 
+// The record's garments that went off with an outfit the player put on (the wardrobe, the trunk of a car): off, their kit
+// there, and the outfit worn now (`outfit`, as the game keeps it) does not name them. Nothing else has to be in their
+// place: gloves stayed in the record over an outfit without any, and the next load put them onto it (issue 1083).
+Garments left_with_old_outfit(const Garments& record, const Garments& on, const Garments& outfit,
+                              const std::function<bool(uint32_t)>& in_store);
+
+// What a look put on the player by the game's scripts means while a menu seems open. In a shop or the wardrobe, which show
+// their menu on a ped of their own, the visit's end tells what is worn. The trunk of a car has no such ped and no end the
+// mod sees: the lead is looked at once the menu is away (issue 1083, 2026-12-30 11:14:15: the outfit was not noticed).
+enum class ScriptsDressed { LookNow, LookAfterMenu, LeaveToShop };
+ScriptsDressed scripts_dressed_while(bool menu_open, bool shops_ped_there, bool at_rack);
+
 // The record once the player put `kit` on at a rack: what dressed the same part of the body, or is of the same kind
 // (glasses, hats), is gone.
 Garments worn_look_after_pick(const Garments& record, uint32_t kit);
+
+// The record of a save, after a visit to the wardrobe that began before the dressing after the load (`on_before`: worn as it
+// opened, `on_now`: worn since it closed). What the player put on takes the place of the record's pieces; what stood in for
+// them before the visit is no pick, nor is what is on where a piece could not be drawn (`in_store`).
+struct EarlyVisit {
+    Garments worn;       // the record now
+    Garments taken_over; // its pieces that gave way: a worn mark one of them kept is no pick either
+};
+EarlyVisit worn_look_after_early_visit(const Garments& record, const Garments& on_before, const Garments& on_now,
+                                       const std::function<bool(uint32_t)>& in_store);
 
 // The record as the wardrobe closes: without the pieces that lost their worn mark in it (`unmarked`), and with those
 // that are on and marked (`marked_on`), each in place of an older one of its kind.
 Garments worn_look_after_wardrobe(const Garments& record, const Garments& unmarked, const Garments& marked_on);
 
+// Of the record before the wardrobe what is neither in the one after it (`now`) nor on the lead, but still has its worn
+// mark: the mark has to go too, or the next dressing takes the piece for a worn one.
+Garments marks_left_by_wardrobe(const Garments& record, const Garments& now, const Garments& on,
+                                const std::function<bool(uint32_t)>& is_marked);
+
 // The record after the item wheel put something on or took it off: a mask, headgear or glasses that are off now leave
 // it, those that are on come in. The rest of the look is none of the wheel's.
 Garments worn_look_after_wheel(const Garments& record, const Garments& on,
                                const std::function<bool(uint32_t)>& in_store);
+
+// Of the record what a look has just replaced: on before it (`on_before`), off now with its kit there, and something that
+// was not on before is in its place. Undressed alone is not replaced: the record keeps such a piece for the next load.
+Garments garments_replaced_by_look(const Garments& record, const Garments& on_before, const Garments& on_now,
+                                   const std::function<bool(uint32_t)>& in_store);
+
+// Those of `garments` that something in `chosen`, which another mod names for its look, is worn in place of.
+Garments garments_a_look_replaces(const Garments& garments, const Garments& chosen);
 
 // Whether none of what dresses the body in `before` is left in `now`, which dresses it with something else.
 bool is_whole_other_look(const Garments& before, const Garments& now);
@@ -66,6 +101,22 @@ bool game_dressed_anew(const Garments& record, const Garments& on, const std::fu
 // What also stands in for one of `still_missing` stays until that one comes, else the lead would be bare there.
 Garments stand_ins_of(const Garments& going_on, const Garments& still_missing, const Garments& on,
                       const Garments& record);
+
+// Of `coming` what stays off over the look another mod gave the lead: a top alone does not take the place of a dress in
+// `on`, nothing would dress the legs then. With trousers coming or on as well it does. What is on of the `record` was worn
+// together with the pieces coming and gives way to none (a tank top under a blazer, 2026-12-30 03:10:06).
+Garments kept_off_by_whole_pieces(const Garments& coming, const Garments& on, const Garments& record);
+
+// The lead became another mod's character while the game ran, dressed in clothes of its own: of `coming` what was worn
+// before the change (`left_behind`) and has something else of `on` in its place now, nothing of the `record`.
+Garments kept_off_by_swapped_look(const Garments& coming, const Garments& left_behind, const Garments& on,
+                                  const Garments& record);
+
+// A worn style of the mod that is on no list: a bought one lost from it (`owned` in the save) goes back onto it.
+constexpr bool is_style_lost_from_kept_list(bool owned, bool rolled, bool look_of_another_mod)
+{
+    return owned && !rolled && !look_of_another_mod;
+}
 
 // What the game put on where the record leaves the body bare (no top over NPC trousers): its garments that dress a part
 // of the body none of the record dresses. What stands in for one of `still_missing` is not among them.
