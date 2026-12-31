@@ -147,6 +147,7 @@
 #include "shop/game_look_items.hpp"
 #include "styles/own_styles.hpp"
 #include "styles/stored_appearance.hpp"
+#include "styles/underwear_sets.hpp"
 #include "styles/worn_look.hpp"
 #include "generated/play_as_people.hpp"
 #include "generated/virtual_hair.hpp"
@@ -1944,6 +1945,56 @@ void a_tiles_piece_replaces_the_worn_one_in_the_studios_copy()
     CHECK(goes_back_into_copy(Kits{kNavel}, kPair1, same_place));
     CHECK(!goes_back_into_copy(Kits{kPair2}, kPair1, same_place));
     CHECK(!goes_back_into_copy(Kits{kPair1}, kPair1, same_place));
+}
+
+// 2026-12-31: a pencil skirt and a swimsuit tried on in a store were the random look's "underwear"
+void the_random_looks_underwear_is_underwear()
+{
+    constexpr uint8_t kUpperBody = 1, kLowerBody = 2;
+    for (uint32_t model : {kLuciaModel, kJasonModel}) {
+        CHECK(!underwear_sets_of(model).empty());
+        for (const UnderwearSet& set : underwear_sets_of(model)) {
+            uint8_t covered = 0;
+            for (uint32_t kit : set) {
+                CHECK(is_game_garment(kit) || is_npc_garment(kit));
+                CHECK(garment_regions(kit) == 0); // no clothes
+                covered |= garment_decent_regions(kit);
+                if (is_npc_garment(kit)) {
+                    CHECK(npc_garment_body(kit) == (model == kLuciaModel ? 1 : 2));
+                    CHECK(std::any_of(std::begin(kNpcGarments), std::end(kNpcGarments), [&](const NpcGarment& g) {
+                        return g.kit == kit && g.holder == 0xFFFF; // loaded without an NPC's outfit
+                    }));
+                }
+            }
+            CHECK(covered == (model == kLuciaModel ? kUpperBody | kLowerBody : kLowerBody));
+        }
+    }
+    CHECK(underwear_sets_of(0x12345678u).empty());
+
+    for (uint32_t category : {0x1D4C528Au, 0xB7174333u, 0xA0E3AB7Fu, 0x1FA32872u, 0xD7C6BADDu})
+        CHECK(comes_off_for_underwear(category)); // trousers, T-shirt, skirt, swimsuit, shoes
+    for (uint32_t category : {0u, 0x9925C067u, 0xD49A5421u, 0x284F1925u})
+        CHECK(!comes_off_for_underwear(category)); // none, cap, sunglasses, necklace
+
+    // What an earlier version learned is not read, a set the player saved is
+    uint32_t model = 0;
+    UnderwearSet set;
+    CHECK(!read_own_underwear_set("3F959856 add 840F48AC 6ACD0B77\n", model, set));
+    CHECK(!read_own_underwear_set("3F959856 studio 840F48AC 3BD7493F\n", model, set));
+    CHECK(!read_own_underwear_set("3F959856 cat 7B420F92\n", model, set));
+    CHECK(!read_own_underwear_set("3F959856 set\n", model, set));
+    CHECK(!read_own_underwear_set("# a line of text\n", model, set));
+    CHECK(read_own_underwear_set("3F959856 set B2613700 840F48AC\n", model, set));
+    CHECK(model == kLuciaModel && (set == UnderwearSet{0xB2613700u, 0x840F48ACu}));
+
+    // The skirt saved with the bikini top gives way to briefs
+    const auto category_of = [](uint32_t kit) {
+        return kit == 0xB2613700u || kit == 0x9F022EE9u ? kUnderwearTopCategory
+               : kit == 0xA0BB721Bu                     ? kUnderwearBottomCategory
+                                                        : 0xA0E3AB7Fu;
+    };
+    const UnderwearSet completed = completed_underwear_set(set, {0x9F022EE9u, 0xA0BB721Bu}, category_of);
+    CHECK((completed == UnderwearSet{0xB2613700u, 0xA0BB721Bu}));
 }
 
 // 2026-12-28: after "Remove Mod Piercings" the tile of a removed set showed nothing
@@ -6756,6 +6807,7 @@ int main()
     piercing_sets_and_lobe_piercings_share_a_place();
     a_tiles_piece_replaces_the_worn_one_in_the_studios_copy();
     the_style_a_look_is_made_for_can_follow_underwear();
+    the_random_looks_underwear_is_underwear();
     a_style_shop_visit_lasts_as_long_as_the_shops_ped();
     a_shop_hears_what_the_lead_wears_not_what_a_preview_left_on();
     a_press_takes_off_only_what_was_on_before_it();

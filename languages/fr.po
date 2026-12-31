@@ -4309,10 +4309,6 @@ msgid "The mod's styles were taken off. Some NPC clothing stays on because you o
 msgstr "Les styles du mod ont été retirés. Certains vêtements de PNJ restent, car vous n'avez aucun vêtement du jeu pour les remplacer. Mettez-en un en magasin ou depuis la garde-robe."
 
 #: src/styles/kept_styles_underwear.cpp
-msgid "Studio"
-msgstr "Studio"
-
-#: src/styles/kept_styles_underwear.cpp
 msgid "Set {number}"
 msgstr "Ensemble {number}"
 
@@ -4337,8 +4333,8 @@ msgid "Underwear set saved as \"{name}\""
 msgstr "Ensemble de sous-vêtements enregistré : « {name} »"
 
 #: src/styles/kept_styles_underwear.cpp
-msgid "Underwear only is not ready for this character yet. Open the menu of the tattoo studio once to load the underwear"
-msgstr "« Sous-vêtements seulement » n'est pas encore prêt pour ce personnage. Ouvrez une fois le menu du tatoueur pour charger les sous-vêtements"
+msgid "There is no underwear for this character"
+msgstr "Il n'y a pas de sous-vêtements pour ce personnage"
 
 #: src/styles/tattoo_camera.cpp
 msgid "face, front right"
@@ -9031,6 +9027,12 @@ msgstr ""
 #: src/generated/item_names.hpp
 msgid "Zipped Hoodie"
 msgstr ""
+
+#~ msgid "Studio"
+#~ msgstr "Studio"
+
+#~ msgid "Underwear only is not ready for this character yet. Open the menu of the tattoo studio once to load the underwear"
+#~ msgstr "« Sous-vêtements seulement » n'est pas encore prêt pour ce personnage. Ouvrez une fois le menu du tatoueur pour charger les sous-vêtements"
 
 #, fuzzy
 #~| msgid "Face and skin"

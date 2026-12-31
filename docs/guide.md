@@ -487,7 +487,7 @@ police, gang members and people from missions, close to 2,000 kinds of people.
 | **Randomize** | A new look. With **Loop** set (every 3 to 30 seconds) it starts and stops the loop instead |
 | **Previous look**, **Save this look** | Returns to the previous look, or saves the current look |
 | **Randomizes** | What a new look changes: Everything, Hair, Hair color, Beard, Beard color, Makeup, Tattoos, Piercings, Grillz or Brows |
-| **Underwear** | Shows the look in underwear: a studio set or a set of your own |
+| **Underwear** | Shows the look in underwear: one of the ready-made sets or a set of your own |
 | **Camera** | Free (the game's camera) or a fixed view for screenshots: Auto, Face, Upper body, Full body, Back, Left side, Right side |
 | **Only ES styles** | Uses only the styles that ExtendedShops adds |
 | **Style** | **Random** (the default: every new look takes another preset) or one of 15 style presets: Clean, Natural, Balanced, Glam, Bold, Inked, Punk, Wild, Gang, 80s, Hip-hop, Rockabilly, Raver, Biker, Max ink. Opened, it shows what the preset sets, and you can change each: Tattoos, Face tattoos, Piercings, Brows (how often a look gets other brows instead of the character's own), Makeup (how often a look gets make-up) with a chance for each make-up kind of the barber (Lipstick, Eyeshadow, Eyeliner, Blush, Brow makeup, Lashes, Other makeup; one of each at most, so they combine), Grillz, Hair length (Any, Short, Medium, Long; kept separately for men and women; with Any, men mostly get short or medium hair and seldom long), Women's hair (only while you play a man, off by default: On also gives men the NPC hairstyles made for women) and Dreads (Allowed, None, Only dreads) |
