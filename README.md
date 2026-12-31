@@ -4,7 +4,7 @@
   <img src="docs/images/readme/banner.jpg?v=12" alt="ExtendedShops for GTA VI: every style, every shop" width="100%">
 </p>
 
-<h3 align="center">The styles and clothes of GTA VI's NPCs, in the game's own shops.<br>Or play as one of over 200 story characters. No trainer menu.</h3>
+<h3 align="center">The styles and clothes of GTA VI's NPCs, in the game's own shops.<br>Or play as over 200 story characters and almost anyone else in the game. No trainer menu.</h3>
 
 <p align="center">
   <a href="https://github.com/iMex6K/ExtendedShops/releases"><img src="docs/images/readme/download.png" alt="Download" width="310"></a>
@@ -39,7 +39,7 @@
 <a name="features"></a>
 
 <p align="center">
-  <img src="docs/images/readme/features.jpg?v=21" alt="6,400+ NPC styles · 27,700+ pieces of NPC clothing · Play as others · Shops sell all styles · Jason and Lucia · Fitted to your body · Random look · Settings · Bought like the game's styles · Remove styles" width="100%">
+  <img src="docs/images/readme/features.jpg?v=22" alt="6,400+ NPC styles · 27,700+ pieces of NPC clothing · Play as others · Shops sell all styles · Jason and Lucia · Fitted to your body · Random look · Settings · Bought like the game's styles · Remove styles" width="100%">
 </p>
 
 **ExtendedShops** adds styles to the shops that only NPCs or the other lead wear in GTA VI, or that are tied to
@@ -56,12 +56,22 @@ saved with your game. You can also play as one of over 200 story characters or a
 
 **New in version 1.3.5**
 
-- **More people to play as:** passers-by, staff and gang members, close to 2,000 kinds, not only the story characters
+- **More people to play as:** people from the street, shop staff, police and gang members, close to 2,000 kinds of
+  people. Until now there were only the story characters
 - **Play as shows a preview** while you move through the list, and you walk and run the way the character does
-- **Belly button and nipple piercings** in the tattoo studio, 15 for each character
+- **Hugs, kisses and other scenes line up** when you play as someone taller or shorter
+- **Belly button and nipple piercings** in the tattoo studio, 15 each for Jason and Lucia
 - **Flat shoes and baseball jerseys** of the other character, fitted to the body
+- **Names of NPC styles and NPC clothing can be translated.** German is complete, and you can add your own language
+- **Buttons that take off NPC clothing**, all of it or one kind, on the menu page Styles
+- **Hold <kbd>V</kbd>** (controller: <kbd>View</kbd>) to run through colours and hairstyle variants, and go back with
+  <kbd>Shift</kbd> or <kbd>R3</kbd>
+- **Barbers and stores with their own range:** barbers can sell only the NPC hairstyles and beards that match their own
+  cuts, and stores only the NPC clothing that matches their style and brand
 - **Better fit** of clothes, hair and beards on characters with a bigger body and on faces of other mods
-- **Works together with [Mandy's ReLove](https://github.com/iMex6K/ExtendedShops/wiki/Mandys-ReLove)**
+- **[Mandy's ReLove](https://github.com/iMex6K/ExtendedShops/wiki/Mandys-ReLove):** Mandy can wear the styles and
+  clothes you buy, with limits. A message tells you when another mod has replaced something you bought
+- **Saved outfits fixed:** they are no longer emptied, shown as not saved or replaced after loading a save
 
 **New since version 1.3**
 
@@ -113,7 +123,7 @@ The full list is in the [changelog](docs/CHANGELOG.md).
   is the folder with `larp.exe`, on most other runners the `bin` folder.
   [File list](https://github.com/iMex6K/ExtendedShops/wiki/Installation#install)
 - **Update:** the mod shows a message at game start when a new release is available. **Start update** downloads,
-  checks and installs it. You can also run the setup again. Your settings are kept. New styles need a game restart.
+  checks and installs it, **Skip this version** hides the message until a newer release. You can also run the setup again. Your settings are kept. New styles need a game restart.
 - **Uninstall:** in the mod's menu, use **Styles → Remove all styles of the mod** for Jason and for Lucia, then save.
   After that, run **Uninstall ExtendedShops** (in Windows under *Installed apps*). [More](https://github.com/iMex6K/ExtendedShops/wiki/Installation#uninstalling)
 
@@ -140,7 +150,8 @@ The most important keys. You can change them on the menu page **Controls**.
 |---|---|---|
 | Open the mod's menu | <kbd>Ctrl</kbd> + <kbd>M</kbd>, or the pause menu | <kbd>R3</kbd> + D-pad right |
 | Random look | <kbd>Ctrl</kbd> + <kbd>R</kbd> | <kbd>R3</kbd> + D-pad up |
-| Next variant or colour of a tile | <kbd>V</kbd> | <kbd>View</kbd> |
+| Next variant or colour of a tile (hold to run through them) | <kbd>V</kbd> | <kbd>View</kbd> |
+| Previous variant or colour | <kbd>Shift</kbd> + <kbd>V</kbd> | <kbd>R3</kbd> + <kbd>View</kbd> |
 | Report a style in the shop | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>C</kbd> | <kbd>R3</kbd> + D-pad down |
 
 Every menu page and ini switch: [Settings in the wiki](https://github.com/iMex6K/ExtendedShops/wiki/Settings).

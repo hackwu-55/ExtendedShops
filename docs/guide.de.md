@@ -4,7 +4,7 @@
 <p><a href="README.de.md">← Zurück zur kurzen README</a> · <a href="guide.md">English</a> · <b>Deutsch</b></p>
 
 ExtendedShops bringt die Styles und Kleidung der NPCs von GTA VI in die Shops des Spiels und lässt dich
-[als eine von über 200 Story-Figuren spielen](#play-as). Hier steht alles darüber an einem Ort: Installation, Funktionen, Einstellungen, andere Mods, Hilfe bei Problemen und wie
+[als eine von über 200 Story-Figuren oder als fast jeder andere im Spiel spielen](#play-as). Hier steht alles darüber an einem Ort: Installation, Funktionen, Einstellungen, andere Mods, Hilfe bei Problemen und wie
 der Mod innen funktioniert. Die [README](README.de.md) ist die Kurzfassung. Im
 [Wiki](https://github.com/iMex6K/ExtendedShops/wiki/Startseite) steht derselbe Text, eine Seite pro Kapitel.
 
@@ -62,7 +62,7 @@ der Mod innen funktioniert. Die [README](README.de.md) ist die Kurzfassung. Im
 
 | Runner | Getestet | Was du wissen solltest |
 |---|---|---|
-| **Larp More Better** | Ja, 0.9.1 mit VISE 1.1.0 | Version 0.9 lädt Mods aus dem Ordner mit der `larp.exe`, frühere Versionen aus `bin`. Starte das Setup noch einmal, wenn du von einer früheren Version aktualisierst. Die Zeile im Pause-Menü braucht VISE 1.1.0 oder neuer |
+| **Larp More Better** | Ja, 0.9.1 mit VISE 1.1.0 und 1.2.2 | Version 0.9 lädt Mods aus dem Ordner mit der `larp.exe`, frühere Versionen aus `bin`. Starte das Setup noch einmal, wenn du von einer früheren Version aktualisierst. Die Zeile im Pause-Menü braucht VISE 1.1.0 oder neuer |
 | **LarpCity** | Ja, v1.4-rc.1, zuletzt mit ExtendedShops 1.3.0 | Mods liegen im Ordner `bin`. Der Mod steht still, solange das Pause-Menü offen ist. Wählst du sein Menü dort aus, kann es deshalb einen Moment später aufgehen |
 | **Vodka Continued** | Ja, 1.1.2 mit VISE 1.1.0 und ExtendedShops 1.3.4 | Er führt den eingestellten Runner Vodka fort. Mods liegen im Ordner mit der `vodka-continued.exe` |
 | **Vodka** | Nicht mehr, zuletzt 0.7.6 mit ExtendedShops 1.3.2 | Mods liegen neben der `vodka.exe`. Andere Forks von Vodka sind ungetestet |
@@ -301,8 +301,8 @@ Der Mod ergänzt die Shop-Menüs des Spiels um eigene Tabs und Kacheln mit seine
 - **Grillz in mehr Farben:** jedes Grill-Design des Spiels (Panels, Bejeweled, Window Frame, Canine Panels, Gem
   Bejeweled, für Jason und Lucia) in White, Gunmetal, Orange, Pink, Cyan, Lime, Red und Beige, 80 Grillz, und
   zweifarbige in 8 Farbkombinationen (Gold mit farbigen Steinen, Weiß mit goldenen) im NPC-Tab der Grillz im Tattoostudio
-- **Körperpiercings:** Bauchnabel- und Brustpiercings, die bisher nur NPCs tragen, 5 und 10 Paare je Hauptfigur. Du
-  kannst von beiden eins gleichzeitig tragen. Brustpiercings verschwinden unter Kleidung; unter Lucias engen Oberteilen,
+- **Körperpiercings:** Bauchnabel- und Brustpiercings, die bisher nur NPCs tragen, 5 für den Bauchnabel und
+  10 Paare für die Brust, jeweils für Jason und für Lucia. Du kannst von beiden eins gleichzeitig tragen. Brustpiercings verschwinden unter Kleidung; unter Lucias engen Oberteilen,
   Bikinis und Badeanzügen zeichnen sie sich durch den Stoff ab
 - **Tab für Varianten:** NPC-Frisuren, die das 3D-Modell einer Frisur aus dem Shop nutzen, stehen im Tab **Variants**.
   Die anderen Tabs enthalten die Frisuren, die kein Shop des Spiels verkauft
@@ -310,6 +310,8 @@ Der Mod ergänzt die Shop-Menüs des Spiels um eigene Tabs und Kacheln mit seine
 - **Namen, Logo und Badge:** Jeder NPC-Style hat einen Namen, zum Beispiel "Wavy Lob" oder "Tourist Lipstick". Seine
   Kachel zeigt das ExtendedShops-Logo, und wo das Spiel einen Pack-Namen zeigt, steht der Name des Mods. NPC-Piercings
   haben im Spiel kein Metall und wären im Studio schwarz. Der Mod macht sie silbern
+- **Namen in deiner Sprache:** Die Namen von NPC-Styles und NPC-Kleidung lassen sich [übersetzen](#mod-uebersetzen).
+  Deutsch ist vollständig: "Bank Aviator Glasses" heißt dort "Pilotenbrille (Bank)"
 - **Laden:** Das Spiel kann einen NPC-Style nur zeigen, solange ein NPC-Outfit geladen ist, das ihn enthält. Der Mod
   lädt dieses Outfit, sobald der Style im Shop gezeigt oder getragen wird. Dafür wird kein NPC erzeugt
 
@@ -453,8 +455,8 @@ Absturzes.
 </p>
 
 Du kannst als eine von über 200 Story-Figuren spielen. Für Jason stehen männliche Figuren zur Auswahl, für Lucia
-weibliche. Über die Suche kannst du auch als fast jeder andere im Spiel spielen: Leute auf der Straße, Personal,
-Gangs und Leute aus Missionen, knapp 2.000 Arten.
+weibliche. Über die Suche kannst du auch als fast jeder andere im Spiel spielen: Leute von der Straße, Ladenpersonal,
+Polizei, Gangmitglieder und Leute aus Missionen, knapp 2.000 Arten von Personen.
 
 - **Figur wählen:** Öffne die Menüseite **Play as** und wähle eine Figur. Um zurückzuwechseln, wähle Jason oder Lucia
   oben in der Liste. **Search** filtert die Liste: auswählen und tippen. Am Controller wählst du den
@@ -467,7 +469,8 @@ Gangs und Leute aus Missionen, knapp 2.000 Arten.
   `s_f_x_pg_stripclubdancers_00`; Leertaste und Unterstrich (die Minus-Taste) gehen auch. Der Modell-Hash geht
   ebenso, zum Beispiel `0x56B067BC55B53E42`. So findest du auch die Story-Figuren. Oder wähle in der Zeile
   **Anzeigen (Show)** eine Gruppe, zum Beispiel **Gangs**, und dann einen Buchstaben. Das geht auch am Controller
-- **Jedes Mal jemand anderes:** Eine Art von Passant oder Personal hat viele Gesichter. Du wirst eine Person davon.
+- **Jedes Mal jemand anderes:** Die meisten Zeilen stehen für mehrere Personen mit verschiedenen Gesichtern, zum
+  Beispiel das Personal eines Ladens. Du wirst eine davon.
   Wähle dieselbe Zeile noch einmal, um eine andere zu werden. Der Spielstand merkt sich genau diese Person
 - **Nicht in der Liste:** Kinder, Tiere und Schaufensterpuppen
 - **Was sich ändert:** Gesicht, Haut, Brauen und Wimpern. Ist **Body shape and height** an (Standard), ändert sich
@@ -971,7 +974,7 @@ für einen Screenshot aus.
 | Seite | Was dort steht |
 |---|---|
 | **Start** | Die vier Voreinstellungen: Immersive, Complete, Lite, Custom. Rechts: der Zufalls-Look und seine Kombinationen, deine Spielstatistik (Spielzeit gesamt und als Jason und als Lucia, gekaufte Styles, Zufalls-Looks, die Art Shop, in der du am meisten kaufst) |
-| **Play as** | Als andere Figur der Story spielen: links die Liste mit Suche, rechts was sich ändert und was bleibt (siehe [Play as](#play-as)) |
+| **Play as** | Als andere Figur der Story oder als fast jeder andere im Spiel spielen: links die Liste mit Suche, rechts was sich ändert und was bleibt (siehe [Play as](#play-as)) |
 | **Shops** | Was die Shops verkaufen. **Everything in every shop** ist ein Schalter für alles, darunter einer für jede Art Shop. LB / RB (oder Tab) öffnet eine einzelne Art (Friseur, Tattoostudio, Nagelstudio, Kleidung): links ihre Kategorien, rechts die Tabs der Kategorie als Kacheln, rosa = jeder Shop verkauft alles davon, grau = jeder Shop hat sein eigenes Sortiment. Auch hier: gesperrte Styles, NPC-Styles, Styles der anderen Figur, Preise, Raster und Nummern der Kacheln, NPC-Kleidung und das Aussehen der Ständer |
 | **Settings** | Der Hauptschalter des Mods, wie viele Meldungen er zeigt und wo, Updates (melden, laden, aus), Sprache, Tastensymbole, Töne und Dunkelheit dieses Menüs, **Reset everything on every page** |
 | **Controls** | Die Kombinationen, die dieses Menü und den Zufalls-Look öffnen oder einen falschen Style im Shop melden: Zeile auswählen und die neuen Tasten drücken. Schalter für die Tasten in den Shops und, hinter einer Zeile, für die im Panel des Zufalls-Looks. **Next color or variant** und **Previous color or variant** nehmen je eine eigene Taste, einen Buchstaben oder F1 bis F12; **Previous on the controller** nimmt R3 oder L3 |
@@ -1332,7 +1335,8 @@ Der Mod verschickt die Datei nicht selbst. Alle Tasten und Einzelheiten beider W
 
 ## Den Mod übersetzen
 
-Menü, Meldungen, Panels, Shop-Tabs und Kacheln des Mods lassen sich in jeder Sprache anzeigen. Englisch, Deutsch und
+Menü, Meldungen, Panels, Shop-Tabs und Kacheln des Mods lassen sich in jeder Sprache anzeigen, ebenso die
+Namen von NPC-Styles und NPC-Kleidung. Englisch, Deutsch und
 Französisch sind enthalten. Du kannst eine weitere Sprache hinzufügen oder eine davon verbessern. Programmieren ist nicht
 nötig, ein Texteditor oder [Poedit](https://poedit.net) (kostenlos) genügt.
 

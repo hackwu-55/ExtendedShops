@@ -156,14 +156,14 @@ def home(src, other):
         return (f'<p align="center"><img src="{RAW}/docs/images/readme/banner.jpg?v=3" alt="ExtendedShops" width="100%"></p>\n\n'
                 f"**Deutsch** · [English]({HOME[other]})\n\n"
                 "ExtendedShops bringt die Styles und Kleidung der NPCs in die Shops von GTA VI, und du kannst als eine von "
-                "über 200 Story-Figuren spielen. Hier steht alles, was nicht ins kurze README passt:\n\n"
+                "über 200 Story-Figuren oder als fast jeder andere im Spiel spielen. Hier steht alles, was nicht ins kurze README passt:\n\n"
                 f"| Seite | Was dort steht |\n|---|---|\n{rows}\n\n"
                 f"[Herunterladen]({WEB}/releases) · [Kurzes README]({WEB}/blob/{BRANCH}/docs/README.de.md) · "
                 f"[Fehler melden]({WEB}/issues/new)\n")
     return (f'<p align="center"><img src="{RAW}/docs/images/readme/banner.jpg?v=3" alt="ExtendedShops" width="100%"></p>\n\n'
             f"**English** · [Deutsch]({HOME[other]})\n\n"
             "ExtendedShops puts the styles and clothes of the NPCs into the shops of GTA VI and lets you play as more than "
-            "200 story characters. Here is everything that does not fit into the short README:\n\n"
+            "200 story characters and almost anyone else in the game. Here is everything that does not fit into the short README:\n\n"
             f"| Page | What it holds |\n|---|---|\n{rows}\n\n"
             f"[Download]({WEB}/releases) · [Short README]({WEB}) · [Report a bug]({WEB}/issues/new)\n")
 
