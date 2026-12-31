@@ -9,8 +9,17 @@ entry of their own: what they change waits under [Unreleased] for the next relea
 
 ## [Unreleased]
 
+### Clothing Stores
+
+- NPC stockings can be worn together with compression shorts
+- NPC pasties take the place of a bra, and a bra that of the pasties
+- NPC overalls leave the T-shirt, bra and briefs under them on
+
 ### Bug Fixes
 
+- **Clothing Stores**
+  - Fixed Jason or Lucia standing there without briefs or bra when trying on NPC stockings or overalls
+  - Fixed some NPC jumpsuits not showing while NPC overalls were worn
 - **Wardrobe**
   - <details><summary>Fixed NPC clothing being lost from the added outfits of the mod More Saved Outfits</summary>
     <sub><i>After loading a save, outfits number 11 and up had clothes of the game instead. Save those outfits once more,

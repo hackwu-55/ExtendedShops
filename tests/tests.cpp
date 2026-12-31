@@ -75,6 +75,7 @@
 #include "shop/rack_memory.hpp"
 #include "shop/rack_tabs.hpp"
 #include "shop/rack_looks.hpp"
+#include "shop/store_look_cover.hpp"
 #include "shop/wardrobe_shelves.hpp"
 #include "shop/ask_loop.hpp"
 #include "shop/look_booking.hpp"
@@ -1135,6 +1136,31 @@ void stockings_and_overalls_cover_what_they_cover()
     // A lead whose shorts go for stockings keeps them on
     CHECK(kept_so_nobody_is_naked({kCompressionShorts}, {kCompressionShorts}, {kStockings}, true) ==
           Garments{kCompressionShorts});
+}
+
+void a_store_look_leaves_nobody_bare()
+{
+    using Kits = std::vector<uint32_t>;
+    StoreLookChange c = change_for_store_look(kStockings, {kGameBra}, {kCompressionShorts}, true);
+    CHECK(c.back == Kits{kCompressionShorts} && c.out.empty() && !c.bra && !c.undies);
+    // The other way round the stockings stay on
+    c = change_for_store_look(kCompressionShorts, {kGameBra}, {kStockings}, true);
+    CHECK(c.back == Kits{kStockings} && !c.undies);
+    // Long tights would hide the stockings: briefs instead
+    c = change_for_store_look(kStockings, {kGameBra}, {kLongTights}, true);
+    CHECK(c.back.empty() && c.undies && !c.bra);
+    // Another pair is worn in place of the first
+    CHECK(change_for_store_look(kStockings, {kGameBra, kGameUndies}, {0x020D0293u}, true).back.empty());
+    // The jumpsuit's look still held the worn overalls
+    c = change_for_store_look(kJumpsuit, {kPasties, kBibOveralls}, {}, true);
+    CHECK(c.out == Kits{kBibOveralls} && c.back.empty() && !c.bra && !c.undies);
+    // Overalls after a dress that had taken the bra off
+    CHECK(change_for_store_look(kBibOveralls, {}, {kJumpsuit}, true).bra);
+    CHECK(!change_for_store_look(kBibOveralls, {}, {kJumpsuit}, false).bra);
+    CHECK(!change_for_store_look(kBibOveralls, {kPlainTee}, {}, true).bra);
+    // What the store takes out for a piece that covers the place stays out
+    c = change_for_store_look(kPlainTee, {kPlainJeans}, {0x02ECCC5Fu}, true);
+    CHECK(c.back.empty() && c.out.empty() && !c.bra && !c.undies);
 }
 
 // Three kits of a store: an own hairstyle without parts, its base with the open and the tied hair, one that has no
@@ -6726,6 +6752,7 @@ int main()
     npc_garments_take_the_category_of_their_kind();
     a_piece_of_a_whole_outfit_undresses_nobody();
     stockings_and_overalls_cover_what_they_cover();
+    a_store_look_leaves_nobody_bare();
     garments_without_colour_are_drawn_in_another_way();
     a_shoe_booked_the_plain_way_keeps_its_model();
     a_late_copy_gets_its_look_within_the_same_minute();
