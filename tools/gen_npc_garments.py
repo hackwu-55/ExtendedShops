@@ -439,9 +439,9 @@ def clothing_group(kind):
 
 def kits_left_out(generated):
     """The garments the racks leave out: exact copies (garment_copies.hpp beside the output), costumes
-    (costume_garments.hpp) and what is named after the nudists (nudist_items.hpp)."""
+    (costume_garments.hpp) and what is NSFW (nsfw_items.hpp)."""
     left_out = set()
-    for name in ("garment_copies.hpp", "costume_garments.hpp", "nudist_items.hpp"):
+    for name in ("garment_copies.hpp", "costume_garments.hpp", "nsfw_items.hpp"):
         path = os.path.join(generated, name)
         if os.path.exists(path):
             with open(path, encoding="utf-8") as f:

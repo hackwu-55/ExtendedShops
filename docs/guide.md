@@ -398,7 +398,7 @@ stay on, and the message names the place of the crash.
 </table>
 
 - **Selection:** clothing stores sell over 27,300 pieces that only NPCs wear in the original game: 13,754 for Jason
-  and 13,602 for Lucia. Every colour and print is counted, identical copies are not. The pieces are on the racks with
+  and 13,597 for Lucia. Every colour and print is counted, identical copies are not. The pieces are on the racks with
   the store's own clothes of the same kind. [Where to find NPC clothing](#npc-clothing-racks) lists every rack and its
   stores, the [clothing lists](styles/clothing/README.md) name every single piece
 - **The other character's clothes:** Jason's stores also sell Lucia's flat shoes and baseball jerseys, and Lucia's stores
@@ -828,7 +828,7 @@ stores sell about half of the matching pieces, so stores of the same style have 
 
 | Hangs on this rack | NPC pieces | Stores with this rack |
 |---|---:|---|
-| Balcony bras<br><sub>also Nipple tape</sub> | 73 | Ferruccio Tucci (all 5 stores) |
+| Balcony bras<br><sub>also Nipple tape</sub> | 68 | Ferruccio Tucci (all 5 stores) |
 | Bikini tops | 549 | Alpha Sports (all 6 stores); De'Luge Swimwear; MID (all 3 stores); Suburban; This / That (all 4 stores); Thrillbilly Mud Club |
 | Bustier bras | 4 | Ajax Gym; Alpha Sports (all 6 stores); Bargain World; De'Luge Swimwear; Hamlet Thrift; MID (all 3 stores); Nifty Threads Island Wear; Nola (all 5 stores); Slinger (all 6 stores); Suburban |
 | G-strings | 178 | De'Luge Swimwear; MID (all 3 stores); This / That (all 4 stores) |
